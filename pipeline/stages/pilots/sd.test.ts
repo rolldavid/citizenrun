@@ -317,7 +317,7 @@ describe('South Dakota, the merged template', () => {
     ]);
     expect(rows(r, SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, true]]);
     expect(rows(r, WALL_LAKE)).toEqual([
-      ['Wall Lake township Board of Supervisors', 'township-board', 1, true],
+      ['Wall Lake township Board of Supervisors', 'township-board', 3, false],
       ['Wall Lake township Clerk', 'township-officer', 1, false],
       ['Wall Lake township Treasurer', 'township-officer', 1, false],
     ]);
@@ -598,10 +598,16 @@ describe('South Dakota statute pass, merged', () => {
     expect(ids(powers(r, WALL_LAKE, 'Wall Lake township Treasurer'))).toEqual([
       ['public-fund-investment', 2, `${SDCL}8-7-2.html`],
     ]);
-    // The township board is a placeholder: its entry's five powers give no rows.
+    // The township board of three supervisors carries its five statutory powers (SDCL 8-3-12, 8-10-15).
     const board = officeByTitle(r, WALL_LAKE, 'Wall Lake township Board of Supervisors');
-    expect(board.placeholder).toBe(true);
-    expect(r.expand.officePowers.filter((p) => p.office_key === board.slug)).toEqual([]);
+    expect(board.placeholder).toBe(false);
+    expect(ids(powers(r, WALL_LAKE, 'Wall Lake township Board of Supervisors'))).toEqual([
+      ['assessment-appeals', 2, `${SDCL}8-5-6.html`],
+      ['local-campaign-finance', 2, `${SDCL}8-3-21.html`],
+      ['local-transport-funding', 2, `${SDCL}31-13-1.html`],
+      ['property-tax-levy', 2, `${SDCL}8-10-2.html`],
+      ['public-fund-investment', 2, `${SDCL}8-10-5.html`],
+    ]);
   });
 
   it("schools: a sized board's four quoted powers, its per diem left to the board", () => {

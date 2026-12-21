@@ -6,10 +6,11 @@
 // class b). The adapter presses that control in the pipeline's form session for each dataset once
 // per run and reads the zip in memory: the bytes are never written to the bucket or the disk.
 //
-// The committee file gives each legislative committee's office (its committee type), district,
-// election year and candidate; the contributions file gives the recipient committee's code and
-// type, the date, the transaction type and amount, and the contributor as filed: a first and last
-// name for an individual, an organisation's name, and a contributing committee's code. The file
+// The committee file gives each legislative or statewide committee's office (its committee
+// type), district, election year and candidate; the contributions file gives the recipient
+// committee's code and type, the date, the transaction type and amount, and the contributor as
+// filed: a first and last name for an individual, an organisation's name, and a contributing
+// committee's code. The file
 // carries no contributor-type column, so a row's class is the form of contributor the filing
 // recorded, read from which of those columns it fills, as the dataset's own column notes define
 // them; a contributing committee registered as a party's central committee is a party. An
@@ -79,6 +80,21 @@ export const IA_COMMITTEES_MAX_BYTES = 50_000_000;
 export const IA_CHAMBER_TYPES: Readonly<Record<string, Chamber>> = {
   'State House': 'house',
   'State Senate': 'senate',
+};
+/**
+ * The committee types of the statewide offices' candidate committees, as both files give them,
+ * each with the office type the Iowa templates give the office (STATE_SCOPE_STATEWIDE_TYPES): the
+ * Governor (whose committee the Lieutenant Governor shares), the Attorney General, the Secretary of
+ * State, the Auditor of State, the Treasurer of State and the Secretary of Agriculture. The judges
+ * of the appellate courts stand only for retention and register no candidate committee.
+ */
+export const IA_STATEWIDE_TYPES: Readonly<Record<string, string>> = {
+  Governor: 'governor',
+  'Attorney General': 'attorney-general',
+  'Secretary of State': 'secretary-of-state',
+  'Auditor of State': 'statewide-executive-other',
+  'Treasurer of State': 'state-treasurer',
+  'Secretary of Agriculture': 'statewide-executive-other',
 };
 /** The committee types of a party's central committees. */
 export const IA_PARTY_COMMITTEE_TYPES: readonly string[] = [
@@ -218,6 +234,13 @@ export const iaEcdbProfile: StateAdapterProfile = {
     }
     const text = officeText.trim();
     return Object.hasOwn(IA_CHAMBER_TYPES, text) ? (IA_CHAMBER_TYPES[text] ?? null) : null;
+  },
+  statewideOfficeOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const text = officeText.trim();
+    return Object.hasOwn(IA_STATEWIDE_TYPES, text) ? (IA_STATEWIDE_TYPES[text] ?? null) : null;
   },
   termYears: null,
   // The file lists each report's rows as last filed and names no report or amendment.
@@ -438,6 +461,14 @@ export async function eachExportFile(
 // ---------------------------------------------------------------------------------------------
 // The committees file
 
+/** True when a committee type is a chamber's or a statewide office's candidate committee's. */
+export function iaSeatType(type: string | null): boolean {
+  return (
+    iaEcdbProfile.chamberOf(type) !== null ||
+    (iaEcdbProfile.statewideOfficeOf?.(type) ?? null) !== null
+  );
+}
+
 /** One committee of the committees file, with only the columns read. */
 export type IaCommittee = {
   readonly code: string;
@@ -517,9 +548,9 @@ function mostRows(counts: ReadonlyMap<string, number>): string | null {
 }
 
 /**
- * The chamber filers: every committee the committees file registers with a chamber's type, with
- * its candidate and district, and every recipient of the contributions file filed with a chamber's
- * type that the committees file does not hold, named by the committee name with most rows (it is
+ * The chamber and statewide filers: every committee the committees file registers with a chamber's
+ * or a statewide office's type (`iaSeatType`), with its candidate and district, and every recipient
+ * of the contributions file filed with such a type that the committees file does not hold, named by the committee name with most rows (it is
  * filed under that name; no district). No filer carries an election year: an Iowa committee files
  * through every two-year period it stays open, so its registration's year (which only picks the
  * latest registration, `latestCommittees`) would link it to one period alone (PIPE-money-state step
@@ -537,7 +568,7 @@ export function iaFilersOf(
   for (const code of codes) {
     const registered = committees.get(code);
     if (registered !== undefined) {
-      if (iaEcdbProfile.chamberOf(registered.type) === null) {
+      if (!iaSeatType(registered.type)) {
         continue;
       }
       const filed = recipients.get(code);
@@ -561,7 +592,7 @@ export function iaFilersOf(
     const filed = recipients.get(code);
     const type = filed === undefined ? null : mostRows(filed.types);
     const name = filed === undefined ? null : mostRows(filed.names);
-    if (type === null || name === null || iaEcdbProfile.chamberOf(type) === null) {
+    if (type === null || name === null || !iaSeatType(type)) {
       continue;
     }
     fromContributions += 1;
@@ -940,7 +971,7 @@ export function makeIaEcdbAdapter(deps: IaAdapterDeps = {}): IaEcdbAdapter {
         if (IA_PARTY_COMMITTEE_TYPES.includes(type)) {
           party.add(code);
         }
-        if (iaEcdbProfile.chamberOf(type) !== null) {
+        if (iaSeatType(type)) {
           addRecipient(recipients, code, type, oneSpace(cell(record, cols.at('committee_nm'))));
         }
       });

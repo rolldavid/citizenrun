@@ -2401,10 +2401,19 @@ describe('the state, local and lobbying reference files', () => {
       'TX',
       'VA',
       'NC',
+      'AR',
+      'AZ',
       'CA',
       'IA',
+      'KS',
+      'KY',
       'MA',
       'MN',
+      'ND',
+      'UT',
+      'VT',
+      'WI',
+      'WY',
     ]);
     for (const scope of states) {
       expect(scope.topic_lines_live).toBe(false);

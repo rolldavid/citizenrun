@@ -275,6 +275,16 @@ describe('Colorado transparency notices', () => {
     expect(parseCoNotice(marked.replace('Vacant', ''), link, 'Adams', today).kind).not.toBe('ok');
     expect(parseCoNotice(marked, link, 'Eagle', today).kind).not.toBe('ok');
     expect(parseCoNotice(marked, link, 'Adams', '2027-05-04').kind).not.toBe('ok');
+    for (const valid of [
+      'Drew Sample, Chairman',
+      'Drew Sample, Vice-Chair',
+      'Drew Sample (Secretary/Treasurer)',
+    ]) {
+      expect(
+        parseCoNotice(notice.replace('Drew Sample', valid), link, 'Adams', today).kind,
+        valid,
+      ).toBe('ok');
+    }
   });
   it('passes explicit ballot claims with their citation through the shared roster merge', async () => {
     const { ctx, bucket } = harness({}, new Date(at));

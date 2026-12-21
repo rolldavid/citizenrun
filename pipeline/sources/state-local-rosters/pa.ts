@@ -84,10 +84,10 @@ const ORGANISATION =
 
 /** A word after a comma that names the holder's role on the body. */
 const ROLE_AFTER_COMMA =
-  /^(?:Acting\s+)?(?:Vice[- ])?(?:Chair(?:man|woman|person)?|President|Secretary|Treasurer|Mayor|Acting Chair)$/iu;
+  /^(?:Acting\s+)?(?:Vice[- ])?(?:Chair(?:man|woman|person)?|President(?:\s+Pro[- ]?Tem)?|Pro[- ]?Tem|Secretary|Treasurer|Mayor|Acting Chair)$/iu;
 
 /** A name suffix that stays with the name after a comma. */
-const NAME_SUFFIX_AFTER_COMMA = /^(?:Jr|Sr|II|III|IV|V)\.?$/u;
+const NAME_SUFFIX_AFTER_COMMA = /^(?:Jr|JR|Sr|SR|II|III|IV|V)\.?$/u;
 
 /** A courtesy title that is not part of the name. */
 const HONORIFIC = /^(?:Mr|Mrs|Ms|Miss|Dr|Hon)\.?\s+/iu;

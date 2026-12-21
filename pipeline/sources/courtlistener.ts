@@ -716,16 +716,96 @@ function singular(word: string): string {
 }
 
 /**
- * The words that name a court in a court's name or an office's title: folded, numbers made
- * tokens, plurals made singular, the state's own name and title words dropped, and `appellate`
+ * Statutory partition of New York's 62 counties into its 13 Supreme Court Judicial Districts
+ * (N.Y. Judiciary Law § 140), so CourtListener's county-level NY Supreme Court entries
+ * (`New York Supreme Court, Erie County`) resolve to the statutory Judicial District office.
+ */
+const NY_SUPREME_JUDICIAL_DISTRICT: Readonly<Record<string, string>> = Object.freeze({
+  'new york': '1',
+  kings: '2',
+  albany: '3',
+  columbia: '3',
+  greene: '3',
+  rensselaer: '3',
+  schoharie: '3',
+  sullivan: '3',
+  ulster: '3',
+  clinton: '4',
+  essex: '4',
+  franklin: '4',
+  fulton: '4',
+  hamilton: '4',
+  montgomery: '4',
+  saratoga: '4',
+  schenectady: '4',
+  'st lawrence': '4',
+  'saint lawrence': '4',
+  warren: '4',
+  washington: '4',
+  herkimer: '5',
+  jefferson: '5',
+  lewis: '5',
+  oneida: '5',
+  onondaga: '5',
+  oswego: '5',
+  broome: '6',
+  chemung: '6',
+  chenango: '6',
+  cortland: '6',
+  delaware: '6',
+  madison: '6',
+  otsego: '6',
+  schuyler: '6',
+  tioga: '6',
+  tompkins: '6',
+  cayuga: '7',
+  livingston: '7',
+  monroe: '7',
+  ontario: '7',
+  seneca: '7',
+  steuben: '7',
+  wayne: '7',
+  yates: '7',
+  allegany: '8',
+  cattaraugus: '8',
+  chautauqua: '8',
+  erie: '8',
+  genesee: '8',
+  niagara: '8',
+  orleans: '8',
+  wyoming: '8',
+  dutchess: '9',
+  orange: '9',
+  putnam: '9',
+  rockland: '9',
+  westchester: '9',
+  nassau: '10',
+  suffolk: '10',
+  queens: '11',
+  bronx: '12',
+  richmond: '13',
+});
+
+/**
+ * The words that name a court in a court's name or an office's title: folded, possessive `'s`
+ * dropped, numbers made tokens, plurals made singular, the state's own name (except when it names
+ * a county, parish or city such as `New York County`) and title words dropped, and `appellate`
  * dropped beside `appeal` (`Court of Appeal, First Appellate District`). Sorted and unique.
  */
 export function courtTokens(text: string, stateName: string): readonly string[] {
-  // The state's name goes as a whole phrase, so `West Georgia Judicial Circuit` keeps `west`.
-  const withoutState = foldText(text).replace(
-    new RegExp(`\\b(?:state of )?${foldText(stateName)}\\b`, 'g'),
-    ' ',
-  );
+  const foldedState = foldText(stateName);
+  // The state's name goes as a whole phrase, so `West Georgia Judicial Circuit` keeps `west`,
+  // and county/parish/city names matching the state (`New York County`) are preserved.
+  const withoutState = foldText(text.replace(/['’]s\b/gu, ''))
+    .replace(new RegExp(`\\bstate of ${foldedState}\\b`, 'g'), ' ')
+    .replace(new RegExp(`(?<!\\b(?:county|parish|city))\\s+of\\s+${foldedState}\\b`, 'g'), ' ')
+    .replace(
+      new RegExp(
+        `(?<!\\b(?:county|parish|city)\\s+of\\s+)\\b${foldedState}\\b(?!\\s+(?:county|parish|city)\\b(?!\\s+of\\b))`,
+        'g',
+      ),
+      ' ',
+    );
   const words = numberTokens(withoutState.split(' ').filter((word) => word !== ''))
     .map(singular)
     .filter((word) => !COURT_STOPWORDS.has(word));
@@ -734,6 +814,28 @@ export function courtTokens(text: string, stateName: string): readonly string[] 
     set.delete('appellate');
   }
   return [...set].sort();
+}
+
+function nySupremeDistrictTokens(court: string): readonly string[] | null {
+  const folded = foldText(court.replace(/['’]s\b/gu, ''));
+  if (!folded.includes('supreme') || folded.includes('appellate') || folded.includes('division')) {
+    return null;
+  }
+  const candidates: string[] = [];
+  const beforeCounty = /\b(?:([a-z]+)\s+)?([a-z]+)\s+county\b/.exec(folded);
+  if (beforeCounty?.[2] !== undefined) {
+    if (beforeCounty[1] !== undefined) candidates.push(`${beforeCounty[1]} ${beforeCounty[2]}`);
+    candidates.push(beforeCounty[2]);
+  }
+  const afterCountyOf = /\bcounty of\s+([a-z]+(?:\s+[a-z]+)?)$/.exec(folded);
+  if (afterCountyOf?.[1] !== undefined) {
+    candidates.push(afterCountyOf[1]);
+  }
+  for (const county of candidates) {
+    const jd = NY_SUPREME_JUDICIAL_DISTRICT[county];
+    if (jd !== undefined) return [`#${jd}`, 'court', 'district', 'supreme'];
+  }
+  return null;
 }
 
 function sameTokens(a: readonly string[], b: readonly string[]): boolean {
@@ -767,11 +869,21 @@ export function matchJudge(
   offices: readonly JudicialOffice[],
 ): JudgeMatch {
   const name = stateName(judge.state);
-  const wanted = courtTokens(judge.court, name);
+  const baseWanted = courtTokens(judge.court, name);
+  const nyJd =
+    judge.state === 'NY' && judge.officeTypeId === 'trial-judge'
+      ? nySupremeDistrictTokens(judge.court)
+      : null;
+  const wanted = nyJd ?? baseWanted;
   const own = offices
     .filter((office) => office.officeTypeId === judge.officeTypeId)
     .map((office) => ({ office, tokens: courtTokens(office.title, name) }));
-  const named = own.filter(({ tokens }) => sameTokens(tokens, wanted));
+  let named = own.filter(({ tokens }) => sameTokens(tokens, wanted));
+  // Surrogate's Court titles omit "Court" in NY (`Kings County Surrogate`).
+  if (named.length === 0 && wanted.includes('surrogate') && wanted.includes('court')) {
+    const withoutCourt = wanted.filter((word) => word !== 'court');
+    named = own.filter(({ tokens }) => sameTokens(tokens, withoutCourt));
+  }
   const leaders = named.filter(({ office }) => leadership(office) !== null);
   if (leaders.length) {
     const role = foldText(judge.role ?? '');

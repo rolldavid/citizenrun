@@ -10,6 +10,7 @@ import {
   BResultSchema,
   looksPersonal,
   nameKey,
+  nameKeyReadings,
   parseName,
 } from '@citizenrun/shared';
 import type {
@@ -585,6 +586,33 @@ function personNameKey(person: Pick<BPerson, 'name' | 'first_name' | 'last_name'
   return nameKey(parts.first, parts.last);
 }
 
+/** All name-key readings of a person (including two-part/hyphenated surnames). */
+function personNameReadings(
+  person: Pick<BPerson, 'name' | 'first_name' | 'middle_name' | 'last_name'>,
+): readonly string[] {
+  const keys = new Set<string>();
+  const primary = personNameKey(person);
+  if (primary !== null) keys.add(primary);
+  if ((person.first_name ?? null) !== null || (person.last_name ?? null) !== null) {
+    for (const reading of nameKeyReadings({
+      first: person.first_name ?? null,
+      middle: person.middle_name ?? null,
+      last: person.last_name ?? null,
+    })) {
+      keys.add(reading);
+    }
+  }
+  for (const reading of nameKeyReadings(parseName(person.name, 'auto'))) {
+    keys.add(reading);
+  }
+  return [...keys];
+}
+
+const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'state-appellate-judge',
+  'trial-judge',
+]);
+
 /** Stage 9b's current local holders of a state, by office: the name keys and the person keys. */
 export type LocalHeld = ReadonlyMap<
   string,
@@ -615,8 +643,9 @@ async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
     };
     entry.people.add(row.person_key);
     const person = byKey.get(row.person_key);
-    const key = person === undefined ? null : personNameKey(person);
-    if (key !== null) entry.names.add(key);
+    if (person !== undefined) {
+      for (const key of personNameReadings(person)) entry.names.add(key);
+    }
     out.set(row.office_key, entry);
   }
   return out;
@@ -626,8 +655,10 @@ async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
  * B4 on stage 6's local roster holders: a holder stage 9b already holds (the same person key, or the
  * same name on the office) is left to stage 9b, which merged it with its other sources; any other
  * carries its page's proof and the seat and term end the page states (B3), each at medium. A term
- * end given only to the month leaves the column null. A statewide roster holder is left to stage 9b
- * the same way, since stage 9b places the state's judges; any other statewide holder is unchanged.
+ * end given only to the month leaves the column null. On a judicial office stage 9b already
+ * populates from CourtListener or a court directory, uncited stage 9 `roster:` and `wikidata:`
+ * rows are left to stage 9b (D-315) so they never stack above seat capacity. Likewise, unmatched
+ * `roster:` rows that would push a stage 9b-held office over its seat count are withheld.
  * A page quote holding a contact value keeps only its part before it that names the holder, and
  * with no such part the proof, and the term end it states, is not used (D-084).
  */
@@ -638,6 +669,10 @@ export function applyLocalRosters(input: {
   readonly officeRefs: readonly OfficeRefRow[];
   readonly local: LocalHeld;
 }): HoldersOutput {
+  const refBySlug = new Map<string, OfficeRefRow>();
+  for (const ref of input.officeRefs) {
+    if (!refBySlug.has(ref.slug)) refBySlug.set(ref.slug, ref);
+  }
   const statewide = new Set(
     input.officeRefs
       .filter((ref) => ref.jurisdiction_key === `state:${input.state}`)
@@ -651,21 +686,71 @@ export function applyLocalRosters(input: {
     list.push(row);
     rowsByOffice.set(row.office_key, list);
   }
+
+  // First identify which unmatched current `roster:` rows would push an office already held by
+  // stage 9b over its seat count (e.g. a roster row stage 9b deliberately withheld as over_seats).
+  const isRosterInLocal = (row: BOfficeholder): boolean => {
+    const held = input.local.get(row.office_key);
+    if (held === undefined) return false;
+    if (held.people.has(row.person_key)) return true;
+    const person = people.get(row.person_key);
+    const readings = person === undefined ? [] : personNameReadings(person);
+    if (readings.some((k) => held.names.has(k))) return true;
+    const ref = refBySlug.get(row.office_key);
+    return (
+      held.people.size > 0 && ref !== undefined && JUDICIAL_OFFICE_TYPES.has(ref.office_type_id)
+    );
+  };
+  const remainingRosterByOffice = new Map<string, number>();
+  for (const row of input.built.officeholders) {
+    if (row.until !== null || !row.person_key.startsWith('roster:')) continue;
+    if (isRosterInLocal(row)) continue;
+    remainingRosterByOffice.set(
+      row.office_key,
+      (remainingRosterByOffice.get(row.office_key) ?? 0) + 1,
+    );
+  }
+  const overCapacityRoster = new Set<string>();
+  for (const [officeKey, extra] of remainingRosterByOffice) {
+    const held = input.local.get(officeKey);
+    const ref = refBySlug.get(officeKey);
+    if (
+      held !== undefined &&
+      held.people.size > 0 &&
+      ref !== undefined &&
+      held.people.size + extra > ref.seats
+    ) {
+      overCapacityRoster.add(officeKey);
+    }
+  }
+
   let left = 0;
+  let wikidataLeft = 0;
   let detailed = 0;
+  const droppedWikidata = new Set<string>();
   const officeholders: BOfficeholder[] = [];
   for (const row of input.built.officeholders) {
+    if (row.until === null && row.person_key.startsWith('wikidata:')) {
+      const ref = refBySlug.get(row.office_key);
+      const held = input.local.get(row.office_key);
+      if (
+        ref !== undefined &&
+        JUDICIAL_OFFICE_TYPES.has(ref.office_type_id) &&
+        held !== undefined &&
+        held.people.size > 0
+      ) {
+        wikidataLeft += 1;
+        droppedWikidata.add(row.person_key);
+        continue;
+      }
+      officeholders.push(row);
+      continue;
+    }
     if (!row.person_key.startsWith('roster:')) {
       officeholders.push(row);
       continue;
     }
-    const person = people.get(row.person_key);
-    const key = person === undefined ? null : personNameKey(person);
-    const held = input.local.get(row.office_key);
-    if (
-      held !== undefined &&
-      (held.people.has(row.person_key) || (key !== null && held.names.has(key)))
-    ) {
+    if (row.until === null && (isRosterInLocal(row) || overCapacityRoster.has(row.office_key))) {
       left += 1;
       continue;
     }
@@ -673,6 +758,8 @@ export function applyLocalRosters(input: {
       officeholders.push(row);
       continue;
     }
+    const person = people.get(row.person_key);
+    const key = person === undefined ? null : personNameKey(person);
     const pages = (rowsByOffice.get(row.office_key) ?? [])
       .filter(
         (page) => personNameKey({ name: page.name, first_name: null, last_name: null }) === key,
@@ -720,14 +807,20 @@ export function applyLocalRosters(input: {
     );
   }
   const used = new Set(officeholders.map((row) => row.person_key));
-  const kept = (personKey: string) => !personKey.startsWith('roster:') || used.has(personKey);
+  const kept = (personKey: string) =>
+    (!personKey.startsWith('roster:') && !droppedWikidata.has(personKey)) || used.has(personKey);
   return {
     ...input.built,
     people: input.built.people.filter((person) => kept(person.source_key)),
     aliases: input.built.aliases.filter((alias) => kept(alias.person_key)),
     officeholders,
     candidates: input.built.candidates.filter((candidate) => kept(candidate.personKey)),
-    counts: { ...input.built.counts, roster_in_local: left, roster_detailed: detailed },
+    counts: {
+      ...input.built.counts,
+      roster_in_local: left,
+      roster_detailed: detailed,
+      ...(wikidataLeft > 0 ? { wikidata_in_local: wikidataLeft } : {}),
+    },
   };
 }
 

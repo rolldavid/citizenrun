@@ -629,4 +629,176 @@ describe('Illinois local officers', () => {
     await checkIllinois(next, lookup, state);
     expect(next.requested).toEqual([IL_UNITS, fiscalUrl(other)]);
   });
+  it('accepts unambiguous unit-prefixed titles, case variants and county/unit punctuation variants', () => {
+    const prefixed = {
+      ...sample,
+      title: 'Township Supervisor' as const,
+    };
+    const prefixedClerk = {
+      ...clerk,
+      title: 'Township Clerk' as const,
+    };
+    expect(
+      illinoisOfficials(
+        csv(
+          fields(
+            { ...sample, title: 'SUPERVISOR' as unknown as IllinoisOfficer['title'] },
+            { ...paired, CFOTitle: 'Township Clerk' },
+          ),
+        ),
+      ),
+    ).toEqual([sample, prefixedClerk]);
+    expect(illinoisOfficials(csv(fields(prefixed)))).toEqual([prefixed]);
+    // Cross-kind prefixed title is still rejected.
+    expect(illinoisOfficials(csv(fields({ ...sample, title: 'City Clerk' })))).toEqual([]);
+    // Conflict detection compares canonical titles across bare and prefixed forms.
+    expect(
+      illinoisOfficials(
+        csv(fields(prefixed, { Title: 'Supervisor', FirstName: 'Different', LastName: 'Sample' })),
+      ),
+    ).toEqual([]);
+    // County spacing/period and unit punctuation/abbreviation variants resolve uniquely.
+    const county = jurisdiction('census:990101', {
+      kind: 'county',
+      name: 'DeWitt County',
+      state: 'IL',
+      census_active: true,
+    });
+    const stClair = jurisdiction('census:990102', {
+      kind: 'county',
+      name: 'St. Clair County',
+      state: 'IL',
+      census_active: true,
+    });
+    const city = jurisdiction('census:990103', {
+      kind: 'city',
+      name: "O'Fallon city",
+      state: 'IL',
+      census_active: true,
+    });
+    const village = jurisdiction('census:990104', {
+      kind: 'city',
+      name: 'St. Charles village',
+      state: 'IL',
+      census_active: true,
+    });
+    const library = jurisdiction('census:990105', {
+      kind: 'special_district',
+      name: 'Mt. Vernon Public Library District',
+      state: 'IL',
+      census_active: true,
+      parent_key: null,
+    });
+    const cityMayor = office('il-ofallon-mayor', {
+      title: "O'Fallon city Mayor",
+      jurisdiction_key: city.source_key,
+      district_key: 'tiger:place:1700101',
+      seats: 1,
+      office_type_id: 'mayor',
+    });
+    const vilPres = office('il-stcharles-pres', {
+      title: 'St. Charles village President',
+      jurisdiction_key: village.source_key,
+      district_key: 'tiger:place:1700102',
+      seats: 1,
+      term_years: 4,
+      office_type_id: 'mayor',
+    });
+    const libBoard = office('il-mtvernon-lib', {
+      title: library.name + ' Board of Trustees',
+      jurisdiction_key: library.source_key,
+      district_key: 'county_approx:' + library.source_key,
+      seats: 7,
+      body_size: 7,
+      term_years: 6,
+      office_type_id: 'special-district-other',
+    });
+    const find = illinoisTargets({
+      units: [county, stClair, city, village, library],
+      refs: [
+        officeRef('il-dewitt-county', {
+          jurisdiction_key: county.source_key,
+          jurisdiction_kind: 'county',
+          county_geoid: '17039',
+          district_key: 'tiger:county:17039',
+        }),
+        officeRef('il-stclair-county', {
+          jurisdiction_key: stClair.source_key,
+          jurisdiction_kind: 'county',
+          county_geoid: '17163',
+          district_key: 'tiger:county:17163',
+        }),
+        officeRef(cityMayor.slug, {
+          jurisdiction_key: city.source_key,
+          jurisdiction_kind: 'city',
+          county_geoid: '17163',
+          district_key: cityMayor.district_key,
+          seats: 1,
+          office_type_id: 'mayor',
+        }),
+        officeRef(vilPres.slug, {
+          jurisdiction_key: village.source_key,
+          jurisdiction_kind: 'city',
+          county_geoid: '17039',
+          district_key: vilPres.district_key,
+          seats: 1,
+          template_seats: 1,
+          term_years: 4,
+          office_type_id: 'mayor',
+          template_key: 'village-president',
+          track_set: 'il_consolidated_nonpartisan',
+          schedule: 'il_consolidated',
+        }),
+        officeRef(libBoard.slug, {
+          jurisdiction_key: library.source_key,
+          jurisdiction_kind: 'special_district',
+          county_geoid: '17039',
+          district_key: libBoard.district_key,
+          seats: 7,
+          template_seats: 7,
+          body_size: 7,
+          term_years: 6,
+          office_type_id: 'special-district-other',
+          template_key: 'library-trustees',
+          track_set: 'il_consolidated_nonpartisan',
+          schedule: 'il_consolidated',
+        }),
+      ],
+      records: new Map([
+        [cityMayor.slug, cityMayor],
+        [vilPres.slug, vilPres],
+        [libBoard.slug, libBoard],
+      ]),
+    });
+    expect(
+      find({
+        ...sample,
+        county: 'St Clair',
+        unit: 'OFallon',
+        kind: 'City',
+        code: '082/001/30',
+        title: 'City Mayor',
+      }),
+    ).toBe(cityMayor.slug);
+    expect(
+      find({
+        ...sample,
+        county: 'De Witt',
+        unit: 'Saint Charles',
+        kind: 'Village',
+        code: '020/001/32',
+        title: 'Village Mayor',
+      }),
+    ).toBe(vilPres.slug);
+    expect(
+      find({
+        ...sample,
+        county: 'De Witt',
+        unit: 'Mount Vernon Public Library Dist.',
+        kind: 'Public Library District',
+        code: '020/002/10',
+        title: 'Board President',
+      }),
+    ).toBe(libBoard.slug);
+  });
 });

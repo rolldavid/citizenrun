@@ -5,7 +5,15 @@ import { bit, prepare } from './engine.ts';
 import type { Observation } from './feedback.ts';
 import { buildLedger, officeSteps, publishLedger } from './office-ledger.ts';
 import { discoveryUnits } from './discovery.ts';
-import { DispatchSchema, dispatchFor, dispatchHealth, dispatchKey } from './dispatch.ts';
+import {
+  DispatchSchema,
+  allocateDispatchBudget,
+  dispatchDemands,
+  dispatchFor,
+  dispatchHealth,
+  dispatchKey,
+} from './dispatch.ts';
+import type { DispatchDemand } from './dispatch.ts';
 
 const version = '20261221T014337Z-full',
   day = '2026-12-21';
@@ -157,5 +165,105 @@ describe('complete office routing', () => {
       overdue: 1,
       oldest: '2026-12-01',
     });
+  });
+
+  it('prevents a high-volume lane from starving overdue local or party routes across consecutive capped runs (ENG-07)', () => {
+    let remaining: DispatchDemand[] = [
+      {
+        state: 'TX',
+        lane: 'pipeline-crawl',
+        method: 'body-page',
+        field: 'sourcedRoster',
+        scope: 'state',
+        due: 200,
+        overdue: 20,
+        unitsDue: 200,
+        oldest: '2026-12-20',
+        loss: 50,
+      },
+      {
+        state: 'IA',
+        lane: 'pipeline-local',
+        method: 'state-directory',
+        field: 'sourcedRoster',
+        scope: 'local',
+        due: 4,
+        overdue: 4,
+        unitsDue: 4,
+        oldest: '2026-11-10',
+      },
+      {
+        state: 'OH',
+        lane: 'pipeline-local',
+        method: 'state-directory',
+        field: 'sourcedRoster',
+        scope: 'party',
+        due: 3,
+        overdue: 3,
+        unitsDue: 3,
+        oldest: '2026-11-12',
+      },
+    ];
+
+    const completedLocal: number[] = [];
+    const completedParty: number[] = [];
+    const completedCrawl: number[] = [];
+    for (let run = 0; run < 3; run++) {
+      const batch = allocateDispatchBudget(remaining, { day, budget: 10, staleDays: 14 });
+      expect(batch.allocatedTotal).toBe(10);
+      expect(batch.reservedUsed).toBeGreaterThanOrEqual(1);
+      const localAlloc =
+        batch.items.find((i) => i.scope === 'local' && i.state === 'IA')?.allocated ?? 0;
+      const partyAlloc =
+        batch.items.find((i) => i.scope === 'party' && i.state === 'OH')?.allocated ?? 0;
+      const crawlAlloc = batch.items.find((i) => i.lane === 'pipeline-crawl')?.allocated ?? 0;
+      completedLocal.push(localAlloc);
+      completedParty.push(partyAlloc);
+      completedCrawl.push(crawlAlloc);
+      // Crawl can never consume 100% of a capped run while local/party routes are overdue.
+      if (remaining.some((r) => r.scope === 'local' || r.scope === 'party')) {
+        expect(crawlAlloc).toBeLessThan(10);
+      }
+      remaining = [...batch.deferred];
+    }
+
+    // Both overdue local (4) and party (3) routes fully drained within 3 capped runs despite huge crawl volume.
+    expect(completedLocal.reduce((a, b) => a + b, 0)).toBe(4);
+    expect(completedParty.reduce((a, b) => a + b, 0)).toBe(3);
+    expect(completedLocal[0]).toBeGreaterThanOrEqual(1);
+    expect(completedParty[0]).toBeGreaterThanOrEqual(1);
+    expect(completedCrawl.reduce((a, b) => a + b, 0)).toBe(23);
+    expect(remaining.some((r) => r.scope === 'local' || r.scope === 'party')).toBe(false);
+  });
+
+  it('coalesces duplicate demands, excludes source-review and blocked methods, and stays deterministic', () => {
+    const plan = sample(new Map([['office-a', office('census:100001', day)]]));
+    const queue = dispatchFor(plan);
+    const o = { unit: 'census:100001', type: 'city-council', due: day };
+    queue.note(o, 'sourcedRoster', 'roster-page', '2026-11-21', false, true, true);
+    queue.note(o, 'pay', 'unassigned-method', '2026-11-01', false, true, false);
+    queue.note(o, 'contact', 'body-page', day, false, true, false);
+    const { dispatch } = queue.finish(10);
+
+    const extracted = dispatchDemands([dispatch, dispatch]);
+    expect(extracted.some((d) => d.lane === 'source-review')).toBe(false);
+    expect(extracted.find((d) => d.method === 'roster-page')?.unitsDue).toBe(2);
+
+    const first = allocateDispatchBudget(extracted, {
+      day,
+      budget: 5,
+      blockedMethods: new Set(['body-page']),
+    });
+    const second = allocateDispatchBudget([...extracted].reverse(), {
+      day,
+      budget: 5,
+      blockedMethods: new Set(['body-page']),
+    });
+    expect(first).toEqual(second);
+    expect(first.items.map((i) => [i.method, i.allocated, i.reason])).toEqual([
+      ['roster-page', 2, 'starved-oldest'],
+    ]);
+    expect(first.items.some((i) => i.method === 'body-page')).toBe(false);
+    expect(first.deferred).toEqual([]);
   });
 });

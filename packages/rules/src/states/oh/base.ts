@@ -35,7 +35,7 @@ import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
-import { regularFilings } from './regular-filings.ts';
+import { judicialFilings, localJudicialFee, regularFilings } from './regular-filings.ts';
 import { OHIO_COUNTY_CENSUS } from './county-census.ts';
 
 const STATE = 'OH';
@@ -858,12 +858,17 @@ const COUNTY_COMMITTEE_FEE = cite(
   'No fee shall be required of candidates filing for the office of delegate or alternate to the national convention of political parties, member of the state central committee of a political party, or member of the county central committee of a political party.',
   '2025-09-30',
 );
+const STATE_COMMITTEE_FEE = cite(
+  'R.C. 3513.10(C) (member of the state central committee of a political party)',
+  `${ORC}/section-3513.10`,
+  'No fee shall be required of candidates filing for the office of delegate or alternate to the national convention of political parties, member of the state central committee of a political party, or member of the county central committee of a political party.',
+  '2025-09-30',
+);
 
 function countyCommitteeFee(office: OfficeRef, contest: ContestRef, due: IsoDate): TrackOut['fee'] {
   if (
     office.state !== STATE ||
     office.jurisdictionKind !== 'party' ||
-    office.officeTypeId !== 'party-precinct-committee' ||
     office.trackSet !== 'oh_precinct_committee' ||
     office.partisan !== true ||
     due < COUNTY_COMMITTEE_FEE.validFrom ||
@@ -872,6 +877,18 @@ function countyCommitteeFee(office: OfficeRef, contest: ContestRef, due: IsoDate
     !PRIMARY_PARTIES.some((party) => party === contest.party)
   )
     return null;
+  const year = yearOf(contest.date);
+  if (year % 2 !== 0 || primaryDay(year).date !== contest.date) return null;
+  if (
+    office.officeTypeId === 'party-committee' &&
+    office.templateKey === 'state-central-committee-member' &&
+    (office.schedule === 'oh_primary' ||
+      (office.schedule === 'oh_committee_presidential' && isPresidentialYear(year)) ||
+      (office.schedule === 'oh_committee_gubernatorial' && !isPresidentialYear(year)))
+  ) {
+    return { value: { kind: 'none' }, citation: STATE_COMMITTEE_FEE };
+  }
+  if (office.officeTypeId !== 'party-precinct-committee') return null;
   const ordinary =
     office.templateKey === 'county-central-committee-member' && office.schedule === 'oh_primary';
   const franklin =
@@ -879,14 +896,7 @@ function countyCommitteeFee(office: OfficeRef, contest: ContestRef, due: IsoDate
     office.schedule === 'oh_committee_presidential' &&
     contest.party === 'democratic' &&
     office.countyGeoid === '39049';
-  const year = yearOf(contest.date);
-  if (
-    (!ordinary && !franklin) ||
-    year % 2 !== 0 ||
-    (franklin && !isPresidentialYear(year)) ||
-    primaryDay(year).date !== contest.date
-  )
-    return null;
+  if ((!ordinary && !franklin) || (franklin && !isPresidentialYear(year))) return null;
   return { value: { kind: 'none' }, citation: COUNTY_COMMITTEE_FEE };
 }
 
@@ -1138,6 +1148,9 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
           : independentTrack(office, contestRef),
         writeInTrack(office, contestRef.date),
       ];
+      if (office.trackSet === 'oh_judicial' && office.schedule === 'oh_judicial') {
+        return judicialFilings(office, tracks, contestRef.date);
+      }
       const year = yearOf(contestRef.date);
       if (
         year < 2028 ||
@@ -1168,9 +1181,15 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
         return [];
       }
       const track = nonpartisanTrack(office, contestRef);
-      return track === null
-        ? [writeInTrack(office, contestRef.date)]
-        : [track, writeInTrack(office, contestRef.date, localWriteInFee2027(office, track))];
+      if (track === null) {
+        const writeIn = writeInTrack(office, contestRef.date);
+        const judgeFee =
+          office.jurisdictionKind === 'county' && office.officeTypeId === 'trial-judge'
+            ? localJudicialFee('write_in', writeIn.closesOn.value)
+            : null;
+        return [judgeFee === null ? writeIn : { ...writeIn, fee: judgeFee }];
+      }
+      return [track, writeInTrack(office, contestRef.date, localWriteInFee2027(office, track))];
     }
     case 'oh_swcd':
     case 'oh_pension_board':

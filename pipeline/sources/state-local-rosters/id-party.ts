@@ -70,7 +70,9 @@ export function idPartyFact(s: Register, seat: string, name: string, day: string
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||
-    !/^[\p{L}.’' -]+$/u.test(name) ||
+    !/^(?:[\p{L}.’'-]+|["“][\p{L}'’.-]+["”])(?: (?:[\p{L}.’'-]+|["“][\p{L}'’.-]+["”]))*(?:, (?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI))?$/u.test(
+      name,
+    ) ||
     /\b(?:vacan\w*|candidate|acting|former|retired|unknown|appointed|deputy|interim|open|unfilled|vice|partner|captain|assistant|chair|tbd|none|elect|pending|resigned|deceased|position|pcos?)\b/iu.test(
       name,
     )

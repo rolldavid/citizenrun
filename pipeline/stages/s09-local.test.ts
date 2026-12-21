@@ -61,6 +61,7 @@ import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
   ROSTER_REFRESH_DAYS,
+  directoryUnit,
   discoveryCandidates,
   LOCAL_REQUEST_BUDGET,
   listingEdition,
@@ -75,6 +76,7 @@ import {
 import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
 import { personalDataCheck } from '../bundle/checks.ts';
 import { applyLocalRosters } from './s09-people.ts';
+import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import type { HoldersOutput } from './people/holders.ts';
 
@@ -1149,6 +1151,213 @@ describe('s09-local roster sources (B4)', () => {
     expect(ranked[0]).toBe('state-directory');
   });
 
+  it('emits zero-yield state-directory attempts with cost for clean unplaced rows and demotes in learning', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const unplacedRows: DirectoryRow[] = [
+      directoryRow({
+        officeTitle: 'City Attorney',
+        holder: holderName('Pat Counsel', 'Pat', 'Counsel'),
+        quote: 'Fixture | City Attorney | Pat Counsel',
+      }),
+      directoryRow({
+        officeTitle: 'City Council',
+        seat: 'Seat Unknown',
+        holder: holderName('Jamie Unplaced', 'Jamie', 'Unplaced'),
+        quote: 'Fixture | City Council | Seat Unknown | Jamie Unplaced',
+        sourceUrl: R_DIRECTORY + '?page=2',
+      }),
+    ];
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: (context) =>
+          Promise.resolve(
+            context.today === DAY_1.slice(0, 10)
+              ? [{ ...DIRECTORY, rows: unplacedRows }]
+              : [{ kind: 'failed', directory: 'wa-fixture-directory' } as const],
+          ),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts).toEqual(
+      [1, 2, 3, 4].map(R_COUNCIL).map((office) => ({
+        office,
+        method: 'state-directory',
+        checked: R_READ_AT,
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 2,
+        digest: zeroYieldDigest(office, 'state-directory', 'sourcedRoster', R_READ_AT),
+      })),
+    );
+    expect(JSON.stringify(attempts)).not.toMatch(/https?:|Counsel|Unplaced/u);
+
+    // Replaying the cached read stays deterministic; a failed refresh never emits zero-yield.
+    const next = await setup('2026-11-27T03:17:00.000Z', bucket);
+    expect((await runStage(module, next.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual(attempts);
+    const failed = await setup('2026-12-03T03:17:00.000Z', bucket);
+    expect((await runStage(module, failed.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual([]);
+
+    const officeObs = new Map([
+      [
+        R_COUNCIL(1),
+        {
+          unit: R_CITY,
+          district: null,
+          type: 'city-council',
+          seats: 1,
+          hits: 0,
+          due: null,
+          page: true,
+        },
+      ],
+    ]);
+    const reconciled = reconcile(
+      [],
+      attempts.filter((r) => r.office === R_COUNCIL(1)),
+      officeObs,
+      new Set(),
+      '2026-11-26',
+      1,
+    );
+    expect(reconciled.receipts).toHaveLength(1);
+    expect(reconciled.receipts[0]).toMatchObject({
+      method: 'state-directory',
+      outcome: 'zero_yield',
+      cost: 2,
+    });
+    const ranked = learn(
+      outcomes(STATE, reconciled.receipts),
+      {
+        state: STATE,
+        unit: R_CITY,
+        district: null,
+        office: R_COUNCIL(1),
+        seats: 1,
+        type: 'city-council',
+        field: 'sourcedRoster',
+      },
+      ['state-directory', 'body-page'],
+    );
+    expect(ranked[0]).toBe('body-page');
+  });
+
+  it('emits zero-yield roster-page attempts with cost for ambiguous or scanned s06-extract pages', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const checkedAt = '2026-11-25T07:15:00.000Z';
+    const unitSha = 'a'.repeat(64);
+    const holderRows: HolderRow[] = [
+      {
+        office_key: R_COUNCIL(1),
+        name: 'Avery Quill',
+        unit_sha256: unitSha,
+        url: R_SITE + 'roster-a',
+        quote: 'Avery Quill, District 1',
+        evidence_kind: 'page',
+        checked_at: checkedAt,
+      },
+      {
+        office_key: R_COUNCIL(1),
+        name: 'Morgan Vale',
+        unit_sha256: unitSha,
+        url: R_SITE + 'roster-b',
+        quote: 'Morgan Vale, District 1',
+        evidence_kind: 'page',
+        checked_at: checkedAt,
+      },
+      {
+        office_key: R_COUNCIL(2),
+        name: 'Scanned Name',
+        unit_sha256: unitSha,
+        url: R_SITE + 'scan.pdf',
+        quote: 'Scanned Name, District 2',
+        evidence_kind: 'scanned',
+        checked_at: checkedAt,
+      },
+    ];
+    await writeStageOutput(bucket, 's06-extract', STATE, {
+      [S06_EXTRACT_FILES.holders]: holderRows,
+    });
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => Promise.resolve([]),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts).toEqual([
+      {
+        office: R_COUNCIL(1),
+        method: 'roster-page',
+        checked: checkedAt,
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 2,
+        digest: zeroYieldDigest(R_COUNCIL(1), 'roster-page', 'sourcedRoster', checkedAt),
+      },
+      {
+        office: R_COUNCIL(2),
+        method: 'roster-page',
+        checked: checkedAt,
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 1,
+        digest: zeroYieldDigest(R_COUNCIL(2), 'roster-page', 'sourcedRoster', checkedAt),
+      },
+    ]);
+    expect(JSON.stringify(attempts)).not.toMatch(/https?:|Quill|Vale|Scanned/u);
+
+    const officeObs = new Map([
+      [
+        R_COUNCIL(1),
+        {
+          unit: R_CITY,
+          district: null,
+          type: 'city-council',
+          seats: 1,
+          hits: 0,
+          due: null,
+          page: true,
+        },
+      ],
+    ]);
+    const reconciled = reconcile(
+      [],
+      attempts.filter((r) => r.office === R_COUNCIL(1)),
+      officeObs,
+      new Set(),
+      '2026-11-26',
+      1,
+    );
+    expect(reconciled.receipts).toHaveLength(1);
+    const ranked = learn(
+      outcomes(STATE, reconciled.receipts),
+      {
+        state: STATE,
+        unit: R_CITY,
+        district: null,
+        office: R_COUNCIL(1),
+        seats: 1,
+        type: 'city-council',
+        field: 'sourcedRoster',
+      },
+      ['roster-page', 'state-directory'],
+    );
+    expect(ranked[0]).toBe('state-directory');
+  });
+
   it('observes accepted directory links once, excluding foreign hosts and failed refreshes', async () => {
     const { bucket, ctx } = await setup(DAY_1);
     await seedRosterInputs(bucket);
@@ -1788,6 +1997,22 @@ describe('stage 9 beside stage 9b (B4)', () => {
       officeholders: [...out.officeholders],
     });
     expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
+  });
+
+  it('prefers the unique city unit when a city directory row collides with a same-name township', () => {
+    const units = [
+      { source_key: 'census:991001', kind: 'city' as const, name: 'Ithaca city' },
+      { source_key: 'census:991002', kind: 'township' as const, name: 'Ithaca town' },
+    ];
+    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'city' }, units)).toBe('census:991001');
+    // Still refuses ambiguity when two cities share the same name or when kind is town.
+    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'town' }, units)).toBeNull();
+    expect(
+      directoryUnit({ unit_name: 'Ithaca', unit_kind: 'city' }, [
+        ...units,
+        { source_key: 'census:991003', kind: 'city' as const, name: 'Ithaca city' },
+      ]),
+    ).toBeNull();
   });
 });
 

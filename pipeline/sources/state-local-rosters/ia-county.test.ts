@@ -158,6 +158,19 @@ describe('Iowa county officers', () => {
       expect(read(page('', panel))).toEqual([]);
     const split = county('19155');
     expect(read(page('', council, split), day, split)).toEqual([]);
+    for (const heading of [
+      'Adair County Agricultural Extension Council',
+      'Adair Co. Extension Council',
+    ])
+      expect(
+        read(page('', council).replace('Adair County Agricultural Extension', heading)),
+      ).toHaveLength(9);
+    expect(countyRule(source, 'Adair Soil & Water Conservation District', '2028', day)?.type).toBe(
+      'soil-water-conservation-board',
+    );
+    expect(countyRule(source, 'Adair County Soil & Water', '2028', day)?.type).toBe(
+      'soil-water-conservation-board',
+    );
   });
   it('retains the written year only and requires the original check, quote, type, scope and boundary', () => {
     const { input, target, ref } = fixture();

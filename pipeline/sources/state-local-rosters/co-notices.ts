@@ -124,7 +124,8 @@ export type NoticeEvidence = z.infer<typeof NoticeEvidence>;
 // Some districts append an explicit board title in the Name field. Keep
 // the whole field in the stored notice and quotation, and parse only the
 // person's name for the holder. Never reverse or split comma names.
-const boardTitle = /^(?:(?:Vice )?President|Secretary|Treasurer|Chair|Director)$/iu;
+const boardTitle =
+  /^(?:(?:Vice[- ])?(?:President|Chair(?:man|woman|person)?)|Secretary(?:[/-]Treasurer)?|Treasurer|Director)$/iu;
 export function personOf(raw: string) {
   const ending = /(?:, ([A-Za-z /-]+)| \(([A-Za-z /-]+)\))$/u.exec(raw);
   const name =

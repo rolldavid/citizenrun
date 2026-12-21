@@ -186,6 +186,40 @@ describe('placeGroup', () => {
       key: 'ZZ|census:900010|city-council|004',
       label: '004',
     });
+    expect(placeGroup(group({ districtText: 'AT-LARGE' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|all',
+      label: null,
+    });
+    expect(placeGroup(group({ districtText: 'AT LARGE' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|all',
+      label: null,
+    });
+    expect(placeGroup(group({ districtText: 'CITYWIDE' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|all',
+      label: null,
+    });
+    expect(placeGroup(group({ districtText: 'C' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|c',
+      label: 'C',
+    });
+    expect(placeGroup(group({ districtText: '18TH DISTRICT' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|district-18',
+      label: 'DISTRICT 18',
+    });
+    expect(placeGroup(group({ districtText: 'FIRST WARD' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|ward-1',
+      label: 'WARD 1',
+    });
+    expect(placeGroup(group({ districtText: 'POST 3' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|post-3',
+      label: 'POST 3',
+    });
+    expect(
+      placeGroup(group({ districtText: 'WARD 2 POSITION 1' }), RULES, UNITS, 'ZZ'),
+    ).toMatchObject({
+      key: 'ZZ|census:900010|city-council|ward-2-position-1',
+      label: 'WARD 2 POSITION 1',
+    });
   });
 
   it('two units with one name in different counties are told apart by county', () => {
@@ -233,6 +267,14 @@ describe('placeGroup', () => {
       reason: 'label_unreadable',
     });
     expect(placeGroup(group({ districtText: '1234' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      reason: 'label_unreadable',
+    });
+    expect(
+      placeGroup(group({ districtText: 'AT LARGE POSITION 1' }), RULES, UNITS, 'ZZ'),
+    ).toMatchObject({
+      reason: 'label_unreadable',
+    });
+    expect(placeGroup(group({ districtText: 'G, AT-LARGE' }), RULES, UNITS, 'ZZ')).toMatchObject({
       reason: 'label_unreadable',
     });
   });
@@ -440,6 +482,44 @@ describe('inventoryOfficeSlug', () => {
     expect(inventoryOfficeSlug(key, [clerk], { text: 'Clerk', required: true })).toBe(
       'zz-fixture-township-clerk',
     );
+    // New England titles put the jurisdiction after a comma (`Registrar of voters, Avon town`).
+    const registrar = office({
+      slug: 'zz-fixture-registrar',
+      identity: 'census:900010|registrar|x',
+      office_type_id: 'township-officer',
+      title: 'Registrar of voters, Fixture town',
+    });
+    const townClerk = office({
+      slug: 'zz-fixture-clerk',
+      identity: 'census:900010|clerk|x',
+      office_type_id: 'township-officer',
+      title: 'Town clerk, Fixture town',
+    });
+    expect(
+      inventoryOfficeSlug(key, [registrar, townClerk], {
+        text: 'Registrar of voters',
+        required: true,
+      }),
+    ).toBe('zz-fixture-registrar');
+    // Exact prefix before the comma only: `Town Council member` never matches `Town Council member at large`.
+    const atLargeCouncil = office({
+      slug: 'zz-at-large',
+      identity: 'census:900010|at-large|x',
+      office_type_id: 'city-council',
+      title: 'Town Council member at large, Fixture town',
+    });
+    expect(
+      inventoryOfficeSlug('ZZ|census:900010|city-council|all', [atLargeCouncil], {
+        text: 'Town Council member',
+        required: true,
+      }),
+    ).toBeNull();
+    expect(
+      inventoryOfficeSlug('ZZ|census:900010|city-council|all', [atLargeCouncil], {
+        text: 'Town Council member at large',
+        required: true,
+      }),
+    ).toBe('zz-at-large');
   });
 
   it('a placeholder is never the office', () => {

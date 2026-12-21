@@ -8,6 +8,7 @@ import {
   countsOf,
   directoryRow,
   failureOf,
+  hasUnsafeComma,
   holderName,
   readFailure,
   rowCarriesContact,
@@ -68,7 +69,7 @@ export function mtaFact(target: MtaTarget, heading: string, name: string, title:
   if (
     !holder ||
     holder.full !== name ||
-    name.includes(',') ||
+    hasUnsafeComma(name, holder) ||
     reject.test(name) ||
     !mtaPrimary(title)
   )

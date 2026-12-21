@@ -133,6 +133,12 @@ it('requires a single named mayor in the correct government form and ignores con
     ['Robin Fixture', '<a>Robin Fixture</a>'],
   ] as const)
     expect(leagueMayor(html.replace(a, b), target, url, today)).toBeNull();
+  expect(
+    leagueMayor(html.replace('Robin Fixture', 'Robin Fixture, Jr.'), target, url, today)?.holder,
+  ).toMatchObject({ full: 'Robin Fixture, Jr.', suffix: 'jr' });
+  expect(
+    leagueMayor(html.replace('Robin Fixture', 'Fixture, Robin'), target, url, today),
+  ).toBeNull();
   expect(leagueMayor(html, target, url, '2027-11-01')).toBeNull();
 });
 

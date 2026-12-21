@@ -14,7 +14,7 @@ import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RosterRead, StoredDirectories } from './state.ts';
 
-const same = (name: string) => name.toLowerCase().replaceAll('’', "'");
+const same = (name: string) => name.toLowerCase().replaceAll('’', "'").replace(/[“”]/gu, '"');
 export function idPartySeats(input: {
   today: string;
   read: RosterRead<StoredDirectories>;

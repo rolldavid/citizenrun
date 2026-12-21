@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { learn, learner } from './learning.ts';
+import { learn, learner, yieldDiagnostics } from './learning.ts';
 import type { Outcome } from './learning.ts';
 
 const query = {
@@ -222,5 +222,98 @@ describe('office-specific ranking', () => {
     expect(learn([tested, first, first], one, reverse)).toEqual(methods);
     expect(learn([tested, first, { ...first, edition: 'second' }], one, methods)).toEqual(reverse);
     expect(learn([tested, first, { ...first, verified: 0 }], one, reverse)).toEqual(methods);
+  });
+});
+
+describe('per-method yield efficiency and zero-yield hotspot diagnostics (ENG-08)', () => {
+  it('summarizes method yield/cost and surfaces top (state, method) zero-yield repair targets', () => {
+    const conflict = outcome('body-page', 5, {
+      state: 'TX',
+      edition: 'dup',
+      attempted: 10,
+      cost: 10,
+    });
+    const history: Outcome[] = [
+      outcome('body-page', 2, { state: 'TX', edition: 'e1', attempted: 10, rejected: 1, cost: 8 }),
+      outcome('body-page', 0, { state: 'CA', edition: 'e1', attempted: 6, rejected: 0, cost: 6 }),
+      outcome('state-directory', 12, {
+        state: 'TX',
+        edition: 'e1',
+        attempted: 15,
+        rejected: 0,
+        cost: 3,
+      }),
+      outcome('roster-page', 0, {
+        state: 'IA',
+        edition: 'e1',
+        attempted: 4,
+        rejected: 0,
+        cost: 0,
+      }),
+      // Duplicate receipt counted once; conflicting receipt quarantined.
+      outcome('roster-page', 0, {
+        state: 'IA',
+        edition: 'e1',
+        attempted: 4,
+        rejected: 0,
+        cost: 0,
+      }),
+      conflict,
+      { ...conflict, verified: 1 },
+    ];
+    const report = yieldDiagnostics(history, { topHotspots: 2 });
+    expect(report.byMethod).toEqual([
+      {
+        method: 'body-page',
+        attempted: 16,
+        verified: 2,
+        zeroYield: 13,
+        rejected: 1,
+        totalCost: 14,
+        yieldPerCost: 0.1429,
+      },
+      {
+        method: 'state-directory',
+        attempted: 15,
+        verified: 12,
+        zeroYield: 3,
+        rejected: 0,
+        totalCost: 3,
+        yieldPerCost: 4,
+      },
+      {
+        method: 'roster-page',
+        attempted: 4,
+        verified: 0,
+        zeroYield: 4,
+        rejected: 0,
+        totalCost: 0,
+        yieldPerCost: null,
+      },
+    ]);
+    expect(report.topZeroYieldHotspots).toEqual([
+      {
+        state: 'TX',
+        method: 'body-page',
+        attempted: 10,
+        verified: 2,
+        zeroYield: 7,
+        rejected: 1,
+        totalCost: 8,
+        zeroYieldRate: 0.7,
+      },
+      {
+        state: 'CA',
+        method: 'body-page',
+        attempted: 6,
+        verified: 0,
+        zeroYield: 6,
+        rejected: 0,
+        totalCost: 6,
+        zeroYieldRate: 1,
+      },
+    ]);
+    // Privacy check (D-116): no unit keys, districts, or URLs in diagnostics.
+    expect(JSON.stringify(report)).not.toMatch(/district:one|https?:/u);
   });
 });

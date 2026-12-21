@@ -1,7 +1,10 @@
 import { BundlePointerSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
+import { StageMetaSchema } from '../lib/runner.ts';
 import { fixtureContext } from '../owner-saves/__fixtures__/zz-fixtures.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { writeStageOutput } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   AFTER_AS_OF,
@@ -11,6 +14,7 @@ import {
   editionRows,
   writeBundle,
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
+import { ATTEMPTS_FILE, zeroYieldDigest } from './collection/attempts.ts';
 import { bit, PlanSchema, planKey } from './collection/engine.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
 import {
@@ -383,6 +387,126 @@ describe('scheduled office evidence', () => {
       'b',
     ]);
     expect(prioritizeBodies(bodies, new Map())).toEqual(bodies);
+  });
+
+  it('surfaces per-method yield efficiency and top zero-yield hotspots in collection.engine_health without leaking PII', async () => {
+    const bucket = await bundle();
+    const checked = '2027-04-20T08:00:00.000Z';
+    const checks = [
+      'local',
+      'judges',
+      'directories',
+      'rosters',
+      'photos',
+      'member_types',
+      'wikidata',
+    ].map((name) => ({ name, passed: true, detail: 'ok' }));
+    const seedAttempts = async (
+      state: string,
+      attempts: readonly Record<string, unknown>[],
+    ): Promise<void> => {
+      await writeStageOutput(bucket, 's09-local', state, { [ATTEMPTS_FILE]: attempts });
+      const meta = await bucket.getJson(bucketKeys.stageMeta('s09-local', state), StageMetaSchema);
+      if (!meta) throw new Error('Missing stage meta');
+      await bucket.putJson(
+        bucketKeys.stageMeta('s09-local', state),
+        { ...meta, checks },
+        StageMetaSchema,
+      );
+    };
+    await seedAttempts('KY', [
+      {
+        office: 'ky-fixture-house-1',
+        method: 'body-page',
+        checked,
+        digest: zeroYieldDigest('ky-fixture-house-1', 'body-page', 'sourcedRoster', checked),
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 3,
+      },
+      {
+        office: 'ky-fixture-clerk-1',
+        method: 'state-directory',
+        checked,
+        digest: zeroYieldDigest('ky-fixture-clerk-1', 'state-directory', 'sourcedRoster', checked),
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 1,
+      },
+    ]);
+    await seedAttempts('WA', [
+      {
+        office: 'wa-fixture-council-1',
+        method: 'roster-page',
+        checked,
+        digest: zeroYieldDigest('wa-fixture-council-1', 'roster-page', 'sourcedRoster', checked),
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 2,
+      },
+    ]);
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+    const { log, lines } = captureLogger();
+    const result = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    const event = lines.find((line) => line.parsed.event === 'collection.engine_health')?.parsed;
+    expect(event).toMatchObject({
+      zeroYieldReceipts: 3,
+      totalCost: 6,
+    });
+    expect(result.engineHealth.methodYield).toEqual([
+      {
+        method: 'body-page',
+        attempted: 1,
+        verified: 0,
+        zeroYield: 1,
+        rejected: 0,
+        totalCost: 3,
+        yieldPerCost: 0,
+      },
+      {
+        method: 'roster-page',
+        attempted: 1,
+        verified: 0,
+        zeroYield: 1,
+        rejected: 0,
+        totalCost: 2,
+        yieldPerCost: 0,
+      },
+      {
+        method: 'state-directory',
+        attempted: 1,
+        verified: 0,
+        zeroYield: 1,
+        rejected: 0,
+        totalCost: 1,
+        yieldPerCost: 0,
+      },
+    ]);
+    expect(result.engineHealth.topZeroYieldHotspots[0]).toEqual({
+      state: 'KY',
+      method: 'body-page',
+      attempted: 1,
+      verified: 0,
+      zeroYield: 1,
+      rejected: 0,
+      totalCost: 3,
+      zeroYieldRate: 1,
+    });
+    expect(result.markdown).toContain('#### Method yield efficiency');
+    expect(result.markdown).toContain('#### Top zero-yield repair targets');
+    expect(result.markdown).toContain('| KY | body-page | 1 | 0 | 0 | 3 | 100.0% |');
+    expect(result.markdown).toContain('| WA | roster-page | 1 | 0 | 0 | 2 | 100.0% |');
+    expect(result.markdown).not.toMatch(/https?:|fixture:|ky-fixture-/u);
+    expect(JSON.stringify(result.engineHealth)).not.toMatch(/https?:|fixture:|ky-fixture-/u);
   });
 });
 

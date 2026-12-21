@@ -1,0 +1,14 @@
+{
+  "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+  "fetchedAt": "2026-12-21T07:57:09.442Z",
+  "sha256": "c937d527252778bde250f37152b02241207f1e3d59ea3e2d132800d0205fce84",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "ba68383847e6b9bd58c3191ebd3ee0a6c282f0ed78a161c7efa5eb1d18426ead",
+  "transformations": [
+    "cut to the header and the 4 cover rows (every amendment) of the 2 Form 460 filings of the statewide fixture receipts, in file order",
+    "redacted: replaced by fixture values: CAND_CITY, CAND_EMAIL, CAND_PHON, CAND_ST, CAND_ZIP4, FILER_CITY, FILER_FAX, FILER_PHON, FILER_ST, FILER_ZIP4, FILE_EMAIL, TRES_CITY, TRES_NAMF",
+    "redacted: TRES_NAML, TRES_PHON, TRES_ST, TRES_ZIP4",
+    "redacted: emptied: AMENDEXP_1",
+    "committee and candidate names, office codes, dates and filing ids are as filed"
+  ]
+}

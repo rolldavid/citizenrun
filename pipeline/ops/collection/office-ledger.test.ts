@@ -168,6 +168,57 @@ describe('office collection instructions', () => {
     expect(read(book, 'sourcedRoster', 1)?.review).toBe('free');
     expect(read(book, 'sourcedRoster', 1)?.rule).not.toBe('verify-single-chair');
   });
+  it('accepts verified pay and calendar check timestamps in the published ledger schema', () => {
+    const observed: Observation = {
+      ...office,
+      hits:
+        office.hits |
+        bit('paySignal') |
+        bit('citedPay') |
+        bit('upcoming') |
+        bit('track') |
+        bit('filingDestination') |
+        bit('cutoffTime'),
+      evidence: {
+        pay: {
+          office: 'mayor',
+          unit: office.unit,
+          type: office.type,
+          district: null,
+          seats: 1,
+          checked: first.day,
+          unpaid: true,
+          from: 'statute',
+        },
+        calendar: {
+          office: 'mayor',
+          unit: office.unit,
+          type: office.type,
+          district: null,
+          seats: 1,
+          fields: {
+            upcoming: first.day,
+            track: first.day,
+            filingDestination: first.day,
+            cutoffTime: first.day,
+          },
+        },
+      },
+    };
+    const { book } = buildLedger(first, data(observed), null);
+    expect(LedgerSchema.parse(book)).toEqual(book);
+    for (const field of [
+      'paySignal',
+      'citedPay',
+      'unpaid',
+      'upcoming',
+      'track',
+      'filingDestination',
+      'cutoffTime',
+    ] as const) {
+      expect(read(book, field)?.lastVerified).toBe(first.day);
+    }
+  });
 });
 
 describe('source channels in office ledgers', () => {

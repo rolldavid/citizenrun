@@ -88,6 +88,15 @@ describe('records', () => {
       slug: 'zz-fixtureville-city-council-district-2',
       seatLabel: 'District 2',
     });
+    const places: readonly LocalOffice[] = [
+      city('zz-fixtureville-city-council-place-1', 'city-council', 'Place 1'),
+      city('zz-fixtureville-city-council-place-2', 'city-council', 'Place 2'),
+    ];
+    expect(seatLabel(record('Council Member, Place 2'))).toBe('Place 2');
+    expect(matchRecord(record('Council Member, Place 2'), places)).toEqual({
+      slug: 'zz-fixtureville-city-council-place-2',
+      seatLabel: 'Place 2',
+    });
   });
 
   it('an at-large body takes every seat record', () => {

@@ -124,6 +124,20 @@ describe('Kentucky conservation district supervisors', () => {
     expect(conservationRows([[...sheet(), cell(198, 69, '(2028)')]], book, day)).toBeNull();
     expect(conservationRows([sheet().slice(0, -1)], book, day)).toBeNull();
     expect(conservationRows([sheet()], book, '2027-05-01')).toBeNull();
+    expect(
+      conservationRows(
+        [sheet().map((c) => (c.str === 'Taylor Model' ? { ...c, str: 'Taylor Model, Jr.' } : c))],
+        book,
+        day,
+      )?.map((r) => r.holder?.suffix),
+    ).toContain('jr');
+    expect(
+      conservationRows(
+        [sheet().map((c) => (c.str === 'Taylor Model' ? { ...c, str: 'Model, Taylor' } : c))],
+        book,
+        day,
+      ),
+    ).toBeNull();
     for (const [from, to] of [
       ['Adair County Conservation District', 'Other District'],
       ['Supervisors & Term Ending', 'Board Candidates'],

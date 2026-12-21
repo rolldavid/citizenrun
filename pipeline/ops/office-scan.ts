@@ -35,7 +35,10 @@ import { payClaim, type PayClaim } from '../pay/evidence.ts';
 import { payFeedback } from './collection/pay-feedback.ts';
 import { calendarFeedback } from './collection/calendar-feedback.ts';
 import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import { outcomes } from './collection/feedback.ts';
 import type { Observation } from './collection/feedback.ts';
+import { yieldDiagnostics } from './collection/learning.ts';
+import type { Outcome } from './collection/learning.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
 import { reachReport } from './office-reach.ts';
@@ -636,6 +639,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   let verifiedReceipts = 0;
   let rejectedReceipts = 0;
   let zeroYieldReceipts = 0;
+  const allOutcomes: Outcome[] = [];
   const starvedByRoute = new Map<
     string,
     { lane: string; method: string; field: string; overdue: number; oldest: string; scopes: number }
@@ -705,6 +709,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           else if (r.outcome === 'zero_yield') zeroYieldReceipts++;
           else verifiedReceipts++;
         }
+        allOutcomes.push(...outcomes(code, feedback.plan.receipts));
         if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
@@ -750,9 +755,12 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           for (const [unit, score] of ledger.scores)
             ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
           scores = ranked;
-        } catch {
+        } catch (error) {
           incomplete.push(code);
-          ctx.log.warn('collection.office_ledger_unavailable', { state: code });
+          ctx.log.warn('collection.office_ledger_unavailable', {
+            state: code,
+            errorClass: error instanceof Error ? error.name.slice(0, 100) : 'UnknownError',
+          });
         }
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
       } catch {
@@ -864,7 +872,10 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         a.method.localeCompare(b.method),
     )
     .slice(0, 10);
-  ctx.log.info('collection.engine_health', {
+  const diagnostics = yieldDiagnostics(allOutcomes, { topHotspots: 10 });
+  const totalCost =
+    Math.round(diagnostics.byMethod.reduce((sum, row) => sum + row.totalCost, 0) * 10_000) / 10_000;
+  const engineHealth = {
     version,
     day,
     noReaderDue,
@@ -873,8 +884,12 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     verifiedReceipts,
     rejectedReceipts,
     zeroYieldReceipts,
+    totalCost,
     starvedRoutes: starvedByRoute.size,
-  });
+    methodYield: diagnostics.byMethod,
+    topZeroYieldHotspots: diagnostics.topZeroYieldHotspots,
+  };
+  ctx.log.info('collection.engine_health', engineHealth);
   lines.push(
     '',
     '### Engine health and starvation',
@@ -885,7 +900,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       String(rejectedReceipts) +
       ' rejected, ' +
       String(zeroYieldReceipts) +
-      ' zero-yield. Due checks without an automated reader (`source-review`): ' +
+      ' zero-yield (total measured cost: ' +
+      String(totalCost) +
+      '). Due checks without an automated reader (`source-review`): ' +
       String(noReaderDue) +
       ' (' +
       String(noReaderOverdue) +
@@ -900,6 +917,32 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       ...topStarved.map(
         (r) =>
           `| ${r.lane} | ${r.method} | ${r.field} | ${String(r.scopes)} | ${String(r.overdue)} | ${r.oldest} |`,
+      ),
+    );
+  }
+  if (diagnostics.byMethod.length) {
+    lines.push(
+      '',
+      '#### Method yield efficiency',
+      '',
+      '| Method | Verified | Zero-yield | Rejected | Total cost | Yield / cost |',
+      '|---|---:|---:|---:|---:|---:|',
+      ...diagnostics.byMethod.map(
+        (r) =>
+          `| ${r.method} | ${String(r.verified)} | ${String(r.zeroYield)} | ${String(r.rejected)} | ${String(r.totalCost)} | ${r.yieldPerCost === null ? '—' : r.yieldPerCost.toFixed(2)} |`,
+      ),
+    );
+  }
+  if (diagnostics.topZeroYieldHotspots.length) {
+    lines.push(
+      '',
+      '#### Top zero-yield repair targets',
+      '',
+      '| State | Method | Zero-yield | Verified | Rejected | Total cost | Zero-yield rate |',
+      '|---|---|---:|---:|---:|---:|---:|',
+      ...diagnostics.topZeroYieldHotspots.map(
+        (h) =>
+          `| ${h.state} | ${h.method} | ${String(h.zeroYield)} | ${String(h.verified)} | ${String(h.rejected)} | ${String(h.totalCost)} | ${(h.zeroYieldRate * 100).toFixed(1)}% |`,
       ),
     );
   }
@@ -964,5 +1007,5 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     ctx.log.warn('collection.forms_unavailable');
     lines.push('', 'Filing form reconciliation unavailable. The last verified report is retained.');
   }
-  return { markdown: lines.join('\n') + '\n', missing, unavailable };
+  return { markdown: lines.join('\n') + '\n', missing, unavailable, engineHealth };
 }

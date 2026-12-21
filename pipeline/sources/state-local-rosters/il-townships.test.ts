@@ -113,6 +113,8 @@ describe('Illinois township registers', () => {
       expect(parseAdamsTownships(changed, 'Trustees', today)?.rows ?? []).toHaveLength(0);
     }
     expect(rows('Trustees', people.slice(1))).toHaveLength(0);
+    expect(rows('Trustees', ['Taylor Sample, Jr.', ...people.slice(1)])).toHaveLength(4);
+    expect(rows('Trustees', ['Sample, Taylor', ...people.slice(1)])).toHaveLength(0);
     expect(rows('Assessors', ['Rory Tester'])).toHaveLength(0);
     expect(parseAdamsTownships(page, 'Trustees', '2029-01-01')).toBeNull();
   });

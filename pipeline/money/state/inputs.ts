@@ -35,7 +35,10 @@ import { nicknameHit } from './join.ts';
 import type { Chamber } from './types.ts';
 
 export type StatePerson = {
-  /** openstates:<id> for an officeholder; filing:<filing key> for a filed candidate (F9). */
+  /**
+   * openstates:<id> for a legislator; a statewide holder's key as s09-people writes it
+   * (openstates:, wikidata: or roster:); filing:<filing key> for a filed candidate (F9).
+   */
   readonly personKey: string;
   readonly role: 'officeholder' | 'candidate' | 'both';
   /** B-people name or the filing's raw name; read for the draft only. */
@@ -43,7 +46,13 @@ export type StatePerson = {
   readonly firstName: string | null;
   readonly lastName: string | null;
   readonly officeKey: string;
-  readonly chamber: Chamber;
+  /** The person's chamber; null for a statewide person. */
+  readonly chamber: Chamber | null;
+  /**
+   * The office's office_type_id. Every person the run reads carries it; it is optional only so a
+   * person built by hand for a legislative seat stays valid.
+   */
+  readonly officeTypeId?: string;
   readonly district: number | null;
   /** '<office slug>|<election date>|<election kind>' for a filed candidate. */
   readonly raceKey: string | null;
@@ -53,7 +62,7 @@ export type StatePerson = {
   readonly electionYear: number | null;
 };
 
-type StageInput = 's02-known' | 's04-expand' | 's08-filings';
+type StageInput = 's02-known' | 's04-expand' | 's08-filings' | 's09-people';
 
 // ---------------------------------------------------------------------------------------------
 // The pure rules
@@ -64,12 +73,36 @@ const COVERED_TYPES: Readonly<Record<string, Chamber>> = {
   'state-senate': 'senate',
 };
 
+/**
+ * The elected statewide office types a state scope covers when its scopes.yaml entry says
+ * `statewide: true` (PIPE-money "Who is covered"). Data the run reads, never a test of a state.
+ */
+export const STATE_SCOPE_STATEWIDE_TYPES: readonly string[] = [
+  'governor',
+  'statewide-executive-other',
+  'attorney-general',
+  'secretary-of-state',
+  'state-treasurer',
+  'insurance-commissioner',
+  'labor-commissioner',
+  'utility-commission',
+  'oil-gas-land-commission',
+  'state-education-board',
+  'state-appellate-judge',
+];
+
+const STATEWIDE_TYPES: ReadonlySet<string> = new Set(STATE_SCOPE_STATEWIDE_TYPES);
+
 /** A state legislative district's GEOID: the state FIPS code and the label padded to three characters. */
 const DISTRICT_KEY = /^tiger:sld[lu]:\d{2}(\d{3})$/u;
 
 const NOT_RUNNING: ReadonlySet<string> = new Set(['withdrawn', 'disqualified']);
 
-type CoveredOffice = { readonly chamber: Chamber; readonly district: number | null };
+type CoveredOffice = {
+  readonly chamber: Chamber | null;
+  readonly district: number | null;
+  readonly officeTypeId: string;
+};
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -97,39 +130,17 @@ function namesAgree(
   return nicknameHit(holder.firstName, filing.raw.first_name, null, filingNickname, pairs);
 }
 
-/** The state's covered persons from rows already read; sorted by person key. */
-export function buildStatePersons(input: {
-  state: string;
-  today: string;
-  offices: readonly BOffice[];
-  officeholders: readonly BOfficeholder[];
-  people: readonly BPerson[];
-  filings: readonly BFiling[];
-  elections: readonly BElection[];
-  pairs: ReadonlySet<string>;
-}): StatePerson[] {
-  const jurisdiction = `state:${input.state}`;
-  const covered = new Map<string, CoveredOffice>();
-  for (const office of input.offices) {
-    const chamber = COVERED_TYPES[office.office_type_id];
-    if (chamber === undefined || office.jurisdiction_key !== jurisdiction) {
-      continue;
-    }
-    const digits = DISTRICT_KEY.exec(office.district_key)?.[1];
-    covered.set(office.slug, {
-      chamber,
-      district: digits === undefined ? null : Number(digits),
-    });
-  }
-  const people = new Map(input.people.map((person) => [person.source_key, person]));
-
-  // Officeholders: the current holders of a covered office who have a people row.
-  const holders = new Map<string, StatePerson>();
-  for (const row of [...input.officeholders].sort((a, b) =>
-    byteOrder(a.source_key, b.source_key),
-  )) {
+/** The current holders of the covered offices who have a people row, keyed by person key; the first row of a person wins. */
+function addHolders(
+  holders: Map<string, StatePerson>,
+  covered: ReadonlyMap<string, CoveredOffice>,
+  officeholders: readonly BOfficeholder[],
+  people: readonly BPerson[],
+): void {
+  const byKey = new Map(people.map((person) => [person.source_key, person]));
+  for (const row of [...officeholders].sort((a, b) => byteOrder(a.source_key, b.source_key))) {
     const office = covered.get(row.office_key);
-    const person = people.get(row.person_key);
+    const person = byKey.get(row.person_key);
     if (row.until !== null || office === undefined || person === undefined) {
       continue;
     }
@@ -144,12 +155,71 @@ export function buildStatePersons(input: {
       lastName: person.last_name,
       officeKey: row.office_key,
       chamber: office.chamber,
+      officeTypeId: office.officeTypeId,
       district: office.district,
       raceKey: null,
       electionKey: null,
       electionYear: null,
     });
   }
+}
+
+/**
+ * The state's covered persons from rows already read; sorted by person key. The legislature's
+ * offices, holders and people come from stage 2; with `statewide`, the statewide offices of
+ * `statewideOffices` (stage 4) and their holders and people from stage 9 are covered too.
+ */
+export function buildStatePersons(input: {
+  state: string;
+  today: string;
+  offices: readonly BOffice[];
+  officeholders: readonly BOfficeholder[];
+  people: readonly BPerson[];
+  filings: readonly BFiling[];
+  elections: readonly BElection[];
+  pairs: ReadonlySet<string>;
+  statewide?: boolean;
+  statewideOffices?: readonly BOffice[];
+  statewideHolders?: readonly BOfficeholder[];
+  statewidePeople?: readonly BPerson[];
+}): StatePerson[] {
+  const jurisdiction = `state:${input.state}`;
+  const legislature = new Map<string, CoveredOffice>();
+  for (const office of input.offices) {
+    const chamber = COVERED_TYPES[office.office_type_id];
+    if (chamber === undefined || office.jurisdiction_key !== jurisdiction) {
+      continue;
+    }
+    const digits = DISTRICT_KEY.exec(office.district_key)?.[1];
+    legislature.set(office.slug, {
+      chamber,
+      district: digits === undefined ? null : Number(digits),
+      officeTypeId: office.office_type_id,
+    });
+  }
+  const statewide = new Map<string, CoveredOffice>();
+  if (input.statewide === true) {
+    for (const office of input.statewideOffices ?? []) {
+      if (
+        !STATEWIDE_TYPES.has(office.office_type_id) ||
+        office.jurisdiction_key !== jurisdiction ||
+        legislature.has(office.slug)
+      ) {
+        continue;
+      }
+      statewide.set(office.slug, {
+        chamber: null,
+        district: null,
+        officeTypeId: office.office_type_id,
+      });
+    }
+  }
+  const covered = new Map<string, CoveredOffice>([...legislature, ...statewide]);
+
+  // Officeholders: the current holders of a covered office who have a people row.
+  const holders = new Map<string, StatePerson>();
+  addHolders(holders, legislature, input.officeholders, input.people);
+  addHolders(holders, statewide, input.statewideHolders ?? [], input.statewidePeople ?? []);
 
   // Filed candidates: running, for a covered office, in an election on or after today. The
   // earliest election first, so an officeholder who filed twice takes the nearest race.
@@ -206,6 +276,7 @@ export function buildStatePersons(input: {
       lastName: filing.raw.last_name,
       officeKey,
       chamber: office.chamber,
+      officeTypeId: office.officeTypeId,
       district: office.district,
       ...race,
     });
@@ -252,11 +323,17 @@ async function stageFiles<T extends Record<string, unknown[]>>(
   return Object.values(files).some((rows) => rows === null) ? null : (files as T);
 }
 
-/** The state's covered persons from stages 2, 4 and 8; a stage with no complete output is listed in `missing`. */
+/**
+ * The state's covered persons from stages 2, 4 and 8, and with `statewide` stage 9's statewide
+ * holders; a stage with no complete output is listed in `missing`. Stage 9 is read only when the
+ * state's scope entry says `statewide: true`.
+ */
 export async function loadStatePersons(
   ctx: RunContext,
   state: string,
+  opts: { readonly statewide?: boolean } = {},
 ): Promise<{ persons: StatePerson[]; missing: readonly StageInput[] }> {
+  const statewide = opts.statewide === true;
   const missing: StageInput[] = [];
   const known = await stageFiles<{
     offices: BOffice[];
@@ -270,12 +347,14 @@ export async function loadStatePersons(
   if (known === null) {
     missing.push('s02-known');
   }
-  const expand = await stageFiles<{ elections: BElection[] }>(
+  const expand = await stageFiles<{ elections: BElection[]; offices: BOffice[] }>(
     ctx,
     's04-expand',
     state,
     async () => ({
       elections: await stageFile(ctx, 's04-expand', state, 'elections', BElectionSchema),
+      // The statewide offices; the legislature's come from stage 2.
+      offices: statewide ? await stageFile(ctx, 's04-expand', state, 'offices', BOfficeSchema) : [],
     }),
   );
   if (expand === null) {
@@ -284,6 +363,27 @@ export async function loadStatePersons(
   const filings = await loadStateFilings(ctx, state);
   if (filings === null) {
     missing.push('s08-filings');
+  }
+  let holders: { officeholders: BOfficeholder[]; people: BPerson[] } | null = null;
+  if (statewide) {
+    holders = await stageFiles<{ officeholders: BOfficeholder[]; people: BPerson[] }>(
+      ctx,
+      's09-people',
+      state,
+      async () => ({
+        officeholders: await stageFile(
+          ctx,
+          's09-people',
+          state,
+          'officeholders',
+          BOfficeholderSchema,
+        ),
+        people: await stageFile(ctx, 's09-people', state, 'people', BPersonSchema),
+      }),
+    );
+    if (holders === null) {
+      missing.push('s09-people');
+    }
   }
   const { pairs } = await loadNicknamePairs(ctx);
   return {
@@ -296,6 +396,10 @@ export async function loadStatePersons(
       filings: filings ?? [],
       elections: expand?.elections ?? [],
       pairs,
+      statewide,
+      statewideOffices: expand?.offices ?? [],
+      statewideHolders: holders?.officeholders ?? [],
+      statewidePeople: holders?.people ?? [],
     }),
     missing,
   };

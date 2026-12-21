@@ -109,6 +109,8 @@ describe('Minnesota county township registers', () => {
       read(table().map((it) => (it.str === a ? { ...it, str: b } : it)));
     for (const replacement of ['Vacant Seat', 'Private Seat 123', 'Acting Supervisor'])
       expect(change('Terry Fixture', replacement)).toHaveLength(2);
+    expect(change('Terry Fixture', 'Terry Fixture, Jr.')).toHaveLength(5);
+    expect(change('Terry Fixture', 'Fixture, Terry')).toHaveLength(2);
     expect(change('Terry Fixture', 'River Example')).toHaveLength(0);
     expect(change('Clerk', 'Clerk-Treasurer')).toHaveLength(0);
     expect(change('2024-2027', '2023-2026')).toHaveLength(2);

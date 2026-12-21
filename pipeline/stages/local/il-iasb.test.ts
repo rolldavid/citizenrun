@@ -247,6 +247,8 @@ describe('IASB membership directory', () => {
       ['SD 7, Example County', 'SD 7 Example Co'],
       ['Example ESD 7-5', 'Example ESD 7.5'],
       ['Example School District 7-5', 'Example SD 7 1/2'],
+      ['St. Charles CUSD 303', 'Saint Charles CUSD 303'],
+      ['Alpha & Beta CUSD 7', 'Alpha and Beta CUSD 7'],
     ] as const)
       expect(iasbKey(a)).toBe(iasbKey(b));
     for (const [a, b] of [

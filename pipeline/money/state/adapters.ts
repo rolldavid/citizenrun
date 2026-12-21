@@ -2,17 +2,26 @@
 // the order wa-pdc, tx-tec, va-elect, nc-sbe-cf, la-ethics, then every later state adapter in
 // ascending order of state code. Two entries for one state, or an entry whose id is not
 // `<st>-<agency>` for its own state, fail at load.
+import { arSosEntry } from '../../sources/states/ar-sos.ts';
+import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
+import { ksSosEntry } from '../../sources/states/ks-sos.ts';
+import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
+import { ndSosEntry } from '../../sources/states/nd-sos.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
+import { utLtgovEntry } from '../../sources/states/ut-ltgov.ts';
 import { vaElectEntry } from '../../sources/states/va-elect.ts';
+import { vtSosEntry } from '../../sources/states/vt-sos.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
+import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
+import { wySosEntry } from '../../sources/states/wy-sos.ts';
 import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateAdapterEntry } from './types.ts';
 
@@ -74,12 +83,21 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   vaElectEntry,
   ncSbeCfEntry,
   laEthicsEntry,
+  arSosEntry,
+  azSosEntry,
   caCalaccessEntry,
   iaEcdbEntry,
+  ksSosEntry,
+  kyKrefEntry,
   maOcpfEntry,
   mnCfbEntry,
+  ndSosEntry,
   nyBoeEntry,
   paDosEntry,
+  utLtgovEntry,
+  vtSosEntry,
+  wiEthicsEntry,
+  wySosEntry,
 ];
 
 assertAdapterRegistry(STATE_ADAPTERS);

@@ -154,11 +154,14 @@
 - { state: MA, office: STATE HOUSE, office_type_id: state-house }
 - { state: MA, office: STATE SENATE, office_type_id: state-senate }
 - { state: MD, office: JUDGE OF THE CIRCUIT COURT, office_type_id: trial-judge }
+- { state: MD, office: STATE HOUSE, office_type_id: state-house }
+- { state: MD, office: STATE SENATE, office_type_id: state-senate }
 - { state: ME, office: GOVERNOR, office_type_id: governor }
 - { state: ME, office: STATE HOUSE, office_type_id: state-house }
 - { state: ME, office: STATE SENATE, office_type_id: state-senate }
 - { state: MI, office: JUSTICE OF THE SUPREME COURT, office_type_id: state-appellate-judge }
 - { state: MI, office: STATE HOUSE, office_type_id: state-house }
+- { state: MI, office: STATE SENATE, office_type_id: state-senate }
 - { state: MN, office: ASSOCIATE JUSTICE - SUPREME COURT, office_type_id: state-appellate-judge }
 - { state: MN, office: ASSOCIATE JUSTICE - SUPREME COURT 3, office_type_id: state-appellate-judge }
 - { state: MN, office: ASSOCIATE JUSTICE - SUPREME COURT 6, office_type_id: state-appellate-judge }

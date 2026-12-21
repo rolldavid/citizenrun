@@ -14,12 +14,32 @@ const label = z
   .string()
   .max(80)
   .regex(/^[A-Za-z][A-Za-z '.-]*$/);
+const ALLOWED_TITLES = [
+  'Supervisor',
+  'Township Supervisor',
+  'Mayor',
+  'City Mayor',
+  'Village Mayor',
+  'President',
+  'Village President',
+  'Board President',
+  'Library Board President',
+  'Clerk',
+  'Township Clerk',
+  'City Clerk',
+  'Village Clerk',
+  'Treasurer',
+  'City Treasurer',
+] as const;
+const TITLE_CANONICAL = new Map<string, (typeof ALLOWED_TITLES)[number]>(
+  ALLOWED_TITLES.map((t) => [t.toLowerCase(), t]),
+);
 export const IllinoisOfficer = z.strictObject({
   county: label,
   unit: label,
   code,
   kind: z.enum(['Township', 'City', 'Village', 'Public Library District']),
-  title: z.enum(['Supervisor', 'Mayor', 'President', 'Clerk', 'Treasurer']),
+  title: z.enum(ALLOWED_TITLES),
   role: z.enum(['CEO', 'CFO']),
   first: label,
   last: label,
@@ -49,24 +69,51 @@ const roles = {
   'Public Library District': { number: '10', title: 'President' },
 } as const;
 
-// 65 ILCS 5/1-1-2.1 permits this title for a village president. Keep
-// the reported title in evidence and compare both spellings for conflicts.
+// 65 ILCS 5/1-1-2.1 permits Mayor for a village president. Unit-prefixed forms
+// are unambiguous only for their own government kind. Keep the reported title
+// in evidence and compare canonical titles for conflicts.
 export function illinoisTitle(kind: IllinoisOfficer['kind'], title: string) {
-  return kind === 'Village' && title.toLowerCase() === 'mayor' ? 'President' : title;
+  const lower = title.toLowerCase();
+  if (kind === 'Township') {
+    if (lower === 'supervisor' || lower === 'township supervisor') return 'Supervisor';
+    if (lower === 'clerk' || lower === 'township clerk') return 'Clerk';
+    return title;
+  }
+  if (kind === 'City') {
+    if (lower === 'mayor' || lower === 'city mayor') return 'Mayor';
+    if (lower === 'clerk' || lower === 'city clerk') return 'Clerk';
+    if (lower === 'treasurer' || lower === 'city treasurer') return 'Treasurer';
+    return title;
+  }
+  if (kind === 'Village') {
+    if (
+      lower === 'president' ||
+      lower === 'village president' ||
+      lower === 'mayor' ||
+      lower === 'village mayor'
+    )
+      return 'President';
+    if (lower === 'clerk' || lower === 'village clerk') return 'Clerk';
+    return title;
+  }
+  if (lower === 'president' || lower === 'board president' || lower === 'library board president')
+    return 'President';
+  return title;
 }
 
 export function validOfficer(r: IllinoisOfficer) {
   const record = roles[r.kind];
+  const canonical = illinoisTitle(r.kind, r.title);
   const full = r.first + ' ' + r.last;
   const name = holderName(full);
   return (
     r.code.endsWith('/' + record.number) &&
     (r.kind === 'Township'
-      ? r.title === 'Supervisor' || r.title === 'Clerk'
+      ? canonical === 'Supervisor' || canonical === 'Clerk'
       : r.role === 'CEO'
-        ? illinoisTitle(r.kind, r.title) === record.title
-        : (r.kind !== 'Public Library District' && r.title === 'Clerk') ||
-          (r.kind === 'City' && r.title === 'Treasurer')) &&
+        ? canonical === record.title
+        : (r.kind !== 'Public Library District' && canonical === 'Clerk') ||
+          (r.kind === 'City' && canonical === 'Treasurer')) &&
     !looksPersonal(officerText(r)) &&
     name?.full === full &&
     name.first === r.first &&
@@ -124,22 +171,22 @@ export function illinoisOfficials(csv: string) {
     const found: IllinoisOfficer[] = [];
     groups.set(id, found);
     for (const role of ['CEO', 'CFO'] as const) {
+      const rawTitle = get(role + 'Title');
       const parsed = IllinoisOfficer.safeParse({
         county: get('County'),
         unit: get('UnitName'),
         code: id,
         kind: get('Description'),
-        title: get(role + 'Title'),
+        title: TITLE_CANONICAL.get(rawTitle.toLowerCase()) ?? rawTitle,
         role,
         first: get(role + 'FName'),
         last: get(role + 'LName'),
       });
       if (!parsed.success || !validOfficer(parsed.data)) continue;
       const r = parsed.data;
+      const canonical = illinoisTitle(r.kind, r.title);
       const sameTitle = ['', 'CEO', 'CFO', 'PA', 'TIF', 'FOIA'].filter(
-        (p) =>
-          illinoisTitle(r.kind, get(p + 'Title')).toLowerCase() ===
-          illinoisTitle(r.kind, r.title).toLowerCase(),
+        (p) => illinoisTitle(r.kind, get(p + 'Title')).toLowerCase() === canonical.toLowerCase(),
       );
       if (
         sameTitle.some(
@@ -155,11 +202,11 @@ export function illinoisOfficials(csv: string) {
       // original Supervisor/CEO or Clerk/CFO receipt and its check time.
       if (r.kind === 'Township') {
         const other = role === 'CEO' ? 'CFO' : 'CEO';
-        const primary = r.title === 'Supervisor' ? 'CEO' : 'CFO';
-        const otherTitle = get(other + 'Title').toLowerCase();
-        if (role !== primary && otherTitle === r.title.toLowerCase()) continue;
+        const primary = canonical === 'Supervisor' ? 'CEO' : 'CFO';
+        const otherTitle = illinoisTitle(r.kind, get(other + 'Title')).toLowerCase();
+        if (role !== primary && otherTitle === canonical.toLowerCase()) continue;
         if (
-          otherTitle === (r.title === 'Supervisor' ? 'clerk' : 'supervisor') &&
+          otherTitle === (canonical === 'Supervisor' ? 'clerk' : 'supervisor') &&
           get(other + 'FName').toLowerCase() === r.first.toLowerCase() &&
           get(other + 'LName').toLowerCase() === r.last.toLowerCase()
         )

@@ -1,8 +1,9 @@
 // The `mn-cfb` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/mn-cfb-capture.ts <mode> ...
-// Modes: `fixtures --out <dir>` (the adapter's saved samples and the file's codes), `check-sum`
-// (the period's itemised counts; the Board publishes no report summary, so there is no second
-// source to compare) and `check-links` (the status of the MN scope's search page and of the
+// Modes: `fixtures --out <dir>` (the adapter's saved samples and the file's codes), `statewide
+// --out <dir>` (one statewide campaign's saved rows beside them, and the statewide office words'
+// counts), `check-sum` (the period's itemised counts; the Board publishes no report summary, so
+// there is no second source to compare) and `check-links` (the status of the MN scope's search page and of the
 // downloads page; the adapter links no report page). Test and capture code only: no command
 // imports it. Every request goes through the pipeline's fetcher (`stream`), with the project's
 // user agent and every rule of the crawl policy. The file is requested once per mode and held in
@@ -39,7 +40,9 @@ import {
   columnsOf,
   extractMnDownloadLink,
   mnCfbEntry,
+  mnCfbProfile,
   mnFilersOf,
+  mnRecipientSeat,
   parseMnDate,
   parseMnRecipient,
   readMnCsv,
@@ -56,6 +59,14 @@ const FAMILIES_MAX = 200;
 
 /** The fixture files `fixtures` writes, each with its sidecar. */
 export const MN_FIXTURE_NAMES = ['downloads.html', 'contributions.csv', 'codes.json'] as const;
+
+/** The fixture files `statewide` writes beside them, each with its sidecar. */
+export const MN_STATEWIDE_FIXTURE_NAMES = [
+  'statewide-contributions.csv',
+  'statewide-codes.json',
+] as const;
+/** The statewide fixture's rows: organisations', individuals', a party unit's and the candidate's own. */
+const STATEWIDE_ROWS_MAX = 8;
 
 /** The words that mark a name as an organisation's; a row whose name holds none is kept by name only with a registration number. */
 export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
@@ -349,13 +360,13 @@ async function readFile(
       regNum: at(columns, row.values, 'Contrib Reg Num'),
     };
     rows.push(parsed);
-    if (date !== null && date >= period.from) {
+    if (date !== null && date >= period.from && mnCfbProfile.chamberOf(officeText) !== null) {
       count(codes.chamberPeriodContribTypes ?? {}, parsed.type);
       count(codes.chamberPeriodReceiptTypes ?? {}, parsed.receipt);
     }
   }
   fail(
-    `file: ${String(rowsRead)} rows, ${String(filers.length)} chamber filers, ${String(rows.length)} rows kept for the choice`,
+    `file: ${String(rowsRead)} rows, ${String(filers.length)} chamber and statewide filers, ${String(rows.length)} rows kept for the choice`,
   );
   return { header, sha256, bytes: body.length, names, rows, codes, counts, rowsRead };
 }
@@ -712,6 +723,125 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
 }
 
 // ---------------------------------------------------------------------------------------------
+// The statewide mode
+
+/**
+ * The statewide fixture's filer and at most STATEWIDE_ROWS_MAX of its contribution rows dated in
+ * the rows kept for the choice: organisations' rows by an organisation word, individuals' rows, a
+ * party unit's and the candidate's own. The filer is the one with the most such organisations'
+ * rows (then the lowest registration number).
+ */
+export function chooseStatewideRows(rows: readonly Row[]): {
+  filer: string;
+  rows: Row[];
+  unmet: string[];
+} {
+  const usable = (row: Row): boolean =>
+    MN_CONTRIBUTION_RECEIPT_TYPES.includes(row.receipt) &&
+    row.cents !== null &&
+    /^[0-9]{4}$/u.test(row.year) &&
+    row.date !== null;
+  const orgRow = (row: Row): boolean =>
+    usable(row) && classes[row.type] === 'organisation' && hasOrganisationWord(row.name);
+  const byFiler = new Map<string, Row[]>();
+  for (const row of rows) {
+    if ((mnCfbProfile.statewideOfficeOf?.(row.office) ?? null) === null) continue;
+    byFiler.set(row.filerId, [...(byFiler.get(row.filerId) ?? []), row]);
+  }
+  const best = [...byFiler]
+    .map(([filerId, own]) => ({ filerId, own, orgs: own.filter(orgRow).length }))
+    .sort(
+      (a, b) =>
+        b.orgs - a.orgs || a.filerId.length - b.filerId.length || byteOrder(a.filerId, b.filerId),
+    )[0];
+  if (best === undefined) {
+    throw new CaptureUsageError('no statewide filer with rows in the period');
+  }
+  const picked: Row[] = [];
+  const unmet: string[] = [];
+  const add = (row: Row | undefined, need: string): void => {
+    if (row === undefined) unmet.push(need);
+    else if (!picked.includes(row)) picked.push(row);
+  };
+  const orgs = best.own.filter(orgRow).slice(0, 3);
+  if (orgs.length === 0) unmet.push("an organisation's row");
+  for (const row of orgs) add(row, 'organisation');
+  const people = best.own.filter((row) => usable(row) && row.type === 'Individual');
+  if (people.length === 0) unmet.push("an individual's row");
+  for (const row of people.slice(0, 3)) add(row, 'individual');
+  add(
+    best.own.find((row) => usable(row) && classes[row.type] === 'party_caucus'),
+    "a party unit's row",
+  );
+  add(
+    best.own.find((row) => usable(row) && row.type === 'Self'),
+    "the candidate's own row",
+  );
+  return { filer: best.filerId, rows: picked.slice(0, STATEWIDE_ROWS_MAX), unmet };
+}
+
+/**
+ * One statewide campaign's rows, redacted as the fixtures mode's, in a file of its own beside
+ * them, and the counts of the statewide office words of the candidates' committees' registered
+ * names. Each committee whose name reads as no chamber or statewide office is shown to the
+ * operator, who checks the office words against them; none is written.
+ */
+async function captureStatewide(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  await mkdir(out, { recursive: true });
+  const period = lastCompletePeriod(ctx.today);
+  const { link } = await fileLink(ctx);
+  const file = await readFile(ctx, link, period);
+  const offices: Record<string, number> = {};
+  let unread = 0;
+  for (const byName of file.names.values()) {
+    for (const name of [...byName.keys()].sort(byteOrder)) {
+      const seat = mnRecipientSeat(name);
+      if (seat !== null && mnCfbProfile.chamberOf(seat.officeText) !== null) continue;
+      if (seat !== null && (mnCfbProfile.statewideOfficeOf?.(seat.officeText) ?? null) !== null) {
+        count(offices, seat.officeText);
+        continue;
+      }
+      unread += 1;
+      fail(`no chamber or statewide office: ${name}`);
+    }
+  }
+  const choice = chooseStatewideRows(file.rows);
+  for (const unmet of choice.unmet) fail(`statewide-contributions.csv: no row found for ${unmet}`);
+  const fetchedAt = ctx.now.toISOString();
+  const redaction: Redaction = { replaced: new Set(), emptied: new Set() };
+  const written = choice.rows.map((row) => redactRow(file.header, row, redaction));
+  const originals = originalTokens(file.header, choice.rows);
+  if (remaining(file.header, choice.rows, written, originals) > 0) {
+    throw new CaptureUsageError(
+      'statewide contributions: an original value remains; nothing written',
+    );
+  }
+  await writeFixture(join(out, 'statewide-contributions.csv'), csv(file.header, written), {
+    url: link,
+    fetchedAt,
+    contentType: 'text/csv',
+    originalSha256: file.sha256,
+    transformations: [
+      `cut to ${String(written.length)} rows of statewide filer ${choice.filer} (rows dated to ${period.to})`,
+      ...redactedLines(redaction),
+      'recipient names, contributor types, codes, dates and amounts are as filed; entities keep their names; lines end in LF',
+    ],
+  });
+  await writeFixture(
+    join(out, 'statewide-codes.json'),
+    Buffer.from(
+      `${JSON.stringify({ statewideOfficeNames: sorted(offices), unreadNames: unread }, null, 2)}\n`,
+      'utf8',
+    ),
+    { url: link, fetchedAt, contentType: 'application/json' },
+  );
+  print(
+    `wrote ${String(MN_STATEWIDE_FIXTURE_NAMES.length)} fixtures: ${String(written.length)} rows of filer ${choice.filer}, ${String(choice.unmet.length)} unmet, ${String(unread)} names unread`,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // The check-sum mode
 
 /**
@@ -772,7 +902,9 @@ export type CaptureArgs = { mode: string; flags: ReadonlyMap<string, string> };
 export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
-    throw new CaptureUsageError('usage: mn-cfb-capture.ts <fixtures|check-sum|check-links> ...');
+    throw new CaptureUsageError(
+      'usage: mn-cfb-capture.ts <fixtures|statewide|check-sum|check-links> ...',
+    );
   }
   const flags = new Map<string, string>();
   for (let i = 0; i < rest.length; i += 2) {
@@ -796,6 +928,7 @@ function need(args: CaptureArgs, name: string): string {
 
 const MODES: Readonly<Record<string, (ctx: RunContext, args: CaptureArgs) => Promise<void>>> = {
   fixtures: captureFixtures,
+  statewide: captureStatewide,
   'check-sum': checkSum,
   'check-links': checkLinks,
 };

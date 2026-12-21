@@ -18,7 +18,7 @@ import { senateSeatOfYear } from './senate.ts';
 const ND_FIPS = '38';
 const ND_STATE_KEY = 'state:ND';
 
-type Place = 'state' | 'sldu' | 'sldl' | 'county' | 'county_seat' | 'city';
+type Place = 'state' | 'sldu' | 'sldl' | 'judicial_district' | 'county' | 'county_seat' | 'city';
 
 export type NdOfficeRule = {
   readonly id: string;
@@ -70,6 +70,34 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
     place: 'state',
   },
   {
+    id: 'state-auditor',
+    test: /^state auditor$/u,
+    officeTypeId: 'statewide-executive-other',
+    title: /\bstate auditor\b/iu,
+    place: 'state',
+  },
+  {
+    id: 'state-treasurer',
+    test: /^state treasurer$/u,
+    officeTypeId: 'state-treasurer',
+    title: null,
+    place: 'state',
+  },
+  {
+    id: 'insurance-commissioner',
+    test: /^insurance commissioner$/u,
+    officeTypeId: 'insurance-commissioner',
+    title: null,
+    place: 'state',
+  },
+  {
+    id: 'superintendent-of-public-instruction',
+    test: /^superintendent of public instruction$/u,
+    officeTypeId: 'state-education-board',
+    title: /\bsuperintendent of public instruction\b/iu,
+    place: 'state',
+  },
+  {
     id: 'agriculture-commissioner',
     test: /^agriculture commissioner$/u,
     officeTypeId: 'statewide-executive-other',
@@ -96,6 +124,13 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
     officeTypeId: 'state-appellate-judge',
     title: /\bsupreme court\b/iu,
     place: 'state',
+  },
+  {
+    id: 'district-court-judge',
+    test: /^judge of the district court no\. [1-9]\d?$/u,
+    officeTypeId: 'trial-judge',
+    title: null,
+    place: 'judicial_district',
   },
   {
     id: 'state-senate',
@@ -258,6 +293,21 @@ function placeOn(
             row,
             parse,
           );
+    }
+    case 'judicial_district': {
+      const area = row.jurisdiction_text === null ? '' : plain(row.jurisdiction_text);
+      const number = /^judge of the district court no\. ([1-9]\d?)$/u.exec(
+        ndContestText(row.office_text),
+      )?.[1];
+      if (area === '' || number === undefined) return null;
+      const wanted = `district judge, ${area} judicial district, judgeship no. ${number}`;
+      return pickOne(
+        ofType.filter(
+          (office) => office.jurisdictionKey === ND_STATE_KEY && plain(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
     }
     case 'county':
     case 'county_seat': {

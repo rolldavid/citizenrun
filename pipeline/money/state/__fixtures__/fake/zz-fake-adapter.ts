@@ -1,8 +1,18 @@
 // The fake state funding adapter the run's tests use: fixture filers, rows and report summaries of
-// states ZZ, LA and ZX, every person and organisation named `Fixture`, every host
+// states ZZ, LA and ZX, and the statewide campaigns of ZZ and ZX, every person and organisation
+// named `Fixture`, every host
 // `fixture.example`. It reads no bucket and makes no request. Its id stays `wa-pdc`, which the run
 // reports name; only the registry checks an id against its state.
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import type { RunContext } from '../../../../lib/runner.ts';
@@ -19,6 +29,7 @@ import type {
   StateSpendingRow,
   StateSummaryRow,
   StateWindow,
+  StateWindowRule,
 } from '../../types.ts';
 
 /** The fixture folder. */
@@ -273,4 +284,111 @@ export function fakeEntries(): StateAdapterEntry[] {
     }),
     makeFakeEntry('ZX', fakeAdapterData('ZX')),
   ];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Statewide offices
+
+const STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  GOVERNOR: 'governor',
+  'ATTORNEY GENERAL': 'attorney-general',
+};
+
+/** The fixture office texts of the statewide campaigns: GOVERNOR and ATTORNEY GENERAL. */
+export function fakeStatewideOfficeOf(officeText: string | null): string | null {
+  return officeText === null ? null : (STATEWIDE_OFFICES[officeText.toUpperCase()] ?? null);
+}
+
+/**
+ * `adapter/zz-<st>.json` with the statewide campaigns of `adapter/zz-<st>-statewide.json` added:
+ * ZZ's governor (linked by a reviewed entry of `fakeStatewideRepo`) and attorney general of the
+ * same family name, ZX's governor.
+ */
+export function fakeStatewideData(state: 'ZZ' | 'ZX'): FakeAdapterData {
+  const base = fakeAdapterData(state);
+  const file = `${FIXTURE_PREFIX}${state.toLowerCase()}-statewide.json`;
+  const extra = JSON.parse(
+    readFileSync(join(FAKE_DIR, 'adapter', file), 'utf8'),
+  ) as FakeAdapterData;
+  const summaries = [...(base.summaries ?? []), ...(extra.summaries ?? [])];
+  return {
+    filers: [...base.filers, ...extra.filers],
+    contributions: [...base.contributions, ...extra.contributions],
+    spending:
+      base.spending === null && extra.spending === null
+        ? null
+        : [...(base.spending ?? []), ...(extra.spending ?? [])],
+    summaries: summaries.length === 0 ? null : summaries,
+  };
+}
+
+/** A fake entry over the state's statewide data whose profile resolves the statewide office texts. */
+export function fakeStatewideEntry(
+  state: 'ZZ' | 'ZX',
+  profile?: Partial<StateAdapterProfile>,
+): StateAdapterEntry {
+  return makeFakeEntry(state, fakeStatewideData(state), {
+    statewideOfficeOf: fakeStatewideOfficeOf,
+    ...profile,
+  });
+}
+
+/** The reviewed link of ZZ's governor to the governor's campaign, cycle 2026. */
+const STATEWIDE_LINKS = `- person: openstates:ocd-person/zz-fixture-0010
+  scope: ZZ
+  decision: link
+  cycle: 2026
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: ZZ-F-500
+  link_kind: campaign
+  decided_on: 2026-05-01
+`;
+
+/** `scopes.yaml` with `statewide: true` on each listed state's entry, and its window rule where given. */
+function statewideScopes(
+  text: string,
+  states: Readonly<Record<string, StateWindowRule | null>>,
+): string {
+  const out: string[] = [];
+  let current: string | null = null;
+  for (const line of text.split('\n')) {
+    const scope = /^- scope: (\S+)$/u.exec(line)?.[1];
+    if (scope !== undefined) {
+      current = scope;
+      out.push(line);
+      if (current in states) {
+        out.push('  statewide: true');
+      }
+      continue;
+    }
+    const rule = current === null ? undefined : states[current];
+    if (rule !== undefined && rule !== null && line.startsWith('  window_rule: ')) {
+      out.push(`  window_rule: ${rule}`);
+      continue;
+    }
+    out.push(line);
+  }
+  return out.join('\n');
+}
+
+/**
+ * A copy of the fixture repository whose scope entries of `states` say `statewide: true` (with the
+ * window rule given, or the entry's own for null) and whose links.yaml adds the reviewed link of
+ * ZZ's governor. A new folder per call, removed when the process ends.
+ */
+export function fakeStatewideRepo(
+  states: Readonly<Record<string, StateWindowRule | null>> = { ZZ: null },
+): string {
+  const root = mkdtempSync(join(tmpdir(), 'fake-statewide-repo-'));
+  cpSync(fakeRepo(), root, { recursive: true });
+  const funding = join(root, 'data', 'funding');
+  const scopes = join(funding, 'scopes.yaml');
+  writeFileSync(scopes, statewideScopes(readFileSync(scopes, 'utf8'), states));
+  const links = join(funding, 'links.yaml');
+  writeFileSync(links, `${readFileSync(links, 'utf8')}${STATEWIDE_LINKS}`);
+  process.once('exit', () => {
+    rmSync(root, { recursive: true, force: true });
+  });
+  return root;
 }

@@ -55,7 +55,7 @@ export type RosterFiles = {
   readonly cities: string;
 };
 
-const SECTION_FILE = /\/ca-roster\/(\d{4})\/(counties|cities-towns)\.pdf$/u;
+const SECTION_FILE = /\/ca(?:l)?-roster\/(\d{4})\/(?:\d{4}-)?(counties|cities-towns)\.pdf$/iu;
 
 /** The newest edition that links both sections; null when the page links no such pair. */
 export function findRosterFiles(html: string, base: string = CA_ROSTER_PAGE): RosterFiles | null {
@@ -73,7 +73,7 @@ export function findRosterFiles(html: string, base: string = CA_ROSTER_PAGE): Ro
     if (match === null) return;
     const year = Number(match[1]);
     const entry = byYear.get(year) ?? {};
-    if (match[2] === 'counties') entry.counties ??= url.toString();
+    if ((match[2] ?? '').toLowerCase() === 'counties') entry.counties ??= url.toString();
     else entry.cities ??= url.toString();
     byYear.set(year, entry);
   });
@@ -588,6 +588,7 @@ export async function readCaliforniaRoster(
   const unread: string[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
+  const fetchFailed: string[] = [];
   let documents = 1;
   for (const [url, parse] of [
     [files.counties, parseCountiesText],
@@ -604,6 +605,7 @@ export async function readCaliforniaRoster(
       continue;
     }
     if (file.kind === 'fetch_error') {
+      fetchFailed.push(url);
       failed.push(url);
       continue;
     }
@@ -620,6 +622,26 @@ export async function readCaliforniaRoster(
     unread.push(...parsed.unread);
   }
   const clean = cleanRows(rows);
+  // Never report an empty or transiently broken section read as `ok`: otherwise s09-local records
+  // `ca-roster=ok` with 0 rows (or drops an entire section) and skips retries for the full cadence.
+  if (refused.length === 2) {
+    return {
+      kind: 'refused',
+      directory: CA_ROSTER.key,
+      url: refused[0] ?? files.counties,
+      status: null,
+    };
+  }
+  if (fetchFailed.length > 0) {
+    return {
+      kind: 'fetch_error',
+      directory: CA_ROSTER.key,
+      url: fetchFailed[0] ?? CA_ROSTER_PAGE,
+    };
+  }
+  if (clean.rows.length === 0) {
+    return { kind: 'format', directory: CA_ROSTER.key, url: failed[0] ?? files.cities };
+  }
   return {
     kind: 'ok',
     directory: CA_ROSTER.key,

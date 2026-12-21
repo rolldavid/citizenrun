@@ -1,7 +1,9 @@
 // The `ny-boe` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/ny-boe-capture.ts <mode> ...
-// Modes: `fixtures --out <dir>` (the adapter's saved samples), `check-links` (the statuses of the
-// two datasets' pages, the state's only stable links) and `check-sum --spelling "<s>" --filers
+// Modes: `fixtures --out <dir>` (the adapter's saved samples), `statewide --out <dir>` (one
+// statewide campaign's saved samples beside them, and the candidates' office texts),
+// `check-links` (the statuses of the two datasets' pages, the state's only stable links) and
+// `check-sum --spelling "<s>" --filers
 // <id,id> --year <yyyy>` (one organisation's filed dollars and rows in the two-year period ending
 // that year). Test and capture code only: no command imports it. Every request goes through the
 // pipeline's fetcher (`stream`), with the project's user agent and every rule of the crawl policy.
@@ -38,6 +40,7 @@ import {
   nyBoeProfile,
   nyClassOf,
   NY_RESPONSE_MAX_BYTES,
+  NY_STATEWIDE_OFFICE_TEXTS,
   ORG_SELECT,
   REPORT_GROUP,
   REPORT_SELECT,
@@ -129,6 +132,16 @@ export const NY_FIXTURE_NAMES = [
   'contributions-org.json',
   'contributions-full.json',
   'individual-sums.json',
+] as const;
+
+/** The fixture files `statewide` writes beside them, each with its sidecar. */
+export const NY_STATEWIDE_FIXTURE_NAMES = [
+  'statewide-codes.json',
+  'statewide-filers.json',
+  'statewide-activity.json',
+  'statewide-reports.json',
+  'statewide-contributions-org.json',
+  'statewide-individual-sums.json',
 ] as const;
 
 /** A command line the tool cannot run, or a capture it refuses to write. */
@@ -434,7 +447,7 @@ type Written = { name: string };
 async function write(
   ctx: RunContext,
   out: string,
-  name: (typeof NY_FIXTURE_NAMES)[number],
+  name: (typeof NY_FIXTURE_NAMES)[number] | (typeof NY_STATEWIDE_FIXTURE_NAMES)[number],
   bytes: Buffer,
   raw: Raw,
   transformations: string[] | null,
@@ -529,6 +542,56 @@ function pickOrgRows(rows: readonly Row[]): { kept: Row[]; pair: boolean } {
 type Campaign = { candidate: Row; committees: string[]; rows: number };
 
 /**
+ * A candidate's campaign in the period: the state candidate committees whose names hold its given
+ * and family names and that filed contributions in the period, with their row count; null when
+ * none did.
+ */
+async function campaignOf(
+  ctx: RunContext,
+  candidate: Row,
+  dates: string,
+): Promise<Campaign | null> {
+  const variant = filerNameVariants(textOf(candidate, 'filer_name') ?? '', 'first_last')[0];
+  const first = variant?.first?.toUpperCase() ?? null;
+  const last = variant?.last?.toUpperCase() ?? null;
+  if (first === null || last === null || !/^[A-Z]{3,}$/u.test(last)) return null;
+  const committees = rowsOf(
+    await streamRaw(
+      ctx,
+      filersQuery({
+        $select: FILER_SELECT.join(','),
+        $where: `${COMMITTEES} AND upper(filer_name) like '%${last}%'`,
+        $order: 'filer_id',
+        $limit: '50',
+      }),
+    ),
+  ).filter((row) => {
+    const tokens = new Set(upperTokens(textOf(row, 'filer_name') ?? ''));
+    return tokens.has(first) && tokens.has(last);
+  });
+  const ids = committees
+    .map((row) => textOf(row, 'filer_id'))
+    .filter((id): id is string => id !== null && FILER_ID.test(id));
+  if (ids.length === 0) return null;
+  const active = rowsOf(
+    await streamRaw(
+      ctx,
+      cf({
+        $select: ACTIVITY_SELECT.join(','),
+        $where: `filer_id in(${filerList(ids)}) AND ${CONTRIBUTIONS} AND ${dates}`,
+        $group: 'filer_id',
+        $order: 'filer_id',
+      }),
+    ),
+  );
+  const rows = active.reduce((sum, row) => sum + Number(textOf(row, 'row_count') ?? '0'), 0);
+  const filers = active
+    .map((row) => textOf(row, 'filer_id'))
+    .filter((id): id is string => id !== null);
+  return filers.length === 0 ? null : { candidate, committees: filers, rows };
+}
+
+/**
  * Two legislative campaigns of the capture period: an active Senate or Assembly candidate's own
  * record, and the state candidate committees whose names hold its given and family names and that
  * filed contributions in the period. Candidates are tried spread over the list; for each chamber
@@ -552,45 +615,9 @@ async function pickCampaigns(ctx: RunContext, dates: string): Promise<Campaign[]
     const candidate = candidates[at];
     if (candidate === undefined) break;
     const office = textOf(candidate, 'office_desc') ?? '';
-    const variant = filerNameVariants(textOf(candidate, 'filer_name') ?? '', 'first_last')[0];
-    const first = variant?.first?.toUpperCase() ?? null;
-    const last = variant?.last?.toUpperCase() ?? null;
-    if (first === null || last === null || !/^[A-Z]{3,}$/u.test(last)) continue;
-    const committees = rowsOf(
-      await streamRaw(
-        ctx,
-        filersQuery({
-          $select: FILER_SELECT.join(','),
-          $where: `${COMMITTEES} AND upper(filer_name) like '%${last}%'`,
-          $order: 'filer_id',
-          $limit: '50',
-        }),
-      ),
-    ).filter((row) => {
-      const tokens = new Set(upperTokens(textOf(row, 'filer_name') ?? ''));
-      return tokens.has(first) && tokens.has(last);
-    });
-    const ids = committees
-      .map((row) => textOf(row, 'filer_id'))
-      .filter((id): id is string => id !== null && FILER_ID.test(id));
-    if (ids.length === 0) continue;
-    const active = rowsOf(
-      await streamRaw(
-        ctx,
-        cf({
-          $select: ACTIVITY_SELECT.join(','),
-          $where: `filer_id in(${filerList(ids)}) AND ${CONTRIBUTIONS} AND ${dates}`,
-          $group: 'filer_id',
-          $order: 'filer_id',
-        }),
-      ),
-    );
-    const rows = active.reduce((sum, row) => sum + Number(textOf(row, 'row_count') ?? '0'), 0);
-    const filers = active
-      .map((row) => textOf(row, 'filer_id'))
-      .filter((id): id is string => id !== null);
-    if (filers.length > 0 && rows > (best.get(office)?.rows ?? 0)) {
-      best.set(office, { candidate, committees: filers, rows });
+    const campaign = await campaignOf(ctx, candidate, dates);
+    if (campaign !== null && campaign.rows > (best.get(office)?.rows ?? 0)) {
+      best.set(office, campaign);
     }
   }
   const found = [...best.values()].sort((a, b) => b.rows - a.rows).slice(0, 2);
@@ -780,6 +807,140 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
 }
 
 // ---------------------------------------------------------------------------------------------
+// The statewide mode
+
+/**
+ * One statewide campaign's saved samples, written beside the fixtures mode's: the office texts of
+ * every state candidate's own record (counts), the candidate's own record and its committees'
+ * filer list rows, their activity since the floor, the committees' per-report counts, named
+ * organisational rows and individuals' sums in the period. The campaign is the active statewide
+ * candidate, of those tried spread over the list, whose committees filed the most rows.
+ */
+async function captureStatewide(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  await mkdir(out, { recursive: true });
+  const written: Written[] = [];
+  const window = windowDates('two_year_dated', CAPTURE_CYCLE, null, null);
+  const dates = windowWhere(window);
+
+  const codes = await streamRaw(
+    ctx,
+    filersQuery({
+      $select: 'office_desc,count(filer_id) AS row_count',
+      $where: `filer_type_desc='State' AND compliance_type_desc='CANDIDATE'`,
+      $group: 'office_desc',
+      $order: 'office_desc',
+    }),
+  );
+  written.push(await write(ctx, out, 'statewide-codes.json', codes.bytes, codes, null));
+
+  const candidates = rowsOf(
+    await streamRaw(
+      ctx,
+      filersQuery({
+        $select: FILER_SELECT.join(','),
+        $where: `filer_type_desc='State' AND compliance_type_desc='CANDIDATE' AND office_desc in(${quoted(Object.keys(NY_STATEWIDE_OFFICE_TEXTS))}) AND filer_status='ACTIVE'`,
+        $order: 'filer_id',
+        $limit: '2000',
+      }),
+    ),
+  );
+  const step = Math.max(1, Math.floor(candidates.length / CANDIDATE_TRIES));
+  let best: Campaign | null = null;
+  for (let at = 0; at < candidates.length; at += step) {
+    const candidate = candidates[at];
+    if (candidate === undefined) break;
+    const campaign = await campaignOf(ctx, candidate, dates);
+    if (campaign !== null && campaign.rows > (best?.rows ?? 0)) best = campaign;
+  }
+  if (best === null) {
+    throw new CaptureUsageError('no statewide campaign with an active committee was found');
+  }
+  const committees = [...best.committees].sort();
+  const candidateId = textOf(best.candidate, 'filer_id') ?? '';
+  const filerIds = [...new Set([candidateId, ...committees])].filter((id) => id !== '').sort();
+
+  const filers = await streamRaw(
+    ctx,
+    filersQuery({
+      $select: FILER_SELECT.join(','),
+      $where: `filer_id in(${quoted(filerIds)})`,
+      $order: 'filer_id',
+    }),
+  );
+  written.push(await write(ctx, out, 'statewide-filers.json', filers.bytes, filers, null));
+
+  const activity = await streamRaw(
+    ctx,
+    cf({
+      $select: ACTIVITY_SELECT.join(','),
+      $where: `filer_id in(${filerList(filerIds)}) AND ${CONTRIBUTIONS} AND sched_date >= '${NY_FLOOR_DATE}T00:00:00.000'`,
+      $group: 'filer_id',
+      $order: 'filer_id',
+    }),
+  );
+  written.push(await write(ctx, out, 'statewide-activity.json', activity.bytes, activity, null));
+
+  const ids = filerList(committees);
+  const reports = await streamRaw(
+    ctx,
+    cf({
+      $select: REPORT_SELECT.join(','),
+      $where: `filer_id in(${ids}) AND filing_sched_abbrev in(${quoted([...NY_CONTRIBUTION_SCHEDULES, ...Object.keys(NY_NOT_CONTRIBUTION)])}) AND ${dates}`,
+      $group: REPORT_GROUP.join(','),
+      $order: REPORT_GROUP.join(','),
+    }),
+  );
+  const reportRows = rowsOf(reports);
+  const keptReports = reportRows.slice(0, ROWS_MAX);
+  written.push(
+    keptReports.length === reportRows.length
+      ? await write(ctx, out, 'statewide-reports.json', reports.bytes, reports, null)
+      : await write(ctx, out, 'statewide-reports.json', encode(keptReports), reports, [
+          `cut to the first ${String(keptReports.length)} of ${String(reportRows.length)} rows in the query's order`,
+        ]),
+  );
+
+  const org = await streamRaw(
+    ctx,
+    cf({
+      $select: ORG_SELECT.join(','),
+      $where: `filer_id in(${ids}) AND ${CONTRIBUTIONS} AND ${dates} AND ${NY_ORGANISATION_WHERE}`,
+      $order: ':id',
+      $limit: String(FETCH_ROWS),
+    }),
+  );
+  const orgRows = rowsOf(org);
+  const picked = pickOrgRows(orgRows);
+  written.push(
+    await write(ctx, out, 'statewide-contributions-org.json', encode(picked.kept), org, [
+      `cut to ${String(picked.kept.length)} of ${String(orgRows.length)} rows: statewide filers ${committees.join(' and ')}, ${window.from} to ${window.to}, flng_ent_name holding an organisation word`,
+    ]),
+  );
+
+  const sums = await streamRaw(
+    ctx,
+    cf({
+      $select: CAPTURE_SUM_SELECT.join(','),
+      $where: `filer_id in(${ids}) AND ${CONTRIBUTIONS} AND ${dates} AND ${NY_INDIVIDUAL_WHERE}`,
+      $group: CAPTURE_SUM_GROUP.join(','),
+      $order: CAPTURE_SUM_GROUP.join(','),
+      $limit: String(FETCH_ROWS),
+    }),
+  );
+  const sumRows = rowsOf(sums);
+  const keptSums = sumRows.slice(0, ROWS_MAX);
+  written.push(
+    keptSums.length === sumRows.length
+      ? await write(ctx, out, 'statewide-individual-sums.json', sums.bytes, sums, null)
+      : await write(ctx, out, 'statewide-individual-sums.json', encode(keptSums), sums, [
+          `cut to the first ${String(keptSums.length)} of ${String(sumRows.length)} rows in the query's order`,
+        ]),
+  );
+  print(`written ${String(written.length)}; statewide filers ${filerIds.join(',')}`);
+}
+
+// ---------------------------------------------------------------------------------------------
 // check-links and check-sum
 
 async function headStatus(ctx: RunContext, url: string): Promise<string> {
@@ -832,7 +993,9 @@ export type CaptureArgs = { mode: string; flags: ReadonlyMap<string, string> };
 export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
-    throw new CaptureUsageError('usage: ny-boe-capture.ts <fixtures|check-links|check-sum> ...');
+    throw new CaptureUsageError(
+      'usage: ny-boe-capture.ts <fixtures|statewide|check-links|check-sum> ...',
+    );
   }
   const flags = new Map<string, string>();
   for (let i = 0; i < rest.length; i += 2) {
@@ -856,6 +1019,7 @@ function need(args: CaptureArgs, name: string): string {
 
 const MODES: Readonly<Record<string, (ctx: RunContext, args: CaptureArgs) => Promise<void>>> = {
   fixtures: captureFixtures,
+  statewide: captureStatewide,
   'check-links': checkLinks,
   'check-sum': checkSum,
 };

@@ -1,0 +1,10 @@
+{
+  "url": "https://data.ny.gov/resource/e9ss-239a.json?%24select=filer_id%2Celection_year%2Cfiling_abbrev%2Cr_amend%2Cfiling_sched_abbrev%2Ccount%28filer_id%29+AS+row_count&%24where=filer_id+in%2816851%29+AND+filing_sched_abbrev+in%28%27A%27%2C%27B%27%2C%27C%27%2C%27D%27%2C%27E%27%2C%27G%27%2C%27I%27%2C%27K%27%2C%27L%27%2C%27M%27%2C%27O%27%2C%27S%27%29+AND+sched_date+between+%272023-01-01T00%3A00%3A00.000%27+and+%272024-12-31T23%3A59%3A59.999%27&%24group=filer_id%2Celection_year%2Cfiling_abbrev%2Cr_amend%2Cfiling_sched_abbrev&%24order=filer_id%2Celection_year%2Cfiling_abbrev%2Cr_amend%2Cfiling_sched_abbrev",
+  "fetchedAt": "2026-12-21T07:47:38.905Z",
+  "sha256": "af0016b412ec11d5b4955c4a0246fda4cf530b5bc298f288ef76c9dc6cce824c",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "518a272fd3ad2a9304dc870f26b119270ba1366f373b39dfa467a2f864b70689",
+  "transformations": [
+    "cut to the first 20 of 31 rows in the query's order"
+  ]
+}

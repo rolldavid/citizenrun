@@ -142,3 +142,18 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- Arizona Secretary of State: https://seethemoney.az.gov/
+- Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
+- Kansas Secretary of State: https://www.kssos.org/
+- Kentucky Registry of Election Finance: https://secure.kentucky.gov/
+- North Dakota Secretary of State: https://cfrs.sos.nd.gov/
+- Utah Lieutenant Governor: https://disclosures.utah.gov/
+- Vermont Secretary of State: https://campaignfinance.vermont.gov/
+- Wisconsin Ethics Commission: https://campaignfinance.wi.gov/
+- Wyoming Secretary of State: https://www.wycampaignfinance.gov/
+- Alabama Secretary of State: https://fcpa.alabamavotes.gov/
+- New Mexico Secretary of State: https://login.cfis.sos.state.nm.us/
+- Oklahoma Ethics Commission: https://guardian.ok.gov/
+- Rhode Island Board of Elections: https://ricampaignfinance.com/
+- South Carolina State Ethics Commission: https://ethicsfiling.sc.gov/
+- South Dakota Secretary of State: https://sdcfr.sdsos.gov/

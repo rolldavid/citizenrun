@@ -37039,6 +37039,920 @@
   state: HI
   notes: 'refused on 2026-12-07: the State of Hawaii Terms of Use (https://portal.ehawaii.gov/page/terms-of-use/, read 2026-12-07 and 2026-12-14) cover every page whose address contains hawaii.gov and say "You specifically agree not to access, or attempt to access ... any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)"; the Commission data host is link only (hi-csc). The Commission publishes its contributions, expenditures, other receipts, loans and statements of intent as datasets on hicscdata.hawaii.gov, the state and county candidates together, with no report summary or ending balance (hi-csc). Hawaii waits for the Commission''s written permission or an owner save (OI-local-fetches).'
 
+- id: ak-apoc-cf
+  kind: adapter
+  name: 'Alaska Public Offices Commission campaign disclosure income search export'
+  publisher: 'Alaska Public Offices Commission'
+  url: https://aws.state.ak.us/ApocReports/CampaignDisclosure/CDIncome.aspx
+  adapter: none
+  reason: blocked
+  terms_url: https://aws.state.ak.us/ApocReports/CampaignDisclosure/CDIncome.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public campaign disclosure records the Commission publishes for search and export to every visitor; no terms of use are linked from the online reports pages (read 2026-12-20).'
+  licence_spdx: null
+  attribution: 'Alaska Public Offices Commission'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AK
+  robots_decisions:
+    - {
+        url: 'https://aws.state.ak.us/ApocReports/CampaignDisclosure/CDIncome.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [aws.state.ak.us]
+  notes: "refused on 2026-12-21: aws.state.ak.us answered the pipeline's browser with a DataDome captcha (403) when the adapter's capture opened the income search, after answering it normally on 2026-12-20. Not requested again (D-087). Alaska waits for an owner save (OI-local-fetches). Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt (200) gives User-agent * Disallow only for *.axd? and the administrative hearings paths. The income search (200, title 'Campaign Disclosure: Income') is a WebForms page with Search, Export and Clear controls and filters Report Year (2008 to 2028), Status (Complete, Not Amended; amended only; and so on), contributor name, address, Occupation and Employer, Filer Name, Candidate Name, Filer Type, Report Type, Election, Election Type, Office and Municipality; its result grid shows Name, Date, Contributor/Vendor, Payment Type, Amount, Submitted and Status, with more columns under Additional Fields. Payment types include Check, Cash, Credit Card, Non-Monetary and Bank Interest. The page loads a bot-detection script from datadome.oit.alaska.gov and answered the honest browser normally. Filers: State Candidates list https://aws.state.ak.us/ApocReports/Campaign/AllCandidates.aspx?type=state; expenditures, transactions and debt searches sit beside it. search_page: this URL; hosts: aws.state.ak.us. Calendar: ak-apoc."
+- id: az-sos-cf
+  kind: dataset
+  name: 'Arizona SeeTheMoney advanced search export (income)'
+  publisher: 'Arizona Secretary of State'
+  url: https://seethemoney.az.gov/Reporting/AdvancedSearch/
+  terms_url: https://seethemoney.az.gov/Reporting/AdvancedSearch/
+  terms_read_on: 2026-12-20
+  basis: 'Public campaign finance reports the Secretary of State offers for search and export to every visitor; the SeeTheMoney pages link no terms of use (read 2026-12-20).'
+  licence_spdx: null
+  attribution: 'Arizona Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AZ
+  robots_decisions:
+    - {
+        url: 'https://seethemoney.az.gov/Reporting/AdvancedSearch/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [seethemoney.az.gov]
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  export_control: 'Export Report'
+  notes: "Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 404. The Advanced Search (200, a script app) has Search Categories Income, Expense, Independent Expenditures, Ballot Measures and Reports; Jurisdiction Arizona Secretary of State; Election Cycle 1998 to 2026 (and a 2022 recall); Filer Type (Candidate, PAC, Party, Officeholder); Office Type Statewide or Legislative and Office (Governor, Secretary of State, Attorney General, State Treasurer, Superintendent of Public Instruction, State Mine Inspector, Corporation Commissioner, State Senator and State Representative by district); Employer, Occupation and amount filters; Export Report controls. The Secretary's own site azsos.gov refuses the plain client (az-sos). search_page: this URL; hosts: seethemoney.az.gov. Calendar: az-finance-calendar. The export's header was not read in this check: the adapter's capture reads it and the field check (P7) names every column it uses. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+- id: ar-sos-cf
+  kind: dataset
+  name: 'Arkansas Public Disclosure and Filing Portal bulk data: contributions and loans by filing year'
+  publisher: 'Arkansas Secretary of State'
+  url: https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads
+  terms_url: https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads
+  terms_read_on: 2026-12-20
+  basis: "Public disclosure records the Secretary of State offers on the portal's Download Data page to every visitor 'for in-depth campaign finance research'; the portal links no terms of use (read 2026-12-20)."
+  licence_spdx: null
+  attribution: 'Arkansas Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  robots_decisions:
+    - {
+        url: 'https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [ethics-disclosures.sos.arkansas.gov]
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  export_control: '2026'
+  notes: "Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answers the app's HTML page (no rules). The Download Data page (200) lists Contributions and Loans (monetary and nonmoney contributions, contribution returns, interest and loans received) and Expenditures, each as a CSV per filing year 2022 to 2026, 'extracted as it existed as of 12/20/2026 08:51 PM'; a year is downloaded by pressing its control (a script download), with a Data Key beside it. The 2026 contributions file's first line was read in memory and the stream closed (fields). Funding Source / Loan Source Type is the contributor class as filed; Employer Name and Occupation for individuals; Election Type and Election Year; Amended; Report Name and Report Filed Date; no office or district column (the portal's Candidates pages give them: https://ethics-disclosures.sos.arkansas.gov/public/cf/publiccandidate). Reports before 2022 are only Legacy Filed Reports. The filers' login is on the same host and is never used. search_page: this URL; hosts: ethics-disclosures.sos.arkansas.gov. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  fields:
+    - Filing Entity ID
+    - Entity Name
+    - FilerType
+    - Transaction Type
+    - Transaction Sub Type
+    - 'Funding Source / Loan Source Type'
+    - Source Name
+    - Source Address
+    - Employer Name
+    - Occupation
+    - Occupation Other
+    - Transaction Date
+    - Transaction Amount
+    - Transaction Description
+    - Transaction ID
+    - Election Type
+    - Election Year
+    - Guarantor Name
+    - Guarantor Address
+    - Report Filed Date
+    - Report Name
+    - Amended
+- id: ct-seec-cf
+  kind: adapter
+  name: 'Connecticut eCRIS receipt search export'
+  publisher: 'Connecticut State Elections Enforcement Commission'
+  url: https://seec.ct.gov/eCrisReporting/SearchingContribution.aspx
+  adapter: none
+  reason: not_reachable
+  terms_url: https://portal.ct.gov/policies/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public reports of the State Elections Enforcement Commission, which the eCRIS search page says the public may "search, browse and download"; the CT.gov disclaimer (read 2026-12-20) limits only the reproduction of the State arms, seal and tourism material.'
+  licence_spdx: null
+  attribution: 'Connecticut State Elections Enforcement Commission'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CT
+  robots_decisions:
+    - {
+        url: 'https://seec.ct.gov/eCrisReporting/SearchingContribution.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [seec.ct.gov]
+  notes: "No adapter (D-1059): in the pipeline's browser eCRIS's WebForms scripts fail, and the Receipt Search's export needs a native form submit that the pipeline's form session cannot make; the export's header carries no committee id and no candidate name. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 404. The eCRIS Search page https://seec.ct.gov/Portal/eCRIS/eCrisSearch (200) offers Document/Filing, Committee History, Disbursement, Receipt, Independent Expenditure, Organization Expenditure and Summary Totals searches. The Receipt Search (200, WebForms) has Export, Search and Clear controls; Type of Receipt as filed (Itemized Contributions from Individuals, Contributions from Other Committees, In Kind Contributions, Personal Funds of Candidate, Loans Received, Total Contributions From Small Contributors, Public Grant Funds Received, transfers from business and union treasuries and others); contributor name, city and state; Office Sought (General Assembly, statewide offices, municipal offices). The Summary Totals Search (https://seec.ct.gov/eCrisReporting/SearchingSummaryTotals.aspx, 200) exports each committee's report totals with amended history (the second source). The directory path /ecrisreporting/ answers 403 (directory listing only). search_page: https://seec.ct.gov/Portal/eCRIS/eCrisSearch; hosts: seec.ct.gov."
+- id: ga-ethics-cf
+  kind: adapter
+  name: 'Georgia PeachFile campaign finance data (bulk data and contribution search)'
+  publisher: 'Georgia Government Transparency and Campaign Finance Commission'
+  url: https://peachfile.ethics.ga.gov/
+  adapter: none
+  reason: not_reachable
+  terms_url: https://ethics.ga.gov/privacy-security/
+  terms_read_on: 2026-12-20
+  basis: 'Public campaign finance records the Commission offers to every visitor through PeachFile; its privacy and security page (read 2026-12-20) states what a visit collects and places no limit on reading or reuse.'
+  licence_spdx: null
+  attribution: 'Georgia Government Transparency and Campaign Finance Commission'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: GA
+  robots_decisions:
+    - {
+        url: 'https://peachfile.ethics.ga.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [peachfile.ethics.ga.gov]
+  notes: "No adapter (D-1059): PeachFile's Download Bulk Data control never opened a page in the pipeline's browser, and PeachFile holds records from 2026 only. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answers the app's HTML page (no rules). PeachFile (200, a script app; the landing route ends /login but every public control is shown without signing in) offers Browse All Data: Candidate Information, Non-Candidate Committee Information, Contribution Information, Expenditure Information, Loans Received, Filed Disclosure Reports, Local Filings and Download Bulk Data. Pressing Download Bulk Data did not open its page in the pipeline's browser in this check, so the files and their headers were not seen. A notice on the page says records before 2026-01-01 are searched at https://ethics.ga.gov/records-search-all/ (the earlier system), so PeachFile alone covers 2026 onward. search_page: https://peachfile.ethics.ga.gov/; hosts: peachfile.ethics.ga.gov."
+- id: id-sos-cf
+  kind: adapter
+  name: 'Idaho Sunshine bulk data: contributions and loans by transaction year'
+  publisher: 'Idaho Secretary of State'
+  url: https://sunshine.voteidaho.gov/public/cf/downloads
+  adapter: none
+  reason: not_reachable
+  terms_url: https://sunshine.voteidaho.gov/public/cf/downloads
+  terms_read_on: 2026-12-20
+  basis: 'Public campaign finance records the Secretary of State offers on the Sunshine bulk data page "for in-depth campaign finance research"; the portal links no terms of use and says the public may use its search features without logging in (read 2026-12-20).'
+  licence_spdx: null
+  attribution: 'Idaho Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ID
+  robots_decisions:
+    - {
+        url: 'https://sunshine.voteidaho.gov/public/cf/downloads',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [sunshine.voteidaho.gov]
+  notes: "No adapter (D-1059): in the pipeline's browser a Cloudflare beacon request holds the host's slot until the app's script chunk times out, and the bulk files come from POST requests with JSON bodies to api-sunshine.voteidaho.gov, a host this entry does not list. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. voteidaho.gov/campaign-finance-portal says all campaign finance at every level has been reported through the Sunshine portal since 2020 and links https://sunshine.voteidaho.gov (the current system; the older https://sunshine.sos.idaho.gov showed 'Database last updated: 08/16/2026' and is not used). robots.txt answers the app's HTML page (no rules). The Download Bulk Data page (200) lists Contributions and Loans and Expenditures as a CSV per transaction year 2020 to 2026 ('based on the transaction date'), extracted as of 12/20/2026 08:59 PM; a year is downloaded by pressing its control, with a Data Key. The 2026 contributions file's first line was read in memory and the stream closed (fields). Contributor Type is the class as filed; Contributor Company Name for organisations; no employer or occupation; Election Type and Election Year; Amended; Report Name. No office column: the portal's candidate searches (2026 Legislative Candidates, 2026 Statewide Candidates) give office and district. search_page: this URL; hosts: sunshine.voteidaho.gov. Calendar: id-finance-calendar."
+  fields:
+    - Filing Entity ID
+    - Filing Entity Name
+    - Campaign Name
+    - Registration Type
+    - Transaction Id
+    - Transaction Type
+    - Transaction Sub Type
+    - Contributor Type
+    - Contributor Last Name
+    - Contributor First Name
+    - Contributor Company Name
+    - Contributor Address Line 1
+    - Contributor Address Line 2
+    - Contributor Address City
+    - Contributor Address State
+    - Contributor Address Zip Code
+    - Transaction Date
+    - Transaction Amount
+    - Loan Interest Amount
+    - Total Loan Amount
+    - Election Type
+    - Election Year
+    - Transaction Description
+    - Amended
+    - Timed Report Name
+    - Timed Report Date
+    - Report Name
+    - Report Filed Date
+- id: ks-sos-cf
+  kind: dataset
+  name: 'Kansas campaign finance viewer: contributions to statewide candidates'
+  publisher: 'Kansas Secretary of State'
+  url: https://www.kssos.org/elections/cfr_viewer/cfr_examiner_entry.aspx
+  terms_url: https://www.kssos.org/elections/cfr_viewer/cfr_examiner_entry.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public campaign finance reports the Secretary of State offers to every visitor through the viewer; the viewer links no terms of use (read 2026-12-20).'
+  licence_spdx: null
+  attribution: 'Kansas Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KS
+  robots_decisions:
+    - {
+        url: 'https://www.kssos.org/elections/cfr_viewer/cfr_examiner_entry.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [www.kssos.org]
+  mode: browser
+  mode_reason: postback_export
+  mode_checked_on: 2026-12-20
+  notes: "Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt (200) disallows /api/, /ent/, business search and register volumes, not the viewer. The Campaign Finance Viewer (200) says its Contribution and Expenditure options 'search within the database of electronically filed statewide candidate finance reports', required to be filed electronically from 2010-01-10, while Candidate Campaign Filings and PAC/Party Political Committee find whole reports, paper or electronic. So itemised contributions are searchable for statewide candidates only; legislators' reports are documents a person reads, and no legislator is covered by this source. No export control is shown before a search. search_page: this URL; hosts: www.kssos.org. Calendar: ks-finance-calendar. The export's header was not read in this check: the adapter's capture reads it and the field check (P7) names every column it uses. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+- id: ky-kref-cf
+  kind: dataset
+  name: 'Kentucky Registry of Election Finance contribution searches'
+  publisher: 'Kentucky Registry of Election Finance'
+  url: https://secure.kentucky.gov/kref/publicsearch/AllContributors
+  terms_url: https://secure.kentucky.gov/kref/publicsearch/CandidateSearch
+  terms_read_on: 2026-12-20
+  basis: "Public campaign finance records the Registry offers to every visitor through its public search; the search pages link no terms of use (read 2026-12-20; the Registry's disclaimer was read as allowing use on 2026-12-05)."
+  licence_spdx: null
+  attribution: 'Kentucky Registry of Election Finance'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  robots_decisions:
+    - {
+        url: 'https://secure.kentucky.gov/kref/publicsearch/AllContributors',
+        decision: absent,
+        rule: 'robots.txt answered 502 (unavailable); recorded, refuses nothing (D-982)',
+        checked_on: 2026-12-20,
+      }
+  hosts: [secure.kentucky.gov]
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  notes: "Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 502 (recorded unavailable). The public search (200, the path /kref/publicsearch/ redirects to CandidateSearch) offers Candidate, Organization and Office searches and Contributions searches All Contributors, To Candidates and To Organizations, each by Election Date (1985 to 2030) with a Submit control; the Office Search lists candidates by office and district. No export control is shown before a search. Kentucky elects its statewide officers in odd years (the election dates 11/7/2023 and 11/2/2027 are listed) and its legislature in even years. search_page: https://secure.kentucky.gov/kref/publicsearch/CandidateSearch; hosts: secure.kentucky.gov. The adapter reads the page's lists (GetAllElectionDates, BallotSearch/GetElectionTypeByDate, GetOfficeByDate_Type: JSON arrays of strings) and the Export control's address ExportContributors (a plain GET of the search's fields) for each covered office and election; the export's header under fields was read by the adapter's capture on 2026-12-21. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  fields:
+    - To Organization
+    - From Organization Name
+    - Contributor Last Name
+    - Contributor First Name
+    - Recipient Last Name
+    - Recipient First Name
+    - Office Sought
+    - Location
+    - Election Date
+    - Election Type
+    - Exemption Status
+    - OtherText
+    - Address 1
+    - Address 2
+    - City
+    - State
+    - Zip
+    - Amount
+    - Contribution Type
+    - Contribution Mode
+    - Occupation
+    - Other Occupation
+    - Employer
+    - Spouse Prefix
+    - Spouse Last Name
+    - Spouse First Name
+    - Spouse Middle Initial
+    - Spouse Suffix
+    - Spouse Occupation
+    - Spouse Employer
+    - Number Of Contributors
+    - In kind Description
+    - Receipt Date
+    - Statement Type
+- id: md-sbe-cf
+  kind: adapter
+  name: 'Maryland Campaign Reporting Information System (MDCRIS) contributions and bulk data'
+  publisher: 'Maryland State Board of Elections'
+  url: https://campaignfinance.maryland.gov/
+  adapter: none
+  reason: not_reachable
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-12-20
+  basis: "Public campaign finance records the State Board of Elections offers to every visitor through MDCRIS; the Board's web site privacy policy (read 2026-12-20) describes what a visit collects and places no limit on reading or reuse."
+  licence_spdx: null
+  attribution: 'Maryland State Board of Elections'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MD
+  robots_decisions:
+    - {
+        url: 'https://campaignfinance.maryland.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [campaignfinance.maryland.gov]
+  notes: "No adapter: no module was built. MDCRIS's Download Bulk Data page did not open in the pipeline's browser, and the site says data past 2019 is given on request only. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answers the app's HTML page (no rules). MDCRIS (200, a script app behind Cloudflare's bot script, which did not challenge the honest browser) offers Committees, Contributions, Expenditures, Filed Reports, Loans Information, Outstanding Obligations and Download Bulk Data ('Access raw campaign finance data for research and reporting'); charts filter by Office Sought, Jurisdiction and Election Cycle (2023-2026). Pressing Download Bulk Data did not open its page in the pipeline's browser in this check, so its files and headers were not seen. A notice dated 15 May 2026 reads: 'Data is available up to 2019. If you are looking for data beyond 2019, please click here to submit a request to the Maryland SBE.' Whether the bulk data holds 2018 onward is for the adapter's capture to confirm. search_page: https://campaignfinance.maryland.gov/; hosts: campaignfinance.maryland.gov. Calendar: md-finance-calendar."
+- id: ms-sos-cf
+  kind: adapter
+  name: 'Mississippi campaign finance public search (Export to Excel)'
+  publisher: 'Mississippi Secretary of State'
+  url: https://cfportal.sos.ms.gov/online/portal/cf/page/cf-search/Portal.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: "Public campaign finance reports the Secretary of State offers to every visitor for search and download; terms not read: the Secretary's disclaimer page challenged the check."
+  licence_spdx: null
+  attribution: 'Mississippi Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MS
+  robots_decisions:
+    - {
+        url: 'https://cfportal.sos.ms.gov/online/portal/cf/page/cf-search/Portal.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [cfportal.sos.ms.gov]
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  export_control: 'Export to Excel'
+  notes: "Host challenged the check on 2026-12-20: the Secretary's disclaimer page https://www.sos.ms.gov/disclaimer answered a Cloudflare challenge (403), so the terms wait for a hand read (OI-local-fetches). Read through the fetcher host lock and the pipeline's browser on 2026-12-20: robots.txt of cfportal.sos.ms.gov answered 404 and the Public Search (200) answered the honest browser. The page says the public may search Candidate Name, Committee Name, Office, Contributions, Expenditures and Late Filers, that 'Many of the search results can be downloaded to your computer. Look for the Export to Excel button', and that only reports filed electronically are searchable (paper reports are viewed as documents; reports filed 2008 to 2016 are on www.sos.ms.gov). The Legislature is elected in odd years for four-year terms: 'The House of Representatives shall consist of members chosen every four years' (Miss. Const. art. 4, sec. 34) and 'The Senate shall consist of members chosen every four years' (Miss. Const. art. 4, sec. 35), as data/templates/ms/statewide.yaml quotes them, first elected in this cycle in 2023; window rule election_cycle_by_chamber. search_page: this URL; hosts: cfportal.sos.ms.gov. The export's header was not read in this check: the adapter's capture reads it and the field check (P7) names every column it uses. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+- id: mt-copp-cf
+  kind: adapter
+  name: 'Montana Campaign Electronic Reporting System contribution search'
+  publisher: 'Montana Commissioner of Political Practices'
+  url: https://cers-ext.mt.gov/CampaignTracker/public/search/searchCandidateContributions
+  adapter: none
+  reason: no_list
+  terms_url: https://cers-ext.mt.gov/CampaignTracker/dashboard
+  terms_read_on: 2026-12-20
+  basis: "Public campaign finance reports the Commissioner offers to every visitor through CERS public search; the site links only the State's privacy and security policy, and the linked mt.gov disclaimer answered 404 (read 2026-12-20)."
+  licence_spdx: null
+  attribution: 'Montana Commissioner of Political Practices'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MT
+  robots_decisions:
+    - {
+        url: 'https://cers-ext.mt.gov/CampaignTracker/public/search/searchCandidateContributions',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [cers-ext.mt.gov]
+  notes: "No adapter: no module was built. CERS offers a contribution search by candidate and shows no export control before a search: there is no whole list or file to read. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 404. The CERS dashboard (200) links Public Access Search: Candidate Search, Committee Search, Contribution Search and Expenditure Search; the contribution search (it lands on /CampaignTracker/public/search) takes Search Type (Candidate, Contributor (Candidate), Committee, Contributor (Committee)), candidate name and Office Sought (statewide, legislative, judicial and local offices), with Search and Reset controls. No export control is shown before a search. search_page: https://cers-ext.mt.gov/CampaignTracker/dashboard; hosts: cers-ext.mt.gov."
+- id: nd-sos-cf
+  kind: dataset
+  name: 'North Dakota Campaign Finance Reporting System: contributions and data download'
+  publisher: 'North Dakota Secretary of State'
+  url: https://cfrs.sos.nd.gov/public/home
+  terms_url: https://www.sos.nd.gov/elections/campaign-finance-statement-interests/search-reports
+  terms_read_on: 2026-12-20
+  basis: "Public campaign finance disclosures the Secretary of State publishes 'to provide public transparency'; the Search Reports page and the CFRS pages link no terms of use, and the old disclaimer address redirects to the home page (read 2026-12-20)."
+  licence_spdx: null
+  attribution: 'North Dakota Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ND
+  robots_decisions:
+    - {
+        url: 'https://cfrs.sos.nd.gov/public/home',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+    - {
+        url: 'https://cf.sos.nd.gov/search/cfsearch.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+    - {
+        url: 'https://cfrs.sos.nd.gov/api/Public-Service/Committee/getPublicCandidatesCommitteeDataList',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+    - {
+        url: 'https://cfrs.sos.nd.gov/api/Public-Service/AccessReport/getDataDownloadDataList',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [cfrs.sos.nd.gov, cf.sos.nd.gov, nd-cfs-prd-cfrs-p0s3z2da.s3.us-gov-west-1.amazonaws.com]
+  notes: "Read through the fetcher host lock on 2026-12-20 and 2026-12-21. The Search Reports page on www.sos.nd.gov says Year-End reporting for 2025 and later is in the Campaign Finance Reporting System (CFRS, https://cfrs.sos.nd.gov/public/home) and reports filed in 2024 and earlier are in the archive https://cf.sos.nd.gov/search/cfsearch.aspx (a year selector and search; its management pages need a login and are never used), which the adapter does not read. robots.txt answered 404 on both hosts. The CFRS pages are a script app over a public JSON service on the same host, which the adapter reads with plain requests and no browser: a POST of the JSON body {pageNumber, pageSize} to /api/Public-Service/Committee/getPublicCandidatesCommitteeDataList (the Candidates & Committees list: entityId, candidateName, office, district) and to /api/Public-Service/AccessReport/getDataDownloadDataList (the Data Download list: id, dataType, year; Contributions, Expenditures, Filed reports and Registrations by year), each answering {responseData: {totalRecords, data}}; then, for each year's Contributions file, a POST with an empty body to /api/Public-Service/AccessReport/getDataDownloadfile/<id>, which answers {responseData: {fileUrl}}, and a GET of that address, a comma-separated file on the agency's storage bucket nd-cfs-prd-cfrs-p0s3z2da.s3.us-gov-west-1.amazonaws.com (robots: not applicable, object storage). On 2026-12-21 the list held Contributions files for 2025 (2,926 rows) and 2026 (8,122 rows), and the header and keys under fields were read. search_page: https://cfrs.sos.nd.gov/public/home; hosts: cfrs.sos.nd.gov, cf.sos.nd.gov and the bucket host. Calendar: nd-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  fields:
+    - RegistrantID
+    - CommitteeName
+    - CandidateName
+    - TransactionType
+    - TransactionCategory
+    - TransactionDate
+    - TransactionAmount
+    - ContributorPayeeType
+    - ContributorPayeeName
+    - ContributorAddress
+    - EmployerName
+    - FiledDate
+    - responseData.totalRecords
+    - responseData.data[].id
+    - responseData.data[].dataType
+    - responseData.data[].year
+    - responseData.data[].entityId
+    - responseData.data[].candidateName
+    - responseData.data[].office
+    - responseData.data[].district
+    - responseData.fileUrl
+- id: or-sos-cf
+  kind: adapter
+  name: 'Oregon ORESTAR public transaction search export'
+  publisher: 'Oregon Secretary of State'
+  url: https://secure.sos.state.or.us/orestar/gotoPublicTransactionSearch.do
+  adapter: none
+  reason: not_reachable
+  terms_url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-20
+  basis: "Public campaign finance transactions the Secretary of State offers to every visitor through ORESTAR; the Secretary's terms and conditions (read 2026-12-20) place no limit on automated reading and treat state information as open public records unless exempted."
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OR
+  robots_decisions:
+    - {
+        url: 'https://secure.sos.state.or.us/orestar/gotoPublicTransactionSearch.do',
+        decision: absent,
+        rule: 'robots.txt answered 302 to http://sos.oregon.gov (not https); recorded as no rules',
+        checked_on: 2026-12-20,
+      }
+  hosts: [secure.sos.state.or.us]
+  notes: "No adapter: no module was built. In the pipeline's browser ORESTAR's CSRF request did not finish within 260 seconds at the host's two-second pace, so the search form never became usable; there is no bulk file. Read through the fetcher host lock on 2026-12-20. robots.txt answered 302 to http://sos.oregon.gov. The public transaction search (200 to a plain request; the browser's page load ran past the limit at the host's two-second pace) is a form cneSearchForm with filer committee, contributor, contributor type, transaction type and subtype, purpose, in-kind and independent flags, transaction and filed date ranges, amount range, employer, occupation and transaction id. The export of a search's results is pressed in the form session. The register row or-sos (filings, not_reachable) is a different source on the same host. search_page: this URL; hosts: secure.sos.state.or.us."
+- id: tn-ref-cf
+  kind: adapter
+  name: 'Tennessee online campaign finance contribution and expenditure search'
+  publisher: 'Tennessee Registry of Election Finance'
+  url: https://apps.tn.gov/tncamp/public/cesearch.htm
+  adapter: none
+  reason: rendered_table
+  terms_url: https://apps.tn.gov/apps/html/privacy.html
+  terms_read_on: 2026-12-20
+  basis: "Public campaign finance reports the Registry offers to every visitor through its online search; the application's privacy statement (read 2026-12-20) places no limit on reading or reuse."
+  licence_spdx: null
+  attribution: 'Tennessee Registry of Election Finance'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TN
+  robots_decisions:
+    - {
+        url: 'https://apps.tn.gov/tncamp/public/cesearch.htm',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [apps.tn.gov]
+  notes: "No adapter: no module was built. The search shows its results in batches of 400 rows behind a More control, with no file: reading 2017 to 2026 takes about 1,600 requests and 2.5 to 3 hours a run, beyond the daily and six-hourly jobs and the host cap, and the results carry no office or contributor class column. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 404. The search home https://apps.tn.gov/tncamp/public/search.htm links Search for Candidates and PACs (cpsearch.htm), Search for Reports (repsearch.htm) and Search for Contributions and Expenditures (cesearch.htm). The contribution search (200) requires Find (Contributions or Expenditures), To (Candidates, PACs or Both) and Report Year, filters Type (Monetary, In-Kind, All) and amount, and lets the visitor add Adjustment, Amount, Date, Election Year and Report Name to the results. No export control is shown before a search. search_page: this URL; hosts: apps.tn.gov."
+- id: ut-ltgov-cf
+  kind: dataset
+  name: 'Utah financial disclosures: all report data by entity type and year (candidates and office holders)'
+  publisher: 'Utah Lieutenant Governor'
+  url: https://disclosures.utah.gov/Search/AdvancedSearch/GenerateReport?ReportYear=2024&EntityType=PCC
+  terms_url: https://disclosures.utah.gov/Search/AdvancedSearch
+  terms_read_on: 2026-12-20
+  basis: "Public disclosure reports the Lieutenant Governor's office offers to every visitor; the Advanced Search page invites visitors to 'download all report data for a type of entity for a given year'. The site links no terms of use (read 2026-12-20)."
+  licence_spdx: null
+  attribution: 'Utah Lieutenant Governor'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: UT
+  url_template: https://disclosures.utah.gov/Search/AdvancedSearch/GenerateReport?ReportYear={yyyy}&EntityType=PCC
+  robots_decisions:
+    - {
+        url: 'https://disclosures.utah.gov/Search/AdvancedSearch/GenerateReport?ReportYear=2024&EntityType=PCC',
+        decision: disallowed,
+        rule: 'Disallow: /Search/ (recorded, refuses nothing: D-982)',
+        checked_on: 2026-12-20,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-20 }
+  hosts: [disclosures.utah.gov]
+  notes: "Read through the fetcher host lock on 2026-12-20. robots.txt (200) gives User-agent * Disallow /Admin/, /Registration/ and /Search/; the files sit under /Search/ and are read and recorded disallowed_read (D-982). The Advanced Search page (200) says: select an Entity Type and Report Year, click Find, then the year under 'Download Data by Year' in the top row; for Candidates & Office Holders and 2024 that link is this url, a plain GET of PCC-2024.csv (application/csv, attachment, Content-Length 8,650,718; no ETag or Last-Modified). Its first line was read and the stream closed (fields). PCC names the candidate's committee; NAME is the contributor or payee as filed, with no class, employer or occupation; TRAN_TYPE as filed; INKIND and LOAN flags; AMENDS; REPORT the report. Each entity's office and district show in its name on the result list (the candidate's name followed by '(2022 House-57)'), and per-entity years link /Search/AdvancedSearch/GenerateReport/<entity id>?ReportYear=<year>. search_page: https://disclosures.utah.gov/Search/AdvancedSearch; hosts: disclosures.utah.gov. Calendar: ut-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  fields:
+    - FILED
+    - PCC
+    - REPORT
+    - TRAN_ID
+    - TRAN_TYPE
+    - TRAN_DATE
+    - TRAN_AMT
+    - INKIND
+    - LOAN
+    - AMENDS
+    - NAME
+    - PURPOSE
+    - ADDRESS1
+    - ADDRESS2
+    - CITY
+    - STATE
+    - ZIP
+    - INKIND_COMMENTS
+- id: vt-sos-cf
+  kind: dataset
+  name: 'Vermont Campaign Finance System download data: contributions and loans by filing year'
+  publisher: 'Vermont Secretary of State'
+  url: https://campaignfinance.vermont.gov/public/cf/downloads
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public disclosure reports the Secretary of State offers on the Download Data page "in a form that may be useful to users performing in-depth campaign finance research"; the Vermont.gov policies (read 2026-12-20) limit only the reuse of its photographs.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  robots_decisions:
+    - {
+        url: 'https://campaignfinance.vermont.gov/public/cf/downloads',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [campaignfinance.vermont.gov]
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  export_control: '2024'
+  notes: "Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answers the app's HTML page (no rules). The Download Data page (200, reached from Download Bulk Data on the home page) lists Contributions and Loans (monetary and in-kind contributions and loans received, with any loan forgiven) and Expenditures as a CSV per filing year 2014 to 2025 ('extracted as of 12/15/2026 02:59 PM'; no 2026 control was listed that day); a year is downloaded by pressing its control. The 2024 contributions file's first line was read in memory and the stream closed (fields). Contributor Type is the class as filed; no employer, occupation or office column; Election Type and Election Year; Amended; Report Name and Report Filed Date. Offices come from the Candidates pages of the same site. search_page: this URL; hosts: campaignfinance.vermont.gov. Calendar: vt-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  fields:
+    - Filing Entity Id
+    - Filing Entity Name
+    - Committee Name
+    - Registration Type
+    - Transaction Id
+    - Transaction Type
+    - Transaction Subtype
+    - 'Goods Donated/ Service Donated'
+    - Contributor Type
+    - Contributor Last Name
+    - Contributor First Name
+    - Contributor Address Line 1
+    - Contributor Address Line 2
+    - Contributor Address City
+    - Contributor Address State
+    - Contributor Address Zip Code
+    - Transaction Date
+    - Transaction Amount
+    - Election Type
+    - Election Year
+    - Transaction Comments
+    - Amended
+    - Timed Report Name
+    - Timed Report Filed Date
+    - Report Name
+    - Report Filed Date
+- id: wv-sos-cf
+  kind: adapter
+  name: 'West Virginia Campaign Finance Reporting System public pages'
+  publisher: 'West Virginia Secretary of State'
+  url: https://cfrs.wvsos.gov/public/home
+  adapter: none
+  reason: not_reachable
+  terms_url: https://cfrs.wvsos.gov/public/home
+  terms_read_on: 2026-12-20
+  basis: 'Public campaign finance reports the Secretary of State offers to every visitor; no terms of use are linked from the system (read 2026-12-20; the wv.gov legal notices were read as allowing use on 2026-11-29).'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WV
+  robots_decisions:
+    - {
+        url: 'https://cfrs.wvsos.gov/public/home',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [cfrs.wvsos.gov]
+  notes: "No adapter: no module was built. In the pipeline's browser the CFRS public pages drew only their header, so no control, file or column was seen. Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 404. The shell (200, a script app; https://cfrs.wvsos.gov/ goes to /public/home) is the same system as North Dakota's CFRS, whose public pages link Contributions (/public/trackfinance?tab=CON) and Data Download (/public/accessreports?tab=datadownload). In this check West Virginia's home and its Data Download address drew only the header ('Sign-in', 'Contact us at:') in the pipeline's browser, so no control, file or column was seen; the adapter's capture confirms whether the public pages render before any module is built. search_page: this URL; hosts: cfrs.wvsos.gov. Calendar: wv-finance-calendar."
+- id: wi-ethics-cf
+  kind: dataset
+  name: 'Wisconsin Sunshine browse data: transactions (download results)'
+  publisher: 'Wisconsin Ethics Commission'
+  url: https://campaignfinance.wi.gov/browse-data/transactions
+  terms_url: https://campaignfinance.wi.gov/browse-data/transactions
+  terms_read_on: 2026-12-20
+  basis: 'Public campaign finance records the Ethics Commission offers to every visitor through Sunshine browse data with a download control; the site links no terms of use (read 2026-12-20).'
+  licence_spdx: null
+  attribution: 'Wisconsin Ethics Commission'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WI
+  robots_decisions:
+    - {
+        url: 'https://campaignfinance.wi.gov/browse-data/transactions',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [campaignfinance.wi.gov]
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  export_control: 'Download results'
+  notes: "Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt (200) names AI training crawlers with Disallow / and, for every other agent (the pipeline's token is not named), disallows /registrant-dashboard, /admin, /staff-admin and /browse-data/report/; it asks a Crawl-delay of 10 (not part of the standard). Browse Data (200; /browse-data goes to /browse-data/transactions) listed 13,592,596 transactions (11,863,596 contributions) with filters, Download Results and these table columns: Transaction Date, Transaction Type, Payer, Payee, Amount, Transaction Category (Monetary, In-Kind, Conduit Contribution, Personal Loan, Loan Forgiven), Transaction Purpose, Occupation, Comment, Filed by Registrant, Registrant Type (State Candidate and others), Registrant Party, Filed in Ballot Event, Related Office / Related District / Related Branch, Support, Related Entity, Final Recipient. Reports and Registrants are browsed beside it. search_page: this URL; hosts: campaignfinance.wi.gov. Calendar: wi-finance-calendar. The export's header was not read in this check: the adapter's capture reads it and the field check (P7) names every column it uses. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+- id: wy-sos-cf
+  kind: dataset
+  name: 'Wyoming Campaign Finance Information System contribution search'
+  publisher: 'Wyoming Secretary of State'
+  url: https://www.wycampaignfinance.gov/WYCFWebApplication/GSF_SystemConfiguration/SearchContributions.aspx
+  terms_url: https://www.wycampaignfinance.gov/WYCFWebApplication/GSF_SystemConfiguration/SearchContributions.aspx
+  terms_read_on: 2026-12-20
+  basis: 'The search page quotes W.S. 22-2-113(c): "Information copied from campaign receipt and expenditure reports filed by state and local candidates may be used for political purposes but shall not be used for commercial purposes." The service is non-commercial.'
+  licence_spdx: null
+  attribution: 'Wyoming Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WY
+  robots_decisions:
+    - {
+        url: 'https://www.wycampaignfinance.gov/WYCFWebApplication/GSF_SystemConfiguration/SearchContributions.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [www.wycampaignfinance.gov]
+  mode: browser
+  mode_reason: postback_export
+  mode_checked_on: 2026-12-20
+  notes: "Read through the fetcher host lock and the pipeline's browser on 2026-12-20. robots.txt answered 404. WYCFIS (the home https://www.wycampaignfinance.gov/WYCFWebApplication/GSF_Authentication/Default.aspx, 200) says all statewide candidates, candidate committees, PACs, organizations and parties file online and that the public may search, print or extract the results. Search Contributions (200, WebForms) offers Candidate and Candidate Committees, PACs, Organizations, Political Parties or All; candidate name, Election Year Cycle, Office Sought (GOVERNOR, SECRETARY OF STATE, STATE AUDITOR, STATE TREASURER, SUPERINTENDENT OF PUBLIC INSTRUCTION, SENATE, HOUSE) and committee name, with Search and Clear controls; the home page also shows a Download Excel File control. A Terms & Conditions link on the home page is a postback and was not opened. No export control is shown before a search. search_page: this URL; hosts: www.wycampaignfinance.gov. Calendar: wy-finance-calendar. The export's header was not read in this check: the adapter's capture reads it and the field check (P7) names every column it uses. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+- id: al-sos-cf
+  kind: dataset
+  name: 'Alabama Fair Campaign Practices Act reporting system (data download)'
+  publisher: 'Alabama Secretary of State'
+  url: https://fcpa.alabamavotes.gov/PublicSite/DataDownload.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the host answers with a sign-in redirect; linked for people only.'
+  licence_spdx: null
+  attribution: 'Alabama Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AL
+  link_only: true
+  hosts: [fcpa.alabamavotes.gov]
+  notes: 'refused on 2026-12-20: the data download page and robots.txt answered 302 to login.request.do (a sign-in gate), read that day by the state money survey through the fetcher host lock; not followed and not requested again (D-087). The app links the page for people; no data is read. Alabama waits for an owner save (OI-local-fetches).'
+- id: de-elections-cf
+  kind: adapter
+  name: 'Delaware Campaign Finance Reporting System'
+  publisher: 'Delaware Department of Elections'
+  url: https://cfrs.elections.delaware.gov/
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host challenged the pipeline.'
+  licence_spdx: null
+  attribution: 'Delaware Department of Elections'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: DE
+  hosts: [cfrs.elections.delaware.gov]
+  notes: 'refused on 2026-12-20: the honest browser was stopped by a challenge on https://cfrs.elections.delaware.gov/ (net::ERR_BLOCKED_BY_CLIENT after the challenge page), as the plain client was on 2026-12-09 (de-cfrs-elections-delaware-gov). Not requested again (D-087). Recorded as adapter none rather than link_only because the register row de-cfrs-elections-delaware-gov reads the same host for other pages and a link_only host is refused for every row. Delaware waits for an owner save (OI-local-fetches).'
+- id: me-ethics-cf
+  kind: adapter
+  name: 'Maine campaign finance data download'
+  publisher: 'Maine Commission on Governmental Ethics and Election Practices'
+  url: https://www.mainecampaignfinance.com/PublicSite/DataDownload.aspx
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host challenged the pipeline.'
+  licence_spdx: null
+  attribution: 'Maine Commission on Governmental Ethics and Election Practices'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ME
+  hosts: [www.mainecampaignfinance.com]
+  notes: 'refused on 2026-12-20: robots.txt of www.mainecampaignfinance.com answered a Cloudflare captcha page (403) to the fetcher that day (state money survey); not requested again (D-087). Recorded as adapter none rather than link_only because the register row me-mainecampaignfinance-com reads the same host and a link_only host is refused for every row. Maine waits for an owner save (OI-local-fetches).'
+- id: mo-mec-cf
+  kind: adapter
+  name: 'Missouri Ethics Commission campaign finance'
+  publisher: 'Missouri Ethics Commission'
+  url: https://mec.mo.gov/
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host challenged the pipeline.'
+  licence_spdx: null
+  attribution: 'Missouri Ethics Commission'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MO
+  hosts: [mec.mo.gov]
+  notes: 'refused on 2026-12-20: the honest browser met a challenge that reloaded the page in a loop (Incapsula) on https://mec.mo.gov/, as the plain client met Incapsula on 2026-12-05 and 2026-12-09. Not requested again (D-087). Recorded as adapter none rather than link_only because the register rows mo-mec-mo-gov and its two neighbours read the same host and a link_only host is refused for every row. Missouri waits for an owner save (OI-local-fetches).'
+- id: ne-nadc-cf
+  kind: adapter
+  name: 'Nebraska Accountability and Disclosure Commission campaign finance'
+  publisher: 'Nebraska Accountability and Disclosure Commission'
+  url: https://nadc.nebraska.gov/
+  adapter: none
+  reason: terms
+  terms_url: https://www.nebraska.gov/policies/index.html
+  terms_read_on: '2026-12-06'
+  basis: 'Terms forbid it: the State of Nebraska site policies forbid any robot, spider or scraper used to monitor or copy pages or data without prior written permission.'
+  licence_spdx: null
+  attribution: 'Nebraska Accountability and Disclosure Commission'
+  robots_checked_on: '2026-11-29'
+  ci_status: unknown
+  state: NE
+  hosts: [nadc.nebraska.gov]
+  notes: 'refused on 2026-12-06: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device ... to monitor or copy any of the Web pages, data or content found on this Site" (https://www.nebraska.gov/policies/index.html, as ne-sos records it; read 2026-12-05 and 2026-12-06). The host is already refused by the fetcher (ne-sos, forbidden) and was not requested; this row records the refusal as adapter none (terms), as fl-dos-cf and co-tracer-cf do. Nebraska waits for the Commission''s permission or an owner save (OI-local-fetches).'
+- id: nv-sos-cf
+  kind: adapter
+  name: 'Nevada Secretary of State campaign finance (AURORA)'
+  publisher: 'Nevada Secretary of State'
+  url: https://www.nvsos.gov/
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host challenged the pipeline.'
+  licence_spdx: null
+  attribution: 'Nevada Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NV
+  hosts: [www.nvsos.gov]
+  notes: 'refused on 2026-12-20: the honest browser was stopped by a challenge on https://www.nvsos.gov/ (net::ERR_BLOCKED_BY_CLIENT after the challenge page), as the plain client was on 2026-12-05. Not requested again (D-087). Recorded as adapter none rather than link_only because the register row nv-sos-results reads the same host and a link_only host is refused for every row. Nevada waits for an owner save (OI-local-fetches).'
+- id: nh-sos-cf
+  kind: adapter
+  name: 'New Hampshire Campaign Finance System downloads'
+  publisher: 'New Hampshire Secretary of State'
+  url: https://cfs.sos.nh.gov/public/cf/downloads
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host refused the pipeline.'
+  licence_spdx: null
+  attribution: 'New Hampshire Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NH
+  hosts: [cfs.sos.nh.gov]
+  notes: "refused on 2026-12-20: https://cfs.sos.nh.gov/ answered the honest browser 403 'Access Denied' with an Akamai reference (edgesuite), as it challenged the honest browser on 2026-12-10 (nh-cfs). Not requested again (D-087). The system offers yearly downloads (nh-cfs records a receipts export with contributor type, occupation and employer). Recorded as adapter none rather than link_only because the register row nh-cfs reads the same host on the owner's machine (browser-local) and a link_only host is refused for every row. New Hampshire waits for the owner's browser-local run (OI-local-fetches)."
+- id: nj-elec-cf
+  kind: adapter
+  name: 'New Jersey Election Law Enforcement Commission campaign finance'
+  publisher: 'New Jersey Election Law Enforcement Commission'
+  url: https://www.elec.nj.gov/
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host challenged the pipeline.'
+  licence_spdx: null
+  attribution: 'New Jersey Election Law Enforcement Commission'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NJ
+  hosts: [www.elec.nj.gov]
+  notes: 'refused on 2026-12-20: the honest browser met a challenge that reloaded the page in a loop (Incapsula) on https://www.elec.nj.gov/, and the plain client got a page loading _Incapsula_Resource the same day (state money survey). Not requested again (D-087). New Jersey elects its legislature in odd years (Senate terms 2-4-4, data/templates/nj/statewide.yaml), so a future adapter would use election_cycle_by_chamber. Recorded as adapter none rather than link_only because the register row nj-elec-nj-gov reads the same host and a link_only host is refused for every row. New Jersey waits for an owner save (OI-local-fetches).'
+- id: nm-sos-cf
+  kind: dataset
+  name: 'New Mexico Campaign Finance Information System'
+  publisher: 'New Mexico Secretary of State'
+  url: https://login.cfis.sos.state.nm.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the host rejected the pipeline; linked for people only.'
+  licence_spdx: null
+  attribution: 'New Mexico Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NM
+  link_only: true
+  hosts: [login.cfis.sos.state.nm.us]
+  notes: "refused on 2026-12-20: in the pipeline's honest browser https://login.cfis.sos.state.nm.us/ answered 'The requested URL was rejected. Please consult with your administrator.' (a web application firewall block); robots.txt answered 404. Not requested again (D-087). The app links the system for people; no data is read. New Mexico waits for an owner save (OI-local-fetches)."
+- id: ok-ethics-cf
+  kind: dataset
+  name: 'Oklahoma Ethics Commission Guardian data download'
+  publisher: 'Oklahoma Ethics Commission'
+  url: https://guardian.ok.gov/PublicSite/DataDownload.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the host answered a captcha; linked for people only.'
+  licence_spdx: null
+  attribution: 'Oklahoma Ethics Commission'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  link_only: true
+  hosts: [guardian.ok.gov]
+  notes: 'refused on 2026-12-20: robots.txt of guardian.ok.gov answered a Cloudflare captcha page (403) to the fetcher that day (state money survey); not requested again (D-087). The app links the page for people; no data is read. Oklahoma waits for an owner save (OI-local-fetches).'
+- id: ri-boe-cf
+  kind: dataset
+  name: 'Rhode Island campaign finance reporting system'
+  publisher: 'Rhode Island Board of Elections'
+  url: https://ricampaignfinance.com/RIPublic/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the host answered a captcha; linked for people only.'
+  licence_spdx: null
+  attribution: 'Rhode Island Board of Elections'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: RI
+  link_only: true
+  hosts: [ricampaignfinance.com]
+  notes: 'refused on 2026-12-20: robots.txt of ricampaignfinance.com answered a Cloudflare captcha page (403) to the fetcher that day (state money survey); not requested again (D-087). The app links the page for people; no data is read. Rhode Island waits for an owner save (OI-local-fetches).'
+- id: sc-ethics-cf
+  kind: dataset
+  name: 'South Carolina State Ethics Commission filing system'
+  publisher: 'South Carolina State Ethics Commission'
+  url: https://ethicsfiling.sc.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the host sends visitors to a virtual waiting room; linked for people only.'
+  licence_spdx: null
+  attribution: 'South Carolina State Ethics Commission'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  link_only: true
+  hosts: [ethicsfiling.sc.gov]
+  notes: 'refused on 2026-12-20: https://ethicsfiling.sc.gov/ answered 302 to a queue-it virtual waiting room (nicsc.queue-it.net) that day (state money survey), a bot gate not waited out; not requested again (D-087). The app links the system for people; no data is read. South Carolina waits for an owner save (OI-local-fetches).'
+- id: sd-sos-cf
+  kind: dataset
+  name: 'South Dakota campaign finance reporting system (committee search)'
+  publisher: 'South Dakota Secretary of State'
+  url: https://sdcfr.sdsos.gov/Search/Search.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Search page only; no export or file. SDCL 12-27-33 also forbids any commercial use of the statements.'
+  licence_spdx: null
+  attribution: 'South Dakota Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SD
+  link_only: true
+  hosts: [sdcfr.sdsos.gov]
+  notes: "link only: search page only; no export or file. Read through the fetcher host lock on 2026-12-20: robots.txt answered 404; the system's search (https://sdcfr.sdsos.gov/Search/Search.aspx, 200) offers Search By Committee Name, By Type, By Filing Status and Delinquent Filers, which lead to each committee's filed statements for a person to read; no transaction search, export control or data file was found, and the home page's Search Reports link (/elections-voting/campaign-finance/Search.aspx) answered the error page. The page quotes SDCL 12-27-33: no information from the statements 'may be sold or utilized by any person for any commercial purpose or for the purpose of soliciting contributions'."
 - id: vt-brattleboro-elections
   kind: crawl_host
   name: Brattleboro March election notices

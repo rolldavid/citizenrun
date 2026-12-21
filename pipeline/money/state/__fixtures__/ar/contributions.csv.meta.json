@@ -1,0 +1,13 @@
+{
+  "url": "https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads",
+  "fetchedAt": "2026-12-21T09:18:00.287Z",
+  "sha256": "be9016c39a07f6e7e20e259e6346a72a06b52d2151788806797c7a665dda53bf",
+  "contentType": "text/csv",
+  "originalSha256": "2968876de257e81c229ba3d27eff98338c431248c4eb116d83048c7d3b336aa3",
+  "transformations": [
+    "cut to 14 rows of the 2026 file: committees 7728 and 8021, a report filed twice and one organisation under two spellings",
+    "redacted: individuals' and candidates' own names, addresses, employers and occupations replaced by fixture values",
+    "redacted: every address replaced by a fixture value; descriptions and guarantors emptied",
+    "transaction ids replaced by FIXTURE-<n>; filers, types, classes, reports, dates and amounts as filed; organisations keep their names"
+  ]
+}

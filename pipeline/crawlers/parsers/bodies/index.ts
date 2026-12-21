@@ -71,14 +71,16 @@ export function readBodyPage(page: {
       ? { ...page.districtBoard, today: page.today }
       : undefined,
   );
-  // A generic table may already have the same members but fail placement:
+  // A generic table or council roster may already have the same members but fail placement:
   // a number in the school district name looked like an individual seat.
   // Preserve every successful generic reading and all named seat evidence.
-  const numberedTable = page.schoolBoard?.districtNumber && list.family === 'table';
+  const numberedGeneric =
+    page.schoolBoard?.districtNumber &&
+    (list.family === 'table' || list.family === 'council_roster');
   const candidates =
     page.schoolBoard &&
     !list.tooMany &&
-    (!list.members.length || numberedTable) &&
+    (!list.members.length || numberedGeneric) &&
     (page.role === 'members' || page.role === 'home')
       ? schoolList(text, keys, page.schoolBoard.seats, page.today, page.html)
       : [];

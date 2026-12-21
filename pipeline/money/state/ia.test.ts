@@ -30,6 +30,7 @@ import {
   IA_DOWNLOAD_STEPS,
   IA_EXPORT_SELECTOR,
   IA_PARTY_COMMITTEE_TYPES,
+  IA_STATEWIDE_TYPES,
   IaEcdbError,
   IaFieldsChanged,
   IaSourceNotCleared,
@@ -763,7 +764,7 @@ describe('the ia-ecdb filers', () => {
           {
             ...template,
             committee_cd: '99002',
-            committee_type: 'Governor',
+            committee_type: 'County Candidate - Sheriff',
             committee_nm: 'Fixture Committee C',
           },
         ],
@@ -779,6 +780,186 @@ describe('the ia-ecdb filers', () => {
       candidateName: 'Fixture Committee B',
       electionYear: null,
     });
+  });
+});
+
+describe('the ia-ecdb statewide campaigns', () => {
+  /** The captured statewide committee's rows and registration, cut and redacted as the chambers'. */
+  const STATEWIDE = csvTable(readFileSync(fixtureFile('statewide-contributions.csv')));
+  const STATEWIDE_COMMITTEES = csvTable(readFileSync(fixtureFile('statewide-committees.csv')));
+  const statewideIds = [...new Set(STATEWIDE.rows.map((row) => row['committee_cd'] ?? ''))]
+    .filter((id) => id !== '')
+    .sort();
+  const both = {
+    contributions: {
+      header: CONTRIBUTIONS.header,
+      rows: [...CONTRIBUTIONS.rows, ...STATEWIDE.rows],
+    },
+    committees: {
+      header: COMMITTEES.header,
+      rows: [...COMMITTEES.rows, ...STATEWIDE_COMMITTEES.rows],
+    },
+  };
+  const namesOf = (filer: StateFiler): { firstName: string | null; lastName: string | null } => {
+    const variant = filerNameVariants(filer.candidateName, 'first_last')[0];
+    return { firstName: variant?.first ?? null, lastName: variant?.last ?? null };
+  };
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    expect(STATEWIDE.header).toEqual(CONTRIBUTIONS.header);
+    expect(STATEWIDE_COMMITTEES.header).toEqual(COMMITTEES.header);
+    expect(statewideIds).toHaveLength(1);
+    // Every statewide committee type the capture counted in both files is mapped, and no other.
+    const { committeeTypes, recipientTypes } = JSON.parse(
+      readFileSync(fixtureFile('statewide-codes.json'), 'utf8'),
+    ) as { committeeTypes: Record<string, number>; recipientTypes: Record<string, number> };
+    const mapped = Object.keys(IA_STATEWIDE_TYPES).sort();
+    expect(Object.keys(committeeTypes).sort()).toEqual(mapped);
+    expect(Object.keys(recipientTypes).sort()).toEqual(mapped);
+    // The capture's codes file holds no other statewide office's committee type.
+    const { committees } = JSON.parse(readFileSync(fixtureFile('codes.json'), 'utf8')) as {
+      committees: { committeeTypes: Record<string, number> };
+    };
+    const candidateTypes = Object.keys(committees.committeeTypes).filter(
+      (type) =>
+        !Object.hasOwn(IA_CHAMBER_TYPES, type) &&
+        !IA_PARTY_COMMITTEE_TYPES.includes(type) &&
+        !/^(City|County|School|Other|Local)\b|PAC$/u.test(type),
+    );
+    expect(candidateTypes.sort()).toEqual(mapped);
+    for (const [type, office] of Object.entries(IA_STATEWIDE_TYPES)) {
+      expect(iaEcdbProfile.statewideOfficeOf?.(type)).toBe(office);
+      expect(iaEcdbProfile.statewideOfficeOf?.(` ${type} `)).toBe(office);
+      expect(iaEcdbProfile.chamberOf(type)).toBeNull();
+    }
+    for (const type of ['State House', 'State Senate', 'County Candidate - Attorney', 'Iowa PAC']) {
+      expect(iaEcdbProfile.statewideOfficeOf?.(type), type).toBeNull();
+    }
+    expect(iaEcdbProfile.statewideOfficeOf?.(null)).toBeNull();
+
+    const { filers } = await run(both);
+    expect(filers.map((filer) => filer.filerId).filter((id) => statewideIds.includes(id))).toEqual(
+      statewideIds,
+    );
+    for (const filer of filers) {
+      const statewide = statewideIds.includes(filer.filerId);
+      const office = iaEcdbProfile.statewideOfficeOf?.(filer.officeText) ?? null;
+      const chamber = iaEcdbProfile.chamberOf(filer.officeText);
+      expect(office === null, filer.filerId).toBe(!statewide);
+      expect(chamber === null, filer.filerId).toBe(statewide);
+      expect(filer.electionYear).toBeNull();
+    }
+    const registration = STATEWIDE_COMMITTEES.rows[0];
+    expect(filers.find((filer) => statewideIds.includes(filer.filerId))).toMatchObject({
+      officeText: registration?.['committee_type'],
+      candidateName: registration?.['candidate_name'],
+    });
+
+    // A statewide recipient the committees file does not register is a filer named by its
+    // committee name; a county candidate's is not.
+    const template = STATEWIDE.rows[0] ?? {};
+    const unregistered = await run({
+      contributions: {
+        header: CONTRIBUTIONS.header,
+        rows: [
+          ...CONTRIBUTIONS.rows,
+          {
+            ...template,
+            committee_cd: '99011',
+            committee_type: 'Treasurer of State',
+            committee_nm: 'Fixture Committee D',
+          },
+          {
+            ...template,
+            committee_cd: '99012',
+            committee_type: 'County Candidate - Treasurer',
+            committee_nm: 'Fixture Committee E',
+          },
+        ],
+      },
+    });
+    const ids = unregistered.filers.map((filer) => filer.filerId);
+    expect(ids).not.toContain('99012');
+    expect(unregistered.filers.find((filer) => filer.filerId === '99011')).toEqual({
+      filerId: '99011',
+      officeText: 'Treasurer of State',
+      district: null,
+      candidateName: 'Fixture Committee D',
+      electionYear: null,
+    });
+  });
+
+  it('a statewide person is linked only through office_full_name or full_name', async () => {
+    const { filers } = await run(both);
+    const statewideFiler = filers.find((filer) => statewideIds.includes(filer.filerId));
+    if (statewideFiler === undefined) throw new Error('no statewide filer');
+    const office = iaEcdbProfile.statewideOfficeOf?.(statewideFiler.officeText) ?? null;
+    expect(office).not.toBeNull();
+    const names = namesOf(statewideFiler);
+    const statewide = person({
+      ...names,
+      personKey: 'wikidata:Q-fixture-ia-statewide',
+      chamber: null,
+      officeTypeId: office ?? '',
+    });
+    const propose = (who: StatePerson) =>
+      proposeLinks({
+        persons: [who],
+        filers,
+        profile: iaEcdbProfile,
+        rule: 'two_year_dated',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+
+    const own = propose(statewide);
+    expect(own.noFiler).toEqual([]);
+    expect(new Set(own.proposals.map((p) => p.tier))).toEqual(new Set(['office_full_name']));
+    expect(new Set(own.proposals.map((p) => p.filerId))).toEqual(new Set([statewideFiler.filerId]));
+    expect(new Set(own.proposals.map((p) => p.outcome))).toEqual(new Set(['proposed']));
+    expect(own.proposals.map((p) => p.cycle)).toEqual(CYCLES_SINCE_2018);
+
+    // Another statewide office of the same name: the office disagrees, so full_name decides.
+    const other = propose({
+      ...statewide,
+      officeTypeId: office === 'governor' ? 'attorney-general' : 'governor',
+    });
+    expect(new Set(other.proposals.map((p) => p.tier))).toEqual(new Set(['full_name']));
+
+    // The same office and family name with another given name is never proposed.
+    const stranger = propose({ ...statewide, firstName: 'Fixture', name: 'Fixture' });
+    expect(stranger.proposals.some((p) => p.outcome === 'proposed')).toBe(false);
+
+    // A legislator of the same name is never tried on office_full_name, nor matched by chamber.
+    const legislator = propose(person({ ...names, chamber: 'house', district: 1 }));
+    expect(legislator.proposals.some((p) => p.tier === 'office_full_name')).toBe(false);
+    expect(legislator.proposals.some((p) => p.tier.startsWith('chamber_'))).toBe(false);
+  });
+
+  it("the statewide committee's window yields its rows: organisations named, individuals as totals", async () => {
+    const { rows } = await run({ ...both, filerIds: statewideIds });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => statewideIds.includes(row.filerId))).toBe(true);
+    const keptRows = STATEWIDE.rows.filter(kept);
+    const named = keptRows
+      .filter((row) => !['INDIVIDUAL', 'UNCLASSIFIED'].includes(formOf(row)))
+      .map((row) => (row['organization_nm'] ?? '').trim().replace(/\s+/gu, ' '))
+      .filter((name) => name !== '')
+      .sort();
+    expect(named.length).toBeGreaterThan(0);
+    expect(
+      rows
+        .map((row) => row.organisationName)
+        .filter((name): name is string => name !== null)
+        .sort(),
+    ).toEqual(named);
+    const individuals = keptRows.filter((row) => formOf(row) === 'INDIVIDUAL');
+    expect(individuals.length).toBeGreaterThan(0);
+    const individualRows = rows.filter((row) => row.contributorClass === IA_CLASS.individual);
+    expect(individualRows.every((row) => row.organisationName === null)).toBe(true);
+    expect(individualRows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(
+      individuals.reduce((sum, row) => sum + centsOf(row), 0),
+    );
   });
 });
 
@@ -1116,7 +1297,14 @@ describe('the ia-ecdb entry, the saved files and the report dates', () => {
     const names = readdirSync(FIXTURE_DIR).sort();
     const files = names.filter((name) => !name.endsWith('.meta.json'));
     expect(files.filter((name) => name.startsWith('zz-'))).toEqual([]);
-    expect(files).toEqual(['codes.json', 'committees.csv', 'contributions.csv']);
+    expect(files).toEqual([
+      'codes.json',
+      'committees.csv',
+      'contributions.csv',
+      'statewide-codes.json',
+      'statewide-committees.csv',
+      'statewide-contributions.csv',
+    ]);
     const allowed = new Set([
       'url',
       'fetchedAt',
@@ -1134,13 +1322,14 @@ describe('the ia-ecdb entry, the saved files and the report dates', () => {
       expect(SidecarSchema.safeParse(raw).success).toBe(true);
       const { meta } = await readSavedSample(fixtureFile(name));
       expect(new URL(meta.url).host).toBe('data.iowa.gov');
-      if (name !== 'codes.json') {
+      if (!name.endsWith('codes.json')) {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.transformations?.some((entry) => entry.startsWith('cut to '))).toBe(true);
         expect(meta.transformations?.some((entry) => entry.startsWith('redacted: '))).toBe(true);
       }
     }
-    for (const row of CONTRIBUTIONS.rows) {
+    const statewide = csvTable(readFileSync(fixtureFile('statewide-contributions.csv')));
+    for (const row of [...CONTRIBUTIONS.rows, ...statewide.rows]) {
       expect(['', 'Fixture']).toContain(row['first_nm']);
       expect(['', 'Person']).toContain(row['last_nm']);
       expect(['', '123 Fixture St']).toContain(row['address_line_1']);
@@ -1149,7 +1338,8 @@ describe('the ia-ecdb entry, the saved files and the report dates', () => {
       expect(['', '00000']).toContain(row['zip_code']);
       expect(row['check_number'] ?? '').toMatch(/^(|FIXTURE-\d+)$/u);
     }
-    for (const row of COMMITTEES.rows) {
+    const statewideCommittees = csvTable(readFileSync(fixtureFile('statewide-committees.csv')));
+    for (const row of [...COMMITTEES.rows, ...statewideCommittees.rows]) {
       for (const column of COMMITTEES.header) {
         if (
           /_(name|address|city_state_zip|phone|email)$/u.test(column) &&
