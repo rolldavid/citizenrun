@@ -23,7 +23,9 @@ import { loadFecMapping } from '../sources/fec-raw/mapping.ts';
 import type { FecMapping } from '../sources/fec-raw/mapping.ts';
 import { scanOperatingExpenditures } from '../sources/fec-raw/sb17.ts';
 import { OppexpFilingRowSchema } from '../sources/fec/oppexp.ts';
+import type { OppexpFilingRow } from '../sources/fec/oppexp.ts';
 import { BULK_STAGE, LINKS_STAGE, loadFilingsLog, stageFile } from './build-inputs.ts';
+import { loadFilingHeaders } from './coverage.ts';
 import { BFinanceFilerLinkSchema } from '@citizenrun/shared/kinds';
 import { federalCycles } from './links.ts';
 import { PayeeTally, individualKey, payeeOf } from './payees.ts';
@@ -77,7 +79,15 @@ export const OwnSpendingRawFilingSchema = z.strictObject({
   coverageFrom: IsoDateSchema.nullable(),
   coverageThrough: IsoDateSchema.nullable(),
   readAt: IsoInstantSchema,
-  selfTest: z.strictObject({ summaryCents: Cents, rowsCents: Cents, differenceCents: Cents }),
+  /**
+   * Line 17 of the filing's own summary against its rows; `summaryCents` joins its filer's second
+   * source (D-1060 item 3), and is null, with the difference, when the filing leaves it blank.
+   */
+  selfTest: z.strictObject({
+    summaryCents: Cents.nullable(),
+    rowsCents: Cents,
+    differenceCents: Cents.nullable(),
+  }),
   groups: z.array(RawGroupSchema).max(100),
 });
 export type OwnSpendingRawFiling = z.infer<typeof OwnSpendingRawFilingSchema>;
@@ -185,15 +195,55 @@ export function readOwnSpendingFiling(
 /** A Form 3 report of a House or Senate campaign committee, as the filings log names it. */
 const FORM3 = /^F3[NAT]?$/i;
 
-/** The logged Form 3 reports to read: covered committees, loaded cycles, not in the bulk file. */
+/** A report the operating expenditures file holds, with its coverage and the report it amends where known. */
+export type BulkReport = {
+  readonly committeeId: string;
+  readonly fileNumber: number;
+  readonly coverageFrom: string | null;
+  readonly coverageThrough: string | null;
+  readonly amends: number | null;
+};
+
+/** A Form 3 report as it is matched against the bulk file: its committee, number and coverage. */
+type ReportRef = Pick<
+  BulkReport,
+  'committeeId' | 'fileNumber' | 'coverageFrom' | 'coverageThrough'
+>;
+
+/**
+ * True when the bulk file replaces a report it does not hold (D-1060 item 3): it holds one that
+ * names the report as amended, or a higher file number of the same committee for the same coverage
+ * period. The bulk file drops an original once it holds its amendment, so the original read from
+ * its posted file would be counted beside the amendment.
+ */
+export function replacedInBulk(report: ReportRef, bulk: readonly BulkReport[]): boolean {
+  return bulk.some(
+    (held) =>
+      held.committeeId === report.committeeId &&
+      held.fileNumber !== report.fileNumber &&
+      (held.amends === report.fileNumber ||
+        (held.fileNumber > report.fileNumber &&
+          report.coverageThrough !== null &&
+          held.coverageThrough === report.coverageThrough &&
+          held.coverageFrom === report.coverageFrom)),
+  );
+}
+
+/**
+ * The logged Form 3 reports to read: covered committees, loaded cycles, neither in the bulk file
+ * nor replaced there by a later report of the same period.
+ */
 export function wantedReports(
   log: readonly FilingLogEntry[],
   committees: ReadonlyMap<string, ReadonlySet<number>>,
-  inBulk: ReadonlySet<number>,
+  bulk: readonly BulkReport[],
 ): { entry: FilingLogEntry; cycle: number }[] {
+  const inBulk = new Set(bulk.map((held) => held.fileNumber));
   const out: { entry: FilingLogEntry; cycle: number }[] = [];
   for (const entry of log) {
-    if (!FORM3.test(entry.form) || inBulk.has(entry.fileNumber)) continue;
+    if (!FORM3.test(entry.form) || inBulk.has(entry.fileNumber) || replacedInBulk(entry, bulk)) {
+      continue;
+    }
     const cycles = committees.get(entry.committeeId);
     const date = entry.coverageThrough ?? entry.filedOn;
     if (cycles === undefined || date === null) continue;
@@ -261,6 +311,47 @@ async function refreshFilingsLog(ctx: RunContext): Promise<{ read: boolean; appe
     await ctx.bucket.putBytes(key, encodeNdjsonGz(merged.entries), 'application/gzip');
   }
   return { read: true, appended: merged.appended };
+}
+
+/**
+ * The bulk file's reports of the covered committees with their coverage from the filings log, and,
+ * for each report that could replace a logged Form 3 of its committee (a higher file number), its
+ * coverage and the report it amends from the filing header cache where cached.
+ */
+async function bulkReports(
+  ctx: RunContext,
+  held: readonly OppexpFilingRow[],
+  log: readonly FilingLogEntry[],
+): Promise<BulkReport[]> {
+  const logged = new Map<number, FilingLogEntry>();
+  const lowest = new Map<string, number>();
+  const inBulk = new Set(held.map((row) => row.fileNumber));
+  for (const entry of log) {
+    if (!logged.has(entry.fileNumber)) logged.set(entry.fileNumber, entry);
+    if (FORM3.test(entry.form) && !inBulk.has(entry.fileNumber)) {
+      const low = lowest.get(entry.committeeId);
+      if (low === undefined || entry.fileNumber < low) {
+        lowest.set(entry.committeeId, entry.fileNumber);
+      }
+    }
+  }
+  const headers = await loadFilingHeaders(
+    ctx,
+    held
+      .filter((row) => row.fileNumber > (lowest.get(row.committeeId) ?? Number.MAX_SAFE_INTEGER))
+      .map((row) => row.fileNumber),
+  );
+  return held.map((row) => {
+    const entry = logged.get(row.fileNumber);
+    const header = headers.get(row.fileNumber);
+    return {
+      committeeId: row.committeeId,
+      fileNumber: row.fileNumber,
+      coverageFrom: entry?.coverageFrom ?? header?.coverageFrom ?? null,
+      coverageThrough: entry?.coverageThrough ?? header?.coverageThrough ?? null,
+      amends: header?.amends ?? null,
+    };
+  });
 }
 
 type Counts = {
@@ -353,7 +444,7 @@ async function ownSpendingRaw(
       committees.set(link.fec_committee_id, set);
     }
   }
-  const inBulk = new Set<number>();
+  const held: OppexpFilingRow[] = [];
   for (const cycle of inputs.cycles) {
     const rows = await stageFile(
       ctx,
@@ -362,8 +453,11 @@ async function ownSpendingRaw(
       OppexpFilingRowSchema,
       (row) => committees.has(row.committeeId),
     );
-    for (const row of rows ?? []) inBulk.add(row.fileNumber);
+    for (const row of rows ?? []) held.push(row);
   }
+  const log = await loadFilingsLog(ctx);
+  const bulk = await bulkReports(ctx, held, log);
+  const inBulk = new Set(bulk.map((report) => report.fileNumber));
   const previous = new Map<number, OwnSpendingRawFiling>();
   const meta = await readStageMeta(ctx.bucket, RAW_OWN_SPENDING_STAGE, SCOPE);
   for (const file of meta?.files ?? []) {
@@ -378,7 +472,7 @@ async function ownSpendingRaw(
       previous.set(row.fileNumber, row);
     }
   }
-  const wanted = wantedReports(await loadFilingsLog(ctx), committees, inBulk);
+  const wanted = wantedReports(log, committees, bulk);
   const counts: Counts = {
     wanted: wanted.length,
     kept: 0,
@@ -387,7 +481,9 @@ async function ownSpendingRaw(
     stored: 0,
     unfetched: 0,
     faults: 0,
-    replaced: [...previous.keys()].filter((n) => inBulk.has(n)).length,
+    replaced: [...previous.values()].filter(
+      (filing) => inBulk.has(filing.fileNumber) || replacedInBulk(filing, bulk),
+    ).length,
     stopped: false,
   };
   const now = ctx.now.toISOString();

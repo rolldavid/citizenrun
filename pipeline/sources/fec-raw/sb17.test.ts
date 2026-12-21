@@ -78,4 +78,18 @@ describe('the SB17 scan of a Form 3 filing', () => {
     const { result } = scan(bytes);
     expect(result.kind === 'ok' ? result.selfTest.differenceCents : null).toBe(-1);
   });
+
+  it('a blank line 17 is no figure, never zero', () => {
+    const bytes = filingBytes([
+      hdrLine(),
+      f3Line(MAPPING, { col_a_operating_expenditures: '' }),
+      sb17Line(MAPPING, { expenditure_amount: '99.99', entity_type: 'ORG' }),
+    ]);
+    const { result } = scan(bytes);
+    expect(result.kind === 'ok' ? result.selfTest : null).toEqual({
+      summaryCents: null,
+      rowsCents: 9_999,
+      differenceCents: null,
+    });
+  });
 });

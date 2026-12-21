@@ -19,6 +19,7 @@ import {
   OwnSpendingReportSchema,
   SPENDING_LINES_FILE,
   SPENDING_PAYEES_FILE,
+  previousOwnSpending,
 } from './own-spending.ts';
 import { rawContext } from './raw-testing.ts';
 import type { BFinanceFilerLink } from './types.ts';
@@ -201,6 +202,59 @@ describe('money-build --own-spending-only', () => {
       detail: expect.stringContaining('carried'),
     });
     expect(await rows(bucket, SPENDING_LINES_FILE, BMoneySpendingLineSchema)).toEqual(kept);
+  });
+
+  it("a carried cycle keeps only the lines of the cycle's current P and A committees", async () => {
+    const bucket = createMemoryBucket();
+    await seed(bucket, '100.00');
+    const first = await rawContext(bucket, new Map());
+    await runMoneyBuild(first.ctx, { spendingOnly: false, ownSpendingOnly: true });
+    const built = await rows(bucket, SPENDING_LINES_FILE, BMoneySpendingLineSchema);
+    const builtPayees = await rows(bucket, SPENDING_PAYEES_FILE, BMoneySpendingPayeeSchema);
+    expect(new Set(built.map((line) => line.fec_committee_id))).toEqual(new Set([A, B]));
+    // B's link is gone from the funding output, and the bulk output has no oppexp parse to rebuild
+    // from: B's last good lines must not be carried past money_gate_18.
+    await writeStageOutput(bucket, 's07-funding', {
+      finance_filer_links: [link(A)],
+      [SPENDING_LINES_FILE]: built,
+      [SPENDING_PAYEES_FILE]: builtPayees,
+    });
+    await writeStageOutput(bucket, 's07-money-bulk', {});
+    const second = await rawContext(bucket, new Map(), { runId: 'run-2' });
+    const result = await runMoneyBuild(second.ctx, { spendingOnly: false, ownSpendingOnly: true });
+    expect(result.checks.find((check) => check.name === 'own_spending:2026')).toMatchObject({
+      passed: false,
+      detail: expect.stringContaining('carried'),
+    });
+    const lines = await rows(bucket, SPENDING_LINES_FILE, BMoneySpendingLineSchema);
+    const payees = await rows(bucket, SPENDING_PAYEES_FILE, BMoneySpendingPayeeSchema);
+    expect(lines).toEqual(built.filter((line) => line.fec_committee_id === A));
+    expect(payees.every((payee) => payee.line_source_key.includes(A))).toBe(true);
+    const moneyRows = emptyMoneyRows();
+    moneyRows.finance_filer_links = [link(A)];
+    expect(gate18({ lines, payees }, moneyRows).passed).toBe(true);
+  });
+
+  it("a copy of the last good files keeps only the build's own campaign links' lines", async () => {
+    const bucket = createMemoryBucket();
+    await seed(bucket, '100.00');
+    const first = await rawContext(bucket, new Map());
+    await runMoneyBuild(first.ctx, { spendingOnly: false, ownSpendingOnly: true });
+    const built = await rows(bucket, SPENDING_LINES_FILE, BMoneySpendingLineSchema);
+    const { ctx } = await rawContext(bucket, new Map(), { runId: 'run-2' });
+    const copied = await previousOwnSpending(ctx, [link(A)]);
+    expect(copied?.lines).toEqual(built.filter((line) => line.fec_committee_id === A));
+    expect(copied?.payees.every((payee) => payee.line_source_key.includes(A))).toBe(true);
+    // The queue and the report's totals follow the lines kept: A's conflict stays, B is gone.
+    expect(copied?.queue.items.map((item) => item.committee_id)).toEqual([A]);
+    expect(copied?.report.agreement).toEqual({ agrees: 0, conflict: 1, no_second_source: 0 });
+    expect(copied?.report.lines).toBe(copied?.lines.length);
+    const moneyRows = emptyMoneyRows();
+    moneyRows.finance_filer_links = [link(A)];
+    expect(
+      gate18({ lines: copied?.lines ?? [], payees: copied?.payees ?? [] }, moneyRows).passed,
+    ).toBe(true);
+    expect(await previousOwnSpending(ctx, [])).toMatchObject({ lines: [], payees: [] });
   });
 
   it('with no funding output to start from, writes nothing and fails the blocking input check', async () => {

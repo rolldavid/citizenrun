@@ -42,8 +42,12 @@ import { csvRecords, newReadCounts } from './bulk-format.ts';
 import type { ReadCounts } from './bulk-format.ts';
 import { loadFilingHeaders } from './coverage.ts';
 import { PayeeTally, individualTotal, payeeKeyTail } from './payees.ts';
-import { OwnSpendingRawFilingSchema, ownSpendingRawFile } from './raw-own-spending.ts';
-import type { OwnSpendingRawFiling } from './raw-own-spending.ts';
+import {
+  OwnSpendingRawFilingSchema,
+  ownSpendingRawFile,
+  replacedInBulk,
+} from './raw-own-spending.ts';
+import type { BulkReport, OwnSpendingRawFiling } from './raw-own-spending.ts';
 import type { BFinanceFilerLink } from './types.ts';
 
 export const SPENDING_LINES_FILE = 'money_spending_lines';
@@ -100,7 +104,11 @@ export const OwnSpendingReportSchema = z.strictObject({
   basis_cents: z.strictObject({ filed_code: Cents, purpose_map: Cents, none: Cents }),
   purpose_cents: PurposeCents,
   agreement: z.strictObject({ agrees: Count, conflict: Count, no_second_source: Count }),
-  negative_purpose: Count,
+  /**
+   * Filer periods given no line, by reason (D-1060 item 1): `negative_group`, a purpose group that
+   * nets below zero, until a rule nets corrections into the payments they correct.
+   */
+  filers_withheld: z.strictObject({ negative_group: Count }),
   payees_negative: Count,
   payees_withheld: Count,
   payees_without_date: Count,
@@ -123,10 +131,13 @@ export type OwnSpendingBuild = {
 // ---------------------------------------------------------------------------------------------
 // Pure rules
 
-/** A report's coverage, from the filings log or the filing headers cache; null when not known. */
+/**
+ * A report's coverage, from the filings log or the filing headers cache, and the report it amends
+ * where the headers cache knows it; null when nothing is known.
+ */
 export type CoverageOf = (
   fileNumber: number,
-) => { from: string | null; through: string | null } | null;
+) => { from: string | null; through: string | null; amends?: number | null } | null;
 
 function days(from: string, to: string): number {
   return (
@@ -191,17 +202,38 @@ export function supersededFileNumbers(
   return out;
 }
 
-/** The raw filings a line may use: not yet in the bulk file, the latest of each coverage period. */
+/** The bulk file's reports with what the filings log and the headers cache know of them. */
+function bulkReportsOf(filings: readonly OppexpFilingRow[], coverage: CoverageOf): BulkReport[] {
+  return filings.map((filing) => {
+    const known = coverage(filing.fileNumber);
+    return {
+      committeeId: filing.committeeId,
+      fileNumber: filing.fileNumber,
+      coverageFrom: known?.from ?? null,
+      coverageThrough: known?.through ?? null,
+      amends: known?.amends ?? null,
+    };
+  });
+}
+
+/**
+ * The raw filings a line may use: neither in the bulk file nor replaced there by a report that
+ * names it as amended or a later one of its coverage period (D-1060 item 3), the latest of each
+ * coverage period.
+ */
 export function rawFilingsInUse(
   raw: readonly OwnSpendingRawFiling[],
   committees: ReadonlySet<string>,
-  inBulk: ReadonlySet<number>,
+  filings: readonly OppexpFilingRow[],
+  coverage: CoverageOf,
 ): { used: OwnSpendingRawFiling[]; replaced: number } {
+  const bulk = bulkReportsOf(filings, coverage);
+  const inBulk = new Set(filings.map((filing) => filing.fileNumber));
   const latest = new Map<string, OwnSpendingRawFiling>();
   let replaced = 0;
   for (const filing of raw) {
     if (!committees.has(filing.committeeId)) continue;
-    if (inBulk.has(filing.fileNumber)) {
+    if (inBulk.has(filing.fileNumber) || replacedInBulk(filing, bulk)) {
       replaced += 1;
       continue;
     }
@@ -246,6 +278,33 @@ function supersededByRaw(
   return out;
 }
 
+/**
+ * A filer's second source (D-1060 item 3): the committee summary's operating expenditures, which
+ * only the weekly bulk file refreshes, plus each used raw filing's own line 17. None when the
+ * summary has no figure, when a used raw filing has no line 17, or when a used raw filing amends a
+ * report the summary already counts (its figure would be counted twice).
+ */
+export function filerSecondSource(
+  summaryCents: number | null,
+  used: readonly OwnSpendingRawFiling[],
+  amendsBulk: boolean,
+): number | null {
+  if (summaryCents === null || used.length === 0) {
+    return summaryCents;
+  }
+  if (amendsBulk) {
+    return null;
+  }
+  let cents = summaryCents;
+  for (const filing of used) {
+    if (filing.selfTest.summaryCents === null) {
+      return null;
+    }
+    cents += filing.selfTest.summaryCents;
+  }
+  return cents;
+}
+
 /** One committee's rows of one purpose, as they are summed. */
 type Group = {
   committeeId: string;
@@ -256,6 +315,7 @@ type Group = {
   files: Set<number>;
   anyRaw: boolean;
   allFiled: boolean;
+  basisCents: Record<SpendingBasis, number>;
   tally: PayeeTally;
 };
 
@@ -272,6 +332,7 @@ function groupOf(groups: Map<string, Group>, committeeId: string, purpose: Spend
       files: new Set(),
       anyRaw: false,
       allFiled: true,
+      basisCents: { filed_code: 0, purpose_map: 0, none: 0 },
       tally: new PayeeTally(),
     };
     groups.set(key, group);
@@ -307,7 +368,8 @@ export type CycleBuild = {
   counts: {
     basisCents: Record<SpendingBasis, number>;
     purposeCents: Partial<Record<SpendingPurpose, number>>;
-    negativePurpose: number;
+    /** Filer periods given no line because a purpose group nets below zero (D-1060 item 1). */
+    negativeGroup: number;
     payeesNegative: number;
     payeesWithheld: number;
     payeesWithoutDate: number;
@@ -333,19 +395,20 @@ function reportUrl(committeeId: string, fileNumber: number): string {
 
 /**
  * PIPE-money-own-spending steps 1 to 6 for one cycle: the rows of the committees' kept reports
- * (memo rows out, each SUB_ID once, superseded amendments out) and of the raw filings not yet in
- * the bulk file, grouped by committee and purpose into lines; a group summing below zero is written
- * as 0 and counted; each filer's itemised total beside its summary figure, agreeing unless the
- * itemised total is above it by more than 0.1%; each line's organisation payees and its individual
- * total from five distinct individuals up.
+ * (memo rows out, each SUB_ID once, superseded amendments out) and of the raw filings the bulk
+ * file neither holds nor replaces, grouped by committee and purpose into lines; a committee with a
+ * group summing below zero gets no line and is counted (D-1060 item 1), nothing clamped; each
+ * filer's itemised total beside its summary figure with its raw filings' own line 17 added,
+ * agreeing unless the itemised total is above it by more than 0.1%; each line's organisation
+ * payees and its individual total from five distinct individuals up.
  */
 export async function buildOwnSpendingCycle(input: CycleInput): Promise<CycleBuild> {
   const { cycle, committees, coverage, checkedAt } = input;
   const filings = input.filings.filter((filing) => committees.has(filing.committeeId));
-  const inBulk = new Set(filings.map((filing) => filing.fileNumber));
-  const raw = rawFilingsInUse(input.raw, committees, inBulk);
+  const raw = rawFilingsInUse(input.raw, committees, filings, coverage);
   const superseded = supersededFileNumbers(filings, coverage);
-  for (const n of supersededByRaw(raw.used, filings, coverage)) superseded.add(n);
+  const supersededByRawFiling = supersededByRaw(raw.used, filings, coverage);
+  for (const n of supersededByRawFiling) superseded.add(n);
   const basisCents: Record<SpendingBasis, number> = { filed_code: 0, purpose_map: 0, none: 0 };
   const groups = new Map<string, Group>();
 
@@ -363,7 +426,7 @@ export async function buildOwnSpendingCycle(input: CycleInput): Promise<CycleBui
       date: row.date,
       fileNumber: row.fileNumber,
     });
-    basisCents[row.basis] += row.amountCents;
+    group.basisCents[row.basis] += row.amountCents;
   }
   for (const filing of raw.used) {
     for (const part of filing.groups) {
@@ -378,14 +441,14 @@ export async function buildOwnSpendingCycle(input: CycleInput): Promise<CycleBui
         group.tally.addOrganisation({ ...organisation, latestFileNumber: filing.fileNumber });
       }
       group.tally.addIndividuals(part.individualCents, part.individualRows, part.individualsSeen);
-      basisCents[part.basis] += part.amountCents;
+      group.basisCents[part.basis] += part.amountCents;
     }
   }
 
   const counts: CycleBuild['counts'] = {
     basisCents,
     purposeCents: {},
-    negativePurpose: 0,
+    negativeGroup: 0,
     payeesNegative: 0,
     payeesWithheld: 0,
     payeesWithoutDate: 0,
@@ -405,16 +468,27 @@ export async function buildOwnSpendingCycle(input: CycleInput): Promise<CycleBui
   const payees: BMoneySpendingPayee[] = [];
   for (const committeeId of [...byCommittee.keys()].sort()) {
     const list = (byCommittee.get(committeeId) ?? []).filter((group) => group.count > 0);
-    const amounts = new Map<Group, number>();
-    for (const group of list) {
-      if (group.amountCents < 0) counts.negativePurpose += 1;
-      amounts.set(group, Math.max(0, group.amountCents));
+    if (list.some((group) => group.amountCents < 0)) {
+      counts.negativeGroup += 1;
+      continue;
     }
-    const itemised = [...amounts.values()].reduce((sum, cents) => sum + cents, 0);
-    const second = input.secondSource.get(committeeId) ?? null;
+    for (const group of list) {
+      for (const basis of ['filed_code', 'purpose_map', 'none'] as const) {
+        basisCents[basis] += group.basisCents[basis];
+      }
+    }
+    const itemised = list.reduce((sum, group) => sum + group.amountCents, 0);
+    const second = filerSecondSource(
+      input.secondSource.get(committeeId) ?? null,
+      raw.used.filter((filing) => filing.committeeId === committeeId),
+      filings.some(
+        (filing) =>
+          filing.committeeId === committeeId && supersededByRawFiling.has(filing.fileNumber),
+      ),
+    );
     const agreement = spendingAgreement(itemised, second);
     for (const group of list) {
-      const amount = amounts.get(group) ?? 0;
+      const amount = group.amountCents;
       const lineKey = spendingLineKey({
         scope: 'federal',
         cycle,
@@ -562,7 +636,7 @@ function emptyReport(generatedAt: string, mode: OwnSpendingReport['mode']): OwnS
     basis_cents: { filed_code: 0, purpose_map: 0, none: 0 },
     purpose_cents: {},
     agreement: { agrees: 0, conflict: 0, no_second_source: 0 },
-    negative_purpose: 0,
+    filers_withheld: { negative_group: 0 },
     payees_negative: 0,
     payees_withheld: 0,
     payees_without_date: 0,
@@ -640,10 +714,15 @@ async function secondSourceOf(
   return out;
 }
 
-/** Coverage of the reports that share a report key, from the filings log and the headers cache. */
+/**
+ * Coverage of the reports that share a report key, from the filings log and the headers cache; and,
+ * for each report that could replace a raw filing of its committee (a higher file number), the
+ * report it amends, from the headers cache (D-1060 item 3).
+ */
 async function coverageFor(
   ctx: RunContext,
   filings: readonly OppexpFilingRow[],
+  raw: readonly OwnSpendingRawFiling[],
 ): Promise<CoverageOf> {
   const log = await loadFilingsLog(ctx);
   const known = new Map<number, { from: string | null; through: string | null }>();
@@ -657,18 +736,60 @@ async function coverageFor(
     const key = `${filing.committeeId}|${String(filing.reportYear ?? '')}|${filing.reportType ?? ''}`;
     keys.set(key, (keys.get(key) ?? 0) + 1);
   }
+  const lowestRaw = new Map<string, number>();
+  for (const filing of raw) {
+    const low = lowestRaw.get(filing.committeeId);
+    if (low === undefined || filing.fileNumber < low) {
+      lowestRaw.set(filing.committeeId, filing.fileNumber);
+    }
+  }
   const wanted = filings
     .filter((filing) => {
       const key = `${filing.committeeId}|${String(filing.reportYear ?? '')}|${filing.reportType ?? ''}`;
-      return (keys.get(key) ?? 0) > 1 && !known.has(filing.fileNumber);
+      return (
+        ((keys.get(key) ?? 0) > 1 && !known.has(filing.fileNumber)) ||
+        filing.fileNumber > (lowestRaw.get(filing.committeeId) ?? Number.MAX_SAFE_INTEGER)
+      );
     })
     .map((filing) => filing.fileNumber);
+  const amends = new Map<number, number>();
   if (wanted.length > 0) {
     for (const [n, header] of await loadFilingHeaders(ctx, wanted)) {
-      known.set(n, { from: header.coverageFrom, through: header.coverageThrough });
+      if (!known.has(n)) {
+        known.set(n, { from: header.coverageFrom, through: header.coverageThrough });
+      }
+      if (header.amends !== null) amends.set(n, header.amends);
     }
   }
-  return (n) => known.get(n) ?? null;
+  return (n) => {
+    const coverage = known.get(n);
+    const amended = amends.get(n) ?? null;
+    if (coverage === undefined) {
+      return amended === null ? null : { from: null, through: null, amends: amended };
+    }
+    return { ...coverage, amends: amended };
+  };
+}
+
+/**
+ * The federal lines of a filer period whose committee is one of its cycle's current `P` and `A`
+ * committees, and those lines' payees: what an output built with other links may carry.
+ */
+export function ownLinesOf(
+  own: {
+    readonly lines: readonly BMoneySpendingLine[];
+    readonly payees: readonly BMoneySpendingPayee[];
+  },
+  committees: ReadonlyMap<number, ReadonlySet<string>>,
+): { lines: BMoneySpendingLine[]; payees: BMoneySpendingPayee[] } {
+  const lines = own.lines.filter(
+    (line) =>
+      line.scope === 'federal' &&
+      line.fec_committee_id !== null &&
+      committees.get(line.cycle)?.has(line.fec_committee_id) === true,
+  );
+  const keys = new Set(lines.map((line) => line.source_key));
+  return { lines, payees: own.payees.filter((payee) => keys.has(payee.line_source_key)) };
 }
 
 /** The previous output's lines and payees, for a cycle this run could not build. */
@@ -735,7 +856,7 @@ export async function runOwnSpending(
         )) ?? [];
       const secondSource =
         (await secondSourceOf(ctx, cycle, committees, summaryFields)) ?? new Map<string, null>();
-      const coverage = await coverageFor(ctx, filings);
+      const coverage = await coverageFor(ctx, filings, raw);
       const before = counts.lines;
       const read = await readStoredZipLines(ctx, key, async (text) => {
         built = await buildOwnSpendingCycle({
@@ -755,12 +876,13 @@ export async function runOwnSpending(
     const done = built as CycleBuild | null;
     if (done === null) {
       previous ??= await previousOwn(ctx);
-      const kept = previous.lines.filter(
-        (line) => line.scope === 'federal' && line.cycle === cycle,
-      );
+      // Only the lines of the cycle's current P and A committees are carried: a line whose link
+      // has gone would fail money_gate_18 and hold back the whole bundle.
+      const carried = ownLinesOf(previous, byCycle);
+      const kept = carried.lines.filter((line) => line.cycle === cycle);
       const keptKeys = new Set(kept.map((line) => line.source_key));
       for (const line of kept) lines.push(line);
-      for (const payee of previous.payees) {
+      for (const payee of carried.payees) {
         if (keptKeys.has(payee.line_source_key)) payees.push(payee);
       }
       const status = kept.length > 0 ? 'carried' : 'no_input';
@@ -788,7 +910,7 @@ export async function runOwnSpending(
     ][]) {
       report.purpose_cents[purpose] = (report.purpose_cents[purpose] ?? 0) + cents;
     }
-    report.negative_purpose += done.counts.negativePurpose;
+    report.filers_withheld.negative_group += done.counts.negativeGroup;
     report.payees_negative += done.counts.payeesNegative;
     report.payees_withheld += done.counts.payeesWithheld;
     report.payees_without_date += done.counts.payeesWithoutDate;
@@ -816,7 +938,7 @@ export async function runOwnSpending(
   ctx.log.info('money.own_spending_built', {
     lines: sortedLines.length,
     payees: sortedPayees.length,
-    negativePurpose: report.negative_purpose,
+    negativeGroup: report.filers_withheld.negative_group,
   });
   return {
     build: {
@@ -829,24 +951,35 @@ export async function runOwnSpending(
   };
 }
 
-/** The last good output's own-spending files, copied as they are by a run that does not rebuild them. */
-export async function previousOwnSpending(ctx: RunContext): Promise<OwnSpendingBuild | null> {
-  const lines = await stageFile(ctx, FUNDING_STAGE, SPENDING_LINES_FILE, BMoneySpendingLineSchema);
-  if (lines === null) {
+/**
+ * The last good output's own-spending files, copied by a run that does not rebuild them: only the
+ * lines of the build's current `P` and `A` committee links and their payees, so a line whose link
+ * has gone never reaches money_gate_18; the queue and the report's totals follow the lines kept.
+ */
+export async function previousOwnSpending(
+  ctx: RunContext,
+  links: readonly BFinanceFilerLink[],
+): Promise<OwnSpendingBuild | null> {
+  const stored = await stageFile(ctx, FUNDING_STAGE, SPENDING_LINES_FILE, BMoneySpendingLineSchema);
+  if (stored === null) {
     return null;
   }
-  const payees =
-    (await stageFile(ctx, FUNDING_STAGE, SPENDING_PAYEES_FILE, BMoneySpendingPayeeSchema)) ?? [];
-  const queue = (
-    await stageFile(ctx, FUNDING_STAGE, SPENDING_QUEUE_FILE, SpendingQueueSchema)
-  )?.[0];
+  const { lines, payees } = ownLinesOf(
+    {
+      lines: stored,
+      payees:
+        (await stageFile(ctx, FUNDING_STAGE, SPENDING_PAYEES_FILE, BMoneySpendingPayeeSchema)) ??
+        [],
+    },
+    campaignCommittees(links),
+  );
   const report = (
     await stageFile(ctx, FUNDING_STAGE, SPENDING_REPORT_FILE, OwnSpendingReportSchema)
   )?.[0];
   return {
     lines,
     payees,
-    queue: queue ?? spendingQueue(lines),
-    report: report ?? finishReport(emptyReport(ctx.now.toISOString(), 'copied'), lines, payees),
+    queue: spendingQueue(lines),
+    report: finishReport(report ?? emptyReport(ctx.now.toISOString(), 'copied'), lines, payees),
   };
 }

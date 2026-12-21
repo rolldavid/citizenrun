@@ -20,6 +20,8 @@ import { gate18 } from './bundle-spending.ts';
 import {
   buildOwnSpendingCycle,
   campaignCommittees,
+  filerSecondSource,
+  ownLinesOf,
   rawFilingsInUse,
   spendingQueue,
   supersededFileNumbers,
@@ -365,7 +367,14 @@ describe('own spending by purpose (PIPE-money-own-spending)', () => {
       built_from: 'bulk_oppexp',
     });
     expect(after.counts.rawReplaced).toBe(1);
-    expect(rawFilingsInUse([raw], new Set([A]), new Set([200])).used).toEqual([]);
+    expect(
+      rawFilingsInUse(
+        [raw],
+        new Set([A]),
+        filingsOf([row({ committeeId: A, fileNumber: 200, amountCents: 1 })]),
+        () => null,
+      ).used,
+    ).toEqual([]);
     // A raw amendment replaces the bulk report it names; of two raw filings of one period, the later.
     const amends = rawFiling({ fileNumber: 300, amends: 100 });
     const amended = await synthetic(bulk, { raw: [raw, amends, rawFiling({ fileNumber: 250 })] });
@@ -407,7 +416,47 @@ describe('own spending by purpose (PIPE-money-own-spending)', () => {
     expect([...(committees.get(2024) ?? [])]).toEqual(['C99000005']);
   });
 
-  it('a group summing below zero is written as 0 and counted; payees never sum above their line', async () => {
+  it('a negative uncoded correction withholds its committee and is counted, never clamped (D-1060 item 1)', async () => {
+    const uncoded = { category: null, purpose: 'not_categorised', basis: 'none' } as const;
+    const rows = [
+      row({ committeeId: A, fileNumber: 1, amountCents: 10_000 }),
+      row({ committeeId: A, fileNumber: 1, amountCents: 2_000, ...uncoded }),
+      // The correction takes A's not_categorised group to -3,000.
+      row({ committeeId: A, fileNumber: 2, amountCents: -5_000, ...uncoded }),
+      row({
+        committeeId: B,
+        fileNumber: 3,
+        amountCents: 5_000,
+        category: '002',
+        purpose: 'travel',
+      }),
+    ];
+    const built = await synthetic(rows, {
+      secondSource: new Map([
+        [A, 7_000],
+        [B, 5_000],
+      ]),
+    });
+    // No line of A: a clamped group would state A's itemised total as 10,000 against its 7,000.
+    expect(built.lines.map((line) => [line.source_key, line.amount_cents])).toEqual([
+      [`fec:2026:${B}:spend:travel`, 5_000],
+    ]);
+    expect(built.payees.every((payee) => payee.line_source_key.includes(B))).toBe(true);
+    expect(built.counts.negativeGroup).toBe(1);
+    expect(built.counts.basisCents).toEqual({ filed_code: 5_000, purpose_map: 0, none: 0 });
+    expect(spendingQueue(built.lines).items).toEqual([]);
+    // A group netting to exactly zero is written as filed.
+    const zero = await synthetic([
+      row({ committeeId: A, fileNumber: 1, amountCents: 5_000, ...uncoded }),
+      row({ committeeId: A, fileNumber: 2, amountCents: -5_000, ...uncoded }),
+    ]);
+    expect(zero.lines).toEqual([
+      expect.objectContaining({ purpose: 'not_categorised', amount_cents: 0, count: 2 }),
+    ]);
+    expect(zero.counts.negativeGroup).toBe(0);
+  });
+
+  it('payees never sum above their line', async () => {
     const rows = [
       row({
         committeeId: A,
@@ -418,7 +467,7 @@ describe('own spending by purpose (PIPE-money-own-spending)', () => {
       row({
         committeeId: A,
         fileNumber: 1,
-        amountCents: -30_000,
+        amountCents: -4_000,
         payee: payeeOf('ORG', 'Fixture Vendor 2', null),
       }),
       row({
@@ -430,13 +479,157 @@ describe('own spending by purpose (PIPE-money-own-spending)', () => {
       }),
     ];
     const built = await synthetic(rows);
-    expect(lineOf(built.lines, A, 'advertising')).toMatchObject({ amount_cents: 0, count: 2 });
-    expect(built.counts.negativePurpose).toBe(1);
-    expect(built.lines.every((line) => line.filer_itemised_cents === 5_000)).toBe(true);
-    // The advertising line's vendor at +100 would exceed its 0: no payee of it is named.
+    expect(lineOf(built.lines, A, 'advertising')).toMatchObject({ amount_cents: 6_000, count: 2 });
+    expect(built.counts.negativeGroup).toBe(0);
+    expect(built.lines.every((line) => line.filer_itemised_cents === 11_000)).toBe(true);
+    // Vendor 1's 10,000 would exceed the line's 6,000: no payee of it is named.
     expect(built.payees.filter((payee) => payee.purpose === 'advertising')).toEqual([]);
+    expect(built.counts.payeesNegative).toBe(1);
     expect(built.counts.payeesWithheld).toBe(2);
     expect(built.payees.filter((payee) => payee.purpose === 'travel')).toHaveLength(1);
+  });
+
+  it('an amended report the bulk file holds replaces its logged original (D-1060 item 3)', async () => {
+    // #1000 (F3N, Q3) was read from its posted file; the bulk file now holds only its amendment
+    // #1100 (F3A, the same coverage) and has dropped #1000.
+    const q3 = { from: '2026-07-01', through: '2026-09-30' };
+    const bulk = [
+      row({ committeeId: A, fileNumber: 1_100, amountCents: 60_000, amendment: 'A' }),
+      row({ committeeId: A, fileNumber: 1_100, amountCents: 40_000, amendment: 'A' }),
+    ];
+    const original = rawFiling({
+      fileNumber: 1_000,
+      coverageFrom: q3.from,
+      coverageThrough: q3.through,
+      groups: [
+        {
+          purpose: 'advertising',
+          basis: 'filed_code',
+          amountCents: 100_000,
+          count: 2,
+          through: '2026-09-15',
+          organisations: [],
+          individualCents: 0,
+          individualRows: 0,
+          individualsSeen: 0,
+        },
+      ],
+    });
+    const byCoverage = await synthetic(bulk, {
+      raw: [original],
+      coverage: (n) => (n === 1_000 || n === 1_100 ? q3 : null),
+    });
+    expect(lineOf(byCoverage.lines, A, 'advertising')).toMatchObject({
+      amount_cents: 100_000,
+      count: 2,
+      built_from: 'bulk_oppexp',
+      source_files: [1_100],
+    });
+    expect(byCoverage.counts).toMatchObject({ rawUsed: 0, rawReplaced: 1 });
+    // The header cache naming #1000 as amended decides it too, with no coverage known.
+    const byHeader = await synthetic(bulk, {
+      raw: [original],
+      coverage: (n) => (n === 1_100 ? { from: null, through: null, amends: 1_000 } : null),
+    });
+    expect(lineOf(byHeader.lines, A, 'advertising')?.amount_cents).toBe(100_000);
+    // A later bulk report of another period replaces nothing.
+    const other = await synthetic(bulk, {
+      raw: [original],
+      coverage: (n) =>
+        n === 1_100 ? { from: '2026-04-01', through: '2026-06-30' } : n === 1_000 ? q3 : null,
+    });
+    expect(lineOf(other.lines, A, 'advertising')?.amount_cents).toBe(200_000);
+  });
+
+  it("a raw filing's own line 17 joins the second source, or withholds it (D-1060 item 3)", async () => {
+    const bulk = [row({ committeeId: A, fileNumber: 100, amountCents: 100_000 })];
+    const summary = new Map([[A, 100_000]]);
+    // The weekly summary counts only #100; the daily raw #200 adds its own 50,000 of line 17.
+    const added = await synthetic(bulk, {
+      raw: [rawFiling({ fileNumber: 200 })],
+      secondSource: summary,
+    });
+    expect(lineOf(added.lines, A, 'advertising')).toMatchObject({
+      filer_itemised_cents: 150_000,
+      second_source_cents: 150_000,
+      totals_agreement: 'agrees',
+    });
+    // A raw filing with no line 17 stored: the filer reads no_second_source until the bulk file
+    // holds the report.
+    const blank = rawFiling({
+      fileNumber: 200,
+      selfTest: { summaryCents: null, rowsCents: 50_000, differenceCents: null },
+    });
+    const withheld = await synthetic(bulk, { raw: [blank], secondSource: summary });
+    expect(lineOf(withheld.lines, A, 'advertising')).toMatchObject({
+      filer_itemised_cents: 150_000,
+      second_source_cents: null,
+      second_source_url: null,
+      totals_agreement: 'no_second_source',
+    });
+    // A raw amendment of a report the summary already counts would count its figure twice.
+    const amends = await synthetic(bulk, {
+      raw: [rawFiling({ fileNumber: 300, amends: 100 })],
+      secondSource: summary,
+    });
+    expect(lineOf(amends.lines, A, 'advertising')).toMatchObject({
+      totals_agreement: 'no_second_source',
+    });
+    // A filer with no raw filing keeps the summary's figure as it is.
+    const bulkOnly = await synthetic(bulk, { secondSource: summary });
+    expect(lineOf(bulkOnly.lines, A, 'advertising')?.second_source_cents).toBe(100_000);
+    expect(filerSecondSource(null, [rawFiling({ fileNumber: 200 })], false)).toBeNull();
+    expect(filerSecondSource(100_000, [], true)).toBe(100_000);
+  });
+
+  it("carried lines keep only the cycle's current P and A committees", () => {
+    const line = (committeeId: string, cycle = 2026): BMoneySpendingLine =>
+      BMoneySpendingLineSchema.parse({
+        source_key: `fec:${String(cycle)}:${committeeId}:spend:advertising`,
+        scope: 'federal',
+        cycle,
+        filer_kind: 'fec_committee',
+        fec_committee_id: committeeId,
+        state_filer_id: null,
+        purpose: 'advertising',
+        basis: 'filed_code',
+        amount_cents: 1_000,
+        count: 1,
+        filer_itemised_cents: 1_000,
+        second_source_cents: null,
+        second_source_url: null,
+        totals_agreement: 'no_second_source',
+        built_from: 'bulk_oppexp',
+        through: '2026-03-01',
+        source_url: `https://www.fec.gov/data/disbursements/?committee_id=${committeeId}&two_year_transaction_period=${String(cycle)}`,
+        source_files: [1],
+        checked_at: CHECKED_AT,
+        individual_payees_cents: null,
+        individual_payees_few: false,
+      });
+    const payee = (committeeId: string) =>
+      BMoneySpendingPayeeSchema.parse({
+        source_key: `fec:2026:${committeeId}:spend:advertising:payee:0123456789abcdef`,
+        line_source_key: `fec:2026:${committeeId}:spend:advertising`,
+        scope: 'federal',
+        cycle: 2026,
+        purpose: 'advertising',
+        payee_name: 'Fixture Media LLC',
+        payee_entity: 'ORG',
+        amount_cents: 1_000,
+        count: 1,
+        latest_date: '2026-03-01',
+        source_url: `https://docquery.fec.gov/cgi-bin/forms/${committeeId}/1/`,
+        checked_at: CHECKED_AT,
+      });
+    const kept = ownLinesOf(
+      { lines: [line(A), line(B), line(A, 2024)], payees: [payee(A), payee(B)] },
+      new Map([[2026, new Set([A])]]),
+    );
+    expect(kept.lines.map((each) => each.source_key)).toEqual([`fec:2026:${A}:spend:advertising`]);
+    expect(kept.payees.map((each) => each.line_source_key)).toEqual([
+      `fec:2026:${A}:spend:advertising`,
+    ]);
   });
 
   it('names organisation payees only, and an individual total from five distinct individuals', async () => {

@@ -2746,10 +2746,11 @@ async function build(
     ctx.log.error('money.display_name_scan', { findings: findings.length });
     return failed('display_name_scan', findings.map((f) => `${f.rule}:${f.entity}`).join(', '));
   }
-  // PIPE-money-own-spending: rebuilt by a full build, copied by `--spending-only` (D-942 O-O).
+  // PIPE-money-own-spending: rebuilt by a full build, copied by `--spending-only` (D-942 O-O). A
+  // copy keeps only the lines of this build's own campaign links, as money_gate_18 resolves them.
   let own: { build: OwnSpendingBuild | null; checks: StageResult['checks'][number][] };
   if (opts.spendingOnly) {
-    own = { build: await previousOwnSpending(ctx), checks: [] };
+    own = { build: await previousOwnSpending(ctx, outputs.financeLinks), checks: [] };
   } else {
     try {
       own = await runOwnSpending(ctx, {
@@ -2762,7 +2763,7 @@ async function build(
       const errorClass = error instanceof Error ? error.name : 'UnknownError';
       ctx.log.error('money.own_spending_failed', { errorClass });
       own = {
-        build: await previousOwnSpending(ctx),
+        build: await previousOwnSpending(ctx, outputs.financeLinks),
         checks: [
           {
             name: 'own_spending',

@@ -19,6 +19,7 @@ import {
   runOwnSpendingRaw,
   wantedReports,
 } from './raw-own-spending.ts';
+import type { BulkReport } from './raw-own-spending.ts';
 import type { BFinanceFilerLink, FilingLogEntry } from './types.ts';
 
 const READ_AT = '2026-12-04T12:00:00.000Z';
@@ -32,6 +33,16 @@ function logEntry(p: Partial<FilingLogEntry> & { fileNumber: number }): FilingLo
     coverageThrough: '2026-09-30',
     filedOn: '2026-10-15',
     seenAt: READ_AT,
+    ...p,
+  };
+}
+
+function bulkReport(p: Partial<BulkReport> & { fileNumber: number }): BulkReport {
+  return {
+    committeeId: FIXTURE_CAMPAIGN,
+    coverageFrom: '2026-07-01',
+    coverageThrough: '2026-09-30',
+    amends: null,
     ...p,
   };
 }
@@ -164,15 +175,47 @@ describe('the own spending of a posted Form 3 report', () => {
       logEntry({ fileNumber: 2_000_203, coverageThrough: '2024-12-31' }),
       logEntry({ fileNumber: 2_000_204, form: 'F3A' }),
     ];
-    const wanted = wantedReports(
-      log,
-      new Map([[FIXTURE_CAMPAIGN, new Set([2026])]]),
-      new Set([2_000_100]),
-    );
+    const wanted = wantedReports(log, new Map([[FIXTURE_CAMPAIGN, new Set([2026])]]), [
+      bulkReport({ fileNumber: 2_000_100 }),
+    ]);
     expect(wanted.map((item) => [item.entry.fileNumber, item.cycle])).toEqual([
       [2_000_200, 2026],
       [2_000_204, 2026],
     ]);
+  });
+
+  it('skips a logged report whose amendment the bulk file holds instead (D-1060 item 3)', () => {
+    // #1000 (F3N, Q3) and #1100 (F3A, the same coverage); the bulk file holds #1100 only.
+    const log = [
+      logEntry({ fileNumber: 1_000, form: 'F3N' }),
+      logEntry({ fileNumber: 1_100, form: 'F3A' }),
+    ];
+    const committees = new Map([[FIXTURE_CAMPAIGN, new Set([2026])]]);
+    expect(wantedReports(log, committees, [bulkReport({ fileNumber: 1_100 })])).toEqual([]);
+    // The bulk report names #1000 as amended, its coverage not known.
+    expect(
+      wantedReports(log, committees, [
+        bulkReport({
+          fileNumber: 1_100,
+          coverageFrom: null,
+          coverageThrough: null,
+          amends: 1_000,
+        }),
+      ]),
+    ).toEqual([]);
+    // A later bulk report of another period, or an earlier one of the same, replaces nothing.
+    const kept = (bulk: BulkReport[]) =>
+      wantedReports(log, committees, bulk).map((item) => item.entry.fileNumber);
+    expect(
+      kept([
+        bulkReport({
+          fileNumber: 1_100,
+          coverageFrom: '2026-04-01',
+          coverageThrough: '2026-06-30',
+        }),
+      ]),
+    ).toEqual([1_000]);
+    expect(kept([bulkReport({ fileNumber: 900 })])).toEqual([1_000, 1_100]);
   });
 });
 
@@ -236,6 +279,67 @@ describe('money-raw --own-spending', () => {
     const second = await rawContext(bucket, posted);
     await runOwnSpendingRaw(second.ctx);
     expect(second.requests().filter((url) => url.includes('/dcdev/posted/'))).toEqual([]);
+  });
+
+  it('neither fetches nor keeps a logged original the bulk file holds the amendment of', async () => {
+    const bucket = createMemoryBucket();
+    await writeStageOutput(bucket, 's07-money-links', { links: [LINK] });
+    const amendment: OppexpFilingRow = {
+      cycle: 2026,
+      committeeId: FIXTURE_CAMPAIGN,
+      fileNumber: 2_000_300,
+      reportYear: 2026,
+      reportType: 'Q3',
+      amendment: 'A',
+      form: 'F3',
+      firstDate: '2026-07-02',
+      lastDate: '2026-09-28',
+      rows: 4,
+      memoRows: 0,
+    };
+    await writeStageOutput(bucket, 's07-money-bulk', { fec_oppexp_2026: [amendment] });
+    // Yesterday's raw output read the original, #2000200, before the bulk file held its amendment.
+    const original = readOwnSpendingFiling(
+      form3Filing(MAPPING),
+      MAPPING,
+      new Map(),
+      { committeeId: FIXTURE_CAMPAIGN, fileNumber: 2_000_200, cycle: 2026 },
+      READ_AT,
+    );
+    if ('error' in original) throw new Error(original.error);
+    await writeStageOutput(bucket, 's07-money-raw', {
+      rows_2026: [],
+      [ownSpendingRawFile(2026)]: [original],
+    });
+    await bucket.putBytes(
+      bucketKeys.fundingStateKey('filings.ndjson.gz'),
+      encodeNdjsonGz([
+        logEntry({ fileNumber: 2_000_200, form: 'F3N' }),
+        logEntry({ fileNumber: 2_000_300, form: 'F3A' }),
+      ]),
+      'application/gzip',
+    );
+    const run = await rawContext(bucket, new Map([[2_000_200, form3Filing(MAPPING)]]));
+    const result = await runOwnSpendingRaw(run.ctx);
+    expect(run.requests().filter((url) => url.includes('/dcdev/posted/'))).toEqual([]);
+    expect(
+      JSON.parse(result.checks.find((c) => c.name === 'own_spending_raw')?.detail ?? '{}'),
+    ).toMatchObject({
+      wanted: 0,
+      kept: 0,
+      replaced: 1,
+    });
+    const rows = [];
+    for await (const row of readStageRows(
+      bucket,
+      's07-money-raw',
+      'US',
+      ownSpendingRawFile(2026),
+      OwnSpendingRawFilingSchema,
+    )) {
+      rows.push(row);
+    }
+    expect(rows).toEqual([]);
   });
 
   it('a weekly raw run carries the own-spending files over', async () => {

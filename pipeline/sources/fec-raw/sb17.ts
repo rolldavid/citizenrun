@@ -62,11 +62,14 @@ export type Sb17Scan =
       readonly kind: 'ok';
       readonly header: Sb17Header;
       readonly rows: number;
-      /** Line 17 of the summary against the non-memo rows, to the cent. */
+      /**
+       * Line 17 of the summary against the non-memo rows, to the cent; the line's figure and the
+       * difference are null when the filing leaves line 17 blank, never read as zero.
+       */
       readonly selfTest: {
-        readonly summaryCents: number;
+        readonly summaryCents: number | null;
         readonly rowsCents: number;
-        readonly differenceCents: number;
+        readonly differenceCents: number | null;
       };
     }
   | {
@@ -110,12 +113,8 @@ function positions(names: readonly string[], n: number): Record<keyof typeof SB1
   return out;
 }
 
-function amount(raw: string, n: number, emptyIsZero: boolean): number {
-  const value = raw.trim();
-  if (value === '' && emptyIsZero) {
-    return 0;
-  }
-  const cents = toCents(value);
+function amount(raw: string, n: number): number {
+  const cents = toCents(raw.trim());
   if (!cents.ok) {
     throw new Stop('amount_format', n);
   }
@@ -175,7 +174,8 @@ function scan(
     coverageThrough: date(formValue('coverage_through_date'), formLine.n),
     amendsFileNumber: hdr.amendsFileNumber,
   };
-  const summaryCents = amount(formValue(LINE17_FIELD), formLine.n, true);
+  const line17 = formValue(LINE17_FIELD).trim();
+  const summaryCents = line17 === '' ? null : amount(line17, formLine.n);
   let at: Record<keyof typeof SB17_FIELDS, number> | null = null;
   let rows = 0;
   let rowsCents = 0;
@@ -192,7 +192,7 @@ function scan(
       at = positions(names, line.n);
     }
     const memo = (cell(fields, at.memoCode) ?? '').toUpperCase() === 'X';
-    const cents = amount(fields[at.amount] ?? '', line.n, false);
+    const cents = amount(fields[at.amount] ?? '', line.n);
     const parts = [
       cell(fields, at.lastName),
       cell(fields, at.firstName),
@@ -218,7 +218,11 @@ function scan(
     kind: 'ok',
     header,
     rows,
-    selfTest: { summaryCents, rowsCents, differenceCents: rowsCents - summaryCents },
+    selfTest: {
+      summaryCents,
+      rowsCents,
+      differenceCents: summaryCents === null ? null : rowsCents - summaryCents,
+    },
   };
 }
 
