@@ -9,7 +9,7 @@ government_types:
       - '03 - ELEMENTARY AND SECONDARY'
     elected:
       value: true
-      source_url: 'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=503.pdf&ddBienniumSession=2025%2F2025R'
+      source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
       quote: 'A district school board member shall be elected at the preferential primary election.'
       citation: 'Ark. Code § 6-14-111(a)(2)'
     offices:
@@ -33,10 +33,20 @@ government_types:
         track_set: 'ar_school_petition'
         partisan:
           value: false
-          source_url: 'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=503.pdf&ddBienniumSession=2025%2F2025R'
-          quote: 'and a member of a school district board of directors are nonpartisan offices'
+          source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+          quote: 'prosecuting attorney, and member of a school district board of directors are nonpartisan offices.'
           citation: 'Ark. Code § 7-10-102(a)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The Board of Directors of each school district shall prepare, approve and make public not less than sixty (60) days in advance of the annual school election a proposed budget of expenditures deemed necessary to provide for the foregoing purposes'
+            citation: 'Ark. Const. art. 14, § 3(c)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'If a majority of the qualified voters in the school district voting in the school election approve the rate of tax proposed by the Board of Directors, then the tax at the rate approved shall be collected as provided by law.'
+            citation: 'Ark. Const. art. 14, § 3(c)(1)'
         pay: null
         pay_range: null
         benefits: null
