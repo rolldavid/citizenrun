@@ -2671,6 +2671,71 @@ async function refreshed<T>(
   return { read: next, fresh: true };
 }
 
+type CharterReader = Pick<LocalRosterDeps, 'charters' | 'refreshDays'>;
+
+async function refreshCharterState(
+  ctx: RunContext,
+  state: string,
+  deps: CharterReader,
+  dryRun: boolean,
+  report: (pass: CharterPassResult) => void,
+) {
+  return refreshed(
+    ctx,
+    state,
+    'charters',
+    z.array(CharterRecordSchema),
+    (stored) => rosterDue(stored?.read_on ?? null, ctx.today, deps.refreshDays),
+    async (stored) => {
+      const pass = await deps.charters(ctx, state, stored?.payload ?? []);
+      report(pass);
+      // A keyless replay or refused request is not a weekly refresh. Preserve
+      // the original date so the next keyed run can retry the missed read.
+      if ((pass.stopped !== null || pass.counts.skipped_failed > 0) && pass.counts.read === 0)
+        return null;
+      return [...recordsOfState(pass.records, state)];
+    },
+    dryRun,
+  );
+}
+
+// Only this pass owns a shared monthly ledger in the daily workflow. A state
+// refresh never writes its office output here. The following keyless matrix
+// reads the stored charter files through the same code as a regular local run.
+export async function refreshLocalCharters(
+  ctx: RunContext,
+  states: readonly string[],
+  dryRun: boolean,
+  deps: CharterReader = LOCAL_ROSTERS,
+) {
+  const totals = { states: 0, refreshed: 0, calls: 0, read: 0, skipped: 0, failed: 0 };
+  const gate = { stopped: false };
+  for (const state of new Set(states)) {
+    if (gate.stopped) break;
+    totals.states++;
+    try {
+      const result = await refreshCharterState(ctx, state, deps, dryRun, (pass) => {
+        totals.calls += pass.counts.calls;
+        totals.read += pass.counts.read;
+        totals.skipped += pass.counts.skipped_failed;
+        // A state-specific call budget must not strand other eligible states.
+        if (pass.stopped && pass.stopped !== 'budget') {
+          gate.stopped = true;
+          ctx.log.info('charters.stopped', { state, reason: pass.stopped });
+        }
+      });
+      if (result.fresh) totals.refreshed++;
+    } catch {
+      // A possibly incomplete quota write must not be followed by another request.
+      totals.failed++;
+      ctx.log.warn('charters.refresh_failed', { state });
+      break;
+    }
+  }
+  ctx.log.info('charters.summary', totals);
+  return totals;
+}
+
 function outcomeOf(read: DirectoryRead): string {
   return read.kind === 'ok' ? (read.refused.length > 0 ? 'ok_partly_refused' : 'ok') : read.kind;
 }
@@ -3634,24 +3699,10 @@ async function runRosters(
   appendAll(listed, merged.listed);
 
   // Charters (paced: the pass reads only the charters due, within its call budget).
-  const charters = await refreshed(
-    ctx,
-    state,
-    'charters',
-    z.array(CharterRecordSchema),
-    weekly,
-    async (stored) => {
-      const pass = await deps.charters(ctx, state, stored?.payload ?? []);
-      add('charters_', pass.counts);
-      if (pass.stopped !== null) counts[`charters_stopped_${pass.stopped}`] = 1;
-      // A keyless replay or refused request is not a weekly refresh. Preserve
-      // the original read date so a keyed run can try again as soon as possible.
-      if ((pass.stopped !== null || pass.counts.skipped_failed > 0) && pass.counts.read === 0)
-        return null;
-      return [...recordsOfState(pass.records, state)];
-    },
-    dryRun,
-  );
+  const charters = await refreshCharterState(ctx, state, deps, dryRun, (pass) => {
+    add('charters_', pass.counts);
+    if (pass.stopped !== null) counts[`charters_stopped_${pass.stopped}`] = 1;
+  });
   if (charters.read !== null) {
     const charterUnits: CharterUnit[] = units.flatMap((unit) =>
       unit.kind === 'county' ||

@@ -29103,7 +29103,7 @@
   ci_status: unknown
   notes: "The charter pass searches each charter Corpus Law maps and reads the sections that state the governing body's seats, body size, term, term limit, election cycle, full-time status, pay and powers, at most 120 calls a state a week inside the month's shared cap. The key travels in its header only and is the staging secret CORPUS_KEY (OI-corpus-key-ci); without it the pass makes no request. A value no section states stays null."
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  schedule: { workflow: pipeline-local.yml, job: charters, cron: '17 3 * * *' }
 
 - id: coop-elections
   kind: crawl_host
