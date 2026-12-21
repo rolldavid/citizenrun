@@ -18,6 +18,7 @@ import { normalizePosition } from '../../pay/units.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
 import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
 import { CO_PREVIOUS_COUNTIES, payInForce } from '../../pay/appropriations.ts';
+import { NE_COURTS, nebraskaSalary } from '../../pay/nebraska-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
@@ -716,6 +717,16 @@ export function officePay(input: OfficePayInput): OfficePay {
           citation: row.pay.citation + ', January 1, ' + String(now.getUTCFullYear()) + ' column',
         };
       }
+      if (
+        row.pay.source_url === NE_COURTS &&
+        (row.state !== 'NE' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          row.applies_to.template_key_pattern === undefined ||
+          nebraskaSalary(row.pay.quote, office.office_type_id, row.pay.citation, row.key) !== cents)
+      )
+        continue;
       if (row.pay.source_url === OHIO_JUDICIAL_CHART) {
         if (
           row.state !== 'OH' ||

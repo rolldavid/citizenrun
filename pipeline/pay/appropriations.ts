@@ -11,6 +11,7 @@ import {
 } from './county-period.ts';
 import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
 import { MS_JUDICIAL, mississippiSalary } from './mississippi-salary.ts';
+import { NE_COURTS, nebraskaSalary } from './nebraska-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 export const HI_SALARY_REPORT =
@@ -63,6 +64,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // these bases to the reviewed period, before each adjustment.
   ['https://www.leg.state.nv.us/NRS/NRS-003.html', { from: '2026-01-01', through: '2027-01-03' }],
   ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
+  // Nebraska LB 513, second annual step. Recheck at the next fiscal year.
+  [NE_COURTS, { from: '2026-07-01', through: '2027-06-30' }],
   // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
   // SB 87 rejected the proposed automatic adjustments. The November
   // 2026 status report records no new recommendations (AS 39.23.540).
@@ -427,6 +430,13 @@ export function cachedPayInForce(
   if (meta?.source_url === VT_SALARIES) return vermontPayInForce(meta, today, annual);
   if (meta?.source_url === ARIZONA_PAY) {
     return annual !== null && annual === arizonaSalary(meta.quote, today, officeType);
+  }
+  if (meta?.source_url === NE_COURTS) {
+    return (
+      annual !== null &&
+      payInForce(NE_COURTS, today, officeType) &&
+      annual === nebraskaSalary(meta.quote, officeType, meta.rule_citation)
+    );
   }
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);

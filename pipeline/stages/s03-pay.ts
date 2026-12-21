@@ -24,6 +24,12 @@ import {
   payDir,
 } from '../pay/data-files.ts';
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import {
+  NE_BASE,
+  NE_COURTS,
+  NE_DISTRICT_ROLES,
+  requiresDistrictRoles,
+} from '../pay/nebraska-salary.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
@@ -492,6 +498,12 @@ export async function groundStatutes(
           return false;
         keys = textKeys(source);
       }
+      if (
+        url === NE_COURTS &&
+        (!isQuoteGrounded(NE_BASE, keys) ||
+          (requiresDistrictRoles(quote) && !isQuoteGrounded(NE_DISTRICT_ROLES, keys)))
+      )
+        return false;
       if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;
       return isQuoteGrounded(quote, keys);
     };
