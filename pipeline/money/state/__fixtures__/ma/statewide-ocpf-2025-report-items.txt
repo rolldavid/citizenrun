@@ -1,0 +1,1 @@
+Item_ID	Report_ID	Record_Type_ID	Date	Amount	Name	First_Name	Street_Address	City	State	Zip	Description	Related_CPF_ID	Occupation	Employer	Principal_Officer	Tender_Type_ID	Clarified_Name	Clarified_Purpose	Is_Supported	Is_Previous_Year_Receipt	

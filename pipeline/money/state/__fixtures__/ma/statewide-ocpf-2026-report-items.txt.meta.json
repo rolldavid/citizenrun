@@ -1,0 +1,12 @@
+{
+  "url": "https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2026-reports.zip",
+  "fetchedAt": "2026-12-21T08:25:11.801Z",
+  "sha256": "3fe29da40b24a05e7a0adfb4b4ecacab2664d3060e83b7027c38dd4645e69dc8",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "049244970e4dee97d6c53d12df7ebbf694af73d6a9f0428d6c8052417534a127",
+  "transformations": [
+    "cut to 0 items of statewide filer 15710 (2023-01-01 to 2024-12-31)",
+    "line ends written as LF",
+    "Item_ID replaced by FIXTURE-<year>-<n>; organisation names, record types, dates and amounts are as filed"
+  ]
+}

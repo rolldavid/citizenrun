@@ -19,6 +19,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   PA_DATASET_ID,
   PA_IN_KIND_SECTIONS,
+  PA_STATEWIDE_OFFICES,
   PaDosError,
   PaFieldsChanged,
   PaSourceRefused,
@@ -849,6 +850,184 @@ describe('the pa-dos filers', () => {
     expect(fetcher.urls).toContain(paZipUrl(2025));
     expect(fetcher.urls).not.toContain(paZipUrl(2026));
     expect(adapter.report().rowsDropped.some((entry) => entry.reason === 'year_absent')).toBe(true);
+  });
+});
+
+describe('the pa-dos statewide campaigns', () => {
+  /** The captured statewide campaign's rows and reports, cut and redacted as the chambers'. */
+  const STATEWIDE_CONTRIB: Readonly<Record<Year, Table>> = {
+    2023: csvTable(readFileSync(fixtureFile('statewide-contrib_2023.txt'))),
+    2024: csvTable(readFileSync(fixtureFile('statewide-contrib_2024.txt'))),
+  };
+  const STATEWIDE_FILER: Readonly<Record<Year, Table>> = {
+    2023: csvTable(readFileSync(fixtureFile('statewide-filer_2023.txt'))),
+    2024: csvTable(readFileSync(fixtureFile('statewide-filer_2024.txt'))),
+  };
+  const statewideIds = [
+    ...new Set(
+      YEARS.flatMap((year) => STATEWIDE_FILER[year].rows.map((row) => row['FILERID'] ?? '')),
+    ),
+  ]
+    .filter((id) => id !== '')
+    .sort();
+  /** Both years' zips holding the chambers' saved tables and the statewide campaign's. */
+  const both = (): Map<string, Answer> => {
+    const tables: Partial<Record<Year, YearTables>> = {};
+    for (const year of YEARS) {
+      tables[year] = {
+        contrib: {
+          header: CONTRIB[year].header,
+          rows: [...CONTRIB[year].rows, ...STATEWIDE_CONTRIB[year].rows],
+        },
+        filer: {
+          header: FILER[year].header,
+          rows: [...FILER[year].rows, ...STATEWIDE_FILER[year].rows],
+        },
+      };
+    }
+    return zips(tables);
+  };
+  const namesOf = (filer: StateFiler): { firstName: string | null; lastName: string | null } => {
+    const variant = filerNameVariants(filer.candidateName, 'last_first')[0];
+    return { firstName: variant?.first ?? null, lastName: variant?.last ?? null };
+  };
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    for (const year of YEARS) {
+      expect(STATEWIDE_CONTRIB[year].header).toEqual(CONTRIB[year].header);
+      expect(STATEWIDE_FILER[year].header).toEqual(FILER[year].header);
+    }
+    expect(statewideIds).toHaveLength(1);
+    // Every statewide office code the capture counted in the filer files is mapped, and no other.
+    const { statewideOfficeReports } = JSON.parse(
+      readFileSync(fixtureFile('statewide-codes.json'), 'utf8'),
+    ) as { statewideOfficeReports: Record<string, number> };
+    expect(Object.keys(statewideOfficeReports).sort()).toEqual(
+      Object.keys(PA_STATEWIDE_OFFICES).sort(),
+    );
+    for (const [code, type] of Object.entries(PA_STATEWIDE_OFFICES)) {
+      expect(paDosProfile.statewideOfficeOf?.(code)).toBe(type);
+      expect(paDosProfile.statewideOfficeOf?.(` ${code.toLowerCase()} `)).toBe(type);
+      expect(paDosProfile.chamberOf(code)).toBeNull();
+    }
+    // The chambers, a trial court's judges, a city's offices and federal offices name no statewide office.
+    for (const code of ['STH', 'STS', 'CPJ', 'MCJ', 'TCJ', 'PH1', 'USC', '']) {
+      expect(paDosProfile.statewideOfficeOf?.(code), code).toBeNull();
+    }
+    expect(paDosProfile.statewideOfficeOf?.(null)).toBeNull();
+
+    const { filers } = await run({ answers: both() });
+    expect(filers.map((filer) => filer.filerId)).toEqual(
+      [...FIXTURE_FILER_IDS, ...statewideIds].sort(),
+    );
+    for (const filer of filers) {
+      const statewide = statewideIds.includes(filer.filerId);
+      const office = paDosProfile.statewideOfficeOf?.(filer.officeText) ?? null;
+      const chamber = paDosProfile.chamberOf(filer.officeText);
+      expect(office === null, filer.filerId).toBe(!statewide);
+      expect(chamber === null, filer.filerId).toBe(statewide);
+      expect(filer.electionYear).toBeNull();
+    }
+    // The statewide filer's seat is that of its newest report naming one, as a legislator's.
+    const seated = YEARS.flatMap((year) => STATEWIDE_FILER[year].rows).filter(
+      (row) => (paDosProfile.statewideOfficeOf?.(row['OFFICE'] ?? '') ?? null) !== null,
+    );
+    const newest = seated.sort((a, b) =>
+      `${a['EYEAR'] ?? ''}${a['SubmittedDate'] ?? ''}` <
+      `${b['EYEAR'] ?? ''}${b['SubmittedDate'] ?? ''}`
+        ? 1
+        : -1,
+    )[0];
+    expect(filers.find((filer) => statewideIds.includes(filer.filerId))?.officeText).toBe(
+      newest?.['OFFICE'],
+    );
+
+    // A filer whose reports name only a trial court's seat is not listed.
+    const trial: Row = {
+      ...(STATEWIDE_FILER[2024].rows[0] ?? {}),
+      CampaignfinanceID: '900000011',
+      FILERID: '9000011',
+      OFFICE: 'CPJ',
+      DISTRICT: '1',
+    };
+    const withTrial = await run({ answers: withContrib(ALL_CONTRIB, { 2024: [trial] }) });
+    expect(withTrial.filers.map((filer) => filer.filerId)).not.toContain('9000011');
+  });
+
+  it('a statewide person is linked only through office_full_name or full_name', async () => {
+    const { filers } = await run({ answers: both() });
+    const statewideFiler = filers.find((filer) => statewideIds.includes(filer.filerId));
+    if (statewideFiler === undefined) throw new Error('no statewide filer');
+    const office = paDosProfile.statewideOfficeOf?.(statewideFiler.officeText) ?? null;
+    expect(office).not.toBeNull();
+    // The filer name is a committee's ("<name> for PA"): the person's names are the parse's.
+    const names = namesOf(statewideFiler);
+    const statewide = person({
+      ...names,
+      personKey: 'wikidata:Q-fixture-pa-statewide',
+      chamber: null,
+      officeTypeId: office ?? '',
+    });
+    const propose = (who: StatePerson) =>
+      proposeLinks({
+        persons: [who],
+        filers,
+        profile: paDosProfile,
+        rule: 'two_year_dated',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+
+    const own = propose(statewide);
+    expect(own.noFiler).toEqual([]);
+    expect(new Set(own.proposals.map((p) => p.tier))).toEqual(new Set(['office_full_name']));
+    expect(new Set(own.proposals.map((p) => p.filerId))).toEqual(new Set([statewideFiler.filerId]));
+    expect(new Set(own.proposals.map((p) => p.outcome))).toEqual(new Set(['proposed']));
+    expect(own.proposals.map((p) => p.cycle)).toEqual(CYCLES_SINCE_2018);
+
+    // Another statewide office of the same name: the office disagrees, so full_name decides.
+    const other = propose({ ...statewide, officeTypeId: 'governor' });
+    expect(new Set(other.proposals.map((p) => p.tier))).toEqual(new Set(['full_name']));
+
+    // The same office and family name with another given name is never proposed.
+    const stranger = propose({ ...statewide, firstName: 'Fixture', name: 'Fixture' });
+    expect(stranger.proposals.some((p) => p.outcome === 'proposed')).toBe(false);
+
+    // A legislator of the same name is never tried on office_full_name, nor matched by chamber.
+    const legislator = propose(person({ ...names, chamber: 'house', district: 1 }));
+    expect(legislator.proposals.some((p) => p.tier === 'office_full_name')).toBe(false);
+    expect(legislator.proposals.some((p) => p.tier.startsWith('chamber_'))).toBe(false);
+  });
+
+  it("the statewide campaign's window yields its rows: organisations named, individuals as totals", async () => {
+    const { rows } = await run({ answers: both(), filerIds: statewideIds });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => statewideIds.includes(row.filerId))).toBe(true);
+    const saved = YEARS.flatMap((year) => STATEWIDE_CONTRIB[year].rows);
+    const organisations = saved
+      .filter((row) => ORGANISATION.has(row['Section'] ?? ''))
+      .map((row) => row['CONTRIBUTOR'] ?? '')
+      .sort();
+    expect(organisations.length).toBeGreaterThan(0);
+    expect(
+      rows
+        .map((row) => row.organisationName)
+        .filter((name): name is string => name !== null)
+        .sort(),
+    ).toEqual(organisations);
+    const individuals = saved.filter((row) => INDIVIDUAL.has(row['Section'] ?? ''));
+    expect(individuals.length).toBeGreaterThan(0);
+    const individualCents = individuals.reduce((sum, row) => sum + centsOf(row['CONTAMT1']), 0);
+    expect(
+      rows
+        .filter((row) => INDIVIDUAL.has(row.contributorClass))
+        .reduce((sum, row) => sum + row.amountCents, 0),
+    ).toBe(individualCents);
+    expect(
+      rows
+        .filter((row) => INDIVIDUAL.has(row.contributorClass))
+        .every((r) => r.organisationName === null),
+    ).toBe(true);
   });
 });
 

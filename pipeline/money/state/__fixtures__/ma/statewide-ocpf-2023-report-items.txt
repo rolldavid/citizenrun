@@ -1,0 +1,9 @@
+Item_ID	Report_ID	Record_Type_ID	Date	Amount	Name	First_Name	Street_Address	City	State	Zip	Description	Related_CPF_ID	Occupation	Employer	Principal_Officer	Tender_Type_ID	Clarified_Name	Clarified_Purpose	Is_Supported	Is_Previous_Year_Receipt	
+FIXTURE-2023-901	865817	203	1/9/2023	1000.0000	"Northeast Regional Council of SMART (2022)"	""		Testville	ZZ	00000	""		""	""	""	1	""	""	False		
+FIXTURE-2023-902	868653	202	1/30/2023	100.0000	"Committee to Elect Nicole LaChapelle"	""		Testville	ZZ	00000	""		""	""	""	1	""	""	False		
+FIXTURE-2023-903	868653	202	1/30/2023	10500.0000	"Flatley Management Company LLC - sec. deposit refund"	""		Testville	ZZ	00000	""		""	""	""	1	""	""	False		
+FIXTURE-2023-904	877209	202	4/18/2023	1000.0000	"NAGE Local 282"	""		Testville	ZZ	00000	""		""	""	""	1	""	""	False		
+FIXTURE-2023-905	864044	201	1/3/2023	5.0000	Person	Fixture		Testville	ZZ	00000	""		Fixture	Fixture	""	3	""	""	False		
+FIXTURE-2023-906	864044	201	1/3/2023	10.0000	Person	Fixture		Testville	ZZ	00000	""		Fixture	Fixture	""	3	""	""	False		
+FIXTURE-2023-907	864044	201	1/3/2023	40.0000	Person	Fixture		Testville	ZZ	00000	""		Fixture	Fixture	""	3	""	""	False		
+FIXTURE-2023-908	864044	201	1/3/2023	20.2200	Person	Fixture		Testville	ZZ	00000	""		Fixture	Fixture	""	3	""	""	False		

@@ -4,7 +4,8 @@
 // the fetcher without storing it. `reports.txt` lists every report with its filer (CPF_ID), the
 // office and district the candidate sought when it was filed, its period and its own receipts
 // totals; `report-items.txt` lists each report's items, the record type being the class as filed
-// (INV-76). Only the House and Senate campaigns' reports are read. An organisation's item is kept
+// (INV-76). Only the House and Senate campaigns' reports and the statewide offices' are read
+// (MA_STATEWIDE_OFFICES, the Governor's Council among them). An organisation's item is kept
 // by its name as filed; an individual's only into an in-memory total per filer, class and category:
 // the name and ZIP code are hashed and the employer and occupation classified inside the reading
 // function, then dropped (12b invariant 6; D-946). The reports' own receipts totals are the second
@@ -73,6 +74,28 @@ export const MA_REPORT_PAGE = 'https://www.ocpf.us/Reports/DisplayReport?menuHid
 export const MA_CHAMBER_OFFICES: Readonly<Record<string, Chamber>> = {
   House: 'house',
   Senate: 'senate',
+};
+
+/** The office text of a statewide executive campaign's reports; `OCPF_District` names the office. */
+export const MA_STATEWIDE_OFFICE = 'Statewide';
+/** The office text of a Governor's Council campaign's reports; `OCPF_District` names its district. */
+export const MA_GOVERNORS_COUNCIL = "Governor's Council";
+/**
+ * The statewide offices a filer's office text names, each with the office type the Massachusetts
+ * templates give the office (STATE_SCOPE_STATEWIDE_TYPES). A statewide executive campaign's office
+ * text is the office `OCPF_District` names under `Statewide`: the Governor, the Lieutenant Governor,
+ * the Secretary of the Commonwealth, the Attorney General, the Treasurer and Receiver-General and
+ * the State Auditor. A Governor's Council campaign's is the office itself, its district as filed.
+ * The Commonwealth elects no judge, and the county and city offices of the file are not statewide.
+ */
+export const MA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  Governor: 'governor',
+  'Lieutenant Governor': 'statewide-executive-other',
+  'Secretary of State': 'secretary-of-state',
+  'Attorney General': 'attorney-general',
+  'Treasurer of the Commonwealth': 'state-treasurer',
+  Auditor: 'statewide-executive-other',
+  [MA_GOVERNORS_COUNCIL]: 'statewide-executive-other',
 };
 
 /**
@@ -261,6 +284,15 @@ export const maOcpfProfile: StateAdapterProfile = {
     const office = officeText.trim();
     return Object.hasOwn(MA_CHAMBER_OFFICES, office) ? (MA_CHAMBER_OFFICES[office] ?? null) : null;
   },
+  statewideOfficeOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const office = officeText.trim();
+    return Object.hasOwn(MA_STATEWIDE_OFFICES, office)
+      ? (MA_STATEWIDE_OFFICES[office] ?? null)
+      : null;
+  },
   termYears: null,
   // The zips hold only the latest version of every report (the readme): no amendment repeats.
   duplicateRule: 'none',
@@ -373,7 +405,30 @@ export function maDistrict(officeText: string, district: string | null): string 
   return digits ?? district;
 }
 
-/** One report of a House or Senate campaign, as the reports file gives it. */
+/**
+ * The seat a report's `OCPF_Office` and `OCPF_District` name: a House or Senate seat or the
+ * Governor's Council, the office and its district as filed; a statewide executive office, the
+ * office `OCPF_District` names and no district; null for any other office.
+ */
+export function maSeat(
+  office: string,
+  district: string | null,
+): { readonly officeText: string; readonly district: string | null } | null {
+  if (Object.hasOwn(MA_CHAMBER_OFFICES, office) || office === MA_GOVERNORS_COUNCIL) {
+    return { officeText: office, district };
+  }
+  if (
+    office === MA_STATEWIDE_OFFICE &&
+    district !== null &&
+    district !== MA_GOVERNORS_COUNCIL &&
+    Object.hasOwn(MA_STATEWIDE_OFFICES, district)
+  ) {
+    return { officeText: district, district: null };
+  }
+  return null;
+}
+
+/** One report of a House, Senate or statewide campaign, as the reports file gives it. */
 export type MaReport = {
   readonly reportId: string;
   readonly filerId: string;
@@ -396,11 +451,14 @@ export type ReportOutcome =
 
 /**
  * One reports row: a report of any other office is skipped; a row whose report or filer id is
- * unreadable is dropped; a House or Senate campaign's report is read.
+ * unreadable is dropped; a House, Senate or statewide campaign's report is read (`maSeat`).
  */
 export function parseMaReport(record: readonly string[], cols: Columns): ReportOutcome {
-  const office = cell(record, cols.at('OCPF_Office'));
-  if (!Object.hasOwn(MA_CHAMBER_OFFICES, office)) {
+  const seat = maSeat(
+    cell(record, cols.at('OCPF_Office')),
+    optional(record, cols.at('OCPF_District')),
+  );
+  if (seat === null) {
     return { kind: 'skip' };
   }
   const reportId = cell(record, cols.at('Report_ID'));
@@ -420,8 +478,8 @@ export function parseMaReport(record: readonly string[], cols: Columns): ReportO
       to: parseMaDate(cell(record, cols.at('End_Date'))),
       receiptsCents: centsOf(cell(record, cols.at('Receipts_Total'))),
       unitemisedCents: unitemised === '' ? null : centsOf(unitemised),
-      officeText: office,
-      district: optional(record, cols.at('OCPF_District')),
+      officeText: seat.officeText,
+      district: seat.district,
       candidateName: joinNameColumns({
         first: optional(record, cols.at('OCPF_Candidate_First_Name')),
         middle: null,
