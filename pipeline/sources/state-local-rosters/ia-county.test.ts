@@ -21,7 +21,7 @@ function row(person: string, year: number, role = '') {
     person +
     (role ? '<span class="officialParty officialPartyD">D</span>' : '') +
     '</div><div class="offContact">Ignored contact</div></div><div class="offTerm">Term Ends: ' +
-    year +
+    String(year) +
     '<a class="termLengthInfo"></a><div class="termLengthDescription">Term Length: 4 Years</div></div></div>'
   );
 }

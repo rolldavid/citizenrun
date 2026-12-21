@@ -59,7 +59,7 @@ it('registers seven groups disjoint from county election sites without the two-d
   expect(new Set(extensionSources.map((s) => s.url)).size).toBe(64);
   for (const s of extensionSources) {
     expect(county.has(s.fips)).toBe(false);
-    expect(String(s.fips)).not.toBe('19155');
+    expect(s.fips).not.toBe('19155');
     expect(s.url).toMatch(/^https:\/\/www\.extension\.iastate\.edu\/[a-z]+\/extension-council$/u);
   }
   for (const key of extensionDays)
