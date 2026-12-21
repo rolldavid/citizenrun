@@ -77,6 +77,22 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_011_0034.html'
             quote: 'The board of education of each school district shall appoint a superintendent of schools for a term of not more than three (3) years.'
             citation: 'K.S.A. 72-1134(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_053_0113.html'
+            quote: 'The board of education of any school district may make an annual tax levy at a mill rate not to exceed the statutorily prescribed mill rate upon the taxable tangible property in the school district for the purposes specified in this act and, with respect to any redevelopment district established prior to July 1, 2017, pursuant to K.S.A. 12-1771, and amendments thereto, for the purpose of paying a portion of the principal and interest on bonds issued by cities under the authority of K.S.A. 12-1774, and amendments thereto, for the financing of redevelopment projects upon property located within the school district.'
+            citation: 'K.S.A. 72-53,113, capital outlay levy subject to resolution, statutory limits and protest procedures'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_011_0034.html'
+            quote: 'The superintendent, any assistant superintendents, supervisors and principals shall receive compensation fixed by the board.'
+            citation: 'K.S.A. 72-1134(a), administrator compensation'
+          - &school-investment
+            power: public-fund-investment
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: 'The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen''s relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute.'
+            citation: 'K.S.A. 12-1675(a) and (b), idle funds subject to statutory investment limits'
         pay: null
         pay_range: null
         benefits: null
@@ -165,6 +181,19 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
             quote: 'To appoint and fix the compensation and term of office of a president or chief administrative officer of the college.'
             citation: 'K.S.A. 71-201(b)(4)'
+          - &college-levy
+            power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0004.html'
+            quote: 'For the purpose of community college maintenance and operation, the board of trustees is authorized to levy a tax on the taxable tangible property of the community college district.'
+            citation: 'K.S.A. 71-204(a) and (b), maintenance and operation levy subject to statutory reductions'
+          - &college-staff-pay
+            power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
+            quote: 'To appoint upon nomination of the president or the chief administrative officer members of the administrative and teaching staffs, to fix and determine within state adopted standards their specifications, define their duties and to fix their compensation and terms of employment.'
+            citation: 'K.S.A. 71-201(b)(5), compensation of administrative and teaching staff'
+          - *school-investment
         pay: null
         pay_range: null
         benefits: null
@@ -242,6 +271,9 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
             quote: 'To appoint and fix the compensation and term of office of a president or chief administrative officer of the college.'
             citation: 'K.S.A. 71-201(b)(4)'
+          - *college-levy
+          - *college-staff-pay
+          - *school-investment
         pay: null
         pay_range: null
         benefits: null
