@@ -221,6 +221,9 @@ describe('Montana municipal family', () => {
     ]).toEqual(['nonpartisan', '2027-06-01', '2027-06-16', '17:00']);
     expect(track?.closesOn.citation.citation).toBe('MCA 13-10-201(7)');
     expect(track?.whereToFile?.value).toBe('the county election administrator');
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
+    expect(track?.withdrawalDeadline?.value).toBe('2027-06-16');
+    expect(track?.withdrawalDeadline?.citation.citation).toBe('MCA 13-1-403(3)');
     expect(track?.fee).toBeNull();
   });
 
@@ -252,6 +255,7 @@ describe('Montana municipal family', () => {
       '2023-09-05',
       '17:00',
     ]);
+    expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
     expect(writeIn?.closesOn.citation.citation).toBe('MCA 1-1-307');
   });
 

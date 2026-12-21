@@ -223,7 +223,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -274,7 +280,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -325,7 +337,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -376,7 +394,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -427,7 +451,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -478,7 +508,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -529,7 +565,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -580,7 +622,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -631,7 +679,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -682,7 +736,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -733,7 +793,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -784,7 +850,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -835,7 +907,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -886,7 +964,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -937,7 +1021,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -988,7 +1078,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1039,7 +1135,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1090,7 +1192,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1141,7 +1249,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1192,7 +1306,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1243,7 +1363,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1294,7 +1420,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1345,7 +1477,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1396,7 +1534,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1447,7 +1591,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1498,7 +1648,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1549,7 +1705,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1600,7 +1762,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1651,7 +1819,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1702,7 +1876,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1753,7 +1933,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1804,7 +1990,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1855,7 +2047,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1906,7 +2104,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1957,7 +2161,13 @@ statewide:
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:

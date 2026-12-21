@@ -206,20 +206,24 @@ export type Placement =
   | { readonly slug: string; readonly seat: string | null }
   | { readonly listed: Exclude<ListedReason, 'over_seats'> };
 
-// The Maryland Manual prints "Dist. 2". In a seat's district key the same
-// label can be "district-2". These additional forms must match both the
-// kind and the number. Keep the written label on the holding.
+// The Maryland Manual prints "Dist. 2" or "Councilmanic District 2". In a seat's
+// district key the same label can be "district-2" or "district-a". These additional
+// forms must match both the kind and the identifier. Keep the written label on the holding.
+const SEAT_QUALIFIER =
+  /^(?:councilmanic|commissioner|supervisorial|election|aldermanic|magisterial)\s+/i;
+
 function placementKey(label: string): { id: string; kind: string; alternate: boolean } | null {
-  const original = seatKey(label);
+  const trimmed = label.trim().replace(SEAT_QUALIFIER, '');
+  const original = seatKey(trimmed);
   if (original !== null)
     return {
       id: original,
-      kind: /^[a-z]+/i.exec(label.trim())?.[0]?.toLowerCase() ?? '',
+      kind: /^[a-z]+/i.exec(trimmed)?.[0]?.toLowerCase() ?? '',
       alternate: false,
     };
-  const match = /^(dist\.\s+|[a-z]+-)([1-9]\d{0,2}[a-z]?)$/i.exec(label.trim());
+  const match = /^(dist\.?\s+|[a-z]+-)([1-9]\d{0,2}[a-z]?|[a-z])$/i.exec(trimmed);
   if (!match) return null;
-  const kind = match[1]?.toLowerCase().startsWith('dist.')
+  const kind = match[1]?.toLowerCase().startsWith('dist')
     ? 'district'
     : match[1]?.slice(0, -1).toLowerCase();
   if (!kind || !match[2]) return null;

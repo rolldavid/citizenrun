@@ -207,7 +207,7 @@ describe('Idaho party part', () => {
             citation: WHERE_TO_FILE,
           });
           expect(declaration?.fee).toEqual({ value: { kind: 'none' }, citation: NO_FEE });
-          expect(declaration?.signatures).toBeNull();
+          expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
         }
       }
     });
@@ -223,6 +223,8 @@ describe('Idaho party part', () => {
     expect(writeIn?.closesTime?.value).toBe('17:00');
     expect(writeIn?.whereToFile?.value).toBe('the county clerk');
     expect(writeIn?.fee).toBeNull();
+    expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.withdrawalDeadline).toEqual({ value: '2028-03-17', citation: WITHDRAWAL });
     // The withdrawal deadline of 34-717(3) falls on the same Friday.
     const declaration = tracks.find((t) => t.track === 'party_primary');
     expect(declaration?.withdrawalDeadline).toEqual({ value: '2028-03-17', citation: WITHDRAWAL });

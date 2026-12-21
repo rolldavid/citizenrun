@@ -246,6 +246,9 @@ describe('South Dakota municipal family', () => {
     });
     // 2030's June election: the third Tuesday of March 2030 is 19 March.
     expect(papers(BODY, '2030-06-04')?.closesOn).toBe('2030-03-19');
+    expect(
+      rules.filingTracks({ office: BODY, contest: general('2030-06-04') })[0]?.petitionDue?.value,
+    ).toBe('2030-03-19');
   });
 
   it('a day no text names takes no papers', () => {

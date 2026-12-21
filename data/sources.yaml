@@ -6614,6 +6614,45 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ia-clarity-results
+  kind: adapter
+  name: Iowa statewide election results (Clarity election-night reporting)
+  publisher: Iowa Secretary of State
+  url: https://results.enr.clarityelections.com/IA/
+  terms_url: https://results.enr.clarityelections.com/IA/
+  terms_read_on: 2026-12-21
+  basis: Official statewide election results published on Iowa's Clarity election-night reporting site; the host states no terms of use or licence restrictions on public election result exports.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  hosts: [results.enr.clarityelections.com]
+  results_host: true
+  state: IA
+  robots_decisions:
+    - {
+        url: 'https://results.enr.clarityelections.com/IA/122322/current_ver.txt',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://results.enr.clarityelections.com/IA/122322/356043/reports/detailxml.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-21 }
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt is absent (404 / default landing page), so every path is allowed; no terms of use restrict automated reading (co-sos-results). Verified on 2026-12-21: /IA/122322/current_ver.txt returned version 356043 and /IA/122322/356043/reports/detailxml.zip answered 200 (76,015 bytes, ETag and Last-Modified 2024-12-16) holding detail.xml with ElectionName "2024 General Election", ElectionDate "11/5/2024", Region "IA", ElectionVoterTurnout, and 248 statewide/federal/legislative/judicial/county contests. No certified label is printed in detail.xml, so certifiedLabel is null. Election-night reading: the site states nothing allowing live returns collection, so it is read the morning after.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Election-night returns and statewide summary exports of each election',
+      every_days: 365,
+    }
+
 - id: ia-sos-results
   kind: adapter
   name: Iowa official canvass results
@@ -10771,6 +10810,39 @@
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
   owner_item: co-sos-candidate-lists
+
+- id: ct-opm-municipal-forms
+  kind: adapter
+  name: Connecticut Forms of Municipal Government (rn4x-2mrw)
+  publisher: Connecticut Office of Policy and Management
+  url: https://data.ct.gov/Local-Government/Forms-of-Municipal-Government/rn4x-2mrw
+  terms_url: https://data.ct.gov/api/views/rn4x-2mrw.json
+  terms_read_on: 2026-12-21
+  basis: 'Public Domain (dataset metadata licenseId PUBLIC_DOMAIN). Official annual OPM dataset of Connecticut municipal forms of government and chief elected official term lengths; contains zero personal contact fields.'
+  licence_spdx: null
+  attribution: Connecticut Office of Policy and Management
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  hosts: [data.ct.gov]
+  state: CT
+  robots_decisions:
+    - {
+        url: 'https://data.ct.gov/api/views/rn4x-2mrw.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://data.ct.gov/resource/rn4x-2mrw.json?$select=municipality,term_of_ceo_years,form_of_government&$order=municipality&$limit=200',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  notes: 'Verified 2026-12-21: robots.txt on data.ct.gov answered 200 (Crawl-delay: 1; disallows only /browse? filter paths, allowing /api/views/ and /resource/). Dataset rn4x-2mrw metadata states attribution "Office of Policy and Management" and license "Public Domain". Returns all 169 Connecticut municipalities with municipality, term_of_ceo_years, and form_of_government only.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  publication: { name: 'Municipal Fiscal Indicators annual update', every_days: 365 }
 
 - id: ct-sots-town-clerks
   kind: crawl_host

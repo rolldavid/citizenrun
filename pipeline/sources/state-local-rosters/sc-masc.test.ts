@@ -95,6 +95,21 @@ it('requires one exact municipal profile on the published index', () => {
   ]) {
     expect(mascLinks(changed, [t])?.profiles).toEqual([]);
   }
+  const stTarget = { ...t, city: 'St. Example' };
+  const stIndex = index
+    .replace('Little Example', 'Saint Example')
+    .replace('little-example', 'st-example');
+  expect(mascLinks(stIndex, [stTarget])?.profiles).toEqual([
+    { url: 'https://www.masc.sc/municipality/st-example', target: stTarget },
+  ]);
+  expect(
+    mascMayor(
+      html.replace('Little Example', 'Saint Example'),
+      stTarget,
+      'https://www.masc.sc/municipality/st-example',
+      today,
+    )?.holder?.full,
+  ).toBe('Lee Example');
 });
 it('retains election cadence and representation as evidence only, withholds mixed or recently elected names', () => {
   const row = mascMayor(html, t, url, today);

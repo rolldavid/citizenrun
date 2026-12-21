@@ -113,7 +113,7 @@ function labelled(line: string): { label: string; value: string } | null {
 }
 
 const SUFFIX_PIECE =
-  /^(?:Jr\.?|Sr\.?|II|III|IV|V|Esq\.?|Ph\.?\s?D\.?|M\.?D\.?|Ed\.?\s?D\.?|CMC|MMC)$/iu;
+  /^(?:Jr\.?|Sr\.?|II|III|IV|V|Esq\.?|Ph\.?\s?D\.?|M\.?D\.?|Ed\.?\s?D\.?|J\.?D\.?|C\.?P\.?A\.?|P\.?E\.?|D\.?D\.?S\.?|R\.?N\.?|D\.?V\.?M\.?|D\.?Min\.?|D\.?O\.?|CMC|MMC)$/iu;
 
 /** Splits `Name, Qualifier` into the name (with a suffix piece kept) and the rest. */
 function nameAndRest(value: string): { name: string; rest: string | null } {
@@ -130,9 +130,15 @@ function nameAndRest(value: string): { name: string; rest: string | null } {
 function nameText(raw: string): string {
   return words(
     raw
-      .replace(/,\s*(Ph\.?\s?D\.?|Esq\.?|M\.?D\.?|Ed\.?\s?D\.?|CMC|MMC)\b\.?/giu, '')
-      .replace(/,\s*(Jr\.?|Sr\.?|II|III|IV)$/iu, ' $1')
-      .replace(/^(?:Hon\.|Dr\.|Captain|Assistant Chief|Chief)\s+/u, ''),
+      .replace(
+        /,\s*(?:Ph\.?\s?D\.?|Esq\.?|M\.?D\.?|Ed\.?\s?D\.?|J\.?D\.?|C\.?P\.?A\.?|P\.?E\.?|D\.?D\.?S\.?|R\.?N\.?|D\.?V\.?M\.?|D\.?Min\.?|D\.?O\.?|CMC|MMC)\b\.?/giu,
+        '',
+      )
+      .replace(/,\s*(Jr\.?|Sr\.?|II|III|IV|V)$/iu, ' $1')
+      .replace(
+        /^(?:(?:The\s+)?Hon(?:orable)?\.?|Judge|Dr\.?|Rev\.?|Captain|Assistant Chief|Chief)\s+/iu,
+        '',
+      ),
   );
 }
 
@@ -153,12 +159,12 @@ const COUNTY_DROPPED = new Set([
   'Superior Court Website',
 ]);
 
-const SUPERVISOR_SEAT = /^(?:Supervisor(?:ial)?\s+)?(District\s+[0-9A-Z]+)\s*[:–-]\s*(.+)$/u;
+const SUPERVISOR_SEAT = /^(?:Supervisor(?:ial)?\s+)?(District\s+[0-9A-Z]+)\s*[:–—-]\s*(.+)$/iu;
 
 /** A unit name line: words with no colon or digit, followed by the entry's `Address:` line. */
 function isEntryStart(lines: readonly string[], i: number): boolean {
   const line = lines[i] ?? '';
-  return /^[A-Z][A-Za-z .'-]{1,40}$/u.test(line) && /^Address:/u.test(lines[i + 1] ?? '');
+  return /^[\p{Lu}][\p{L} .’'-]{1,40}$/u.test(line) && /^Address:/u.test(lines[i + 1] ?? '');
 }
 
 /** The "County Officials" section's text (pages joined with a form feed). */
@@ -382,9 +388,15 @@ function memberOf(written: string, seat: string | null): CouncilMember {
     role = words(paren[1] ?? '') || null;
     text = words(text.replace(ROLE_IN_PARENS, ' '));
   }
+  text = text.replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/gu, '');
+  const leadRole = /^(vice[- ]mayor|mayor pro tem(?:pore)?|deputy mayor)\s+/iu.exec(text);
+  if (leadRole !== null) {
+    role ??= words(leadRole[1] ?? '') || null;
+    text = text.slice(leadRole[0].length);
+  }
   text = text
     .replace(/^(?:councilmember|council member|council|mayor)\s+/iu, '')
-    .replace(/^[\s,;:–-]+|[\s,;:–-]+$/gu, '');
+    .replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/gu, '');
   return { written: words(written), name: text, seat, role };
 }
 

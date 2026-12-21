@@ -178,6 +178,11 @@ describe('Colorado county and district judge directories', () => {
     expect(
       parse('Gilpin', sample().replace('Gilpin County</div>', 'Jefferson County</div>')),
     ).toHaveLength(1);
+    expect(
+      parse('Gilpin', sample().replace('Morgan Example', 'Morgan "Mo" Example, V')).map(
+        (r) => r.name,
+      ),
+    ).toEqual(['Morgan "Mo" Example, V', 'Alex Test']);
   });
   it('merges repeated district judges only once with original source and no inferred dates', () => {
     const input = fixture(),

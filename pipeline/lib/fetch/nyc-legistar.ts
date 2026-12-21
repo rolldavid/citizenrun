@@ -6,6 +6,7 @@ import type { FetchRequest } from './types.ts';
 const prefix = 'https://webapi.legistar.com/v1/nyc/';
 const marker = 'X-Internal-Nyc-Legistar';
 const accept = 'application/json';
+const tokenPattern = /^[a-zA-Z0-9_~-]+\.[a-zA-Z0-9_~-]+$/u;
 
 // Only the read endpoints and query parameters used by the Legistar adapter. Require the
 // original path, before URL normalization can discard dot segments, userinfo or a port.
@@ -42,7 +43,7 @@ export function nycLegistarRequest(url: string): Pick<FetchRequest, 'headers' | 
     : { headers: { Accept: accept, [marker]: stamp }, followRedirect: () => false };
 }
 
-function marked(req: TransportRequest) {
+function marked(req: Pick<TransportRequest, 'url' | 'method' | 'headers' | 'body'>) {
   const keys = Object.keys(req.headers).filter((k) => k.toLowerCase() === marker.toLowerCase());
   if (!keys.length) return null;
   const { [marker]: stamp, ...headers } = req.headers;
@@ -65,13 +66,23 @@ function marked(req: TransportRequest) {
 /** Wrap the manual-redirect transport, below all rate, robots, host and cache decisions. */
 export function nycLegistarTransport(inner: Transport, token: string | undefined): Transport {
   return {
+    authenticatesRequest(req) {
+      if (token !== undefined && tokenPattern.test(token)) {
+        try {
+          if (marked(req) !== null) return true;
+        } catch {
+          return false;
+        }
+      }
+      return inner.authenticatesRequest?.(req) ?? false;
+    },
     async send(req) {
       const headers = marked(req);
       if (!headers) return inner.send(req);
       if (!token) return inner.send({ ...req, headers });
       const controller = new AbortController();
       try {
-        if (!/^[a-zA-Z0-9_~-]+\.[a-zA-Z0-9_~-]+$/u.test(token)) throw new Error('invalid');
+        if (!tokenPattern.test(token)) throw new Error('invalid');
         const signal = AbortSignal.any([req.signal, controller.signal]);
         const separator = req.url.includes('?') ? '&' : '?';
         const response = await inner.send({

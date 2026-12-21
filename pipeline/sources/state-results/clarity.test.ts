@@ -372,6 +372,7 @@ describe('the Clarity sources', () => {
     expect(await claritySource('CO', 'county', elections).listDates(ctx)).toEqual([]);
     expect(fetcher.requests).toEqual([]);
     expect(claritySource('CO', 'statewide', elections).id).toBe('co-sos-results');
+    expect(claritySource('IA', 'statewide', elections).id).toBe('ia-clarity-results');
     expect(claritySource('PA', 'county', elections).id).toBe('clarity-enr');
     expect(() => claritySource('PA', 'statewide', elections)).toThrow();
   });
@@ -379,11 +380,14 @@ describe('the Clarity sources', () => {
   it('an export without the certified label gives certified false', async () => {
     // No certified label is recorded for either source, as data/sources.yaml says.
     const sources = await loadSources();
-    for (const id of ['co-sos-results', 'clarity-enr'] as const) {
+    for (const id of ['co-sos-results', 'ia-clarity-results', 'clarity-enr'] as const) {
       const entry = sources.find((s) => s.id === id);
       expect(entry?.certified_label ?? null).toBe(CLARITY_CERTIFIED_LABELS[id]);
       expect(
-        claritySource('CO', id === 'clarity-enr' ? 'county' : 'statewide').certifiedLabel,
+        claritySource(
+          id === 'ia-clarity-results' ? 'IA' : 'CO',
+          id === 'clarity-enr' ? 'county' : 'statewide',
+        ).certifiedLabel,
       ).toBe(CLARITY_CERTIFIED_LABELS[id]);
     }
     const detail = zzCountyXml('');

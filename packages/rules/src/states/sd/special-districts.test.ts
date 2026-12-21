@@ -152,6 +152,7 @@ describe('SD special-district rules', () => {
       contest: { date: '2026-11-03', kind: 'general', party: null },
     });
     expect(track?.track).toBe('nonpartisan');
+    expect(track?.petitionDue?.value).toBe('2026-07-01');
     expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 15 });
     expect(track?.whereToFile?.value).toBe(
       'the county auditor, or the Secretary of State where the district lies in more than one county',

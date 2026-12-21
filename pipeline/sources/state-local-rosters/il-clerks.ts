@@ -112,7 +112,7 @@ export function readIllinoisClerkPage(html: string, readOn: string): DirectoryRe
         /\b(?:acting|appointed|deputy|interim|vacancy|vacant|unknown|clerk|circuit|office|court|county|courthouse|center|street|road|avenue|building|box|and)\b/iu.test(
           raw,
         ) ||
-        /,(?! (?:Jr\.|Sr\.|II|III|IV)$)/u.test(raw)
+        /,(?! (?:Jr\.?|Sr\.?|II|III|IV|V)$)/iu.test(raw)
       ) {
         unread++;
         continue;

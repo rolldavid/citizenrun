@@ -191,7 +191,8 @@ describe('Utah courts part', () => {
     expect(track?.whereToFile?.value).toBe(
       "the lieutenant governor, or the county clerk of the candidate's county of residence",
     );
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
+    expect(track?.signatures?.citation.citation).toBe('Utah Code 20A-12-201(2)(a)(i)');
     expect(track?.petitionDue).toBeNull();
     // The fee and the filing office are cited only from the version of the section read.
     const [older] = rules.filingTracks({

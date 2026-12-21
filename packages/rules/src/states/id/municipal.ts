@@ -222,6 +222,7 @@ function declarationTrack(contest: ContestRef): TrackOut {
     opensOn: window.opensOn,
     closesTime: computed('17:00', window.closesOn.citation),
     fee: computed({ kind: 'fixed', cents: 4000 }, FEE_OR_PETITION),
+    signatures: computed({ kind: 'none' }, FEE_OR_PETITION),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -255,7 +256,9 @@ function writeInTrack(contest: ContestRef): TrackOut | null {
   return {
     ...emptyTrack('write_in', computed(nthFridayBefore(contest.date, 9), WRITE_IN_2025)),
     closesTime: computed('17:00', WRITE_IN_2025),
+    signatures: computed({ kind: 'none' }, WRITE_IN_2025),
     whereToFile: computed('the clerk of the political subdivision', WRITE_IN_2025),
+    withdrawalDeadline: computed(nthFridayBefore(contest.date, 9), WITHDRAWAL_2025),
   };
 }
 
