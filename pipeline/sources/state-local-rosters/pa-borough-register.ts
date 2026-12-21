@@ -19,6 +19,65 @@ export type Receipt = readonly [
 ];
 type County = { geoid: string; rows: readonly Receipt[] };
 const counties = new Map<string, County>([
+  // Lebanon County
+  // 2023 https://lebanoncountypa.gov/getmedia/2be7592b-241c-4ae9-acb4-ed79bb6468e3/Final-Summary-Report-Municipal-2023_Reg-Voters-Included.pdf
+  // SHA256 dd73d6369cd54203e263570d02198644c168bd613b215e575cb005b21582166f
+  // 2025 https://www.lebanoncountypa.gov/getmedia/47ec2638-d93c-411d-8b83-b1b2dd104db2/Election-Summary-V8.pdf
+  // SHA256 4f702c26a438d7ce8591f2506543bffc1fb794208501c81b98840ae27f44caa1
+  [
+    'LEBANON',
+    {
+      geoid: '42075',
+      rows: [
+        ['380153', '133575', '4216256', 'CORNWALL', 3, 8, 4, 8],
+        ['380273', '187252', '4238400', 'JONESTOWN', 4, 8, 3, 7],
+        ['380393', '174013', '4252488', 'MYERSTOWN', 3, 9, 4, 9],
+        ['380543', '174014', '4257720', 'PALMYRA', 3, 10, 4, 9],
+        ['380573', '133576', '4264560', 'RICHLAND', 4, 10, 3, 8],
+      ],
+    },
+  ],
+  // Chester County
+  // 2023 https://www.chesco.org/DocumentCenter/View/73852/Chester_2023General_Summary_Results
+  // SHA256 600a197b7b8b5e7647debb3294cc2586c8a4ed82fd5e440c911ad52526b39c64
+  // 2025 https://www.chesco.org/DocumentCenter/View/81849/CHESTER_2025GENERAL_OFFICIAL_SUMMARY_RESULTS?bidId=
+  // SHA256 fafd6f77859b96eef7802f77b0155ed90a5b4824c077402855c7fd0f7942d3dc
+  [
+    'CHESTER',
+    {
+      geoid: '42029',
+      rows: [
+        ['150663', '173878', '4223440', 'ELVERSON', 3, 41, 4, 16],
+        ['150753', '173879', '4235528', 'HONEY BROOK', 3, 41, 4, 17],
+        ['150813', '212242', '4239352', 'KENNETT SQUARE', 3, 41, 4, 17],
+        ['150993', '191339', '4246792', 'MALVERN', 4, 43, 3, 20],
+        ['151023', '111937', '4250232', 'MODENA', 4, 43, 3, 20],
+        ['151173', '133520', '4257480', 'OXFORD', 3, 42, 4, 18],
+        ['151203', '173880', '4258032', 'PARKESBURG', 3, 42, 4, 18],
+        ['151473', '173883', '4272920', 'SPRING CITY', 3, 42, 4, 19],
+      ],
+    },
+  ],
+  // Adams County
+  // 2023 https://www.adamscountypa.gov/getmedia/cb6aeb80-96b8-4f30-8bb6-ac53685765ad/aGeneralElection-SummaryResults.pdf
+  // SHA256 8d2818b9d221152a3a2932a6bb83cfb22ceba4f53d251a921b63f270b6575d5a
+  // 2025 https://www.adamscountypa.gov/getmedia/d25d9b16-1a90-4aac-9313-63d40535b226/Election-Summary-Report-General-2025.pdf
+  // SHA256 32bc47e313e8f6c4fa26eb291d411a9f7097e584aa6f6cbfdf1256bb9ea30d96
+  [
+    'ADAMS',
+    {
+      geoid: '42001',
+      rows: [
+        ['010063', '173745', '4202928', 'ARENDTSVILLE', 4, 7, 3, 6],
+        ['010093', '133459', '4205536', 'BENDERSVILLE', 4, 9, 3, 8],
+        ['010153', '139768', '4206296', 'BIGLERVILLE', 3, 12, 4, 12],
+        ['010183', '173749', '4207560', 'BONNEAUVILLE', 4, 13, 3, 14],
+        ['010303', '139769', '4220792', 'EAST BERLIN', 4, 19, 3, 28],
+        ['010333', '202468', '4224560', 'FAIRFIELD', 4, 19, 3, 30],
+        ['010693', '133460', '4246376', 'MCSHERRYSTOWN', 4, 34, 3, 56],
+      ],
+    },
+  ],
   // Beaver County
   // 2023 https://www.beavercountypa.gov/getmedia/652c0e6e-fad0-4ca0-bfc4-d252cedf5dbd/Election-Summary-11-7-23.pdf
   // SHA256 8ce43f4e618d27205de01a12cbae092dc680d4982ccc29c40fcf5dc5a523af7e

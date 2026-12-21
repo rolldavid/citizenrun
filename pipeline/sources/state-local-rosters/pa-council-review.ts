@@ -78,7 +78,7 @@ function regular(rows: ReturnType<typeof contests>, target: Target) {
     // Remove only explicit four-year labels. A special, two-year or
     // unexpired race can never be combined with a regular seat count.
     const match =
-      /^(?:MEMBER OF COUNCIL|BOROUGH COUNCIL|COUNCIL) (?:(?:- 4 YR|\(4-YR\)|4 YEAR TERM|FOUR YEAR TERM|\(4 YEAR TERM\)|- [34] FOR 4 YEARS) )?([A-Z .'-]+?)( BOROUGH| BORO)?(?: \(4 YEAR TERM\))?$/.exec(
+      /^(?:MEMBER OF COUNCIL|BOROUGH COUNCIL|COUNCIL MEMBER|COUNCIL) (?:(?:4YR|- 4 YR|\(4-YR\)|4 YEAR TERM|FOUR YEAR TERM|\(4 YEAR TERM\)|- [34] FOR 4 YEARS) )?([A-Z .'-]+?)( BOROUGH| BORO)?(?: \(4 YEAR TERM\))?$/.exec(
         heading,
       );
     if (!match || match[1] !== target.name) continue;

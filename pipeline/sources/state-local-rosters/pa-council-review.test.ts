@@ -103,3 +103,26 @@ it('requires the registered county, place, class and active review window', () =
   expect(paCouncil('BERKS', '040063', 'AMBRIDGE', '2026-12-21')).toBeNull();
   expect(paCouncil('BEAVER', '040063', 'BADEN', '2026-12-21')).toBeNull();
 });
+
+it('accepts the council member heading only for a regular term and a reviewed location', () => {
+  const summary = (text: string) => ({ ...prior, pages: [[{ ...heading, str: text }, count]] });
+  for (const title of ['Council Member Sample', 'Council Member 4yr Sample'])
+    expect(reviewPaCouncils([t], summary(title), current)).toHaveLength(1);
+  for (const title of [
+    'Council Member 2yr Sample',
+    'Council Member-2 Year Sample',
+    'Council Member Sample 2nd Ward',
+  ])
+    expect(reviewPaCouncils([t], summary(title), current)).toHaveLength(0);
+  expect(paCouncil('ADAMS', '010063', 'ARENDTSVILLE', '2026-12-21')).toMatchObject({
+    county: '42001',
+    first: 4,
+    second: 3,
+  });
+  expect(paCouncil('CHESTER', '150663', 'ELVERSON', '2026-12-21')).toMatchObject({
+    county: '42029',
+  });
+  expect(paCouncil('LEBANON', '380153', 'CORNWALL', '2026-12-21')).toMatchObject({
+    county: '42075',
+  });
+});
