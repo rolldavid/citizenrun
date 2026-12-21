@@ -84,6 +84,12 @@ function Empty(): JSX.Element {
   );
 }
 
+/** A column longer than any frame, numbered, so the row a list opens at can be read. */
+const NUMBERED_ROWS: readonly ListFixtureItem[] = Array.from({ length: 30 }, (_, index) => ({
+  id: `row-${String(index + 1)}`,
+  name: `Row ${String(index + 1)}`,
+}));
+
 const BASE = {
   items: ROWS,
   renderItem: row,
@@ -146,6 +152,22 @@ export const STATES = {
     columns: 2,
     spanOf: (_item: ListFixtureItem, index: number) => (index === 2 ? 2 : 1),
     testID: 'gallery.list-spanned',
+  },
+  // A thread: the list opens at its last row, and its paging edge is its top.
+  anchoredBottom: {
+    ...BASE,
+    items: NUMBERED_ROWS,
+    status: 'ready',
+    anchor: 'bottom',
+    testID: 'gallery.list-anchored-bottom',
+  },
+  anchoredBottomMoreFailed: {
+    ...BASE,
+    items: NUMBERED_ROWS,
+    status: 'moreFailed',
+    anchor: 'bottom',
+    onRetryMore: () => undefined,
+    testID: 'gallery.list-anchored-bottom-more-failed',
   },
 } as const satisfies Readonly<Record<string, ListProps<ListFixtureItem>>>;
 

@@ -32,6 +32,7 @@ export const safety = {
       person: 'Report this profile',
       declaration: 'Report this listing',
     },
+    messagesNote: 'The messages around this one are included so a moderator can review it.',
     detailLabel: 'Add details (optional)',
     send: 'Send report',
     sentTitle: 'Report sent.',

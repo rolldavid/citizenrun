@@ -459,7 +459,21 @@ export const common = {
       portrait: '4:5',
       frame: 'Crop area',
     },
-    composer: { send: 'Send' },
+    composer: { send: 'Send', image: 'Add a photo', removeAttachment: 'Remove' },
+    message: {
+      sending: 'Sending',
+      removed: 'Message removed',
+      processing: 'Processing',
+      retry: 'Retry',
+      discard: 'Discard',
+      show: 'Show',
+      block: 'Block',
+      report: 'Report',
+    },
+    conversation: {
+      label: '{{name}}. {{preview}}. {{time}}',
+      labelMuted: '{{name}}. Muted. {{preview}}. {{time}}',
+    },
     tagPicker: { remove: 'Remove {{label}}' },
   },
 } as const;

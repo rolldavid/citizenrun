@@ -42,7 +42,15 @@ vi.mock('react-native', async (importOriginal) => {
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['ownProfile', 'withPosts', 'withCount', 'overflow', 'longLabels'] as const;
+const STATE_NAMES = [
+  'ownProfile',
+  'withPosts',
+  'withCount',
+  'overflow',
+  'partIds',
+  'countOverflow',
+  'longLabels',
+] as const;
 
 const ALL: Readonly<Record<StateName, TabsProps>> = STATES;
 
@@ -135,8 +143,13 @@ function drawRedrawn(state: StateName): void {
   renderWithProviders(<Redrawn fixture={ALL[state]} />);
 }
 
+/** The test id of one tab of a row: its own where the row names one, else the one derived from the row's. */
+function tabId(fixture: TabsProps, id: string): string {
+  return fixture.partTestIDs?.[id] ?? `${fixture.testID}-${id}`;
+}
+
 function tab(state: StateName, id: string): HTMLElement {
-  return screen.getByTestId(`${ALL[state].testID}-${id}`);
+  return screen.getByTestId(tabId(ALL[state], id));
 }
 
 /** The fill of a tab's pill: the one layer of the tab that fades. */
@@ -306,9 +319,9 @@ describe('Tabs', () => {
           .getAllByRole('tab')
           .map((cell) => cell.getAttribute('data-testid')),
         state,
-      ).toEqual(fixture.tabs.map((item) => `${fixture.testID}-${item.id}`));
+      ).toEqual(fixture.tabs.map((item) => tabId(fixture, item.id)));
       for (const item of fixture.tabs) {
-        expect(`${fixture.testID}-${item.id}`, state).toMatch(TEST_ID);
+        expect(tabId(fixture, item.id), state).toMatch(TEST_ID);
       }
     }
   });
@@ -386,6 +399,69 @@ describe('Tabs', () => {
     const requests = tab('withCount', 'requests');
     expect(requests.getAttribute('aria-label')).toBe('Requests');
     expect(requests.textContent).toBe('Requests');
+  });
+
+  it('part ids', () => {
+    const list = draw({
+      ...STATES.withCount,
+      testID: 'messages.tabs',
+      partTestIDs: { requests: 'messages.requests-tab' },
+    });
+    // The tab the row names takes its own id; every other tab keeps the one derived from the row's.
+    expect(
+      within(list)
+        .getAllByRole('tab')
+        .map((cell) => cell.getAttribute('data-testid')),
+    ).toEqual(['messages.tabs-inbox', 'messages.requests-tab']);
+    expect(screen.queryByTestId('messages.tabs-requests')).toBeNull();
+    expect(screen.getByTestId('messages.requests-tab').getAttribute('aria-label')).toBe(
+      'Requests, 3',
+    );
+    // An id for a tab the row does not hold changes nothing, and neither does a name every object has.
+    draw({
+      ...STATES.withCount,
+      partTestIDs: { none: 'gallery.none', constructor: 'gallery.all' },
+    });
+    expect(
+      within(screen.getByRole('tablist'))
+        .getAllByRole('tab')
+        .map((cell) => cell.getAttribute('data-testid')),
+    ).toEqual(['gallery.tabs-with-count-inbox', 'gallery.tabs-with-count-requests']);
+    // The gallery's own state.
+    drawState('partIds');
+    expect(tab('partIds', 'requests').getAttribute('data-testid')).toBe(
+      'gallery.tabs-part-ids-own',
+    );
+    expect(tab('partIds', 'inbox').getAttribute('data-testid')).toBe('gallery.tabs-part-ids-inbox');
+  });
+
+  it('count overflow', () => {
+    const counted = (count: number): HTMLElement => {
+      draw({
+        ...STATES.withCount,
+        tabs: [
+          { id: 'inbox', label: 'Inbox' },
+          { id: 'requests', label: 'Requests', count },
+        ],
+      });
+      return tab('withCount', 'requests');
+    };
+    // 100 means "100 or more": the count is written as a badge writes it, in the text and the name.
+    const over = counted(100);
+    expect(over.textContent).toBe('Requests 99+');
+    expect(over.getAttribute('aria-label')).toBe('Requests, 99+');
+    const mark = within(over).getByText('99+');
+    expect(mark.style.fontFamily).toBe(typography.meta.style.fontFamily);
+    // The most that is written out, and one past it.
+    expect(counted(99).textContent).toBe('Requests 99');
+    expect(counted(99).getAttribute('aria-label')).toBe('Requests, 99');
+    expect(counted(250).textContent).toBe('Requests 99+');
+    // A count of 0 draws nothing.
+    expect(counted(0).textContent).toBe('Requests');
+    expect(counted(0).getAttribute('aria-label')).toBe('Requests');
+    // The gallery's own state.
+    drawState('countOverflow');
+    expect(tab('countOverflow', 'requests').textContent).toBe('Requests 99+');
   });
 
   it('pressing changes the tab once', () => {

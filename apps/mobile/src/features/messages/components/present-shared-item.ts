@@ -1,0 +1,121 @@
+import { assertNever } from '@citizenrun/shared';
+import type { PostView, SharedItem, TFunction } from '@citizenrun/shared';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
+
+import type { Href } from '@/lib/view-models/common.types';
+import { Avatar } from '@/ui/components/avatar';
+import { SharedItemThumb } from '@/ui/components/shared-item-card';
+import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
+import { presentRowCard } from '@/ui/present/present-row-card';
+
+/** A handle as it is written. */
+const AT = '@';
+
+const TEST_ID = 'messages.shared';
+
+type Picture = { key: string; url: string } | null;
+
+/** The round picture a card of a person or an account leads with; the name is printed beside it. */
+function avatar(image: Picture, name: string | null, handle: string | null): ReactElement {
+  return createElement(Avatar, {
+    size: 'md',
+    image: image === null ? null : { key: image.key, url: image.url },
+    name,
+    handle,
+    decorative: true,
+  });
+}
+
+/** An item that is gone: one sentence, and nothing to open. The card draws no leading for it. */
+function unavailable(kind: SharedItemCardProps['kind'], t: TFunction): SharedItemCardProps {
+  return {
+    kind,
+    leading: avatar(null, null, null),
+    title: '',
+    lines: [],
+    href: null,
+    unavailableText: t('messages:shared.unavailable'),
+    testID: TEST_ID,
+  };
+}
+
+/**
+ * What a shared post leads with: the square crop of its first photo, or of its video's poster,
+ * named by who posted it; its author's avatar for a post with no finished media.
+ */
+function postLeading(post: PostView, t: TFunction): ReactElement {
+  const { author } = post;
+  const first = post.media[0];
+  if (first === undefined) {
+    return avatar(author.avatar, author.name, author.handle);
+  }
+  const { display } = first;
+  const picture = display.thumb ?? (first.kind === 'video' ? display.poster : null) ?? display;
+  return createElement(SharedItemThumb, {
+    image: { key: picture.key, url: picture.url, blurhash: display.blurhash },
+    alt: t('messages:photo.alt', { name: author.name ?? author.handle }),
+  });
+}
+
+/**
+ * C-SharedItemCard's props for an item shared in a message: an office as its row card, a post by
+ * its picture, its author's handle and the first line of its caption, a person or an account by
+ * its avatar and name. `href` is where the card leads, null when it leads nowhere. An item that is
+ * no longer available is one sentence.
+ */
+export function presentSharedItem(
+  shared: SharedItem,
+  href: Href | null,
+  t: TFunction,
+  ctx: { locale: string; now: Date },
+): SharedItemCardProps {
+  switch (shared.type) {
+    case 'office': {
+      const { office } = shared;
+      if (office === null) return unavailable('office', t);
+      // Its deadline is the date, never a bare day count.
+      return { ...presentRowCard(office, t, ctx), href, testID: TEST_ID };
+    }
+    case 'post': {
+      const { post } = shared;
+      if (post === null) return unavailable('post', t);
+      const firstLine = (post.caption ?? '').split('\n')[0]?.trim() ?? '';
+      return {
+        kind: 'post',
+        leading: postLeading(post, t),
+        title: AT + post.author.handle,
+        lines: firstLine === '' ? [] : [firstLine],
+        href,
+        testID: TEST_ID,
+      };
+    }
+    case 'person': {
+      const { person } = shared;
+      if (person === null) return unavailable('person', t);
+      return {
+        kind: 'person',
+        leading: avatar(person.photo, person.name, null),
+        title: person.name,
+        lines: [],
+        href,
+        testID: TEST_ID,
+      };
+    }
+    case 'user': {
+      const { user } = shared;
+      if (user === null) return unavailable('user', t);
+      const written = AT + user.handle;
+      return {
+        kind: 'user',
+        leading: avatar(user.avatar, user.name, user.handle),
+        title: user.name ?? written,
+        lines: user.name === null ? [] : [written],
+        href,
+        testID: TEST_ID,
+      };
+    }
+    default:
+      return assertNever(shared);
+  }
+}

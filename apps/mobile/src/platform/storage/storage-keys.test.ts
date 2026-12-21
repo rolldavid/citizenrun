@@ -1,19 +1,67 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-import { ruleFor, STORAGE_KEY_PATTERNS, STORAGE_KEY_RULES } from './keys';
+import { createStorageCore } from './core';
+import {
+  isStorageKey,
+  ruleFor,
+  STORAGE_KEY_FAMILIES,
+  STORAGE_KEY_PATTERNS,
+  STORAGE_KEY_RULES,
+} from './keys';
 import type { StorageKey } from './types';
+
+const CONVERSATION_ID = '01890000-0000-7000-8000-0000000042ab';
+const NOW = new Date('2027-03-10T12:00:00.000Z');
 
 describe('storage keys', () => {
   it('the key union equals the allowed list', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
+      'draft:message:<uuid>',
       'draft:post',
       'reload.chunkReloaded',
       'reload.upgradeReloaded',
       'theme',
     ]);
     expectTypeOf<StorageKey>().toEqualTypeOf<
-      'theme' | 'reload.chunkReloaded' | 'reload.upgradeReloaded' | 'draft:post'
+      | 'theme'
+      | 'reload.chunkReloaded'
+      | 'reload.upgradeReloaded'
+      | 'draft:post'
+      | `draft:message:${string}`
     >();
+  });
+
+  it('a message draft needs a conversation id', () => {
+    const draft = { text: 'fixture draft', savedAt: NOW.toISOString() };
+    const core = createStorageCore();
+    const dropped = core.load(
+      'persistent',
+      [
+        ['draft:message:abc', draft],
+        [`draft:message:${CONVERSATION_ID.toUpperCase()}`, draft],
+        ['draft:message:', draft],
+        [`draft:message:${CONVERSATION_ID}`, draft],
+      ],
+      NOW,
+    );
+    expect(dropped).toEqual([
+      'draft:message:abc',
+      `draft:message:${CONVERSATION_ID.toUpperCase()}`,
+      'draft:message:',
+    ]);
+    expect(core.get(`draft:message:${CONVERSATION_ID}`, NOW)).toEqual(draft);
+    expect(isStorageKey(`draft:message:${CONVERSATION_ID}`)).toBe(true);
+    expect(isStorageKey('draft:message:abc')).toBe(false);
+    expect(isStorageKey(`draft:message:${CONVERSATION_ID}:x`)).toBe(false);
+  });
+
+  it('a message draft is user data in the persistent scope', () => {
+    const rule = ruleFor(`draft:message:${CONVERSATION_ID}`);
+    expect(rule).toBe(STORAGE_KEY_FAMILIES[0]?.rule);
+    expect(rule?.scope).toBe('persistent');
+    expect(rule?.userData).toBe(true);
+    expect(rule?.isValid({ text: '', savedAt: NOW.toISOString() })).toBe(true);
+    expect(rule?.isValid({ text: 'fixture draft' })).toBe(false);
   });
 
   it('each key has its scope, and only the draft is user data', () => {

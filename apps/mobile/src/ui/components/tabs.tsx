@@ -1,3 +1,4 @@
+import type { TFunction } from '@citizenrun/shared';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { JSX, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,11 +13,12 @@ import { radius, rule, size, space } from '@/ui/tokens';
 
 import { KeyGroup } from './key-group';
 import type { KeyGroupKey } from './key-group';
+import { countBadgeOverflows } from './count-badge';
 import { Pressable } from './pressable';
 import { Text } from './text';
 
 export type TabsProps = {
-  /** A count of 0 is not drawn. */
+  /** A count of 0 is not drawn; one above 99 is drawn as "99+". */
   tabs: readonly { id: string; label: string; count?: number }[];
   /** The id of the tab whose section is showing. */
   active: string;
@@ -24,6 +26,8 @@ export type TabsProps = {
   /** The accessible name of the row. */
   label: string;
   testID: string;
+  /** A tab whose id is a key here takes that test id in place of `<testID>-<id>`. */
+  partTestIDs?: Readonly<Record<string, string>>;
 };
 
 type Tab = TabsProps['tabs'][number];
@@ -103,6 +107,11 @@ function showTab(row: RowView, id: string): void {
   }
 }
 
+/** The test id a tab was given for itself; undefined where it takes the one derived from the row's. */
+function ownIdOf(partTestIDs: TabsProps['partTestIDs'], id: string): string | undefined {
+  return partTestIDs !== undefined && Object.hasOwn(partTestIDs, id) ? partTestIDs[id] : undefined;
+}
+
 type TabCellProps = {
   tab: Tab;
   selected: boolean;
@@ -130,9 +139,17 @@ function WordSpace(): JSX.Element {
 /** One tab: its word, and its count where there is one, in a pill that fills when it is the active one. */
 function TabCell({ tab, selected, focusable, target, testID, onPress }: TabCellProps): JSX.Element {
   const theme = useTheme();
-  const { t } = useTranslation('common');
+  const { t: typed } = useTranslation('common');
+  // The typed function takes a count as a number only; the tab's name says it as it is written.
+  const t = typed as unknown as TFunction;
   const chosen = useFade(selected);
-  const count = tab.count !== undefined && tab.count > 0 ? tab.count : null;
+  // The count as it is written: past the most a badge writes out, the overflow form.
+  const count =
+    tab.count === undefined || tab.count <= 0
+      ? null
+      : countBadgeOverflows(tab.count)
+        ? t('ui.badge.overflow')
+        : String(tab.count);
   const tone = selected ? 'onTintBlue' : 'secondary';
   return (
     <Pressable
@@ -168,7 +185,7 @@ function TabCell({ tab, selected, focusable, target, testID, onPress }: TabCellP
               {/* The word and its count are two parts of the tab's text, as its name says them. */}
               <WordSpace />
               <Text role="meta" tone={tone} tabular={true}>
-                {String(count)}
+                {count}
               </Text>
             </>
           )}
@@ -186,7 +203,14 @@ function TabCell({ tab, selected, focusable, target, testID, onPress }: TabCellP
  * fill fades in place and never travels; tabs never move between screens. A row drawn again while
  * it holds the focus keeps it.
  */
-export function Tabs({ tabs, active, onChange, label, testID }: TabsProps): JSX.Element {
+export function Tabs({
+  tabs,
+  active,
+  onChange,
+  label,
+  testID,
+  partTestIDs,
+}: TabsProps): JSX.Element {
   const cells = useRef<(ViewInstance | null)[]>([]);
   const row = useRef<RowView>({
     scroller: null,
@@ -283,7 +307,7 @@ export function Tabs({ tabs, active, onChange, label, testID }: TabsProps): JSX.
                 target={(cell) => {
                   cells.current[index] = cell;
                 }}
-                testID={`${testID}-${tab.id}`}
+                testID={ownIdOf(partTestIDs, tab.id) ?? `${testID}-${tab.id}`}
                 onPress={() => {
                   // The active tab is already showing: a press on it changes nothing.
                   if (tab.id === active) {

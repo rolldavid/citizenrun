@@ -27,6 +27,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+// The image library draws nothing in jsdom.
+vi.mock('expo-image', () => ({
+  Image: (props: Record<string, unknown>): ReactElement =>
+    createElement('div', { 'data-photo': props['recyclingKey'] }),
+}));
+
 // The props the input receives: a phone's key event is handed to them as a phone hands it.
 const drawn = vi.hoisted(() => {
   const state: { inputs: Record<string, unknown>[] } = { inputs: [] };
@@ -55,6 +61,19 @@ const STATE_NAMES = [
   'closed',
   'fiveLines',
 ] as const;
+
+/** The states of a thread's bar: the photo button, what is sent with the text, the closed lines. */
+const MESSAGE_STATE_NAMES = [
+  'withImage',
+  'attachmentReady',
+  'attachmentUploading',
+  'attachmentFailed',
+  'sharing',
+  'closedThread',
+  'closedWait',
+  'nearMax',
+] as const;
+const CLOSED_MESSAGE_STATES: readonly string[] = ['closedThread', 'closedWait'];
 
 const ALL: Readonly<Record<StateName, ComposerProps>> = STATES;
 
@@ -180,8 +199,12 @@ describe('Composer', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the seven states', () => {
-    expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
+  it('the fixtures hold the seven comment states and the eight message states', () => {
+    expect(Object.keys(STATES)).toEqual([...STATE_NAMES, ...MESSAGE_STATE_NAMES]);
+    expect(STATES.withImage).toMatchObject({ placeholder: 'Message', maxLength: 2000 });
+    expect(STATES.closedThread.closedText).toBe("You can't message this account.");
+    expect(STATES.closedWait.closedText).toBe('Wait for a reply before sending more messages.');
+    expect(STATES.nearMax.value).toHaveLength(1990);
     expect(STATES.empty).toMatchObject({
       value: '',
       placeholder: 'Add a comment',
@@ -389,6 +412,225 @@ describe('Composer', () => {
     expect(input.getAttribute('placeholder')).toBe('Add a comment');
     // No label is drawn beside it: the bar holds no words but the unseen copy's closing mark.
     expect(barOf(input).textContent).toBe('\u200B');
+  });
+
+  it('renders every message state', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const [theme, scale] of [
+      ['light', 1],
+      ['dark', 1.3],
+    ] as const) {
+      for (const state of MESSAGE_STATE_NAMES) {
+        const props = ALL[state];
+        draw(props, { theme, textScale: scale });
+        const name = `${state} ${theme} ${String(scale)}`;
+        if (CLOSED_MESSAGE_STATES.includes(state)) {
+          const closed = screen.getByTestId(`${props.testID}-closed`);
+          expect(closed.textContent, name).toBe(props.closedText);
+          expect(closed.style.color, name).toBe(written(color[theme].textSecondary));
+          expect(barOf(closed).style.borderTopColor, name).toBe(written(color[theme].ruleSoft));
+          continue;
+        }
+        // The same bar as a comment's: the ground, the soft hairline, the outlined field.
+        const bar = barOf(field(props));
+        expect(bar.style.backgroundColor, name).toBe(written(color[theme].bg));
+        expect(bar.style.borderTopColor, name).toBe(written(color[theme].ruleSoft));
+        expect(frameOf(props).style.borderRadius, name).toBe(`${String(radius.control)}px`);
+        // The photo button, the field, the send button: in that order, in one row.
+        const image = screen.getByTestId(`${props.testID}-image`);
+        const row = frameOf(props).parentElement;
+        expect(row?.contains(image), name).toBe(true);
+        expect(
+          image.compareDocumentPosition(field(props)) & Node.DOCUMENT_POSITION_FOLLOWING,
+          name,
+        ).toBeTruthy();
+        expect(
+          field(props).compareDocumentPosition(sendButton(props)) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+          name,
+        ).toBeTruthy();
+      }
+    }
+    cleanup();
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+  });
+
+  it('the message states have labels, roles and ids', () => {
+    for (const state of MESSAGE_STATE_NAMES) {
+      const props = ALL[state];
+      draw(props);
+      expect(props.testID, state).toBe(`gallery.composer-${kebab(state)}`);
+      for (const control of document.querySelectorAll('textarea, input, [role="button"], button')) {
+        expect(control.getAttribute('data-testid') ?? '', state).toMatch(TEST_ID);
+      }
+      if (CLOSED_MESSAGE_STATES.includes(state)) {
+        expect(screen.queryByRole('button'), state).toBeNull();
+        continue;
+      }
+      expect(screen.getByRole('textbox', { name: 'Message' }), state).toBe(field(props));
+      expect(screen.getByRole('button', { name: 'Send' }), state).toBe(sendButton(props));
+      expect(screen.getByRole('button', { name: 'Add a photo' }), state).toBe(
+        screen.getByTestId(`${props.testID}-image`),
+      );
+      // What is sent with the text can be taken off again.
+      if (props.attachment !== undefined && props.attachment !== null) {
+        expect(screen.getAllByRole('button', { name: 'Remove' }), state).toHaveLength(1);
+      }
+    }
+  });
+
+  it('image button only with onPickImage', () => {
+    const onPickImage = vi.fn();
+    draw({ ...STATES.withImage, onPickImage });
+    const image = screen.getByTestId('gallery.composer-with-image-image');
+    expect(image.getAttribute('role')).toBe('button');
+    expect(image.getAttribute('aria-label')).toBe('Add a photo');
+    // A plain button: no fill and no edge of its own.
+    expect(image.style.backgroundColor).toBe('');
+    fireEvent.click(image);
+    expect(onPickImage).toHaveBeenCalledTimes(1);
+    // A bar that takes no photos draws no button for them.
+    draw(STATES.empty);
+    expect(screen.queryByTestId('gallery.composer-empty-image')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add a photo' })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('part ids', () => {
+    const partTestIDs = {
+      field: 'messages.composer',
+      send: 'messages.send',
+      image: 'messages.attach',
+      closed: 'messages.wait-error',
+    };
+    const props = { ...STATES.withImage, testID: 'messages.composer-row', partTestIDs };
+    draw(props);
+    // Each named part takes the caller's id in place of its derived one.
+    expect(screen.getByRole('textbox').getAttribute('data-testid')).toBe('messages.composer');
+    expect(screen.getByRole('button', { name: 'Send' }).getAttribute('data-testid')).toBe(
+      'messages.send',
+    );
+    expect(screen.getByRole('button', { name: 'Add a photo' }).getAttribute('data-testid')).toBe(
+      'messages.attach',
+    );
+    expect(document.querySelector('[data-testid^="messages.composer-row-"]')).toBeNull();
+    draw({ ...props, closedText: 'Wait for a reply before sending more messages.' });
+    expect(screen.getByTestId('messages.wait-error').textContent).toBe(
+      'Wait for a reply before sending more messages.',
+    );
+    expect(screen.queryByTestId('messages.composer-row-closed')).toBeNull();
+
+    // A part the caller leaves out keeps its derived id, and so does every part without the prop.
+    draw({ ...props, partTestIDs: { send: 'messages.send' } });
+    expect(screen.getByRole('textbox').getAttribute('data-testid')).toBe(
+      'messages.composer-row-field',
+    );
+    expect(screen.getByRole('button', { name: 'Add a photo' }).getAttribute('data-testid')).toBe(
+      'messages.composer-row-image',
+    );
+    draw(STATES.withImage);
+    expect(screen.getByRole('textbox').getAttribute('data-testid')).toBe(
+      'gallery.composer-with-image-field',
+    );
+    expect(screen.getByRole('button', { name: 'Send' }).getAttribute('data-testid')).toBe(
+      'gallery.composer-with-image-send',
+    );
+    draw(STATES.closedWait);
+    expect(screen.getByTestId('gallery.composer-closed-wait-closed')).toBeDefined();
+  });
+
+  it('closed replaces the row', () => {
+    for (const state of ['closedThread', 'closedWait'] as const) {
+      const props = STATES[state];
+      draw(props);
+      const closed = screen.getByTestId(`${props.testID}-closed`);
+      // One line, and nothing to write in or press, the photo button included.
+      expect(barOf(closed).textContent, state).toBe(props.closedText);
+      expect(screen.queryByRole('textbox'), state).toBeNull();
+      expect(screen.queryByRole('button'), state).toBeNull();
+      expect(document.querySelectorAll('textarea, input, button, [tabindex]'), state).toHaveLength(
+        0,
+      );
+      expect(drawn.inputs, state).toHaveLength(0);
+      // The bar keeps its line on top and its room above and below.
+      expect(barOf(closed).style.borderTopWidth, state).toBe(`${String(rule.hairline)}px`);
+      expect(barOf(closed).style.paddingTop, state).toBe(`${String(space.x2)}px`);
+      expect(barOf(closed).style.paddingBottom, state).toBe(`${String(space.x2)}px`);
+    }
+  });
+
+  it('attachment row', () => {
+    const props = STATES.attachmentReady;
+    draw(props);
+    // What is sent with the text stands in a row of its own over the field, a step above it.
+    const attachment = screen.getByTestId('gallery.composer-attachment-ready-attachment');
+    const row = frameOf(props).parentElement;
+    const over = attachment.parentElement;
+    expect(row?.contains(attachment)).toBe(false);
+    expect(over?.style.marginBottom).toBe(`${String(space.x2)}px`);
+    expect(over?.nextElementSibling).toBe(row);
+    expect(barOf(field(props)).contains(attachment)).toBe(true);
+    expect(
+      screen.getByTestId('gallery.composer-attachment-ready-attachment-preview').style.width,
+    ).toBe(`${String(size.attachmentPreview)}px`);
+    // A shared item's card stands there the same way.
+    draw(STATES.sharing);
+    expect(
+      screen.getByTestId('gallery.composer-sharing-attachment').parentElement?.nextElementSibling,
+    ).toBe(frameOf(STATES.sharing).parentElement);
+    expect(screen.getByTestId('gallery.composer-sharing-card').textContent).toContain(
+      'City Council, Ward 3',
+    );
+    // With nothing to send beside the text, the row is the bar's first part: no row is drawn.
+    for (const state of ['withImage', 'empty'] as const) {
+      draw(STATES[state]);
+      const bar = barOf(field(STATES[state]));
+      expect(bar.firstElementChild, state).toBe(frameOf(STATES[state]).parentElement);
+    }
+    draw({ ...STATES.withImage, attachment: null });
+    expect(barOf(field(STATES.withImage)).firstElementChild).toBe(
+      frameOf(STATES.withImage).parentElement,
+    );
+  });
+
+  it('send is light', () => {
+    const onSend = vi.fn();
+    draw({ ...STATES.attachmentReady, onSend });
+    fireEvent.click(sendButton(STATES.attachmentReady));
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'light' }]);
+    // The photo button and the close button make no haptic of their own.
+    hapticsFake.reset();
+    fireEvent.click(screen.getByTestId('gallery.composer-attachment-ready-image'));
+    fireEvent.click(screen.getByTestId('gallery.composer-attachment-ready-attachment-remove'));
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
+  it('comments unchanged', () => {
+    for (const state of STATE_NAMES) {
+      const props = ALL[state];
+      draw(props);
+      // A comment's bar has no photo button and no attachment row.
+      expect(screen.queryByTestId(`${props.testID}-image`), state).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Add a photo' }), state).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Remove' }), state).toBeNull();
+      if (state === 'closed') {
+        expect(screen.getByTestId(`${props.testID}-closed`).textContent, state).toBe(
+          'Comments are closed.',
+        );
+        continue;
+      }
+      // Its parts keep the ids they were built with.
+      expect(field(props).getAttribute('data-testid'), state).toBe(`${props.testID}-field`);
+      expect(sendButton(props).getAttribute('data-testid'), state).toBe(`${props.testID}-send`);
+      const bar = barOf(field(props));
+      const row = frameOf(props).parentElement;
+      expect(state === 'replying' ? bar.children[1] : bar.firstElementChild, state).toBe(row);
+      // The row holds the field and the send button alone.
+      expect(row?.childElementCount, state).toBe(2);
+    }
   });
 
   it('typing is the caller’s', () => {

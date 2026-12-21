@@ -203,6 +203,44 @@ describe('SafetyOverlays', () => {
     expect(screen.queryByTestId('toast')).toBeNull();
   });
 
+  it('messages note for message and conversation targets only', () => {
+    const NOTE = 'The messages around this one are included so a moderator can review it.';
+    const ID = '01890000-0000-7000-8000-000000002950';
+    const view = draw({
+      report: { ...fixtures.reportChoosingPost, target: { type: 'message', id: ID } },
+    });
+    // A message is reported with the messages around it: the sheet says so under its heading.
+    const sheet = within(screen.getByTestId(SHEET));
+    expect(sheet.getByRole('heading', { name: 'Report this message' })).toBeDefined();
+    expect(screen.getByTestId(`${SHEET}-note`).textContent).toBe(NOTE);
+    view.rerender(
+      <Overlays
+        report={{ ...fixtures.reportChoosingPost, target: { type: 'conversation', id: ID } }}
+      />,
+    );
+    expect(sheet.getByRole('heading', { name: 'Report this conversation' })).toBeDefined();
+    expect(screen.getByTestId(`${SHEET}-note`).textContent).toBe(NOTE);
+    // Nothing else of the flow changes: every reason, none chosen.
+    expect(radios()).toHaveLength(REPORT_REASONS.length);
+    expect(chosen()).toEqual([]);
+    view.unmount();
+
+    // Every other target is reported by itself, and no line says otherwise.
+    for (const report of [
+      fixtures.reportChoosingPost,
+      fixtures.reportChoosingComment,
+      fixtures.reportChoosingUser,
+      fixtures.reportChoosingPerson,
+      fixtures.reportChoosingDeclaration,
+    ]) {
+      const other = draw({ report });
+      expect(screen.getByTestId(SHEET), report.target.type).toBeDefined();
+      expect(screen.queryByTestId(`${SHEET}-note`), report.target.type).toBeNull();
+      expect(screen.queryByText(NOTE), report.target.type).toBeNull();
+      other.unmount();
+    }
+  });
+
   it('the block dialog asks the real question and its destructive action is last', () => {
     const onClose = vi.fn();
     const onConfirm = vi.fn();
