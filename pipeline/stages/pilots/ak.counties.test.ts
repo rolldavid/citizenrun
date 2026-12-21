@@ -12,14 +12,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { akRules } from '@citizenrun/rules/states/ak';
 import { akCountiesPart } from '@citizenrun/rules/states/ak/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -299,5 +300,281 @@ describe('Alaska counties fragment', () => {
       ['borough-mayor', 'county-executive', '^(?!Matanuska-Susitna Borough$).*$', false],
       ['borough-assembly', 'county-commission', null, true],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units. Every power is quoted from the Alaska Statutes on the Legislature's site, or, for the
+// Mayor of Anchorage, from the charter excerpt the Municipal Clerk prints in its 2027 filing packet;
+// every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ak');
+const AS = (start: string, end: string) =>
+  `https://www.akleg.gov/basis/statutes.asp?media=print&secStart=${start}&secEnd=${end}`;
+const ANCHORAGE_MAYOR_PACKET =
+  'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf';
+
+type PowerRow = [string, number];
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Alaska statute pass, county', () => {
+  let merged: PilotRun[];
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = [];
+    for (const folder of ['boroughs', 'unified']) {
+      merged.push(
+        await runPilotExpansion({
+          templatePath: STATE_TEMPLATE,
+          rules: akRules,
+          units: await loadPilotUnits(join(FIXTURES, folder)),
+          today: TODAY,
+          now: NOW,
+        }),
+      );
+    }
+  }, 120_000);
+
+  /** The merged template's entry with this key on the county type or the city extension. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged[0]?.template.template.government_types
+      .filter((t) => t.key === 'county' || t.key === 'city')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    for (const run of merged) {
+      const found = officesOf(run, unit).filter((o) => o.title === title);
+      if (found.length > 1) {
+        throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+      }
+      const office = found[0];
+      if (office !== undefined) {
+        return run.expand.officePowers.filter((p) => p.office_key === office.slug);
+      }
+    }
+    throw new Error(`no office titled ${title}`);
+  }
+
+  // The assembly: land use regulation, which every borough must provide (AS 29.35.180; a unified
+  // municipality has the powers of a home rule borough, 29.06.410); residential sprinkler codes
+  // (29.35.144(b)); the economic development exemption, which every municipality may grant
+  // (29.45.050(m)); the property tax (29.45.010(a)), within 29.45.090's limits; the salaries of
+  // municipal officials and employees (29.35.010(1)); the local school contribution, which it only
+  // funds (14.14.060(c)); the board of equalization it appoints or sits as (29.45.200(a)); and the
+  // investment pools only its ordinance lets the municipality join (29.35.015).
+  const ASSEMBLY: PowerRow[] = [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['school-governance', 1],
+    ['assessment-appeals', 2],
+    ['public-fund-investment', 2],
+  ];
+  // A borough mayor appoints the planning commission, subject to the assembly's confirmation
+  // (29.40.020(a)), and vetoes the assembly's ordinances, the levy among them (29.20.270(a),
+  // 29.45.240(a)).
+  const BOROUGH_MAYOR: PowerRow[] = [
+    ['zoning-land-use', 1],
+    ['property-tax-levy', 2],
+  ];
+  // The Mayor of Anchorage strikes or reduces items in a budget or appropriation measure (Charter
+  // § 5.02(c)).
+  const ANCHORAGE_MAYOR: PowerRow[] = [
+    ['police-jail-budget', 2],
+    ['property-tax-levy', 2],
+  ];
+
+  type PowerCase = [unit: string, title: string, key: string, powers: PowerRow[]];
+  const CASES: PowerCase[] = [
+    [
+      MATSU,
+      'Matanuska-Susitna Borough Assembly Member, District 1',
+      'matanuska-susitna-borough-assembly',
+      ASSEMBLY,
+    ],
+    [
+      FAIRBANKS,
+      'Fairbanks North Star Borough Assembly',
+      'fairbanks-north-star-borough-assembly',
+      ASSEMBLY,
+    ],
+    [ANCHORAGE, 'Anchorage Assembly Member, District 4', 'anchorage-assembly', ASSEMBLY],
+    [JUNEAU, 'Juneau Assembly', 'juneau-assembly', ASSEMBLY],
+    // Juneau's mayor is one of the nine members of the Assembly, with no veto.
+    [JUNEAU, 'Mayor of Juneau', 'juneau-mayor', ASSEMBLY],
+    [MATSU, 'Matanuska-Susitna Borough Mayor', 'matanuska-susitna-borough-mayor', BOROUGH_MAYOR],
+    [FAIRBANKS, 'Fairbanks North Star Borough Mayor', 'borough-mayor', BOROUGH_MAYOR],
+    [HAINES, 'Haines Borough Mayor', 'borough-mayor', BOROUGH_MAYOR],
+    [ANCHORAGE, 'Mayor of Anchorage', 'anchorage-mayor', ANCHORAGE_MAYOR],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+      }
+    }
+    // The sections are general law for every borough and unified municipality, so each assembly
+    // entry carries the same list.
+    const assembly = mergedEntry('matanuska-susitna-borough-assembly').powers;
+    for (const key of [
+      'fairbanks-north-star-borough-assembly',
+      'anchorage-assembly',
+      'juneau-assembly',
+      'juneau-mayor',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual(assembly);
+    }
+    expect(mergedEntry('borough-mayor').powers).toEqual(
+      mergedEntry('matanuska-susitna-borough-mayor').powers,
+    );
+    const cited = (key: string, id: string) => {
+      const found = mergedEntry(key).powers.find((p) => p.power === id);
+      return [found?.citation, found?.source_url];
+    };
+    const ASSEMBLY_KEY = 'fairbanks-north-star-borough-assembly';
+    expect(cited(ASSEMBLY_KEY, 'zoning-land-use')).toEqual([
+      'AS 29.35.180',
+      AS('29.35.010', '29.35.490'),
+    ]);
+    expect(cited(ASSEMBLY_KEY, 'building-energy-codes')).toEqual([
+      'AS 29.35.144(b)',
+      AS('29.35.010', '29.35.490'),
+    ]);
+    expect(cited(ASSEMBLY_KEY, 'tax-abatements')).toEqual([
+      'AS 29.45.050(m)',
+      AS('29.45.010', '29.45.110'),
+    ]);
+    expect(cited(ASSEMBLY_KEY, 'property-tax-levy')).toEqual([
+      'AS 29.45.010(a)',
+      AS('29.45.010', '29.45.110'),
+    ]);
+    expect(cited(ASSEMBLY_KEY, 'public-employee-bargaining')).toEqual([
+      'AS 29.35.010(1)',
+      AS('29.35.010', '29.35.490'),
+    ]);
+    expect(cited(ASSEMBLY_KEY, 'school-governance')).toEqual([
+      'AS 14.14.060(c)',
+      AS('14.14.060', '14.14.065'),
+    ]);
+    expect(cited(ASSEMBLY_KEY, 'assessment-appeals')).toEqual([
+      'AS 29.45.200(a)',
+      AS('29.45.160', '29.45.250'),
+    ]);
+    expect(cited(ASSEMBLY_KEY, 'public-fund-investment')).toEqual([
+      'AS 29.35.015',
+      AS('29.35.010', '29.35.490'),
+    ]);
+    expect(cited('borough-mayor', 'zoning-land-use')).toEqual([
+      'AS 29.40.020(a)',
+      AS('29.40.010', '29.40.200'),
+    ]);
+    expect(cited('borough-mayor', 'property-tax-levy')).toEqual([
+      'AS 29.20.270(a)',
+      AS('29.20.010', '29.20.640'),
+    ]);
+    expect(cited('anchorage-mayor', 'police-jail-budget')).toEqual([
+      'Anchorage Municipal Charter, § 5.02(c)',
+      ANCHORAGE_MAYOR_PACKET,
+    ]);
+    expect(
+      powersOf(JUNEAU, 'Juneau Assembly').find((r) => r.power_id === 'school-governance')?.quote,
+    ).toBe(
+      'Within 30 days after receipt of the budget the assembly shall determine the total amount of money to be made available from local sources for school purposes and shall furnish the school board with a statement of the sum to be made available.',
+    );
+    expect(
+      powersOf(HAINES, 'Haines Borough Mayor').find((r) => r.power_id === 'property-tax-levy')
+        ?.quote,
+    ).toBe(
+      'the mayor may veto an ordinance, resolution, motion, or other action of the governing body and may strike or reduce appropriation items.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The assembly's list replaces its type's nine defaults. Not carried: local wage standards,
+    // police and jail budgets, health departments and transport funding, which no section of AS
+    // 29.35 read grants a borough on an areawide basis (a second class borough may add transport
+    // by ordinance, 29.35.210(b)(1); a home rule charter was not read).
+    const assembly = powersOf(MATSU, 'Matanuska-Susitna Borough Assembly Member, District 1');
+    const assemblyDefaults = defaults.get('county-commission');
+    for (const id of [
+      'local-wage-labor-standards',
+      'police-jail-budget',
+      'public-health-programs',
+      'local-transport-funding',
+    ]) {
+      expect(assemblyDefaults?.has(id), id).toBe(true);
+      expect(
+        assembly.map((r) => r.power_id),
+        id,
+      ).not.toContain(id);
+    }
+    const relevance = (id: string) => assembly.find((r) => r.power_id === id)?.relevance;
+    // Carried at the statute's relevance, not the default's: every municipality may grant the
+    // exemption, so the assembly shares it.
+    expect([assemblyDefaults?.get('tax-abatements'), relevance('tax-abatements')]).toEqual([3, 2]);
+    expect([assemblyDefaults?.get('zoning-land-use'), relevance('zoning-land-use')]).toEqual([
+      3, 3,
+    ]);
+    // The school contribution, the board of equalization and the investment pools are the
+    // statute's, not defaults of the type.
+    for (const id of ['school-governance', 'assessment-appeals', 'public-fund-investment']) {
+      expect(assemblyDefaults?.has(id), id).toBe(false);
+    }
+    expect(assembly.every((r) => r.quote !== null)).toBe(true);
+    // A borough mayor's type has no national default: every row is the statute's.
+    expect(defaults.get('county-executive')).toBeUndefined();
+    expect(
+      powersOf(HAINES, 'Haines Borough Mayor')
+        .map((r): PowerRow => [r.power_id, r.relevance])
+        .sort(byPower),
+    ).toEqual([...BOROUGH_MAYOR].sort(byPower));
+    // The assembly placeholder entry: its office takes no powers, so no defaults either.
+    expect(mergedEntry('borough-assembly').powers).toEqual([]);
+    expect(powersOf(HAINES, 'Haines Borough Assembly')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // AS 29.20.150(c) and 29.20.230(a) begin a member's and a borough mayor's term "on the first
+    // Monday following certification of the election", a day each canvass fixes and no rule of
+    // month and weekday states, and Anchorage's mayor takes office "on or around July 1" (AMC
+    // 3.20.030A, as the 2027 declaration form puts it): no entry of this family has a term start.
+    for (const key of [
+      'matanuska-susitna-borough-assembly',
+      'matanuska-susitna-borough-mayor',
+      'fairbanks-north-star-borough-assembly',
+      'borough-mayor',
+      'borough-assembly',
+      'anchorage-assembly',
+      'anchorage-mayor',
+      'juneau-assembly',
+      'juneau-mayor',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });
