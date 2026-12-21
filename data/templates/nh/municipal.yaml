@@ -43,7 +43,27 @@ government_types:
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
           quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
           citation: 'City of Manchester, Who is my Alderman? (City Charter)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
+            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
+            citation: 'RSA 674:16, I'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
+            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
+            citation: 'RSA 155-A:3, I'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.'
+            citation: 'RSA 47:13'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay: null
         pay_range: null
         benefits: null
@@ -83,7 +103,37 @@ government_types:
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
           quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
           citation: 'City of Manchester, Who is my Alderman? (City Charter)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
+            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
+            citation: 'RSA 674:16, I'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
+            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
+            citation: 'RSA 155-A:3, I'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.'
+            citation: 'RSA 47:13'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
+            citation: 'RSA 47:6, II'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
+            citation: 'RSA 47:11-a, I'
         pay: null
         pay_range: null
         benefits: null
@@ -123,7 +173,37 @@ government_types:
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
           quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
           citation: 'City of Manchester, Who is my Alderman? (City Charter)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
+            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
+            citation: 'RSA 674:16, I'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
+            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
+            citation: 'RSA 155-A:3, I'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.'
+            citation: 'RSA 47:13'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
+            citation: 'RSA 47:6, II'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
+            citation: 'RSA 47:11-a, I'
         pay: null
         pay_range: null
         benefits: null
@@ -159,7 +239,12 @@ government_types:
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
           quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
           citation: 'City of Manchester, Who is my Alderman? (City Charter)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/44/44-mrg.htm'
+            quote: 'Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.'
+            citation: 'RSA 44:12'
         pay: null
         pay_range: null
         benefits: null
@@ -195,7 +280,12 @@ government_types:
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
           quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
           citation: 'City of Manchester, Who is my Alderman? (City Charter)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/44/44-mrg.htm'
+            quote: 'Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.'
+            citation: 'RSA 44:12'
         pay: null
         pay_range: null
         benefits: null
@@ -232,7 +322,17 @@ government_types:
           source_url: https://www.manchesternh.gov/Government/Mayor-and-Aldermen/Aldermen/Who-is-my-Alderman
           quote: 'The city of Manchester features a non-partisan ballot process by which the positions of mayor, aldermen, school committee members, and several ward election officials are elected biennially across twelve wards.'
           citation: 'City of Manchester, Who is my Alderman? (City Charter)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/44/44-mrg.htm'
+            quote: 'Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.'
+            citation: 'RSA 44:12'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'In making appointments of inspectors of elections as provided in RSA 658:2, political committees or, in the absence of such appointments by a political committee, the town and ward selectmen, in consultation with the moderator, may designate a list of alternates to the list of appointed inspectors, who shall meet the same qualifications as inspectors of elections.'
+            citation: 'RSA 658:5'
         pay: null
         pay_range: null
         benefits: null
@@ -265,6 +365,15 @@ government_types:
           quote: 'The Mayor shall be elected by the qualified voters of the City at-large, for a term of two (2) years.'
           citation: 'Concord City Charter § 13'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+          quote: 'Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.'
+          citation: 'Concord City Charter § 11'
         schedule: nh_muni_concord_mayor
         track_set: nh_muni_concord_filing
         partisan:
@@ -272,7 +381,42 @@ government_types:
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
           quote: "The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election."
           citation: 'Concord City Charter § 6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
+            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
+            citation: 'RSA 674:16, I'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
+            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
+            citation: 'RSA 155-A:3, I'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+            quote: 'The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.'
+            citation: 'Concord City Charter § 36'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
+            citation: 'RSA 47:6, II'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
+            citation: 'RSA 47:11-a, I'
+          - power: 'local-campaign-finance'
+            relevance: 3
+            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+            quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
+            citation: 'Concord City Charter § 10'
         pay: null
         pay_range: null
         benefits: null
@@ -311,6 +455,15 @@ government_types:
           quote: 'Councilors-at-large shall be elected to terms of four (4) years.'
           citation: 'Concord City Charter § 11'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+          quote: 'Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.'
+          citation: 'Concord City Charter § 11'
         schedule: nh_muni_concord
         track_set: nh_muni_concord_filing
         partisan:
@@ -318,7 +471,42 @@ government_types:
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
           quote: "The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election."
           citation: 'Concord City Charter § 6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
+            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
+            citation: 'RSA 674:16, I'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
+            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
+            citation: 'RSA 155-A:3, I'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+            quote: 'The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.'
+            citation: 'Concord City Charter § 36'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
+            citation: 'RSA 47:6, II'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
+            citation: 'RSA 47:11-a, I'
+          - power: 'local-campaign-finance'
+            relevance: 3
+            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+            quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
+            citation: 'Concord City Charter § 10'
         pay: null
         pay_range: null
         benefits: null
@@ -351,6 +539,15 @@ government_types:
           quote: 'Ward Councilors shall be elected to terms of two (2) years.'
           citation: 'Concord City Charter § 11'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+          quote: 'Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.'
+          citation: 'Concord City Charter § 11'
         schedule: nh_muni_concord
         track_set: nh_muni_concord_filing
         partisan:
@@ -358,7 +555,42 @@ government_types:
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
           quote: "The ballot shall contain the names, in random order selected by the City Clerk without party designation, of all who file with the City Clerk as candidates for the office of Mayor, Ward City Councilor or City Councilor-at-large not later than five o'clock in the afternoon of the fiftieth day before the election."
           citation: 'Concord City Charter § 6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/674/674-mrg.htm'
+            quote: 'For the purpose of promoting the health, safety, or the general welfare of the community, the local legislative body of any city, town, or county in which there are located unincorporated towns or unorganized places is authorized to adopt or amend a zoning ordinance under the ordinance enactment procedures of RSA 675:2-5.'
+            citation: 'RSA 674:16, I'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XII/155-A/155-A-mrg.htm'
+            quote: 'The local legislative body may adopt a nationally recognized code not included in, and not inconsistent with, the state building code, except for a nationally recognized code which has the same or similar scope or purpose, as determined by the building code review board, that is included in the most recent edition of the state building code adopted under RSA 155-A:1, IV.'
+            citation: 'RSA 155-A:3, I'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+            quote: 'The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.'
+            citation: 'Concord City Charter § 36'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'At least yearly, the city council or board of aldermen shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes and shall advise the treasurer of such policies.'
+            citation: 'RSA 47:6, II'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
+            quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
+            citation: 'RSA 47:11-a, I'
+          - power: 'local-campaign-finance'
+            relevance: 3
+            source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
+            quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
+            citation: 'Concord City Charter § 10'
         pay: null
         pay_range: null
         benefits: null
@@ -415,7 +647,42 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/V/75/75-mrg.htm'
+            quote: 'Annually, and in accordance with state assessing guidelines, the assessors and selectmen shall adjust assessments to reflect changes and to correct any errors in existing appraisals so that all assessments are reasonably proportional within that municipality.'
+            citation: 'RSA 75:8, I'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/V/76/76-mrg.htm'
+            quote: 'Upon receipt of an application under paragraph I(b), the selectmen or assessors shall review the application and shall grant, for good cause shown, or deny the application in writing by July 1 after notice of tax date under RSA 76:1-a.'
+            citation: 'RSA 76:16, II'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
+            citation: 'RSA 41:9, VII'
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/673/673-mrg.htm'
+            quote: 'In other towns, the planning board shall consist of 5 or 7 members as determined by the local legislative body. The membership shall be filled by one of the following procedures: (a) The selectmen shall designate one selectman or administrative official of the town as an ex officio member and appoint 4 or 6 other persons who are residents of the town, as appropriate'
+            citation: 'RSA 673:2, II(a)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The selectmen of each town and ward shall provide for a suitable place in which to hold state elections and shall see that the same is warmed, lighted, and furnished with proper supplies and conveniences.'
+            citation: 'RSA 658:9, I'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'In making appointments of inspectors of elections as provided in RSA 658:2, political committees or, in the absence of such appointments by a political committee, the town and ward selectmen, in consultation with the moderator, may designate a list of alternates to the list of appointed inspectors, who shall meet the same qualifications as inspectors of elections.'
+            citation: 'RSA 658:5'
         pay: null
         pay_range: null
         benefits: null
@@ -456,7 +723,17 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/659/659-mrg.htm'
+            quote: 'It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.'
+            citation: 'RSA 659:9'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The moderator shall appoint an assistant moderator for each additional polling place and the town clerk shall appoint an assistant clerk for each additional polling place.'
+            citation: 'RSA 658:14'
         pay: null
         pay_range: null
         benefits: null
@@ -504,7 +781,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/654/654-mrg.htm'
+            quote: 'The secretary of state shall issue and distribute guidelines for the content, composition, and style of checklists and for the maintenance of data related to checklists by which the supervisors of the checklist shall compile and correct the checklist.'
+            citation: 'RSA 654:25'
         pay: null
         pay_range: null
         benefits: null
@@ -545,7 +827,17 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'At or prior to the opening of the polls in each town or ward, the seal of the packages shall be publicly broken by the town or ward clerk; and the ballots shall be given to the ballot clerks and the ballots shall be examined and counted by the election officers in the presence of the clerk, the moderator, and at least one other legal voter.'
+            citation: 'RSA 658:31'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The moderator shall appoint an assistant moderator for each additional polling place and the town clerk shall appoint an assistant clerk for each additional polling place.'
+            citation: 'RSA 658:14'
         pay: null
         pay_range: null
         benefits: null
@@ -586,7 +878,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
+            citation: 'RSA 41:29, IV'
         pay: null
         pay_range: null
         benefits: null
@@ -634,7 +931,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/III/31/31-mrg.htm'
+            quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents for any trust funds in their custody in conformance with the provisions of applicable statutes.'
+            citation: 'RSA 31:25'
         pay: null
         pay_range: null
         benefits: null
@@ -675,7 +977,17 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/659/659-mrg.htm'
+            quote: 'It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.'
+            citation: 'RSA 659:9'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The moderator shall appoint an assistant moderator for each additional polling place and the town clerk shall appoint an assistant clerk for each additional polling place.'
+            citation: 'RSA 658:14'
         pay: null
         pay_range: null
         benefits: null
@@ -723,7 +1035,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/654/654-mrg.htm'
+            quote: 'The secretary of state shall issue and distribute guidelines for the content, composition, and style of checklists and for the maintenance of data related to checklists by which the supervisors of the checklist shall compile and correct the checklist.'
+            citation: 'RSA 654:25'
         pay: null
         pay_range: null
         benefits: null
@@ -764,7 +1081,17 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'At or prior to the opening of the polls in each town or ward, the seal of the packages shall be publicly broken by the town or ward clerk; and the ballots shall be given to the ballot clerks and the ballots shall be examined and counted by the election officers in the presence of the clerk, the moderator, and at least one other legal voter.'
+            citation: 'RSA 658:31'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The moderator shall appoint an assistant moderator for each additional polling place and the town clerk shall appoint an assistant clerk for each additional polling place.'
+            citation: 'RSA 658:14'
         pay: null
         pay_range: null
         benefits: null
@@ -805,7 +1132,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
+            citation: 'RSA 41:29, IV'
         pay: null
         pay_range: null
         benefits: null
@@ -853,7 +1185,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/III/31/31-mrg.htm'
+            quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents for any trust funds in their custody in conformance with the provisions of applicable statutes.'
+            citation: 'RSA 31:25'
         pay: null
         pay_range: null
         benefits: null
@@ -901,7 +1238,42 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/V/75/75-mrg.htm'
+            quote: 'Annually, and in accordance with state assessing guidelines, the assessors and selectmen shall adjust assessments to reflect changes and to correct any errors in existing appraisals so that all assessments are reasonably proportional within that municipality.'
+            citation: 'RSA 75:8, I'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/V/76/76-mrg.htm'
+            quote: 'Upon receipt of an application under paragraph I(b), the selectmen or assessors shall review the application and shall grant, for good cause shown, or deny the application in writing by July 1 after notice of tax date under RSA 76:1-a.'
+            citation: 'RSA 76:16, II'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
+            citation: 'RSA 41:9, VII'
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/673/673-mrg.htm'
+            quote: 'In other towns, the planning board shall consist of 5 or 7 members as determined by the local legislative body. The membership shall be filled by one of the following procedures: (a) The selectmen shall designate one selectman or administrative official of the town as an ex officio member and appoint 4 or 6 other persons who are residents of the town, as appropriate'
+            citation: 'RSA 673:2, II(a)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The selectmen of each town and ward shall provide for a suitable place in which to hold state elections and shall see that the same is warmed, lighted, and furnished with proper supplies and conveniences.'
+            citation: 'RSA 658:9, I'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'In making appointments of inspectors of elections as provided in RSA 658:2, political committees or, in the absence of such appointments by a political committee, the town and ward selectmen, in consultation with the moderator, may designate a list of alternates to the list of appointed inspectors, who shall meet the same qualifications as inspectors of elections.'
+            citation: 'RSA 658:5'
         pay: null
         pay_range: null
         benefits: null
@@ -949,7 +1321,42 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/V/75/75-mrg.htm'
+            quote: 'Annually, and in accordance with state assessing guidelines, the assessors and selectmen shall adjust assessments to reflect changes and to correct any errors in existing appraisals so that all assessments are reasonably proportional within that municipality.'
+            citation: 'RSA 75:8, I'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/V/76/76-mrg.htm'
+            quote: 'Upon receipt of an application under paragraph I(b), the selectmen or assessors shall review the application and shall grant, for good cause shown, or deny the application in writing by July 1 after notice of tax date under RSA 76:1-a.'
+            citation: 'RSA 76:16, II'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
+            citation: 'RSA 41:9, VII'
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://gc.nh.gov/rsa/html/LXIV/673/673-mrg.htm'
+            quote: 'In other towns, the planning board shall consist of 5 or 7 members as determined by the local legislative body. The membership shall be filled by one of the following procedures: (a) The selectmen shall designate one selectman or administrative official of the town as an ex officio member and appoint 4 or 6 other persons who are residents of the town, as appropriate'
+            citation: 'RSA 673:2, II(a)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The selectmen of each town and ward shall provide for a suitable place in which to hold state elections and shall see that the same is warmed, lighted, and furnished with proper supplies and conveniences.'
+            citation: 'RSA 658:9, I'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'In making appointments of inspectors of elections as provided in RSA 658:2, political committees or, in the absence of such appointments by a political committee, the town and ward selectmen, in consultation with the moderator, may designate a list of alternates to the list of appointed inspectors, who shall meet the same qualifications as inspectors of elections.'
+            citation: 'RSA 658:5'
         pay: null
         pay_range: null
         benefits: null
@@ -1001,7 +1408,12 @@ government_types:
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting'
+            quote: 'All land use regulations and ordinances, including the adoption of the zoning ordinances and amendments by referendum, must be adopted pursuant to State Law. They shall be acted upon by Town Council and adopted by a vote of six (6) of the Town Councilors.'
+            citation: 'Salem Town Charter § 8.14'
         pay: null
         pay_range: null
         benefits: null
@@ -1046,7 +1458,17 @@ government_types:
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/659/659-mrg.htm'
+            quote: 'It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.'
+            citation: 'RSA 659:9'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The moderator shall appoint an assistant moderator for each additional polling place and the town clerk shall appoint an assistant clerk for each additional polling place.'
+            citation: 'RSA 658:14'
         pay: null
         pay_range: null
         benefits: null
@@ -1098,7 +1520,12 @@ government_types:
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/654/654-mrg.htm'
+            quote: 'The secretary of state shall issue and distribute guidelines for the content, composition, and style of checklists and for the maintenance of data related to checklists by which the supervisors of the checklist shall compile and correct the checklist.'
+            citation: 'RSA 654:25'
         pay: null
         pay_range: null
         benefits: null
@@ -1143,7 +1570,17 @@ government_types:
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'At or prior to the opening of the polls in each town or ward, the seal of the packages shall be publicly broken by the town or ward clerk; and the ballots shall be given to the ballot clerks and the ballots shall be examined and counted by the election officers in the presence of the clerk, the moderator, and at least one other legal voter.'
+            citation: 'RSA 658:31'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
+            quote: 'The moderator shall appoint an assistant moderator for each additional polling place and the town clerk shall appoint an assistant clerk for each additional polling place.'
+            citation: 'RSA 658:14'
         pay: null
         pay_range: null
         benefits: null
@@ -1188,7 +1625,12 @@ government_types:
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
+            citation: 'RSA 41:29, IV'
         pay: null
         pay_range: null
         benefits: null
@@ -1292,7 +1734,12 @@ government_types:
           source_url: https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/III/31/31-mrg.htm'
+            quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents for any trust funds in their custody in conformance with the provisions of applicable statutes.'
+            citation: 'RSA 31:25'
         pay: null
         pay_range: null
         benefits: null
