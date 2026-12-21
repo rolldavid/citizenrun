@@ -28863,7 +28863,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - Recipient reg num
     - Recipient
@@ -29158,7 +29157,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - contribution_received_date
     - committee_cd

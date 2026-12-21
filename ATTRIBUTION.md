@@ -127,3 +127,5 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
+- Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
