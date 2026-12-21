@@ -140,6 +140,7 @@ import {
   checkIllinois,
   illinoisTargets,
   illinoisHoldings,
+  pendingIllinois,
   inIllinoisPeriod,
 } from './local/illinois.ts';
 import { pennsylvaniaSeats } from './local/pennsylvania.ts';
@@ -3354,9 +3355,26 @@ async function runRosters(
       state,
       'il_comptroller',
       IllinoisState,
-      (stored) => rosterDue(stored?.read_on ?? null, ctx.today, 1),
       (stored) =>
-        verifyIllinois(ctx, target, stored?.payload ?? null).catch((error: unknown) => {
+        rosterDue(stored?.read_on ?? null, ctx.today, 1) ||
+        (stored?.read_on === ctx.today && pendingIllinois(ctx.today, stored.payload)),
+      (stored) =>
+        verifyIllinois(ctx, target, stored?.payload ?? null, undefined, {
+          save: async (payload) => {
+            if (!dryRun)
+              await writeRosterState(
+                ctx,
+                {
+                  state,
+                  source: 'il_comptroller',
+                  read_on: ctx.today,
+                  read_at: ctx.now.toISOString(),
+                  payload,
+                },
+                IllinoisState,
+              );
+          },
+        }).catch((error: unknown) => {
           ctx.log.warn('local.illinois_unavailable', { state, errorClass: errorClassOf(error) });
           return null;
         }),
@@ -3367,6 +3385,10 @@ async function runRosters(
       const found = illinoisHoldings(payload, target, checkedAt, ctx.now.toISOString(), blocked);
       appendAll(holdings, found);
       counts['il_comptroller_leads'] = payload.leads.length;
+      counts['il_comptroller_requested_today'] =
+        payload.progress?.day === ctx.today ? payload.progress.requested : 0;
+      counts['il_comptroller_unfinished'] = Number(pendingIllinois(ctx.today, payload));
+      counts['il_comptroller_failed'] = Number(payload.progress?.status === 'failed');
       counts['il_comptroller_placed'] = found.length;
       counts['il_comptroller_unconfirmed'] = payload.leads.filter((l) => !l.evidence).length;
       record('il-comptroller-local-officers', register.read, IL_UNITS);

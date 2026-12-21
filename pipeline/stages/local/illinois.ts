@@ -96,7 +96,18 @@ const Lead = z.strictObject({
   evidence: Receipt.nullable(),
 });
 type Lead = z.infer<typeof Lead>;
+// The larger register shares its host and workflow with other readers.
+// Allow a bounded group of serial fiscal requests per day across retries.
+const maxChecks = 600;
+const budgetMs = 30 * 60_000;
 export const IllinoisState = z.strictObject({
+  progress: z
+    .strictObject({
+      day: IsoDateSchema,
+      requested: z.number().int().min(0).max(maxChecks),
+      status: z.enum(['pending', 'finished', 'failed']),
+    })
+    .optional(),
   source: z.literal(IL_UNITS),
   provenance: z.literal('self_reported_registration_and_annual_reports'),
   leads: z.array(Lead).max(10000),
@@ -131,14 +142,36 @@ function recent(lead: Lead, now: string) {
   );
 }
 
+function spentChecks(today: string, previous: IllinoisState | null) {
+  const legacy = new Set(previous?.leads.filter((l) => l.tried === today).map((l) => l.row.code));
+  return Math.max(legacy.size, previous?.progress?.day === today ? previous.progress.requested : 0);
+}
+export function pendingIllinois(today: string, previous: IllinoisState) {
+  if (previous.progress)
+    return (
+      previous.progress.day === today &&
+      previous.progress.status === 'pending' &&
+      spentChecks(today, previous) < maxChecks
+    );
+  // The original 100-request checkpoint predated explicit progress. Carry
+  // its spent budget and its tried codes forward, including negative checks.
+  return (
+    spentChecks(today, previous) === 100 &&
+    previous.leads.some((l) => l.tried === today && l.evidence?.checked.slice(0, 10) === today)
+  );
+}
 export async function checkIllinois(
   ctx: Pick<RunContext, 'fetcher' | 'now' | 'today'>,
   lookup: Lookup,
   previous: IllinoisState | null,
-  limit = 100,
+  limit = maxChecks,
+  controls: { save?: (state: IllinoisState) => Promise<void>; clock?: () => number } = {},
 ) {
   if (!inIllinoisPeriod(ctx.today)) return null;
-  const start = performance.now();
+  if (previous?.progress?.day === ctx.today && previous.progress.status === 'failed')
+    return previous;
+  const clock = controls.clock ?? (() => performance.now());
+  const start = clock();
   const csv = await readIllinoisFile(ctx);
   if (csv === null) return null;
   const rows = illinoisOfficials(csv);
@@ -147,6 +180,13 @@ export async function checkIllinois(
   if (!rows || rows.filter((r) => r.kind === 'Township' && r.role === 'CEO').length < 700)
     return null;
   const prior = new Map(previous?.leads.map((l) => [l.office, l]));
+  // Throttle by government code even if the current extract changes a name.
+  // Only an exact officer match can independently keep its proof.
+  const triedByCode = new Map<string, string>();
+  for (const l of previous?.leads ?? []) {
+    if (l.tried && l.tried <= ctx.today && l.tried > (triedByCode.get(l.row.code) ?? ''))
+      triedByCode.set(l.row.code, l.tried);
+  }
   const unique = new Map<string, Lead | null>();
   const now = ctx.now.toISOString();
   for (const row of rows) {
@@ -159,7 +199,7 @@ export async function checkIllinois(
     const old = prior.get(office);
     const same = old && old.row.role === row.role && officerText(old.row) === officerText(row);
     const evidence = same && recent(old, now) ? old.evidence : null;
-    const tried = same && old.tried && old.tried <= ctx.today ? old.tried : null;
+    const tried = triedByCode.get(row.code) ?? null;
     unique.set(office, { office, row, evidence, tried, verify: 'match_fy2026_officer' });
   }
   const leads = [...unique.values()].filter((l) => l !== null);
@@ -184,17 +224,26 @@ export async function checkIllinois(
         b.group.length - a.group.length ||
         byteOrder(a.first.row.code, b.first.row.code),
     );
+  const spent = spentChecks(ctx.today, previous);
   let requested = 0;
+  const snapshot = (status: 'pending' | 'finished' | 'failed') =>
+    IllinoisState.parse({
+      source: IL_UNITS,
+      provenance: 'self_reported_registration_and_annual_reports',
+      leads,
+      progress: { day: ctx.today, requested: Math.min(maxChecks, spent + requested), status },
+    });
   for (const { first, group, oldest } of todo) {
     if (oldest && Date.parse(ctx.today) - Date.parse(oldest) < 7 * 86400000) break;
-    if (requested >= Math.min(100, limit) || performance.now() - start >= 300000) break;
+    if (spent + requested >= maxChecks) break;
+    if (requested >= limit || clock() - start >= budgetMs) return snapshot('pending');
     requested++;
     const html = await readIllinoisFile(ctx, first.row).catch(() => null);
     if (html === null) {
       // Stop the host on a failed request, but let the next run continue
       // with another unit. The date of any prior receipt stays unchanged.
       for (const lead of group) lead.tried = ctx.today;
-      break;
+      return snapshot('failed');
     }
     for (const lead of group) {
       const proof = fiscalEvidence(html, lead.row);
@@ -203,12 +252,9 @@ export async function checkIllinois(
         ? { checked: now, url: fiscalUrl(lead.row), year: '2026', quote: proof.quote }
         : null;
     }
+    if (controls.save && requested % 25 === 0) await controls.save(snapshot('pending'));
   }
-  return IllinoisState.parse({
-    source: IL_UNITS,
-    provenance: 'self_reported_registration_and_annual_reports',
-    leads,
-  });
+  return snapshot('finished');
 }
 
 export function illinoisHoldings(
