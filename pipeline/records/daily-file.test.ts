@@ -20,7 +20,7 @@ const STATES = [
   ...['AL', 'AZ', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID', 'IL'],
   ...['IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MS', 'MT', 'NC'],
   ...['ND', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC'],
-  ...['SD', 'TX', 'UT', 'VA', 'WA'],
+  ...['SD', 'TN', 'TX', 'UT', 'VA', 'WA'],
 ];
 const PILOTS = ['NC', 'WA', 'TX', 'LA', 'VA'];
 
