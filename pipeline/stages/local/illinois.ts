@@ -9,33 +9,19 @@ import {
   IL_UNITS,
   fiscalEvidence,
   fiscalUrl,
+  ilCountyKey,
+  ilUnitKey,
   validOfficer,
   officerText,
   illinoisOfficials,
   illinoisTitle,
   readIllinoisFile,
+  sameIllinoisOfficer,
 } from '../../sources/state-local-rosters/il-comptroller.ts';
+import { holderName } from '../../sources/state-local-rosters/types.ts';
 
 function byteOrder(a: string, b: string) {
   return a < b ? -1 : a > b ? 1 : 0;
-}
-function ilCountyKey(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/['’.-]/gu, ' ')
-    .replace(/\bst\b/gu, 'saint')
-    .replace(/\s+/gu, '');
-}
-function ilUnitKey(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/['’]/gu, '')
-    .replace(/[.-]/gu, ' ')
-    .replace(/\s+/gu, ' ')
-    .trim()
-    .replace(/\bst\b/gu, 'saint')
-    .replace(/\bmt\b/gu, 'mount')
-    .replace(/\bpublic library dist\b/gu, 'public library district');
 }
 type Input = {
   units: readonly BJurisdiction[];
@@ -98,7 +84,7 @@ export function illinoisTargets(input: Input) {
           unit.parent_key !== 'tiger:county:' + county)
       )
         continue;
-      const key = county + '|' + ilUnitKey(unit.name + ' president');
+      const key = [county, 'public_library_district', ilUnitKey(unit.name), 'president'].join('|');
       targets.set(key, targets.has(key) ? null : r.slug);
       continue;
     }
@@ -164,20 +150,32 @@ export function illinoisTargets(input: Input) {
       o.term_years === 4
     )
       villagePresidents.add(r.slug);
-    const key = county + '|' + ilUnitKey(o.title);
+    const kindSuffix = township
+      ? ' township'
+      : unit.name.endsWith(' village')
+        ? ' village'
+        : ' city';
+    if (!unit.name.endsWith(kindSuffix)) continue;
+    const unitStem = unit.name.slice(0, -kindSuffix.length);
+    const key = [county, kindSuffix.trim(), ilUnitKey(unitStem), title.toLowerCase()].join('|');
     targets.set(key, targets.has(key) ? null : r.slug);
   }
   return (r: IllinoisOfficer) => {
     if (!validOfficer(r)) return null;
     const county = counties.get(ilCountyKey(r.county));
-    const unit =
-      r.kind === 'Public Library District' && / public library dist(?:rict|\.)?$/iu.test(r.unit)
-        ? r.unit
-        : r.unit + ' ' + r.kind;
     const canonical = illinoisTitle(r.kind, r.title);
-    const office = county
-      ? (targets.get(county + '|' + ilUnitKey(unit + ' ' + canonical)) ?? null)
-      : null;
+    const key =
+      r.kind === 'Public Library District'
+        ? [
+            county,
+            'public_library_district',
+            ilUnitKey(
+              / public library dist(?:rict|\.)?$/iu.test(r.unit) ? r.unit : r.unit + ' ' + r.kind,
+            ),
+            canonical.toLowerCase(),
+          ].join('|')
+        : [county, r.kind.toLowerCase(), ilUnitKey(r.unit), canonical.toLowerCase()].join('|');
+    const office = county ? (targets.get(key) ?? null) : null;
     if (
       office &&
       r.kind === 'Township' &&
@@ -247,11 +245,14 @@ function recent(lead: Lead, now: string) {
   )
     return false;
   const role = lead.row.role === 'CEO' ? 'Chief Executive Officer' : 'Chief Financial Officer';
-  const expected = ['For Fiscal Year', '2026', role, lead.row.first + ' ' + lead.row.last].join(
-    ' … ',
-  );
+  const parts = e.quote.split(' … ');
   return (
-    e.quote.toLowerCase() === expected.toLowerCase() &&
+    parts.length === 4 &&
+    parts[0]?.toLowerCase() === 'for fiscal year' &&
+    parts[1] === '2026' &&
+    parts[2]?.toLowerCase() === role.toLowerCase() &&
+    parts[3] !== undefined &&
+    sameIllinoisOfficer(lead.row, parts[3]) &&
     Date.parse(now) - Date.parse(e.checked) <= 45 * 86400000
   );
 }
@@ -411,15 +412,17 @@ export function illinoisHoldings(
       !recent(lead, now)
     )
       continue;
+    const fullName = row.first + ' ' + row.last;
+    const parsed = holderName(fullName);
     result.push({
       kind: 'directory',
       ...(checkedAt.slice(0, 10) < now.slice(0, 10) ? { carried: true as const } : {}),
       officeKey: office,
-      name: row.first + ' ' + row.last,
-      first: row.first,
-      last: row.last,
-      middle: null,
-      suffix: null,
+      name: fullName,
+      first: parsed?.first ?? row.first,
+      last: parsed?.last ?? row.last,
+      middle: parsed?.middle ?? null,
+      suffix: parsed?.suffix ?? null,
       seatLabel: null,
       since: null,
       termEnd: null,

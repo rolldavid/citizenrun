@@ -4,7 +4,7 @@
 // page values with the earlier stages' values. Rebuilt by every collect run.
 import { ACT_ON_FIELDS, HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
-import { looksPersonal } from '@citizenrun/shared';
+import { looksPersonal, nameKey, parseName } from '@citizenrun/shared';
 import { readPageIndex } from '../crawlers/page-index.ts';
 import { OFFICE_COLUMN } from '../extract/canonical.ts';
 import {
@@ -17,7 +17,12 @@ import {
 import type { OfficeSeats } from '../extract/conflicts.ts';
 import { readFindings } from '../extract/findings-file.ts';
 import type { Finding, FindingsFile } from '../extract/findings-file.ts';
-import { holderDetailColumns, holderDetails } from '../extract/holder-details.ts';
+import {
+  cleanHolderName,
+  holderDetailColumns,
+  holderDetails,
+  isDisqualifiedHolderQuote,
+} from '../extract/holder-details.ts';
 import { fileGroups } from '../extract/parallel-files.ts';
 import { readLocalFindings } from '../extract/local-findings-file.ts';
 import type { LocalFindingsFile } from '../extract/local-findings-file.ts';
@@ -279,7 +284,11 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
   const counts: Record<string, number> = {};
   const facts: Fact[] = [];
   const notices: NoticeRow[] = [];
-  const holders: HolderRow[] = [];
+  const rawHolders: {
+    readonly row: HolderRow;
+    readonly nameKey: string;
+    readonly pageKind: UnitRow['page_kind'];
+  }[] = [];
   const candidates: CandidateFindingRow[] = [];
   const extracted = new Set<string>();
   const queued = new Set<string>();
@@ -397,15 +406,47 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
             ),
           );
         } else if (item.field === 'holder_name' && typeof item.value === 'string') {
-          holders.push({
-            office_key: ref.key,
-            name: item.value,
-            unit_sha256: unit.unit_sha256,
-            url: unit.url,
-            quote: item.quote,
-            evidence_kind: item.kind === 'scanned' ? 'scanned' : 'page',
-            checked_at: checkedAt,
-            ...holderDetailColumns(details, refId, item.value),
+          const cleaned = cleanHolderName(item.value);
+          if (cleaned === null) {
+            bump(counts, 'holder_name_invalid');
+            continue;
+          }
+          const seats = input.offices.get(ref.key)?.seats ?? null;
+          if (isDisqualifiedHolderQuote(item.quote, cleaned, seats)) {
+            bump(counts, 'holder_quote_disqualified');
+            continue;
+          }
+          const rawDetails = holderDetailColumns(details, refId, item.value);
+          const detailCols =
+            rawDetails.seat_label !== undefined || rawDetails.term_end !== undefined
+              ? rawDetails
+              : holderDetailColumns(details, refId, cleaned);
+          if (
+            detailCols.term_end !== undefined &&
+            detailCols.term_end < checkedAt.slice(0, detailCols.term_end.length)
+          ) {
+            bump(counts, 'holder_term_expired');
+            continue;
+          }
+          const parsed = parseName(cleaned, 'first_last');
+          const key = nameKey(parsed.first, parsed.last);
+          if (key === null) {
+            bump(counts, 'holder_name_invalid');
+            continue;
+          }
+          rawHolders.push({
+            row: {
+              office_key: ref.key,
+              name: cleaned,
+              unit_sha256: unit.unit_sha256,
+              url: unit.url,
+              quote: item.quote,
+              evidence_kind: item.kind === 'scanned' ? 'scanned' : 'page',
+              checked_at: checkedAt,
+              ...detailCols,
+            },
+            nameKey: key,
+            pageKind: unit.page_kind,
           });
         }
       }
@@ -421,6 +462,61 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
         });
       }
     }
+  }
+
+  // Deduplicate cleaned holders by (office_key, nameKey), preferring non-scanned, roster pages
+  // and rows carrying seat or term-end details. When an office's roster page(s) fit its seat count
+  // and notice pages alone push it over capacity, drop the notice-only extras.
+  const pageKindRank = (kind: UnitRow['page_kind']): number =>
+    kind === 'roster' ? 3 : kind === 'site' ? 2 : kind === 'notice' ? 1 : 0;
+  const holderRank = (item: (typeof rawHolders)[number]): number =>
+    (item.row.evidence_kind === 'scanned' ? 0 : 100) +
+    pageKindRank(item.pageKind) * 10 +
+    (item.row.seat_label !== undefined ? 2 : 0) +
+    (item.row.term_end !== undefined ? 1 : 0);
+  const byOfficeAndName = new Map<string, (typeof rawHolders)[number]>();
+  for (const item of rawHolders) {
+    const slot = `${item.row.office_key}|${item.nameKey}`;
+    const existing = byOfficeAndName.get(slot);
+    if (
+      existing === undefined ||
+      holderRank(item) > holderRank(existing) ||
+      (holderRank(item) === holderRank(existing) &&
+        (byString(item.row.url, existing.row.url) || byString(item.row.name, existing.row.name)) <
+          0)
+    ) {
+      byOfficeAndName.set(slot, item);
+    }
+  }
+  const byOffice = new Map<string, (typeof rawHolders)[number][]>();
+  for (const item of byOfficeAndName.values()) {
+    const list = byOffice.get(item.row.office_key) ?? [];
+    list.push(item);
+    byOffice.set(item.row.office_key, list);
+  }
+  const holders: HolderRow[] = [];
+  for (const [officeKey, items] of byOffice) {
+    const seats = input.offices.get(officeKey)?.seats ?? null;
+    const nonScanned = items.filter((item) => item.row.evidence_kind !== 'scanned');
+    const rosterItems = nonScanned.filter((item) => item.pageKind === 'roster');
+    const hasNotice = nonScanned.some((item) => item.pageKind === 'notice');
+    if (
+      seats !== null &&
+      nonScanned.length > seats &&
+      hasNotice &&
+      rosterItems.length >= 1 &&
+      rosterItems.length <= seats
+    ) {
+      for (const item of items) {
+        if (item.pageKind === 'notice' && item.row.evidence_kind !== 'scanned') {
+          bump(counts, 'holder_notice_over_seats');
+          continue;
+        }
+        holders.push(item.row);
+      }
+      continue;
+    }
+    for (const item of items) holders.push(item.row);
   }
 
   facts.sort(
