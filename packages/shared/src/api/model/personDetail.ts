@@ -5,6 +5,7 @@ import type { CampaignLinkView } from './campaignLinkView.ts';
 import type { CandidacyView } from './candidacyView.ts';
 import type { Media } from './media.ts';
 import type { PartyLabel } from './partyLabel.ts';
+import type { PersonDetailClaimedBy } from './personDetailClaimedBy.ts';
 import type { PersonDetailFieldMeta } from './personDetailFieldMeta.ts';
 import type { PersonDetailFunding } from './personDetailFunding.ts';
 import type { PersonDetailHelp } from './personDetailHelp.ts';
@@ -58,8 +59,7 @@ export interface PersonDetail {
   funding: PersonDetailFunding;
   /** @nullable */
   positions: PersonPosition[] | null;
-  /** @nullable */
-  claimedBy: null;
+  claimedBy: PersonDetailClaimedBy;
   /** @minimum 0 */
   followerCount: number;
   tools: PersonDetailTools;

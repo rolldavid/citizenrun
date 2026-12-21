@@ -145,6 +145,21 @@
           "checkedAt"
         ]
       },
+      "AnswerFiledSurveyBody": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          }
+        },
+        "required": [
+          "answer"
+        ]
+      },
       "AppleCallbackForm": {
         "type": "object",
         "properties": {
@@ -661,6 +676,28 @@
           "nextCursor"
         ]
       },
+      "CandidateExploreItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "candidate"
+            ]
+          },
+          "candidacy": {
+            "$ref": "#/components/schemas/CandidacyView"
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeSummary"
+          }
+        },
+        "required": [
+          "kind",
+          "candidacy",
+          "office"
+        ]
+      },
       "CarouselScope": {
         "type": "string",
         "enum": [
@@ -686,6 +723,62 @@
           "votes",
           "prior_office_votes",
           "sponsorship"
+        ]
+      },
+      "ClaimPersonBody": {
+        "type": "object",
+        "properties": {
+          "website": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "senderEmail": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254,
+            "format": "email"
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "website",
+          "senderEmail"
+        ]
+      },
+      "ClaimPersonResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$"
+          },
+          "sendTo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "code",
+          "sendTo"
         ]
       },
       "ClientErrorFrame": {
@@ -2100,7 +2193,8 @@
             "enum": [
               "avatar",
               "post",
-              "message"
+              "message",
+              "person_photo"
             ]
           },
           "contentType": {
@@ -2958,6 +3052,14 @@
                   "account_too_new",
                   "link_invalid",
                   "candidate_tools_off",
+                  "person_retired",
+                  "claim_pending",
+                  "claim_limit",
+                  "already_claimed",
+                  "already_owner",
+                  "not_a_candidate",
+                  "help_not_available",
+                  "claim_email_domain_mismatch",
                   "email_required",
                   "push_not_supported",
                   "office_not_runnable",
@@ -3271,6 +3373,9 @@
             "$ref": "#/components/schemas/OfficeExploreItem"
           },
           {
+            "$ref": "#/components/schemas/CandidateExploreItem"
+          },
+          {
             "$ref": "#/components/schemas/PostExploreItem"
           }
         ],
@@ -3278,6 +3383,7 @@
           "propertyName": "kind",
           "mapping": {
             "office": "#/components/schemas/OfficeExploreItem",
+            "candidate": "#/components/schemas/CandidateExploreItem",
             "post": "#/components/schemas/PostExploreItem"
           }
         }
@@ -5032,6 +5138,20 @@
           "nextCursor"
         ]
       },
+      "FollowPersonResponse": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "following"
+        ]
+      },
       "FollowUserResponse": {
         "type": "object",
         "properties": {
@@ -5386,6 +5506,52 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "HelpOfferView": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "offeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "conversationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "user",
+          "offeredAt",
+          "conversationId"
+        ]
+      },
+      "HelpOfferViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpOfferView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "HideFeedItemBody": {
@@ -6343,6 +6509,9 @@
           },
           "dmPolicy": {
             "$ref": "#/components/schemas/DmPolicy"
+          },
+          "acceptsHelp": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -6377,7 +6546,8 @@
           "bioHeld",
           "flags",
           "personalize",
-          "dmPolicy"
+          "dmPolicy",
+          "acceptsHelp"
         ]
       },
       "MeasureDetail": {
@@ -9490,6 +9660,28 @@
           "items",
           "nextCursor",
           "pinned"
+        ]
+      },
+      "OfferHelpResponse": {
+        "type": "object",
+        "properties": {
+          "offered": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "conversationId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "offered",
+          "conversationId"
         ]
       },
       "OfficeBookmarkState": {
@@ -12863,7 +13055,17 @@
             }
           },
           "claimedBy": {
-            "type": "null"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "followerCount": {
             "type": "integer",
@@ -13589,6 +13791,38 @@
           "issueId",
           "text",
           "updatedAt"
+        ]
+      },
+      "PersonSearchItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person"
+            ]
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "office": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OfficeRef"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "person",
+          "office"
         ]
       },
       "PersonService": {
@@ -15488,7 +15722,8 @@
               "message",
               "conversation",
               "person",
-              "declaration"
+              "declaration",
+              "candidacy"
             ]
           },
           "targetId": {
@@ -16693,6 +16928,9 @@
             "$ref": "#/components/schemas/OfficeSearchItem"
           },
           {
+            "$ref": "#/components/schemas/PersonSearchItem"
+          },
+          {
             "type": "object",
             "properties": {
               "kind": {
@@ -16928,6 +17166,18 @@
             "maxLength": 200
           }
         }
+      },
+      "SetPersonPhotoBody": {
+        "type": "object",
+        "properties": {
+          "uploadKey": {
+            "type": "string",
+            "pattern": "^incoming\\/[0-9a-f-]{36}\\/[0-9a-f-]{36}\\.(jpg|png|webp)$"
+          }
+        },
+        "required": [
+          "uploadKey"
+        ]
       },
       "SettableNotificationType": {
         "type": "string",
@@ -17997,6 +18247,20 @@
           "blocked"
         ]
       },
+      "UnfollowPersonResponse": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "required": [
+          "following"
+        ]
+      },
       "UnfollowUserResponse": {
         "type": "object",
         "properties": {
@@ -18165,6 +18429,9 @@
           },
           "dmPolicy": {
             "$ref": "#/components/schemas/DmPolicy"
+          },
+          "acceptsHelp": {
+            "type": "boolean"
           }
         }
       },
@@ -18194,6 +18461,35 @@
           },
           "messagePreviews": {
             "type": "boolean"
+          }
+        }
+      },
+      "UpdatePersonLinksBody": {
+        "type": "object",
+        "properties": {
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "donateUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "volunteerUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 2048
           }
         }
       },
@@ -18364,6 +18660,24 @@
           },
           "canMessage": {
             "type": "boolean"
+          },
+          "help": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "offered": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "available",
+              "offered"
+            ]
           }
         },
         "required": [
@@ -18379,7 +18693,8 @@
           "counts",
           "running",
           "isSelf",
-          "canMessage"
+          "canMessage",
+          "help"
         ]
       },
       "UserSummary": {
@@ -19479,6 +19794,20 @@
           "electionKind",
           "proof",
           "checkUrl"
+        ]
+      },
+      "WithdrawHelpResponse": {
+        "type": "object",
+        "properties": {
+          "offered": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "required": [
+          "offered"
         ]
       },
       "YesRelation": {
@@ -25231,6 +25560,121 @@
         }
       }
     },
+    "/v1/me/help-offers": {
+      "get": {
+        "operationId": "listHelpOffers",
+        "tags": [
+          "help"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "social.list"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "received",
+                "made"
+              ],
+              "default": "received"
+            },
+            "required": false,
+            "name": "direction",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of standing offers, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpOfferViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/issues": {
       "put": {
         "operationId": "setIssues",
@@ -28504,6 +28948,170 @@
         }
       }
     },
+    "/v1/people/{id}/claims": {
+      "post": {
+        "operationId": "claimPerson",
+        "tags": [
+          "people"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "claim"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "unavailable",
+          "not_found",
+          "candidate_tools_off",
+          "link_invalid",
+          "claim_email_domain_mismatch",
+          "account_too_new",
+          "not_a_candidate",
+          "already_claimed",
+          "already_owner",
+          "claim_pending",
+          "claim_limit",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimPersonBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The pending claim, its code and the address to email the code to.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimPersonResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or candidate tools are off in the person's state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No person has that id, or the person has no profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The person is already claimed, the viewer already owns a person, or the viewer has a claim pending.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The website is not a safe https link, the sender address is not at the website's domain, the account is under a day old, or the person has no candidacy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Three claims in 30 days, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Claims are off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/people/{id}/documents": {
       "get": {
         "operationId": "getPersonDocuments",
@@ -28729,6 +29337,244 @@
         }
       }
     },
+    "/v1/people/{id}/follow": {
+      "post": {
+        "operationId": "followPerson",
+        "tags": [
+          "people"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "people_write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "forbidden",
+          "not_found",
+          "person_retired",
+          "upgrade_required",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer follows the person; a merged person is followed as the survivor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowPersonResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or the viewer and the person's owner block each other.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No person has that id, or the person has no profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The person is retired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily follow limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unfollowPerson",
+        "tags": [
+          "people"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "people_write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer follows neither the person nor the person's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnfollowPersonResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No person has that id, or the person has no profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/people/{id}/issues": {
       "get": {
         "operationId": "getPersonIssueLens",
@@ -28799,6 +29645,142 @@
           },
           "404": {
             "description": "No such person, or the Record section does not show for the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/links": {
+      "patch": {
+        "operationId": "updatePersonLinks",
+        "tags": [
+          "people"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "links"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "forbidden",
+          "candidate_tools_off",
+          "not_found",
+          "link_invalid",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePersonLinksBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The person, with the proposed links in pendingLinks; the live links are unchanged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The viewer is not the person's claimed owner, candidate tools are off in the person's state, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No person has that id, or the person has no profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A link is not a safe https link.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29068,6 +30050,143 @@
           },
           "404": {
             "description": "No such person, Funding is off, the scope is not loaded, or the period is not one of the person’s.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/photo": {
+      "put": {
+        "operationId": "setPersonPhoto",
+        "tags": [
+          "people"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "people_write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "forbidden",
+          "candidate_tools_off",
+          "not_found",
+          "upload_invalid",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPersonPhotoBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The person with the current photo unchanged and the new one pending.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the viewer is not the person's claimed owner, candidate tools are off in the person's state, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No person has that id, or the person has no profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The upload is not the viewer's person photo, was already used, or its object is gone.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31813,6 +32932,100 @@
         }
       }
     },
+    "/v1/surveys/filed-using-app": {
+      "post": {
+        "operationId": "answerFiledSurvey",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "survey"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerFiledSurveyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The answer is counted; nothing ties it to the viewer."
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/uploads": {
       "post": {
         "operationId": "createUpload",
@@ -31829,6 +33042,7 @@
           "origin_rejected",
           "account_suspended",
           "onboarding_incomplete",
+          "forbidden",
           "uploads_paused",
           "web_video_paused",
           "upload_too_large",
@@ -31887,7 +33101,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed, the account is suspended, onboarding is not finished, or uploads are paused.",
+            "description": "The request-forgery check failed, the account is suspended, onboarding is not finished, uploads are paused, or a person photo is asked for by a user who owns no claimed person.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32748,6 +33962,219 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UnfollowUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{id}/help": {
+      "post": {
+        "operationId": "offerHelp",
+        "tags": [
+          "help"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "help.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "help_not_available",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The offer stands; the answer carries the pair conversation when one is open.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferHelpResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user with that id can be shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The user cannot receive offers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily offer limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "withdrawHelp",
+        "tags": [
+          "help"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "help.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer has no standing offer to the user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WithdrawHelpResponse"
                 }
               }
             }

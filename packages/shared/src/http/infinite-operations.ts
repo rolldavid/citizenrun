@@ -9,6 +9,7 @@ export const INFINITE_OPERATIONS: readonly string[] = [
   'listConversations',
   'listCorrections',
   'listExplore',
+  'listHelpOffers',
   'listMessages',
   'listMyBlocks',
   'listMyBookmarks',
