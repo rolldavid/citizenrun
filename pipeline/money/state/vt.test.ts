@@ -1,7 +1,7 @@
 // The Vermont adapter (`vt-sos`, PIPE-money-state) on the cut, redacted copy of the Campaign
 // Finance System's contributions and loans file under __fixtures__/vt: the candidates'
 // registrations as filers with no office, the classes as filed, the dropped transaction types and
-// sub types, the superseded filings, the header check, the form session's exports, the join on full
+// sub types, the superseded transactions, the header check, the form session's exports, the join on full
 // names and the receipt links. No case fetches: a fake form session serves each filing year's file
 // from the saved one.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -132,21 +132,38 @@ function isContribution(row: Row): boolean {
   );
 }
 
-/** The rows the adapter keeps: candidates' contributions in the period, of each report's latest filing. */
+/**
+ * The rows the adapter keeps: candidates' contributions in the period, each on its transaction's
+ * latest filing (a row with no transaction id always).
+ */
 function kept(row: Row): boolean {
   if (!isCandidate(row) || !isContribution(row)) return false;
   const date = parseVtDate(col(row, 'Transaction Date'));
   if (date === null || date < PERIOD.from || date > PERIOD.to) return false;
+  const id = col(row, 'Transaction Id');
+  if (id === '') return true;
   const latest = CONTRIBUTIONS.rows
     .filter(
       (other) =>
+        isCandidate(other) &&
+        isContribution(other) &&
         col(other, 'Filing Entity Id') === col(row, 'Filing Entity Id') &&
-        col(other, 'Report Name') === col(row, 'Report Name'),
+        col(other, 'Transaction Id') === id,
     )
     .map((other) => parseVtFiled(col(other, 'Report Filed Date')) ?? '')
     .sort()
     .at(-1);
   return parseVtFiled(col(row, 'Report Filed Date')) === latest;
+}
+
+/** How many filings the capture's reports filed more than once were filed on, by report. */
+function reportsFiledTwice(): number[] {
+  const reports = new Map<string, Set<string>>();
+  for (const row of CONTRIBUTIONS.rows.filter((r) => isCandidate(r) && isContribution(r))) {
+    const key = `${col(row, 'Filing Entity Id')}\u0000${col(row, 'Report Name')}`;
+    reports.set(key, (reports.get(key) ?? new Set<string>()).add(col(row, 'Report Filed Date')));
+  }
+  return [...reports.values()].map((filed) => filed.size).filter((size) => size > 1);
 }
 
 function centsOf(row: Row): number {
@@ -378,20 +395,44 @@ describe('the vt-sos parsers', () => {
     expect(vtSosProfile.classes[VT_UNCLASSIFIED]).toBe('unclassified');
   });
 
-  it("a report's superseded amendment adds no row", async () => {
+  it("the capture's report filed twice keeps both filings' rows, whose transactions differ", async () => {
+    expect(reportsFiledTwice()).toEqual([2]);
     const latestRows = CONTRIBUTIONS.rows.filter((row) => kept(row));
-    const supersededRows = CONTRIBUTIONS.rows.filter(
+    const inPeriod = CONTRIBUTIONS.rows.filter(
       (row) =>
         isCandidate(row) &&
         isContribution(row) &&
-        !kept(row) &&
-        (parseVtDate(col(row, 'Transaction Date')) ?? '') >= PERIOD.from,
+        (parseVtDate(col(row, 'Transaction Date')) ?? '') >= PERIOD.from &&
+        (parseVtDate(col(row, 'Transaction Date')) ?? '') <= PERIOD.to,
     );
+    expect(latestRows).toEqual(inPeriod);
     const { rows, report } = await run();
     const total = rows.reduce((sum, row) => sum + row.amountCents, 0);
-    expect(total).toBe(latestRows.reduce((sum, row) => sum + centsOf(row), 0));
-    expect(report.duplicatesRemoved).toBe(supersededRows.length);
-    // A report filed again: the earlier filing's row leaves no trace once a later one exists.
+    expect(total).toBe(inPeriod.reduce((sum, row) => sum + centsOf(row), 0));
+    expect(report.duplicatesRemoved).toBe(0);
+  });
+
+  it("a later filing that adds a row to a report keeps every row of the report's earlier filing", async () => {
+    const template = rowWhere(
+      (row) => kept(row) && vtSosProfile.classes[classOf(row)] === 'organisation',
+      "organisation's contribution",
+    );
+    const added = {
+      ...template,
+      'Transaction Id': 'FIXTURE-ADDED',
+      'Report Filed Date': '12/20/2026 1:00:00 PM',
+      'Transaction Amount': '$1.00',
+    };
+    const table = { header: CONTRIBUTIONS.header, rows: [template, added] };
+    const again = await run({ answers: { [FIXTURE_YEAR]: encodeCsv(table) } });
+    expect(again.rows.map((row) => row.amountCents).sort((a, b) => a - b)).toEqual([
+      100,
+      centsOf(template),
+    ]);
+    expect(again.report.duplicatesRemoved).toBe(0);
+  });
+
+  it('a later filing that restates a transaction counts only its latest row; a row with no transaction id is never dropped', async () => {
     const template = rowWhere(
       (row) => kept(row) && vtSosProfile.classes[classOf(row)] === 'organisation',
       "organisation's contribution",
@@ -405,6 +446,16 @@ describe('the vt-sos parsers', () => {
     const again = await run({ answers: { [FIXTURE_YEAR]: encodeCsv(table) } });
     expect(again.rows.map((row) => row.amountCents)).toEqual([100]);
     expect(again.report.duplicatesRemoved).toBe(1);
+    const unnumbered = {
+      header: CONTRIBUTIONS.header,
+      rows: [template, later].map((row) => ({ ...row, 'Transaction Id': '' })),
+    };
+    const both = await run({ answers: { [FIXTURE_YEAR]: encodeCsv(unnumbered) } });
+    expect(both.rows.map((row) => row.amountCents).sort((a, b) => a - b)).toEqual([
+      100,
+      centsOf(template),
+    ]);
+    expect(both.report.duplicatesRemoved).toBe(0);
   });
 
   it('loans and refunded contributions are dropped and counted, and rows of other registrations add no row', async () => {

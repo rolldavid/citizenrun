@@ -15,8 +15,10 @@
 // name as filed (the system repeats it in the given-name column) unless the given-name column
 // holds another name, when it is kept unnamed and unclassified;
 // an individual's name and ZIP code are hashed inside the reading function to count contributors
-// and dropped (12b invariant 6; D-946). A report filed again replaces its earlier filing
-// (`superseded_original`). The file carries no report summary, so every person cycle reads
+// and dropped (12b invariant 6; D-946). A transaction filed again (its Transaction Id on a later
+// filing) replaces its earlier filing's row (`superseded_original`); a row whose transaction is on
+// one filing only is kept, so a later filing that adds rows to a report drops none of the report's
+// earlier rows. The file carries no report summary, so every person cycle reads
 // `no_second_source` (D-944), and no row carries a per-report link: every Vermont row links to the
 // scope's `state_site_url` (D-583). Only the columns named below are read (INV-75, INV-86).
 import { Readable, Transform, pipeline } from 'node:stream';
@@ -76,6 +78,7 @@ export const VT_CONTRIBUTION_COLUMNS = [
   'Filing Entity Id',
   'Filing Entity Name',
   'Registration Type',
+  'Transaction Id',
   'Transaction Type',
   'Transaction Subtype',
   'Contributor Type',
@@ -433,6 +436,8 @@ export type VtReport = { readonly name: string; readonly filed: string };
 export type VtPart = {
   readonly filerId: string;
   readonly report: VtReport;
+  /** The transaction's id as filed; null when the row has none. */
+  readonly transactionId: string | null;
   readonly date: string;
   readonly amountCents: number;
   readonly contributorClass: string;
@@ -527,13 +532,14 @@ export function parseVtRow(
     return { kind: 'drop', filerId, reason: 'row_invalid' };
   }
   const report: VtReport = { name: oneSpace(reportName), filed };
+  const transactionId = optional(record, cols.at('Transaction Id'));
   const candidateName = vtCandidateName(cell(record, cols.at('Filing Entity Name')));
   const filedClass = cell(record, cols.at('Contributor Type'));
   const contributorClass = filedClass === '' ? VT_UNCLASSIFIED : filedClass;
   const category = Object.hasOwn(vtSosProfile.classes, contributorClass)
     ? vtSosProfile.classes[contributorClass]
     : undefined;
-  const base = { filerId, report, date, amountCents, contributorClass };
+  const base = { filerId, report, transactionId, date, amountCents, contributorClass };
   if (category === 'unclassified') {
     return {
       kind: 'part',
@@ -627,11 +633,21 @@ export function vtOrganisationNamed(record: readonly string[], cols: Columns): b
 // ---------------------------------------------------------------------------------------------
 // Amendments and the filers
 
-/** The latest filed time of each filer's report, by report name (`superseded_original`). */
+function transactionKey(part: VtPart): string | null {
+  return part.transactionId === null ? null : `${part.filerId}\u0000${part.transactionId}`;
+}
+
+/**
+ * The latest filed time of each filer's transaction, by its Transaction Id (`superseded_original`).
+ * A row with no id is in no entry.
+ */
 export function latestFilings(parts: readonly VtPart[]): Map<string, string> {
   const latest = new Map<string, string>();
   for (const part of parts) {
-    const key = `${part.filerId}\u0000${part.report.name}`;
+    const key = transactionKey(part);
+    if (key === null) {
+      continue;
+    }
     const known = latest.get(key);
     if (known === undefined || part.report.filed > known) {
       latest.set(key, part.report.filed);
@@ -640,9 +656,14 @@ export function latestFilings(parts: readonly VtPart[]): Map<string, string> {
   return latest;
 }
 
-/** True when a later filing of the same report supersedes this part's. */
+/**
+ * True when the same transaction is on a later filing, which supersedes this part's row. A row
+ * with no id, and a row whose transaction is on no later filing, is never superseded.
+ */
 export function superseded(part: VtPart, latest: ReadonlyMap<string, string>): boolean {
-  return latest.get(`${part.filerId}\u0000${part.report.name}`) !== part.report.filed;
+  const key = transactionKey(part);
+  const newest = key === null ? undefined : latest.get(key);
+  return newest !== undefined && newest > part.report.filed;
 }
 
 /** The key with most rows; on a tie the first in byte order. */
@@ -801,7 +822,7 @@ export function makeVtSosAdapter(deps: VtAdapterDeps = {}): VtSosAdapter {
     }
   };
 
-  /** One pass over every year's file: the filers, and per cycle the rows of the latest filings. */
+  /** One pass over every year's file: the filers, and per cycle each transaction's latest row. */
   const indexed = (ctx: RunContext): Promise<Index> => {
     index ??= (async () => {
       const entry = await clearance();
