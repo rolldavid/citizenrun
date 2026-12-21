@@ -61,7 +61,14 @@ special_districts:
         schedule: vt_district_fire_meeting
         track_set: vt_district_fire_floor
         partisan: null
-        powers: []
+        # 20 V.S.A. § 2601: the district votes its tax; the committee assesses and levies it with
+        # the collector, so the power is shared (relevance 2).
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/20/171
+            quote: 'The prudential committee and collector shall have the same power in assessing, levying, and collecting the tax, as town officers have in assessing and collecting town taxes, including the collection of interest on overdue taxes.'
+            citation: '20 V.S.A. § 2601'
         pay: null
         pay_range: null
         benefits: null
@@ -217,7 +224,25 @@ special_districts:
         schedule: vt_district_efud_meeting
         track_set: vt_district_efud_ballot
         partisan: null
-        powers: []
+        # The Board is the District's legislative body (charter § 5(a)) and its water commissioners
+        # make the rates (24 V.S.A. § 3313). The levy and the District's investments are the
+        # District's, acting by its meeting and its Board (relevance 2).
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/705
+            quote: 'establish rates, charges, and fees for water service pursuant to 24 V.S.A. chapter 89 and for sewer service pursuant to 24 V.S.A. chapters 97 and 101'
+            citation: '24 V.S.A. App. ch. 705, § 6(a)(2)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/705
+            quote: 'levy taxes upon its grand list and impose such assessments as allowed by law for any purpose for which it is authorized under this charter'
+            citation: '24 V.S.A. App. ch. 705, § 6(a)(3)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/705
+            quote: 'hold, manage, purchase, and sell real estate, deposits, accounts, contract rights, investments, reserve funds, loan funds, and loan programs as it shall acquire from the Village of Waterbury or may otherwise acquire'
+            citation: '24 V.S.A. App. ch. 705, § 6(a)(4)'
         pay: null
         pay_range: null
         benefits: null
@@ -255,7 +280,23 @@ special_districts:
         schedule: vt_district_efud_meeting
         track_set: vt_district_efud_ballot
         partisan: null
-        powers: []
+        # The same Board as the three-year seats: the same powers.
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/705
+            quote: 'establish rates, charges, and fees for water service pursuant to 24 V.S.A. chapter 89 and for sewer service pursuant to 24 V.S.A. chapters 97 and 101'
+            citation: '24 V.S.A. App. ch. 705, § 6(a)(2)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/705
+            quote: 'levy taxes upon its grand list and impose such assessments as allowed by law for any purpose for which it is authorized under this charter'
+            citation: '24 V.S.A. App. ch. 705, § 6(a)(3)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/705
+            quote: 'hold, manage, purchase, and sell real estate, deposits, accounts, contract rights, investments, reserve funds, loan funds, and loan programs as it shall acquire from the Village of Waterbury or may otherwise acquire'
+            citation: '24 V.S.A. App. ch. 705, § 6(a)(4)'
         pay: null
         pay_range: null
         benefits: null
