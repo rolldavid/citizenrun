@@ -534,3 +534,37 @@ export async function mergeIncoming(
   log.info('ai_queue.merged', counts);
   return counts;
 }
+
+/**
+ * Merges entries into the queue (PIPE-field-report-loop): each into the queued entry of its key
+ * with the pass A union, or added when there is none; then the queue is written in queue order.
+ * A union past the schema's bounds, or of entries that differ in state or content, keeps the queued
+ * entry. Run only inside the `pipeline-ai` group, like the AI commands.
+ */
+export async function upsertQueueEntries(
+  bucket: DataBucket,
+  entries: readonly QueueEntry[],
+): Promise<{ added: number; merged: number }> {
+  const byKey = new Map<string, QueueEntry>();
+  for (const entry of await readQueue(bucket)) {
+    byKey.set(queueKey(entry), entry);
+  }
+  let added = 0;
+  let merged = 0;
+  for (const entry of entries) {
+    const id = queueKey(entry);
+    const existing = byKey.get(id);
+    if (existing === undefined) {
+      byKey.set(id, QueueEntrySchema.parse(entry));
+      added += 1;
+      continue;
+    }
+    const combined = combineEntries(existing, entry);
+    if (combined.kind === 'union') {
+      byKey.set(id, combined.entry);
+      merged += 1;
+    }
+  }
+  await writeQueue(bucket, [...byKey.values()]);
+  return { added, merged };
+}
