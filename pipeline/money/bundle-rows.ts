@@ -136,10 +136,16 @@ export type FundingOutput = {
   readonly reports: readonly BuildReport[];
   /** PIPE-money-win-benchmarks' rows as objects (D-943), checked by money_gate_17; null for an output built before they were. */
   readonly winBenchmarks: readonly Record<string, unknown>[] | null;
+  /** PIPE-money-own-spending's lines and payees as objects (D-942 O-O), checked by money_gate_18; null for an output built before them. */
+  readonly spendingLines: readonly Record<string, unknown>[] | null;
+  readonly spendingPayees: readonly Record<string, unknown>[] | null;
 };
 
 /** The output file of PIPE-money-win-benchmarks. */
 export const WIN_BENCHMARKS_OUTPUT_FILE = 'money_win_benchmarks';
+/** The output files of PIPE-money-own-spending. */
+export const SPENDING_LINES_OUTPUT_FILE = 'money_spending_lines';
+export const SPENDING_PAYEES_OUTPUT_FILE = 'money_spending_payees';
 
 /** An s07-funding output that is missing, incomplete or does not match its `_meta.json`. */
 export class FundingOutputMissing extends Error {
@@ -202,7 +208,13 @@ export async function readFundingOutput(ctx: RunContext, meta: StageMeta): Promi
     const winBenchmarks = names.has(WIN_BENCHMARKS_OUTPUT_FILE)
       ? await allRows(ctx, FUNDING_STAGE, WIN_BENCHMARKS_OUTPUT_FILE, LooseRowSchema)
       : null;
-    return { meta, rows, facts, reports, winBenchmarks };
+    const spendingLines = names.has(SPENDING_LINES_OUTPUT_FILE)
+      ? await allRows(ctx, FUNDING_STAGE, SPENDING_LINES_OUTPUT_FILE, LooseRowSchema)
+      : null;
+    const spendingPayees = names.has(SPENDING_PAYEES_OUTPUT_FILE)
+      ? await allRows(ctx, FUNDING_STAGE, SPENDING_PAYEES_OUTPUT_FILE, LooseRowSchema)
+      : null;
+    return { meta, rows, facts, reports, winBenchmarks, spendingLines, spendingPayees };
   } catch (error) {
     if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
       throw new FundingOutputMissing('a file of its _meta.json');

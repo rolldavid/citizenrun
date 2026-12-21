@@ -29,6 +29,7 @@ import { readStageRows } from './inputs.ts';
 import { cycleOfDate, cycleStart } from './period.ts';
 import { PrivateTxnLineSchema } from './platforms.ts';
 import { deletePostedFilings, fetchPostedFiling } from './posted.ts';
+import { carryOwnSpendingFiles } from './raw-own-spending.ts';
 import type { PostedFilingRequest } from './posted.ts';
 import { line23FromRaw } from './status.ts';
 import { RawCheckLineSchema, RawCommitteeOutcomeSchema } from './types.ts';
@@ -1603,6 +1604,10 @@ async function runRaw(
         checks.map((line) => RawCheckLineSchema.parse(line)),
       ),
     );
+  }
+  // The own-spending files are `money-raw --own-spending`'s; this run keeps them as they are.
+  for (const file of await carryOwnSpendingFiles(ctx, out)) {
+    files.push(file);
   }
 
   const report: RawRunReport = {

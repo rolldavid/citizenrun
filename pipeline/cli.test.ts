@@ -309,6 +309,7 @@ describe('the command line', () => {
         'money-lobbying',
         'money-window',
         'money-state-due',
+        'money-spending-purposes',
         'money-exports pull',
         'money-state',
         'money-categories',

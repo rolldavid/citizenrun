@@ -50,6 +50,7 @@ describe('readSchedules', () => {
       '07 13 * * *',
       '17 12 * * *',
       '47 */6 * * *',
+      '27 13 * * *',
     ]);
     expect(entry('pipeline-money.yml', 'promote')?.gate).toBeNull();
     expect(cronsOf(schedules, 'pipeline-crawl-daily.yml', 'crawl')).toEqual(['17 4 * * *']);
