@@ -209,7 +209,12 @@ import {
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
-import { isMta, mtaDay, readMta, type MtaTarget } from '../sources/state-local-rosters/mi-mta.ts';
+import {
+  isMta,
+  mtaDays,
+  readMtaGroups,
+  type MtaTarget,
+} from '../sources/state-local-rosters/mi-mta.ts';
 import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
 import {
   IL_CIRCUIT_CLERKS,
@@ -3028,7 +3033,13 @@ async function runRosters(
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
         ((state === 'IA' || state === 'SC') &&
           leagueRotation(ctx.today, stored?.payload.outcomes, state).missing) ||
-        (state === 'MI' && mtaRotation(ctx.today, stored?.payload.outcomes).missing) ||
+        (state === 'MI' &&
+          mtaRotation(
+            ctx.today,
+            stored?.payload.outcomes,
+            stored?.payload.attempted_at,
+            stored?.read_at,
+          ).missing) ||
         (state === 'TX' && txTaxRotation(ctx.today, stored?.payload.outcomes).missing) ||
         (state === 'TX' &&
           txCourtPeriod(ctx.today) &&
@@ -3081,7 +3092,12 @@ async function runRosters(
         }
       }
       if (state === 'MI') {
-        for (const key of mtaRotation(ctx.today, stored?.payload.outcomes).skip) {
+        for (const key of mtaRotation(
+          ctx.today,
+          stored?.payload.outcomes,
+          stored?.payload.attempted_at,
+          stored?.read_at,
+        ).skip) {
           skip.add(key);
           retry.delete(key);
         }
@@ -3103,6 +3119,15 @@ async function runRosters(
           ? municipalMayorTargets({ units, refs: input.refs, records: titles }, state)
           : [],
       );
+      // A host stop may leave some groups unread. Keep their old receipts,
+      // including the original dates, without marking them attempted today.
+      if (state === 'MI') {
+        for (const key of mtaDays) {
+          if (reads.some((r) => r.directory === key)) continue;
+          skip.add(key);
+          retry.delete(key);
+        }
+      }
       const attemptedAt: Record<string, string> = {};
       const retriedOn: Record<string, string> = {};
       const readerChecks: NonNullable<StoredDirectories['reader_checks']> = {};
@@ -3871,14 +3896,8 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
         reads.push({ kind: 'failed', directory: municipal });
       }
     }
-    const mta = state === 'MI' ? mtaDay(ctx.today) : undefined;
-    if (mta && !skip.has(mta) && michigan.length) {
-      try {
-        reads.push(await readMta(ctx, michigan));
-      } catch {
-        reads.push({ kind: 'failed', directory: mta });
-      }
-    }
+    if (state === 'MI' && michigan.length)
+      appendAll(reads, await readMtaGroups(ctx, michigan, skip));
     const tax = state === 'TX' ? taxDay(ctx.today) : undefined;
     if (tax && !skip.has(tax) && taxTargets.length) {
       try {

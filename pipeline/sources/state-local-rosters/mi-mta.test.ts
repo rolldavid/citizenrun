@@ -21,6 +21,7 @@ import {
   mtaRoles,
   mtaRows,
   readMta,
+  readMtaGroups,
 } from './mi-mta.ts';
 
 const today = '2026-12-20',
@@ -224,12 +225,25 @@ it('rotates seven disjoint groups on the weekly schedule and stops the whole hos
   expect(mtaDay(today)).toBe(mtaGroup(township.fips));
   expect(mtaGroup('500')).toBeUndefined();
   expect(mtaRotation(today).missing).toBe(true);
-  expect(mtaRotation(today, { [directory]: 'ok' }).missing).toBe(false);
+  expect(mtaRotation(today, { [directory]: 'ok' }).missing).toBe(true);
+  expect(mtaRotation(today, Object.fromEntries(mtaDays.map((k) => [k, 'ok']))).missing).toBe(false);
+  expect(mtaRotation('2028-11-07').skip).toHaveLength(7);
+  for (const status of ['refused', 'ok_partly_refused', 'terms_refused'])
+    expect(mtaRotation(today, { [directory]: status }).skip).toHaveLength(7);
+  for (const status of ['deferred', 'fetch_error', 'format', 'failed']) {
+    expect(
+      mtaRotation(today, { [directory]: status }, { [directory]: checkedAt }).skip,
+    ).toHaveLength(7);
+    expect(mtaRotation(today, { [directory]: status }, {}, checkedAt).missing).toBe(false);
+    expect(
+      mtaRotation('2026-12-21', { [directory]: status }, { [directory]: checkedAt }).missing,
+    ).toBe(true);
+  }
   expect(mtaRotation(today, { 'mi-mta-2': 'refused' }).skip).toHaveLength(7);
   expect(retainMta('2026-12-27', { directory, read_on: today })).toBe(true);
   expect(retainMta('2026-12-28', { directory, read_on: today })).toBe(false);
 });
-it('uses only public profile URLs, excludes other weekdays and stops on a challenge', async () => {
+function runProfile() {
   const bucket = createMemoryBucket(),
     calls: string[] = [];
   const fetcher: Fetcher = {
@@ -238,7 +252,8 @@ it('uses only public profile URLs, excludes other weekdays and stops on a challe
       calls.push(req.url);
       expect(req.transientStream).toBe(true);
       expect(req.followRedirect?.(MTA)).toBe(false);
-      if (req.url === mtaProfile('00507')) return { kind: 'challenge', status: 403 };
+      if (req.url === mtaProfile('00507') || req.url === mtaProfile('00508'))
+        return { kind: 'challenge', status: 403 };
       const bytes = Buffer.from(profile());
       await consume(Readable.from([bytes]), {
         status: 200,
@@ -258,6 +273,10 @@ it('uses only public profile URLs, excludes other weekdays and stops on a challe
     },
   };
   const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+  return { ctx, calls };
+}
+it('uses only public profile URLs, excludes unselected groups and stops on a challenge', async () => {
+  const { ctx, calls } = runProfile();
   const first = [township, { ...township, fips: '00501' }];
   expect((await readMta(ctx, first)).kind).toBe('ok');
   expect(calls).toEqual([mtaProfile('00500')]);
@@ -266,4 +285,49 @@ it('uses only public profile URLs, excludes other weekdays and stops on a challe
       .kind,
   ).toBe('refused');
   expect(calls.at(-1)).toBe(mtaProfile('00507'));
+});
+
+it('sweeps the six missing groups once without renewing a fresh receipt or changing source identity', async () => {
+  const { ctx, calls } = runProfile();
+  const all = Array.from({ length: 7 }, (_, i) => ({ ...township, fips: '0050' + String(i) }));
+  const reads = await readMtaGroups(ctx, all, new Set([directory]));
+  expect(calls).toEqual(all.slice(1).map((t) => mtaProfile(t.fips)));
+  expect(reads.map((r) => r.directory)).toEqual(all.slice(1).map((t) => mtaGroup(t.fips)));
+  for (const read of reads) {
+    if (read.kind !== 'ok') throw new Error('missing group');
+    expect(read.rows).toHaveLength(5);
+    for (const row of read.rows)
+      expect(row).toMatchObject({ directory: read.directory, readOn: today });
+  }
+  expect(await readMtaGroups(ctx, all, new Set(mtaDays))).toEqual([]);
+  expect(calls).toHaveLength(6);
+  const f = model();
+  const next = '2026-12-21';
+  const rows = (mtaRows(profile(), township, next) ?? [])
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
+  expect(rows[0]).toMatchObject({ directory, read_on: next });
+  expect(mtaSeats({ ...f, rows, today: next }, null).size).toBe(5);
+  expect(mtaSeats({ ...f, rows, today: '2026-12-29' }, null).size).toBe(0);
+  expect(
+    mtaSeats({ ...f, rows: rows.map((r) => ({ ...r, directory: 'mi-mta-4' })), today: next }, null)
+      .size,
+  ).toBe(0);
+});
+it('preserves finished groups and stops all remaining work on a refusal or a deadline', async () => {
+  const { ctx, calls } = runProfile();
+  const first = { ...township, fips: '00501' };
+  const sequential = await readMtaGroups(
+    ctx,
+    [township, { ...township, fips: '00508' }, { ...township, fips: '00502' }],
+    new Set(),
+  );
+  expect(sequential.map((r) => r.kind)).toEqual(['ok', 'refused']);
+  expect(calls).toEqual([mtaProfile('00500'), mtaProfile('00508')]);
+  calls.length = 0;
+  const timed = await readMtaGroups(ctx, [township, first], new Set(), () =>
+    calls.length ? 76 * 60000 : 0,
+  );
+  expect(timed.map((r) => r.kind)).toEqual(['ok']);
+  expect(calls).toEqual([mtaProfile('00500')]);
 });

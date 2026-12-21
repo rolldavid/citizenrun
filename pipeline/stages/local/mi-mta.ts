@@ -14,21 +14,33 @@ import { officerReference } from '../../sources/state-local-rosters/officer-site
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
-// One weekday per FIPS. A refusal stops all seven batches on this host.
-export function mtaRotation(today: string, outcomes: Readonly<Record<string, string>> = {}) {
-  const held = mtaDays.some((k) =>
-    ['refused', 'terms_refused', 'ok_partly_refused'].includes(outcomes[k] ?? ''),
-  );
-  const due = held ? undefined : mtaDay(today);
+// Each group keeps its own weekly receipt. A refusal holds the host
+// for review. After a transient interruption, resume no sooner than tomorrow.
+export function mtaRotation(
+  today: string,
+  outcomes: Readonly<Record<string, string>> = {},
+  attempted: Readonly<Record<string, string>> = {},
+  fallback?: string,
+) {
+  const held =
+    !mtaDay(today) ||
+    mtaDays.some((k) => {
+      const status = outcomes[k];
+      if (!status) return false;
+      if (['refused', 'terms_refused', 'ok_partly_refused'].includes(status)) return true;
+      const day = (attempted[k] ?? fallback)?.slice(0, 10);
+      return status !== 'ok' && day !== undefined && day >= today;
+    });
   return {
-    missing: due !== undefined && outcomes[due] === undefined,
-    skip: mtaDays.filter((k) => k !== due),
+    missing: !held && mtaDays.some((k) => outcomes[k] === undefined),
+    skip: held ? mtaDays : [],
   };
 }
 export function retainMta(today: string, row: Pick<DirectoryHolder, 'read_on' | 'directory'>) {
   return (
     mtaDay(today) !== undefined &&
-    mtaDay(row.read_on) === row.directory &&
+    mtaDay(row.read_on) !== undefined &&
+    isMta(row.directory) &&
     row.read_on <= today &&
     Date.parse(today) - Date.parse(row.read_on) <= 7 * 86400000
   );

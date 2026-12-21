@@ -29929,7 +29929,7 @@
 
 - id: mi-mta-0
   kind: crawl_host
-  name: 'Michigan township officials, Thursday group'
+  name: 'Michigan township officials, FIPS group 0'
   publisher: Michigan Townships Association
   url: https://michigantownships.org/find-a-township/
   terms_url: null
@@ -29946,7 +29946,7 @@
 
 - id: mi-mta-1
   kind: crawl_host
-  name: 'Michigan township officials, Friday group'
+  name: 'Michigan township officials, FIPS group 1'
   publisher: Michigan Townships Association
   url: https://michigantownships.org/find-a-township/
   terms_url: null
@@ -29963,7 +29963,7 @@
 
 - id: mi-mta-2
   kind: crawl_host
-  name: 'Michigan township officials, Saturday group'
+  name: 'Michigan township officials, FIPS group 2'
   publisher: Michigan Townships Association
   url: https://michigantownships.org/find-a-township/
   terms_url: null
@@ -29980,7 +29980,7 @@
 
 - id: mi-mta-3
   kind: crawl_host
-  name: 'Michigan township officials, Sunday group'
+  name: 'Michigan township officials, FIPS group 3'
   publisher: Michigan Townships Association
   url: https://michigantownships.org/find-a-township/
   terms_url: null
@@ -29997,7 +29997,7 @@
 
 - id: mi-mta-4
   kind: crawl_host
-  name: 'Michigan township officials, Monday group'
+  name: 'Michigan township officials, FIPS group 4'
   publisher: Michigan Townships Association
   url: https://michigantownships.org/find-a-township/
   terms_url: null
@@ -30014,7 +30014,7 @@
 
 - id: mi-mta-5
   kind: crawl_host
-  name: 'Michigan township officials, Tuesday group'
+  name: 'Michigan township officials, FIPS group 5'
   publisher: Michigan Townships Association
   url: https://michigantownships.org/find-a-township/
   terms_url: null
@@ -30031,7 +30031,7 @@
 
 - id: mi-mta-6
   kind: crawl_host
-  name: 'Michigan township officials, Wednesday group'
+  name: 'Michigan township officials, FIPS group 6'
   publisher: Michigan Townships Association
   url: https://michigantownships.org/find-a-township/
   terms_url: null
