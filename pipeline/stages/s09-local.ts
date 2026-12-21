@@ -334,6 +334,22 @@ import {
   readNewYorkLocalityWebsites,
 } from '../sources/state-local-rosters/ny-websites.ts';
 import {
+  DE_LOCAL_WEBSITES,
+  readDelawareLocalWebsites,
+} from '../sources/state-local-rosters/de-websites.ts';
+import {
+  IA_LOCAL_WEBSITES,
+  readIowaLocalWebsites,
+} from '../sources/state-local-rosters/ia-websites.ts';
+import {
+  ND_CITY_WEBSITES,
+  readNorthDakotaCityWebsites,
+} from '../sources/state-local-rosters/nd-websites.ts';
+import {
+  RI_MUNICIPAL_WEBSITES,
+  readRhodeIslandMunicipalWebsites,
+} from '../sources/state-local-rosters/ri-websites.ts';
+import {
   WA_PDC_OFFICIALS,
   readWaPdcOfficials,
 } from '../sources/state-local-rosters/wa-pdc-officials.ts';
@@ -4528,6 +4544,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CT_OPM_FORMS.key, readCtOpmForms],
   ],
   DC: [[DC_ANC.key, readAncDirectory]],
+  DE: [[DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)]],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
     [GA_CLERKS.key, readGaClerks],
@@ -4539,7 +4556,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
   ],
   IN: [[IN_AIM.key, readInAim]],
-  IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
+  IA: [
+    ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
+    [IA_LOCAL_WEBSITES.key, (ctx) => readIowaLocalWebsites(ctx)],
+  ],
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
@@ -4550,7 +4570,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MO: [[MO_MANUAL.key, readMissouriManual]],
   MS: [[MS_DIRECTORY.key, readMississippi]],
   KS: ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
-  ND: ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
+  ND: [
+    ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
+    [ND_CITY_WEBSITES.key, (ctx) => readNorthDakotaCityWebsites(ctx)],
+  ],
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -4616,6 +4639,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SANGAMON_COMMITTEE.key, readSangamon],
     [KANE_COMMITTEE.key, readKane],
   ],
+  RI: [[RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)]],
   SC: [
     [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
     [SC_DIRECTORY.key, readScDirectory],

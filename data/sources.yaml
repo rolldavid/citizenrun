@@ -38947,3 +38947,108 @@
   notes: 'Reads active County (62), Municipality (239) and School District (174) rows from DOLA lginfo.csv (475 active units with official URLs; Last-Modified 2026-06-05), complementing sd-rosters which reads special districts from the same file. Excludes charter schools, special districts and inactive units. Feeds governing-body site discovery (B1); no personal contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-gov-local-websites
+  kind: crawl_host
+  name: 'Iowa Local Government Directory (county and city websites)'
+  publisher: 'State of Iowa'
+  url: https://www.iowa.gov/local-government
+  terms_url: https://www.iowa.gov/policies
+  terms_read_on: 2026-12-21
+  basis: 'Published by the State of Iowa under Iowa Code Chapter 22 public-records principles; the Iowa.gov policies page states all posted content is public information with no scraping, indemnification, or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  hosts: [www.iowa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.iowa.gov/local-government',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  notes: 'Official State of Iowa directory of county and major city websites read in one HTTP request. Validates every link against strict official-host and kind-consistency rules, normalizing service subpages to root origins; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-gov-city-websites
+  kind: crawl_host
+  name: 'North Dakota City Website List'
+  publisher: 'State of North Dakota'
+  url: https://www.nd.gov/government/local-government/city-website-list
+  terms_url: https://www.nd.gov/disclaimer
+  terms_read_on: 2026-12-21
+  basis: 'Published by the State of North Dakota portal; its disclaimer, privacy, and security policies state visitors need not provide personal information to view or download site information and impose no scraping, indemnification, or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of North Dakota'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ND
+  hosts: [www.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nd.gov/government/local-government/city-website-list',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  notes: 'Official State of North Dakota directory of city websites read in one HTTP request with strict official-host validation, excluding social media and shared telecom/regional subpages; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-gov-local-websites
+  kind: crawl_host
+  name: 'Delaware Counties and Incorporated Municipalities Guides'
+  publisher: 'State of Delaware'
+  url: https://delaware.gov/guides/municipalities/
+  terms_url: https://delaware.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'Official State of Delaware portal guides to Delaware counties and incorporated municipalities; the privacy policy imposes no scraping, indemnification, or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of Delaware'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: DE
+  hosts: [delaware.gov]
+  robots_decisions:
+    - {
+        url: 'https://delaware.gov/guides/municipalities/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://delaware.gov/guides/your-government/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  notes: 'Official State of Delaware guides listing all 3 counties and all 57 incorporated municipalities in two HTTP requests. Permits dedicated municipal *.delaware.gov subdomains while excluding state portal hosts and deduplicating multi-county municipalities; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ri-gov-municipal-websites
+  kind: crawl_host
+  name: 'Rhode Island Cities and Towns Directory'
+  publisher: 'State of Rhode Island'
+  url: https://www.ri.gov/towns/
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-21
+  basis: 'Official RI.gov portal directory; its copyright policy explicitly states that the compiled information presented on the site is public information and may be distributed or copied, with no indemnification or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of Rhode Island'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: RI
+  hosts: [www.ri.gov]
+  robots_decisions:
+    - { url: 'https://www.ri.gov/towns/', decision: allowed, rule: null, checked_on: 2026-12-21 }
+  fetch_class: adapter
+  notes: 'Official RI.gov directory listing all 39 Rhode Island cities and towns with explicit City/Town website links in one HTTP request. Phone number elements are never parsed or quoted; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
