@@ -12,6 +12,8 @@ import type {
   StateAdapterEntry,
   StateAdapterProfile,
   StateContributionRow,
+  StateExpenditureRow,
+  StateExpenditureTotal,
   StateFiler,
   StateMoneyAdapter,
   StateSpendingRow,
@@ -76,6 +78,16 @@ export type FakeAdapterData = {
    * kept; one filer outside every window's filers); ZX's are 1% above its rows.
    */
   summaries?: StateSummaryRow[] | null;
+  /**
+   * The itemised expenditures, coded, uncoded, under an unknown code and negative; absent or null:
+   * the adapter has no `expenditures`. Every payee is named `Fixture`.
+   */
+  expenditures?: StateExpenditureRow[] | null;
+  /**
+   * The reports' own expenditure totals; absent or null: no `expenditureTotals`. ZZ's are at or
+   * above its itemised rows (they agree); ZX's are below them by more than 0.1% (a conflict).
+   */
+  expenditureTotals?: StateExpenditureTotal[] | null;
 };
 
 /** Fixture rows with the classifier's two fields filled where left out: none, and no count. */
@@ -114,6 +126,13 @@ export function fakeProfile(state: string): StateAdapterProfile {
     nameFormat: 'first_last',
     stateNameTokens: [`FIXTURE ${state}`],
     datasets: ['wa-pdc-contributions'],
+    purposeClasses: {
+      ADV: 'advertising',
+      TRV: 'travel',
+      PRT: 'materials',
+      OTH: 'not_categorised',
+    },
+    payeeEntityClasses: { BUS: 'organisation', CMT: 'organisation', IND: 'individual' },
   };
 }
 
@@ -143,7 +162,8 @@ function inWindow(
 /**
  * A fake adapter entry over fixture data: `contributions` yields the rows of the window's filers
  * dated in the window, or, for `latest_campaign`, the rows of the window's filers whose election
- * year is the window's cycle; `spending` the same over the spending rows, absent when null;
+ * year is the window's cycle; `spending`, `expenditures` and `expenditureTotals` the same over
+ * their rows, each absent when null;
  * `summaries` every summary row whose `periodTo` lies in the window's dates, whatever its filer
  * (so the run's own filer check is exercised), absent when the data has none.
  */
@@ -198,6 +218,28 @@ export function makeFakeEntry(
           await Promise.resolve();
           for (const row of summaries) {
             if (row.periodTo >= window.from && row.periodTo <= window.to) {
+              yield row;
+            }
+          }
+        };
+      }
+      const expenditures = data.expenditures ?? null;
+      if (expenditures !== null) {
+        adapter.expenditures = async function* (_ctx: RunContext, window: StateWindow) {
+          await Promise.resolve();
+          for (const row of expenditures) {
+            if (inWindow(window, filers.get(row.filerId), row.filerId, row.date)) {
+              yield row;
+            }
+          }
+        };
+      }
+      const expenditureTotals = data.expenditureTotals ?? null;
+      if (expenditureTotals !== null) {
+        adapter.expenditureTotals = async function* (_ctx: RunContext, window: StateWindow) {
+          await Promise.resolve();
+          for (const row of expenditureTotals) {
+            if (inWindow(window, filers.get(row.filerId), row.filerId, row.periodTo)) {
               yield row;
             }
           }

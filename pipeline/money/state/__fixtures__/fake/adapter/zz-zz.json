@@ -218,5 +218,138 @@
       "contributionsCents": 5000,
       "unitemisedCents": null
     }
+  ],
+  "expenditures": [
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-1",
+      "date": "2025-03-10",
+      "amountCents": 120000,
+      "purposeCode": "ADV",
+      "purposeText": "FIXTURE RADIO SPOTS",
+      "payeeName": "Fixture Media Group LLC",
+      "payeeEntityCode": "BUS",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "date": "2025-09-10",
+      "amountCents": 80000,
+      "purposeCode": "ADV",
+      "purposeText": "FIXTURE PRINT ADVERTS",
+      "payeeName": "FIXTURE MEDIA GROUP, LLC",
+      "payeeEntityCode": "BUS",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "date": "2025-09-11",
+      "amountCents": 15000,
+      "purposeCode": "TRV",
+      "purposeText": "FIXTURE MILEAGE NOTE",
+      "payeeName": "Fixture Person",
+      "payeeEntityCode": "IND",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-3",
+      "date": "2025-10-05",
+      "amountCents": 25000,
+      "purposeCode": null,
+      "purposeText": "FIXTURE STAFF WAGES",
+      "payeeName": "Fixture Staffer",
+      "payeeEntityCode": "IND",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-3",
+      "date": "2025-10-06",
+      "amountCents": 9000,
+      "purposeCode": "ZZQ",
+      "purposeText": "FIXTURE MISC TEXT",
+      "payeeName": "Fixture Print Shop",
+      "payeeEntityCode": "BUS",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-3",
+      "date": "2025-10-07",
+      "amountCents": -4000,
+      "purposeCode": "PRT",
+      "purposeText": "FIXTURE OVERPAYMENT RETURNED",
+      "payeeName": "Fixture Print Shop",
+      "payeeEntityCode": "BUS",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-200",
+      "reportId": "R200-1",
+      "date": "2024-02-10",
+      "amountCents": 50000,
+      "purposeCode": "ADV",
+      "purposeText": "FIXTURE YARD SIGNS",
+      "payeeName": "Fixture Signs Committee",
+      "payeeEntityCode": "CMT",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-300",
+      "reportId": "R300-1",
+      "date": "2026-01-12",
+      "amountCents": 7000,
+      "purposeCode": "ADV",
+      "purposeText": "FIXTURE UNLINKED",
+      "payeeName": "Fixture Unlinked Vendor",
+      "payeeEntityCode": "BUS",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-400",
+      "reportId": "R400-1",
+      "date": "2026-02-05",
+      "amountCents": 3000,
+      "purposeCode": "TRV",
+      "purposeText": null,
+      "payeeName": null,
+      "payeeEntityCode": null,
+      "payeeZip": null
+    }
+  ],
+  "expenditureTotals": [
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-1",
+      "periodTo": "2025-06-30",
+      "totalCents": 120000
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "periodTo": "2025-09-30",
+      "totalCents": 90000
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "periodTo": "2025-09-30",
+      "totalCents": 100000
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-3",
+      "periodTo": "2025-12-31",
+      "totalCents": 34000
+    },
+    {
+      "filerId": "ZZ-F-200",
+      "reportId": "R200-1",
+      "periodTo": "2024-03-31",
+      "totalCents": 50000
+    }
   ]
 }

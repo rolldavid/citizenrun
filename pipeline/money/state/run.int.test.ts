@@ -8,6 +8,8 @@ import {
   BMoneyPersonCycleSchema,
   BMoneyReceiptSchema,
   BMoneyScopeSchema,
+  BMoneySpendingLineSchema,
+  BMoneySpendingPayeeSchema,
 } from '@citizenrun/shared/kinds';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
@@ -31,6 +33,7 @@ import { writeFakeNicknames, writeFakeStageInputs } from './__fixtures__/fake/zz
 import { readStateInputs, stateReportPaths } from '../bundle-state.ts';
 import {
   AGREEMENT_QUEUE_FILE,
+  SPENDING_AGREEMENT_QUEUE_FILE,
   STATE_TOPIC_MATCH_FILE,
   STATE_TOPIC_QUEUE_FILE,
   StateAgreementQueueFileSchema,
@@ -40,6 +43,7 @@ import {
   runMoneyState,
 } from './run.ts';
 import type { MoneyStateDeps } from './run.ts';
+import { StateSpendingAgreementQueueSchema } from './spending.ts';
 import { StateTopicMatchReportSchema } from './topics-match.ts';
 import { StateTopicQueuesSchema } from './topics.ts';
 import type { StateAdapterEntry, StateSummaryRow } from './types.ts';
@@ -197,11 +201,14 @@ describe('money-state', { timeout: 60_000 }, () => {
       'money_category_breakdowns',
       'entity_topic_links',
       'label_changes',
+      'money_spending_lines',
+      'money_spending_payees',
       'queue-state-links.json',
       'queue-state-agreement.json',
       'report-state.json',
       'queue-state-topics.json',
       'report-topic-match.json',
+      'queue-state-spending-agreement.json',
     ]);
     expect(written?.checks).toContainEqual({
       name: 'donor_table',
@@ -848,5 +855,114 @@ describe('the state run: the totals check (D-944)', () => {
     for (const name of ['FIXTURE', 'Fixture ', 'Andrew', 'Beth', 'BUILDERS', 'UNION']) {
       expect(text).not.toContain(name);
     }
+  });
+});
+
+describe('the state run: spending lines', () => {
+  it('ZZ writes spending lines that parse with BMoneySpendingLineSchema', async () => {
+    const { ctx, events } = context();
+    await loadInputs(ctx, ['ZZ']);
+    expect((await runMoneyState(ctx, 'ZZ', deps())).outcome).toBe('written');
+    const lines = await rows('ZZ', 'money_spending_lines', BMoneySpendingLineSchema);
+    expect(lines.map((l) => [l.source_key, l.basis, l.amount_cents, l.count])).toEqual([
+      ['ZZ:2024:ZZ-F-200:spend:advertising', 'filed_code', 50_000, 1],
+      ['ZZ:2026:ZZ-F-100:spend:advertising', 'filed_code', 200_000, 2],
+      ['ZZ:2026:ZZ-F-100:spend:materials', 'filed_code', 0, 1],
+      ['ZZ:2026:ZZ-F-100:spend:not_categorised', 'none', 34_000, 2],
+      ['ZZ:2026:ZZ-F-100:spend:travel', 'filed_code', 15_000, 1],
+      ['ZZ:2026:ZZ-F-400:spend:travel', 'filed_code', 3_000, 1],
+    ]);
+    for (const line of lines) {
+      expect(BMoneySpendingLineSchema.safeParse(line).success, line.source_key).toBe(true);
+      expect(line).toMatchObject({
+        scope: 'ZZ',
+        filer_kind: 'state_filer',
+        built_from: 'state_file',
+        checked_at: NOW,
+      });
+    }
+    // Each line's filer and cycle is one of the run's finance links.
+    const links = await rows('ZZ', 'finance_filer_links', BFinanceFilerLinkSchema);
+    const linked = new Set(links.map((l) => JSON.stringify([l.state_filer_id, l.cycle])));
+    for (const line of lines) {
+      expect(linked.has(JSON.stringify([line.state_filer_id, line.cycle])), line.source_key).toBe(
+        true,
+      );
+    }
+    const payees = await rows('ZZ', 'money_spending_payees', BMoneySpendingPayeeSchema);
+    expect(payees.map((p) => [p.line_source_key, p.payee_name, p.amount_cents])).toEqual([
+      ['ZZ:2024:ZZ-F-200:spend:advertising', 'Fixture Signs Committee', 50_000],
+      ['ZZ:2026:ZZ-F-100:spend:advertising', 'FIXTURE MEDIA GROUP, LLC', 200_000],
+      ['ZZ:2026:ZZ-F-100:spend:materials', 'Fixture Print Shop', 0],
+      ['ZZ:2026:ZZ-F-100:spend:not_categorised', 'Fixture Print Shop', 9_000],
+    ]);
+    expect(
+      await json('ZZ', SPENDING_AGREEMENT_QUEUE_FILE, StateSpendingAgreementQueueSchema),
+    ).toEqual([]);
+    const report = await json('ZZ', 'report-state.json', StateRunReportSchema);
+    expect(report.spending_lines).toMatchObject({
+      read: true,
+      lines_by_basis: { filed_code: 5, purpose_map: 0, none: 1 },
+      filers_by_agreement: { agrees: 2, conflict: 0, no_second_source: 1 },
+      negative_purpose: 1,
+    });
+    // No purpose text and no individual payee leaves the run, in its files or its log.
+    const written = JSON.stringify([lines, payees, report]);
+    const logged = JSON.stringify(events('money_state.spending'));
+    for (const text of [
+      'FIXTURE STAFF WAGES',
+      'FIXTURE RADIO SPOTS',
+      'Fixture Person',
+      'Fixture Staffer',
+    ]) {
+      expect(written).not.toContain(text);
+      expect(logged).not.toContain(text);
+    }
+    expect(events('money_state.spending')).toEqual([
+      expect.objectContaining({ state: 'ZZ', lines: 6, payees: 4, conflict: 0 }),
+    ]);
+  });
+
+  it('an adapter without expenditures writes no spending line', async () => {
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    const data = { ...fakeAdapterData('ZZ'), expenditures: null, expenditureTotals: null };
+    expect((await runMoneyState(ctx, 'ZZ', deps(zzWith({}, data)))).outcome).toBe('written');
+    expect(await rows('ZZ', 'money_spending_lines', BMoneySpendingLineSchema)).toEqual([]);
+    expect(await rows('ZZ', 'money_spending_payees', BMoneySpendingPayeeSchema)).toEqual([]);
+    const report = await json('ZZ', 'report-state.json', StateRunReportSchema);
+    expect(report.spending_lines.read).toBe(false);
+  });
+
+  it("itemised spending above the reports' totals is stored as a conflict and queued", async () => {
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    const data = fakeAdapterData('ZZ');
+    const lower = (data.expenditureTotals ?? []).map((t) =>
+      t.reportId === 'R100-3' ? { ...t, totalCents: 20_000 } : t,
+    );
+    expect(
+      (await runMoneyState(ctx, 'ZZ', deps(zzWith({}, { ...data, expenditureTotals: lower }))))
+        .outcome,
+    ).toBe('written');
+    const lines = await rows('ZZ', 'money_spending_lines', BMoneySpendingLineSchema);
+    for (const line of lines.filter((l) => l.state_filer_id === 'ZZ-F-100')) {
+      expect(line).toMatchObject({
+        filer_itemised_cents: 249_000,
+        second_source_cents: 240_000,
+        totals_agreement: 'conflict',
+      });
+    }
+    expect(
+      await json('ZZ', SPENDING_AGREEMENT_QUEUE_FILE, StateSpendingAgreementQueueSchema),
+    ).toEqual([
+      {
+        filerId: 'ZZ-F-100',
+        cycle: 2026,
+        itemisedCents: 249_000,
+        secondSourceCents: 240_000,
+        reportIds: ['R100-1', 'R100-2', 'R100-3'],
+      },
+    ]);
   });
 });
