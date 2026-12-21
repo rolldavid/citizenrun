@@ -8,9 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { alRules } from '@citizenrun/rules/states/al';
 import { alSpecialDistrictsPart } from '@citizenrun/rules/states/al/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -220,6 +223,111 @@ describe('Alabama special districts', () => {
         officesOf(run, key).flatMap((o) => electionsOf(run, o.slug)),
         key,
       ).toEqual([]);
+    }
+  });
+});
+
+describe('Alabama statute pass, special-district', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'al');
+  const SHELBY_FIRE_09 =
+    'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09';
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: alRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 240_000);
+
+  function trusteesEntry() {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === 'shelby-county-fire-district-trustees');
+    if (found === undefined) {
+      throw new Error('no Shelby County fire district entry');
+    }
+    return found;
+  }
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office for ${jurisdictionKey}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function powerIds(jurisdictionKey: string): string[] {
+    const slug = onlyOffice(jurisdictionKey).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug).map((p) => p.power_id);
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('key: shelby-county-fire-district-trustees');
+    expect(text).toContain('Ala. Code § 45-58-140.09(e)');
+  });
+
+  it('a district board with no quoted power takes no power rows', () => {
+    // The fire trustees' powers (45-58-140 to 45-58-140.14) are not written until their section
+    // pages are read, and `fire-district-board` has no national default, so the office carries no
+    // power row; an unclassified district's placeholder (`special-district-other`, no default)
+    // carries none either.
+    expect(trusteesEntry().powers).toEqual([]);
+    expect(onlyOffice(COMMUNITY_WEST_FIRE).office_type_id).toBe('fire-district-board');
+    expect(powerIds(COMMUNITY_WEST_FIRE)).toEqual([]);
+    for (const key of UNCLASSIFIED) {
+      expect(onlyOffice(key).placeholder, key).toBe(true);
+      expect(powerIds(key), key).toEqual([]);
+    }
+    // The appointed blocks give no office, so no power row.
+    for (const key of APPOINTED) {
+      expect(officesOf(merged, key), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 45-58-140.09(a): elected on the second Tuesday of September of each even year, "to take
+    // office on October 1, of that year".
+    const start = trusteesEntry().term_start;
+    expect(start).toEqual({
+      value: { month: 10, day: 1, nth_weekday: null, year_offset: 0 },
+      source_url: SHELBY_FIRE_09,
+      quote:
+        'The fire districts shall conduct the elections for board membership on the second Tuesday of September of every even year, to take office on October 1, of that year and every four years thereafter.',
+      citation: 'Ala. Code § 45-58-140.09(a)',
+    });
+    if (start !== null) {
+      expect(termStartDate(start.value, 2026)).toBe('2026-10-01');
+      expect(termStartDate(start.value, 2028)).toBe('2028-10-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 45-58-140.09(e): the trustees "shall not be entitled to any compensation", only expenses.
+    const office = onlyOffice(COMMUNITY_WEST_FIRE);
+    expect([
+      office.pay_kind,
+      office.pay_amount_cents,
+      office.pay_period,
+      office.pay_annual_cents,
+      office.pay_max_cents,
+      office.pay_max_period,
+    ]).toEqual(['none', 0, 'year', 0, null, null]);
+    const pay = trusteesEntry().pay;
+    expect(pay !== null && 'kind' in pay ? [pay.source_url, pay.citation] : pay).toEqual([
+      SHELBY_FIRE_09,
+      'Ala. Code § 45-58-140.09(e)',
+    ]);
+    // A placeholder stands for a board whose selection is not known: no pay column is set.
+    for (const key of UNCLASSIFIED) {
+      const p = onlyOffice(key);
+      expect([p.pay_kind, p.pay_amount_cents, p.pay_max_cents], key).toEqual([null, null, null]);
     }
   });
 });
