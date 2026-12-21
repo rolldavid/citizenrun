@@ -139,6 +139,10 @@ import { KY_COURTS, readKyCourts } from '../sources/state-local-rosters/ky-court
 import { kyCourtSeats } from './local/ky-courts.ts';
 import { ohSeats } from './local/oh-courts.ts';
 import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
+import {
+  CO_DOLA_WEBSITES,
+  readCoDolaWebsites,
+} from '../sources/state-local-rosters/co-dola-websites.ts';
 import { coSeats } from './local/co-courts.ts';
 import {
   wvOffices,
@@ -257,6 +261,7 @@ import {
 } from '../sources/state-local-rosters/nj-sussex.ts';
 import { sussexSeats } from './local/nj-sussex.ts';
 import { NJ_DCA, njPeriod, readNjMayors } from '../sources/state-local-rosters/nj-mayors.ts';
+import { NJ_GOV_WEBSITES, readNjWebsites } from '../sources/state-local-rosters/nj-websites.ts';
 import { isSiteKey, siteDay, sitesFor } from '../sources/state-local-rosters/officer-sites.ts';
 import { unitHosts } from '../sources/state-local-rosters/official-site.ts';
 import { readOfficerSite } from '../sources/state-local-rosters/site-officers.ts';
@@ -487,6 +492,7 @@ import {
   readVaSheriffs,
   vaSheriffPeriod,
 } from '../sources/state-local-rosters/va-sheriffs.ts';
+import { VA_GOV_WEBSITES, readVaWebsites } from '../sources/state-local-rosters/va-websites.ts';
 import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
   CLARK_PCOS,
@@ -4513,7 +4519,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
   ],
-  CO: [[CO_COURTS.key, readCoCourts]],
+  CO: [
+    [CO_COURTS.key, readCoCourts],
+    [CO_DOLA_WEBSITES.key, readCoDolaWebsites],
+  ],
   CT: [
     ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
     [CT_OPM_FORMS.key, readCtOpmForms],
@@ -4551,6 +4560,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   NJ: [
     [NJ_DCA, readNjMayors],
     [SUSSEX_COMMITTEE.key, readSussex],
+    [NJ_GOV_WEBSITES.key, readNjWebsites],
   ],
   KY: [
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
@@ -4627,6 +4637,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
     [VA_CIRCUIT.key, readVaCircuit],
     [VA_SHERIFFS.key, readVaSheriffs],
+    [VA_GOV_WEBSITES.key, readVaWebsites],
   ],
   VT: [
     ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),

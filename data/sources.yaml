@@ -38893,3 +38893,57 @@
   hosts: [www.sdaco.org]
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-gov-websites
+  kind: crawl_host
+  name: 'County and Municipal Web Sites'
+  publisher: 'State of New Jersey'
+  url: https://www.nj.gov/nj/gov/county/localgov.shtml
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-21
+  basis: 'Section F of NJ.gov Legal Statement & Disclaimers permits anyone to view, copy or distribute State information without obligation unless restricted. Only unit names, kinds and official website URLs are read.'
+  licence_spdx: null
+  attribution: 'State of New Jersey'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  notes: 'Single-page A-Z directory of New Jersey county and municipal websites (559 local government units in one HTTP request); excludes police, fire, EMS, utility authority, clerk, sheriff and social-media links. Feeds governing-body site discovery (B1); no personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-gov-websites
+  kind: crawl_host
+  name: 'Local Government Directory'
+  publisher: 'Commonwealth of Virginia'
+  url: https://www.virginia.gov/local-government/
+  terms_url: https://www.virginia.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'Published by the Commonwealth of Virginia; the privacy policy grants permission to make fair use of website contents and disclaims any contractual obligation. Only locality names, type codes and official website URLs are read.'
+  licence_spdx: null
+  attribution: 'Commonwealth of Virginia'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: VA
+  hosts: [www.virginia.gov]
+  notes: 'Single-page directory of all 95 counties, 38 independent cities and 190 towns with official web sites (323 local units in one HTTP request; Last-Modified 2026-08-04); excludes tourism fallback links on virginia.org. Feeds governing-body site discovery (B1); no personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-dola-websites
+  kind: crawl_host
+  name: 'Colorado Local Governments Directory (Municipalities, Counties and School Districts)'
+  publisher: 'Colorado Department of Local Affairs'
+  url: https://storage.googleapis.com/co-publicdata/lginfo.csv
+  terms_url: null
+  terms_read_on: null
+  basis: "Published by the Colorado Department of Local Affairs as public data: each local government's name, type, active status and official website URL."
+  licence_spdx: null
+  attribution: 'Colorado Department of Local Affairs'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: CO
+  hosts: [storage.googleapis.com]
+  notes: 'Reads active County (62), Municipality (239) and School District (174) rows from DOLA lginfo.csv (475 active units with official URLs; Last-Modified 2026-06-05), complementing sd-rosters which reads special districts from the same file. Excludes charter schools, special districts and inactive units. Feeds governing-body site discovery (B1); no personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
