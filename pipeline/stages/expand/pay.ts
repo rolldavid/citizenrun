@@ -121,6 +121,7 @@ export async function readPayInputs(
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */
 export type DraftOfficeForPay = {
   readonly state?: string;
+  readonly census_active?: boolean | null;
   readonly body_size?: number | null;
   readonly source_key: string;
   readonly template_key?: string;

@@ -69,6 +69,7 @@ export type FallbackPlan = {
 
 /** Where an entry's offices are made. */
 export type EntryTarget = {
+  readonly censusActive?: boolean | null;
   readonly jurisdictionKey: string;
   readonly jurisdictionName: string;
   readonly jurisdictionKind: OfficeRefRow['jurisdiction_kind'];
@@ -478,6 +479,7 @@ export function entryOffices(
     const joined = officePay({
       office: {
         state: ctx.state,
+        census_active: target.censusActive ?? null,
         source_key: identity,
         body_size: ref.body_size,
         template_key: entry.key,
@@ -784,6 +786,7 @@ export function unitOffices(
     return { ...none, outcome: 'not_elected' };
   }
   const target: EntryTarget = {
+    censusActive: unit.censusActive,
     jurisdictionKey: unit.key,
     jurisdictionName: unit.name,
     jurisdictionKind: unit.kind,

@@ -55,7 +55,56 @@ export type VerifiedSchedule = {
   readonly proof: Partial<Record<ServicePart, StatuteMark>>;
 };
 
+// RSMo 65.230 distinguishes the first meeting of the month from
+// each later meeting. The trustee has additional ex officio duties
+// compensated by a separate formula. Do not collapse those into caps.
+function missouriMeetingLimits(
+  row: StatutePayRow,
+  office: DraftOfficeForPay,
+  s: ServiceSchedule,
+): boolean {
+  const clerk =
+    office.template_key === 'township-clerk' &&
+    row.key === 'mo-township-clerk-meetings' &&
+    office.office_type_id === 'township-officer' &&
+    office.title === office.unit_name + ' Clerk';
+  const board =
+    office.template_key === 'township-board' &&
+    row.key === 'mo-township-board-meetings' &&
+    office.office_type_id === 'township-board' &&
+    office.title === office.unit_name + ' Board Members';
+  return (
+    (clerk || board) &&
+    office.state === 'MO' &&
+    office.jurisdiction_kind === 'township' &&
+    office.census_active === true &&
+    /^census:\d{6}$/u.test(office.jurisdiction_key) &&
+    office.unit_name.endsWith(' township') &&
+    s.source_url === 'https://revisor.mo.gov/main/OneSection.aspx?section=65.230' &&
+    s.effective_from === '2005-08-28' &&
+    s.review_through === '2027-03-31' &&
+    s.base.kind === 'up_to' &&
+    s.base.period === 'day' &&
+    s.base.amount_cents === 5000 &&
+    s.base.quote.includes(
+      'a maximum amount of fifty dollars per day for the first meeting each month',
+    ) &&
+    s.alternate.kind === 'up_to' &&
+    s.alternate.period === 'meeting' &&
+    s.alternate.amount_cents === 2000 &&
+    s.alternate.quote.includes(
+      'a maximum amount of twenty dollars for each meeting thereafter during the month',
+    ) &&
+    s.supplement === undefined &&
+    s.claim === undefined &&
+    s.expenses === undefined &&
+    s.effective.quote.includes('28 Aug 2005') &&
+    s.eligibility.quote.includes('necessarily devoted') &&
+    s.limits.quote.includes('shall not include pay received for attending monthly meetings')
+  );
+}
 function exactOffice(row: StatutePayRow, office: DraftOfficeForPay, s: ServiceSchedule): boolean {
+  if (row.state === 'MO') return missouriMeetingLimits(row, office, s);
   if (
     row.state !== 'MS' ||
     row.key !== 'ms-county-election-commissioners' ||
