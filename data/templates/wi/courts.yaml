@@ -373,7 +373,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -441,7 +456,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -509,7 +539,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -577,7 +622,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -645,7 +705,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -713,7 +788,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -781,7 +871,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -849,7 +954,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -917,7 +1037,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -985,7 +1120,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1053,7 +1203,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1121,7 +1286,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1189,7 +1369,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1257,7 +1452,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1325,7 +1535,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1393,7 +1618,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1461,7 +1701,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1529,7 +1784,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1597,7 +1867,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1665,7 +1950,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1733,7 +2033,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1801,7 +2116,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1869,7 +2199,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -1937,7 +2282,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2005,7 +2365,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2073,7 +2448,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2141,7 +2531,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2209,7 +2614,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2277,7 +2697,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2345,7 +2780,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2413,7 +2863,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2481,7 +2946,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2549,7 +3029,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2617,7 +3112,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2685,7 +3195,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2753,7 +3278,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2821,7 +3361,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2889,7 +3444,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -2957,7 +3527,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3025,7 +3610,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3093,7 +3693,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3161,7 +3776,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3229,7 +3859,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3297,7 +3942,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3365,7 +4025,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3433,7 +4108,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3501,7 +4191,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3569,7 +4274,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3637,7 +4357,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3705,7 +4440,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3773,7 +4523,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3841,7 +4606,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3909,7 +4689,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -3977,7 +4772,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4045,7 +4855,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4113,7 +4938,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4181,7 +5021,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4249,7 +5104,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4317,7 +5187,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4385,7 +5270,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4453,7 +5353,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4521,7 +5436,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4589,7 +5519,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4657,7 +5602,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4725,7 +5685,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4793,7 +5768,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4861,7 +5851,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4929,7 +5934,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
@@ -4997,7 +6017,22 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5.pdf'
       quote: 'No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/973.01'
+        quote: 'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.'
+        citation: 'Wis. Stat. 973.01(1)'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/799.44'
+        quote: 'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.'
+        citation: 'Wis. Stat. 799.44(1)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/70.47(13)'
+        quote: 'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings'
+        citation: 'Wis. Stat. 70.47(13)'
     pay: null
     pay_range: null
     benefits: null
