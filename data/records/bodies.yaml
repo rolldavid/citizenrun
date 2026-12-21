@@ -1820,7 +1820,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legis.wisconsin.gov/assembly/acc/assembly-chief-clerk-staff/
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1838,7 +1838,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legis.wisconsin.gov/senate/scc/about/overview/
   coverage: votes
   coverage_reason: null
   stage_target: listed

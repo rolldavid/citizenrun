@@ -1,0 +1,94 @@
+# DATA-records-motion-rules
+# The source has two kinds of Senate vote event. A roll call from the Senate's own vote record carries
+# each senator's vote and its question in capitals ("PASSAGE", "CONCURRENCE", "ADOPTION", "PASS
+# NOTWITHSTANDING OBJECTIONS OF GOVERNOR", "PARTIAL VETO ITEM A-1"). An entry of the bill's history
+# carries only the tally, written as the Journal writes it ("Senate Amendment 1 rejected, Ayes 18,
+# Noes 15"), and most of those entries are votes of a committee, the committee on Senate Organization
+# among them (waiving the public hearing, Senate Rule 18 (1m); making a proposal available for
+# scheduling or a special order). On third reading the question is "Shall the bill pass" or "Shall
+# the bill be concurred in" (Senate Rule 38 (1)): concurrence is the Senate's passage of an Assembly
+# proposal. A vote on an item of a partially vetoed bill decides that item, not the bill (Senate Rule
+# 70 (2)); a vote to pass a bill vetoed in its entirety passes it. Tabling disposes of a matter only
+# for the time being (Senate Rule 65); nonconcurrence in an Assembly amendment is a refusal to agree.
+body: wi-senate
+version: '2026.1'
+rules:
+  - id: wi-senate-committee-report
+    match:
+      {
+        question_pattern: '^Report (?:[a-z]|Senate ).*\b(?:by|recommended by) (?:the )?(?:Joint )?[Cc]ommittee on .+, Ayes \d+[,.] Noes \d+\.?$',
+      }
+    kind: committee
+  - id: wi-senate-joint-survey-committee-report
+    match:
+      {
+        question_pattern: '^Report of [Jj]oint [Ss]urvey [Cc]ommittee on .+, Ayes \d+[,.] Noes \d+\.?$',
+      }
+    kind: committee
+  - id: wi-senate-senate-organization-action
+    match:
+      {
+        question_pattern: '^(?:Public hearing requirement waived|Withdrawn from .+ and made Available for Scheduling|Made a special order of business .+) by (?:the )?committee on Senate Organization\b.*$',
+      }
+    kind: committee
+  - id: wi-senate-committee-rereferral
+    match: { question_pattern: '^Referred to .+ by Committee on .+, Ayes \d+, Noes \d+$' }
+    kind: committee
+  - id: wi-senate-amendment-rejected-tabled-or-adopted
+    match:
+      {
+        question_pattern: '^Senate (?:Substitute )?Amendment \d+(?: to (?:Assembly|Senate) (?:Substitute )?Amendment \d+)* (?:rejected|laid on table|adopted), Ayes \d+, Noes \d+$',
+      }
+    kind: amendment
+  - id: wi-senate-nonconcur-in-assembly-amendment
+    match:
+      {
+        question_pattern: '^Assembly (?:Substitute )?Amendment \d+(?: to (?:Assembly|Senate) (?:Substitute )?Amendment \d+)* nonconcurred in, Ayes \d+, Noes \d+$',
+      }
+    kind: procedure
+  - id: wi-senate-partial-veto-item
+    match:
+      {
+        question_pattern: '^(?:PARTIAL VETO (?:ITEM|PART) .+|Passed partial veto as it relates to .+)$',
+      }
+    kind: procedure
+  - id: wi-senate-decision-of-the-chair
+    match: { question: 'SHALL THE DECISION OF THE CHAIR STAND' }
+    kind: procedure
+  - id: wi-senate-suspend-rules-call-the-question-and-return
+    match:
+      {
+        question_pattern: '^(?:SUSPEND (?:THE )?RULES(?: TO .+)?|(?:MOVE TO )?CALL THE QUESTION|RETURN TO AMENDABLE STAGE)$',
+      }
+    kind: procedure
+  - id: wi-senate-reconsideration
+    match:
+      {
+        question_pattern: '^Motion for reconsideration of the vote by which .+, Ayes \d+, Noes \d+$',
+      }
+    kind: procedure
+  - id: wi-senate-refer-withdraw-or-refuse
+    match:
+      {
+        question_pattern: '^(?:Referred to committee on .+|Refused to (?:refer to|withdraw from|suspend rules to withdraw from) committee on .+|Refused to amend the motion to refer to .+), Ayes \d+, Noes \d+$',
+      }
+    kind: procedure
+  - id: wi-senate-concur-in-assembly-amendment
+    match:
+      {
+        question_pattern: '^Assembly (?:Substitute )?Amendment \d+(?: to (?:Assembly|Senate) (?:Substitute )?Amendment \d+)* concurred in, Ayes \d+, Noes \d+$',
+      }
+    kind: passage
+  - id: wi-senate-passage
+    match: { question: 'PASSAGE', measure_types: [bill, joint_resolution] }
+    kind: passage
+  - id: wi-senate-concurrence
+    match: { question: 'CONCURRENCE', measure_types: [bill, joint_resolution] }
+    kind: passage
+  - id: wi-senate-adoption-of-resolution
+    match: { question: 'ADOPTION', measure_types: [resolution, joint_resolution] }
+    kind: passage
+  - id: wi-senate-pass-over-veto
+    match: { question: 'PASS NOTWITHSTANDING OBJECTIONS OF GOVERNOR', measure_types: [bill] }
+    kind: passage
+default: unknown

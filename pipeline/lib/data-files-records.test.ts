@@ -181,6 +181,8 @@ describe('the record reference files', () => {
       'vt-house',
       'vt-senate',
       'wa-house',
+      'wi-house',
+      'wi-senate',
       'wv-house',
       'wv-senate',
     ]);
