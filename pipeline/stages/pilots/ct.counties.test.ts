@@ -6,21 +6,33 @@
 // compact rows of stage 1 (every unit of the state, and its nine TIGER county-equivalents, the
 // planning regions), it checks the family's share of the full-state check: the state holds no unit
 // of the kind this family writes, and the county-equivalents are districts of the state, never units.
+// The statute pass block (D-942) checks, on the merged template and its expansion over the party
+// family's saved units (two planning regions) and the municipal family's (towns and cities), that
+// the family still has no entry for a statute power, a default or a term start to attach to, and that
+// the only county sets are the probate districts, whose members are towns and never a county.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ctRules } from '@citizenrun/rules/states/ct';
 import { ctCountiesPart } from '@citizenrun/rules/states/ct/counties';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { loadPilotUnits, runPilotExpansion } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
 
+const TODAY = '2026-12-15';
+const NOW = new Date('2026-12-15T12:00:00.000Z');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ct');
+const FIXTURES = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ct');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ct', 'counties.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ct', 'counties');
 
@@ -200,5 +212,106 @@ describe('Connecticut counties, the family share of the full-state check', () =>
     ]);
     const unitNames = new Set(units.map((unit) => unit.name));
     expect(regions.filter((r) => unitNames.has(r.name))).toEqual([]);
+  });
+});
+
+describe('Connecticut statute pass, county', () => {
+  /** The two planning regions of the party family's capture: TIGER county-equivalents of the state. */
+  const REGIONS = ['tiger:county:09110', 'tiger:county:09170'];
+
+  let merged: StateTemplate;
+  let partyUnits: PilotUnits;
+  let party: PilotRun;
+  let municipal: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'CT',
+      officeTypeIds,
+      powerIds,
+      rules: ctRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = result.template;
+    partyUnits = await loadPilotUnits(join(FIXTURES, 'party'));
+    const expand = async (units: PilotUnits) =>
+      runPilotExpansion({ templatePath: TEMPLATE, rules: ctRules, units, today: TODAY, now: NOW });
+    party = await expand(partyUnits);
+    municipal = await expand(await loadPilotUnits(join(FIXTURES, 'municipal')));
+  }, 180_000);
+
+  it('the merged template has no county entry for a statute power, default or term start', () => {
+    // No county government since 1960 (Conn. Gen. Stat. § 6-2a) and no elected county office, so
+    // statute powers, the national defaults they replace and a term start have no county entry.
+    expect(merged.government_types.filter((type) => type.kind === 'county')).toEqual([]);
+    const entries = [
+      ...merged.government_types.flatMap((type) => type.offices),
+      ...merged.statewide,
+      ...merged.legislature,
+      ...merged.special_districts.flatMap((block) => block.offices),
+      ...merged.party_committee.offices,
+    ];
+    expect(entries.length).toBeGreaterThan(0);
+    expect(entries.filter((entry) => COUNTY_TYPES.has(entry.office_type))).toEqual([]);
+    expect(merged.county_pay).toBe('local');
+  });
+
+  it('the only county sets are probate districts of towns, never a county', () => {
+    // The courts family's probate districts are the state's only county sets: each member is a
+    // ten-digit county subdivision GEOID (a town), never a five-digit county GEOID, and every entry
+    // on a set is a judge of probate, never an office of this family.
+    expect(merged.county_sets.length).toBeGreaterThan(0);
+    for (const set of merged.county_sets) {
+      expect(set.id).toMatch(/^court-probate-/);
+      for (const member of set.counties) {
+        expect(member).toMatch(/^09\d{8}$/);
+      }
+    }
+    const onSets = [
+      ...merged.government_types.flatMap((type) => type.offices),
+      ...merged.statewide,
+      ...merged.special_districts.flatMap((block) => block.offices),
+    ].filter((entry) => entry.district?.county_union !== undefined);
+    expect(onSets.map((entry) => entry.district?.county_union).sort()).toEqual(
+      merged.county_sets.map((set) => set.id).sort(),
+    );
+    expect([...new Set(onSets.map((entry) => entry.office_type))]).toEqual(['trial-judge']);
+  });
+
+  it('the planning regions and the towns expand to no county office', () => {
+    // The saved party units hold two planning regions as county-level districts of the state.
+    expect(
+      partyUnits.districts
+        .filter((d) => d.source_key.startsWith('tiger:county:'))
+        .map((d) => [d.source_key, d.level, d.jurisdiction_key]),
+    ).toEqual(REGIONS.map((key) => [key, 'county', 'state:CT']));
+    for (const run of [party, municipal]) {
+      expect(run.expand.offices.length).toBeGreaterThan(0);
+      expect(run.expand.offices.filter((o) => COUNTY_TYPES.has(o.office_type_id))).toEqual([]);
+      // Nothing sits on a planning region itself: the party family's town committees stand on
+      // their own approximate districts, one per region and party (PIPE-expand step 6).
+      expect(run.expand.offices.filter((o) => REGIONS.includes(o.district_key))).toEqual([]);
+      // Every power row belongs to an office of another family; none to a county office.
+      const typeOf = new Map(run.expand.offices.map((o) => [o.slug, o.office_type_id]));
+      expect(run.expand.officePowers.length).toBeGreaterThan(0);
+      expect(
+        run.expand.officePowers.filter((p) => {
+          const type = typeOf.get(p.office_key);
+          return type === undefined || COUNTY_TYPES.has(type);
+        }),
+      ).toEqual([]);
+    }
+    const approx = party.expand.offices.filter((o) => o.district_key.startsWith('county_approx:'));
+    expect([...new Set(approx.map((o) => o.office_type_id))]).toEqual(['party-precinct-committee']);
+    expect([...new Set(approx.map((o) => o.district_key))].sort()).toEqual([
+      'county_approx:party:CT:09110:democratic',
+      'county_approx:party:CT:09110:republican',
+      'county_approx:party:CT:09170:democratic',
+      'county_approx:party:CT:09170:republican',
+    ]);
   });
 });
