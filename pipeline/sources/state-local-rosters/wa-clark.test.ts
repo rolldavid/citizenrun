@@ -90,6 +90,30 @@ describe('Clark County public party directory', () => {
     const result = clarkRoster(roster(), matches, today);
     if (result.kind !== 'ok') throw Error('Expected current roster');
     expect(result.rows.map((r) => [r.seat, r.holder?.full])).toEqual([['100', 'Alex Example']]);
+    const formattedMatches = new Map([
+      ['100', 'ALEX R. "AL" EXAMPLE'],
+      ['101', 'Robin D. Example'],
+      ['102', 'Casey Example Jr'],
+    ]);
+    const formattedEntries = roster().map((r) =>
+      r.seat === '101'
+        ? { ...r, name: 'Robin Robert Example' }
+        : r.seat === '102'
+          ? { ...r, name: 'Casey Example, Jr.' }
+          : r,
+    );
+    const corroborated = clarkRoster(formattedEntries, formattedMatches, today);
+    if (corroborated.kind !== 'ok') throw Error('Expected formatted roster');
+    expect(corroborated.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['100', 'Alex Example'],
+      ['102', 'Casey Example, Jr.'],
+    ]);
+    const dupKeyEntries = roster().map((r) =>
+      r.seat === '101' ? { ...r, name: 'Alex R. Example' } : r,
+    );
+    expect(clarkRoster(dupKeyEntries, new Map([['100', 'Alex Example']]), today).kind).toBe(
+      'format',
+    );
     const row = result.rows[0];
     const saved = row && directoryHolderOf(row);
     if (!saved) throw Error('Expected saved holder');

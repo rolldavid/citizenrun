@@ -74,10 +74,20 @@ describe('Texas current party precinct directories', () => {
     const read = txChairRows(
       harris,
       html,
-      csv.replace('1130,', '130,').replace('1131,Avery,', '1131,Vacant,'),
+      csv
+        .replace('1130,', '130,')
+        .replace('1131,Avery,', '1131,Vacant,')
+        .replace('1132,Avery,Examplefb', '1132,Maria,de los Santos')
+        .replace('1133,Avery,Examplefc', '1133,Pat ‘Sam’,Examplefc'),
       today,
     );
     expect(read.kind === 'ok' && read.rows.length).toBe(454);
+    expect(read.kind === 'ok' && read.rows.find((r) => r.seat === '1132')?.holder?.full).toBe(
+      'Maria de los Santos',
+    );
+    expect(read.kind === 'ok' && read.rows.find((r) => r.seat === '1133')?.holder?.full).toBe(
+      'Pat ‘Sam’ Examplefc',
+    );
   });
   it('withholds both sides of duplicates, resignation, unknown, contact and placeholder lines', () => {
     const { html, csv } = sample(bexar);

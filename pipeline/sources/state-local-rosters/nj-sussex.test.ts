@@ -77,6 +77,8 @@ describe('Sussex clerk district pairs', () => {
     expect(JSON.stringify(rows)).not.toContain('ignore-contact');
     expect(accepted(fixture('Casey Quill'))).toHaveLength(2);
     expect(accepted(fixture('Casey Quill, Jr.'))).toHaveLength(2);
+    expect(accepted(fixture('  Casey  Quill '))).toHaveLength(2);
+    expect(accepted(fixture('Maria de los Santos'))).toHaveLength(2);
     for (const bad of [
       fixture('Casey Quill', 'REP'),
       fixture('Avery Meadow'),

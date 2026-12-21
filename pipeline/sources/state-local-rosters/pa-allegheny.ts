@@ -162,7 +162,8 @@ export function readAlleghenyPage(html: string, today: string, now: Date): Direc
     names = new Map<string, number>();
   for (const s of seats) {
     if (s.vacant !== (s.fullName === null)) return null;
-    const holder = s.fullName && holderName(s.fullName);
+    const full = s.fullName === null ? null : words(s.fullName);
+    const holder = full && holderName(full);
     const key = holder && nameKey(holder.first, holder.last);
     if (key) names.set(key, (names.get(key) ?? 0) + 1);
     if (s.ward === null || s.district === null) {
@@ -198,7 +199,7 @@ export function readAlleghenyPage(html: string, today: string, now: Date): Direc
           s.committeeName,
           s.ward,
           s.district,
-          s.fullName,
+          words(s.fullName),
           today,
           stamp.slice(0, 10),
         );

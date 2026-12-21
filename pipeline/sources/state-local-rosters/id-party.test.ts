@@ -133,7 +133,15 @@ describe('Certified Idaho precinct results and public current rosters', () => {
       '"Tay" Sample',
     ])
       expect(idPartyPage(ada, html.replace('Taylor Sample', bad), day)).toEqual([]);
-    for (const valid of ['Taylor Sample, Jr.', 'Taylor "Tay" Sample', 'Taylor “Tay” Sample, III'])
+    for (const valid of [
+      'Taylor Sample, Jr.',
+      'Taylor "Tay" Sample',
+      'Taylor “Tay” Sample, III',
+      "Taylor 'Tay' Sample",
+      'Taylor ‘Tay’ Sample',
+      'Taylor (Tay) Sample',
+      'Maria de los Santos',
+    ])
       expect(idPartyPage(ada, html.replace('Taylor Sample', valid), day)?.[0]?.holder?.full).toBe(
         valid,
       );
@@ -211,6 +219,27 @@ describe('Certified Idaho precinct results and public current rosters', () => {
         ],
       }),
     ).toMatchObject([{ name: 'Taylor “Tay” Sample, Jr.', rosterParty: 'democratic' }]);
+    const singleQuoted = idPartyPage(
+      ada,
+      adaPage().replace('Taylor Sample', 'Taylor ‘Tay’ Sample'),
+      day,
+    )?.[0];
+    const singleRow = singleQuoted && directoryHolderOf(singleQuoted);
+    if (!singleRow) throw Error('missing single-quoted fixture');
+    expect(
+      idPartySeats({
+        ...input,
+        read: { ...input.read, payload: { ...input.read.payload, rows: [singleRow] } },
+        results: [
+          {
+            ...win,
+            candidates: [
+              { name: "Taylor 'Tay' Sample", party: 'democratic', winner: true, votes: 10 },
+            ],
+          },
+        ],
+      }),
+    ).toMatchObject([{ name: 'Taylor ‘Tay’ Sample', rosterParty: 'democratic' }]);
     expect(
       placeDirectoryRows({
         ...input.read.payload,

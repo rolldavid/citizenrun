@@ -113,7 +113,7 @@ export function sussexGroups(pages: readonly (readonly PdfItem[])[], day: string
       const nearby = items.filter((i) => Math.abs(i.y - a.y) <= 2);
       const party = nearby.filter((i) => i.x === 94);
       const matches = nearby.filter((i) => i.x === 174);
-      const value = matches[0]?.str;
+      const value = words(matches[0]?.str ?? '');
       const row =
         party.length === 1 && party[0]?.str === 'DEM' && matches.length === 1 && value
           ? value === 'VACANCY'

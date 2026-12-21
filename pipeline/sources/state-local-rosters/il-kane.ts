@@ -3,6 +3,7 @@
 // person are independently corroborated in the current two-year cycle (10 ILCS
 // 5/7-8(b)). Never fill an empty roster seat with a candidate or election result.
 import { load } from 'cheerio';
+import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
@@ -126,15 +127,18 @@ function agrees(holder: HolderName, printed: string) {
     !candidate ||
     !holder.first ||
     !holder.last ||
-    candidate.first?.toUpperCase() !== holder.first.toUpperCase() ||
-    candidate.last?.toUpperCase() !== holder.last.toUpperCase() ||
-    candidate.suffix !== holder.suffix ||
-    candidate.nickname ||
-    holder.nickname
+    !candidate.first ||
+    !candidate.last ||
+    nameKey(candidate.first, null) !== nameKey(holder.first, null) ||
+    nameKey(null, candidate.last) !== nameKey(null, holder.last) ||
+    candidate.suffix !== holder.suffix
   )
     return false;
-  const a = holder.middle?.toUpperCase().replaceAll('.', ''),
-    b = candidate.middle?.toUpperCase().replaceAll('.', '');
+  if (holder.nickname && candidate.nickname) {
+    if (nameKey(holder.nickname, null) !== nameKey(candidate.nickname, null)) return false;
+  }
+  const a = nameKey(holder.middle, null)?.replaceAll(' ', '') ?? '',
+    b = nameKey(candidate.middle, null)?.replaceAll(' ', '') ?? '';
   return !a || !b || a === b || ((a.length === 1 || b.length === 1) && a[0] === b[0]);
 }
 
@@ -173,18 +177,31 @@ function cycle(primaryHtml: string, novemberHtml: string) {
     if (!loc) continue;
     const key = loc.code + party;
     if (!codes.has(loc.code) || eligible.has(key)) return null;
-    const lines = $(h).parent().find('table.results tr');
-    const cells = lines.first().children('td');
-    const person = words(cells.eq(0).text()),
-      votes = words(cells.eq(1).text());
+    const lines = $(h).parent().find('table.results tr').toArray();
     const suffix = ' (' + party + ')';
+    let winner: { name: string; votes: number } | null = null;
+    let tie = false;
+    let valid = lines.length > 0;
+    for (const tr of lines) {
+      const cells = $(tr).children('td');
+      const person = words(cells.eq(0).text());
+      const votesText = words(cells.eq(1).text());
+      if (cells.length !== 3 || !person || !/^\d+(?:,\d{3})*$/u.test(votesText)) {
+        valid = false;
+        break;
+      }
+      const votes = Number(votesText.replaceAll(',', ''));
+      if (!winner || votes > winner.votes) {
+        winner = { name: person, votes };
+        tie = false;
+      } else if (votes === winner.votes) {
+        tie = true;
+      }
+    }
     eligible.set(
       key,
-      lines.length === 1 &&
-        cells.length === 3 &&
-        person.endsWith(suffix) &&
-        /^[1-9]\d*$/u.test(votes)
-        ? person.slice(0, -suffix.length)
+      valid && !tie && winner && winner.votes > 0 && winner.name.endsWith(suffix)
+        ? winner.name.slice(0, -suffix.length)
         : null,
     );
   }

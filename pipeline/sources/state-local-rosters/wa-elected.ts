@@ -195,8 +195,9 @@ export function waElectedCsv(s: WaElectedSource, bytes: Uint8Array, day: string)
   let n = 0;
   for (const fields of data) {
     if (fields[0] !== 'PRECINCT') continue;
-    const [, rawSeat, race, term, length, full, , , , , preference, status, outcome] = fields;
+    const [, rawSeat, race, term, length, rawFull, , , , , preference, status, outcome] = fields;
     const seat = words(rawSeat ?? '');
+    const full = words(rawFull ?? '');
     if (!seat || !race) return null;
     const party =
       race === officeTitle(s, 'democratic')

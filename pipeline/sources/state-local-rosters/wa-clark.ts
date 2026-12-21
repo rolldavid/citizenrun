@@ -1,6 +1,7 @@
 // The county identifies the current party directory separately from its
 // election downloads. Require both. A ballot record cannot supply a holder.
 import { createHash } from 'node:crypto';
+import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { parse } from 'csv-parse/sync';
@@ -15,7 +16,7 @@ import {
   readFailure,
   words,
 } from './types.ts';
-import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource, HolderName } from './types.ts';
 import { inClallamTerm } from './wa-pco.ts';
 
 const county = 'https://clark.wa.gov/elections/precinct-committee-officers';
@@ -235,6 +236,28 @@ const quote = (seat: string, name: string, dem: boolean) =>
   dem
     ? [publicTitle, name, sheetRole + seat].join(' … ')
     : [heading, 'PCO ' + seat, name].join(' … ');
+function agrees(holder: HolderName, ballot: string) {
+  const candidate = holderName(ballot);
+  if (
+    !candidate ||
+    !holder.first ||
+    !holder.last ||
+    !candidate.first ||
+    !candidate.last ||
+    nameKey(candidate.first, null) !== nameKey(holder.first, null) ||
+    nameKey(null, candidate.last) !== nameKey(null, holder.last) ||
+    candidate.suffix !== holder.suffix
+  )
+    return false;
+  if (holder.nickname && candidate.nickname) {
+    if (nameKey(holder.nickname, null) !== nameKey(candidate.nickname, null)) return false;
+  }
+  const a = nameKey(holder.middle, null)?.replaceAll(' ', '') ?? '',
+    b = nameKey(candidate.middle, null)?.replaceAll(' ', '') ?? '';
+  return !a || !b || a === b || ((a.length === 1 || b.length === 1) && a[0] === b[0]);
+}
+const unavailable =
+  /\b(?:vacan\w*|open|unfilled|resigned|deceased|pending|unknown|interim|acting)\b/iu;
 export function clarkRoster(
   entries: readonly Entry[],
   matches: ReadonlyMap<string, string>,
@@ -253,6 +276,8 @@ export function clarkRoster(
   const seats = new Set<string>();
   const seen = new Set<string>(),
     repeated = new Set<string>();
+  const seenKeys = new Set<string>(),
+    repeatedKeys = new Set<string>();
   let last = '';
   for (const [i, { seat, page, name }] of entries.entries()) {
     if (
@@ -267,17 +292,29 @@ export function clarkRoster(
     const lower = name.toLowerCase();
     if (seen.has(lower)) repeated.add(lower);
     seen.add(lower);
+    const parsed = name ? holderName(name) : null;
+    const personKey = parsed && nameKey(parsed.first, parsed.last);
+    if (personKey) {
+      if (seenKeys.has(personKey)) repeatedKeys.add(personKey);
+      seenKeys.add(personKey);
+    }
   }
   const keep: DirectoryRow[] = [];
   let unread = 0;
   for (const { seat, page, name } of entries) {
     if (!name) continue;
     const holder = holderName(name);
+    const ballot = matches.get(seat);
+    const personKey = holder && nameKey(holder.first, holder.last);
     if (
       !holder ||
+      !personKey ||
       holder.full !== name ||
-      matches.get(seat) !== name ||
-      repeated.has(name.toLowerCase())
+      unavailable.test(name) ||
+      !ballot ||
+      !agrees(holder, ballot) ||
+      repeated.has(name.toLowerCase()) ||
+      repeatedKeys.has(personKey)
     ) {
       unread++;
       continue;

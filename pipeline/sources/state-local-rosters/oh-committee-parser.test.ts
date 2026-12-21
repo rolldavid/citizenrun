@@ -118,15 +118,26 @@ describe('Ohio public central committee report', () => {
     ] as const)
       expect(parseCommittee(page(card.replace(from, to)), day).rows).toEqual([]);
   });
-  it('accepts generational suffixes and quoted nicknames without allowing multi-person commas', () => {
+  it('accepts generational suffixes, nicknames and full-year timestamps without allowing multi-person commas', () => {
     for (const name of [
       'Alex Example, Jr.',
       'Alex "Al" Example',
       'Alex “Al” Example, III',
+      "Alex 'Al' Example",
+      'Alex ‘Al’ Example',
+      'Alex (Al) Example',
+      'Maria de los Santos',
     ] as const) {
       const result = parseCommittee(page(card.replace('Alex Example', name)), day);
       expect(result.rows).toMatchObject([{ party: 'democratic', precinct: 'EXAMPLE A', name }]);
     }
+    expect(parseCommittee(page(card).replace('12/17/26', '12/17/2026'), day)).toMatchObject({
+      asOf: '2026-12-17',
+      counts: { accepted: 1 },
+    });
+    expect(
+      parseCommittee(page(card.replace('Alex Example', 'Alex (D) Example')), day).rows,
+    ).toEqual([]);
   });
 });
 

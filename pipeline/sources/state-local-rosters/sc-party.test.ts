@@ -62,12 +62,13 @@ describe('South Carolina Democratic county chairs', () => {
         good +
           card('Second', 'Lee Sample', 'NAME: Lee Sample', 'Chair') +
           card('Third', 'Pat "Sam" Fixture', 'Pat “Sam” Fixture') +
-          card('Fourth', 'Pat “O’Brien” Fixture, Jr.', 'Pat "O\'Brien" Fixture, Jr.'),
+          card('Fourth', 'Pat “O’Brien” Fixture, Jr.', 'Pat "O\'Brien" Fixture, Jr.') +
+          card('Fifth', 'Pat ‘Sam’ Fixture', "Name: Pat 'Sam' Fixture"),
       ),
       day,
     );
     if (read.kind !== 'ok') throw Error('unread fixture');
-    expect(read.rows).toHaveLength(4);
+    expect(read.rows).toHaveLength(5);
     expect(read.rows[0]).toMatchObject({
       unit: { kind: null, state: 'SC', name: row.unit_name, county: 'Fixture County' },
       holder: { full: 'Alex Example', last: 'Example' },

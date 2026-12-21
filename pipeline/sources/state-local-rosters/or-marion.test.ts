@@ -151,6 +151,18 @@ describe('Marion County PCPs', () => {
     const r = { first: 'Gale', last: 'Hill', tag: 'Rep', code: '311' };
     expect(marionRows({ democratic: [], republican: [r] }, day)[0]?.asOf).toBe('2026-09-18');
     expect(approved([r])).toEqual([]);
+    const padded = marionPage(
+      [
+        ...header,
+        item(20, 713, '  Jamie  '),
+        item(78, 713, ' de los Santos '),
+        item(181, 713, '311 DEM'),
+      ],
+      'democratic',
+    );
+    expect(approved(padded ?? [])).toMatchObject([
+      { holder: { full: 'Jamie de los Santos' }, seat: '311' },
+    ]);
   });
   it('retains service facts without contact data or inferring a term date from election or appointment', () => {
     expect(rows).toHaveLength(2);

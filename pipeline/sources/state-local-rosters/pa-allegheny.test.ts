@@ -139,6 +139,12 @@ describe('Allegheny public precinct roster', () => {
     expect(
       parse([first, vacant, { ...second, ward: null, district: null, office: 'Secretary' }]),
     ).toHaveLength(1);
+    expect(
+      parse([
+        { ...first, fullName: '  Avery  Quill ' },
+        { ...second, fullName: 'Maria de los Santos' },
+      ])?.map((r) => r.holder?.full),
+    ).toEqual(['Avery Quill', 'Maria de los Santos']);
     for (const invalid of [
       [first],
       [first, first],

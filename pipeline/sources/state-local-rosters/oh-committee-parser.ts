@@ -158,7 +158,7 @@ export function parseCommittee(
   const rows: CommitteeRow[] = [];
   const stamps = [
     ...words($('body').text()).matchAll(
-      /The Elected Official Information was last updated: (\d\d?\/\d\d?\/\d\d) (?:0?[1-9]|1[0-2]):[0-5]\d:[0-5]\d [AP]M/gu,
+      /The Elected Official Information was last updated: (\d\d?\/\d\d?\/(?:20)?\d\d) (?:0?[1-9]|1[0-2]):[0-5]\d:[0-5]\d [AP]M/gu,
     ),
   ];
   const asOf = date(stamps[0]?.[1] ?? '');
@@ -188,7 +188,7 @@ export function parseCommittee(
     const person = fields.first();
     const line = words(person.text());
     const member =
-      /^((?:[\p{L}.’'-]+|["“][\p{L}'’.-]+["”])(?: (?:[\p{L}.’'-]+|["“][\p{L}'’.-]+["”]))*(?:, (?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI))?) \(([DR])\)( \*Appointed\*)?$/u.exec(
+      /^((?:[\p{L}.’'-]+|["“][\p{L}'’.-]+["”]|['‘][\p{L}'’.-]+['’]|\([\p{L}'’.-]{2,}\))(?: (?:[\p{L}.’'-]+|["“][\p{L}'’.-]+["”]|['‘][\p{L}'’.-]+['’]|\([\p{L}'’.-]{2,}\)))*(?:, (?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI))?) \(([DR])\)( \*Appointed\*)?$/u.exec(
         line,
       );
     let key: ReturnType<typeof seat>;
