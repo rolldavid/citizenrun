@@ -4,14 +4,14 @@
 // 2015; the adapter takes that link from the page on each run (its download number is the page's
 // own) and streams the file through the fetcher without storing it. The file names each
 // recipient committee as the Board registers it, "<candidate> <office> Committee", which gives the
-// filer's chamber and candidate; it names no district, no election year and no report. An
-// organisation's or party unit's row keeps its name as filed; an individual's row (a lobbyist's
-// too) becomes part of an in-memory total per filer, contributor class and category: the name and
-// ZIP code are hashed and the employer classified inside the reading function, then dropped
-// (12b invariant 6; D-946). The Board publishes no report summary file, so the adapter has no
-// `summaries` and every person cycle reads `no_second_source` (D-944). No row carries a
-// per-report link: every Minnesota row links to the scope's `state_site_url` (D-583). Only the
-// columns named below are ever read from a row (INV-75, INV-86).
+// filer's chamber or statewide office and candidate; it names no district, no election year and
+// no report. An organisation's or party unit's row keeps its name as filed; an individual's row
+// (a lobbyist's too) becomes part of an in-memory total per filer, contributor class and
+// category: the name and ZIP code are hashed and the employer classified inside the reading
+// function, then dropped (12b invariant 6; D-946). The Board publishes no report summary file,
+// so the adapter has no `summaries` and every person cycle reads `no_second_source` (D-944). No
+// row carries a per-report link: every Minnesota row links to the scope's `state_site_url`
+// (D-583). Only the columns named below are ever read from a row (INV-75, INV-86).
 import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
 import { load } from 'cheerio';
@@ -73,6 +73,22 @@ export const MN_CHAMBER_OFFICES: Readonly<Record<string, Chamber>> = {
   House: 'house',
   Senate: 'senate',
 };
+/**
+ * The office words of a recipient committee's registered name for the statewide offices, each
+ * with the office type the Minnesota templates give the office (STATE_SCOPE_STATEWIDE_TYPES): the
+ * governor (whose committee the lieutenant governor shares), the attorney general, the secretary
+ * of state, the state auditor, and the justices and judges of the Supreme Court and the Court of
+ * Appeals. A district court judge's committee ("Dist Court") names a trial court, no statewide
+ * office.
+ */
+export const MN_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  Gov: 'governor',
+  'Atty Gen': 'attorney-general',
+  'Sec of State': 'secretary-of-state',
+  'State Aud': 'statewide-executive-other',
+  'Sup Court': 'state-appellate-judge',
+  'App Court': 'state-appellate-judge',
+};
 /** The receipt type of a contribution; every other receipt type is dropped and counted. */
 export const MN_CONTRIBUTION_RECEIPT_TYPES: readonly string[] = ['Contribution'];
 /** The receipt types that are not contributions, by the reason each is dropped. */
@@ -109,7 +125,12 @@ export const MN_TEXT_COLUMNS = {
 const REG_NUM = /^[0-9]{1,10}$/u;
 const YEAR = /^[0-9]{4}$/u;
 const SOURCE_DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/u;
-const CHAMBER_COMMITTEE = /^(.*\S)\s+(House|Senate)\s+Committee$/u;
+/** The office words, the longest first, as one alternation of a regular expression. */
+const OFFICE_WORDS = [...Object.keys(MN_CHAMBER_OFFICES), ...Object.keys(MN_STATEWIDE_OFFICES)]
+  .sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0))
+  .map((word) => word.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&').replace(/ /gu, '\\s+'))
+  .join('|');
+const SEAT_COMMITTEE = new RegExp(`^(.*\\S)\\s+(${OFFICE_WORDS})\\s+Committee$`, 'u');
 
 /** Which optional columns a read may take: the counting columns and the employer. */
 export type MnReadable = { readonly count: boolean; readonly employer: boolean };
@@ -222,6 +243,14 @@ export const mnCfbProfile: StateAdapterProfile = {
     );
     return key === undefined ? null : (MN_CHAMBER_OFFICES[key] ?? null);
   },
+  statewideOfficeOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const words = officeText.trim().replace(/\s+/gu, ' ').toUpperCase();
+    const key = Object.keys(MN_STATEWIDE_OFFICES).find((office) => office.toUpperCase() === words);
+    return key === undefined ? null : (MN_STATEWIDE_OFFICES[key] ?? null);
+  },
   termYears: null,
   // The file lists each report's rows as last filed and names no report or amendment.
   duplicateRule: 'none',
@@ -284,11 +313,14 @@ export function parseMnDate(text: string): string | null {
   return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === iso ? iso : null;
 }
 
-/** A recipient committee's registered name read as a chamber seat: the office word and the candidate. */
+/**
+ * A recipient committee's registered name read as a chamber or statewide seat: the office words
+ * and the candidate.
+ */
 export function mnRecipientSeat(
   name: string,
 ): { readonly officeText: string; readonly candidateName: string } | null {
-  const match = CHAMBER_COMMITTEE.exec(name.trim().replace(/\s+/gu, ' '));
+  const match = SEAT_COMMITTEE.exec(name.trim().replace(/\s+/gu, ' '));
   if (match === null) {
     return null;
   }
@@ -384,9 +416,10 @@ export function addRecipient(names: RecipientNames, recipient: MnRecipient): voi
 }
 
 /**
- * The chamber filers: per registration number the name with most rows (on a tie the one with the
- * latest receipt, then the first in byte order), listed when that name is a House or Senate
- * committee's. Ascending `filerId`; `variants` counts the other names of the listed filers.
+ * The chamber and statewide filers: per registration number the name with most rows (on a tie the
+ * one with the latest receipt, then the first in byte order), listed when that name is a House,
+ * Senate or statewide office committee's. Ascending `filerId`; `variants` counts the other names
+ * of the listed filers.
  */
 export function mnFilersOf(names: RecipientNames): { filers: StateFiler[]; variants: number } {
   const filers: StateFiler[] = [];
@@ -403,7 +436,11 @@ export function mnFilersOf(names: RecipientNames): { filers: StateFiler[]; varia
       }
     }
     const seat = chosen === null ? null : mnRecipientSeat(chosen.name);
-    if (seat === null || mnCfbProfile.chamberOf(seat.officeText) === null) {
+    if (
+      seat === null ||
+      (mnCfbProfile.chamberOf(seat.officeText) === null &&
+        (mnCfbProfile.statewideOfficeOf?.(seat.officeText) ?? null) === null)
+    ) {
       continue;
     }
     variants += byName.size - 1;
