@@ -169,6 +169,9 @@ describe('PA school and education rules', () => {
     expect(petition?.closesTime).toBeNull();
     expect(petition?.signatures?.value).toEqual({ kind: 'fixed', count: 10 });
     expect(petition?.signatures?.citation.citation).toBe('25 P.S. § 2872.1(35)');
+    expect(petition?.signatures?.citation.quote).toBe(
+      '(35) School director: Ten. (36) All other public and party offices: Ten.',
+    );
     expect(petition?.fee?.value).toEqual({ kind: 'none' });
     expect(petition?.whereToFile?.value).toBe('the county board of elections');
   });

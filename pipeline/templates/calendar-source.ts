@@ -12,3 +12,12 @@ export function calendarSource(state: string, url: string): string {
   const m = publicPage.exec(url);
   return m?.[1] && m[2] ? nyPdfPrefix + m[1] + m[2] + '/' : url;
 }
+
+// The Assembly indexes this amended, unconsolidated Election Code by enactment year.
+// Its § 107 includes the amendment of July 11, 2022 (P.L.1577, No.88).
+// https://www.palegis.us/statutes/unconsolidated/law-information?actNum=0320&sessInd=0&sessYr=1937
+export function isCurrentAct(state: string, raw: string): boolean {
+  return (
+    state === 'PA' && raw === 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+  );
+}
