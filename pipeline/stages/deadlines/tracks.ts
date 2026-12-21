@@ -198,7 +198,12 @@ export function tracksFor(input: TrackInput): TrackResult {
       continue;
     }
     // A fee of `none` is a real 0; a percent of unknown pay is null (00 section 4.5).
-    const feeCents = out.fee === null ? null : evaluateFee(out.fee.value, office);
+    // Florida ss. 99.092(1) and 105.031(3) use 12 times the monthly salary
+    // authorized on the July 1 immediately before qualifying. Chapter 99 also
+    // excludes special qualification pay. OfficeRef has no such rate evidence.
+    // Keep the percentage in the rules and leave direct fee notices alone.
+    const needsJulyRate = state === 'FL' && out.fee?.value.kind === 'percent_of_annual_pay';
+    const feeCents = out.fee === null || needsJulyRate ? null : evaluateFee(out.fee.value, office);
     const limit = petitionLimit(state, out);
     const signatures =
       out.signatures === null || limit !== null
