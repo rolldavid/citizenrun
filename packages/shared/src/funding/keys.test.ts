@@ -484,3 +484,76 @@ describe('topic keys', () => {
     );
   });
 });
+
+describe('local scopes', () => {
+  it('a local money row key parses with its scope', () => {
+    const parts: MoneyRowKeyParts = {
+      form: 'state',
+      state: 'ZZ-TOWN',
+      cycle: 2025,
+      stateFilerId: 'FIX:001',
+      entityKey: 'state:ZZ-TOWN:fixture-donor',
+      channel: 'state_direct',
+      position: null,
+    };
+    const key = moneyRowKey(parts);
+    expect(key).toBe('ZZ-TOWN:2025:FIX:001:state:ZZ-TOWN:fixture-donor:state_direct');
+    expect(parseMoneyRowKey(key)).toEqual(parts);
+    expect(
+      parseMoneyRowKey('ZZ-TOWN:2025:FIX001:state:ZZ-TOWN:fixture-donor:state_ie:oppose'),
+    ).toEqual({
+      form: 'state',
+      state: 'ZZ-TOWN',
+      cycle: 2025,
+      stateFilerId: 'FIX001',
+      entityKey: 'state:ZZ-TOWN:fixture-donor',
+      channel: 'state_ie',
+      position: 'oppose',
+    });
+  });
+
+  it('the entity, scope, finance link and person cycle keys take a local scope', () => {
+    const entity = { kind: 'state', state: 'NY-NYC', slug: 'fixture-donor' } as const;
+    expect(entityKey(entity)).toBe('state:NY-NYC:fixture-donor');
+    expect(parseEntityKey('state:NY-NYC:fixture-donor')).toEqual(entity);
+    expect(moneyScopeKey('NY-NYC')).toBe('NY-NYC');
+    expect(parseMoneyScopeKey('CA-NF12')).toEqual({ scope: 'CA-NF12' });
+    const link = {
+      personKey: 'openstates:ocd-person/fixture',
+      filerId: 'ZZ-TOWN:FIX:1',
+      cycle: 2025,
+    };
+    expect(financeLinkKey(link)).toBe('openstates:ocd-person/fixture|ZZ-TOWN:FIX:1|2025');
+    expect(parseFinanceLinkKey(financeLinkKey(link))).toEqual(link);
+    const cycle = { personKey: 'bioguide:X000001', scope: 'ZZ-TOWN', cycle: 2025 };
+    expect(parsePersonCycleKey(personCycleKey(cycle))).toEqual(cycle);
+    const none = { ...cycle, line: 'no_committee_money' } as const;
+    expect(parseFundingNoneTargetKey(fundingNoneTargetKey(none))).toEqual(none);
+  });
+
+  it('a scope that is not federal, a state or a local scope is refused', () => {
+    for (const scope of ['NY-', 'ny-nyc', 'NY-A', 'NY-ABCDEFGHI', 'NYC-NY', 'NY_NYC', 'NY-nyc']) {
+      expect(parseMoneyScopeKey(scope)).toBeNull();
+      expect(() => moneyScopeKey(scope)).toThrow(RangeError);
+      expect(parseEntityKey(`state:${scope}:fixture-donor`)).toBeNull();
+      expect(
+        parseMoneyRowKey(`${scope}:2025:FIX001:state:ZZ:fixture-donor:state_direct`),
+      ).toBeNull();
+      expect(parseFinanceLinkKey(`bioguide:X000001|${scope}:FIX001|2025`)).toBeNull();
+      expect(parsePersonCycleKey(`bioguide:X000001|${scope}|2025`)).toBeNull();
+    }
+  });
+
+  it('the state and federal forms are unchanged', () => {
+    expect(parseMoneyScopeKey('federal')).toEqual({ scope: 'federal' });
+    expect(parseMoneyScopeKey('ZZ')).toEqual({ scope: 'ZZ' });
+    expect(parseFinanceLinkKey('bioguide:X000001|ZZ:FIX001|2025')).toEqual({
+      personKey: 'bioguide:X000001',
+      filerId: 'ZZ:FIX001',
+      cycle: 2025,
+    });
+    // A local scope's cycle is a window year, as a state's is; federal stays even.
+    expect(parsePersonCycleKey('bioguide:X000001|federal|2025')).toBeNull();
+    expect(parsePersonCycleKey('bioguide:X000001|ZZ-TOWN|2025')).not.toBeNull();
+  });
+});

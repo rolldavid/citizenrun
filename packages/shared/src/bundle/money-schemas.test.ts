@@ -2340,3 +2340,90 @@ describe('the spending lines and payees (D-942 O-O)', () => {
     expect(BMoneySpendingLineSchema.safeParse({ ...SPEND_LINE, scope: 'zz' }).success).toBe(false);
   });
 });
+
+describe('local scopes', () => {
+  const LOCAL = 'ZZ-TOWN';
+  const localDonor = {
+    ...DONOR_ENTITY,
+    entity_type: 'state_donor',
+    scope: LOCAL,
+    source_key: `state:${LOCAL}:fixture-donor`,
+    fec_committee_id: null,
+    fec_committee_type: null,
+    fec_designation: null,
+    fec_org_type: null,
+    is_lobbyist_registrant: null,
+    is_conduit: null,
+    is_platform: null,
+    is_major: null,
+    major_channel: null,
+    major_cycle: null,
+    major_amount_cents: null,
+  };
+  const localReceipt = {
+    ...DIRECT_RECEIPT,
+    source_key: `${LOCAL}:2025:FIX001:state:${LOCAL}:fixture-donor:state_direct`,
+    scope: LOCAL,
+    cycle: 2025,
+    channel: 'state_direct',
+    entity_key: `state:${LOCAL}:fixture-donor`,
+    committee_id: null,
+    recipient_committee_id: null,
+    state_filer_id: 'FIX001',
+    recipient_kind: 'campaign',
+    amount_net_cents: 150_000,
+    gross_cents: 150_000,
+    voids_cents: 0,
+    refunds_cents: 0,
+    refund_source: null,
+    voids_unloaded_cents: null,
+    count: 2,
+    built_from: 'state_file',
+    max_single_cents: null,
+    through: '2025-06-30',
+    source_files: null,
+    source_url: 'https://money.example.test/report/1',
+    filer_status: 'complete',
+  };
+  const rows: [string, z.ZodType, Record<string, unknown>][] = [
+    ['donor_entities', BDonorEntitySchema, localDonor],
+    ['money_scopes', BMoneyScopeSchema, { ...STATE_SCOPE, source_key: LOCAL, scope: LOCAL }],
+    [
+      'finance_filer_links',
+      BFinanceFilerLinkSchema,
+      { ...STATE_FINANCE_LINK, source_key: `bioguide:X000001|${LOCAL}:FIX001|2025`, scope: LOCAL },
+    ],
+    ['money_receipts', BMoneyReceiptSchema, localReceipt],
+    [
+      'money_person_cycles',
+      BMoneyPersonCycleSchema,
+      { ...STATE_PERSON_CYCLE, source_key: `bioguide:X000001|${LOCAL}|2025`, scope: LOCAL },
+    ],
+  ];
+
+  it.each(rows)('a %s row of a local scope parses as a state row does', (_file, schema, row) => {
+    expect(messages(schema, row)).toEqual([]);
+  });
+
+  it.each(rows)('a %s row of scope NY- or ny-nyc fails', (_file, schema, row) => {
+    for (const scope of ['NY-', 'ny-nyc', 'NY-A', 'NY-ABCDEFGHI']) {
+      expect(messages(schema, { ...row, scope })).not.toEqual([]);
+    }
+  });
+
+  it('a local donor keyed by another scope fails the key form check', () => {
+    expect(
+      messages(BDonorEntitySchema, { ...localDonor, source_key: 'state:ZZ-TOWNX:fixture-donor' }),
+    ).toEqual(['donor_entities_key_form_check']);
+    expect(
+      messages(BDonorEntitySchema, { ...localDonor, source_key: 'state:ZZ:fixture-donor' }),
+    ).toEqual(['donor_entities_key_form_check']);
+  });
+
+  it('the state and federal forms are unchanged', () => {
+    expect(messages(BMoneyScopeSchema, STATE_SCOPE)).toEqual([]);
+    expect(messages(BMoneyScopeSchema, FEDERAL_SCOPE)).toEqual([]);
+    expect(messages(BFinanceFilerLinkSchema, STATE_FINANCE_LINK)).toEqual([]);
+    expect(messages(BMoneyPersonCycleSchema, STATE_PERSON_CYCLE)).toEqual([]);
+  });
+});

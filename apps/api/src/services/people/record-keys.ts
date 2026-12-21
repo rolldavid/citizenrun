@@ -18,7 +18,8 @@ import { recordSectionsOf } from '../records/section-gate.ts';
 
 /**
  * `PersonDetail.funding`: null while Funding does not show; else the default period of the
- * person's default money scope (federal first, else the person's state scope) when it is covered.
+ * person's default money scope (federal first, else the first state scope, else the first local
+ * scope) when it is covered.
  */
 export async function personFunding(
   tx: Db | Tx,
