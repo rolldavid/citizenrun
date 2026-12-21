@@ -1,0 +1,218 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 21:37:15.384699+00",
+      "2024-03-25 22:21:44.340055+00",
+      "{}",
+      "ocd-vote/cd873645-6c3b-419f-8c3d-084c0a830e5b",
+      "",
+      "3rd Reading",
+      "{passage}",
+      "2024-02-14",
+      "pass",
+      "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=23743"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "90003fbc-eef0-4f4f-8337-1c8d36d8d012",
+        "yes",
+        "24",
+        "ocd-vote/cd873645-6c3b-419f-8c3d-084c0a830e5b"
+      ],
+      [
+        "8c986819-0be7-4dc4-a196-9a922de41320",
+        "no",
+        "19",
+        "ocd-vote/cd873645-6c3b-419f-8c3d-084c0a830e5b"
+      ],
+      [
+        "fd325b4c-76ea-4912-bd99-930f4b74a476",
+        "other",
+        "3",
+        "ocd-vote/cd873645-6c3b-419f-8c3d-084c0a830e5b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-20 00:04:22.812126+00",
+      "2024-05-28 21:29:15.613463+00",
+      "{}",
+      "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+      "S 423",
+      "Compassionate Care Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-01-19",
+      "2024-02-27",
+      "Referred to Committee on Medical, Military, Public and Municipal Affairs",
+      "2024-02-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "928ca884-06c8-46be-b82f-294171a40fec",
+        "01/19/2023",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "76a23d14-dd60-4ebe-be8c-e72ff87dbf2c",
+        "02/10/2023",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "ae791312-851a-44ac-ac91-e9b930091c4f",
+        "02/21/2023",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "4bcbc0de-8c8e-4381-9f35-06ed73b2bf2b",
+        "02/27/2023",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "d00f51a8-ffd8-4619-9899-70f042b96675",
+        "02/07/2024",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "882aceb6-31c2-4170-bea6-7de01ccaf83e",
+        "02/07/2024-A",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "bc80bcf5-6d6b-4737-87f9-38686ff7a11d",
+        "02/08/2024",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "668ee6be-cff6-453e-91ef-b589d98f6475",
+        "02/12/2024",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "78734fa6-b985-4b5e-82ce-950612452446",
+        "02/13/2024",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "1a94fb15-9e47-46f0-9614-cd1678e54d30",
+        "02/14/2024",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "31db2ef7-d656-4a80-be03-cafe41be4d7b",
+        "02/15/2024",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "14c55372-d1c0-46ba-8420-9b18273cb852",
+        "02/20/2024",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ],
+      [
+        "aace227e-2fc6-43e8-9b23-9743784a55d7",
+        "Filed",
+        "",
+        "ocd-bill/f4567a35-f14a-4b71-baf0-f4fd1354bc75",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -86,6 +86,8 @@ const BODIES = [
   'pa-senate',
   'ri-house',
   'ri-senate',
+  'sc-house',
+  'sc-senate',
   'us-house',
   'us-senate',
   'ut-house',

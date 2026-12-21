@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-28 07:51:41.624837+00",
+      "2024-08-28 22:21:27.620427+00",
+      "{}",
+      "ocd-vote/37923bc1-36b5-4395-b4d6-8459478ad382",
+      "",
+      "Motion to Table the Bill",
+      "{passage}",
+      "2024-03-27",
+      "fail",
+      "ocd-bill/8a20f7a4-6dc8-44a7-8749-d070dc23cd01",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=24284"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "676c65d5-74fe-4cb1-875b-e5fdcd8abffd",
+        "yes",
+        "27",
+        "ocd-vote/37923bc1-36b5-4395-b4d6-8459478ad382"
+      ],
+      [
+        "d22dd4dc-2400-40eb-ba2f-75c34f07a291",
+        "no",
+        "80",
+        "ocd-vote/37923bc1-36b5-4395-b4d6-8459478ad382"
+      ],
+      [
+        "eebd487b-a8da-4f19-aeab-ae0ab147d733",
+        "other",
+        "16",
+        "ocd-vote/37923bc1-36b5-4395-b4d6-8459478ad382"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-06 19:34:11.062972+00",
+      "2024-04-03 00:26:42.923393+00",
+      "{}",
+      "ocd-bill/8a20f7a4-6dc8-44a7-8749-d070dc23cd01",
+      "H 4289",
+      "Public Institutions of Higher Learning",
+      "{bill}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-04-06",
+      "2024-04-02",
+      "Referred to Committee on Education",
+      "2024-03-28",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "47090c99-881a-4351-9a2a-2c4c3230ea72",
+        "04/06/2023",
+        "",
+        "ocd-bill/8a20f7a4-6dc8-44a7-8749-d070dc23cd01",
+        "{}",
+        ""
+      ],
+      [
+        "b55f8c22-0b55-4251-b920-7f9ef4371bd5",
+        "03/20/2024",
+        "",
+        "ocd-bill/8a20f7a4-6dc8-44a7-8749-d070dc23cd01",
+        "{}",
+        ""
+      ],
+      [
+        "4672970b-a50d-4e08-9e37-4b4ec66db8d6",
+        "03/27/2024",
+        "",
+        "ocd-bill/8a20f7a4-6dc8-44a7-8749-d070dc23cd01",
+        "{}",
+        ""
+      ],
+      [
+        "18ea9101-21c1-47bb-847f-d6bfaff2b185",
+        "03/28/2024",
+        "",
+        "ocd-bill/8a20f7a4-6dc8-44a7-8749-d070dc23cd01",
+        "{}",
+        ""
+      ],
+      [
+        "0637cc52-92fc-4d5c-a8ad-897b5cf97f82",
+        "Filed",
+        "",
+        "ocd-bill/8a20f7a4-6dc8-44a7-8749-d070dc23cd01",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
