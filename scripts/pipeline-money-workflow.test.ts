@@ -1011,6 +1011,7 @@ describe('pipeline-money.yml and the state money refresh (D-945)', () => {
     expect(workflow().concurrency).toEqual({
       group: 'pipeline-money',
       'cancel-in-progress': false,
+      queue: 'max',
     });
     for (const id of ['state-daily', 'state-due']) {
       const value = job(id);
