@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-29 09:48:59.369815+00",
+      "2026-11-01 09:46:31.75598+00",
+      "{}",
+      "ocd-vote/827816b1-1701-4485-9f74-f27ad68a6cb2",
+      "3/20/2025--Proposed Constitutional Amendment agreed to on roll call, Passed -- Needed 15 of 29 to Pass -- Yeas = 29, Nays = 0--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/21",
+      "Proposed Constitutional Amendment agreed to on roll call, Passed -- Needed 15 of 29 to Pass -- Yeas = 29, Nays = 0",
+      "{passage}",
+      "2025-03-20",
+      "pass",
+      "ocd-bill/a1d99dd2-6bda-4ebd-99b5-9b25d498806a",
+      null,
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "78e751a2-214a-4e91-8a8b-8f62692530bd",
+        "yes",
+        "29",
+        "ocd-vote/827816b1-1701-4485-9f74-f27ad68a6cb2"
+      ],
+      [
+        "163d5662-15a7-40d3-9e12-d2cbc91837b1",
+        "no",
+        "0",
+        "ocd-vote/827816b1-1701-4485-9f74-f27ad68a6cb2"
+      ],
+      [
+        "3f0db547-6b35-4d66-aaf9-2e024d4ece4b",
+        "not voting",
+        "1",
+        "ocd-vote/827816b1-1701-4485-9f74-f27ad68a6cb2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-10-29 09:37:20.475665+00",
+      "2026-10-29 09:37:20.945081+00",
+      "{}",
+      "ocd-bill/a1d99dd2-6bda-4ebd-99b5-9b25d498806a",
+      "PR 3",
+      "Declaration of Rights; right to collectively bargain",
+      "{\"constitutional amendment\"}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "2025-03-11",
+      "2026-05-29",
+      "Delivered to Secretary of State on June 3, 2026 pursuant to Vermont Constitution, Chapter II, section 72",
+      "2025-05-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a5e1be9f-0207-48a1-9705-a0907a7e5a84",
+        "As Adopted By the Senate (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/a1d99dd2-6bda-4ebd-99b5-9b25d498806a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

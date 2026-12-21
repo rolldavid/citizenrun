@@ -515,13 +515,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://dccouncil.gov/secretary/
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-02
   minutes_url: null
-  official_hosts: [lims.dccouncil.gov, dccouncil.gov]
+  official_hosts: [lims.dccouncil.gov, dccouncil.gov, lims.dccouncil.us]
   sort: 910
 - key: fl-house
   name: Florida House of Representatives
@@ -1200,7 +1200,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://nebraskalegislature.gov/divisions/clerk.php
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1470,13 +1470,19 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.oregonlegislature.gov/chief-clerk/Pages/about.aspx
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-02-01
+  window_from: 2017-01-09
   minutes_url: null
-  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov]
+  official_hosts:
+    [
+      olis.oregonlegislature.gov,
+      www.oregonlegislature.gov,
+      olis.leg.state.or.us,
+      api.oregonlegislature.gov,
+    ]
   sort: 2850
 - key: or-senate
   name: Oregon State Senate
@@ -1488,13 +1494,19 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.oregonlegislature.gov/secretary-of-senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-02-01
+  window_from: 2017-01-09
   minutes_url: null
-  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov]
+  official_hosts:
+    [
+      olis.oregonlegislature.gov,
+      www.oregonlegislature.gov,
+      olis.leg.state.or.us,
+      api.oregonlegislature.gov,
+    ]
   sort: 2860
 - key: pa-house
   name: Pennsylvania House of Representatives
@@ -1548,7 +1560,14 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [webserver.rilegislature.gov, status.rilegislature.gov, www.rilegislature.gov]
+  official_hosts:
+    [
+      webserver.rilegislature.gov,
+      status.rilegislature.gov,
+      www.rilegislature.gov,
+      votes.rilegislature.gov,
+      webserver.rilin.state.ri.us,
+    ]
   sort: 2930
 - key: ri-senate
   name: Rhode Island Senate
@@ -1566,7 +1585,14 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [webserver.rilegislature.gov, status.rilegislature.gov, www.rilegislature.gov]
+  official_hosts:
+    [
+      webserver.rilegislature.gov,
+      status.rilegislature.gov,
+      www.rilegislature.gov,
+      votes.rilegislature.gov,
+      webserver.rilin.state.ri.us,
+    ]
   sort: 2940
 - key: sc-house
   name: South Carolina House of Representatives
@@ -1650,7 +1676,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://wapp.capitol.tn.gov/apps/Directories/HouseStaff
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1668,7 +1694,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://wapp.capitol.tn.gov/apps/Directories/SenateStaff
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1722,7 +1748,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.vermont.gov/house/clerk-of-the-house
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1740,7 +1766,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.vermont.gov/senate/secretary-of-the-senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1758,13 +1784,14 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://home.wvlegislature.gov/house-clerk/
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-02-08
   minutes_url: null
-  official_hosts: [www.wvlegislature.gov, wvlegislature.gov]
+  official_hosts:
+    [www.wvlegislature.gov, wvlegislature.gov, home.wvlegislature.gov, www.legis.state.wv.us]
   sort: 3410
 - key: wv-senate
   name: West Virginia Senate
@@ -1776,13 +1803,14 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://home.wvlegislature.gov/senate-clerk/
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-02-08
   minutes_url: null
-  official_hosts: [www.wvlegislature.gov, wvlegislature.gov]
+  official_hosts:
+    [www.wvlegislature.gov, wvlegislature.gov, home.wvlegislature.gov, www.legis.state.wv.us]
   sort: 3420
 - key: wi-house
   name: Wisconsin State Assembly
@@ -1794,7 +1822,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legis.wisconsin.gov/assembly/acc/assembly-chief-clerk-staff/
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1812,7 +1840,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legis.wisconsin.gov/senate/scc/about/overview/
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1836,7 +1864,7 @@
   stage_target: listed
   window_from: 2017-01-10
   minutes_url: null
-  official_hosts: [wyoleg.gov]
+  official_hosts: [wyoleg.gov, api.wyoleg.gov, lso.wyoleg.gov]
   sort: 3450
 - key: wy-senate
   name: Wyoming Senate
@@ -1854,5 +1882,5 @@
   stage_target: listed
   window_from: 2017-01-10
   minutes_url: null
-  official_hosts: [wyoleg.gov]
+  official_hosts: [wyoleg.gov, api.wyoleg.gov, lso.wyoleg.gov]
   sort: 3460

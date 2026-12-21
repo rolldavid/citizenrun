@@ -1,0 +1,52 @@
+# DATA-records-motion-rules
+# The source writes each Senate roll call as the action it decided: "Passage", "Effective from
+# passage", "Senate concurred in House amendments and passed bill", "<sponsor> amendments rejected".
+# A vote that an act take effect from its passage, or on a date other than ninety days after it, is
+# a separate roll call on the same bill (Constitution, Article VI, Section 30; the Senate rule that
+# takes the yeas and nays on setting the effective date): it fixes the effective date and does not
+# pass the bill again. A Senate bill amended by the House is voted on again as amended, so a vote that
+# concurs, amends the House amendment, recedes or reconsiders "and passed" is the Senate's final
+# action on the bill. A motion to reject a bill on its first reading, or after an adverse committee
+# report, ends the bill when it carries.
+body: wv-senate
+version: '2026.1'
+rules:
+  - id: wv-senate-amendment
+    match:
+      {
+        question_pattern: '^(?:Floor|[A-Z][a-z''-]+) (?:amendments?|amends to (?:com\.|House) amend(?:ment|s)) (?:adopted|rejected)$',
+      }
+    kind: amendment
+  - id: wv-senate-motion-to-reject-bill
+    match: { question_pattern: '^Motion to reject bill (?:adopted|rejected)$' }
+    kind: killing
+  - id: wv-senate-effective-date
+    match: { question_pattern: '^Effective (?:from passage|[A-Z][a-z]+ \d{1,2}, \d{4})$' }
+    kind: procedure
+  - id: wv-senate-constitutional-rule-suspended
+    match: { question_pattern: '^Constitutional Rule Suspended$' }
+    kind: procedure
+  - id: wv-senate-other-motions
+    match:
+      {
+        question_pattern: '^(?:Motion (?:bill be laid over on calendar|to refer bill to [A-Z][A-Za-z ]+|to table previous motion) (?:adopted|rejected)|Ruling of chair challenged)$',
+      }
+    kind: procedure
+  - id: wv-senate-passage
+    match: { question_pattern: '^Passage$', measure_types: [bill] }
+    kind: passage
+  - id: wv-senate-passed-again
+    match:
+      {
+        question_pattern: '^Senate (?:concurred in House amendments|amended House amendment|receded|reconsidered(?: action)?) and passed(?: bill)?$',
+        measure_types: [bill],
+      }
+    kind: passage
+  - id: wv-senate-adoption-of-resolution
+    match:
+      {
+        question_pattern: '^Adopted(?: by Senate)?(?: with amended title)?$',
+        measure_types: [resolution, joint_resolution, concurrent_resolution],
+      }
+    kind: passage
+default: unknown

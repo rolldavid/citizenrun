@@ -1,0 +1,50 @@
+# DATA-records-motion-rules
+# The Legislature has one chamber. A bill is debated on General File and on Select File and passed only
+# on Final Reading (Rule 6, Secs. 3 to 9). The source writes the advance from General File as
+# "Advanced to Enrollment and Review Initial" and from Select File as "Advanced to Enrollment and Review
+# for Engrossment": each carries the bill to the next round, so neither is final action. A Final Reading
+# vote carries the count as yes-no-not voting ("Passed on Final Reading 47-1*-1"; an asterisk marks a
+# member present and not voting, recorded as nay under Rule 6, Sec. 9); a bill whose emergency clause
+# fails the two-thirds vote is put again with the clause stricken (Rule 6, Sec. 10), and both votes are
+# Final Reading votes. A vote on passage over the Governor's objections is taken under Rule 6, Sec. 11.
+# Amendments are written "<sponsor> AM<n>", floor amendments "<sponsor> FA<n>" and the Enrollment and
+# Review Committee's "ER<n>". A numbered motion ("<sponsor> MO<n> failed") is written without its
+# subject: it may be a motion to reconsider, recommit, bracket, invoke cloture, indefinitely postpone,
+# withdraw a bill or override a veto, so no numbered motion is read as final action or as ending a bill.
+body: ne-legislature
+version: '2026.1'
+rules:
+  - id: ne-legislature-amendment
+    match: { question_pattern: "^[A-Za-z][A-Za-z.,' -]* (?:AM|FA|ER)\\d+ (?:adopted|lost)$" }
+    kind: amendment
+  - id: ne-legislature-numbered-motion
+    match: { question_pattern: "^[A-Za-z][A-Za-z.,' -]* MO\\d+ (?:prevailed|adopted|failed|lost)$" }
+    kind: procedure
+  - id: ne-legislature-advance-to-enrollment-and-review
+    match:
+      {
+        question_pattern: '^(?:Advanced|Readvanced|Failed to advance) to Enrollment and Review (?:Initial|for Engrossment|for Reengrossment)$',
+      }
+    kind: procedure
+  - id: ne-legislature-return-to-select-file
+    match:
+      {
+        question_pattern: '^(?:Returned to Select File for specific amendment|Motion to return to Select File failed)$',
+      }
+    kind: procedure
+  - id: ne-legislature-veto-override
+    match:
+      {
+        question_pattern: '^(?:Failed to become law|Became law) notwithstanding the objections of the Governor \d+\*?-\d+\*?-\d+\*?$',
+      }
+    kind: passage
+  - id: ne-legislature-final-reading
+    match:
+      {
+        question_pattern: '^(?:Passed|Failed) on Final Reading(?: with Emergency Clause(?: stricken)?| for General Election)? \d+\*?-\d+\*?-\d+\*?$',
+      }
+    kind: passage
+  - id: ne-legislature-resolution-adopted
+    match: { question: 'Adopted', measure_types: [resolution] }
+    kind: passage
+default: unknown

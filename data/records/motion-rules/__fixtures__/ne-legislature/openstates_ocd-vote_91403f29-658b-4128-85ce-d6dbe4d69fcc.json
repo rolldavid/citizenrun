@@ -1,0 +1,222 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-26 19:45:05.798858+00",
+      "2026-03-26 19:45:05.798886+00",
+      "{}",
+      "ocd-vote/91403f29-658b-4128-85ce-d6dbe4d69fcc",
+      "",
+      "Motion to return to Select File failed",
+      "{passage}",
+      "2026-03-26T05:00:00+00:00",
+      "fail",
+      "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+      null,
+      "ff356d6c-1ab5-414a-afc8-8b9ed9b24736",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "13817"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "71c10685-adcf-4834-a8b8-cf9d5aaec7b4",
+        "yes",
+        "11",
+        "ocd-vote/91403f29-658b-4128-85ce-d6dbe4d69fcc"
+      ],
+      [
+        "096a33e1-5cb6-4ac5-8ae2-1bf44c017c51",
+        "no",
+        "33",
+        "ocd-vote/91403f29-658b-4128-85ce-d6dbe4d69fcc"
+      ],
+      [
+        "e11687e3-aa1b-4911-add0-cb9a60b91593",
+        "excused",
+        "2",
+        "ocd-vote/91403f29-658b-4128-85ce-d6dbe4d69fcc"
+      ],
+      [
+        "44f5f865-4ddf-48e7-a6a5-ed063184f915",
+        "absent",
+        "0",
+        "ocd-vote/91403f29-658b-4128-85ce-d6dbe4d69fcc"
+      ],
+      [
+        "24146e59-9c9b-4250-ab4b-ba29cc3e3095",
+        "abstain",
+        "3",
+        "ocd-vote/91403f29-658b-4128-85ce-d6dbe4d69fcc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 19:13:36.57355+00",
+      "2026-10-31 03:32:33.735013+00",
+      "{\"NE_REF_COM\": \"Appropriations Committee\", \"NE_REF_DATE\": \"February 02, 2026\"}",
+      "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+      "LB 1072",
+      "Provide for and change transfers from the Cash Reserve Fund and provide, change, and eliminate provisions relating to fees, funds, fund transfers, agency powers and duties, and various statutory programs",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "ff356d6c-1ab5-414a-afc8-8b9ed9b24736",
+      "2026-01-15",
+      "2026-04-17",
+      "Provisions/portions of LB844 amended into LB1072 by AM2165",
+      "2026-04-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b7999897-db3b-4526-9abf-d0632a7c7009",
+        "Introduced",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        ""
+      ],
+      [
+        "aa45e5b0-1b34-4998-91c9-3d39b62cc498",
+        "Final Reading",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        ""
+      ],
+      [
+        "6067fa24-2383-45f3-a96d-443f8bc51563",
+        "Slip Law",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        ""
+      ],
+      [
+        "3e05de85-adc3-4da3-a10e-bc1696687fe8",
+        "Appropriations AM2165 Hunt AM2591 Raybould AM2549 Cavanaugh, M. FA1040 Cavanaugh, M. FA1041 Clouse AM2558 Guereca AM2579 Storer FA1050 Rountree FA1048 Juarez AM2584 Raybould AM2554 Cavanaugh, M. FA1044 Cavanaugh, M. FA1049",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ],
+      [
+        "8efeedb6-f85a-4c61-b38a-89570f9ae74a",
+        "Storer FA1050",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ],
+      [
+        "cd0e74d2-1fa9-480f-91a6-8a994826bbae",
+        "Enrollment and Review ER146",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ],
+      [
+        "31ce6447-907c-4ab6-9e27-b2231cecd59c",
+        "Clements AM2649 Raybould AM2841 Raybould AM2810 Clements FA1077 Ballard AM2792 Cavanaugh, M. FA1059 Raybould AM2785 Lonowski AM2788 Cavanaugh, M. FA1078 Raybould AM2816 Raybould AM2814 Raybould AM2824 Cavanaugh, M. FA1079 Hansen AM2835",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ],
+      [
+        "37d6ff4c-3ed8-4a91-ac06-74e4e1f46362",
+        "Clements FA1077",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ],
+      [
+        "a871fee0-51af-4e9b-a81a-f929769ed6eb",
+        "Ballard AM2792",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ],
+      [
+        "140daa72-cdc1-40f3-981b-552057aa1bd7",
+        "Cavanaugh, M. FA1078",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ],
+      [
+        "dfe5764f-4316-4181-b7c6-0eff8d664ec5",
+        "Cavanaugh, M. FA1079",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ],
+      [
+        "304910a9-ecde-47f0-ac18-1106cbe5f5a2",
+        "Clements AM2898",
+        "",
+        "ocd-bill/bf8f924e-559e-4111-8c8d-b5c9e2c11a01",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

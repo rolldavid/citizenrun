@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-03 05:01:52.94396+00",
+      "2024-04-03 05:01:52.943987+00",
+      "{}",
+      "ocd-vote/f4ba2239-7d3f-40eb-aab1-3c90a362be4a",
+      "",
+      "to reconsider vote by which the committee amendment was tabled",
+      "{passage}",
+      "2024-04-02",
+      "fail",
+      "ocd-bill/2f9fd654-37b2-4955-86bc-5ea4930c5104",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=24353"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6c8af8e6-a347-4039-a259-8f49741214f7",
+        "yes",
+        "19",
+        "ocd-vote/f4ba2239-7d3f-40eb-aab1-3c90a362be4a"
+      ],
+      [
+        "b9b51866-6f80-4f01-af30-2be1592e060c",
+        "no",
+        "22",
+        "ocd-vote/f4ba2239-7d3f-40eb-aab1-3c90a362be4a"
+      ],
+      [
+        "da789c8e-e472-42b8-946e-df33825cc0c0",
+        "other",
+        "5",
+        "ocd-vote/f4ba2239-7d3f-40eb-aab1-3c90a362be4a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-14 20:07:11.772293+00",
+      "2024-04-03 05:01:38.532631+00",
+      "{}",
+      "ocd-bill/2f9fd654-37b2-4955-86bc-5ea4930c5104",
+      "S 533",
+      "SC Justice Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-02-14",
+      "2024-04-02",
+      "Debate interrupted",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d15ee3b3-6203-403e-9488-d83028aecffb",
+        "02/14/2023",
+        "",
+        "ocd-bill/2f9fd654-37b2-4955-86bc-5ea4930c5104",
+        "{}",
+        ""
+      ],
+      [
+        "2948a1df-f163-49f2-b895-1e91db8f3c30",
+        "03/27/2024",
+        "",
+        "ocd-bill/2f9fd654-37b2-4955-86bc-5ea4930c5104",
+        "{}",
+        ""
+      ],
+      [
+        "402287f2-fc2d-4dd8-900b-d8ecf1c6a286",
+        "03/28/2024",
+        "",
+        "ocd-bill/2f9fd654-37b2-4955-86bc-5ea4930c5104",
+        "{}",
+        ""
+      ],
+      [
+        "4a6d29ce-2687-4952-9b3d-d4eb46911e96",
+        "Filed",
+        "",
+        "ocd-bill/2f9fd654-37b2-4955-86bc-5ea4930c5104",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

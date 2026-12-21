@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-12 23:05:30.507419+00",
+      "2026-10-31 19:27:09.305479+00",
+      "{}",
+      "ocd-vote/d236a9e3-069d-4fc6-817c-84844620f2a3",
+      "",
+      "Passage",
+      "{passage}",
+      "2026-05-12T20:59:12+00:00",
+      "pass",
+      "ocd-bill/1f2eada0-a60f-407b-8b82-0774c36ca666",
+      null,
+      "aa9f3bc1-bedc-4883-bf15-958a0db378d8",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=17490"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a3ca440b-b92d-482d-9f7e-c5fcdc83253c",
+        "yes",
+        "33",
+        "ocd-vote/d236a9e3-069d-4fc6-817c-84844620f2a3"
+      ],
+      [
+        "8ec8c62e-8a96-4ac2-a58e-dde18a05f554",
+        "no",
+        "5",
+        "ocd-vote/d236a9e3-069d-4fc6-817c-84844620f2a3"
+      ],
+      [
+        "62659635-7f68-4534-8e93-c0f2977143ec",
+        "other",
+        "0",
+        "ocd-vote/d236a9e3-069d-4fc6-817c-84844620f2a3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-09 16:36:45.850572+00",
+      "2026-06-23 01:15:55.722528+00",
+      "{}",
+      "ocd-bill/1f2eada0-a60f-407b-8b82-0774c36ca666",
+      "SB 2047",
+      "AN ACT RELATING TO CRIMINAL OFFENSES -- GENERAL PROVISIONS",
+      "{bill}",
+      "{}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "aa9f3bc1-bedc-4883-bf15-958a0db378d8",
+      "2026-01-09",
+      "2026-06-22",
+      "06/22/2026 Signed by Governor",
+      "2026-06-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "08c9efca-5db4-489f-a768-bf96fa831869",
+        "2047  SUB A",
+        "",
+        "ocd-bill/1f2eada0-a60f-407b-8b82-0774c36ca666",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

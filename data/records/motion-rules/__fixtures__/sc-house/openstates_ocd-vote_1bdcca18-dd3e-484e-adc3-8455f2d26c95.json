@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 00:15:44.747175+00",
+      "2024-08-28 22:42:18.183908+00",
+      "{}",
+      "ocd-vote/1bdcca18-dd3e-484e-adc3-8455f2d26c95",
+      "",
+      "Override Veto by the Governor",
+      "{passage}",
+      "2023-06-07",
+      "pass",
+      "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=23493"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "819c9d28-ce58-4ad5-a47e-0a5d1de03e82",
+        "yes",
+        "94",
+        "ocd-vote/1bdcca18-dd3e-484e-adc3-8455f2d26c95"
+      ],
+      [
+        "001d9e69-55e4-4520-89e1-0cc7bb152e7d",
+        "no",
+        "4",
+        "ocd-vote/1bdcca18-dd3e-484e-adc3-8455f2d26c95"
+      ],
+      [
+        "02ecdffb-86ef-4744-b556-eecc6c62a6fd",
+        "other",
+        "26",
+        "ocd-vote/1bdcca18-dd3e-484e-adc3-8455f2d26c95"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 20:36:58.164891+00",
+      "2024-01-11 07:21:22.655573+00",
+      "{}",
+      "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+      "H 3890",
+      "Youthful offenders, eligibility",
+      "{bill}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-02-07",
+      "2023-06-26",
+      "Act No. 73",
+      "2023-05-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "960e3830-2e03-42ac-baee-74a79bcdfb5d",
+        "02/07/2023",
+        "",
+        "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+        "{}",
+        ""
+      ],
+      [
+        "57cd4c5e-e576-4b94-8559-f15aba1c6bf7",
+        "03/01/2023",
+        "",
+        "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+        "{}",
+        ""
+      ],
+      [
+        "3cb020c0-9699-44be-b003-16e74fc93616",
+        "04/27/2023",
+        "",
+        "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+        "{}",
+        ""
+      ],
+      [
+        "ba1305b5-6b3b-4e5a-b5f5-aa6ee06ba8de",
+        "04/27/2023-A",
+        "",
+        "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+        "{}",
+        ""
+      ],
+      [
+        "e2bf989f-b833-4043-a70d-5849d32dc7e2",
+        "05/09/2023",
+        "",
+        "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+        "{}",
+        ""
+      ],
+      [
+        "4babc35a-3a06-4056-9354-c4c43a28c215",
+        "05/11/2023",
+        "",
+        "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+        "{}",
+        ""
+      ],
+      [
+        "ce3e430d-5d02-46bc-82d4-b4e37b8b34f1",
+        "Filed",
+        "",
+        "ocd-bill/fd1ccb2d-dab7-4f8d-b809-8070b3473a10",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

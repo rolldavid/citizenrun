@@ -34,6 +34,8 @@ export const KindFileNameSchema = z.enum([
   'donor_categories',
   'money_category_breakdowns',
   'money_win_benchmarks',
+  'money_spending_lines',
+  'money_spending_payees',
   'record_bodies',
   'issue_families',
   'measures',

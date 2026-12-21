@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-12 20:54:07.251086+00",
+      "2026-01-27 08:48:59.295281+00",
+      "{}",
+      "ocd-vote/6130f160-f559-4e74-8d2e-c9034e1f61e0",
+      "",
+      "HOUSE HIGHER EDUCATION SUBCOMMITTEE: Rec. for pass by s/c ref. to  Education Committee 2/12/2025",
+      "{passage}",
+      "2025-02-12",
+      "pass",
+      "ocd-bill/7e1b50ec-c863-49ea-a7ec-7e3349da76d5",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f55684d1-43b0-4d63-9295-0d71431efc38",
+        "yes",
+        "0",
+        "ocd-vote/6130f160-f559-4e74-8d2e-c9034e1f61e0"
+      ],
+      [
+        "68a07348-3a7c-4dc6-956e-c294005747fa",
+        "no",
+        "0",
+        "ocd-vote/6130f160-f559-4e74-8d2e-c9034e1f61e0"
+      ],
+      [
+        "f4328a59-ab95-4bd0-af60-a05bc7644c44",
+        "not voting",
+        "0",
+        "ocd-vote/6130f160-f559-4e74-8d2e-c9034e1f61e0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-15 00:32:00.375769+00",
+      "2026-03-18 03:14:26.855097+00",
+      "{}",
+      "ocd-bill/7e1b50ec-c863-49ea-a7ec-7e3349da76d5",
+      "HB 148",
+      "Tennessee Higher Education Commission - As introduced, creates the Tennessee Promise completion grant special account in the state treasury for purposes of awarding completion grants to certain Tennessee Promise scholarship students; makes the four-year pilot program established by the commission to award completion grants to certain Tennessee Promise scholarship students a permanent program. - Amends TCA Title 4, Chapter 49; Title 49, Chapter 4 and Title 49, Chapter 7.",
+      "{bill}",
+      "{\"Tennessee Higher Education Commission\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-01-14",
+      "2025-04-09",
+      "Placed on s/c cal Finance, Ways, and Means Subcommittee for 4/14/2025",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f3283db2-556e-48ca-babc-14e18c98c63c",
+        "Current Version",
+        "",
+        "ocd-bill/7e1b50ec-c863-49ea-a7ec-7e3349da76d5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

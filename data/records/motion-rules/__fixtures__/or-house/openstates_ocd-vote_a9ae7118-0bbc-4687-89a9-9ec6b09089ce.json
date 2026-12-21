@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-31 20:09:09.014149+00",
+      "2023-05-31 20:09:09.014167+00",
+      "{}",
+      "ocd-vote/a9ae7118-0bbc-4687-89a9-9ec6b09089ce",
+      "",
+      "Vote reconsideration failed.",
+      "{}",
+      "2023-05-31T18:08:28+00:00",
+      "fail",
+      "ocd-bill/4413d116-c5f6-49eb-a8d5-be6da192ae69",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5e9f89d4-883e-429b-b2b0-cb7dc003a4b5",
+        "yes",
+        "23",
+        "ocd-vote/a9ae7118-0bbc-4687-89a9-9ec6b09089ce"
+      ],
+      [
+        "25072dd9-d640-4d05-85af-83b963c98d3b",
+        "no",
+        "33",
+        "ocd-vote/a9ae7118-0bbc-4687-89a9-9ec6b09089ce"
+      ],
+      [
+        "a6d37579-fecf-4a76-a1a3-6bef4b197857",
+        "absent",
+        "4",
+        "ocd-vote/a9ae7118-0bbc-4687-89a9-9ec6b09089ce"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:59.041937+00",
+      "2023-05-31 20:05:53.515666+00",
+      "{}",
+      "ocd-bill/4413d116-c5f6-49eb-a8d5-be6da192ae69",
+      "SB 437",
+      "Relating to producing food in planned communities.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T18:53:53+00:00",
+      "2023-05-31T18:08:28+00:00",
+      "Vote reconsideration failed.",
+      "2023-03-07T19:38:35+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "db991b22-7850-4945-9400-a7e9920c5bac",
+        "A-Engrossed",
+        "",
+        "ocd-bill/4413d116-c5f6-49eb-a8d5-be6da192ae69",
+        "{}",
+        ""
+      ],
+      [
+        "09eae984-745e-477c-a2e3-1ef6a5664329",
+        "Introduced",
+        "",
+        "ocd-bill/4413d116-c5f6-49eb-a8d5-be6da192ae69",
+        "{}",
+        ""
+      ],
+      [
+        "04998543-a4db-4ab8-924c-05cfc3d74a24",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/4413d116-c5f6-49eb-a8d5-be6da192ae69",
+        "{}",
+        ""
+      ],
+      [
+        "d5ce0ce4-3d1a-4078-9bea-aa6fa54c6fe9",
+        "SHDEV Amendment -1",
+        "",
+        "ocd-bill/4413d116-c5f6-49eb-a8d5-be6da192ae69",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

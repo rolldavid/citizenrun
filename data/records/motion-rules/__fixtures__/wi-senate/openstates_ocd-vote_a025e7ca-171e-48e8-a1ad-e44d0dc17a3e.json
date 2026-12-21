@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:37.544316+00",
+      "2023-11-15 20:02:37.544341+00",
+      "{}",
+      "ocd-vote/a025e7ca-171e-48e8-a1ad-e44d0dc17a3e",
+      "",
+      "Senate Amendment 2 rejected, Ayes 20, Noes 11",
+      "{}",
+      "2023-03-22T05:00:00+00:00",
+      "pass",
+      "ocd-bill/7ca1e610-b27a-4cd4-a08d-c4581585326d",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "SB75-SA2-SB75"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "153369f0-25db-465f-9aab-64f8d66300e2",
+        "yes",
+        "20",
+        "ocd-vote/a025e7ca-171e-48e8-a1ad-e44d0dc17a3e"
+      ],
+      [
+        "d4cd0e68-3428-40eb-acd7-6e0526c4e27c",
+        "no",
+        "11",
+        "ocd-vote/a025e7ca-171e-48e8-a1ad-e44d0dc17a3e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-22 01:00:29.256433+00",
+      "2023-04-21 04:10:30.454624+00",
+      "{\"status\": \"Status: S - Enacted into law\"}",
+      "ocd-bill/7ca1e610-b27a-4cd4-a08d-c4581585326d",
+      "SB 75",
+      "Relating to: statutory changes to implement the constitutional amendment relating to conditions of release.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-21T06:00:00+00:00",
+      "2023-04-06T05:00:00+00:00",
+      "Published 4-6-2023",
+      "2023-03-22T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "383938b9-4b12-4f99-8a1e-2dcc93bc368c",
+        "Bill Text",
+        "",
+        "ocd-bill/7ca1e610-b27a-4cd4-a08d-c4581585326d",
+        "{}",
+        ""
+      ],
+      [
+        "d5454b0a-c59b-467a-bd46-28e56329bd55",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/7ca1e610-b27a-4cd4-a08d-c4581585326d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

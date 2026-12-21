@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-19 00:54:41.822224+00",
+      "2023-05-19 00:54:41.822242+00",
+      "{}",
+      "ocd-vote/7693a95d-261a-46c2-85f8-975169345d1b",
+      "",
+      "EQUALITY IN ABORTION COVERAGE",
+      "{passage}",
+      "2023-05-18",
+      "pass",
+      "ocd-bill/5176d364-8061-4a89-be78-9cae831b709a",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15336"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "976f2443-6734-48c1-abe7-44f7b246b3fe",
+        "yes",
+        "30",
+        "ocd-vote/7693a95d-261a-46c2-85f8-975169345d1b"
+      ],
+      [
+        "a41d04e9-cc34-4e1f-8087-1418bef25207",
+        "no",
+        "4",
+        "ocd-vote/7693a95d-261a-46c2-85f8-975169345d1b"
+      ],
+      [
+        "68322938-920b-4062-bd57-9b09ac1715c3",
+        "other",
+        "4",
+        "ocd-vote/7693a95d-261a-46c2-85f8-975169345d1b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 18:07:59.367107+00",
+      "2023-06-15 08:29:51.90424+00",
+      "{}",
+      "ocd-bill/5176d364-8061-4a89-be78-9cae831b709a",
+      "SB 32",
+      "AN ACT RELATING TO STATE AFFAIRS AND GOVERNMENT -- HEALTH CARE FOR CHILDREN AND PREGNANT WOMEN--EQUALITY IN ABORTION COVERAGE (Provides for abortion coverage in the Medicaid program and repeals the abortion coverage exclusion for state employee insurance plans.)",
+      "{bill}",
+      "{Abortion,\"Health & Safety\",\"Health Insurance\",\"State Affairs\",\"State Employees\"}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-01-18",
+      "2023-05-18",
+      "05/18/2023 Signed by Governor",
+      "2023-05-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e71e10d5-4322-4362-a7d8-8adbe7dc249c",
+        "32",
+        "",
+        "ocd-bill/5176d364-8061-4a89-be78-9cae831b709a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

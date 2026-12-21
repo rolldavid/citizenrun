@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 22:53:38.451026+00",
+      "2024-10-19 03:36:47.094264+00",
+      "{}",
+      "ocd-vote/423e68f1-6130-4601-ae19-494961434ecf",
+      "",
+      "FLOOR VOTE: MESSAGE CALENDAR   MOTION TO ADOPT CONFERENCE COMMITTEE REPORT  4/21/2023  Passed (1)",
+      "{passage}",
+      "2023-04-21",
+      "pass",
+      "ocd-bill/7795ebc6-c68a-42e2-ad5c-5b326ca47773",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a1dcc225-a0f7-4e38-8db6-62386774fff0",
+        "yes",
+        "67",
+        "ocd-vote/423e68f1-6130-4601-ae19-494961434ecf"
+      ],
+      [
+        "0a6c5371-f5d4-4596-bfbd-b0d643f1e7cf",
+        "no",
+        "23",
+        "ocd-vote/423e68f1-6130-4601-ae19-494961434ecf"
+      ],
+      [
+        "d9f14901-60e9-4155-aa3b-d432480baa77",
+        "not voting",
+        "0",
+        "ocd-vote/423e68f1-6130-4601-ae19-494961434ecf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-31 21:21:00.619324+00",
+      "2024-04-19 03:08:02.195594+00",
+      "{}",
+      "ocd-bill/7795ebc6-c68a-42e2-ad5c-5b326ca47773",
+      "HB 1342",
+      "Economic and Community Development - As enacted, places certain restrictions on employers seeking to receive economic development incentives. - Amends TCA Title 4 and Title 50.",
+      "{bill}",
+      "{\"Economic and Community Development\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2023-01-31",
+      "2023-05-17",
+      "Pub. Ch. 415",
+      "2023-05-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "45973714-e819-4b83-b458-15c7e8909ac3",
+        "Current Version",
+        "",
+        "ocd-bill/7795ebc6-c68a-42e2-ad5c-5b326ca47773",
+        "{}",
+        ""
+      ],
+      [
+        "5e9246f4-6200-4048-89bc-a7e1f1ac7cc1",
+        "Amendment HA0087",
+        "",
+        "ocd-bill/7795ebc6-c68a-42e2-ad5c-5b326ca47773",
+        "{}",
+        ""
+      ],
+      [
+        "0fcdc82b-9650-4f03-8af4-f842f284cf6f",
+        "Amendment SA0283",
+        "",
+        "ocd-bill/7795ebc6-c68a-42e2-ad5c-5b326ca47773",
+        "{}",
+        ""
+      ],
+      [
+        "bafa2c04-2d6d-4115-8d2a-ad1c105bccb9",
+        "Amendment SA0395",
+        "",
+        "ocd-bill/7795ebc6-c68a-42e2-ad5c-5b326ca47773",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

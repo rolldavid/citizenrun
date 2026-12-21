@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-22 02:09:16.471949+00",
+      "2023-06-22 02:09:16.471967+00",
+      "{}",
+      "ocd-vote/4e3b579d-af1d-41fd-b62f-fbe3b77c6e70",
+      "",
+      "Heard and Reported Out",
+      "{}",
+      "2023-06-22T00:15:00+00:00",
+      "pass",
+      "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "da201157-1ae9-401b-adeb-f67c91250099",
+        "yes",
+        "3",
+        "ocd-vote/4e3b579d-af1d-41fd-b62f-fbe3b77c6e70"
+      ],
+      [
+        "7043bad8-64d6-4cb2-bb9f-003d772cc5bd",
+        "no",
+        "1",
+        "ocd-vote/4e3b579d-af1d-41fd-b62f-fbe3b77c6e70"
+      ],
+      [
+        "51c71d31-ab89-4b51-993a-507eb4a51582",
+        "absent",
+        "1",
+        "ocd-vote/4e3b579d-af1d-41fd-b62f-fbe3b77c6e70"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:22.894222+00",
+      "2023-12-29 01:05:10.693012+00",
+      "{}",
+      "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+      "HB 2004",
+      "Relating to ranked choice voting; and providing that this Act shall be referred to the people for their approval or rejection.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:13:56+00:00",
+      "2023-07-18T17:00:00+00:00",
+      "Chapter 220, (2023 Laws): Effective date December 5, 2024. Referred to the people.",
+      "2023-06-29T20:11:41+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d9b52bce-9b08-4edc-8641-a5d779482bff",
+        "A-Engrossed",
+        "",
+        "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+        "{}",
+        ""
+      ],
+      [
+        "fb38a659-1219-4d78-bf59-b1fa6a2e7d07",
+        "B-Engrossed",
+        "",
+        "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+        "{}",
+        ""
+      ],
+      [
+        "a540e475-92f8-4581-b038-24f13d13bbdb",
+        "Enrolled",
+        "",
+        "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+        "{}",
+        ""
+      ],
+      [
+        "5a127d52-585e-42ae-9f9e-177289060494",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+        "{}",
+        ""
+      ],
+      [
+        "4652c325-3234-4055-8fda-01d4905379da",
+        "Introduced",
+        "",
+        "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+        "{}",
+        ""
+      ],
+      [
+        "0d3b1a00-830d-42c8-b08a-597cd0ee2da1",
+        "Senate Amendments to A-Engrossed",
+        "",
+        "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+        "{}",
+        ""
+      ],
+      [
+        "4b08ee0b-1d73-49cf-9665-6ef68dfe0bb1",
+        "HRULES Amendment -2",
+        "",
+        "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+        "{}",
+        ""
+      ],
+      [
+        "19ba7fe7-92e7-46e4-831f-e9f50b197c32",
+        "SRULES Amendment -A4",
+        "",
+        "ocd-bill/2730eccb-64de-4b4e-9f2c-1bb6e106d037",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

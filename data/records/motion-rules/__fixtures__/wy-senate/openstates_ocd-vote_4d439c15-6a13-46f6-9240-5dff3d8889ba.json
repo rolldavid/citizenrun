@@ -1,0 +1,238 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-07 23:01:27.537332+00",
+      "2025-11-30 06:04:35.497383+00",
+      "{}",
+      "ocd-vote/4d439c15-6a13-46f6-9240-5dff3d8889ba",
+      "",
+      "HB0064VT001: Veto Override 22-9-0-0-0",
+      "{}",
+      "2025-03-06T21:08:28+00:00",
+      "pass",
+      "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+      null,
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c1813901-2044-4e27-ab47-136bc7d57c23",
+        "yes",
+        "22",
+        "ocd-vote/4d439c15-6a13-46f6-9240-5dff3d8889ba"
+      ],
+      [
+        "1729abfe-8126-4b9d-b442-e42de3d41cb7",
+        "no",
+        "9",
+        "ocd-vote/4d439c15-6a13-46f6-9240-5dff3d8889ba"
+      ],
+      [
+        "6b0fc0f3-2c9e-4221-a95b-f08df8afd354",
+        "absent",
+        "0",
+        "ocd-vote/4d439c15-6a13-46f6-9240-5dff3d8889ba"
+      ],
+      [
+        "7769722e-7989-430f-bd1b-cccac8a5f2cc",
+        "excused",
+        "0",
+        "ocd-vote/4d439c15-6a13-46f6-9240-5dff3d8889ba"
+      ],
+      [
+        "f13b3ba3-211b-4459-ab1f-2ce1c6ffcadb",
+        "other",
+        "0",
+        "ocd-vote/4d439c15-6a13-46f6-9240-5dff3d8889ba"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-20 00:47:53.078888+00",
+      "2025-03-20 20:58:34.978169+00",
+      "{\"chapter\": \"CH0126\", \"wy_bill_id\": 12560, \"effective_date\": \"2025-03-06\", \"wy_enrolled_number\": \"HEA0035\"}",
+      "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+      "HB 64",
+      "Chemical abortions-ultrasound requirement.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "2024-12-19T20:50:33+00:00",
+      "2025-03-06T21:09:11+00:00",
+      "Assigned Chapter Number 126",
+      "2025-02-25T23:03:11+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fef04939-f971-43f1-bac8-ab3d014d21c6",
+        "Introduced",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{}",
+        ""
+      ],
+      [
+        "f2fefc2d-9634-47b0-b783-a8c359eff530",
+        "Enrolled",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{}",
+        ""
+      ],
+      [
+        "c5f67eb6-dbda-4530-8a66-76029d95ebf7",
+        "Governor's Veto Message",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{}",
+        ""
+      ],
+      [
+        "f943362b-baa2-400c-a46a-99f7f0e27617",
+        "Amendment HB0064H2001 (2nd reading) - Representative Neiman (Adopted)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Representative Neiman\", \"amendmentNumber\": \"HB0064H2001\"}",
+        ""
+      ],
+      [
+        "8f8c18ed-2b2f-475e-acc8-14e7e185bcd5",
+        "Amendment HB0064H2002 (2nd reading) - Representative Neiman (Adopted)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Representative Neiman\", \"amendmentNumber\": \"HB0064H2002\"}",
+        ""
+      ],
+      [
+        "a49f31db-8e45-459c-a279-78fc0d2a464b",
+        "Amendment HB0064H2003 (2nd reading) - Representative Campbell, E (Failed)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Representative Campbell, E\", \"amendmentNumber\": \"HB0064H2003\"}",
+        ""
+      ],
+      [
+        "1a15dcf5-5746-4333-98d0-8c92bac7c31c",
+        "Amendment HB0064H3001 (3rd reading) - Representative Campbell, E (Failed)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Representative Campbell, E\", \"amendmentNumber\": \"HB0064H3001\"}",
+        ""
+      ],
+      [
+        "62d83390-284a-4ad0-8edd-566127320b05",
+        "Amendment HB0064S3001 (3rd reading) - Senator Steinmetz (Adopted)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"HB0064S3001\"}",
+        ""
+      ],
+      [
+        "8af4f1c2-6368-4a32-81b2-bea6842902f0",
+        "Amendment HB0064S3002 (3rd reading) - Senator Brennan (Adopted)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Senator Brennan\", \"amendmentNumber\": \"HB0064S3002\"}",
+        ""
+      ],
+      [
+        "db7a39c5-d4e7-491f-8110-f46c721cfbc2",
+        "Amendment HB0064S3003 (3rd reading) - Senator Brennan (Adopted)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Senator Brennan\", \"amendmentNumber\": \"HB0064S3003\"}",
+        ""
+      ],
+      [
+        "ad6a3e1a-e744-47af-90ca-b7cf4bcb3235",
+        "Amendment HB0064SW001 (Committee of the Whole) - Senator Crum (Failed)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Senator Crum\", \"amendmentNumber\": \"HB0064SW001\"}",
+        ""
+      ],
+      [
+        "167b391f-c142-49c7-974d-d0100b7ec63d",
+        "Amendment HB0064SW002 (Committee of the Whole) - Senator Steinmetz (Adopted)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"HB0064SW002\"}",
+        ""
+      ],
+      [
+        "58c75697-20da-4edb-8f2e-0795fbb8d0a3",
+        "Amendment HB0064SW003 (Committee of the Whole) - Senator Steinmetz (Adopted)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"HB0064SW003\"}",
+        ""
+      ],
+      [
+        "13f6d45d-0231-4490-8720-40f4f6728e43",
+        "Amendment HB0064VT001 (Veto Override)",
+        "",
+        "ocd-bill/0872b5d0-0168-41ee-92c2-e0bb61d24e86",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"HB0064VT001\"}",
+        ""
+      ]
+    ]
+  }
+}

@@ -5,10 +5,11 @@ import { isDeepStrictEqual } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { decodeHtml } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText, textSha256 } from '../crawlers/text-store.ts';
-import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { isReadSource, loadSources } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
@@ -34,6 +35,8 @@ import { PA_EXECUTIVES, PA_COLUMNS, PA_ISSUE } from '../pay/pennsylvania-salary.
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
+import { AR_REGISTER } from '../pay/arkansas-county.ts';
+import { nhProof } from '../sources/pay/nh-nhac.ts';
 import { arkansasProof } from '../sources/pay/ar-aac.ts';
 import { iowaProof } from '../sources/pay/ia-isac.ts';
 import { citationText } from '../collect/citation-pages.ts';
@@ -230,7 +233,8 @@ async function registerRows(
   if (countySurveys.has(id)) {
     if (grouped.rows.length !== matched.length || matched.length === 0)
       throw new Error('Incomplete county salary join');
-    const proof = id === IA_ISAC_REGISTER ? iowaProof : arkansasProof;
+    const proof =
+      id === IA_ISAC_REGISTER ? iowaProof : id === AR_REGISTER ? arkansasProof : nhProof;
     return {
       rows: grouped.rows.map((row) => proof(row, units)),
       counts: { ...counts, ...grouped.counts },
@@ -255,6 +259,7 @@ function mediaType(contentType: string | null): string {
 async function pageText(
   ctx: RunContext,
   result: Extract<FetchResult, { kind: 'ok' }>,
+  schedule: boolean,
 ): Promise<PageText> {
   const body = await ctx.bucket.getBytes(result.cacheKey);
   if (body === null) {
@@ -263,7 +268,15 @@ async function pageText(
   switch (mediaType(result.contentType)) {
     case 'text/html':
     case 'application/xhtml+xml':
-      return { kind: 'text', text: extractHtmlText(new TextDecoder('utf-8').decode(body)) };
+      // Follow the declared encoding for exact schedule proofs. Mississippi
+      // uses Windows-1252 spaces even in the effective date. Leave the
+      // existing text digests of unrelated statute pages untouched.
+      return {
+        kind: 'text',
+        text: extractHtmlText(
+          schedule ? decodeHtml(body, result.contentType) : new TextDecoder('utf-8').decode(body),
+        ),
+      };
     case 'application/pdf': {
       try {
         const pdf = await extractPdfText(body);
@@ -293,12 +306,21 @@ async function cachedText(ctx: RunContext, sha: string | null): Promise<string |
   return textSha256(text) === sha ? text : null;
 }
 
-function priorMark(rows: readonly StatutePayRow[]) {
+function priorMark(rows: readonly StatutePayRow[], entries: readonly StatutePayEntry[]) {
+  // A condition, eligibility limit or effective date may change even
+  // when the quoted rate stays the same. Review all parts together.
+  const schedules = new Map(
+    entries.filter((row) => row.service_schedule).map((row) => [row.key, row.service_schedule]),
+  );
   const previousRows = new Map(rows.map((row) => [row.key, row]));
   /** The earlier mark of a part when the earlier entry cited the same page and quote. */
   return (key: string, part: StatutePart, node: CitedPart): StatuteMark | null => {
     const row = previousRows.get(key);
-    if (row === undefined) return null;
+    if (
+      row === undefined ||
+      (schedules.has(key) && !isDeepStrictEqual(row.service_schedule, schedules.get(key)))
+    )
+      return null;
     const old = citedParts(row).find(([name]) => name === part)?.[1];
     if (old === undefined || old.source_url !== node.source_url || old.quote !== node.quote) {
       return null;
@@ -344,9 +366,10 @@ export async function groundStatutes(
     statute_benefits_partial: 0,
   };
   const review: string[] = [];
-  const earlier = priorMark(previous.rows);
+  const earlier = priorMark(previous.rows, entries);
   const previousPages = new Map(previous.pages.map((page) => [page.url, page]));
 
+  const scheduleKeys = new Set(entries.filter((row) => row.service_schedule).map((row) => row.key));
   const byUrl = new Map<string, { key: string; part: StatutePart; node: CitedPart }[]>();
   for (const entry of entries) {
     const health = entry.benefits?.health ?? null;
@@ -413,7 +436,11 @@ export async function groundStatutes(
           : { ...before, checked_at: now },
       );
     } else if (result.kind === 'ok') {
-      const page = await pageText(ctx, result);
+      const page = await pageText(
+        ctx,
+        result,
+        parts.some(({ key }) => scheduleKeys.has(key)),
+      );
       if (page.kind === 'text') {
         const sha = await storeText(ctx.bucket, page.text);
         text = page.text;
@@ -474,7 +501,7 @@ export async function groundStatutes(
       bump(counts, 'statute_unchanged');
     }
     let keys: ReturnType<typeof textKeys> | null = null;
-    const ground = async (quote: string): Promise<boolean | null> => {
+    const ground = async (quote: string, schedule: boolean): Promise<boolean | null> => {
       if (keys === null) {
         const source = text ?? (await cachedText(ctx, before?.text_sha256 ?? null));
         if (source === null) return null;
@@ -500,6 +527,9 @@ export async function groundStatutes(
       )
         return false;
       if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;
+      // Do not let a punctuation-insensitive match change a monetary
+      // amount or convert a discretionary ceiling to an entitlement.
+      if (schedule) return keys.tight.includes(tightKey(quote));
       return isQuoteGrounded(quote, keys);
     };
     let regrounded = false;
@@ -515,7 +545,7 @@ export async function groundStatutes(
         continue;
       }
       regrounded = true;
-      const grounded = await ground(node.quote);
+      const grounded = await ground(node.quote, scheduleKeys.has(key));
       if (grounded === null) {
         setMark(key, part, { grounded: false, checked_at: now, reason: 'unreachable' });
         continue;
@@ -628,7 +658,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       snapshot,
     );
     if (!stored || stored.some((r) => r.state !== state)) return skip('repair_incomplete');
-    const earlier = priorMark(stored);
+    const earlier = priorMark(stored, file.entries);
     const urls = new Set<string>();
     for (const entry of file.entries) {
       for (const [part, node] of citedParts(entry)) {

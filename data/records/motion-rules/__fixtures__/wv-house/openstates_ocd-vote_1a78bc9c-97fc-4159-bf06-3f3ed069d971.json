@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:51:30.262085+00",
+      "2024-05-01 06:51:30.262106+00",
+      "{}",
+      "ocd-vote/1a78bc9c-97fc-4159-bf06-3f3ed069d971",
+      "",
+      "RECEDE",
+      "{passage}",
+      "2024-03-06",
+      "pass",
+      "ocd-bill/10c68620-cae5-4e4a-8c04-522267ce0768",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "SB 451 in 2024#2024-03-06#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00485.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "855eff46-0030-47cd-bc04-4b175eba519a",
+        "yes",
+        "66",
+        "ocd-vote/1a78bc9c-97fc-4159-bf06-3f3ed069d971"
+      ],
+      [
+        "2925e884-8770-42fe-9f2e-89159cd82dc7",
+        "no",
+        "31",
+        "ocd-vote/1a78bc9c-97fc-4159-bf06-3f3ed069d971"
+      ],
+      [
+        "ff096f7c-234d-4dcc-8bc7-fcc065571025",
+        "excused",
+        "0",
+        "ocd-vote/1a78bc9c-97fc-4159-bf06-3f3ed069d971"
+      ],
+      [
+        "dc60236a-fd33-49dd-bf2e-8aea22407947",
+        "not voting",
+        "3",
+        "ocd-vote/1a78bc9c-97fc-4159-bf06-3f3ed069d971"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-15 17:01:30.604768+00",
+      "2024-04-24 06:20:20.7977+00",
+      "{}",
+      "ocd-bill/10c68620-cae5-4e4a-8c04-522267ce0768",
+      "SB 451",
+      "Directing Prosecuting Attorneys Institute to make training available to certain new prosecuting attorneys",
+      "{bill}",
+      "{\"County Officials\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-15",
+      "2024-04-23",
+      "Chapter 64, Acts, Regular Session, 2024",
+      "2024-03-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2eb0e46c-7734-4c9d-84f3-22ddb6b013ac",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/10c68620-cae5-4e4a-8c04-522267ce0768",
+        "{}",
+        ""
+      ],
+      [
+        "0f30f4ec-8e5f-474b-a672-5b292f045f35",
+        "Committee Substitute",
+        "",
+        "ocd-bill/10c68620-cae5-4e4a-8c04-522267ce0768",
+        "{}",
+        ""
+      ],
+      [
+        "4c0d73d4-7b57-47e9-a0dc-8593ee732f5c",
+        "Introduced Version",
+        "",
+        "ocd-bill/10c68620-cae5-4e4a-8c04-522267ce0768",
+        "{}",
+        ""
+      ],
+      [
+        "be14e62c-74f1-4b27-849a-97e18858bb4d",
+        "sb451 hfat fast 3-1 adopted.htm",
+        "",
+        "ocd-bill/10c68620-cae5-4e4a-8c04-522267ce0768",
+        "{}",
+        ""
+      ],
+      [
+        "256ce1a6-e1a7-4425-8d99-0c8057a1b11d",
+        "sb451 h jud am _1 adopted.htm",
+        "",
+        "ocd-bill/10c68620-cae5-4e4a-8c04-522267ce0768",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

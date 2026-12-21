@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-14 00:54:15.132862+00",
+      "2023-06-14 02:31:22.290306+00",
+      "{}",
+      "ocd-vote/b3a7702e-0f31-4d8e-a5ec-c9d11263c1ef",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-06-13",
+      "pass",
+      "ocd-bill/4aceecb6-22eb-48ee-a769-574ba34d91a6",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20427"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "049dd6c2-15e7-434f-beb7-d1a3cf5f1b8e",
+        "yes",
+        "63",
+        "ocd-vote/b3a7702e-0f31-4d8e-a5ec-c9d11263c1ef"
+      ],
+      [
+        "97b0bcb0-9a3b-40d1-98ac-409dfaf6a053",
+        "no",
+        "10",
+        "ocd-vote/b3a7702e-0f31-4d8e-a5ec-c9d11263c1ef"
+      ],
+      [
+        "dcd90534-67de-45cc-b17c-f8923a19e149",
+        "other",
+        "1",
+        "ocd-vote/b3a7702e-0f31-4d8e-a5ec-c9d11263c1ef"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 18:08:01.983598+00",
+      "2023-06-28 05:09:27.470727+00",
+      "{}",
+      "ocd-bill/4aceecb6-22eb-48ee-a769-574ba34d91a6",
+      "SB 14",
+      "AN ACT RELATING TO FOOD AND DRUGS -- DISPOSABLE FOOD SERVICE CONTAINERS (Prohibits a covered establishment from preparing, selling, processing or providing food or beverages in or on a disposable food service container that is composed in whole or in part of polystyrene foam.)",
+      "{bill}",
+      "{Environment,\"Food and Drugs\",\"Health & Safety\",Recycling,\"Waste (Hazardous/Solid/Toxic)\"}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-01-18",
+      "2023-06-22",
+      "06/22/2023 Signed by Governor",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c325ae6f-1539-44b3-894c-b786f4ccb564",
+        "14  SUB B",
+        "",
+        "ocd-bill/4aceecb6-22eb-48ee-a769-574ba34d91a6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

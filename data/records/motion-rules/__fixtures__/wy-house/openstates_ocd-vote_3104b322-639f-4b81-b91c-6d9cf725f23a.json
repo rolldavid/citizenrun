@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-17 18:06:54.295974+00",
+      "2023-02-15 02:10:36.143644+00",
+      "{}",
+      "ocd-vote/3104b322-639f-4b81-b91c-6d9cf725f23a",
+      "",
+      "H 3rd Reading:Passed 60-0-2-0-0",
+      "{}",
+      "2023-01-17T17:57:10+00:00",
+      "pass",
+      "ocd-bill/49c0e107-15ee-4ac1-96ff-df6d7706abaa",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b3647c73-6388-4171-a6ee-114ed8e92c5a",
+        "yes",
+        "60",
+        "ocd-vote/3104b322-639f-4b81-b91c-6d9cf725f23a"
+      ],
+      [
+        "d7867df4-2b74-4b4e-80a5-8065650ab058",
+        "no",
+        "0",
+        "ocd-vote/3104b322-639f-4b81-b91c-6d9cf725f23a"
+      ],
+      [
+        "37c3fe41-977c-4c3a-a6d8-8c79154a09e2",
+        "absent",
+        "0",
+        "ocd-vote/3104b322-639f-4b81-b91c-6d9cf725f23a"
+      ],
+      [
+        "1ae8a603-431a-4491-a444-d1ae56bb1a83",
+        "excused",
+        "2",
+        "ocd-vote/3104b322-639f-4b81-b91c-6d9cf725f23a"
+      ],
+      [
+        "fa7fc4aa-77b6-42d4-8ef6-6b9228c2434d",
+        "other",
+        "0",
+        "ocd-vote/3104b322-639f-4b81-b91c-6d9cf725f23a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-12 16:03:58.471939+00",
+      "2023-02-28 20:10:25.888522+00",
+      "{\"chapter\": \"CH0011\", \"wy_bill_id\": 10806, \"effective_date\": \"2023-07-01\", \"wy_enrolled_number\": \"HEA0006\"}",
+      "ocd-bill/49c0e107-15ee-4ac1-96ff-df6d7706abaa",
+      "HB 39",
+      "Verifying the veteran designation on a WY driver's license.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-12T15:01:50+00:00",
+      "2023-02-16T01:26:25+00:00",
+      "Assigned Chapter Number 11",
+      "2023-02-09T17:27:37+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "557ec330-fca9-4f55-89e6-583800970082",
+        "Introduced",
+        "",
+        "ocd-bill/49c0e107-15ee-4ac1-96ff-df6d7706abaa",
+        "{}",
+        ""
+      ],
+      [
+        "b976245f-c7b6-428d-bac2-9a4876b2133c",
+        "Enrolled",
+        "",
+        "ocd-bill/49c0e107-15ee-4ac1-96ff-df6d7706abaa",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

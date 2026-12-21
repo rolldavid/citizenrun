@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:18:56.926628+00",
+      "2024-11-13 21:18:56.926653+00",
+      "{}",
+      "ocd-vote/3fec7002-a22d-4026-b2b6-a9470a448f4e",
+      "",
+      "MOTION TO OBJECT TO COMMITTEE REPORT",
+      "{}",
+      "2023-05-02T17:35:00+00:00",
+      "pass",
+      "ocd-bill/5101417b-f133-4bce-8ed4-fc2128026ddf",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=55#HB 300"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "af8d5d66-21ae-42e6-b0d1-cf0b7813533a",
+        "yes",
+        "101",
+        "ocd-vote/3fec7002-a22d-4026-b2b6-a9470a448f4e"
+      ],
+      [
+        "31fcb748-f70f-4809-a4a6-748a807ef8ea",
+        "no",
+        "100",
+        "ocd-vote/3fec7002-a22d-4026-b2b6-a9470a448f4e"
+      ],
+      [
+        "e8187046-bd7d-4799-995d-fb31a430a9af",
+        "other",
+        "0",
+        "ocd-vote/3fec7002-a22d-4026-b2b6-a9470a448f4e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-15 05:47:44.761418+00",
+      "2024-12-03 06:39:15.122754+00",
+      "{}",
+      "ocd-bill/5101417b-f133-4bce-8ed4-fc2128026ddf",
+      "HB 300",
+      "An Act amending the act of October 27, 1955 (P.L.744, No.222), known as the Pennsylvania Human Relations Act, further providing for the title of the act, for findings and declaration of policy, for right to freedom from discrimination in employment, housing and public accommodation, for definitions, for unlawful discriminatory practices and for prohibition of certain real estate practices; providing for protection of religious exercise; and further providing for powers and duties of commission and for construction and exclusiveness of remedy.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-04-17T04:00:00+00:00",
+      "2024-10-08T04:00:00+00:00",
+      "Resolution to discharge committee from further consideration of this bill presented",
+      "2023-05-02T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7dd95b7f-8d2b-45fa-86f6-8c430d7076d8",
+        "Printer's No. PN1135",
+        "",
+        "ocd-bill/5101417b-f133-4bce-8ed4-fc2128026ddf",
+        "{}",
+        ""
+      ],
+      [
+        "9b76bb20-4f35-483b-bc34-460122634a8a",
+        "Printer's No. PN1020",
+        "",
+        "ocd-bill/5101417b-f133-4bce-8ed4-fc2128026ddf",
+        "{}",
+        ""
+      ],
+      [
+        "9de9734c-a352-4238-a270-d668163e693f",
+        "House Amendment A00391",
+        "",
+        "ocd-bill/5101417b-f133-4bce-8ed4-fc2128026ddf",
+        "{}",
+        ""
+      ],
+      [
+        "926abb43-6809-4b72-a2be-8377924f7090",
+        "House Amendment A00393",
+        "",
+        "ocd-bill/5101417b-f133-4bce-8ed4-fc2128026ddf",
+        "{}",
+        ""
+      ],
+      [
+        "d97262a5-3def-461d-891f-a7a72ac038b9",
+        "Printer's No. PN0894",
+        "",
+        "ocd-bill/5101417b-f133-4bce-8ed4-fc2128026ddf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -101,12 +101,8 @@ import type {
 import { coloradoVersionDates } from './openstates-colorado.ts';
 import { floridaVersionEvidence } from './openstates-florida.ts';
 import { latestExecutiveOutput } from './executive-io.ts';
-import {
-  DEFAULT_WINDOW_FROM,
-  extractStates,
-  readSelectedTexts,
-  stateJurisdictionId,
-} from './openstates-extract.ts';
+import { DEFAULT_WINDOW_FROM, extractStates, readSelectedTexts } from './openstates-extract.ts';
+import { chamberBodyKey, stateJurisdictionId } from './openstates-jurisdictions.ts';
 import {
   FullBundleInvalidError,
   FullBundleMissingError,
@@ -2151,7 +2147,6 @@ export async function extractOwnSiteContext(
   bodies: readonly RecordsBodyEntry[],
 ): Promise<Pick<OwnSiteContextFile, 'sessions' | 'chambers' | 'names' | 'tables'>> {
   const jurisdiction = stateJurisdictionId(state);
-  const st = state.toLowerCase();
   const bodyKeys = new Set(bodies.map((body) => body.key));
   const wanted = new Set(sessionIdentifiers);
   const kept = new Map<DumpTableName, DumpRow[]>(CONTEXT_TABLES.map((table) => [table, []]));
@@ -2203,14 +2198,7 @@ export async function extractOwnSiteContext(
           partyOrgs.add(id);
           return;
         }
-        const key =
-          row['classification'] === 'lower'
-            ? `${st}-house`
-            : row['classification'] === 'upper'
-              ? `${st}-senate`
-              : row['classification'] === 'legislature'
-                ? `${st}-legislature`
-                : null;
+        const key = chamberBodyKey(state, row['classification'] ?? '', { registered: bodyKeys });
         if (key !== null && bodyKeys.has(key) && id !== '') {
           chambers[key] = id;
           chamberOrgs.add(id);

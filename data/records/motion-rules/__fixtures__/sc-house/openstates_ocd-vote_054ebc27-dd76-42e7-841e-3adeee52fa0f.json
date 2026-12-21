@@ -1,0 +1,113 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-07 00:22:48.620384+00",
+      "2024-08-29 06:55:23.072196+00",
+      "{}",
+      "ocd-vote/054ebc27-dd76-42e7-841e-3adeee52fa0f",
+      "",
+      "Part 1A, Section 8",
+      "{passage}",
+      "2023-03-13",
+      "pass",
+      "ocd-bill/a569ac5f-8658-436b-89b8-2ee3ab8123d1",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=22468"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "19968621-0d7c-4752-8a73-759270dddbe0",
+        "yes",
+        "100",
+        "ocd-vote/054ebc27-dd76-42e7-841e-3adeee52fa0f"
+      ],
+      [
+        "c7de6a74-d23f-4150-b021-1357d7a049bd",
+        "no",
+        "14",
+        "ocd-vote/054ebc27-dd76-42e7-841e-3adeee52fa0f"
+      ],
+      [
+        "77aff5c1-1083-4332-a6c0-650b871d652e",
+        "other",
+        "10",
+        "ocd-vote/054ebc27-dd76-42e7-841e-3adeee52fa0f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-08 00:45:51.693415+00",
+      "2024-11-09 09:07:01.995101+00",
+      "{}",
+      "ocd-bill/a569ac5f-8658-436b-89b8-2ee3ab8123d1",
+      "H 4300",
+      "Appropriations Bill, 2023-2024",
+      "{bill}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-03-07",
+      "2024-02-06",
+      "Vetos 1 -11 continued",
+      "2023-04-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

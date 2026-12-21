@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-03 21:48:21.708976+00",
+      "2026-11-09 08:40:44.647019+00",
+      "{}",
+      "ocd-vote/55b65605-c1af-44b1-9285-fe28f3731619",
+      "",
+      "FLOOR VOTE: Third Consideration  3/2/2026  Passed",
+      "{passage}",
+      "2026-03-02",
+      "pass",
+      "ocd-bill/31ed38ce-ac6a-43d0-94af-eedf88081f81",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6e8e1585-a70b-4549-8188-9ef1eb27af53",
+        "yes",
+        "27",
+        "ocd-vote/55b65605-c1af-44b1-9285-fe28f3731619"
+      ],
+      [
+        "ba58bc23-85ba-413b-b62f-d0e08bf305cb",
+        "no",
+        "4",
+        "ocd-vote/55b65605-c1af-44b1-9285-fe28f3731619"
+      ],
+      [
+        "72ea1e72-b6be-4acf-8269-2ebc5bb91f1c",
+        "not voting",
+        "1",
+        "ocd-vote/55b65605-c1af-44b1-9285-fe28f3731619"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-05 06:58:29.358342+00",
+      "2026-10-31 08:13:45.889766+00",
+      "{}",
+      "ocd-bill/31ed38ce-ac6a-43d0-94af-eedf88081f81",
+      "SB 1473",
+      "Courts, Municipal - As enacted, prohibits a municipality from remediating a property maintenance violation if the cost may negatively impact the municipality's financial position, or if the cost is budgetarily prohibitive; specifies that, in addition to assessing remediation costs against a property owner in the form of a lien, a municipality may recover remediation costs through all other legal means. - Amends TCA Title 6; Title 7; Title 13; Title 16, Chapter 18 and Title 29, Chapter 3.",
+      "{bill}",
+      "{Courts,Municipal}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-11-04",
+      "2026-05-04",
+      "Pub. Ch. 821",
+      "2026-04-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "033360ce-4971-4465-909b-b31b7094746a",
+        "Current Version",
+        "",
+        "ocd-bill/31ed38ce-ac6a-43d0-94af-eedf88081f81",
+        "{}",
+        ""
+      ],
+      [
+        "eb80ac9b-cbba-4258-b3bf-ba0b8d9fec2f",
+        "Amendment HA0759",
+        "",
+        "ocd-bill/31ed38ce-ac6a-43d0-94af-eedf88081f81",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

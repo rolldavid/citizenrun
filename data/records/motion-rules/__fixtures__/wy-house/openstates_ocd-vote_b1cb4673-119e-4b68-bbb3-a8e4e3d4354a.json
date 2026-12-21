@@ -1,0 +1,182 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-17 00:07:07.367421+00",
+      "2023-02-15 02:10:44.864728+00",
+      "{}",
+      "ocd-vote/b1cb4673-119e-4b68-bbb3-a8e4e3d4354a",
+      "",
+      "H 3rd Reading:Passed 48-13-1-0-0",
+      "{}",
+      "2023-01-16T23:48:25+00:00",
+      "pass",
+      "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c3549c98-3d91-4d35-ad51-2432043ec85b",
+        "yes",
+        "48",
+        "ocd-vote/b1cb4673-119e-4b68-bbb3-a8e4e3d4354a"
+      ],
+      [
+        "b98c2445-5202-44c5-baff-21e62d27c844",
+        "no",
+        "13",
+        "ocd-vote/b1cb4673-119e-4b68-bbb3-a8e4e3d4354a"
+      ],
+      [
+        "440e2a1e-e53b-474f-aa47-a935ce559517",
+        "absent",
+        "0",
+        "ocd-vote/b1cb4673-119e-4b68-bbb3-a8e4e3d4354a"
+      ],
+      [
+        "857e591d-605e-4f39-9677-60e95de99990",
+        "excused",
+        "1",
+        "ocd-vote/b1cb4673-119e-4b68-bbb3-a8e4e3d4354a"
+      ],
+      [
+        "1c04fe77-ebff-424f-a4b1-7876f7b39437",
+        "other",
+        "0",
+        "ocd-vote/b1cb4673-119e-4b68-bbb3-a8e4e3d4354a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-10 00:03:02.771867+00",
+      "2023-03-03 08:10:51.302577+00",
+      "{\"chapter\": \"CH0003\", \"wy_bill_id\": 10782, \"effective_date\": \"2023-02-15\", \"wy_enrolled_number\": \"HEA0008\"}",
+      "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+      "HB 28",
+      "Community college capital construction.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-09T20:41:37+00:00",
+      "2023-02-16T00:49:34+00:00",
+      "Assigned Chapter Number 3",
+      "2023-02-09T17:26:14+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e7cb8258-80ea-4b04-ba9d-8fdca50c8f50",
+        "Introduced",
+        "",
+        "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+        "{}",
+        ""
+      ],
+      [
+        "f1dce966-bd23-4de5-a798-ebe65ba49ac5",
+        "Enrolled",
+        "",
+        "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+        "{}",
+        ""
+      ],
+      [
+        "08daf348-5e61-48cf-bab1-8840126e63f0",
+        "Amendment HB0028H3001 (3rd reading) - Representative Styvar (Withdrawn)",
+        "",
+        "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+        "{\"sponsor\": \"Representative Styvar\", \"amendmentNumber\": \"HB0028H3001\"}",
+        ""
+      ],
+      [
+        "b151900f-3006-40aa-9572-8ffc3724ae81",
+        "Amendment HB0028H3002 (3rd reading) - Representative Davis (Failed)",
+        "",
+        "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+        "{\"sponsor\": \"Representative Davis\", \"amendmentNumber\": \"HB0028H3002\"}",
+        ""
+      ],
+      [
+        "09781a40-56aa-4326-aa43-2b61dc124b10",
+        "Amendment HB0028HS001 (Standing Committee) - House Education Committee (Divided)",
+        "",
+        "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+        "{\"sponsor\": \"House Education Committee\", \"amendmentNumber\": \"HB0028HS001\"}",
+        ""
+      ],
+      [
+        "590f761b-1631-4b2a-ab80-559726b6feb2",
+        "Amendment HB0028HS001.01 (Standing Committee) - House Education Committee (Corrected, Adopted)",
+        "",
+        "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+        "{\"sponsor\": \"House Education Committee\", \"amendmentNumber\": \"HB0028HS001.01\"}",
+        ""
+      ],
+      [
+        "858c41d9-06bd-4a4b-9ded-1eb00e751347",
+        "Amendment HB0028HS001.02 (Standing Committee) - House Education Committee (Corrected, Failed)",
+        "",
+        "ocd-bill/de78bd65-879f-4922-bb8b-f1f4b7ebd9c5",
+        "{\"sponsor\": \"House Education Committee\", \"amendmentNumber\": \"HB0028HS001.02\"}",
+        ""
+      ]
+    ]
+  }
+}

@@ -2,6 +2,7 @@
 // statute pay file entry with the grounding of each cited part. Neither names a person (D-084).
 import { InstantSchema, RefIdSchema, SafeUrlSchema, text } from '@citizenrun/shared';
 import { z } from 'zod';
+import { SERVICE_PARTS } from './service-schedule.ts';
 import { StatutePayEntrySchema, type StatutePayEntry } from './data-files.ts';
 
 /** The pay of one register, year, unit and mapped office (PIPE-pay step 4). */
@@ -33,6 +34,7 @@ export const STATUTE_PARTS = [
   'pay',
   'pay_max',
   'service_basis',
+  ...SERVICE_PARTS,
   'benefits.health',
   'benefits.retirement',
   'full_time',
@@ -53,6 +55,13 @@ export function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
     ['full_time', entry.full_time],
     ['hours_per_week', entry.hours_per_week],
   ];
+  if (entry.service_schedule) {
+    for (const name of SERVICE_PARTS) {
+      const basis = entry.service_schedule[name];
+      if (basis)
+        parts.push([name, { source_url: entry.service_schedule.source_url, quote: basis.quote }]);
+    }
+  }
   return parts.flatMap(([part, node]) =>
     node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
   );

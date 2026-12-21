@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-26 00:06:37.582794+00",
+      "2023-05-23 04:07:59.413617+00",
+      "{}",
+      "ocd-vote/4a594b7d-5c9b-4ad0-bba3-b046f8ad9f0a",
+      "",
+      "Carried by Golden.  Passed.",
+      "{}",
+      "2023-04-25T19:30:09+00:00",
+      "pass",
+      "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e5a3e192-58ae-4322-b833-4795b99c1532",
+        "yes",
+        "18",
+        "ocd-vote/4a594b7d-5c9b-4ad0-bba3-b046f8ad9f0a"
+      ],
+      [
+        "854650bb-0066-4fc9-909b-2289532317f7",
+        "no",
+        "11",
+        "ocd-vote/4a594b7d-5c9b-4ad0-bba3-b046f8ad9f0a"
+      ],
+      [
+        "197c90c3-7b7b-4aad-8c04-3ad9fd393e75",
+        "absent",
+        "1",
+        "ocd-vote/4a594b7d-5c9b-4ad0-bba3-b046f8ad9f0a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 10:03:43.733558+00",
+      "2023-06-15 04:04:06.912643+00",
+      "{}",
+      "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+      "SB 886",
+      "Relating to the release of animal data.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-02-09T19:28:41+00:00",
+      "2023-06-14T18:56:36+00:00",
+      "Effective date, January 1, 2024.",
+      "2023-06-01T17:16:39+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "18ffed5d-fed3-49fd-b7dd-a884aa665896",
+        "A-Engrossed",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ],
+      [
+        "a8dbbb49-fa56-4b40-a16d-6e542fa26d9e",
+        "Enrolled",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ],
+      [
+        "159511b6-af9b-4ea4-ae6e-446b7539c887",
+        "Introduced",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ],
+      [
+        "332b7267-4d46-4338-9ec8-5b9776354f5a",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ],
+      [
+        "fcb463a0-dedc-4d80-b58d-27626a806574",
+        "SNR Amendment -1",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

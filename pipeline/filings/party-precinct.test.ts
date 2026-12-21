@@ -264,3 +264,52 @@ it('accepts a literal Texas digit-letter code only where both labels preserve it
     ),
   ).toBeNull();
 });
+
+describe('Texas Legislative Council primary precincts', () => {
+  const { row, parse, base, next, district, election } = setup('TX');
+  const key = 'precinct:TX:48001:10002';
+  const current = { ...district, key, name: 'Precinct 0002 (2026 primary map)' };
+  const seat = { ...next, districtKey: key, title: base.title + ', Precinct 0002' };
+  const context = {
+    ...parse,
+    districts: [...parse.districts.slice(0, 1), current],
+    offices: [seat],
+  };
+  it('accepts the numeric primary code and only its own runoff', () => {
+    expect(tx(row, context)).toBe('specific');
+    const runoff = { ...election, date: '2026-05-26', kind: 'primary_runoff' as const };
+    expect(
+      tx({ ...row, election_date: runoff.date }, { ...context, elections: [runoff] }, runoff.kind),
+    ).toBe('specific');
+    expect(
+      tx({ ...row, election_date: runoff.date }, { ...context, elections: [runoff] }),
+    ).toBeNull();
+  });
+  it('refuses wrong vintages, changed map identities, mixed forms or competing seats', () => {
+    for (const d of [
+      { ...current, key: key + '1' },
+      { ...current, name: 'Precinct 0002 (2020 map)' },
+      { ...current, jurisdictionKey: 'state:WA' },
+    ])
+      expect(tx(row, { ...context, districts: [...parse.districts.slice(0, 1), d] })).toBeNull();
+    for (const extra of [next, base, seat])
+      expect(tx(row, { ...context, offices: [seat, extra] })).toBeNull();
+    expect(
+      tx(row, {
+        ...context,
+        districts: [...context.districts, { ...current, key: 'precinct:TX:48001:10003' }],
+      }),
+    ).toBeNull();
+    expect(
+      tx(
+        { ...row, election_date: '2028-03-07' },
+        { ...context, elections: [{ ...election, date: '2028-03-07' }] },
+      ),
+    ).toBeNull();
+    for (const code of ['002A', '000002', '0000', '2.5', '3'])
+      expect(
+        tx({ ...row, office_text: 'ANDERSON - PRECINCT CHAIR FOR PCHR_' + code + '_REP' }, context),
+      ).toBeNull();
+    expect(tx({ ...row, party: 'democratic' }, context)).toBeNull();
+  });
+});

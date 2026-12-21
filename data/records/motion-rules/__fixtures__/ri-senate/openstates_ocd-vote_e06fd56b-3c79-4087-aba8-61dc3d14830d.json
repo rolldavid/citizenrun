@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-03 00:49:43.251472+00",
+      "2023-05-05 02:49:52.366828+00",
+      "{}",
+      "ocd-vote/e06fd56b-3c79-4087-aba8-61dc3d14830d",
+      "",
+      "LEARNING",
+      "{passage}",
+      "2023-05-02",
+      "pass",
+      "ocd-bill/c89ff117-beab-4761-982b-529fa9fbc289",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15268"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5e9f685c-53df-44b8-80cc-67626091aee2",
+        "yes",
+        "32",
+        "ocd-vote/e06fd56b-3c79-4087-aba8-61dc3d14830d"
+      ],
+      [
+        "fcc1434d-03a0-4108-8e98-4927217990f6",
+        "no",
+        "5",
+        "ocd-vote/e06fd56b-3c79-4087-aba8-61dc3d14830d"
+      ],
+      [
+        "58200caa-c96b-4d08-9018-81e8a9ccf9a7",
+        "other",
+        "1",
+        "ocd-vote/e06fd56b-3c79-4087-aba8-61dc3d14830d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-08 14:45:19.072694+00",
+      "2023-05-03 16:42:05.472916+00",
+      "{}",
+      "ocd-bill/c89ff117-beab-4761-982b-529fa9fbc289",
+      "SB 482",
+      "AN ACT RELATING TO STATE AFFAIRS AND GOVERNMENT -- THE OFFICE OF EARLY CHILDHOOD DEVELOPMENT AND LEARNING (Establishes the office of early childhood development and learning to manage a statewide early learning system for children from birth through age five (5), and ensure all children enter school ready to learn.)",
+      "{bill}",
+      "{\"Children and Families\",\"Day Care\",Education,Minors,\"State Affairs\"}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-03-07",
+      "2023-05-03",
+      "05/03/2023 Referred to House Finance",
+      "2023-05-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7aacbb71-fd5b-4407-8ce7-c11032a9e2fd",
+        "482",
+        "",
+        "ocd-bill/c89ff117-beab-4761-982b-529fa9fbc289",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

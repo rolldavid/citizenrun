@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-09-24 06:23:11.649911+00",
+      "2025-09-24 06:23:11.649936+00",
+      "{}",
+      "ocd-vote/7af67402-d2e4-431c-a361-6f6490a196ca",
+      "B26-0288-Committee Print (MENDELSON)-Approved",
+      "Committee Print (MENDELSON)",
+      "{}",
+      "2025-08-01T04:00:00+00:00",
+      "pass",
+      "ocd-bill/f008f95b-de54-4165-883e-4a07cfc97979",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3612d355-65aa-4c42-b6b6-4a079ced08de",
+        "yes",
+        "11",
+        "ocd-vote/7af67402-d2e4-431c-a361-6f6490a196ca"
+      ],
+      [
+        "ff44e4b8-f02b-46c1-8f93-65ef52189943",
+        "no",
+        "2",
+        "ocd-vote/7af67402-d2e4-431c-a361-6f6490a196ca"
+      ],
+      [
+        "06557e5f-9a14-426f-98f2-449aba8e6e80",
+        "absent",
+        "0",
+        "ocd-vote/7af67402-d2e4-431c-a361-6f6490a196ca"
+      ],
+      [
+        "14526dab-dac9-4c71-ad64-0a6e2100ded1",
+        "abstain",
+        "0",
+        "ocd-vote/7af67402-d2e4-431c-a361-6f6490a196ca"
+      ],
+      [
+        "acdc884c-9a5e-43e3-816b-6ebffdb4c981",
+        "other",
+        "0",
+        "ocd-vote/7af67402-d2e4-431c-a361-6f6490a196ca"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-25 06:17:00.762403+00",
+      "2026-11-25 06:50:00.896486+00",
+      "{\"lawNumber\": \"L26-0054\"}",
+      "ocd-bill/f008f95b-de54-4165-883e-4a07cfc97979",
+      "B 26-0288",
+      "Robert F. Kennedy Campus Redevelopment Act of 2025",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-06-20T04:00:00+00:00",
+      "2025-12-05T05:00:00+00:00",
+      "Law L26-0054, Effective from Nov 21, 2025 Published in DC Register Vol 72 and Page 013478",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2a81a619-848f-4254-997d-151596f6d4b8",
+        "Introduction",
+        "",
+        "ocd-bill/f008f95b-de54-4165-883e-4a07cfc97979",
+        "{}",
+        ""
+      ],
+      [
+        "c872d024-03cd-4b32-a460-c271a47d8ae4",
+        "Engrossment",
+        "",
+        "ocd-bill/f008f95b-de54-4165-883e-4a07cfc97979",
+        "{}",
+        ""
+      ],
+      [
+        "05c82d6a-8696-4ad7-a547-a49444f75f9a",
+        "Enrollment",
+        "",
+        "ocd-bill/f008f95b-de54-4165-883e-4a07cfc97979",
+        "{}",
+        ""
+      ],
+      [
+        "55f2f9c5-04e9-4ed7-89d3-6e1e7199f64d",
+        "Signed Act",
+        "",
+        "ocd-bill/f008f95b-de54-4165-883e-4a07cfc97979",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

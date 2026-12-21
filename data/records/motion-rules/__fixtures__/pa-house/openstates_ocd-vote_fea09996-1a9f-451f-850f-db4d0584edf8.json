@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-09 14:43:51.385936+00",
+      "2024-10-10 23:47:11.072114+00",
+      "{}",
+      "ocd-vote/fea09996-1a9f-451f-850f-db4d0584edf8",
+      "",
+      "UNCONTESTED CALENDAR",
+      "{}",
+      "2024-03-27T04:00:00+00:00",
+      "pass",
+      "ocd-bill/6ac9cae7-459b-4059-8286-71f753d8e1e8",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.legis.state.pa.us/CFDOCS/Legis/RC/Public/rc_view_action2.cfm?sess_yr=2023&sess_ind=0&rc_body=H&rc_nbr=945#HR 355"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cedbb82f-16e5-4b4b-9b98-edfc900d60e0",
+        "yes",
+        "201",
+        "ocd-vote/fea09996-1a9f-451f-850f-db4d0584edf8"
+      ],
+      [
+        "8bab6f45-48b3-49c9-b32a-d6153239769e",
+        "no",
+        "0",
+        "ocd-vote/fea09996-1a9f-451f-850f-db4d0584edf8"
+      ],
+      [
+        "6980d14a-889e-4a07-9e32-98250c717cf9",
+        "other",
+        "1",
+        "ocd-vote/fea09996-1a9f-451f-850f-db4d0584edf8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-27 02:29:14.541407+00",
+      "2024-11-13 23:49:19.172453+00",
+      "{}",
+      "ocd-bill/6ac9cae7-459b-4059-8286-71f753d8e1e8",
+      "HR 355",
+      "A Resolution honoring the life and achievements of former State Representative Howard Fargo.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2024-03-26T04:00:00+00:00",
+      "2024-03-27T04:00:00+00:00",
+      "Adopted",
+      "2024-03-27T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "970f70b6-ef75-4823-94f7-aa74ba596318",
+        "Printer's No. PN2800",
+        "",
+        "ocd-bill/6ac9cae7-459b-4059-8286-71f753d8e1e8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-22 08:13:54.309072+00",
+      "2026-11-28 08:34:55.030874+00",
+      "{}",
+      "ocd-vote/891a1298-901c-4fc1-aff5-7ee8bbaf0bee",
+      "",
+      "to adopt the Resolution",
+      "{passage}",
+      "2025-04-21",
+      "pass",
+      "ocd-bill/25f74c60-34e3-4b1d-8f17-c41624a05ba6",
+      null,
+      "1754bf5c-b150-4c5c-8461-8f6b62f039de",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=25938"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "38f9b629-6fa3-4cfe-a536-5431c571ad4a",
+        "yes",
+        "33",
+        "ocd-vote/891a1298-901c-4fc1-aff5-7ee8bbaf0bee"
+      ],
+      [
+        "9c8645df-87be-4b5d-91c3-25a195e8c9df",
+        "no",
+        "8",
+        "ocd-vote/891a1298-901c-4fc1-aff5-7ee8bbaf0bee"
+      ],
+      [
+        "9f55a145-a6aa-4959-8994-06da3376a036",
+        "other",
+        "5",
+        "ocd-vote/891a1298-901c-4fc1-aff5-7ee8bbaf0bee"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-04-03 07:50:31.763056+00",
+      "2026-11-25 09:43:49.109036+00",
+      "{}",
+      "ocd-bill/25f74c60-34e3-4b1d-8f17-c41624a05ba6",
+      "S 534",
+      "Removal of State Teasurer",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "1754bf5c-b150-4c5c-8461-8f6b62f039de",
+      "2025-04-02",
+      "2025-04-24",
+      "Referred to Committee on Ways and Means",
+      "2025-04-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d594dcf2-43ce-44e9-8e77-b231f4d7fe4e",
+        "04/02/2025",
+        "",
+        "ocd-bill/25f74c60-34e3-4b1d-8f17-c41624a05ba6",
+        "{}",
+        ""
+      ],
+      [
+        "af4188ad-ea87-4775-88b4-be91bbd76612",
+        "04/03/2025",
+        "",
+        "ocd-bill/25f74c60-34e3-4b1d-8f17-c41624a05ba6",
+        "{}",
+        ""
+      ],
+      [
+        "bc36533e-eb94-434e-b17d-72527562d960",
+        "04/04/2025",
+        "",
+        "ocd-bill/25f74c60-34e3-4b1d-8f17-c41624a05ba6",
+        "{}",
+        ""
+      ],
+      [
+        "555537de-1d41-4301-b439-d6749596f987",
+        "Filed",
+        "",
+        "ocd-bill/25f74c60-34e3-4b1d-8f17-c41624a05ba6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

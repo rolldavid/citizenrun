@@ -1,0 +1,20 @@
+# DATA-records-daily (Pennsylvania). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025-2026 Regular Session, read 2026-12-20; the dump
+# holds no row for the session that convenes in January 2027. Own source: the General Assembly's
+# roll-call feeds on palegis.us, one per chamber, each item linking a floor roll call's page with
+# its counts, read 2026-12-20.
+state: PA
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:pa/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-07
+      end: 2026-11-30
+own_source:
+  host: www.palegis.us
+  listing_url: 'https://www.palegis.us/house/rss/session/votes'
+  format: xml
+  parser: null
+  reason: "no parser yet: the House feed and the Senate's (/senate/rss/session/votes) list each floor roll call as it is taken, linking its page, which gives the date and time, the action and each member's vote"
+chambers: [pa-house, pa-senate]

@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 00:26:03.605469+00",
+      "2024-08-28 23:34:51.118609+00",
+      "{}",
+      "ocd-vote/bc7f042f-aaa0-4cc0-90ec-82e621db1817",
+      "",
+      "Adopt Concurrent Resolution",
+      "{passage}",
+      "2024-02-29",
+      "pass",
+      "ocd-bill/40d4dd6b-5045-4dfd-ad58-9b4d5ccb8508",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=23840"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6a1583e3-0bee-4728-b95f-3355a81b5e78",
+        "yes",
+        "68",
+        "ocd-vote/bc7f042f-aaa0-4cc0-90ec-82e621db1817"
+      ],
+      [
+        "7f7ca95e-f0a5-4245-98da-8618d230119c",
+        "no",
+        "30",
+        "ocd-vote/bc7f042f-aaa0-4cc0-90ec-82e621db1817"
+      ],
+      [
+        "14b69c92-8e7f-42b6-8050-50a156c5a255",
+        "other",
+        "25",
+        "ocd-vote/bc7f042f-aaa0-4cc0-90ec-82e621db1817"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 00:18:40.915973+00",
+      "2024-05-09 18:16:15.112146+00",
+      "{}",
+      "ocd-bill/40d4dd6b-5045-4dfd-ad58-9b4d5ccb8508",
+      "H 3676",
+      "Convention of the States",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-01-12",
+      "2024-05-07",
+      "Committee report: Favorable Judiciary",
+      "2024-02-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "41fefdee-e701-485e-8f90-fea13ac108e2",
+        "01/12/2023",
+        "",
+        "ocd-bill/40d4dd6b-5045-4dfd-ad58-9b4d5ccb8508",
+        "{}",
+        ""
+      ],
+      [
+        "12902b18-5f90-4a2d-bdc5-730c3a8b69d7",
+        "02/28/2024",
+        "",
+        "ocd-bill/40d4dd6b-5045-4dfd-ad58-9b4d5ccb8508",
+        "{}",
+        ""
+      ],
+      [
+        "c1de9473-8dbe-410b-9d87-391652d510cf",
+        "02/29/2024",
+        "",
+        "ocd-bill/40d4dd6b-5045-4dfd-ad58-9b4d5ccb8508",
+        "{}",
+        ""
+      ],
+      [
+        "c0341db8-37e5-4687-a3d2-12c9725e1143",
+        "05/07/2024",
+        "",
+        "ocd-bill/40d4dd6b-5045-4dfd-ad58-9b4d5ccb8508",
+        "{}",
+        ""
+      ],
+      [
+        "473870b6-1bb5-45d8-b45a-cbbb14099b4f",
+        "Filed",
+        "",
+        "ocd-bill/40d4dd6b-5045-4dfd-ad58-9b4d5ccb8508",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

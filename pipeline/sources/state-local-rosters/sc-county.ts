@@ -29,7 +29,7 @@ export const SC_DIRECTORY = {
 const size = 97378156;
 const digest = 'da7e8658f0f617d90ed5677ae755e42815925b0dee830f39c8c7310b758725e5';
 // FIPS order. The print directory orders McCormick after Marlboro.
-const counties =
+export const scCounties =
   'Abbeville Aiken Allendale Anderson Bamberg Barnwell Beaufort Berkeley Calhoun Charleston Cherokee Chester Chesterfield Clarendon Colleton Darlington Dillon Dorchester Edgefield Fairfield Florence Georgetown Greenville Greenwood Hampton Horry Jasper Kershaw Lancaster Laurens Lee Lexington McCormick Marion Marlboro Newberry Oconee Orangeburg Pickens Richland Saluda Spartanburg Sumter Union Williamsburg York'
     .split(' ')
     .map((n) => n + ' County');
@@ -58,7 +58,7 @@ function fact(parts: readonly string[], day: string) {
     !byTitle.has(role)
   )
     return null;
-  const i = counties.indexOf(area);
+  const i = scCounties.indexOf(area);
   if (
     i < 0 ||
     !/^[\p{L}.'’, -]+$/u.test(name) ||
@@ -91,7 +91,7 @@ export type ScPage = { area: string; names: ReadonlyMap<string, string> };
 export function scPrint(page: readonly PdfItem[]): ScPage | null {
   const labels = page.filter((t) => t.y === 761);
   const area = labels[0]?.str;
-  if (labels.length !== 1 || !area || !counties.includes(area)) return null;
+  if (labels.length !== 1 || !area || !scCounties.includes(area)) return null;
   const names = new Map<string, string>();
   for (const [title] of offices) {
     const roles = page.filter((t) => t.str === title && t.x >= 159 && t.x <= 182);
@@ -144,7 +144,7 @@ export function scPair(page: ScPage, html: string, day: string) {
   return rows;
 }
 
-async function read(
+export async function scDocument(
   ctx: RunContext,
   url: string,
   maxBytes: number,
@@ -211,14 +211,14 @@ export async function readScDirectory(ctx: RunContext): Promise<DirectoryRead> {
   const { key: directory, pdf: url } = SC_DIRECTORY;
   const invalid = { kind: 'format', directory, url } as const;
   if (!scPeriod(ctx.today)) return { kind: 'not_found', directory, url };
-  const bytes = await read(ctx, url, size);
+  const bytes = await scDocument(ctx, url, size);
   if (!(bytes instanceof Uint8Array)) return readFailure(directory, bytes);
   const pages = await extract(bytes).catch(() => null);
   if (!pages) return invalid;
   const pending: DirectoryRow[] = [],
     counts = new Map<string, number>();
   for (const page of pages.values()) {
-    const html = await read(ctx, urlFor(page.area), 250000);
+    const html = await scDocument(ctx, urlFor(page.area), 250000);
     if (!(html instanceof Uint8Array)) return readFailure(directory, html);
     const rows = scPair(page, new TextDecoder().decode(html), ctx.today);
     if (!rows) return { ...invalid, url: urlFor(page.area) };

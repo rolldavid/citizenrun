@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-09-11 01:15:39.45762+00",
+      "2026-10-24 05:32:52.226433+00",
+      "{}",
+      "ocd-vote/4f377835-b991-449e-8267-f28fccb90b29",
+      "RC#219",
+      "MOTION TO MOVE THE PREVIOUS QUESTION TO SAVAL AMENDMENT NO. A-1691",
+      "{}",
+      "2025-09-10T16:39:00+00:00",
+      "fail",
+      "ocd-bill/75d65c14-a122-45fd-8bde-f5cc3f98c9f9",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=219#SB 952"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e69f098c-9f94-411c-b13a-0dccbaecf0b6",
+        "yes",
+        "23",
+        "ocd-vote/4f377835-b991-449e-8267-f28fccb90b29"
+      ],
+      [
+        "13e518b9-1a03-40fc-8687-ed90bd2e25f2",
+        "no",
+        "27",
+        "ocd-vote/4f377835-b991-449e-8267-f28fccb90b29"
+      ],
+      [
+        "3e15598d-cf19-4c85-85b3-682978a6b3b5",
+        "other",
+        "0",
+        "ocd-vote/4f377835-b991-449e-8267-f28fccb90b29"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-07-24 00:32:19.865921+00",
+      "2026-11-26 10:36:19.346568+00",
+      "{}",
+      "ocd-bill/75d65c14-a122-45fd-8bde-f5cc3f98c9f9",
+      "SB 952",
+      "An Act amending Title 74 (Transportation) of the Pennsylvania Consolidated Statutes, in sustainable mobility options, further providing for definitions and for operating program; in metropolitan transportation authorities, providing for supplemental performance reporting; and, in public-private transportation partnerships, providing for applicable authority.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2025-07-23T04:00:00+00:00",
+      "2025-09-11T04:00:00+00:00",
+      "Referred to Transportation",
+      "2025-09-10T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a9e485ca-ce8b-4542-bf25-533c75c7a716",
+        "Printer's No. PN1153",
+        "",
+        "ocd-bill/75d65c14-a122-45fd-8bde-f5cc3f98c9f9",
+        "{}",
+        ""
+      ],
+      [
+        "1a1fdd24-9d85-4723-af27-4879b96f13f4",
+        "Senate Amendment A01691",
+        "",
+        "ocd-bill/75d65c14-a122-45fd-8bde-f5cc3f98c9f9",
+        "{}",
+        "amendment"
+      ],
+      [
+        "75c3aeb5-b942-498e-ae35-7b64fab4a1e9",
+        "Printer's No. PN1073",
+        "",
+        "ocd-bill/75d65c14-a122-45fd-8bde-f5cc3f98c9f9",
+        "{}",
+        ""
+      ],
+      [
+        "fb0e250c-6191-47f7-b5ee-d5f63df0d8a3",
+        "Senate Amendment A01684",
+        "",
+        "ocd-bill/75d65c14-a122-45fd-8bde-f5cc3f98c9f9",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

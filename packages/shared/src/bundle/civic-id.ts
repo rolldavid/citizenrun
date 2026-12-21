@@ -34,6 +34,8 @@ export type CivicTable =
   | 'state_lobbying_rows'
   | 'money_category_breakdowns'
   | 'money_win_benchmarks'
+  | 'money_spending_lines'
+  | 'money_spending_payees'
   | 'record_bodies'
   | 'issue_families'
   | 'measures'

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-10-08 10:44:16.916928+00",
+      "2026-10-24 05:39:05.373471+00",
+      "{}",
+      "ocd-vote/cd7b4f75-b2ab-48b1-a33b-cfd91497b1cc",
+      "RC#233",
+      "MOTION TO AGREE ON 2ND CONSIDERATION",
+      "{}",
+      "2025-10-07T18:51:00+00:00",
+      "pass",
+      "ocd-bill/6318f736-004d-4206-8dd0-6694b74c337e",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=233#SB 1040"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "eead0c23-83ea-452e-b802-12907694b411",
+        "yes",
+        "27",
+        "ocd-vote/cd7b4f75-b2ab-48b1-a33b-cfd91497b1cc"
+      ],
+      [
+        "620358d4-a0e9-4989-a99d-53f04d997288",
+        "no",
+        "21",
+        "ocd-vote/cd7b4f75-b2ab-48b1-a33b-cfd91497b1cc"
+      ],
+      [
+        "5315e3af-2026-4155-9a0d-73954025d9a8",
+        "other",
+        "2",
+        "ocd-vote/cd7b4f75-b2ab-48b1-a33b-cfd91497b1cc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-10-04 09:41:30.278946+00",
+      "2026-11-30 05:10:56.303119+00",
+      "{}",
+      "ocd-bill/6318f736-004d-4206-8dd0-6694b74c337e",
+      "SB 1040",
+      "An Act authorizing the State Treasurer to waive interest on budgetary impasse investment loans.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2025-10-03T04:00:00+00:00",
+      "2025-10-08T04:00:00+00:00",
+      "Referred to Appropriations",
+      "2025-10-08T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "468ceea1-14a9-449d-88f3-a9b41d374482",
+        "Printer's No. PN1208",
+        "",
+        "ocd-bill/6318f736-004d-4206-8dd0-6694b74c337e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

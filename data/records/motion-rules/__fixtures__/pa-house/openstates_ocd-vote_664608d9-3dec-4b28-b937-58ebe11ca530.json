@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:10:26.950906+00",
+      "2024-11-13 21:10:26.950931+00",
+      "{}",
+      "ocd-vote/664608d9-3dec-4b28-b937-58ebe11ca530",
+      "",
+      "A315",
+      "{}",
+      "2023-05-01T18:40:00+00:00",
+      "fail",
+      "ocd-bill/2d3064dd-3b26-471c-8ae8-904b1089bf26",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=36#HB 100"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "28ad5ed2-1915-43f0-8d24-a34f5026f0ad",
+        "yes",
+        "100",
+        "ocd-vote/664608d9-3dec-4b28-b937-58ebe11ca530"
+      ],
+      [
+        "7dc816c6-9020-4b55-98af-4ae91a6f19f3",
+        "no",
+        "101",
+        "ocd-vote/664608d9-3dec-4b28-b937-58ebe11ca530"
+      ],
+      [
+        "691e0923-c312-412d-96d1-43ed980c7611",
+        "other",
+        "0",
+        "ocd-vote/664608d9-3dec-4b28-b937-58ebe11ca530"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-07 17:09:17.267631+00",
+      "2024-12-03 06:25:15.071503+00",
+      "{}",
+      "ocd-bill/2d3064dd-3b26-471c-8ae8-904b1089bf26",
+      "HB 100",
+      "An Act amending the act of March 10, 1949 (P.L.30, No.14), known as the Public School Code of 1949, in terms and courses of study, providing for cross-age tutoring program.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-03-07T05:00:00+00:00",
+      "2023-06-06T04:00:00+00:00",
+      "Re-referred to Rules & Executive Nominations",
+      "2023-05-02T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "10c28ca1-2886-49d9-b21c-905ff9971e56",
+        "Printer's No. PN1093",
+        "",
+        "ocd-bill/2d3064dd-3b26-471c-8ae8-904b1089bf26",
+        "{}",
+        ""
+      ],
+      [
+        "a1065b57-2477-4a40-b0d1-f3a75a1df61c",
+        "Printer's No. PN0965",
+        "",
+        "ocd-bill/2d3064dd-3b26-471c-8ae8-904b1089bf26",
+        "{}",
+        ""
+      ],
+      [
+        "368b5c86-9227-4b2c-841f-52802088afbe",
+        "House Amendment A00315",
+        "",
+        "ocd-bill/2d3064dd-3b26-471c-8ae8-904b1089bf26",
+        "{}",
+        ""
+      ],
+      [
+        "c725456b-d39c-4b4b-a0c4-d6b9b557cc0b",
+        "House Amendment A00362",
+        "",
+        "ocd-bill/2d3064dd-3b26-471c-8ae8-904b1089bf26",
+        "{}",
+        ""
+      ],
+      [
+        "caae1a3b-a242-4506-b7b8-e8180c4ade23",
+        "Printer's No. PN0087",
+        "",
+        "ocd-bill/2d3064dd-3b26-471c-8ae8-904b1089bf26",
+        "{}",
+        ""
+      ],
+      [
+        "7ada9543-e5e2-497b-8d44-1668a92126c4",
+        "House Amendment A00262",
+        "",
+        "ocd-bill/2d3064dd-3b26-471c-8ae8-904b1089bf26",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

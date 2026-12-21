@@ -1,0 +1,200 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-04 21:04:22.742704+00",
+      "2025-03-04 21:04:22.742725+00",
+      "{}",
+      "ocd-vote/12870ffc-e8fc-482b-b7f1-e984bf3e917e",
+      "",
+      "Do Pass Amended",
+      "{passage}",
+      "2025-03-03",
+      "pass",
+      "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+      null,
+      "05d5aa42-c2b0-4c7c-8805-2c0fbc54a862",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/82152"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "275132a5-50a8-483f-a92e-522006f21fa0",
+        "yes",
+        "8",
+        "ocd-vote/12870ffc-e8fc-482b-b7f1-e984bf3e917e"
+      ],
+      [
+        "218b37ec-45b5-4c49-8387-3b544d82fa7c",
+        "no",
+        "1",
+        "ocd-vote/12870ffc-e8fc-482b-b7f1-e984bf3e917e"
+      ],
+      [
+        "0d7173eb-c83b-499b-8381-15407eacca72",
+        "excused",
+        "0",
+        "ocd-vote/12870ffc-e8fc-482b-b7f1-e984bf3e917e"
+      ],
+      [
+        "8d8cf9c5-d1b1-4e23-9082-29060ee2740c",
+        "absent",
+        "0",
+        "ocd-vote/12870ffc-e8fc-482b-b7f1-e984bf3e917e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-16 21:17:08.694187+00",
+      "2025-03-26 23:03:41.32768+00",
+      "{}",
+      "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+      "HB 1066",
+      "revise residency requirements for the purposes of voter registration.",
+      "{bill}",
+      "{Elections,Residency,Voting}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "05d5aa42-c2b0-4c7c-8805-2c0fbc54a862",
+      "2025-01-17",
+      "2025-03-31",
+      "Signed by the Governor on 2025-03-31 H.J. 553",
+      "2025-03-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9f744cf4-972e-4c0b-b3bb-759633da346a",
+        "Introduced",
+        "2025-01-16",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "d0b69c1b-1c6c-4dbf-9e45-081f1938f147",
+        "House State Affairs Engrossed",
+        "2025-01-22",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "71f9afbd-6d69-4f41-bc60-37a203d5d83b",
+        "House State Affairs Engrossed",
+        "2025-02-10",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "1e6efd7e-139f-4ccc-90dc-7bbeccbc2b86",
+        "Senate State Affairs Engrossed",
+        "2025-03-04",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "ab46e427-4211-4e4c-9e5e-011919d7d415",
+        "Enrolled",
+        "2025-03-12",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "8dea549a-98c9-401c-9ea3-92f8834d929f",
+        "1066A",
+        "",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "b13b6413-e056-4753-a977-f74c6636be67",
+        "1066B",
+        "",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "3fdfb9cb-32ac-4cc0-b1bd-830956910499",
+        "1066G",
+        "",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "31bfb1fc-81d3-4958-ae92-623b12e9e2f2",
+        "1066J",
+        "",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ],
+      [
+        "60527fc2-2328-40dd-b2c8-4311299e848a",
+        "1066L",
+        "",
+        "ocd-bill/fee8fbf8-d662-484a-9a07-ee36e62399f6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

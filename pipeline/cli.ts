@@ -359,6 +359,9 @@ import {
 } from './ops/replay/index.ts';
 import type { PartitionId, Repair } from './ops/replay/index.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
+import { moneyBuildExitCode, runMoneyBuild } from './money/build.ts';
+import { runOwnSpendingRaw } from './money/raw-own-spending.ts';
+import { runSpendingPurposesDraft } from './money/spending-purposes-draft.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
@@ -6183,11 +6186,16 @@ function buildCommands(deps: CliDeps): readonly Command[] {
 
 const BACKFILL = 'backfill';
 const SPENDING_ONLY = 'spending-only';
+/** `money-raw --own-spending` and `money-build --own-spending-only` (D-942 O-O, D-945); no value. */
+const OWN_SPENDING = 'own-spending';
+const OWN_SPENDING_ONLY = 'own-spending-only';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
 const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
-const MONEY_RAW_USAGE = 'money-raw [--committee <id>] [--backfill] [--dry-run]';
-const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
+const MONEY_RAW_USAGE =
+  'money-raw [--committee <id>] [--backfill] [--dry-run] | money-raw --own-spending [--dry-run]';
+const MONEY_BUILD_USAGE = 'money-build [--spending-only | --own-spending-only] [--dry-run]';
+const MONEY_SPENDING_PURPOSES_USAGE = 'money-spending-purposes --draft --out <dir>';
 const MONEY_BUNDLE_USAGE =
   'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--form-recovery backfill] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
@@ -6372,16 +6380,25 @@ function moneyCommands(): Command[] {
         moneyUsage(
           args,
           MONEY_RAW_USAGE,
-          ['committee', BACKFILL],
+          ['committee', BACKFILL, OWN_SPENDING],
           () =>
             moneyCommittee(args) !== undefined &&
-            (args.flags.get(BACKFILL) ?? SWITCH_ON) === SWITCH_ON,
+            (args.flags.get(BACKFILL) ?? SWITCH_ON) === SWITCH_ON &&
+            (args.flags.get(OWN_SPENDING) ?? SWITCH_ON) === SWITCH_ON &&
+            (!args.flags.has(OWN_SPENDING) || args.flags.size === 1),
         ),
-      run: (ctx, args) =>
-        moneyRawCommand(ctx, {
+      async run(ctx, args) {
+        if (args.flags.has(OWN_SPENDING)) {
+          const result = await runOwnSpendingRaw(ctx);
+          return result.checks.some((check) => !check.passed && check.name.startsWith('input:'))
+            ? 1
+            : 0;
+        }
+        return moneyRawCommand(ctx, {
           committee: moneyCommittee(args) ?? null,
           backfill: args.flags.has(BACKFILL),
-        }),
+        });
+      },
     },
     {
       name: 'money-build',
@@ -6391,10 +6408,42 @@ function moneyCommands(): Command[] {
         moneyUsage(
           args,
           MONEY_BUILD_USAGE,
-          [SPENDING_ONLY],
-          () => (args.flags.get(SPENDING_ONLY) ?? SWITCH_ON) === SWITCH_ON,
+          [SPENDING_ONLY, OWN_SPENDING_ONLY],
+          () =>
+            (args.flags.get(SPENDING_ONLY) ?? SWITCH_ON) === SWITCH_ON &&
+            (args.flags.get(OWN_SPENDING_ONLY) ?? SWITCH_ON) === SWITCH_ON &&
+            args.flags.size <= 1,
         ),
-      run: (ctx, args) => moneyBuildCommand(ctx, { spendingOnly: args.flags.has(SPENDING_ONLY) }),
+      async run(ctx, args) {
+        if (args.flags.has(OWN_SPENDING_ONLY)) {
+          return moneyBuildExitCode(
+            await runMoneyBuild(ctx, { spendingOnly: false, ownSpendingOnly: true }),
+          );
+        }
+        return moneyBuildCommand(ctx, { spendingOnly: args.flags.has(SPENDING_ONLY) });
+      },
+    },
+    {
+      name: 'money-spending-purposes',
+      usage: MONEY_SPENDING_PURPOSES_USAGE,
+      description:
+        "draft the purpose map of campaigns' own spending for the owner, to a git-ignored folder",
+      // Reads the stored operating expenditures files in the data bucket; no request.
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_SPENDING_PURPOSES_USAGE,
+          [DRAFT, 'out'],
+          () =>
+            !args.dryRun &&
+            args.flags.get(DRAFT) === SWITCH_ON &&
+            typeof folderFlag(args, 'out') === 'string',
+        ),
+      run(ctx, args) {
+        const out = folderFlag(args, 'out');
+        return typeof out === 'string' ? runSpendingPurposesDraft(ctx, out) : Promise.resolve(2);
+      },
     },
     {
       name: 'money-bundle',
@@ -7059,7 +7108,12 @@ export async function main(
     incrementsSwitch === null ? null : takeSwitch(incrementsSwitch.argv, CATEGORY_SWITCHES.bulk);
   const buildSwitch =
     bulkSwitch === null ? null : takeSwitch(bulkSwitch.argv, CATEGORY_SWITCHES.build);
-  const chartersOnly = buildSwitch === null ? null : takeSwitch(buildSwitch.argv, CHARTERS_ONLY);
+  const ownSpendingSwitch =
+    buildSwitch === null ? null : takeSwitch(buildSwitch.argv, OWN_SPENDING);
+  const ownSpendingOnlySwitch =
+    ownSpendingSwitch === null ? null : takeSwitch(ownSpendingSwitch.argv, OWN_SPENDING_ONLY);
+  const chartersOnly =
+    ownSpendingOnlySwitch === null ? null : takeSwitch(ownSpendingOnlySwitch.argv, CHARTERS_ONLY);
   const replayState = chartersOnly === null ? null : takeReplayState(chartersOnly.argv);
   if (
     help === null ||
@@ -7090,6 +7144,8 @@ export async function main(
     incrementsSwitch === null ||
     bulkSwitch === null ||
     buildSwitch === null ||
+    ownSpendingSwitch === null ||
+    ownSpendingOnlySwitch === null ||
     chartersOnly === null ||
     replayState === null
   ) {
@@ -7145,6 +7201,8 @@ export async function main(
       [incrementsSwitch.on, CATEGORY_SWITCHES.increments],
       [bulkSwitch.on, CATEGORY_SWITCHES.bulk],
       [buildSwitch.on, CATEGORY_SWITCHES.build],
+      [ownSpendingSwitch.on, OWN_SPENDING],
+      [ownSpendingOnlySwitch.on, OWN_SPENDING_ONLY],
       [chartersOnly.on, CHARTERS_ONLY],
     ] as const) {
       if (on) {

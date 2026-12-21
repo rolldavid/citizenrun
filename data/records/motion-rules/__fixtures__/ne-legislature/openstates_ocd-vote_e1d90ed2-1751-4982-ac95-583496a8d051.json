@@ -1,0 +1,182 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-03 18:52:03.162368+00",
+      "2026-01-29 09:28:29.971179+00",
+      "{}",
+      "ocd-vote/e1d90ed2-1751-4982-ac95-583496a8d051",
+      "",
+      "Failed to advance to Enrollment and Review Initial",
+      "{passage}",
+      "2025-04-03T05:00:00+00:00",
+      "fail",
+      "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+      null,
+      "ff356d6c-1ab5-414a-afc8-8b9ed9b24736",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "11994"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "83e37656-5167-4c2c-a662-a4c941cdc2de",
+        "yes",
+        "22",
+        "ocd-vote/e1d90ed2-1751-4982-ac95-583496a8d051"
+      ],
+      [
+        "bd0cd6b4-f479-4bfc-88cc-cdb74312303a",
+        "no",
+        "14",
+        "ocd-vote/e1d90ed2-1751-4982-ac95-583496a8d051"
+      ],
+      [
+        "3b5e693f-846b-4527-86cd-03f2e199c033",
+        "excused",
+        "2",
+        "ocd-vote/e1d90ed2-1751-4982-ac95-583496a8d051"
+      ],
+      [
+        "bdbbe13e-1fa2-4ca8-b7ff-b3de83d72bad",
+        "absent",
+        "0",
+        "ocd-vote/e1d90ed2-1751-4982-ac95-583496a8d051"
+      ],
+      [
+        "5bf706a2-f226-41f2-a4f1-acd98e33aaf7",
+        "abstain",
+        "11",
+        "ocd-vote/e1d90ed2-1751-4982-ac95-583496a8d051"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-09 18:22:32.32826+00",
+      "2026-10-31 03:30:20.116262+00",
+      "{\"NE_REF_COM\": \"Health and Human Services Committee\", \"NE_REF_DATE\": \"March 12, 2025\"}",
+      "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+      "LB 48",
+      "Establish a Family Resource and Juvenile Assessment Center Pilot Program",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "ff356d6c-1ab5-414a-afc8-8b9ed9b24736",
+      "2025-01-09",
+      "2025-06-06",
+      "Approved by Governor on June 4, 2025",
+      "2025-05-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3a809adc-1c23-4539-b69f-c138af97ea49",
+        "Introduced",
+        "",
+        "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+        "{}",
+        ""
+      ],
+      [
+        "86fc257d-7f5c-4f06-82ac-223c52f1b200",
+        "Final Reading",
+        "",
+        "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+        "{}",
+        ""
+      ],
+      [
+        "1a520ce6-602d-467c-80ba-887d2f3433d7",
+        "Slip Law",
+        "",
+        "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+        "{}",
+        ""
+      ],
+      [
+        "9c8e28cc-1a35-42b5-8480-57d35b3b5495",
+        "Health and Human Services AM680",
+        "",
+        "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "729f520d-2095-4729-9721-d2cc2df43fd6",
+        "Enrollment and Review ER79",
+        "",
+        "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "365ec09b-c685-4396-9bd3-9539160779d3",
+        "McKinney AM1465",
+        "",
+        "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0b18bddc-b0d5-426c-952f-1b8bd65b9249",
+        "McKinney FA329",
+        "",
+        "ocd-bill/ab0303ef-7714-437c-8691-05f66f407e9c",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

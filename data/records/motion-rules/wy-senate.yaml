@@ -1,0 +1,88 @@
+# DATA-records-motion-rules
+# The source writes each roll call as the Legislature's bill status writes its action, followed by the
+# count as yes-no-excused-absent-conflict ("S 3rd Reading:Passed 31-0-0-0-0"). A standing committee's
+# vote carries the committee's number and name before " - " ("S02 - Appropriations:Recommend Do Pass
+# 5-0-0-0-0"); an amendment vote carries the amendment's number ("SF0001S3005: Amendment failed"), a
+# conference committee report its "JC" number and a veto its "VT" number. The Senate considers a bill
+# in Committee of the Whole before its second and third readings; a bill that fails there is deemed
+# indefinitely postponed (Senate Rule 6-5(a)), but a yes vote carries the bill forward, so the vote is
+# an earlier reading. In a budget session a bill other than the budget bill is introduced only by a
+# two-thirds roll call (Senate Rule 13-1(c)). Receding from non-concurrence, and adopting a conference
+# committee report, constitutes final passage of the bill (Joint Rule 2-4). A vote on one item of a
+# line-item veto decides that item, not the bill.
+body: wy-senate
+version: '2026.1'
+rules:
+  - id: wy-senate-standing-committee-vote
+    match: { question_pattern: '^[HS]\d{2} - [A-Za-z][A-Za-z ,&/]*:.+ \d+-\d+-\d+-\d+-\d+$' }
+    kind: committee
+  - id: wy-senate-floor-amendment
+    match:
+      {
+        question_pattern: '^[HS][BFJ]\d{4}[HS](?:\d{4}|W\d{3})(?:\.\d+)?: *Amendment (?:adopted|failed|Reconsideration Motion (?:Passed|Failed) by Roll Call) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: amendment
+  - id: wy-senate-line-item-veto
+    match:
+      {
+        question_pattern: '^[HS][BFJ]\d{4}VT\d{3}: *(?:Line Item Veto Override|Did Not Override Line Item Veto) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-senate-reconsideration
+    match:
+      {
+        question_pattern: '^S (?:3rd Reading|COW|Concur):S Bill Reconsideration Motion (?:Passed|Failed) by Roll Call \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-senate-introduction
+    match:
+      {
+        question_pattern: '^S (?:Introduced and Referred to S\d{2} - [A-Za-z][A-Za-z ,&/]*|Failed Introduction) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-senate-committee-of-the-whole
+    match: { question_pattern: '^S COW:(?:Passed|Failed) \d+-\d+-\d+-\d+-\d+$' }
+    kind: procedure
+  - id: wy-senate-recall-from-committee
+    match:
+      {
+        question_pattern: '^(?:S:)?(?:Recall from Committee (?:passed|failed) Pursuant to SR \d+-\d+|Recalled from Committee Pursuant to Senate Rule \d+-\d+:) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-senate-suspension-of-rules
+    match:
+      {
+        question_pattern: '^(?:S [23](?:nd|rd) Reading:Suspension of Rules and Accelerated to [23](?:nd|rd) Reading|S Suspension of the rules and referred directly to COW(?: Failed)?|S Motion to Suspend Rules to Resolve into COW & Place at the Top of GF (?:Passed|Failed)) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-senate-calendar-reference-and-appeal-motions
+    match:
+      {
+        question_pattern: '^(?:S: Motion To Place Bill on General File (?:Passed|Failed) by Roll Call|S:Motion to Rerefer Pursuant to SR \d+-\d+ (?:Passed|Failed) by Roll Call|S JCC:Motion to overrule the decision of the president pursuant to SR ?8-6 (?:passed|failed)) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-senate-veto-override
+    match:
+      {
+        question_pattern: '^[HS][BFJ]\d{4}VT\d{3}: *(?:Veto Override|Did Not Override Veto) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: passage
+  - id: wy-senate-conference-committee-report
+    match:
+      {
+        question_pattern: '^[HS][BFJ]\d{4}JC\d{3}: S (?:Adopted|Did Not Adopt) (?:[HS][BFJ]\d{4}JC\d{3})?: \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: passage
+  - id: wy-senate-recede-from-non-concurrence
+    match:
+      {
+        question_pattern: '^(?:[HS][BFJ]\d{4}JC\d{3}: |S Concur:|S )?Recedes? from non-concurr[ae]nce(?: pursuant to JR 2-4 (?:Passed|Failed) by Roll Call(?::Passed|:Failed)?| ?(?:Passed|Failed)? ?:| ?:) ?\d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: passage
+  - id: wy-senate-concurrence
+    match: { question_pattern: '^S Concur:(?:Passed|Failed) \d+-\d+-\d+-\d+-\d+$' }
+    kind: passage
+  - id: wy-senate-third-reading
+    match: { question_pattern: '^S 3rd Reading:(?:Passed|Failed) \d+-\d+-\d+-\d+-\d+$' }
+    kind: passage
+default: unknown

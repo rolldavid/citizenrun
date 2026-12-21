@@ -28,5 +28,37 @@
       "contributionsCents": 101000,
       "unitemisedCents": null
     }
+  ],
+  "expenditures": [
+    {
+      "filerId": "ZX-F-1",
+      "reportId": "ZX-R-1",
+      "date": "2026-02-01",
+      "amountCents": 60000,
+      "purposeCode": "ADV",
+      "purposeText": "FIXTURE ONLINE ADVERTS",
+      "payeeName": "Fixture Ads Agency",
+      "payeeEntityCode": "BUS",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZX-F-1",
+      "reportId": "ZX-R-1",
+      "date": "2026-02-15",
+      "amountCents": 40000,
+      "purposeCode": "OTH",
+      "purposeText": "FIXTURE OTHER TEXT",
+      "payeeName": "Fixture Person",
+      "payeeEntityCode": "IND",
+      "payeeZip": "00000"
+    }
+  ],
+  "expenditureTotals": [
+    {
+      "filerId": "ZX-F-1",
+      "reportId": "ZX-R-1",
+      "periodTo": "2026-03-31",
+      "totalCents": 90000
+    }
   ]
 }

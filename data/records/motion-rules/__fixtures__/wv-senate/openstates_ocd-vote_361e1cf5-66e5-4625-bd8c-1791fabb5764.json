@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:39:07.552898+00",
+      "2026-10-28 04:39:07.552915+00",
+      "{}",
+      "ocd-vote/361e1cf5-66e5-4625-bd8c-1791fabb5764",
+      "",
+      "Adopted",
+      "{}",
+      "2026-01-15",
+      "pass",
+      "ocd-bill/7803aace-5fc3-47e0-b718-ff936c5367b3",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/01-15-0001.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6b77dc2d-05e6-4bac-a7a8-c62d8f402f58",
+        "yes",
+        "33",
+        "ocd-vote/361e1cf5-66e5-4625-bd8c-1791fabb5764"
+      ],
+      [
+        "f4d7eb74-b5b6-43e6-bced-53c533169d83",
+        "no",
+        "0",
+        "ocd-vote/361e1cf5-66e5-4625-bd8c-1791fabb5764"
+      ],
+      [
+        "ca96b96b-1a61-4325-80f4-9153967c41b9",
+        "absent",
+        "0",
+        "ocd-vote/361e1cf5-66e5-4625-bd8c-1791fabb5764"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 20:36:46.984954+00",
+      "2026-03-17 23:00:49.402371+00",
+      "{}",
+      "ocd-bill/7803aace-5fc3-47e0-b718-ff936c5367b3",
+      "SR 4",
+      "Expressing support for WV law-enforcement professionals",
+      "{resolution}",
+      "{}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-01-14",
+      "2026-01-15",
+      "Completed legislative action",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6be7c290-2047-460f-b335-724e54fdcddf",
+        "Introduced Version",
+        "",
+        "ocd-bill/7803aace-5fc3-47e0-b718-ff936c5367b3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

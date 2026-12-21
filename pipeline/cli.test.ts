@@ -309,6 +309,7 @@ describe('the command line', () => {
         'money-lobbying',
         'money-window',
         'money-state-due',
+        'money-spending-purposes',
         'money-exports pull',
         'money-state',
         'money-categories',
@@ -636,6 +637,25 @@ describe('the command line', () => {
     // An unknown flag is the usage and exit 2.
     expect(await main(['money', '--due', '--weekly', '--plan-out', out], deps)).toBe(2);
     expect(defaultCliDeps().moneyDue).toBeUndefined();
+  });
+
+  it('money-raw --own-spending and money-build --own-spending-only take no value', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('environment reached');
+      },
+    });
+    // Each switch alone passes the usage check and goes on to read the environment.
+    await expect(main(['money-raw', '--own-spending'], deps)).rejects.toThrow(
+      'environment reached',
+    );
+    await expect(main(['money-build', '--own-spending-only'], deps)).rejects.toThrow(
+      'environment reached',
+    );
+    // Given twice, or beside another option, it is the usage and exit 2.
+    expect(await main(['money-raw', '--own-spending', '--own-spending'], deps)).toBe(2);
+    expect(await main(['money-raw', '--own-spending', '--committee', 'C00000001'], deps)).toBe(2);
+    expect(await main(['money-build', '--own-spending-only', '--spending-only'], deps)).toBe(2);
   });
 
   it('lean is registered', async () => {

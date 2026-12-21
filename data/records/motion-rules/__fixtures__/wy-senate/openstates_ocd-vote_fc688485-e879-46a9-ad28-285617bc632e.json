@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-13 00:08:42.914438+00",
+      "2024-11-30 08:57:33.351198+00",
+      "{}",
+      "ocd-vote/fc688485-e879-46a9-ad28-285617bc632e",
+      "",
+      "S Introduced and Referred to S05 - Agriculture 28-3-0-0-0",
+      "{}",
+      "2024-02-12T23:35:27+00:00",
+      "pass",
+      "ocd-bill/fdd4f80e-865d-463f-a5c2-e9e9dd3efa3b",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6be949cc-c303-4458-a237-8a43e419b96a",
+        "yes",
+        "28",
+        "ocd-vote/fc688485-e879-46a9-ad28-285617bc632e"
+      ],
+      [
+        "4ad9c13c-0ef1-4299-ab33-c354d3e58c98",
+        "no",
+        "3",
+        "ocd-vote/fc688485-e879-46a9-ad28-285617bc632e"
+      ],
+      [
+        "0cba448f-e069-439c-b801-82393d978122",
+        "absent",
+        "0",
+        "ocd-vote/fc688485-e879-46a9-ad28-285617bc632e"
+      ],
+      [
+        "67da1d5c-4633-4446-a2ce-587083af0107",
+        "excused",
+        "0",
+        "ocd-vote/fc688485-e879-46a9-ad28-285617bc632e"
+      ],
+      [
+        "132f43a0-97c9-4419-b1d8-764577fc905e",
+        "other",
+        "0",
+        "ocd-vote/fc688485-e879-46a9-ad28-285617bc632e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 08:45:34.058369+00",
+      "2024-11-16 08:55:34.558781+00",
+      "{\"chapter\": \"CH0055\", \"wy_bill_id\": 11612, \"effective_date\": \"2024-03-07\", \"wy_enrolled_number\": \"SEA0018\"}",
+      "ocd-bill/fdd4f80e-865d-463f-a5c2-e9e9dd3efa3b",
+      "SF 12",
+      "Meat processing plants-hides and carcasses.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2023-12-04T21:22:34+00:00",
+      "2024-03-08T04:51:44+00:00",
+      "Assigned Chapter Number 55",
+      "2024-03-01T18:34:04+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "aae9f044-858d-436f-a8be-d7e4665c56a9",
+        "Introduced",
+        "",
+        "ocd-bill/fdd4f80e-865d-463f-a5c2-e9e9dd3efa3b",
+        "{}",
+        ""
+      ],
+      [
+        "29600834-10f7-42fc-bfc3-ef49dc90dcc6",
+        "Enrolled",
+        "",
+        "ocd-bill/fdd4f80e-865d-463f-a5c2-e9e9dd3efa3b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

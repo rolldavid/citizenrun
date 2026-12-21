@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-12 08:52:19.65929+00",
+      "2023-05-17 00:49:47.91303+00",
+      "{}",
+      "ocd-vote/22350a2f-fc81-4626-b11c-55e99374916f",
+      "",
+      "ARBITRATION",
+      "{passage}",
+      "2023-05-11",
+      "pass",
+      "ocd-bill/887360d0-67c7-4eba-bed7-dd316166bc6d",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15315"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8b844d5f-8116-44ff-9ac5-79268e02477e",
+        "yes",
+        "31",
+        "ocd-vote/22350a2f-fc81-4626-b11c-55e99374916f"
+      ],
+      [
+        "942ce2ee-e07f-4c46-845b-a30d892de13d",
+        "no",
+        "5",
+        "ocd-vote/22350a2f-fc81-4626-b11c-55e99374916f"
+      ],
+      [
+        "4d4fe0a3-57d5-4587-9a45-e65fc3e6a9ea",
+        "other",
+        "1",
+        "ocd-vote/22350a2f-fc81-4626-b11c-55e99374916f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-03 00:44:33.425723+00",
+      "2023-05-12 18:52:27.420275+00",
+      "{}",
+      "ocd-bill/887360d0-67c7-4eba-bed7-dd316166bc6d",
+      "SB 141",
+      "AN ACT RELATING TO LABOR AND LABOR RELATIONS -- FIREFIGHTERS' ARBITRATION (Provides that all contractual provisions in a firefighters collective bargaining agreement continue until a successor agreement has been reached or an interest arbitration award has been rendered.)",
+      "{bill}",
+      "{\"Business & Professions\",Labor,\"Police & Fire\"}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-02-01",
+      "2023-05-12",
+      "05/12/2023 Referred to House Labor",
+      "2023-05-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1f6cef19-1085-4da0-a7ce-892d0c246c76",
+        "141",
+        "",
+        "ocd-bill/887360d0-67c7-4eba-bed7-dd316166bc6d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

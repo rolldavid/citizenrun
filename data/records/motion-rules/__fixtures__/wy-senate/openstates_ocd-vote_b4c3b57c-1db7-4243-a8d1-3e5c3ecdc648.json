@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-26 18:10:27.464347+00",
+      "2023-02-15 02:11:19.607558+00",
+      "{}",
+      "ocd-vote/b4c3b57c-1db7-4243-a8d1-3e5c3ecdc648",
+      "",
+      "SF0061S3001: Amendment failed 12-19-0-0-0",
+      "{}",
+      "2023-01-26T17:58:55+00:00",
+      "fail",
+      "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "da9af697-255f-4c63-95e7-0bbcf64c5d4b",
+        "yes",
+        "12",
+        "ocd-vote/b4c3b57c-1db7-4243-a8d1-3e5c3ecdc648"
+      ],
+      [
+        "845b29e5-c8dd-438b-b385-19365635e2b1",
+        "no",
+        "19",
+        "ocd-vote/b4c3b57c-1db7-4243-a8d1-3e5c3ecdc648"
+      ],
+      [
+        "348bd751-a4e3-4192-a1e6-c5ea316dabad",
+        "absent",
+        "0",
+        "ocd-vote/b4c3b57c-1db7-4243-a8d1-3e5c3ecdc648"
+      ],
+      [
+        "4c3c20f4-37b9-45c5-9169-b628f8a63509",
+        "excused",
+        "0",
+        "ocd-vote/b4c3b57c-1db7-4243-a8d1-3e5c3ecdc648"
+      ],
+      [
+        "fdeb7943-9fef-4586-ae18-2c872da7f5fe",
+        "other",
+        "0",
+        "ocd-vote/b4c3b57c-1db7-4243-a8d1-3e5c3ecdc648"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-16 02:04:20.683743+00",
+      "2023-03-11 04:10:12.076073+00",
+      "{\"chapter\": \"CH0167\", \"wy_bill_id\": 10960, \"effective_date\": \"2023-07-01\", \"wy_enrolled_number\": \"SEA0079\"}",
+      "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+      "SF 61",
+      "Legislator per diem.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-15T20:29:17+00:00",
+      "2023-03-09T15:53:26+00:00",
+      "Assigned Chapter Number 167",
+      "2023-02-21T18:58:27+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4570da2a-8ffd-4939-a1b7-4d4d288dccf1",
+        "Introduced",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{}",
+        ""
+      ],
+      [
+        "bc4f8418-c884-49a8-b9de-fb69feb8ba6b",
+        "Enrolled",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{}",
+        ""
+      ],
+      [
+        "db35a0b3-0738-4a66-b005-b7d89f2c958d",
+        "Amendment SF0061H2001 (2nd reading) - Representative Heiner (Failed)",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{\"sponsor\": \"Representative Heiner\", \"amendmentNumber\": \"SF0061H2001\"}",
+        ""
+      ],
+      [
+        "477103da-51b6-4928-a9f7-cf4aaf0e851e",
+        "Amendment SF0061H3001 (3rd reading) - Representative Yin (Adopted)",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{\"sponsor\": \"Representative Yin\", \"amendmentNumber\": \"SF0061H3001\"}",
+        ""
+      ],
+      [
+        "18ce29f8-e541-4d73-ade4-b2f89cf420c5",
+        "Amendment SF0061H3002 (3rd reading) - Representative Henderson (Withdrawn)",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{\"sponsor\": \"Representative Henderson\", \"amendmentNumber\": \"SF0061H3002\"}",
+        ""
+      ],
+      [
+        "a83eabe5-0b70-418d-96e5-78979d8648c4",
+        "Amendment SF0061H3003 (3rd reading) - Representative Slagle (Failed)",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{\"sponsor\": \"Representative Slagle\", \"amendmentNumber\": \"SF0061H3003\"}",
+        ""
+      ],
+      [
+        "2c8ae139-5d91-4c14-82d2-7cda6bb59cbb",
+        "Amendment SF0061JC001 (Conference Committee)",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0061JC001\"}",
+        ""
+      ],
+      [
+        "04c9938c-b8a1-4433-afc6-6d17a486c696",
+        "Amendment SF0061S3001 (3rd reading) - Senator Laursen, D (Failed)",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0061S3001\"}",
+        ""
+      ],
+      [
+        "460c392b-0b19-4005-a684-2089790b4922",
+        "Amendment SF0061SS001 (Standing Committee) - Senate Rules and Procedures Committee (Adopted)",
+        "",
+        "ocd-bill/f72b55e3-d50c-4980-9fd5-de3db1cba64a",
+        "{\"sponsor\": \"Senate Rules and Procedures Committee\", \"amendmentNumber\": \"SF0061SS001\"}",
+        ""
+      ]
+    ]
+  }
+}

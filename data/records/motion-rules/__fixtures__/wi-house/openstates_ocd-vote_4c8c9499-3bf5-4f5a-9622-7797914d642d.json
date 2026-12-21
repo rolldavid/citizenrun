@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:03:25.522426+00",
+      "2023-11-15 20:03:25.522445+00",
+      "{}",
+      "ocd-vote/4c8c9499-3bf5-4f5a-9622-7797914d642d",
+      "",
+      "Report passage recommended by Committee on Education, Ayes 9, Noes 5",
+      "{passage}",
+      "2023-03-08T06:00:00+00:00",
+      "pass",
+      "ocd-bill/f6f31ab1-9fcc-4ff4-889c-736a510dc659",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "hist163159-AB53"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "60104706-aa3a-4560-bf85-02ab0b7bba6b",
+        "yes",
+        "9",
+        "ocd-vote/4c8c9499-3bf5-4f5a-9622-7797914d642d"
+      ],
+      [
+        "18ceefd2-7275-4541-949c-c19eece34db3",
+        "no",
+        "5",
+        "ocd-vote/4c8c9499-3bf5-4f5a-9622-7797914d642d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-21 00:59:07.836158+00",
+      "2024-05-02 07:35:53.932174+00",
+      "{\"status\": \"Status: S - Education\"}",
+      "ocd-bill/f6f31ab1-9fcc-4ff4-889c-736a510dc659",
+      "AB 53",
+      "Relating to: reporting certain crimes and other incidents that occur on school property or school transportation and granting rule-making authority. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-20T06:00:00+00:00",
+      "2024-04-15T05:00:00+00:00",
+      "Failed to concur in pursuant to Senate Joint Resolution 1",
+      "2023-03-14T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "93f91a06-a3fa-4997-ae91-3fbd3ebed8d9",
+        "Bill Text",
+        "",
+        "ocd-bill/f6f31ab1-9fcc-4ff4-889c-736a510dc659",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

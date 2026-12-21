@@ -7,8 +7,13 @@ import {
   loadRecordsFiles,
   loadRubricFilesSync,
 } from '../lib/data-files-records.ts';
-import type { LoadedRecordsFiles, RubricFile } from '../lib/data-files-records.ts';
+import type {
+  LoadedRecordsFiles,
+  RecordsBodyEntry,
+  RubricFile,
+} from '../lib/data-files-records.ts';
 import { repoRoot } from '../lib/paths.ts';
+import type { DumpRow } from '../sources/openstates-dump/tables.ts';
 import { censusState, mergeAliases } from './intake-census.ts';
 import type { IntakeStateResult } from './intake-census.ts';
 import { IntakeReportSchema } from './intake-schemas.ts';
@@ -374,5 +379,131 @@ describe('mergeAliases', () => {
         [{ source_name: 'Fixture, O.', person: P(2), evidence: 'Another person.' }],
       ),
     ).toThrow('intake.alias_conflict');
+  });
+});
+
+/**
+ * The second fixture state's rows under the first one's jurisdiction id. The shared body-key rules
+ * accept ZZ as the only fixture state, so the census of ZY's chambers runs as ZZ's: the second
+ * state's lower chamber is read as `zz-house` and its single chamber as `zz-legislature`.
+ */
+function asFirstState(tables: IntakeTables): IntakeTables {
+  const from = 'ocd-jurisdiction/country:us/state:zy/government';
+  const to = 'ocd-jurisdiction/country:us/state:zz/government';
+  const relabel = (rows: readonly DumpRow[]): DumpRow[] =>
+    rows.map((row) =>
+      Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v === from ? to : v])),
+    );
+  return Object.fromEntries(
+    Object.entries(tables).map(([table, rows]) => [table, relabel(rows)]),
+  ) as unknown as IntakeTables;
+}
+
+describe('censusState over a single chamber', () => {
+  let zy: IntakeTables;
+
+  /** The `bodies.yaml` entry of the fixture's single chamber (a test entry, never written). */
+  const ZY_LEGISLATURE: RecordsBodyEntry = {
+    key: 'zz-legislature',
+    name: 'Fixture Two Legislature',
+    tier: 'state',
+    scope: 'ZZ',
+    state: 'ZZ',
+    office_type_ids: ['state-senate'],
+    jurisdiction: null,
+    legistar_client: null,
+    source: 'openstates',
+    screen: 'off',
+    clerk_contact_url: null,
+    coverage: 'votes',
+    coverage_reason: null,
+    stage_target: 'listed',
+    window_from: '2023-01-01',
+    minutes_url: null,
+    official_hosts: ['www.zyleg.example'],
+    sort: 9910,
+  };
+
+  const censusZy = (bodies: readonly RecordsBodyEntry[]): Promise<IntakeStateResult> =>
+    censusState({
+      state: 'ZZ',
+      tables: zy,
+      bodies,
+      files: noRules,
+      method: createRecordsMethod(noRules, rubric),
+      aliasesCommitted: null,
+      aliasesProposed: null,
+      checkedAt: AT,
+    });
+
+  const chamber = (result: IntakeStateResult, body: string): IntakeChamber => {
+    const found = result.report.chambers.find((c) => c.body === body);
+    if (found === undefined) throw new Error(`no ${body}`);
+    return found;
+  };
+
+  beforeAll(async () => {
+    const read = await readRestoreTables(restoreCopy(join(work, 'restore-zy')), '2026-11', ['ZY'], {
+      extractTo: null,
+      withText: false,
+      fetchedAt: null,
+    });
+    const tablesZy = read.tables.get('ZY');
+    if (tablesZy === undefined) throw new Error('no ZY tables');
+    zy = asFirstState(tablesZy);
+  });
+
+  it('a legislature organization is a chamber in the census whether or not it is registered', async () => {
+    const unregistered = await censusZy([]);
+    expect(unregistered.report.chambers.map((c) => [c.body, c.registered])).toEqual([
+      ['zz-house', false],
+      ['zz-legislature', false],
+    ]);
+    expect(unregistered.report.other_org_vote_events).toBe(0);
+    const registered = await censusZy([ZY_LEGISLATURE]);
+    expect(registered.report.chambers.map((c) => [c.body, c.registered])).toEqual([
+      ['zz-house', false],
+      ['zz-legislature', true],
+    ]);
+    expect(chamber(registered, 'zz-legislature').vote_events.total).toBe(3);
+    expect(chamber(registered, 'zz-house').vote_events.total).toBe(1);
+  });
+
+  it("the zy single chamber's contest counts and unlinked name equal a hand count", async () => {
+    // By hand from the fixture: 401 is 30 to 19 (contested), 402 is 45 to 4 (lopsided), 403 is
+    // 49 to 0 (unanimous); six member-vote rows, one of them ("Eleven, F.", on 403) with no id.
+    const result = await censusZy([ZY_LEGISLATURE]);
+    const c = chamber(result, 'zz-legislature');
+    expect(c.vote_events).toEqual({
+      total: 3,
+      before_window: 0,
+      in_window: 3,
+      with_member_votes: 3,
+      tally_only: 0,
+      no_counts: 0,
+    });
+    expect(c.contest).toEqual({ contested: 1, lopsided: 1, unanimous: 1 });
+    expect(c.kinds.unknown).toBe(3);
+    expect(c.contested_unknown).toBe(1);
+    expect(c.member_votes).toMatchObject({
+      rows: 6,
+      linked_ids: 5,
+      artefact_rows: 0,
+      unlinked_rows: 1,
+      link_rate: 5 / 6,
+    });
+    const unlinked = result.unlinked.get('zz-legislature') ?? [];
+    expect(unlinked.map((r) => [r.sourceName, r.rows])).toEqual([['Eleven, F.', 1]]);
+    // The name matches one member of the chamber, Fixture Member Eleven, who has no row on 403.
+    expect(unlinked.map((r) => [r.outcome, r.candidates.map((x) => x.person)])).toEqual([
+      ['proposed', ['openstates:ocd-person/00000000-0000-4000-a000-000000000011']],
+    ]);
+    expect(c.members).toEqual({
+      count: 2,
+      serving: 2,
+      complete_serving: 1,
+      more_than_half: false,
+      with_aliases: null,
+    });
   });
 });

@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-15 06:22:21.371615+00",
+      "2025-07-15 06:22:21.371635+00",
+      "{}",
+      "ocd-vote/7b042b29-294f-48c1-ae59-8cb7d1a5bcc5",
+      "B26-0265-Amendment (LGeorge)-Passed",
+      "Amendment (LGeorge)",
+      "{}",
+      "2025-07-14T04:00:00+00:00",
+      "pass",
+      "ocd-bill/3bf15f23-9756-4587-bbfb-ef12ef92cafc",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0f732329-71eb-45a9-b9e9-671d92de148a",
+        "yes",
+        "7",
+        "ocd-vote/7b042b29-294f-48c1-ae59-8cb7d1a5bcc5"
+      ],
+      [
+        "11aec712-c1f0-4aca-bd2a-75ae47953761",
+        "no",
+        "5",
+        "ocd-vote/7b042b29-294f-48c1-ae59-8cb7d1a5bcc5"
+      ],
+      [
+        "fe5aea0e-ca08-4eea-8c77-771fa8ba0b20",
+        "absent",
+        "0",
+        "ocd-vote/7b042b29-294f-48c1-ae59-8cb7d1a5bcc5"
+      ],
+      [
+        "f62203d1-a615-48ff-ac28-87355aba4754",
+        "abstain",
+        "0",
+        "ocd-vote/7b042b29-294f-48c1-ae59-8cb7d1a5bcc5"
+      ],
+      [
+        "c8134e10-7b7a-45f2-8c64-419c4422b769",
+        "other",
+        "0",
+        "ocd-vote/7b042b29-294f-48c1-ae59-8cb7d1a5bcc5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-03 06:13:27.45429+00",
+      "2026-10-28 00:45:14.639061+00",
+      "{\"lawNumber\": \"L26-0055\"}",
+      "ocd-bill/3bf15f23-9756-4587-bbfb-ef12ef92cafc",
+      "B 26-0265",
+      "Fiscal Year 2026 Budget Support Act of 2025",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-05-23T04:00:00+00:00",
+      "2026-01-02T05:00:00+00:00",
+      "Law L26-0055, Effective from Dec 06, 2025 Published in DC Register Vol 73 and Page 000001",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9ba483ac-6109-4c74-bf11-9792caf13253",
+        "Introduction",
+        "",
+        "ocd-bill/3bf15f23-9756-4587-bbfb-ef12ef92cafc",
+        "{}",
+        ""
+      ],
+      [
+        "2a550afb-7c3b-4250-8333-e346971dfc8d",
+        "Engrossment",
+        "",
+        "ocd-bill/3bf15f23-9756-4587-bbfb-ef12ef92cafc",
+        "{}",
+        ""
+      ],
+      [
+        "fbda7b47-ba40-44e1-b198-49c41a72f2f1",
+        "Enrollment",
+        "",
+        "ocd-bill/3bf15f23-9756-4587-bbfb-ef12ef92cafc",
+        "{}",
+        ""
+      ],
+      [
+        "5451058b-73f1-4f5f-9078-4fd4b30ea41d",
+        "Signed Act",
+        "",
+        "ocd-bill/3bf15f23-9756-4587-bbfb-ef12ef92cafc",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+# DATA-records-daily (South Dakota). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 Regular Session and the 2027 Regular Session, read
+# 2026-12-20. Own source: the Legislature's JSON for a session's bills, each bill's action log
+# (which names the committee or the whole chamber that acted, with the roll call's id) and each roll
+# call with every member's vote, read 2026-12-20.
+state: SD
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:sd/government'
+  sessions:
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-14
+      end: 2026-03-31
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-12
+      end: 2027-03-31
+own_source:
+  host: sdlegislature.gov
+  listing_url: 'https://sdlegislature.gov/api/Bills/Session/174'
+  format: json
+  parser: null
+  reason: "no parser yet: the session's bill list links each bill's action log (api/Bills/ActionLog), whose actions name the committee or the whole chamber that acted and the roll call (api/Votes) with each member's vote"
+chambers: [sd-house, sd-senate]

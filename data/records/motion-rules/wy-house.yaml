@@ -1,0 +1,90 @@
+# DATA-records-motion-rules
+# The source writes each roll call as the Legislature's bill status writes its action, followed by the
+# count as yes-no-excused-absent-conflict ("H 3rd Reading:Passed 61-0-1-0-0"). A standing committee's
+# vote carries the committee's number and name before " - " ("H02 - Appropriations:Recommend Do Pass
+# 7-0-0-0-0"); an amendment vote carries the amendment's number ("HB0001H2035: Amendment failed"), a
+# conference committee report its "JC" number and a veto its "VT" number. The House considers a bill in
+# Committee of the Whole before its second and third readings; a bill that fails there is deemed
+# indefinitely postponed (House Rule 6-6(b)), but a yes vote carries the bill forward, so the vote is
+# an earlier reading. In a budget session a bill other than the
+# budget bill is introduced only by a two-thirds roll call (House Rule 13-1(d)). Receding from
+# non-concurrence, and adopting a conference committee report, constitutes final passage of the bill
+# (Joint Rule 2-4). A vote on one item of a line-item veto decides that item, not the bill. The source
+# also files some Senate roll calls under the House; they read as the Senate writes them ("S 3rd
+# Reading:Passed") and are ruled by their text.
+body: wy-house
+version: '2026.1'
+rules:
+  - id: wy-house-standing-committee-vote
+    match: { question_pattern: '^[HS]\d{2} - [A-Za-z][A-Za-z ,&/]*:.+ \d+-\d+-\d+-\d+-\d+$' }
+    kind: committee
+  - id: wy-house-floor-amendment
+    match:
+      {
+        question_pattern: '^[HS][BFJ]\d{4}[HS](?:\d{4}|W\d{3})(?:\.\d+)?: *Amendment (?:adopted|failed|Reconsideration Motion (?:Passed|Failed) by Roll Call) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: amendment
+  - id: wy-house-line-item-veto
+    match:
+      {
+        question_pattern: '^[HS][BFJ]\d{4}VT\d{3}: *(?:Line Item Veto Override|Did Not Override Line Item Veto) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-house-reconsideration
+    match:
+      {
+        question_pattern: '^(?:[HS][BFJ]\d{4}(?:VT|JC)\d{3}: *(?:Amendment|JCC Report) Reconsideration Motion|[HS] (?:3rd Reading|COW|Concur):[HS] Bill Reconsideration Motion|H Pursuant to HR 12-11 ?\(a\)) (?:Passed|Failed) by Roll Call \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-house-introduction
+    match:
+      {
+        question_pattern: '^[HS] (?:Introduced and Referred to [HS]\d{2} - [A-Za-z][A-Za-z ,&/]*|Failed Introduction) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-house-committee-of-the-whole
+    match: { question_pattern: '^[HS] COW:(?:Passed|Failed) \d+-\d+-\d+-\d+-\d+$' }
+    kind: procedure
+  - id: wy-house-recall-from-committee
+    match:
+      {
+        question_pattern: '^(?::|[HS]:)?(?:Recall from Committee (?:passed|failed) Pursuant to [HS]R \d+-\d+|Recalled from Committee Pursuant to (?:House|Senate) Rule \d+-\d+:) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-house-motion-under-a-rule
+    match:
+      {
+        question_pattern: '^(?:H 3rd Reading:Pursuant to HR 7-7 Accelerated to 3rd Reading|H COW:H Pursuant to HR \d+-\d+ (?:Passed by Roll Call|Failed by Roll Call|Rejected the CoW Report for [HS][BFJ]\d{4})|H Pursuant to HR 4-7 ?\(b\) Suspension of Rules (?:Passed|Failed) by Roll Call) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-house-calendar-and-return-motions
+    match:
+      {
+        question_pattern: '^(?:H Motion to move Bill up in General File (?:Passed|Failed) by Roll Call|H: Request for return of Bill from Senate pursuant to JR 19-1 (?:Passed|Failed)|S Suspension of the rules and referred directly to COW(?: Failed)?) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: procedure
+  - id: wy-house-veto-override
+    match:
+      {
+        question_pattern: '^[HS][BFJ]\d{4}VT\d{3}: *(?:Veto Override|Did Not Override Veto) \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: passage
+  - id: wy-house-conference-committee-report
+    match:
+      {
+        question_pattern: '^[HS][BFJ]\d{4}JC\d{3}: [HS] (?:Adopted|Did Not Adopt) (?:[HS][BFJ]\d{4}JC\d{3})?: \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: passage
+  - id: wy-house-recede-from-non-concurrence
+    match:
+      {
+        question_pattern: '^H Concur:Recede from Non-Concurrence pursuant to JR 2-4 (?:Passed|Failed) by Roll Call \d+-\d+-\d+-\d+-\d+$',
+      }
+    kind: passage
+  - id: wy-house-concurrence
+    match: { question_pattern: '^[HS] Concur:(?:Passed|Failed) \d+-\d+-\d+-\d+-\d+$' }
+    kind: passage
+  - id: wy-house-third-reading
+    match: { question_pattern: '^[HS] 3rd Reading:(?:Passed|Failed) \d+-\d+-\d+-\d+-\d+$' }
+    kind: passage
+default: unknown

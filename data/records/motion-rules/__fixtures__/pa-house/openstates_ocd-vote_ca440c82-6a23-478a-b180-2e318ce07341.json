@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:38:27.155526+00",
+      "2024-11-13 21:38:27.155553+00",
+      "{}",
+      "ocd-vote/ca440c82-6a23-478a-b180-2e318ce07341",
+      "",
+      "MOTION TO RECOMMIT",
+      "{}",
+      "2023-05-01T19:23:00+00:00",
+      "fail",
+      "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=43#HB 688"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9eb1fe3c-e1bf-466b-aaa8-43f61276160a",
+        "yes",
+        "100",
+        "ocd-vote/ca440c82-6a23-478a-b180-2e318ce07341"
+      ],
+      [
+        "1aa59e17-b4c5-4c7e-bc06-347914995d6d",
+        "no",
+        "101",
+        "ocd-vote/ca440c82-6a23-478a-b180-2e318ce07341"
+      ],
+      [
+        "adefd250-53a9-4a2d-9f6b-c28c23944196",
+        "other",
+        "0",
+        "ocd-vote/ca440c82-6a23-478a-b180-2e318ce07341"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-23 22:13:14.720383+00",
+      "2024-12-03 07:08:17.134257+00",
+      "{}",
+      "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+      "HB 688",
+      "An Act amending the act of March 10, 1949 (P.L.30, No.14), known as the Public School Code of 1949, establishing the PA Teacher Pipeline  Scholarship Program; and imposing duties on the Pennsylvania Higher Education Assistance Agency and certain institutions of higher education.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-03-23T04:00:00+00:00",
+      "2023-05-15T04:00:00+00:00",
+      "Referred to Education",
+      "2023-05-02T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1ac9616d-b7dd-4960-a3d9-acca05eb72cd",
+        "Printer's No. PN1036",
+        "",
+        "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+        "{}",
+        ""
+      ],
+      [
+        "2afbda37-6a67-4d82-8766-d963a7add485",
+        "House Amendment A00358",
+        "",
+        "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+        "{}",
+        ""
+      ],
+      [
+        "1e9058a8-bc93-43e6-9523-f36a54117c3d",
+        "House Amendment A00359",
+        "",
+        "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+        "{}",
+        ""
+      ],
+      [
+        "700818e2-39fb-4fe8-b888-8e0626cbc34f",
+        "House Amendment A00360",
+        "",
+        "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+        "{}",
+        ""
+      ],
+      [
+        "003afb5b-b4f1-4ea5-ab4b-67338abb6eb7",
+        "Printer's No. PN0631",
+        "",
+        "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+        "{}",
+        ""
+      ],
+      [
+        "c4781b90-522e-4734-ae62-4caf2684d6c5",
+        "House Amendment A00324",
+        "",
+        "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+        "{}",
+        ""
+      ],
+      [
+        "1aa4a12b-38a4-4a14-826f-11c063b33aaa",
+        "House Amendment A00329",
+        "",
+        "ocd-bill/08e922fe-866f-48eb-8936-461171846fde",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

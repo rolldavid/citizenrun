@@ -2,6 +2,7 @@
 // Keep the effective window with its citation so a reused stage cannot extend it.
 import type { OfficeRef, StateRules } from '@citizenrun/rules';
 import { FL_1001_47_URL, FL_CHAPTER_145_URL } from '@citizenrun/rules/states/fl-county-pay';
+import { nhSurveys, NH_CURRENT, NH_NEXT } from './new-hampshire-county.ts';
 import { AR_REGISTER, AR_URL, AR_YEAR } from './arkansas-county.ts';
 import type { PayRegisterRow } from './schema.ts';
 
@@ -10,7 +11,11 @@ export const IA_ISAC_URL = 'https://ss.iowacounties.org/';
 export const IA_ISAC_FY27 = { from: '2026-07-01', through: '2027-06-30' } as const;
 
 // Preserve the check date and local run scope for current edition surveys.
-export const countySurveys = new Map([
+export const countySurveys = new Map<
+  string,
+  { url: string; edition: string; year: number; from: string; through: string }
+>([
+  ...nhSurveys.map((issue) => [issue.id, issue] as const),
   [IA_ISAC_REGISTER, { url: IA_ISAC_URL, edition: 'FY2027', year: 2026, ...IA_ISAC_FY27 }],
   [AR_REGISTER, { url: AR_URL, edition: '2026', year: 2026, ...AR_YEAR }],
 ]);
@@ -84,7 +89,13 @@ export function registerPayInForce(row: PayRegisterRow, today: string): boolean 
       today >= survey.from &&
       today <= survey.through
     );
-  if (row.source_url === IA_ISAC_URL || row.source_url === AR_URL) return false;
+  if (
+    row.source_url === IA_ISAC_URL ||
+    row.source_url === AR_URL ||
+    row.source_url === NH_CURRENT ||
+    row.source_url === NH_NEXT
+  )
+    return false;
   return (
     row.register !== 'fl-edr-county-salaries' ||
     (row.year === floridaYear(today, row.office_type_id) &&

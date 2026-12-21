@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-24 18:15:17.313814+00",
+      "2026-01-07 15:27:33.291788+00",
+      "{}",
+      "ocd-vote/06e789f7-f7c1-43af-b3dc-5467ddddda0c",
+      "",
+      "RECONSIDERATION",
+      "{passage}",
+      "2025-06-20",
+      "pass",
+      "ocd-bill/44997075-b99a-40dd-ba0e-3298af01ac64",
+      null,
+      "03dce4d0-e913-494d-b9a7-8c1bb44575f9",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=22296"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7bc5cf64-edec-4292-a46c-0aa8f177561f",
+        "yes",
+        "72",
+        "ocd-vote/06e789f7-f7c1-43af-b3dc-5467ddddda0c"
+      ],
+      [
+        "bddf5bba-b9fc-4d07-b71a-a74494e24693",
+        "no",
+        "0",
+        "ocd-vote/06e789f7-f7c1-43af-b3dc-5467ddddda0c"
+      ],
+      [
+        "3fd2f062-0772-430d-93ad-f5b725c909f1",
+        "other",
+        "3",
+        "ocd-vote/06e789f7-f7c1-43af-b3dc-5467ddddda0c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-12 18:38:33.908614+00",
+      "2025-06-26 21:24:43.795631+00",
+      "{}",
+      "ocd-bill/44997075-b99a-40dd-ba0e-3298af01ac64",
+      "HB 5448",
+      "AN ACT RELATING TO LABOR AND LABOR RELATIONS -- EMPLOYMENT SECURITY --GENERAL PROVISIONS",
+      "{bill}",
+      "{}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "03dce4d0-e913-494d-b9a7-8c1bb44575f9",
+      "2025-02-12",
+      "2025-06-26",
+      "06/26/2025 Signed by Governor",
+      "2025-06-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e10b8e31-c01c-4338-9db9-435004cceecd",
+        "5448  as amended",
+        "",
+        "ocd-bill/44997075-b99a-40dd-ba0e-3298af01ac64",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

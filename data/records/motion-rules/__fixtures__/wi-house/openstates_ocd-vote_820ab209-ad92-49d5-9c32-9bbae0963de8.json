@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:54.615244+00",
+      "2023-11-15 20:02:54.61526+00",
+      "{}",
+      "ocd-vote/820ab209-ad92-49d5-9c32-9bbae0963de8",
+      "",
+      "Refused to refer to committee on Judiciary, Ayes 35, Noes 62",
+      "{}",
+      "2023-01-19T06:00:00+00:00",
+      "fail",
+      "ocd-bill/75b85f8a-0585-47d2-9c1e-bc6e453123db",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "hist161331-SJR2"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "74a5d30f-5200-414f-b7e6-1ba59bd0fb8e",
+        "yes",
+        "35",
+        "ocd-vote/820ab209-ad92-49d5-9c32-9bbae0963de8"
+      ],
+      [
+        "50c47086-aee1-4920-9a1a-9cab28cfc0fe",
+        "no",
+        "62",
+        "ocd-vote/820ab209-ad92-49d5-9c32-9bbae0963de8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-06 00:01:49.395967+00",
+      "2023-05-12 10:12:12.124997+00",
+      "{\"status\": \"Status: S - Enrolled\"}",
+      "ocd-bill/75b85f8a-0585-47d2-9c1e-bc6e453123db",
+      "SJR 2",
+      "Relating to: conditions for release prior to conviction, including the imposition of bail (second consideration).",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-01-05T06:00:00+00:00",
+      "2023-05-11T05:00:00+00:00",
+      "Published 5-11-2023.  Enrolled Joint Resolution 2",
+      "2023-01-19T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "04c0a245-6e1f-4012-bcc4-6d75ca7684cd",
+        "Enrolled Joint Resolution",
+        "",
+        "ocd-bill/75b85f8a-0585-47d2-9c1e-bc6e453123db",
+        "{}",
+        ""
+      ],
+      [
+        "5ae77586-bb73-45e5-a24f-ead3a9189bee",
+        "Joint Resolution Text",
+        "",
+        "ocd-bill/75b85f8a-0585-47d2-9c1e-bc6e453123db",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

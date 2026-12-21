@@ -1,0 +1,270 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-10 19:34:53.523966+00",
+      "2024-04-10 19:34:53.524006+00",
+      "{}",
+      "ocd-vote/d9c4b882-5445-4976-87c8-64904d7b2174",
+      "",
+      "Blood FA438 lost",
+      "{passage}",
+      "2024-04-10T05:00:00+00:00",
+      "fail",
+      "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+      null,
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "10884"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e52a9ad2-6d4d-41ce-90d8-0db6f68f45ac",
+        "yes",
+        "6",
+        "ocd-vote/d9c4b882-5445-4976-87c8-64904d7b2174"
+      ],
+      [
+        "ebcb4cb6-d647-4a79-b8f8-4e86f74d200f",
+        "no",
+        "32",
+        "ocd-vote/d9c4b882-5445-4976-87c8-64904d7b2174"
+      ],
+      [
+        "7da7df9f-513f-4bca-aab7-791fa48950b4",
+        "excused",
+        "2",
+        "ocd-vote/d9c4b882-5445-4976-87c8-64904d7b2174"
+      ],
+      [
+        "59a4c280-e2ce-4eb3-9d16-a5ee28a4abe2",
+        "absent",
+        "1",
+        "ocd-vote/d9c4b882-5445-4976-87c8-64904d7b2174"
+      ],
+      [
+        "9a9409a6-743f-4a30-ba77-3db4ad2453a6",
+        "abstain",
+        "8",
+        "ocd-vote/d9c4b882-5445-4976-87c8-64904d7b2174"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-17 19:03:38.057463+00",
+      "2024-05-10 21:19:07.923235+00",
+      "{\"NE_REF_COM\": \"Revenue Committee\", \"NE_REF_DATE\": \"February 01, 2024\", \"NE_PRIORITIZER\": \"Revenue Committee\"}",
+      "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+      "LB 1317",
+      "Adopt the Financial Institution Data Match Act, the Gambling Winnings Setoff for Outstanding Debt Act, and the Good Life District Economic Development Act, change provisions relating to the Community Development Law, the Sports Arena Facility Financing Assistance Act, the First Responder Recruitment and Retention Act, the Good Life Transformational Projects Act, the Motor Vehicle Registration Act, the Nebraska Revenue Act of 1967, and the Tax Equalization and Review Commission Act, and provide for and change provisions relating to health insurance for first responders and dependents, underutilized tax-exempt property, rent-restricted housing projects, sales-restricted houses, inheritance taxes, property taxes, sales and use tax exemptions and incentives, electric and hybrid motor vehicles and charging stations, and appropriations for nitrate sensors",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "2024-01-17",
+      "2024-04-25",
+      "Approved by Governor on April 23, 2024",
+      "2024-04-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d046eeac-52b4-40ed-a936-eec9b2924efb",
+        "Introduced",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "f1c6d122-bd26-4087-b39c-006c6ba5ff64",
+        "Final Reading",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "84470fd6-860f-443c-b224-2dbfd36a6132",
+        "Slip Law",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "0e1470b8-4f47-41cd-8cf7-06b2541316a3",
+        "Bostar AM3479",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "3b1e8a78-24c3-4a70-bce1-4636da62287f",
+        "Wayne FA443",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "6127de2d-83ee-4cbf-9856-e4ef31de1a54",
+        "von Gillern AM3447",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "7d8ca2b6-c7af-4d69-8e4b-4d7256654d75",
+        "Bostelman FA440",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "31eaff00-5737-4f2d-adfd-a171a699ce44",
+        "Erdman FA435",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "6e504364-3dea-4eb8-993f-2e8f48ca7c6b",
+        "Bostar AM3378",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "b237247f-a42c-475d-b47e-10245a778d56",
+        "Bostar FA434",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "af60c78f-76e6-401f-bc5e-c8e948458329",
+        "Bostar FA429",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "a5c7e787-a4c3-4936-b3f3-7d2cc9039cb1",
+        "Hansen AM3362",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "1de6378c-20e4-43eb-9856-9760e65675e1",
+        "Enrollment and Review ER129",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "769098f0-2b8f-4a74-9018-d8f2937de4b4",
+        "Linehan AM3079",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "70835e35-0c01-4019-9693-5b009e76bc76",
+        "Ibach AM3135",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "b685c331-eb71-45cb-988c-914ac19c6262",
+        "McKinney FA380",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "765abc7e-1b92-44c5-bf34-582b72524f0f",
+        "Revenue AM3246",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ],
+      [
+        "a7de3562-45c4-4b95-a9d9-cfeea266435f",
+        "Clements AM3314",
+        "",
+        "ocd-bill/f08cec97-692a-47ce-8aaa-094752167d57",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:34:47.470943+00",
+      "2024-11-13 21:34:47.47097+00",
+      "{}",
+      "ocd-vote/b63791d4-a213-4163-9186-af7f7c55b85f",
+      "",
+      "FINAL PASSAGE",
+      "{passage}",
+      "2023-10-31T16:27:00+00:00",
+      "pass",
+      "ocd-bill/5702b97a-40d2-4eca-8fc6-cfa9e722c4d3",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=682#HB 612"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d13382b6-03c5-411d-9443-839d81311ca9",
+        "yes",
+        "145",
+        "ocd-vote/b63791d4-a213-4163-9186-af7f7c55b85f"
+      ],
+      [
+        "e0649804-180e-44e8-a0e1-52843505abb9",
+        "no",
+        "57",
+        "ocd-vote/b63791d4-a213-4163-9186-af7f7c55b85f"
+      ],
+      [
+        "0ef5c913-9306-4232-9953-f0d304fed739",
+        "other",
+        "1",
+        "ocd-vote/b63791d4-a213-4163-9186-af7f7c55b85f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-02 22:51:42.558621+00",
+      "2024-12-03 06:59:30.416837+00",
+      "{}",
+      "ocd-bill/5702b97a-40d2-4eca-8fc6-cfa9e722c4d3",
+      "HB 612",
+      "An Act providing for funding for State-related universities for the fiscal year beginning July 1, 2023, and ending June 30, 2024, for costs basis, for frequency of payments and for recordkeeping requirements; imposing a duty on the Auditor General; providing for financial statements and for the Agricultural College Land Scrip Fund; and making appropriations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-05-02T04:00:00+00:00",
+      "2023-11-21T05:00:00+00:00",
+      "Referred to Appropriations",
+      "2023-10-31T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1af858c9-1bd2-43b3-b3a2-0e5f8bd34fa1",
+        "Printer's No. PN2233",
+        "",
+        "ocd-bill/5702b97a-40d2-4eca-8fc6-cfa9e722c4d3",
+        "{}",
+        ""
+      ],
+      [
+        "6beb374a-1fd5-47a5-9bb1-395d2329d183",
+        "Printer's No. PN1703",
+        "",
+        "ocd-bill/5702b97a-40d2-4eca-8fc6-cfa9e722c4d3",
+        "{}",
+        ""
+      ],
+      [
+        "00118e9c-8b3a-49d5-bf6d-161952361df0",
+        "House Amendment A02828",
+        "",
+        "ocd-bill/5702b97a-40d2-4eca-8fc6-cfa9e722c4d3",
+        "{}",
+        ""
+      ],
+      [
+        "275e1653-6073-4f7b-8487-18dd20d9cb6d",
+        "Printer's No. PN1121",
+        "",
+        "ocd-bill/5702b97a-40d2-4eca-8fc6-cfa9e722c4d3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

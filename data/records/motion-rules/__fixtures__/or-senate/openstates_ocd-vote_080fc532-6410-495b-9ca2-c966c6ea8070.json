@@ -1,0 +1,194 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-25 20:07:27.609505+00",
+      "2023-06-25 20:07:27.609522+00",
+      "{}",
+      "ocd-vote/080fc532-6410-495b-9ca2-c966c6ea8070",
+      "",
+      "Third reading.  Carried by Dembrow.  Bill failed.",
+      "{}",
+      "2023-06-25T18:32:05+00:00",
+      "pass",
+      "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b174b94a-d16f-4c87-8de6-53a3e239fb1e",
+        "yes",
+        "14",
+        "ocd-vote/080fc532-6410-495b-9ca2-c966c6ea8070"
+      ],
+      [
+        "bfa2837d-2eee-4168-9f46-ede8db96fece",
+        "no",
+        "11",
+        "ocd-vote/080fc532-6410-495b-9ca2-c966c6ea8070"
+      ],
+      [
+        "b7d7bbdb-b823-4e3d-8f17-4de8efb8fca4",
+        "absent",
+        "5",
+        "ocd-vote/080fc532-6410-495b-9ca2-c966c6ea8070"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:37.627266+00",
+      "2023-08-07 22:58:09.082867+00",
+      "{}",
+      "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+      "HB 3013",
+      "Relating to pharmacy benefits; declaring an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:13:56+00:00",
+      "2023-06-25T18:33:05+00:00",
+      "Vote explanation(s) filed by Smith DB, Sollman.",
+      "2023-06-14T23:21:50+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "90389fa0-6263-48ee-80b3-266364785a41",
+        "A-Engrossed",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "d17ff6cd-bb76-459f-9c32-d1efda71ea57",
+        "B-Engrossed",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "9baa3a7d-d8a9-46d5-a3e9-1bc828fa77ce",
+        "C-Engrossed",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "8776b67c-569f-479e-93a0-0da38ebcb113",
+        "House Amendments to A-Engrossed",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "f4333af9-ae35-4526-9265-ceb63d1893d5",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "5c0fd8db-f775-4056-984f-3cd41a937348",
+        "Introduced",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "bb61c996-4b94-4bd0-a321-284ed2d5cf5a",
+        "Senate Amendments to B-Engrossed",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "b92c14ec-ae14-4bb9-b6c7-bcf3d260e1d0",
+        "HRULES Amendment -5",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "44e2816d-32ca-47de-8a73-188b0f2e97ea",
+        "JWM Amendment -A6",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ],
+      [
+        "3c6b1178-50c1-4bfc-a717-9ee891e7d33a",
+        "JWM Amendment -B7",
+        "",
+        "ocd-bill/2a8a09b0-8200-4581-aef5-11dbd6037ec2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

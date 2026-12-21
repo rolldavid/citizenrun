@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-21 00:14:18.269188+00",
+      "2023-01-21 00:14:18.269206+00",
+      "{}",
+      "ocd-vote/06160546-9006-4d24-a931-d59a48161f56",
+      "",
+      "Placed on calendar pursuant to JR 6F-6",
+      "{}",
+      "2023-01-20",
+      "pass",
+      "ocd-bill/e84e8b74-bf64-4e4e-afaa-a363cd986b21",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "0",
+      "https://sdlegislature.gov/api/Votes/76292"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f3bdc48d-170c-4d77-b731-fac09d97bcdf",
+        "yes",
+        "37",
+        "ocd-vote/06160546-9006-4d24-a931-d59a48161f56"
+      ],
+      [
+        "5a7e3d25-277d-487e-abd7-fa4e53dfa86b",
+        "no",
+        "32",
+        "ocd-vote/06160546-9006-4d24-a931-d59a48161f56"
+      ],
+      [
+        "295faf82-b53d-4bf3-8c2c-e6ebd2303d0b",
+        "excused",
+        "1",
+        "ocd-vote/06160546-9006-4d24-a931-d59a48161f56"
+      ],
+      [
+        "c55abb6b-de4f-4b79-b769-a36fca3c2559",
+        "absent",
+        "0",
+        "ocd-vote/06160546-9006-4d24-a931-d59a48161f56"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 16:25:44.000085+00",
+      "2023-03-10 04:45:14.645767+00",
+      "{}",
+      "ocd-bill/e84e8b74-bf64-4e4e-afaa-a363cd986b21",
+      "HB 1001",
+      "allow the Government Operations and Audit Committee to issue subpoenas without Executive Board approval.",
+      "{bill}",
+      "{\"Government Operations and Audit\",\"Legislative Oversight\",\"Legislature and Statutes\"}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-10",
+      "2023-03-01",
+      "State Affairs Deferred to the 41st legislative day , Passed, YEAS 5, NAYS 4",
+      "2023-01-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "62e9eeb0-ead1-46ff-a404-dc1bd8adce99",
+        "Introduced",
+        "2022-12-31",
+        "ocd-bill/e84e8b74-bf64-4e4e-afaa-a363cd986b21",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

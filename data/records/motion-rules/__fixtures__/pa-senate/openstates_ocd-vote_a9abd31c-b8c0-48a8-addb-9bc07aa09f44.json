@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-11-30 14:51:10.34818+00",
+      "2022-11-30 14:51:10.348199+00",
+      "{}",
+      "ocd-vote/a9abd31c-b8c0-48a8-addb-9bc07aa09f44",
+      "",
+      "SR 386 PN 2020, Adoption of Impeachment Rules",
+      "{}",
+      "2022-11-29T05:00:00+00:00",
+      "pass",
+      "ocd-bill/e3092b78-3dba-416c-a386-baa0cbc8ba0f",
+      null,
+      "05d635ac-c504-4f81-9be0-88748e16b79a",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.legis.state.pa.us/CFDOCS/Legis/RC/Public/rc_view_action2.cfm?sess_yr=2021&sess_ind=0&rc_body=S&rc_nbr=842#SR 386"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2dda3d8b-f4ad-4028-a0ef-a65a330a7fac",
+        "yes",
+        "30",
+        "ocd-vote/a9abd31c-b8c0-48a8-addb-9bc07aa09f44"
+      ],
+      [
+        "525cdfba-2858-450c-9fb1-4108ad469412",
+        "no",
+        "20",
+        "ocd-vote/a9abd31c-b8c0-48a8-addb-9bc07aa09f44"
+      ],
+      [
+        "1918d8e3-9239-433a-9b33-1a479b1e2c47",
+        "other",
+        "0",
+        "ocd-vote/a9abd31c-b8c0-48a8-addb-9bc07aa09f44"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-11-30 14:45:50.590863+00",
+      "2022-11-30 14:45:50.617767+00",
+      "{}",
+      "ocd-bill/e3092b78-3dba-416c-a386-baa0cbc8ba0f",
+      "SR 386",
+      "A Resolution proposing special rules of practice and procedure in the Senate when sitting on impeachment trials.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "05d635ac-c504-4f81-9be0-88748e16b79a",
+      "2022-11-29T05:00:00+00:00",
+      "2022-11-29T05:00:00+00:00",
+      "Adopted",
+      "2022-11-29T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6d0abe35-918a-4b4d-8a00-104adccfbdb3",
+        "Printer's No. 2020",
+        "",
+        "ocd-bill/e3092b78-3dba-416c-a386-baa0cbc8ba0f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

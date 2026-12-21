@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 23:37:59.293064+00",
+      "2024-10-19 09:54:25.296016+00",
+      "{}",
+      "ocd-vote/8ee04d28-063e-42f7-b107-70bd13e92746",
+      "",
+      "FLOOR VOTE: UNFINISHED BUSINESS    MOTION  4/22/2024  Passed (2)",
+      "{passage}",
+      "2024-04-22",
+      "pass",
+      "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2c5e011f-168b-4f25-8731-b12f1d7af956",
+        "yes",
+        "62",
+        "ocd-vote/8ee04d28-063e-42f7-b107-70bd13e92746"
+      ],
+      [
+        "273b5611-d7d0-4a72-8b64-195aac84993d",
+        "no",
+        "28",
+        "ocd-vote/8ee04d28-063e-42f7-b107-70bd13e92746"
+      ],
+      [
+        "b53ea329-63f3-4229-a0fb-7024fb13a425",
+        "not voting",
+        "2",
+        "ocd-vote/8ee04d28-063e-42f7-b107-70bd13e92746"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-01 03:20:47.537927+00",
+      "2024-06-03 21:38:54.229541+00",
+      "{}",
+      "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+      "HB 2936",
+      "Children - As enacted, enacts the “Families’ Rights and Responsibilities Act.\" - Amends TCA Title 33; Title 36; Title 37; Title 49; Title 63 and Title 68.",
+      "{bill}",
+      "{Children}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2024-01-31",
+      "2024-06-03",
+      "Comp. became Pub. Ch. 1061",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a1adc53b-9307-4662-8857-a8e8634cd77b",
+        "Current Version",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ],
+      [
+        "59784cb6-29f4-4043-8f62-1c22e297deb1",
+        "Amendment HA0890",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ],
+      [
+        "f1d645cd-2553-420c-b38e-a3b7a3c6efc5",
+        "Amendment HA0970",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ],
+      [
+        "8e16c5fe-5b21-4666-89cd-56b3712cece0",
+        "Amendment HA1007",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ],
+      [
+        "bb406fb3-2201-484a-a2bf-6f02c6aca3a6",
+        "Amendment HA1114",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ],
+      [
+        "13fb30cc-7bad-4e44-92a0-283afabb65a0",
+        "Amendment HA1120",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ],
+      [
+        "6fdaba09-c734-4586-a700-91b4853be96b",
+        "Amendment SA0590",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ],
+      [
+        "bf3fb0bc-eb50-420d-b19a-42c7a30687ca",
+        "Amendment SA0597",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ],
+      [
+        "68d3b806-d111-4b84-b09e-59ad3d63aeb3",
+        "Amendment SA0860",
+        "",
+        "ocd-bill/291ad44a-f190-42af-a679-ca401e342ab5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

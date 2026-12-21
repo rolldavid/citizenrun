@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-03 14:15:19.214114+00",
+      "2024-12-15 21:41:40.551857+00",
+      "{}",
+      "ocd-vote/c85d6769-cf81-453c-ba81-bf3fad0b0894",
+      "3/2/2023--3rd reading ordered on roll call, requested by Senator Ingalls, Passed -- Needed 15 of 29 to Pass -- Yeas = 23, Nays = 6--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/8",
+      "3rd reading ordered on roll call, requested by Senator Ingalls, Passed -- Needed 15 of 29 to Pass -- Yeas = 23, Nays = 6",
+      "{passage}",
+      "2023-03-02",
+      "pass",
+      "ocd-bill/15cdfb98-42f5-4f0a-991f-a639b9266792",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e7c8279d-6f44-432b-b454-261853821cf4",
+        "yes",
+        "23",
+        "ocd-vote/c85d6769-cf81-453c-ba81-bf3fad0b0894"
+      ],
+      [
+        "185df3dc-dd4e-4ebb-8abf-74763d1028a8",
+        "no",
+        "6",
+        "ocd-vote/c85d6769-cf81-453c-ba81-bf3fad0b0894"
+      ],
+      [
+        "5e7634e9-663a-4bea-a14d-b665b017b7c1",
+        "not voting",
+        "1",
+        "ocd-vote/c85d6769-cf81-453c-ba81-bf3fad0b0894"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 18:14:21.324552+00",
+      "2023-06-23 06:58:49.933519+00",
+      "{}",
+      "ocd-bill/15cdfb98-42f5-4f0a-991f-a639b9266792",
+      "S 9",
+      "An act relating to the authority of the State Auditor to examine the books and records of State contractors",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-01-10",
+      "2023-03-15",
+      "Referred to the Committee on Government Operations and Military Affairs",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "06eba745-95ca-467d-915d-cafc0740f43e",
+        "As Introduced",
+        "",
+        "ocd-bill/15cdfb98-42f5-4f0a-991f-a639b9266792",
+        "{}",
+        ""
+      ],
+      [
+        "1f81c53e-9428-4854-aca2-142d152ba713",
+        "As Passed By the Senate (Official)",
+        "",
+        "ocd-bill/15cdfb98-42f5-4f0a-991f-a639b9266792",
+        "{}",
+        ""
+      ],
+      [
+        "eaab03c7-8983-468d-a04c-e2aeaf0542e7",
+        "As Passed By the Senate (Unofficial)",
+        "",
+        "ocd-bill/15cdfb98-42f5-4f0a-991f-a639b9266792",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

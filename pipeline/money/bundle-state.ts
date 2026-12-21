@@ -38,6 +38,9 @@ export type StateFileName = (typeof STATE_FILES)[number];
 
 /** The state run's category breakdowns (D-946); an output written before them has none. */
 export const STATE_BREAKDOWNS_FILE = 'money_category_breakdowns';
+/** The state run's spending lines and payees (D-942 O-O); an output written before them has none. */
+export const STATE_SPENDING_LINES_FILE = 'money_spending_lines';
+export const STATE_SPENDING_PAYEES_FILE = 'money_spending_payees';
 
 export const STATE_QUEUE_FILE = 'queue-state-links.json';
 export const STATE_REPORT_FILE = 'report-state.json';
@@ -66,6 +69,9 @@ export type StateInput = {
   readonly report: Uint8Array;
   /** `queue-state-agreement.json` as the run wrote it; null for an output that lists none. */
   readonly agreement: Uint8Array | null;
+  /** The state's spending lines and payees as objects (D-942 O-O); empty for an output that lists none. */
+  readonly spendingLines: readonly Record<string, unknown>[];
+  readonly spendingPayees: readonly Record<string, unknown>[];
 };
 
 const LooseRowSchema = z.record(z.string(), z.unknown());
@@ -145,6 +151,8 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
   }
   const rows: Partial<Record<StateFileName, unknown[]>> = {};
   let breakdowns: Record<string, unknown>[] = [];
+  let spendingLines: Record<string, unknown>[] = [];
+  let spendingPayees: Record<string, unknown>[] = [];
   let queue: Uint8Array | null;
   let report: Uint8Array | null;
   let agreement: Uint8Array | null = null;
@@ -154,6 +162,12 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
     }
     if (listed.has(STATE_BREAKDOWNS_FILE)) {
       breakdowns = await looseRows(ctx, state, STATE_BREAKDOWNS_FILE);
+    }
+    if (listed.has(STATE_SPENDING_LINES_FILE)) {
+      spendingLines = await looseRows(ctx, state, STATE_SPENDING_LINES_FILE);
+    }
+    if (listed.has(STATE_SPENDING_PAYEES_FILE)) {
+      spendingPayees = await looseRows(ctx, state, STATE_SPENDING_PAYEES_FILE);
     }
     queue = await ctx.bucket.getBytes(
       bucketKeys.stageOut(STATE_STAGE, state, stageFileObjectName(STATE_QUEUE_FILE)),
@@ -197,6 +211,8 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
       queue,
       report,
       agreement,
+      spendingLines,
+      spendingPayees,
     },
   };
 }

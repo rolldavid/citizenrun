@@ -728,7 +728,7 @@ function datasetDates(holding: Holding | undefined, input: KnownInput): HolderDa
   const file = input.legislature ?? null;
   const person = file?.rows.get(holding.id);
   const terms =
-    person === undefined
+    person === undefined || person.state !== input.state
       ? null
       : legislatorTerms(person, holding.chamber, holding.district, input.today);
   if (file === null || terms === null) {
@@ -1666,6 +1666,12 @@ async function loadHolderFiles(ctx: RunContext): Promise<HolderFiles> {
   const legislature = await loadLegislature(ctx).catch((error: unknown) =>
     unavailable(error, OPENSTATES_PEOPLE_DATASET),
   );
+  if (legislature?.retainedAt)
+    checks.push({
+      name: HOLDER_DATES_CHECK + ':' + OPENSTATES_PEOPLE_DATASET,
+      passed: false,
+      detail: 'revision_unavailable: verified archive ' + legislature.retainedAt.slice(0, 10),
+    });
   return { congress, legislature, checks };
 }
 
@@ -1856,7 +1862,7 @@ export function makeS02Known(deps: {
         matchWaHouse(
           waRows,
           openStates.rows,
-          holderFiles.legislature
+          holderFiles.legislature && !holderFiles.legislature.retainedAt
             ? { roles: holderFiles.legislature.people, today: ctx.today }
             : undefined,
         );
@@ -1896,7 +1902,10 @@ export function makeS02Known(deps: {
         legislature:
           holderFiles.legislature === null
             ? null
-            : { rows: holderFiles.legislature.people, checkedAt },
+            : {
+                rows: holderFiles.legislature.people,
+                checkedAt: holderFiles.legislature.retainedAt ?? checkedAt,
+              },
       });
       // A floterial label error fails the state, which keeps its last good output (rule 10).
       if (output.floterialError !== null) {

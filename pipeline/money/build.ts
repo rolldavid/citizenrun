@@ -35,6 +35,9 @@ import type { RunContext, StageModule, StageOutput, StageResult } from '../lib/r
 import { HOUSE_LDA_DATASET, HOUSE_LDA_FORMAT, refreshHouseLda } from '../sources/house-lda.ts';
 import type { HouseLdaFormat, HouseLdaRead } from '../sources/house-lda.ts';
 import { RawRunReportSchema } from './raw.ts';
+import { ownSpendingOnlyBuild, writeOwnSpending } from './build-own-spending.ts';
+import { previousOwnSpending, runOwnSpending } from './own-spending.ts';
+import type { OwnSpendingBuild } from './own-spending.ts';
 import {
   FUNDING_STAGE,
   MONEY_SCOPE,
@@ -156,6 +159,8 @@ import { appendAll } from '../lib/arrays.ts';
 
 export type BuildOptions = {
   readonly spendingOnly: boolean;
+  /** `--own-spending-only`: rebuild the own-spending files alone and copy the rest (D-945). */
+  readonly ownSpendingOnly?: boolean;
   /** The House Clerk files' layout; HOUSE_LDA_FORMAT when absent (only a fixture build sets it). */
   readonly houseLdaFormat?: HouseLdaFormat | null;
 };
@@ -2693,7 +2698,11 @@ async function build(
       `the current cycle ${String(currentCycle)} is not in scopes.yaml's federal cycles`,
     );
   }
+  if (opts.ownSpendingOnly === true) {
+    return ownSpendingOnlyBuild(ctx, out, scopeCycles);
+  }
   let outputs: Outputs;
+  let loadedCycles: number[] = [];
   let datasets: StageResult['datasets'];
   const periodChecks: StageResult['checks'][number][] = [];
   try {
@@ -2709,6 +2718,7 @@ async function build(
       });
     }
     const cycles = periods.cycles;
+    loadedCycles = cycles;
     const shared = await readShared(ctx, files, cycles, currentCycle);
     const loaded = new Set(cycles);
     datasets = Object.fromEntries(
@@ -2736,7 +2746,38 @@ async function build(
     ctx.log.error('money.display_name_scan', { findings: findings.length });
     return failed('display_name_scan', findings.map((f) => `${f.rule}:${f.entity}`).join(', '));
   }
-  const files_ = await writeOutputs(out, outputs);
+  // PIPE-money-own-spending: rebuilt by a full build, copied by `--spending-only` (D-942 O-O). A
+  // copy keeps only the lines of this build's own campaign links, as money_gate_18 resolves them.
+  let own: { build: OwnSpendingBuild | null; checks: StageResult['checks'][number][] };
+  if (opts.spendingOnly) {
+    own = { build: await previousOwnSpending(ctx, outputs.financeLinks), checks: [] };
+  } else {
+    try {
+      own = await runOwnSpending(ctx, {
+        links: outputs.financeLinks,
+        cycles: loadedCycles,
+        mode: 'full',
+      });
+    } catch (error) {
+      // The rest of the build stands: the last good own-spending files are kept and the check says why.
+      const errorClass = error instanceof Error ? error.name : 'UnknownError';
+      ctx.log.error('money.own_spending_failed', { errorClass });
+      own = {
+        build: await previousOwnSpending(ctx, outputs.financeLinks),
+        checks: [
+          {
+            name: 'own_spending',
+            passed: false,
+            detail: `kept the last good files: ${errorClass}`,
+          },
+        ],
+      };
+    }
+  }
+  const files_ = [
+    ...(await writeOutputs(out, outputs)),
+    ...(own.build === null ? [] : await writeOwnSpending(out, own.build)),
+  ];
   ctx.log.info('money.build_done', {
     mode: outputs.report.mode,
     receipts: outputs.receipts.length,
@@ -2758,6 +2799,7 @@ async function build(
       },
       ...periodChecks,
       ...outputs.checks,
+      ...own.checks,
     ],
     datasets,
   };

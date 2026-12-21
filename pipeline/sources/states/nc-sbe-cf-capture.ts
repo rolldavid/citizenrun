@@ -14,7 +14,7 @@ import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse/sync';
-import { createLogger } from '@citizenrun/shared';
+import { ORGANISATION_WORDS, createLogger } from '@citizenrun/shared';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { z } from 'zod';
 import { defaultCliDeps } from '../../cli.ts';
@@ -58,35 +58,6 @@ import {
 import type { NcRow } from './nc-sbe-cf.ts';
 
 export const SOURCE_IDS = ['nc-sbe-cf'] as const;
-
-/** The words that mark a name as an organisation's; any other organisation name is replaced. */
-export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
-  'INC',
-  'LLC',
-  'LLP',
-  'PAC',
-  'ASSN',
-  'ASSOCIATION',
-  'COMMITTEE',
-  'UNION',
-  'COUNCIL',
-  'CORP',
-  'CORPORATION',
-  'COMPANY',
-  'FUND',
-  'PARTY',
-  'CAUCUS',
-  'TRIBE',
-  'NATION',
-  'GROUP',
-  'FOUNDATION',
-  'CLUB',
-  'LEAGUE',
-  'SOCIETY',
-  'BANK',
-  'CREDIT',
-  'CAMPAIGN',
-]);
 
 const CUT_MAX_ROWS = 20;
 const NAME_LOOKUP_TRIES = 15;

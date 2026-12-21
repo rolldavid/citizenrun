@@ -1,0 +1,13 @@
+{
+  "url": "https://data.wa.gov/resource/tijg-9zyp.json?%24select=id%2Corigin%2Creport_number%2Ccommittee_id%2Camount%2Citemized_or_non_itemized%2Cexpenditure_date%2Ccode%2Cdescription%2Crecipient_name%2Crecipient_zip&%24where=election_year%3D2024+AND+committee_id+in%28%2731714%27%2C%2726387%27%2C%2731793%27%29&%24order=id%2Corigin&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T07:35:26.040Z",
+  "sha256": "4c0cfd4ead7a762473a82909c89146a3b880b09c834c7f94527e6b25a883d84a",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "93f2ffd6a0651b3e53c9d2d51e68d0454324d2a90da032d88379aa3c9fc20dad",
+  "transformations": [
+    "cut to 20 of 305 rows: committees 31714, 26387, 31793, election year 2024, rows of every kind and code first",
+    "ids replaced by FIXTURE-<n>",
+    "redacted: description, recipient_{name,zip} replaced by fixture values",
+    "every recipient_name but the non-itemised label became Fixture Person; description became Fixture"
+  ]
+}

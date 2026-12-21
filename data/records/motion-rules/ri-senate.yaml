@@ -1,0 +1,52 @@
+# DATA-records-motion-rules
+# The upper-case texts matched exactly below are House roll calls (the House's vote reports) that
+# the source files under the Senate; they are dropped here, counted for no senator.
+body: ri-senate
+version: '2026.1'
+rules:
+  - id: ri-senate-house-roll-call-in-concurrence
+    match: { question: 'IN CONCURRENCE' }
+    kind: committee
+  - id: ri-senate-house-roll-call-passage
+    match: { question: 'PASSAGE' }
+    kind: committee
+  - id: ri-senate-house-roll-call-passage-of-amendment
+    match: { question: 'PASSAGE OF AMENDMENT' }
+    kind: committee
+  - id: ri-senate-house-roll-call-as-amended
+    match: { question: 'AS AMENDED' }
+    kind: committee
+  - id: ri-senate-house-roll-call-reconsideration
+    match: { question: 'RECONSIDERATION' }
+    kind: committee
+  - id: ri-senate-house-roll-call-immediate-consideration
+    match: { question_pattern: '^ITEM \d+ +\d{2}-S \d+(?: SUB [A-Z])?$' }
+    kind: committee
+  - id: ri-senate-amendment
+    match: { question_pattern: '^(?:Approval of Amendment|LC\d+/\d+)$' }
+    kind: amendment
+  - id: ri-senate-titled-roll-call-not-in-journal
+    match: { question_pattern: '^(?:EQUALITY IN ABORTION COVERAGE|SALE OF PROHIBITED FIREARMS)$' }
+    kind: procedure
+  - id: ri-senate-recommit
+    match: { question_pattern: '^RECOMMIT$' }
+    kind: procedure
+  - id: ri-senate-passage
+    match: { question_pattern: '^Passage(?: as Amended)?$' }
+    kind: passage
+  - id: ri-senate-passage-in-concurrence
+    match: { question_pattern: '^In Concurrence$' }
+    kind: passage
+  - id: ri-senate-calendar-title-only-a-to-e
+    match:
+      question_pattern: "^(?:\\(2\\) MAXIMUM CLASS SIZE ACT|-- RETAIL LICENSES|-- RETIREMENT SYSTEM --|ARBITRATION|ASSESSMENT OF LOCAL TAXES|BIOTECHNOLOGY AND LIFE SCIENCES\"|BONDS|CARE PILOT PROGRAM|CENTER/LADY OF FATIMA HOSPITAL|CHARTER OF THE TOWN OF TIVERTON|CHARTER OF THE TOWN OF WARREN|COMMITTEE AND PILOT PROGRAM|CONSTRUCTION|CONSUMER PFAS BAN ACT OF 2024|EARLY LEARNING HUBS|EARNING A BACHELOR'S DEGREE ACT|EDUCATION|ENERGY PROJECTS|ENVIRONMENTAL JUSTICE ACT|EXEMPTIONS--JAMESTOWN)$"
+    kind: passage
+  - id: ri-senate-calendar-title-only-f-to-p
+    match:
+      question_pattern: '^(?:FOR YEARS 2023-2024|GENERAL PROVISIONS|GOVERNMENT|GRADUATE MEDICAL EDUCATION|HEALTH INSURANCE OVERSIGHT|HUSBANDRY -- DOGS|INCRESING THE MBTA EVENING SERVI|INSURANCE POLICIES|INVESTMENT ACT|LEARNING|LICENSURE COMPACT|LOCAL TAXES|NORTH KINGSTOWN|OPEN MEETINGS|OTHER EVIDENCES OF INDEBTEDNESS|PAYMENT OF WAGES|PERMITS|PET INSURANCE ACT|POLICE OFFICERS|PRODUCTION TAX CREDITS|PROPERTY SUBJECT TO TAXATION|PUBLIC UTILITIES COMMISSION)$'
+    kind: passage
+  - id: ri-senate-calendar-title-only-r-to-z
+    match:
+      question_pattern: '^(?:REGIONAL SCHOOL DISTRICT|RELATING TO HEALTH AND SAFETY --|RENEWABLE READY PROGRAM|RESTRICTIONS ON REAL PROPERTY|RHODE ISLAND|RIGHT TO AN ADEQUATE EDUCATION|TOWN OF BURRILLVILLE|TOWN OF JAMESTOWN|VEHICLES SPEED RESTRICTIONS)$'
+    kind: passage
+default: unknown

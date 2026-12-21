@@ -1,0 +1,60 @@
+openstates_ocd-vote_e818c9f4-3247-4c03-b5ca-d538b0868448.json:
+  kind: committee
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_6130f160-f559-4e74-8d2e-c9034e1f61e0.json:
+  kind: committee
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_a99da63f-dbec-4083-b623-e2e2009b0526.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_17692834-595d-4e63-aeb0-2beed52a6e44.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_9cf3e0b3-2db1-4abd-994e-6fd948c626b4.json:
+  kind: killing
+  yes_relation: stopped_measure
+  not_counted_reason: motion_kind
+openstates_ocd-vote_f83fa9d8-b2cf-4e40-ae06-6fddf5353e26.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_dabfce06-7d21-4a67-87aa-e2ed9e90aa88.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_7fc39e30-9fbc-40f2-afa2-0e72746b46b7.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_8ee04d28-063e-42f7-b107-70bd13e92746.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_89a8698c-028b-4a7e-b50d-ade0fe6a380e.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_51f90e9e-5d51-4605-a8eb-1c3e976fb1b8.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_74400ce6-1798-487f-bc89-9fe1e9c213b1.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_423e68f1-6130-4601-ae19-494961434ecf.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_30b1d541-89fb-4741-a93c-89623595773a.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_2cffc319-6dbd-465e-94fc-024b3d919852.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested

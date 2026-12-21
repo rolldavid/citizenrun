@@ -1,0 +1,202 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-23 02:10:09.615183+00",
+      "2023-06-23 02:10:09.615201+00",
+      "{}",
+      "ocd-vote/b6a6b3cf-8fbd-4136-aeee-a9c2cb5219eb",
+      "",
+      "Motion to refer to Committee on Rules carried.",
+      "{}",
+      "2023-06-23T00:10:00+00:00",
+      "pass",
+      "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5e5dfe48-b356-4c79-af59-452a9e8122de",
+        "yes",
+        "22",
+        "ocd-vote/b6a6b3cf-8fbd-4136-aeee-a9c2cb5219eb"
+      ],
+      [
+        "983eba8b-b63d-45a6-af76-b65d55cf749b",
+        "no",
+        "2",
+        "ocd-vote/b6a6b3cf-8fbd-4136-aeee-a9c2cb5219eb"
+      ],
+      [
+        "c4eaeeb3-d856-4799-83cd-9ed65419f23f",
+        "absent",
+        "6",
+        "ocd-vote/b6a6b3cf-8fbd-4136-aeee-a9c2cb5219eb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:59:06.693895+00",
+      "2023-08-07 22:52:57.858559+00",
+      "{}",
+      "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+      "HB 2128",
+      "Relating to the Master Settlement Agreement.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:13:56+00:00",
+      "2023-08-04T19:09:04+00:00",
+      "Chapter 401, (2023 Laws): Effective date January 1, 2024.",
+      "2023-06-29T20:11:41+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "151fc52c-5a6c-4401-abda-88f457b0af6c",
+        "A-Engrossed",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "4273f9f7-f70b-43a3-9dea-3548735fb5cc",
+        "B-Engrossed",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "bf9a1e6a-e934-43bf-9157-8cfd220ad31f",
+        "C-Engrossed",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "62d2aa13-292d-4634-9e36-ac96a10b9eaa",
+        "Enrolled",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "1f8d1a8f-fcfc-488c-90f2-ab3de45cd230",
+        "House Amendments to A-Engrossed",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "ffbb9447-f058-4d88-bae5-609525f86574",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "7f453768-a90e-43c6-986e-f933fb9c2a97",
+        "Introduced",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "40ae27c6-daee-4874-8887-ecee2097b649",
+        "Senate Amendments to B-Engrossed",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "2281b81e-089c-44b0-a052-d2bc0654202b",
+        "HJUD Amendment -4",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "06830c05-8454-4f2d-bcbb-3edd4988a170",
+        "JWM Amendment -A5",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ],
+      [
+        "dfecfe58-da7b-4735-90d3-ccf346320bf0",
+        "SRULES Amendment -B6",
+        "",
+        "ocd-bill/211e4e17-b28a-406f-bb2c-ad708478a6f5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

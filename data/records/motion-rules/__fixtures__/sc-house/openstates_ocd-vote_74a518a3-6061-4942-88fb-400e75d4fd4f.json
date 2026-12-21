@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 09:24:44.385477+00",
+      "2024-08-31 16:24:05.21715+00",
+      "{}",
+      "ocd-vote/74a518a3-6061-4942-88fb-400e75d4fd4f",
+      "",
+      "Waive Rule 5.15 Printing",
+      "{passage}",
+      "2023-02-21",
+      "pass",
+      "ocd-bill/0034b2dc-d4bd-4f9a-9004-039347745991",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=22083"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9eb7db82-daf5-4d02-9847-4a1026146586",
+        "yes",
+        "81",
+        "ocd-vote/74a518a3-6061-4942-88fb-400e75d4fd4f"
+      ],
+      [
+        "c9926532-9f02-4794-a555-74b1f3d071e8",
+        "no",
+        "33",
+        "ocd-vote/74a518a3-6061-4942-88fb-400e75d4fd4f"
+      ],
+      [
+        "168baaed-9398-4b50-b39a-48e5c3ab22fb",
+        "other",
+        "10",
+        "ocd-vote/74a518a3-6061-4942-88fb-400e75d4fd4f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-16 00:37:22.111603+00",
+      "2024-11-16 05:41:12.443407+00",
+      "{}",
+      "ocd-bill/0034b2dc-d4bd-4f9a-9004-039347745991",
+      "H 3591",
+      "Constitutional amendment",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2022-12-15",
+      "2023-03-01",
+      "Referred to Committee on Judiciary",
+      "2023-03-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a5a2fc34-6584-4fe9-9aaf-c7f5ceddba89",
+        "12/15/2022",
+        "",
+        "ocd-bill/0034b2dc-d4bd-4f9a-9004-039347745991",
+        "{}",
+        ""
+      ],
+      [
+        "44fdf449-a88d-4521-b5c7-a3ab1ea03638",
+        "02/16/2023",
+        "",
+        "ocd-bill/0034b2dc-d4bd-4f9a-9004-039347745991",
+        "{}",
+        ""
+      ],
+      [
+        "d5b20c3e-e282-4161-9a3e-58d545957f49",
+        "Filed",
+        "",
+        "ocd-bill/0034b2dc-d4bd-4f9a-9004-039347745991",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

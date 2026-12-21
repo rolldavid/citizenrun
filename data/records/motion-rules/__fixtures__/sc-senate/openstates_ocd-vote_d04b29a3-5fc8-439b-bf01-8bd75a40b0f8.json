@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-11-10 10:34:00.904184+00",
+      "2022-11-10 10:34:00.904201+00",
+      "{}",
+      "ocd-vote/d04b29a3-5fc8-439b-bf01-8bd75a40b0f8",
+      "",
+      "to lay on the table Conference Report",
+      "{passage}",
+      "2022-11-09",
+      "pass",
+      "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+      null,
+      "b5c6745e-ed39-4bcb-8baf-2528576aa9a3",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=21763"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9cc27d6d-b57c-4541-b10f-604ef5ac6023",
+        "yes",
+        "23",
+        "ocd-vote/d04b29a3-5fc8-439b-bf01-8bd75a40b0f8"
+      ],
+      [
+        "095a4fcd-16e2-4723-87d7-24ef367e366e",
+        "no",
+        "21",
+        "ocd-vote/d04b29a3-5fc8-439b-bf01-8bd75a40b0f8"
+      ],
+      [
+        "9a07e630-967f-4cae-8a92-2944c59e8b05",
+        "other",
+        "2",
+        "ocd-vote/d04b29a3-5fc8-439b-bf01-8bd75a40b0f8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-05-13 05:26:55.310674+00",
+      "2023-06-15 03:50:27.899264+00",
+      "{}",
+      "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+      "H 5399",
+      "Prohibition of abortion",
+      "{bill}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "b5c6745e-ed39-4bcb-8baf-2528576aa9a3",
+      "2022-05-12",
+      "2022-10-18",
+      "Conference committee appointed Pope, McCravy, Wetmore",
+      "2022-09-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8d059a7a-05a5-4d16-a473-48effc7efa4d",
+        "5/12/2022",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ],
+      [
+        "cad036c4-6c7f-4ea1-bac7-90b5e87bcf0c",
+        "8/30/2022",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ],
+      [
+        "d6756cee-71bf-4268-a826-fcdf4a3dabb1",
+        "9/6/2022",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ],
+      [
+        "81448697-9af3-4eb1-bb8e-3feba6b5f1db",
+        "9/7/2022",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ],
+      [
+        "7c9645ce-b560-446c-92ff-4deed4570c25",
+        "9/7/2022-A",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ],
+      [
+        "30b5e2d9-a876-4065-b2e5-db8fd1ef5d16",
+        "9/7/2022-B",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ],
+      [
+        "817e7a2a-6fec-4715-9300-9a0b99185c2f",
+        "9/8/2022",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ],
+      [
+        "8e7766da-f31f-406e-8546-63265bb5e5b9",
+        "9/8/2022-A",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ],
+      [
+        "c44659af-575e-4af3-b8af-cd61584dc26c",
+        "Filed",
+        "",
+        "ocd-bill/f2b55ac3-5ef7-4894-a4d9-087017e3fbfd",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

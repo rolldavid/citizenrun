@@ -1,0 +1,202 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 16:24:44.194132+00",
+      "2024-08-30 06:52:50.228154+00",
+      "{}",
+      "ocd-vote/415d7984-5215-4316-bdba-81dee1831ec2",
+      "",
+      "Table motion to Adjourn Debate",
+      "{passage}",
+      "2023-02-08",
+      "pass",
+      "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=21950"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bbd8f7a4-788a-4f4a-907f-3cadd41f6089",
+        "yes",
+        "77",
+        "ocd-vote/415d7984-5215-4316-bdba-81dee1831ec2"
+      ],
+      [
+        "3cc8a07f-fd20-44ac-9f9e-3a5acff49ca3",
+        "no",
+        "31",
+        "ocd-vote/415d7984-5215-4316-bdba-81dee1831ec2"
+      ],
+      [
+        "d8916aa0-d926-4744-ba20-57ead473c9f4",
+        "other",
+        "16",
+        "ocd-vote/415d7984-5215-4316-bdba-81dee1831ec2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-18 23:31:45.433047+00",
+      "2024-06-27 06:03:45.996479+00",
+      "{}",
+      "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+      "H 3728",
+      "Transparency and Integrity in Education Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-01-18",
+      "2024-06-26",
+      "Roll call Ayes-25  Nays-13",
+      "2023-05-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "67f2e723-ced8-4d3f-81ff-10aca610414f",
+        "01/18/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "fa002524-367b-4c28-ae5f-9ee2caa32373",
+        "02/01/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "3f38d196-a10b-4f7a-a5da-373455e0edcf",
+        "02/02/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "c47744fc-94c6-420b-a405-c95f1a6724a3",
+        "02/08/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "af45e37b-20a1-40a7-9cdf-36a42d70e589",
+        "02/09/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "82ec65f9-3f7f-403a-961b-01e4c14e1269",
+        "04/19/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "df338e3f-679e-4156-a2db-c8f1714b3221",
+        "04/21/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "3a2dbf27-3146-486c-9385-e9cc946119e9",
+        "04/27/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "9c212488-cd56-4b79-b156-d41511c7c1f5",
+        "05/11/2023",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "87e5693f-84e7-4cc1-83e9-2f2bd731fcfa",
+        "05/11/2023-A",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ],
+      [
+        "bdf3d480-9634-4c75-a6b9-96247148ddbe",
+        "Filed",
+        "",
+        "ocd-bill/db718f53-f019-4331-b97f-a9af7d88342d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

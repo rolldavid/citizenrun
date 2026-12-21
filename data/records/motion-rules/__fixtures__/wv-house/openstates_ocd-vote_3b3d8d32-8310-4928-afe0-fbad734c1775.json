@@ -1,0 +1,192 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:50:19.860347+00",
+      "2024-05-01 06:50:19.860368+00",
+      "{}",
+      "ocd-vote/3b3d8d32-8310-4928-afe0-fbad734c1775",
+      "",
+      "COMMIT TO FINANCE",
+      "{passage}",
+      "2024-02-20",
+      "fail",
+      "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 5549 in 2024#2024-02-20#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00239.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d9bd3fb8-58e1-483e-b7be-714b062ea5a3",
+        "yes",
+        "28",
+        "ocd-vote/3b3d8d32-8310-4928-afe0-fbad734c1775"
+      ],
+      [
+        "e0dcfde5-9588-4f22-b012-71204683105f",
+        "no",
+        "70",
+        "ocd-vote/3b3d8d32-8310-4928-afe0-fbad734c1775"
+      ],
+      [
+        "8721ba5f-6ce4-4ec7-a214-2c23c3b4e129",
+        "excused",
+        "0",
+        "ocd-vote/3b3d8d32-8310-4928-afe0-fbad734c1775"
+      ],
+      [
+        "cd99fdb7-51ac-49e2-a322-3655e23f9398",
+        "not voting",
+        "2",
+        "ocd-vote/3b3d8d32-8310-4928-afe0-fbad734c1775"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-09 21:36:23.941535+00",
+      "2024-04-23 06:13:32.623377+00",
+      "{}",
+      "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+      "HB 5549",
+      "Relating to allowing license plates to be obtained from alternative sources when the Division of Corrections and Rehabilitation is unable to produce them",
+      "{bill}",
+      "{\"Motor Vehicles\"}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-02-09",
+      "2024-04-22",
+      "Chapter 61, Acts, Regular Session, 2024",
+      "2024-02-24",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e44c7cff-2273-4e3f-8aaa-8195d39b0a88",
+        "Enrolled Version",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ],
+      [
+        "e7d3be2e-c459-4ac2-8add-02b7699d0e50",
+        "Second Engrossment",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ],
+      [
+        "f2d5629e-7a6a-44b1-a727-620aa5bb48b9",
+        "Engrossed Version",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ],
+      [
+        "fe44bbbe-100b-45c0-aafa-582f7590acc5",
+        "Introduced Version",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ],
+      [
+        "b078d961-f953-492c-88c7-09f3344f6184",
+        "hb5549 sfa clements _1 2-21 adopted.htm",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ],
+      [
+        "fd3084fb-09b4-4547-9352-649d9af94ae6",
+        "hb5549 sfat clements _1 2-21 adopted.htm",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ],
+      [
+        "0cb9a4fd-dc0f-417c-bcea-b5e0c288cd92",
+        "hb5549 hfa brooks 2-19 _1 adopted.htm",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ],
+      [
+        "e1c7fa2d-0d24-449e-8275-9d85ff568a1c",
+        "hb5549 hfat linville 2-16 adopted.htm",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ],
+      [
+        "25b0dc5f-bd77-46cf-9ef3-27e5577ae5c0",
+        "hb5549 hfa linville 2-16 _1 adopted.htm",
+        "",
+        "ocd-bill/a9918863-9ce8-4887-aa3f-fdfde3d56879",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

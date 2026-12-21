@@ -7,7 +7,7 @@ import type { Assembled } from './assemble.ts';
 import { district, geometry, office, officeRef } from './testing/rows.ts';
 import { applyPrecinctRamp, isPrecinctOffice } from './merge.ts';
 import * as source from '../sources/or-precincts.ts';
-import { multnomahLayer, laneLayer } from '../stages/base/or-precincts.ts';
+import { multnomahLayer, laneLayer, marionLayer } from '../stages/base/or-precincts.ts';
 import { dissolvePrecincts } from '../stages/base/geometry.ts';
 import { precinctInputOf } from '../stages/expand/expand-state.ts';
 import { countyVtds } from '../stages/expand/precincts.ts';
@@ -119,6 +119,30 @@ describe('Oregon county precinct cutover', () => {
     expect(source.completeOregonCounty('41039', laneCodes.map(prec))).toBe(false);
     await expect(laneLayer(Buffer.from('{}'), [])).rejects.toThrow(/requires review/);
   });
+  it('withholds an unexpanded Marion map and refuses changed or lost geometry after admission', async () => {
+    await expect(marionLayer(Buffer.from('{}'), [])).rejects.toThrow(
+      /Marion precinct map requires review/,
+    );
+    vi.spyOn(source, 'completeMultnomah').mockImplementation((d) => d.length === 110);
+    const input = county();
+    const key = source.MARION.prefix + '310';
+    input.states[0]?.rows.districts.push(
+      district(key, {
+        jurisdiction_key: 'state:OR',
+        name: source.marionTitle('310'),
+        level: 'special',
+      }),
+    );
+    const admitted = { offices: 220, states: new Set(['OR']), oregonCounties: new Set(['41051']) };
+    const kept = applyPrecinctRamp(input, ['OR'], admitted).assembled;
+    expect(kept.states[0]?.rows.districts.some((d) => d.source_key === key)).toBe(false);
+    expect(() =>
+      applyPrecinctRamp(county(), ['OR'], {
+        ...admitted,
+        oregonCounties: new Set(['41051', '41047']),
+      }),
+    ).toThrow(/geography/);
+  });
   it('keeps Lane behind the county fallback until S04 finishes and never drops a published county', () => {
     vi.spyOn(source, 'completeMultnomah').mockImplementation((d) => d.length === 110);
     const input = county();
@@ -196,6 +220,21 @@ describe('Oregon county precinct cutover', () => {
         },
       },
     };
+    const marionTarget = {
+      ...target,
+      jurisdictionKey: 'party:OR:41047:democratic',
+      jurisdictionName: 'Marion County Democratic Party',
+      countyGeoid: '41047',
+      ownDistrictKey: source.MARION.prefix + '310',
+      exactViaKeys: [source.MARION.prefix + '310'],
+    };
+    const marionSeat = oregonQuota(entry, marionTarget)?.seats;
+    expect(marionSeat?.seats).toBe(22);
+    expect(marionSeat?.meta.source_url).toBe(source.MARION.allocation);
+    expect(
+      oregonQuota(entry, { ...marionTarget, ownDistrictKey: source.MARION.prefix + '716' }),
+    ).toBeNull();
+    expect(() => oregonQuota(entry, { ...marionTarget, countyGeoid: '41039' })).toThrow();
     const laneTarget = {
       ...target,
       jurisdictionKey: 'party:OR:41039:democratic',

@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-09-29 21:03:57.426494+00",
+      "2026-01-28 18:02:46.036011+00",
+      "{}",
+      "ocd-vote/a7d003e0-70fd-4a60-af3c-eab61ccc2981",
+      "",
+      "Third reading.  Carried by Pham.  Passed.",
+      "{passage,reading-3}",
+      "2025-09-29T19:54:08+00:00",
+      "pass",
+      "ocd-bill/3826ad34-d34d-47fb-b23b-7e1c4b083957",
+      null,
+      "2195e008-5806-47d8-b571-83f16f515a94",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "91bbbf51-edaf-4bc7-ad4b-56d6f3fd9f7b",
+        "yes",
+        "18",
+        "ocd-vote/a7d003e0-70fd-4a60-af3c-eab61ccc2981"
+      ],
+      [
+        "bdf5d9b5-16a4-48af-9410-1be75b85d1f5",
+        "no",
+        "11",
+        "ocd-vote/a7d003e0-70fd-4a60-af3c-eab61ccc2981"
+      ],
+      [
+        "01c61ab1-81df-4162-bb64-876b16ac606e",
+        "absent",
+        "1",
+        "ocd-vote/a7d003e0-70fd-4a60-af3c-eab61ccc2981"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-08-29 15:08:20.770447+00",
+      "2025-11-13 18:52:01.1807+00",
+      "{}",
+      "ocd-bill/3826ad34-d34d-47fb-b23b-7e1c4b083957",
+      "HB 3991",
+      "Relating to transportation; prescribing an effective date; and providing for revenue raising that requires approval by a three-fifths majority.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "2195e008-5806-47d8-b571-83f16f515a94",
+      "2025-08-30T03:28:53+00:00",
+      "2025-11-13T18:42:54+00:00",
+      "Chapter 1, (2025 Laws): Effective date December 31, 2025.",
+      "2025-10-09T00:20:38+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a2f7890d-45bc-4384-a83e-d0c62add10e8",
+        "A-Engrossed",
+        "",
+        "ocd-bill/3826ad34-d34d-47fb-b23b-7e1c4b083957",
+        "{}",
+        ""
+      ],
+      [
+        "1ac7ad81-6457-4d42-96a2-3b67e6f90030",
+        "Enrolled",
+        "",
+        "ocd-bill/3826ad34-d34d-47fb-b23b-7e1c4b083957",
+        "{}",
+        ""
+      ],
+      [
+        "8649b0de-56f7-412a-ae40-7833d1781eaf",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/3826ad34-d34d-47fb-b23b-7e1c4b083957",
+        "{}",
+        ""
+      ],
+      [
+        "064b78e7-f540-4f8a-801c-7a664cd6fd87",
+        "Introduced",
+        "",
+        "ocd-bill/3826ad34-d34d-47fb-b23b-7e1c4b083957",
+        "{}",
+        ""
+      ],
+      [
+        "3d01e731-ed92-4adc-b3e5-d7a58fe21566",
+        "JSSTF Amendment -20",
+        "",
+        "ocd-bill/3826ad34-d34d-47fb-b23b-7e1c4b083957",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

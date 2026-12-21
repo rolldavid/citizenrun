@@ -1,0 +1,75 @@
+# DATA-records-motion-rules
+body: pa-house
+version: '2026.1'
+rules:
+  - id: pa-house-committee-vote
+    match: { question_pattern: '^Committee vote \(.+\): .*$' }
+    kind: committee
+  - id: pa-house-amendment-number
+    match: { question_pattern: '^A\d+$' }
+    kind: amendment
+  - id: pa-house-amendment-with-printers-number
+    match: { question_pattern: '^(?:HB|SB|HR|SR) \d+ PN \d+, \d{4} A\d+$' }
+    kind: amendment
+  - id: pa-house-amendment-named-by-bill
+    match: { question_pattern: '^House Bill \d+$', measure_types: [bill] }
+    kind: amendment
+  - id: pa-house-table-amendment
+    match: { question_pattern: '^MOTION TO TABLE(?: AMENDMENTS)?$' }
+    kind: amendment
+  - id: pa-house-question-on-amendment
+    match: { question_pattern: '^(?:GERMANENESS|CONSTITUTIONALITY) OF AMENDMENT$' }
+    kind: amendment
+  - id: pa-house-revert-prior-printers-number
+    match: { question_pattern: '^MOTION TO REVERT PRIOR PRINTERS NUMBER(?: \d+)?$' }
+    kind: amendment
+  - id: pa-house-appeal-ruling-of-chair
+    match: { question_pattern: '^MOTION TO APPEAL RULING OF THE CHAIR$' }
+    kind: procedure
+  - id: pa-house-suspend-rules
+    match: { question_pattern: '^(?:(?:HB|SB|HR|SR) \d+ PN \d+, )?MOTION TO SUSPEND RULES$' }
+    kind: procedure
+  - id: pa-house-constitutionality
+    match: { question_pattern: '^CONSTITUTIONALITY$' }
+    kind: procedure
+  - id: pa-house-second-consideration
+    match: { question_pattern: '^SECOND CONSIDERATION$' }
+    kind: procedure
+  - id: pa-house-reconsider
+    match:
+      question_pattern: '^MOTION TO RECONSIDER(?: COMMITTEE REPORT| SECOND CONSIDERATION| THIRD CONSIDERATION)?$'
+    kind: procedure
+  - id: pa-house-postpone
+    match: { question_pattern: '^MOTION TO POSTPONE$' }
+    kind: procedure
+  - id: pa-house-previous-question
+    match: { question_pattern: '^MOTION TO MOVE PREVIOUS QUESTION$' }
+    kind: procedure
+  - id: pa-house-proceed
+    match: { question_pattern: '^MOTION TO PROCEED(?: .+)?$' }
+    kind: procedure
+  - id: pa-house-recommit
+    match: { question_pattern: '^MOTION TO RECOMMIT(?: .+)?$' }
+    kind: procedure
+  - id: pa-house-object-to-committee-report
+    match: { question_pattern: '^MOTION TO OBJECT TO COMMITTEE REPORT$' }
+    kind: procedure
+  - id: pa-house-final-passage
+    match: { question_pattern: '^FINAL PASSAGE$' }
+    kind: passage
+  - id: pa-house-concurrence
+    match: { question_pattern: '^(?:(?:HB|SB) \d+ PN \d+, )?CONCURRENCE$' }
+    kind: passage
+  - id: pa-house-resolution-adopted
+    match:
+      question_pattern: '^(?:House Resolution \d+|HR \d+ PN \d+(?:, SUB PART [A-Z])?)$'
+      measure_types: [resolution]
+    kind: passage
+  - id: pa-house-uncontested-calendar
+    match:
+      { question_pattern: '^UNCONTESTED CALENDAR(?: SUP [A-Z])?$', measure_types: [resolution] }
+    kind: passage
+  - id: pa-house-executive-nominations
+    match: { question_pattern: '^EXECUTIVE NOMINATIONS\b.*$' }
+    kind: nomination
+default: unknown

@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-09 02:11:35.587667+00",
+      "2024-11-30 08:57:29.864601+00",
+      "{}",
+      "ocd-vote/e9e6e87a-5d6b-488a-b676-88617d0057fd",
+      "",
+      "S Recedes from non-concurrance: 24-5-0-0-2",
+      "{}",
+      "2024-03-08T23:54:00+00:00",
+      "pass",
+      "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dd673ff1-afe4-4604-85ad-cd6385def194",
+        "yes",
+        "24",
+        "ocd-vote/e9e6e87a-5d6b-488a-b676-88617d0057fd"
+      ],
+      [
+        "679c1b2b-9ca2-41c6-a06d-f0c59932c13f",
+        "no",
+        "5",
+        "ocd-vote/e9e6e87a-5d6b-488a-b676-88617d0057fd"
+      ],
+      [
+        "14703496-adb9-4388-943c-fcd691ba33fe",
+        "absent",
+        "0",
+        "ocd-vote/e9e6e87a-5d6b-488a-b676-88617d0057fd"
+      ],
+      [
+        "efd47234-929a-4121-bbb1-eba027742520",
+        "excused",
+        "0",
+        "ocd-vote/e9e6e87a-5d6b-488a-b676-88617d0057fd"
+      ],
+      [
+        "3e964bbf-778d-4f15-892b-89ad81ee2239",
+        "other",
+        "2",
+        "ocd-vote/e9e6e87a-5d6b-488a-b676-88617d0057fd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 08:45:34.440046+00",
+      "2024-11-16 08:55:09.351474+00",
+      "{\"wy_bill_id\": 11687, \"effective_date\": \"2024-07-01\", \"wy_enrolled_number\": \"SEA0067\"}",
+      "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+      "SF 13",
+      "Federal land use plans-legal actions authorized.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2023-12-04T21:24:38+00:00",
+      "2024-03-15T21:24:43+00:00",
+      "Governor Vetoed SEA No. 0067",
+      "2024-03-07T18:13:48+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "de45f0c7-8d01-49a4-a2f8-a2926fdbb735",
+        "Introduced",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{}",
+        ""
+      ],
+      [
+        "06911b21-72cf-4f85-b060-30e5f1eb421d",
+        "Enrolled",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{}",
+        ""
+      ],
+      [
+        "8da2af10-ff24-474d-add0-c02127654013",
+        "Governor's Veto Message",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{}",
+        ""
+      ],
+      [
+        "0736318a-3285-4bc5-84a7-0b2ea0db8317",
+        "Amendment SF0013H2001 (2nd reading) - Representative Wylie (Adopted)",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{\"sponsor\": \"Representative Wylie\", \"amendmentNumber\": \"SF0013H2001\"}",
+        ""
+      ],
+      [
+        "1f66eeaa-b0e6-42fe-a46d-6afc1d782cd6",
+        "Amendment SF0013H2002 (2nd reading) - Representative Zwonitzer, Dn (Failed)",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"SF0013H2002\"}",
+        ""
+      ],
+      [
+        "009a2700-442d-4744-8424-ccb5a017fffb",
+        "Amendment SF0013H3001 (3rd reading) - Representative Zwonitzer, Dv (Adopted)",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{\"sponsor\": \"Representative Zwonitzer, Dv\", \"amendmentNumber\": \"SF0013H3001\"}",
+        ""
+      ],
+      [
+        "f218167b-9bb5-44d9-b10b-a209df41b33f",
+        "Amendment SF0013HS001 (Standing Committee) - House Agriculture, State and Public Lands & Water  (Failed)",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{\"sponsor\": \"House Agriculture, State and Public Lands & Water \", \"amendmentNumber\": \"SF0013HS001\"}",
+        ""
+      ],
+      [
+        "632b1223-6d64-42ab-b903-2ad440e6bc71",
+        "Amendment SF0013HS002 (Standing Committee) - House Appropriations Committee (Failed)",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{\"sponsor\": \"House Appropriations Committee\", \"amendmentNumber\": \"SF0013HS002\"}",
+        ""
+      ],
+      [
+        "91c9efd7-249c-44d4-be75-ef39a90eb65b",
+        "Amendment SF0013S2001 (2nd reading) - Senator Steinmetz (Adopted)",
+        "",
+        "ocd-bill/071db1cc-ec65-43ea-8395-78816db3429a",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0013S2001\"}",
+        ""
+      ]
+    ]
+  }
+}

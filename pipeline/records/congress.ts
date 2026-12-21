@@ -25,12 +25,7 @@ import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/
 import { readStoredZip } from '../lib/zip-stream.ts';
 import { DatasetUnavailableError, datasetEntry } from '../sources/dataset.ts';
 import type { DatasetUse } from '../sources/dataset.ts';
-import {
-  BillTextUnavailable,
-  billTextUrl,
-  loadBillText,
-  sessionOfDate,
-} from '../sources/govinfo-text.ts';
+import { billTextUrl, sessionOfDate } from '../sources/govinfo-text.ts';
 import {
   BillStatusShapeError,
   billStatusZipUrl,
@@ -39,6 +34,7 @@ import {
   parseBillStatus,
 } from '../sources/govinfo.ts';
 import type { BillStatus } from '../sources/govinfo.ts';
+import type { BillRequest } from '../sources/govinfo-archives.ts';
 import { ensureNewestEdition } from '../sources/voteview-edition.ts';
 import { ClerkParseError, clerkUrl, fetchClerkRollCall } from '../sources/house-clerk.ts';
 import {
@@ -68,6 +64,7 @@ import {
   talliesFromClerk,
   talliesFromPartyCodes,
 } from './congress-rows.ts';
+import { collectBillTexts, TEXT_STOP_MINUTES } from './congress-texts.ts';
 import { latestExecutiveOutput } from './executive-io.ts';
 import { loadLegislatorIds, loadPublishedPeopleKeys } from './inputs.ts';
 import {
@@ -158,6 +155,7 @@ const COUNT_NAMES = [
   'versions',
   'texts_fetched',
   'text_missing',
+  'text_deferred',
   'version_invalid',
   'measure_from_clerk',
   'measure_from_billstatus',
@@ -428,6 +426,7 @@ export function createRecordsCongressStage(
   }
 
   async function run(ctx: RunContext, state: string, opts: StageOptions): Promise<StageResult> {
+    const textDeadline = performance.now() + TEXT_STOP_MINUTES * 60_000;
     pending.delete(state);
     const records = loadRecordsFiles(repoRoot());
     if (records.bodies === null) {
@@ -755,72 +754,86 @@ export function createRecordsCongressStage(
     if (ruled.unplaced > 0)
       ctx.log.warn('records.selection_unplaced', { measures: ruled.unplaced });
 
-    // The voted texts of the selected measures.
-    for (const [versionKey, { session }] of [...selectedVersions.entries()].sort(([a], [b]) =>
-      a < b ? -1 : 1,
-    )) {
+    // The selected version is settled before choosing a transport. Group identical
+    // GPO folders, never infer a date from the archive or change the selected version.
+    const texts: BillRequest[] = [];
+    for (const [versionKey, { session }] of selectedVersions) {
       const version = versions.get(versionKey);
       if (version === undefined || version.text_sha256 !== null) continue;
       const parsed = parseMeasureKey(version.measure_key);
       if (parsed === null || parsed.source !== 'congress') continue;
-      const body = bodyOfMeasureType(parsed.type);
-      let text;
-      try {
-        text = await loadBillText(ctx, {
-          congress: parsed.congress,
-          type: parsed.type,
-          number: parsed.number,
-          code: version.version_code,
-          versionDate: version.version_date,
-          ...(version.version_date === null ? { session } : {}),
-        });
-      } catch (error) {
-        if (!(error instanceof BillTextUnavailable)) throw error;
-        counts.add('text_missing', body);
-        continue;
-      }
-      counts.add('texts_fetched', body);
-      const status = statuses.get(version.measure_key);
-      const label = method.textToLabel({
-        tier: 'congress',
+      texts.push({
         versionKey,
-        text: text.text,
-        crsSummary: status === undefined ? null : newestSummary(status),
-        labelBlockChars: method.labelBlockChars(),
+        congress: parsed.congress,
+        type: parsed.type,
+        number: parsed.number,
+        code: version.version_code,
+        versionDate: version.version_date,
+        session:
+          version.version_date === null
+            ? session
+            : sessionOfDate(parsed.congress, version.version_date),
       });
-      const one = label.units.length === 1 ? label.units[0] : undefined;
-      const many = label.units.length > 1;
-      // A version row its schema refuses fails alone: it keeps no text, as one whose text could
-      // not be read, and is counted and logged by key, so the other versions and the run go on.
-      const checked = RecordsVersionRowSchema.safeParse({
-        ...version,
-        raw_sha256: text.rawSha256,
-        full_text_sha256: text.textSha256,
-        full_text_chars: codePoints(text.text),
-        text_basis: label.basis,
-        text_sha256: one !== undefined ? one.sha256 : many ? text.textSha256 : null,
-        text_chars: one !== undefined ? codePoints(one.text) : many ? codePoints(text.text) : null,
-        division_text_sha256: many ? label.units.map((unit) => unit.sha256) : [],
-        units_from_summary: label.unitsFromSummary,
-        code_half: label.codeHalf,
-      });
-      if (!checked.success) {
-        counts.add('version_invalid', body);
-        ctx.log.warn('records.version_invalid', {
-          stage: STAGE_ID,
-          versionKey,
-          units: label.units.length,
-          issues: checked.error.issues
-            .slice(0, 5)
-            .map((issue) => `${issue.path.join('.')} ${issue.code}`),
-        });
-        continue;
-      }
-      for (const unit of label.units) {
-        if (!opts.dryRun) await storeText(ctx.bucket, unit.text);
-      }
-      versions.set(versionKey, checked.data);
     }
+    await collectBillTexts(
+      ctx,
+      texts,
+      datasets,
+      async ({ versionKey, type }, text) => {
+        const version = versions.get(versionKey);
+        if (version === undefined) throw new Error('govinfo_version_missing');
+        const body = bodyOfMeasureType(type);
+        counts.add('texts_fetched', body);
+        const status = statuses.get(version.measure_key);
+        const label = method.textToLabel({
+          tier: 'congress',
+          versionKey,
+          text: text.text,
+          crsSummary: status === undefined ? null : newestSummary(status),
+          labelBlockChars: method.labelBlockChars(),
+        });
+        const one = label.units.length === 1 ? label.units[0] : undefined;
+        const many = label.units.length > 1;
+        // A version row its schema refuses fails alone: it keeps no text, as one whose text could
+        // not be read, and is counted and logged by key, so the other versions and the run go on.
+        const checked = RecordsVersionRowSchema.safeParse({
+          ...version,
+          raw_sha256: text.rawSha256,
+          full_text_sha256: text.textSha256,
+          full_text_chars: codePoints(text.text),
+          text_basis: label.basis,
+          text_sha256: one !== undefined ? one.sha256 : many ? text.textSha256 : null,
+          text_chars:
+            one !== undefined ? codePoints(one.text) : many ? codePoints(text.text) : null,
+          division_text_sha256: many ? label.units.map((unit) => unit.sha256) : [],
+          units_from_summary: label.unitsFromSummary,
+          code_half: label.codeHalf,
+        });
+        if (!checked.success) {
+          counts.add('version_invalid', body);
+          ctx.log.warn('records.version_invalid', {
+            stage: STAGE_ID,
+            versionKey,
+            units: label.units.length,
+            issues: checked.error.issues
+              .slice(0, 5)
+              .map((issue) => `${issue.path.join('.')} ${issue.code}`),
+          });
+          return;
+        }
+        for (const unit of label.units) {
+          if (!opts.dryRun && unit.sha256 !== text.textSha256)
+            await storeText(ctx.bucket, unit.text);
+        }
+        versions.set(versionKey, checked.data);
+      },
+      (request, reason) => {
+        const body = bodyOfMeasureType(request.type);
+        counts.add('text_missing', body);
+        if (reason === 'deferred') counts.add('text_deferred', body);
+      },
+      () => performance.now() >= textDeadline,
+    );
     for (const body of BODIES) {
       const map = methodState.versionMaps.get(body) ?? [];
       methodState.versionMaps.set(

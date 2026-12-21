@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-09-23 00:51:19.105418+00",
+      "2026-10-03 00:49:57.568469+00",
+      "{}",
+      "ocd-vote/fd21889c-151c-4b6f-9017-8bb42244d911",
+      "B26-0436-Amendment in the Nature of a Substitute (Bonds)-Approved",
+      "Amendment in the Nature of a Substitute (Bonds)",
+      "{}",
+      "2026-09-22T04:00:00+00:00",
+      "pass",
+      "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a42ba0bf-d02b-40c3-9c9b-69b6626a73d6",
+        "yes",
+        "9",
+        "ocd-vote/fd21889c-151c-4b6f-9017-8bb42244d911"
+      ],
+      [
+        "e8600900-7d04-402b-82a0-99d0dd258778",
+        "no",
+        "2",
+        "ocd-vote/fd21889c-151c-4b6f-9017-8bb42244d911"
+      ],
+      [
+        "20177e4f-f50f-482f-88fb-47d5e348ade1",
+        "absent",
+        "1",
+        "ocd-vote/fd21889c-151c-4b6f-9017-8bb42244d911"
+      ],
+      [
+        "031210ba-924a-42d5-953d-c6ddd8e04008",
+        "abstain",
+        "0",
+        "ocd-vote/fd21889c-151c-4b6f-9017-8bb42244d911"
+      ],
+      [
+        "a9cc5f5e-0908-439e-b86c-b555f7a781e2",
+        "other",
+        "1",
+        "ocd-vote/fd21889c-151c-4b6f-9017-8bb42244d911"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-10-21 08:22:21.408759+00",
+      "2026-11-23 18:41:54.067674+00",
+      "{}",
+      "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+      "B 26-0436",
+      "Fair Initiatives Lend Transparency to Every Resident Amendment Act of 2025 (now known as \"“Fairness and Accountability in Initiative Reform Amendment Act of 2026”)",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-10-17T04:00:00+00:00",
+      "2026-11-20T05:00:00+00:00",
+      "Act A26-0469 Published in DC Register Vol 73 and Page 014645",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "85da3c47-2d20-4315-b830-2229b1a90fd5",
+        "Introduction",
+        "",
+        "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+        "{}",
+        ""
+      ],
+      [
+        "85847ecb-c2a9-41c5-ba5f-0ed03968cb81",
+        "Engrossment",
+        "",
+        "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+        "{}",
+        ""
+      ],
+      [
+        "b9201eeb-8691-4eae-b705-c4158a761b17",
+        "Enrollment",
+        "",
+        "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+        "{}",
+        ""
+      ],
+      [
+        "c57da1b8-2a37-4b13-950e-255a4de08106",
+        "Signed Act",
+        "",
+        "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

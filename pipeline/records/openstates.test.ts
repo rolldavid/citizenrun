@@ -1592,3 +1592,177 @@ describe('the alias step over the 2026-11 excerpts', { timeout: 120_000 }, () =>
     }
   });
 });
+
+// --- Single chambers and the District (D-730): one chamber rule for every state ---
+
+/** A `source: openstates` single chamber of a state, made from the first fixture body. */
+function singleChamber(key: string, state: string, sort: number): RecordsBodyEntry {
+  const [first] = FIXTURE_BODIES;
+  if (first === undefined) throw new Error('no fixture body');
+  return {
+    ...first,
+    key,
+    name: 'Fixture Legislature',
+    scope: state,
+    state,
+    office_type_ids: ['state-senate'],
+    official_hosts: [],
+    sort,
+  };
+}
+
+/** A whole stage run over the excerpts for `states`, with `bodies` as the body registry. */
+async function runWith(
+  states: readonly string[],
+  bodies: readonly RecordsBodyEntry[],
+  mutate?: (excerpts: Excerpts) => void,
+) {
+  holder.bodies = bodies;
+  const excerpts = clone(await readExcerpts());
+  mutate?.(excerpts);
+  const { log } = captureLogger();
+  const made = await makeFetcher({
+    handler: rangeHandler({ [dumpUrl('2026-11')]: excerptDump(excerpts) }),
+    log,
+  });
+  const ctx = fixtureContext({ bucket: made.bucket, fetcher: made.fetcher, now: NOW, log });
+  const stage = createRecordsOpenstatesStage(stubRecordsMethod(), { states, restore: null });
+  const result = await runStage(stage, ctx, [...states], { dryRun: false });
+  return { ctx, result, bucket: made.bucket as MemoryBucket };
+}
+
+/**
+ * The SHA-256 of every file a run writes, by key: a gzipped file's by its text (a gzip header
+ * names the platform that wrote it), `_meta.json` by its file list (it carries the wall clock),
+ * and the robots cache left out (the wall clock too).
+ */
+async function writtenDigests(bucket: MemoryBucket): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const key of bucket
+    .keys()
+    .filter((k) => !k.startsWith('cache/robots/'))
+    .sort()) {
+    const bytes = key.endsWith('_meta.json')
+      ? JSON.stringify((JSON.parse(await textOf(bucket, key)) as { files: unknown }).files)
+      : key.endsWith('.gz')
+        ? await textOf(bucket, key)
+        : ((await bucket.getBytes(key)) ?? new Uint8Array());
+    out[key] = createHash('sha256').update(bytes).digest('hex');
+  }
+  return out;
+}
+
+/** The digests of the plain run's files, taken from the code before single chambers were read. */
+const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
+  'cache/text/be5f45be76a6160f8b33db776bb536f3a8442e509cc10ba8cccab14f648f50e2.txt.gz':
+    'be5f45be76a6160f8b33db776bb536f3a8442e509cc10ba8cccab14f648f50e2',
+  'pipeline-state/records/dump-cursor.json':
+    'fa4a9cd6b1338cecac9ed58c0ba8cff73cf234b3833f419dd6f537cc8266e3f4',
+  'pipeline-state/records/selection/nc-house.ndjson.gz':
+    'dc325f430ef2fdca027b93cc5a4dad7ab613e719079167c0f3ca17dc960dc70b',
+  'pipeline-state/records/selection/nc-senate.ndjson.gz':
+    '12ee8e11561bd123dc76772acb1981bbb5cebad85851c62148631d4f8380de03',
+  'pipeline-state/records/selection/tx-house.ndjson.gz':
+    '2e678ddf7bfceb3dd8f76339fd4a64aa66a13dec754328bb5ce7496b77093d7f',
+  'pipeline-state/records/selection/tx-senate.ndjson.gz':
+    '41f23da0ff6c240fb43b86869ba760ae70fe3094901a4cfe2846298e63595dc0',
+  'pipeline-state/records/version-map/nc-house.ndjson.gz':
+    'a720121f7213d6744f6f757c8a17c58be4c0540c9255c1c083259f1624181f02',
+  'pipeline-state/records/version-map/nc-senate.ndjson.gz':
+    '39304b5078f79ffe84e19c1665df3d30520a0a2b499aaf776c0359b2fbe41a4d',
+  'pipeline-state/records/version-map/tx-house.ndjson.gz':
+    '643b96cde6c99d8a9c6cc3803c4732a685c3d41b9310acb662c5fbc68f98082d',
+  'pipeline-state/records/version-map/tx-senate.ndjson.gz':
+    '5a87c4588db9f836691468aeb4d4758b10f25cd21e594df22b6f66095e825d83',
+  'stage-out/s13-records-openstates/NC/_meta.json':
+    '498e94a952d7d376cc44e0a0bcedef7791f85af5c0efd46acef54a55c266030a',
+  'stage-out/s13-records-openstates/NC/measure_sponsors.ndjson.gz':
+    'e7e02395d7e946623f6a74e3d83c1e56dee720e9b7b95d0fdc101c1d618e2b84',
+  'stage-out/s13-records-openstates/NC/measure_versions.ndjson.gz':
+    '353c5e095750b96b81232e8ab40bdba255f61ad079bf387bcea84478cf763dc7',
+  'stage-out/s13-records-openstates/NC/measures.ndjson.gz':
+    '34d2d78ed964d77281802f8bb54c9a2dfa53d0e9196c6c715185f5422b8eb090',
+  'stage-out/s13-records-openstates/NC/member_votes.ndjson.gz':
+    '42d836e79ca25bf638cf8b0c053ff7f12ce186240e053c4766a821aa5fa089b5',
+  'stage-out/s13-records-openstates/NC/members.ndjson.gz':
+    '55ab6719e335f3e1e166af47e3cdbd624893068327978572445053b3775aa722',
+  'stage-out/s13-records-openstates/NC/report.json':
+    '2611eb671cef740af7f6bfec4da986e7ad260e00cc30e41c2d3dfe0ce03d3cb7',
+  'stage-out/s13-records-openstates/NC/roll_calls.ndjson.gz':
+    'ec2c5bb8783a44d566643060e7c67f3c1d1a3052a2904de021874d82adbddd26',
+  'stage-out/s13-records-openstates/NC/selection.ndjson.gz':
+    'e5272b58e834affdcf49178322d45dacc3862831d9be744066e095e3896e4094',
+  'stage-out/s13-records-openstates/TX/_meta.json':
+    'df406d222bccb37f16634660b5ce6667c53d9f8f037f36184ffd6358092a66cd',
+  'stage-out/s13-records-openstates/TX/measure_sponsors.ndjson.gz':
+    'd58c6e8b8b371dea56b7ac35995aa3b9b5bd28a1761ed1e8d2ace50d66c18055',
+  'stage-out/s13-records-openstates/TX/measure_versions.ndjson.gz':
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  'stage-out/s13-records-openstates/TX/measures.ndjson.gz':
+    '7c04fda5ddeafa9e717aa45ac3bb3ef50751549edfb14b06f9183334eaba4bc9',
+  'stage-out/s13-records-openstates/TX/member_votes.ndjson.gz':
+    'c5369a8d61de94af8a9a3a8a8e29f00bdf5e1fd0fb0d7eae52f60f0aa52abc8a',
+  'stage-out/s13-records-openstates/TX/members.ndjson.gz':
+    '32d7a229fdefd9bee7662ae25fac1945831a95acb2c3af0254d033f4eb833455',
+  'stage-out/s13-records-openstates/TX/report.json':
+    '9f7e097758c3599c1947523388586be9006df41cbb639f6a591b73f531a9097d',
+  'stage-out/s13-records-openstates/TX/roll_calls.ndjson.gz':
+    '7ddeccf10cc7fed5e536212283cc598b736737650e525ace7cfed7ed290985a6',
+  'stage-out/s13-records-openstates/TX/selection.ndjson.gz':
+    '609f84ae11904d72b6f9e18a355f651a92ec3671763e1161386e166666a8495c',
+};
+
+describe('single chambers and the District', { timeout: 120_000 }, () => {
+  it('a legislature organization of a state that registers <st>-legislature is ingested under that key', async () => {
+    const { ctx, result } = await runWith(
+      ['NC', 'TX'],
+      [...FIXTURE_BODIES, singleChamber('nc-legislature', 'NC', 130)],
+      (excerpts) => {
+        // A test change: one NC House event moved onto the General Assembly's organization.
+        const events = excerptOf(excerpts, 'opencivicdata_voteevent');
+        setField(events, has(events, 'id', NC_HOUSE_1), 'organization_id', NC_LEGISLATURE);
+      },
+    );
+    expect(result.exitCode).toBe(0);
+    const nc = await rollCallsOf(ctx, 'NC');
+    expect(nc.find((r) => r.source_key === `openstates:${NC_HOUSE_1}`)?.body_key).toBe(
+      'nc-legislature',
+    );
+    expect(nc.filter((r) => r.body_key === 'nc-legislature')).toHaveLength(1);
+    expect(nc.filter((r) => r.body_key === 'nc-house')).toHaveLength(1);
+    expect((await report(ctx, 'NC')).counts['vote_events_other_org']).toBeUndefined();
+  });
+
+  it('a legislature organization of a state that registers none is skipped and counted vote_events_other_org', async () => {
+    const { ctx } = await runWith(['NC', 'TX'], FIXTURE_BODIES, (excerpts) => {
+      const events = excerptOf(excerpts, 'opencivicdata_voteevent');
+      setField(events, has(events, 'id', NC_HOUSE_1), 'organization_id', NC_LEGISLATURE);
+    });
+    const nc = await rollCallsOf(ctx, 'NC');
+    expect(nc.map((r) => r.source_key)).not.toContain(`openstates:${NC_HOUSE_1}`);
+    expect(nc.some((r) => r.body_key === 'nc-legislature')).toBe(false);
+    expect((await report(ctx, 'NC')).counts['vote_events_other_org']).toBe(1);
+  });
+
+  it("the District's jurisdiction is read as DC when dc-legislature is registered", async () => {
+    const { ctx, result } = await runWith(
+      ['DC'],
+      [...FIXTURE_BODIES, singleChamber('dc-legislature', 'DC', 1410)],
+    );
+    expect(result.summaries.map((s) => [s.state, s.status])).toEqual([['DC', 'done']]);
+    const dc = await rollCallsOf(ctx, 'DC');
+    expect(dc.map((r) => [r.source_key, r.body_key])).toEqual([
+      [`openstates:${DC_EVENT}`, 'dc-legislature'],
+    ]);
+    expect(dc[0]?.measure_key).toBe(`openstates:${DC_BILL}`);
+    const counts = (await report(ctx, 'DC')).counts;
+    expect(counts['jurisdiction_missing']).toBeUndefined();
+    expect(counts['vote_events_other_org']).toBeUndefined();
+  });
+
+  it('with no single-chamber body registered every output file is byte-identical to the output before this change', async () => {
+    const digests = await writtenDigests((await plain()).bucket);
+    expect(Object.keys(digests).length).toBeGreaterThan(10);
+    expect(digests).toEqual(PLAIN_DIGESTS);
+  });
+});

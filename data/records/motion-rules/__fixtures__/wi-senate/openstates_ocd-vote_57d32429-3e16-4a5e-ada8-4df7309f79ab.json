@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-13 23:23:20.477248+00",
+      "2025-01-06 07:49:41.360971+00",
+      "{}",
+      "ocd-vote/57d32429-3e16-4a5e-ada8-4df7309f79ab",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2024-02-13T06:00:00+00:00",
+      "pass",
+      "ocd-bill/82902aab-7e61-45d1-8a20-59d9984b0f6b",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0244-SB616"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "19c7fca6-d4fe-4aaf-af57-d1cdfd0c3ce1",
+        "yes",
+        "30",
+        "ocd-vote/57d32429-3e16-4a5e-ada8-4df7309f79ab"
+      ],
+      [
+        "9c1aae57-470d-4823-9b70-9d75cf685beb",
+        "no",
+        "2",
+        "ocd-vote/57d32429-3e16-4a5e-ada8-4df7309f79ab"
+      ],
+      [
+        "dd1d4f21-585b-46c5-87cf-6fd2ede80c52",
+        "not voting",
+        "0",
+        "ocd-vote/57d32429-3e16-4a5e-ada8-4df7309f79ab"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-11-07 22:36:39.165162+00",
+      "2024-08-15 07:38:21.888532+00",
+      "{\"status\": \"Status: S - Enacted into law\"}",
+      "ocd-bill/82902aab-7e61-45d1-8a20-59d9984b0f6b",
+      "SB 616",
+      "Relating to: a sales tax exemption for road-building equipment; increasing the income tax withholding threshold for nonresidents; modifying the certification requirement for a qualified opportunity fund; prohibiting certain lottery games; and extending the capital gains exclusion to family members who inherit certain farms organized as a partnership or limited liability company. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-11-07T06:00:00+00:00",
+      "2024-03-22T05:00:00+00:00",
+      "Published 3-22-2024",
+      "2024-02-22T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "84822d76-7987-4a92-ae75-e09f8f3faaf1",
+        "Bill Text",
+        "",
+        "ocd-bill/82902aab-7e61-45d1-8a20-59d9984b0f6b",
+        "{}",
+        ""
+      ],
+      [
+        "89a686e9-59f9-47b6-9326-c734ab05a258",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/82902aab-7e61-45d1-8a20-59d9984b0f6b",
+        "{}",
+        ""
+      ],
+      [
+        "2be8e32f-6d4f-4f0d-b237-7807d99d5656",
+        "Assembly Amendment 1",
+        "",
+        "ocd-bill/82902aab-7e61-45d1-8a20-59d9984b0f6b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

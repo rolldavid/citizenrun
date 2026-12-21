@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-23 05:43:46.013189+00",
+      "2023-02-24 19:39:51.483806+00",
+      "{}",
+      "ocd-vote/dc6efacd-0f72-415d-9cae-14d7335985f2",
+      "",
+      "Concurred in Resolution as Amended",
+      "{}",
+      "2023-02-22",
+      "pass",
+      "ocd-bill/a356e5c5-03dd-4b00-baaa-4852aca0a2d9",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/77444"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d8ecde35-ef64-43f3-acbb-67cf6dd5d40b",
+        "yes",
+        "35",
+        "ocd-vote/dc6efacd-0f72-415d-9cae-14d7335985f2"
+      ],
+      [
+        "0a0a62df-08df-4404-a4a0-beacc897fe32",
+        "no",
+        "0",
+        "ocd-vote/dc6efacd-0f72-415d-9cae-14d7335985f2"
+      ],
+      [
+        "f6a5bdf4-8efd-424a-990f-d6fc7ed9f91c",
+        "excused",
+        "0",
+        "ocd-vote/dc6efacd-0f72-415d-9cae-14d7335985f2"
+      ],
+      [
+        "8fa77f62-5ab3-4e9f-abd4-d527185ad41c",
+        "absent",
+        "0",
+        "ocd-vote/dc6efacd-0f72-415d-9cae-14d7335985f2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 16:25:43.852531+00",
+      "2023-02-27 16:38:44.551843+00",
+      "{}",
+      "ocd-bill/a356e5c5-03dd-4b00-baaa-4852aca0a2d9",
+      "HCR 6001",
+      "To recommend the Executive Board establish a task force to study a potential optional educational path.",
+      "{\"concurrent resolution\"}",
+      "{Education,\"House Concurrent Resolution\",\"Legislative Study\"}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-10",
+      "2023-02-24",
+      "House of Representatives Concurred in amendments , Passed, YEAS 65, NAYS 1 H.J. 373",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "60cc46d1-8b59-4669-b56f-f8e08fd84b05",
+        "Introduced",
+        "2023-01-03",
+        "ocd-bill/a356e5c5-03dd-4b00-baaa-4852aca0a2d9",
+        "{}",
+        ""
+      ],
+      [
+        "404dafe7-e538-4ed2-857b-b82614f97aa9",
+        "Senate Engrossed",
+        "2023-02-22",
+        "ocd-bill/a356e5c5-03dd-4b00-baaa-4852aca0a2d9",
+        "{}",
+        ""
+      ],
+      [
+        "f5f6c39b-aa8b-48d9-a256-6e1ba2a578f6",
+        "Enrolled",
+        "2023-02-27",
+        "ocd-bill/a356e5c5-03dd-4b00-baaa-4852aca0a2d9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

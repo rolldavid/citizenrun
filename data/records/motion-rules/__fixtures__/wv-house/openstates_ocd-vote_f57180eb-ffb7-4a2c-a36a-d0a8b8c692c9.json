@@ -1,0 +1,176 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:45:44.529409+00",
+      "2024-05-01 06:45:44.52943+00",
+      "{}",
+      "ocd-vote/f57180eb-ffb7-4a2c-a36a-d0a8b8c692c9",
+      "",
+      "SUSPEND CONSTITUTIONAL RULE",
+      "{passage}",
+      "2024-03-07",
+      "pass",
+      "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "SB 751 in 2024#2024-03-07#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00617.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2b0c8cea-9ae1-49db-9f8a-3618e175a22c",
+        "yes",
+        "82",
+        "ocd-vote/f57180eb-ffb7-4a2c-a36a-d0a8b8c692c9"
+      ],
+      [
+        "facaf47b-a2a7-4831-8689-8fe02038cd7c",
+        "no",
+        "12",
+        "ocd-vote/f57180eb-ffb7-4a2c-a36a-d0a8b8c692c9"
+      ],
+      [
+        "ecebf232-5471-46ad-af16-f6ac20085e60",
+        "excused",
+        "0",
+        "ocd-vote/f57180eb-ffb7-4a2c-a36a-d0a8b8c692c9"
+      ],
+      [
+        "128537d1-54fd-481b-92f3-f7135e844f00",
+        "not voting",
+        "6",
+        "ocd-vote/f57180eb-ffb7-4a2c-a36a-d0a8b8c692c9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-12 17:43:08.530104+00",
+      "2024-04-24 06:23:42.563771+00",
+      "{}",
+      "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+      "SB 751",
+      "Creating online charitable raffles",
+      "{bill}",
+      "{\"Legal Gaming\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-02-12",
+      "2024-04-23",
+      "Chapter 138, Acts, Regular Session, 2024",
+      "2024-03-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7fff3e4c-58d3-48d4-9c87-4d1e76b30eed",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+        "{}",
+        ""
+      ],
+      [
+        "f71fff36-6f87-4b18-975c-abe13e9e7870",
+        "Engrossed Committee Substitute",
+        "",
+        "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+        "{}",
+        ""
+      ],
+      [
+        "54be14d0-a805-4e03-9219-e299db71c541",
+        "Committee Substitute",
+        "",
+        "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+        "{}",
+        ""
+      ],
+      [
+        "2c52aa2c-dfa3-432f-8b2b-07d261d72f27",
+        "Introduced Version",
+        "",
+        "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+        "{}",
+        ""
+      ],
+      [
+        "1c3d4124-9c36-4bbd-9109-e268a402d497",
+        "sb751 h go am _1 adopted.htm",
+        "",
+        "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+        "{}",
+        ""
+      ],
+      [
+        "9507e2b7-f4e0-467f-9daa-8b8fc4a98f17",
+        "sb751 s jud amt _1 2-24 adopted.htm",
+        "",
+        "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+        "{}",
+        ""
+      ],
+      [
+        "ee0a5664-a74d-4b89-a898-693bc0b65e9b",
+        "sb751 s jud am _1 adopted.htm",
+        "",
+        "ocd-bill/779d0e03-c8d9-49eb-80a9-30a9e5df8158",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

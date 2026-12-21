@@ -11,5 +11,6 @@ COPY public.opencivicdata_organization (created_at, updated_at, extras, id, name
 2026-11-01 00:00:00+00	2026-11-01 00:00:00+00	{}	ocd-organization/00000000-0000-4000-b000-000000000004	Fixture Two House	lower	ocd-jurisdiction/country:us/state:zy/government	\N
 2026-11-01 00:00:00+00	2026-11-01 00:00:00+00	{}	ocd-organization/00000000-0000-4000-b000-000000000005	Democratic	party	\N	\N
 2026-11-01 00:00:00+00	2026-11-01 00:00:00+00	{}	ocd-organization/00000000-0000-4000-b000-000000000006	Republican	party	\N	\N
+2026-11-01 00:00:00+00	2026-11-01 00:00:00+00	{}	ocd-organization/00000000-0000-4000-b000-000000000007	Fixture Two Legislature	legislature	ocd-jurisdiction/country:us/state:zy/government	\N
 \.
 

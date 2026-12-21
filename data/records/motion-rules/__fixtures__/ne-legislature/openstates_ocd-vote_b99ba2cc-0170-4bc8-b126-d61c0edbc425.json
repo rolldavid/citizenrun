@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-12-01 19:11:03.02935+00",
+      "2026-01-29 09:29:08.338891+00",
+      "{}",
+      "ocd-vote/b99ba2cc-0170-4bc8-b126-d61c0edbc425",
+      "",
+      "Passed on Final Reading 47-1*-1",
+      "{passage}",
+      "2025-03-06T06:00:00+00:00",
+      "pass",
+      "ocd-bill/9b77a162-d2d6-4ec3-a18d-298cda883881",
+      null,
+      "ff356d6c-1ab5-414a-afc8-8b9ed9b24736",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "11747"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "339b193a-f3ec-4d77-b1d8-90dc5e491768",
+        "yes",
+        "47",
+        "ocd-vote/b99ba2cc-0170-4bc8-b126-d61c0edbc425"
+      ],
+      [
+        "a7f72650-55cf-47e7-934a-a01994527160",
+        "no",
+        "1",
+        "ocd-vote/b99ba2cc-0170-4bc8-b126-d61c0edbc425"
+      ],
+      [
+        "e881d2bd-5e02-4544-9448-92efa7e58c76",
+        "excused",
+        "1",
+        "ocd-vote/b99ba2cc-0170-4bc8-b126-d61c0edbc425"
+      ],
+      [
+        "bb240c21-65bc-4920-bc3d-e518ce30b139",
+        "absent",
+        "0",
+        "ocd-vote/b99ba2cc-0170-4bc8-b126-d61c0edbc425"
+      ],
+      [
+        "c72d7d56-6ba1-4391-b416-20dfbfaae268",
+        "abstain",
+        "0",
+        "ocd-vote/b99ba2cc-0170-4bc8-b126-d61c0edbc425"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 16:25:53.214274+00",
+      "2026-03-17 21:27:02.710589+00",
+      "{\"NE_REF_COM\": \"Business and Labor Committee\", \"NE_REF_DATE\": \"January 27, 2025\"}",
+      "ocd-bill/9b77a162-d2d6-4ec3-a18d-298cda883881",
+      "LB 197",
+      "Change provisions relating to disqualification for benefits, claim determinations, and claim redeterminations under the Employment Security Law",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "ff356d6c-1ab5-414a-afc8-8b9ed9b24736",
+      "2025-01-14",
+      "2025-03-12",
+      "Approved by Governor on March 11, 2025",
+      "2025-03-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b1b5f6bb-5832-44ea-bfb6-f9dc87b9d8b4",
+        "Introduced",
+        "",
+        "ocd-bill/9b77a162-d2d6-4ec3-a18d-298cda883881",
+        "{}",
+        ""
+      ],
+      [
+        "e3cd7d19-4baf-4965-80af-f49f32fb115d",
+        "Final Reading",
+        "",
+        "ocd-bill/9b77a162-d2d6-4ec3-a18d-298cda883881",
+        "{}",
+        ""
+      ],
+      [
+        "c865e625-e3a7-4b91-b45d-d4661d8e940b",
+        "Slip Law",
+        "",
+        "ocd-bill/9b77a162-d2d6-4ec3-a18d-298cda883881",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

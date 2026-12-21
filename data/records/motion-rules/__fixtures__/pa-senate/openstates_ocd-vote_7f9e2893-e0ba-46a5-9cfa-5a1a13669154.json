@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-07-13 02:24:03.868022+00",
+      "2026-10-24 05:38:53.369338+00",
+      "{}",
+      "ocd-vote/7f9e2893-e0ba-46a5-9cfa-5a1a13669154",
+      "RC#485",
+      "FINAL PASSAGE CONSTITUTIONAL 2/3 VOTE",
+      "{}",
+      "2026-07-12T18:03:00+00:00",
+      "pass",
+      "ocd-bill/87100cb8-3273-4266-834d-9d3344f0f82f",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=485#HB 2412"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a87af518-c637-4f5a-a202-87e859717508",
+        "yes",
+        "43",
+        "ocd-vote/7f9e2893-e0ba-46a5-9cfa-5a1a13669154"
+      ],
+      [
+        "51941c24-c547-4f22-aefc-6d4d53461007",
+        "no",
+        "7",
+        "ocd-vote/7f9e2893-e0ba-46a5-9cfa-5a1a13669154"
+      ],
+      [
+        "6bf9527e-020c-49fe-838d-cf81f2f3342f",
+        "other",
+        "0",
+        "ocd-vote/7f9e2893-e0ba-46a5-9cfa-5a1a13669154"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-25 10:15:20.923489+00",
+      "2026-11-05 03:37:23.936334+00",
+      "{}",
+      "ocd-bill/87100cb8-3273-4266-834d-9d3344f0f82f",
+      "HB 2412",
+      "An Act providing for funding for State-related universities for the fiscal year beginning July 1, 2026, and ending June 30, 2027, for costs basis, for frequency of payments and for recordkeeping requirements; imposing a duty on the Auditor General; providing for financial statements, for the Agricultural College Land Scrip Fund and for restrictions; and making appropriations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2026-03-24T04:00:00+00:00",
+      "2026-07-12T04:00:00+00:00",
+      "Act No. 11A of 2026",
+      "2026-07-12T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ee9248dd-1ca7-4029-bf65-347acb4b9d63",
+        "Printer's No. PN3074",
+        "",
+        "ocd-bill/87100cb8-3273-4266-834d-9d3344f0f82f",
+        "{}",
+        ""
+      ],
+      [
+        "592d418c-ec58-4f43-ac2f-92ab49d1388e",
+        "House Amendment A02934",
+        "",
+        "ocd-bill/87100cb8-3273-4266-834d-9d3344f0f82f",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

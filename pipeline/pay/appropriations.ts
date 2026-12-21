@@ -1,6 +1,15 @@
+import {
+  MA_COMPTROLLER_HOST,
+  MA_SENATE_AGGREGATE,
+  MA_SENATE_CENTS,
+  MA_SENATE_PERIOD,
+  MA_SENATE_QUOTE,
+} from './massachusetts-senate.ts';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import { isWestVirginiaCourt, westVirginiaSalary } from './west-virginia-salary.ts';
 import { vermontPayInForce } from './vermont-salary.ts';
 import { WA_ADJUSTMENT, servicePeriod } from './washington-service.ts';
+import { nhCredit, nhSurveys, NH_CURRENT, NH_NEXT } from './new-hampshire-county.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { PA_EXECUTIVES, pennsylvaniaSalary } from './pennsylvania-salary.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
@@ -47,6 +56,7 @@ export const MD_CALVERT_BOARD =
   'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-303&enactments=false';
 
 const SCHEDULES = new Map<string, PayPeriod>([
+  [MA_SENATE_AGGREGATE, MA_SENATE_PERIOD],
   // Colorado Table 1 covers new county terms, not sitting officials' payroll.
   // SB 26-092 changed county assignments on August 12, 2026.
   // Enacted HB 26-1410, Judicial Department, footnote 53, reprinted
@@ -186,6 +196,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [MS_JUDICIAL, { from: '2026-07-01', through: '2027-12-31' }],
   [VT_SALARIES, { from: '2026-07-12', through: '2027-12-31' }],
   [AR_URL, AR_YEAR],
+  [NH_CURRENT, nhSurveys[0]],
+  [NH_NEXT, { from: nhSurveys[1].from, through: nhSurveys[2].through }],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
   [
@@ -362,8 +374,16 @@ const DAILY_MEMBER_RATES = new Map<
 
 export function matchesLegislativePeriod(
   state: string,
-  pay: { period: string; amount_cents: number; source_url: string; quote: string },
+  pay: { kind?: string; period: string; amount_cents: number; source_url: string; quote: string },
 ): boolean {
+  if (pay.source_url === MA_SENATE_AGGREGATE)
+    return (
+      state === 'MA' &&
+      pay.kind === 'salary' &&
+      pay.period === 'year' &&
+      pay.amount_cents === MA_SENATE_CENTS &&
+      pay.quote === MA_SENATE_QUOTE
+    );
   const rate = DAILY_MEMBER_RATES.get(pay.source_url);
   if (!rate) return pay.period !== 'day';
   return (
@@ -400,6 +420,11 @@ export function payInForce(
   today: string,
   officeType?: string,
 ): boolean {
+  if (
+    source?.startsWith('https://' + MA_COMPTROLLER_HOST + '/') &&
+    (source !== MA_SENATE_AGGREGATE || officeType !== 'state-senate')
+  )
+    return false;
   // West Virginia county boards may vote a lower meeting rate. Older
   // templates and cached offices treated the conditional limit as pay.
   // Only the independently verified pay_max evidence can use this rule.
@@ -435,6 +460,12 @@ const OHIO_COUNTY_PAY = new Set([
   'https://codes.ohio.gov/ohio-revised-code/section-325.18/12-27-2018',
 ]);
 
+// An annual or daily ceiling has its own lifetime. Never use a ceiling
+// as the source of a salary or expire an unrelated local rate with it.
+export function maximumInForce(url: string | null | undefined, today: string): boolean {
+  return url !== WA_ADJUSTMENT || servicePeriod(today);
+}
+
 /** A reused stage may still have last year's amount from a multi-year chart. */
 export function cachedPayInForce(
   meta:
@@ -449,6 +480,21 @@ export function cachedPayInForce(
     !countyCacheInForce(meta.source_url, meta.rule_citation, officeType, today)
   )
     return false;
+  // Two columns on the same NHAC page. A cached amount also needs its year.
+  if (meta?.source_url === NH_CURRENT || meta?.source_url === NH_NEXT)
+    return nhSurveys.some(
+      (issue) =>
+        issue.url === meta.source_url &&
+        today >= issue.from &&
+        today <= issue.through &&
+        meta.quote?.startsWith(nhCredit + issue.edition + ' salary, ') === true,
+    );
+  if (meta?.source_url === MA_SENATE_AGGREGATE)
+    return (
+      annual === MA_SENATE_CENTS &&
+      meta.quote === MA_SENATE_QUOTE &&
+      payInForce(meta.source_url, today, officeType)
+    );
   // Reject pre-correction rows that had no salary year as well as prior terms.
   if (meta?.source_url && OHIO_COUNTY_PAY.has(meta.source_url) && today >= '2026-01-01') {
     return (
@@ -461,6 +507,12 @@ export function cachedPayInForce(
     (officeType !== 'school-board' || annual !== 550_000)
   )
     return false;
+  if (meta?.source_url && isWestVirginiaCourt(meta.source_url)) {
+    return (
+      annual !== null &&
+      annual === westVirginiaSalary(meta.source_url, meta.quote, today, officeType)?.amount
+    );
+  }
   if (meta?.source_url === MS_JUDICIAL)
     return (
       annual !== null && annual === mississippiSalary(meta.quote, today, officeType)?.min_cents
@@ -497,6 +549,7 @@ export function payForRules(
   return source &&
     (DAILY_MEMBER_RATES.has(source) ||
       SCHEDULES.has(source) ||
+      isWestVirginiaCourt(source) ||
       OHIO_COUNTY_PAY.has(source) ||
       floridaFiscalPay(source))
     ? null

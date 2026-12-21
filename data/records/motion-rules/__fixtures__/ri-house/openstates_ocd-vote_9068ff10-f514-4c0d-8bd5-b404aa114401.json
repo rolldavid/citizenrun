@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-14 07:21:00.974234+00",
+      "2025-01-10 15:27:32.403157+00",
+      "{}",
+      "ocd-vote/9068ff10-f514-4c0d-8bd5-b404aa114401",
+      "",
+      "SECTION",
+      "{passage}",
+      "2024-06-14",
+      "pass",
+      "ocd-bill/f57ab955-dd77-44eb-b470-6fc435c94766",
+      null,
+      "00fb0d1d-e130-4a91-bb66-599251db9b95",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=21479"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "51e93647-d134-4fa5-ab68-6460753f4292",
+        "yes",
+        "39",
+        "ocd-vote/9068ff10-f514-4c0d-8bd5-b404aa114401"
+      ],
+      [
+        "01ad2c02-e31a-4fc2-b14b-8e728475f0de",
+        "no",
+        "21",
+        "ocd-vote/9068ff10-f514-4c0d-8bd5-b404aa114401"
+      ],
+      [
+        "91082776-ffa3-47be-bbcc-4a3869a6cd88",
+        "other",
+        "15",
+        "ocd-vote/9068ff10-f514-4c0d-8bd5-b404aa114401"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-26 18:36:49.737231+00",
+      "2024-06-25 01:17:25.999358+00",
+      "{}",
+      "ocd-bill/f57ab955-dd77-44eb-b470-6fc435c94766",
+      "HB 7301",
+      "AN ACT RELATING TO HEALTH AND SAFETY -- LICENSING OF HEALTHCARE FACILITIES",
+      "{bill}",
+      "{}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "00fb0d1d-e130-4a91-bb66-599251db9b95",
+      "2024-01-26",
+      "2024-06-24",
+      "06/24/2024 Signed by Governor",
+      "2024-06-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "38f264b3-4055-43b9-a341-b4fc871f9ba5",
+        "7301  SUB B",
+        "",
+        "ocd-bill/f57ab955-dd77-44eb-b470-6fc435c94766",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

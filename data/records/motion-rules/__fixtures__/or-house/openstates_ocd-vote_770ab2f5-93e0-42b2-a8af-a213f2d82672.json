@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-31 20:03:17.320193+00",
+      "2025-08-28 12:09:28.349058+00",
+      "{}",
+      "ocd-vote/770ab2f5-93e0-42b2-a8af-a213f2d82672",
+      "",
+      "Third reading. Carried by McIntire. Passed.",
+      "{passage,reading-3}",
+      "2025-03-31T18:36:42+00:00",
+      "pass",
+      "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+      null,
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fb29775b-49d6-4e10-b3ff-b91e075c8c15",
+        "yes",
+        "55",
+        "ocd-vote/770ab2f5-93e0-42b2-a8af-a213f2d82672"
+      ],
+      [
+        "0d6f7b9b-8071-4fe3-b47d-0723f515d128",
+        "no",
+        "1",
+        "ocd-vote/770ab2f5-93e0-42b2-a8af-a213f2d82672"
+      ],
+      [
+        "7c6b60d0-a615-491f-b200-27abe3ce1905",
+        "absent",
+        "4",
+        "ocd-vote/770ab2f5-93e0-42b2-a8af-a213f2d82672"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 01:34:38.310823+00",
+      "2025-09-25 13:36:24.614894+00",
+      "{}",
+      "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+      "HB 2670",
+      "Relating to education for children with a traumatic brain injury.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "2025-01-13T16:01:32+00:00",
+      "2025-06-20T18:41:00+00:00",
+      "Motion to table carried.  Tabled.",
+      "2025-06-11T16:10:36+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eb98804a-c9e7-4040-9eaf-8aec2c8cb9ce",
+        "A-Engrossed",
+        "",
+        "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+        "{}",
+        ""
+      ],
+      [
+        "8f6211c2-ffaa-4eb0-81ce-7a6fb2cd7483",
+        "B-Engrossed",
+        "",
+        "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+        "{}",
+        ""
+      ],
+      [
+        "abdceb9b-70fc-4768-b156-2b44e62eb924",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+        "{}",
+        ""
+      ],
+      [
+        "b57539a9-987e-4f57-9119-35b9898ae106",
+        "Introduced",
+        "",
+        "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+        "{}",
+        ""
+      ],
+      [
+        "1c85688e-d907-4304-92bc-67b90d1f9e73",
+        "Senate Amendments to A-Engrossed",
+        "",
+        "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+        "{}",
+        ""
+      ],
+      [
+        "55da67ff-cb41-4738-a651-0760cd708ab5",
+        "HED Amendment -2",
+        "",
+        "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+        "{}",
+        ""
+      ],
+      [
+        "6a278bd7-3ac4-4dba-b80b-f568432b3ba0",
+        "SED Amendment -A3",
+        "",
+        "ocd-bill/8179a99e-ae18-4507-b1bc-42a729b67db1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-19 10:06:03.209935+00",
+      "2023-05-23 04:07:33.622294+00",
+      "{}",
+      "ocd-vote/98619ee8-517d-4624-a8ee-0afa60533c53",
+      "",
+      "Motion to withdraw from Revenue failed.",
+      "{}",
+      "2023-04-18T18:11:00+00:00",
+      "fail",
+      "ocd-bill/6ff65db2-2eb6-4b29-bded-fb33f8684bfa",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3ff06cc0-6f33-4ca7-84ee-b7e386630b82",
+        "yes",
+        "23",
+        "ocd-vote/98619ee8-517d-4624-a8ee-0afa60533c53"
+      ],
+      [
+        "34248709-a843-4353-b4ff-9f144302128f",
+        "no",
+        "35",
+        "ocd-vote/98619ee8-517d-4624-a8ee-0afa60533c53"
+      ],
+      [
+        "fd9e7165-3eb4-4bf6-94d3-d4f957468979",
+        "absent",
+        "2",
+        "ocd-vote/98619ee8-517d-4624-a8ee-0afa60533c53"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:48.845294+00",
+      "2023-06-29 02:07:59.990028+00",
+      "{}",
+      "ocd-bill/6ff65db2-2eb6-4b29-bded-fb33f8684bfa",
+      "HB 2119",
+      "Relating to the elimination of the corporate activity tax; prescribing an effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:13:56+00:00",
+      "2023-06-25T23:26:00+00:00",
+      "In committee upon adjournment.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a640b563-8091-438d-8384-07677a06e0f4",
+        "Introduced",
+        "",
+        "ocd-bill/6ff65db2-2eb6-4b29-bded-fb33f8684bfa",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

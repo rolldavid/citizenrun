@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 23:16:37.6384+00",
+      "2024-03-18 21:19:30.994824+00",
+      "{}",
+      "ocd-vote/61ec0c1a-ea6e-499b-a9c0-7eab1d42969a",
+      "",
+      "Cavanaugh, M. MO1222 failed",
+      "{passage}",
+      "2024-03-05T06:00:00+00:00",
+      "fail",
+      "ocd-bill/5ed30aba-c081-4da6-837d-bf25be0bd557",
+      null,
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "10225"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "be241f3b-4ce9-4e8a-97eb-7857b7542efc",
+        "yes",
+        "9",
+        "ocd-vote/61ec0c1a-ea6e-499b-a9c0-7eab1d42969a"
+      ],
+      [
+        "a814f5df-dd30-4c73-8466-925d31159c21",
+        "no",
+        "30",
+        "ocd-vote/61ec0c1a-ea6e-499b-a9c0-7eab1d42969a"
+      ],
+      [
+        "7db86412-d9ce-42eb-8988-844d2adb45e2",
+        "excused",
+        "8",
+        "ocd-vote/61ec0c1a-ea6e-499b-a9c0-7eab1d42969a"
+      ],
+      [
+        "ab0df95d-45fd-4f9e-a3a1-e8d6d7afda96",
+        "absent",
+        "0",
+        "ocd-vote/61ec0c1a-ea6e-499b-a9c0-7eab1d42969a"
+      ],
+      [
+        "0ed54827-0ae6-4c85-85cc-8317868af443",
+        "abstain",
+        "2",
+        "ocd-vote/61ec0c1a-ea6e-499b-a9c0-7eab1d42969a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-11 21:00:49.739341+00",
+      "2024-05-02 15:37:09.5731+00",
+      "{\"NE_REF_COM\": \"Business and Labor Committee\", \"NE_REF_DATE\": \"February 05, 2024\", \"NE_PRIORITIZER\": \"Business and Labor Committee\"}",
+      "ocd-bill/5ed30aba-c081-4da6-837d-bf25be0bd557",
+      "LB 1170",
+      "Change provisions of the Employment Security Law relating to benefit amounts and periods of disqualification for benefits",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "2024-01-11",
+      "2024-04-18",
+      "Indefinitely postponed",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9d719a38-3dd4-4ca0-8f26-741a65c475f8",
+        "Introduced",
+        "",
+        "ocd-bill/5ed30aba-c081-4da6-837d-bf25be0bd557",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

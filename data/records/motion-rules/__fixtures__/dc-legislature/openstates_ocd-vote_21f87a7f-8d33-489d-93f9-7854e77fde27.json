@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-21 08:14:53.169466+00",
+      "2023-06-21 08:14:53.169485+00",
+      "{}",
+      "ocd-vote/21f87a7f-8d33-489d-93f9-7854e77fde27",
+      "B25-0164-Postponed Indefinitely -Approved",
+      "Postponed Indefinitely",
+      "{}",
+      "2023-06-20T04:00:00+00:00",
+      "pass",
+      "ocd-bill/d273e464-4f01-49d1-b6c8-7f2495248a72",
+      null,
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d6b1ce5c-1b21-43e5-aa93-568774cd7141",
+        "yes",
+        "12",
+        "ocd-vote/21f87a7f-8d33-489d-93f9-7854e77fde27"
+      ],
+      [
+        "0a33759d-f86e-400f-8a52-db1c91bf61e6",
+        "no",
+        "0",
+        "ocd-vote/21f87a7f-8d33-489d-93f9-7854e77fde27"
+      ],
+      [
+        "9454e50c-bd7e-47db-8459-211fa13547b4",
+        "absent",
+        "1",
+        "ocd-vote/21f87a7f-8d33-489d-93f9-7854e77fde27"
+      ],
+      [
+        "85527411-5a6b-4146-90b8-d8331496e5d8",
+        "abstain",
+        "0",
+        "ocd-vote/21f87a7f-8d33-489d-93f9-7854e77fde27"
+      ],
+      [
+        "9a3ddf87-d055-45e9-acad-565812ffbbd5",
+        "other",
+        "0",
+        "ocd-vote/21f87a7f-8d33-489d-93f9-7854e77fde27"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-06 18:07:18.424284+00",
+      "2023-06-21 08:14:34.338819+00",
+      "{}",
+      "ocd-bill/d273e464-4f01-49d1-b6c8-7f2495248a72",
+      "B 25-0164",
+      "Comprehensive Policing and Justice Reform Temporary Amendment Act of 2023",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "2023-03-06T05:00:00+00:00",
+      "2023-06-20T04:00:00+00:00",
+      "Postponed Indefinitely",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "502454c1-bb8c-434d-97f9-4f8f467f55c9",
+        "Introduction",
+        "",
+        "ocd-bill/d273e464-4f01-49d1-b6c8-7f2495248a72",
+        "{}",
+        ""
+      ],
+      [
+        "9cb8716a-53cd-455c-8ba5-dcc7ec3ed94b",
+        "Engrossment",
+        "",
+        "ocd-bill/d273e464-4f01-49d1-b6c8-7f2495248a72",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-12-19 20:26:59.363075+00",
+      "2023-12-19 20:26:59.363092+00",
+      "{}",
+      "ocd-vote/a9de1049-de6d-41ea-a0a7-bff8b835552c",
+      "B25-0194-Motion to Postpone to 1/9/2024 (Pinto)-Failed",
+      "Motion to Postpone to 1/9/2024 (Pinto)",
+      "{}",
+      "2023-12-19T05:00:00+00:00",
+      "fail",
+      "ocd-bill/79a24371-80fb-4ca8-8fa6-7ed76aaa7ff6",
+      null,
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a71a8e0f-122b-4d09-9429-7b693a61fad2",
+        "yes",
+        "3",
+        "ocd-vote/a9de1049-de6d-41ea-a0a7-bff8b835552c"
+      ],
+      [
+        "0050720e-f341-4b6b-aaba-2b3989244063",
+        "no",
+        "10",
+        "ocd-vote/a9de1049-de6d-41ea-a0a7-bff8b835552c"
+      ],
+      [
+        "f2ee5c58-5257-42fe-aadd-bcd8adb8a17d",
+        "absent",
+        "0",
+        "ocd-vote/a9de1049-de6d-41ea-a0a7-bff8b835552c"
+      ],
+      [
+        "0be8e474-a714-450d-a116-5102a210851e",
+        "abstain",
+        "0",
+        "ocd-vote/a9de1049-de6d-41ea-a0a7-bff8b835552c"
+      ],
+      [
+        "6d4e1083-5b7f-447d-89b7-e5c85b8b01f7",
+        "other",
+        "0",
+        "ocd-vote/a9de1049-de6d-41ea-a0a7-bff8b835552c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-14 02:09:07.023997+00",
+      "2024-07-05 22:36:44.307573+00",
+      "{\"lawNumber\": \"L25-0138\"}",
+      "ocd-bill/79a24371-80fb-4ca8-8fa6-7ed76aaa7ff6",
+      "B 25-0194",
+      "Pay Scale and Benefits Disclosure Amendment Act of 2023 (now known as \"Wage Transparency Omnibus Amendment Act of 2023\")",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "2023-03-07T05:00:00+00:00",
+      "2024-03-15T04:00:00+00:00",
+      "Law L25-0138, Effective from Mar 05, 2024 Published in DC Register Vol 71 and Page 002690",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f106252f-b466-4481-a1f1-f8c52e333720",
+        "Introduction",
+        "",
+        "ocd-bill/79a24371-80fb-4ca8-8fa6-7ed76aaa7ff6",
+        "{}",
+        ""
+      ],
+      [
+        "245fff71-7741-4677-b565-1e1af0ec0412",
+        "Engrossment",
+        "",
+        "ocd-bill/79a24371-80fb-4ca8-8fa6-7ed76aaa7ff6",
+        "{}",
+        ""
+      ],
+      [
+        "8daf740c-59cf-41e7-85eb-cb8d2f01abf4",
+        "Enrollment",
+        "",
+        "ocd-bill/79a24371-80fb-4ca8-8fa6-7ed76aaa7ff6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

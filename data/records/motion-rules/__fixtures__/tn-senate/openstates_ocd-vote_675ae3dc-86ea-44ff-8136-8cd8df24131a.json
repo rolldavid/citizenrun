@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-28 22:48:19.492705+00",
+      "2026-11-09 08:50:12.894988+00",
+      "{}",
+      "ocd-vote/675ae3dc-86ea-44ff-8136-8cd8df24131a",
+      "",
+      "FLOOR VOTE: Motion to Table Amend# 3 by Senator Yarbro  4/23/2026  Passed",
+      "{passage}",
+      "2026-04-23",
+      "pass",
+      "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9b37ab3a-76ff-497c-bde4-66bce4c9a535",
+        "yes",
+        "24",
+        "ocd-vote/675ae3dc-86ea-44ff-8136-8cd8df24131a"
+      ],
+      [
+        "8a04a3ef-2f64-47ab-9823-ad7e835067d4",
+        "no",
+        "5",
+        "ocd-vote/675ae3dc-86ea-44ff-8136-8cd8df24131a"
+      ],
+      [
+        "8feab7e7-ca46-46fb-9e3d-79d47c996590",
+        "not voting",
+        "0",
+        "ocd-vote/675ae3dc-86ea-44ff-8136-8cd8df24131a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-03 08:02:19.901262+00",
+      "2026-10-31 07:39:01.069094+00",
+      "{}",
+      "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+      "HB 2219",
+      "Immigration - As enacted, requires the sheriff of each county to enter into an agreement under an available federal 287(g) program, and expands the powers of the board of control of the Tennessee corrections institute. - Amends TCA Title 4; Title 7; Title 8; Title 16; Title 17; Title 38; Title 39; Title 40 and Title 41.",
+      "{bill}",
+      "{Immigration}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2026-02-02",
+      "2026-05-26",
+      "Pub. Ch. 1015",
+      "2026-05-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9757b396-a887-42d3-9d01-cbde64412a4b",
+        "Current Version",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        ""
+      ],
+      [
+        "af4ab479-9713-48ea-8499-5fdedb92cacf",
+        "Amendment HA0670",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        "amendment"
+      ],
+      [
+        "928d6c58-27a1-48a3-bd1e-583776edd4dc",
+        "Amendment HA1032",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        "amendment"
+      ],
+      [
+        "37f7caee-254c-44a0-aa85-4d3e7c56ee1f",
+        "Amendment HA1222",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        "amendment"
+      ],
+      [
+        "08746140-d902-4575-9758-9325f37e66b7",
+        "Amendment HA1224",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        "amendment"
+      ],
+      [
+        "26aa87bf-9c06-46a7-b4bc-e14ae14943bf",
+        "Amendment HA1237",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        "amendment"
+      ],
+      [
+        "c1dbed90-86d8-477e-a15c-170da900560d",
+        "Amendment SA0874",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        "amendment"
+      ],
+      [
+        "15a30d13-a2a9-41ad-a4c5-d9336bae050c",
+        "Amendment SA1077",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        "amendment"
+      ],
+      [
+        "7f4c087f-4b9c-4697-8473-d9c66e9f4150",
+        "Amendment SA1110",
+        "",
+        "ocd-bill/fd6d1955-c0e3-4cf5-b2e4-4f621c82b2ad",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

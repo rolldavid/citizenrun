@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DonorCategoryKindSchema } from '../bundle/money-schemas.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
+import { SPENDING_BASES, SPENDING_PURPOSES } from '../funding/vocab.ts';
 import { InstantSchema, pageSchema } from './common.ts';
 import { MoneySourcesSchema } from './funding-sources.ts';
 import { MoneyCoverageSchema } from './money-coverage.ts';
@@ -162,6 +163,40 @@ export const TotalsCheckSchema = z
   .meta({ id: 'TotalsCheck' });
 export type TotalsCheck = z.infer<typeof TotalsCheckSchema>;
 
+/** A purpose of a campaign's own spending (D-942 O-O): an FEC disbursement category, or none. */
+export const SpendingPurposeSchema = z.enum(SPENDING_PURPOSES).meta({ id: 'SpendingPurpose' });
+
+/** One purpose of `OwnSpending`: the period's sum and count over the person's own filers. */
+export const OwnSpendingLineSchema = z
+  .object({
+    purpose: SpendingPurposeSchema,
+    cents: CentsSchema,
+    count: CountSchema,
+    basis: z.enum(SPENDING_BASES),
+    line: RenderedLineSchema,
+  })
+  .meta({ id: 'OwnSpendingLine' });
+
+/**
+ * What the person's own campaign filers spent in a period, as itemised, by purpose (D-942 O-O),
+ * with the filers' own summary figures beside it. Never added to receipts or to another channel
+ * (L-29), and in no group.
+ */
+export const OwnSpendingSchema = z
+  .object({
+    heading: RenderedLineSchema,
+    totalCents: CentsSchema,
+    secondSourceCents: CentsSchema.nullable(),
+    agreement: z.enum(['agrees', 'conflict', 'no_second_source']),
+    notItemised: RenderedLineSchema.nullable(),
+    conflict: RenderedLineSchema.nullable(),
+    lines: z.array(OwnSpendingLineSchema),
+    through: DateSchema.nullable(),
+    links: z.array(ReceiptLinkSchema),
+  })
+  .meta({ id: 'OwnSpending' });
+export type OwnSpending = z.infer<typeof OwnSpendingSchema>;
+
 /** One period of a person's window. */
 export const MoneyPeriodSchema = z
   .object({
@@ -183,6 +218,8 @@ export const MoneyPeriodSchema = z
     // D-946: where the money comes from in this period; null when neither giver row exists.
     sources: MoneySourcesSchema.nullable(),
     groups: z.array(MoneyGroupSchema),
+    // D-942 O-O: what the person's own campaign filers spent in the period; null with no line.
+    ownSpending: OwnSpendingSchema.nullable(),
     // D-944: a state period's totals check; null for a federal period and for a state period whose
     // person cycle carries none.
     totalsCheck: TotalsCheckSchema.nullable(),

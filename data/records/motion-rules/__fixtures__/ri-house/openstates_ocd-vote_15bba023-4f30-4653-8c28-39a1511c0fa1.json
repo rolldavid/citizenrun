@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-26 00:53:35.736448+00",
+      "2023-05-26 00:53:35.736466+00",
+      "{}",
+      "ocd-vote/15bba023-4f30-4653-8c28-39a1511c0fa1",
+      "",
+      "PASSAGEP",
+      "{passage}",
+      "2023-05-25",
+      "pass",
+      "ocd-bill/3de4b238-b7db-4553-8cdd-4c8bcabbf328",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20155"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "af3d243d-e85b-455c-90f1-325e2cc6d0d5",
+        "yes",
+        "64",
+        "ocd-vote/15bba023-4f30-4653-8c28-39a1511c0fa1"
+      ],
+      [
+        "9299374c-4746-413c-ac2e-ef7c17110cdb",
+        "no",
+        "6",
+        "ocd-vote/15bba023-4f30-4653-8c28-39a1511c0fa1"
+      ],
+      [
+        "86c4778e-671c-48a1-bf18-65e607c2674f",
+        "other",
+        "5",
+        "ocd-vote/15bba023-4f30-4653-8c28-39a1511c0fa1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-21 16:44:21.685134+00",
+      "2023-06-16 01:07:17.318672+00",
+      "{}",
+      "ocd-bill/3de4b238-b7db-4553-8cdd-4c8bcabbf328",
+      "HB 5761",
+      "AN ACT RELATING TO PROPERTY -- MORTGAGE FORECLOSURE AND SALE -- MEDIATION CONFERENCE (Removes the sunset provision relative to mediation coverage prior to mortgage foreclosures.)",
+      "{bill}",
+      "{Finance,Housing,Mortgages,Property,\"Real Estate\"}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-02-21",
+      "2023-06-14",
+      "06/14/2023 Signed by Governor",
+      "2023-06-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "98fe2f2f-1ae5-46e2-b7f4-bcbf273d9399",
+        "5761  SUB A as amended",
+        "",
+        "ocd-bill/3de4b238-b7db-4553-8cdd-4c8bcabbf328",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

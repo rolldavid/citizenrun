@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:43:05.378717+00",
+      "2026-10-28 04:43:05.378736+00",
+      "{}",
+      "ocd-vote/311eb35e-afbd-4a38-b0a8-82b251375990",
+      "",
+      "Floor amendments rejected",
+      "{amendment}",
+      "2026-01-28",
+      "fail",
+      "ocd-bill/51f41c17-8d52-41d9-9881-08368d0408a2",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/01-28-0015.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "12d58432-a737-4eba-90a3-96f24b17e628",
+        "yes",
+        "8",
+        "ocd-vote/311eb35e-afbd-4a38-b0a8-82b251375990"
+      ],
+      [
+        "867fcef7-8c23-4704-bd5a-8798a387ace9",
+        "no",
+        "25",
+        "ocd-vote/311eb35e-afbd-4a38-b0a8-82b251375990"
+      ],
+      [
+        "7cb2d46a-b20b-4399-b4c7-efe14d18d0e3",
+        "absent",
+        "0",
+        "ocd-vote/311eb35e-afbd-4a38-b0a8-82b251375990"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 05:48:50.982745+00",
+      "2026-10-28 04:24:50.714604+00",
+      "{}",
+      "ocd-bill/51f41c17-8d52-41d9-9881-08368d0408a2",
+      "SB 388",
+      "Requiring public elementary or secondary school make Aitken Bible available to certain classrooms",
+      "{bill}",
+      "{\"Education (K12)\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-01-15",
+      "2026-02-02",
+      "To Education then Judiciary",
+      "2026-01-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f868ef1e-7084-433a-aa92-c7c0df76f14f",
+        "Introduced Version",
+        "",
+        "ocd-bill/51f41c17-8d52-41d9-9881-08368d0408a2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-16 07:13:49.719802+00",
+      "2023-06-16 07:13:49.719822+00",
+      "{}",
+      "ocd-vote/831e5ca3-aef6-46c5-99fd-f3c24a7beccd",
+      "",
+      "PASSAGE OF AMENDMENT",
+      "{passage}",
+      "2023-06-15",
+      "pass",
+      "ocd-bill/2b01ab88-43c8-4021-90d2-810b4cc4981b",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20620"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3da900da-4cb3-4871-aa44-a3a9d3920b42",
+        "yes",
+        "51",
+        "ocd-vote/831e5ca3-aef6-46c5-99fd-f3c24a7beccd"
+      ],
+      [
+        "4b7d3bc0-b0f4-4cf3-8fe0-28555249f674",
+        "no",
+        "14",
+        "ocd-vote/831e5ca3-aef6-46c5-99fd-f3c24a7beccd"
+      ],
+      [
+        "3b4d17f9-4050-4d6a-82d5-7271edee042b",
+        "other",
+        "10",
+        "ocd-vote/831e5ca3-aef6-46c5-99fd-f3c24a7beccd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-20 01:16:36.353884+00",
+      "2023-06-21 09:09:07.532274+00",
+      "{}",
+      "ocd-bill/2b01ab88-43c8-4021-90d2-810b4cc4981b",
+      "SB 1061",
+      "AN ACT RELATING TO TOWNS AND CITIES -- ZONING ORDINANCES (Provides that the maximum number of unrelated persons living together that could be designated by a local zoning ordinance as constituting an individual household could not be less than one person per bedroom.)",
+      "{bill}",
+      "{\"Cities & Towns\",Zoning}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-05-19",
+      "2023-06-15",
+      "06/15/2023 House passed Sub A as amended (floor amendment)",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "58ab0df4-352c-40e4-9e5e-171a3dd3b731",
+        "1061  SUB A as amended",
+        "",
+        "ocd-bill/2b01ab88-43c8-4021-90d2-810b4cc4981b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "url": "https://data.wa.gov/api/views/tijg-9zyp.json",
+  "fetchedAt": "2026-12-21T07:35:26.040Z",
+  "sha256": "ffa8cf3a2d49ec46e649b182fc1a35fb64f4c6aadb63581d4251415d9abf7773",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "3a91d5bc4cffd168d1ae9a209bd6d353f58c580c792dbe09efb7cf0c84f96304",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

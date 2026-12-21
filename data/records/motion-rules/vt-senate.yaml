@@ -1,0 +1,59 @@
+# DATA-records-motion-rules
+# The source writes each Senate roll call as the Journal's action line: "3rd reading ordered on roll
+# call", "Read 3rd time & passed on roll call", "Recommendation of amendment ... agreed to on roll
+# call". Ordering the third reading answers "Shall the bill be read a third time?" and is procedure;
+# reading the third time and passing (or adopting, or passing in concurrence) is the Senate's final
+# action. A line that names only who asked for the roll call ("Roll Call, requested by ...") or the
+# rule that requires one does not give the question, and is procedure: never passage.
+body: vt-senate
+version: '2026.1'
+rules:
+  - id: vt-senate-motion-to-amend
+    match:
+      {
+        question_pattern: '^(?:Pending third reading, )?(?:Senator(?:\(s\))? .+? )?motion to amend (?:Senate proposal of amendment|recommendation of amendment) (?:agreed|disagreed) to on roll call\b.*$',
+      }
+    kind: amendment
+  - id: vt-senate-proposal-or-recommendation-of-amendment
+    match:
+      {
+        question_pattern: '^(?:Committee on .+? +proposal of amendment|Proposal of amendment|Recommendation of amendment(?: by Committee on .+?)?(?:, as amended,)?) (?:agreed|disagreed) to on roll call\b.*$',
+      }
+    kind: amendment
+  - id: vt-senate-third-reading-ordered-or-refused
+    match: { question_pattern: '^3rd reading (?:ordered|refused) on roll call\b.*$' }
+    kind: procedure
+  - id: vt-senate-motion-to-commit
+    match:
+      {
+        question_pattern: '^Senator(?:\(s\))? .+? motion to commit bill to .+? (?:agreed|disagreed) to on roll call\b.*$',
+      }
+    kind: procedure
+  - id: vt-senate-question-not-given
+    match:
+      {
+        question_pattern: '^Roll Call, (?:requested by Senator [^,]+|Required by Rule), +(?:Passed|Failed) -- Needed \d+ of \d+ to Pass -- Yeas = \d+, Nays = \d+$',
+      }
+    kind: procedure
+  - id: vt-senate-veto-override
+    match:
+      {
+        question_pattern: '^Veto of (?:the )?Governor (?:overridden|sustained) on a roll call Yeas = \d+, Nays = \d+$',
+      }
+    kind: passage
+  - id: vt-senate-third-reading-and-passage
+    match:
+      {
+        question_pattern: '^(?:Read 3rd time & (?:passed|adopted)(?: in concurrence(?: with proposal of amendment)?)?|Passed) on roll call\b.*$',
+      }
+    kind: passage
+  - id: vt-senate-concur-in-house-proposal-of-amendment
+    match: { question_pattern: '^House proposal of amendment concurred in on roll call\b.*$' }
+    kind: passage
+  - id: vt-senate-conference-committee-report
+    match: { question_pattern: '^Committee of Conference report adopted on roll call\b.*$' }
+    kind: passage
+  - id: vt-senate-constitutional-proposal-agreed-to
+    match: { question_pattern: '^Proposed Constitutional Amendment agreed to on roll call\b.*$' }
+    kind: passage
+default: unknown

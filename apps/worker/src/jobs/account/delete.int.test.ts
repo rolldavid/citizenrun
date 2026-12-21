@@ -193,6 +193,8 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   donor_categories: 'public civic record; no user column',
   money_category_breakdowns: 'public civic record; no user column',
   money_win_benchmarks: 'public civic record; no user column',
+  money_spending_lines: 'public civic record; no user column',
+  money_spending_payees: 'public civic record; an organisation payee only; no user column',
   money_person_cycles: 'public civic record; no user column',
   money_comparisons: 'public civic record; no user column',
   label_changes: 'public civic record; no user column',

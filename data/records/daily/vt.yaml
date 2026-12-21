@@ -1,0 +1,20 @@
+# DATA-records-daily (Vermont). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025-2026 Regular Session, read 2026-12-20; the dump
+# holds no row for the 2027-2028 biennium yet. Own source: the General Assembly's list of the
+# biennium's bills; each bill's status page loads its House and Senate roll calls with the Journal's
+# action line, and each roll call's member votes, as JSON (no key), read 2026-12-20.
+state: VT
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:vt/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-08
+      end: 2026-05-29
+own_source:
+  host: legislature.vermont.gov
+  listing_url: 'https://legislature.vermont.gov/bill/introduced/2026'
+  format: html
+  parser: null
+  reason: "no parser yet: the biennium's bill list links each bill's status page, whose roll-call tab (bill/loadBillRollCalls) gives each House and Senate roll call with the Journal's action line, and each roll call's member votes (bill/loadBillRollCallDetails), as JSON"
+chambers: [vt-house, vt-senate]
