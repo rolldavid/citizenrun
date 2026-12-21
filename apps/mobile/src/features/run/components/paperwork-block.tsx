@@ -24,6 +24,8 @@ function formLabel(source: NonNullable<ReturnType<typeof officialFilingLink>>, t
       return { title: t('run:forms.mnAffidavit'), subtitle: t('run:forms.mnSource') };
     case 'ny-independent':
       return { title: t('run:forms.nyIndependent'), subtitle: t('run:forms.nySource') };
+    case 'mo-primary-example':
+      return { title: t('run:forms.moExample'), subtitle: t('run:forms.moSource') };
     case 'mi-affidavit':
       return { title: t('run:forms.miAffidavit'), subtitle: t('run:forms.miSource') };
     case 'mi-write-in':
