@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-06 01:54:02.912977+00",
+      "2024-12-15 21:47:49.825294+00",
+      "{}",
+      "ocd-vote/779fc918-e193-4ac6-a4d9-deeb5b253dfb",
+      "4/5/2023--Read 3rd time & passed on roll call, requested by Senator Lyons, Passed -- Needed 12 of 24 to Pass -- Yeas = 24, Nays = 0--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/41",
+      "Read 3rd time & passed on roll call, requested by Senator Lyons, Passed -- Needed 12 of 24 to Pass -- Yeas = 24, Nays = 0",
+      "{passage}",
+      "2023-04-05",
+      "pass",
+      "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "44c14050-924a-45d1-9e84-9480becb9979",
+        "yes",
+        "24",
+        "ocd-vote/779fc918-e193-4ac6-a4d9-deeb5b253dfb"
+      ],
+      [
+        "771a3f5c-acab-4f7d-89a3-3a4bcdf39d43",
+        "no",
+        "0",
+        "ocd-vote/779fc918-e193-4ac6-a4d9-deeb5b253dfb"
+      ],
+      [
+        "759e19ca-3070-47bf-adbd-990fc8c7fad0",
+        "not voting",
+        "6",
+        "ocd-vote/779fc918-e193-4ac6-a4d9-deeb5b253dfb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-20 18:28:47.081921+00",
+      "2024-09-03 17:38:26.157361+00",
+      "{}",
+      "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+      "S 25",
+      "An act relating to regulating consumer products containing perfluoroalkyl and polyfluoroalkyl substances or other chemicals",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-01-20",
+      "2024-05-10",
+      "Senate Message:  Signed by Governor May 30, 2024",
+      "2024-05-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "84828f89-8b95-4250-bd59-2e485d6ba9fa",
+        "As Introduced",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ],
+      [
+        "17dd20f2-dce1-480c-9ab8-6759b3ece22a",
+        "As Passed By the Senate (Official)",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ],
+      [
+        "ed164817-38db-4882-a4d1-b64ae350a478",
+        "As Passed By the Senate (Unofficial)",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ],
+      [
+        "e1bcac00-73d3-4d9a-8977-00be13574f61",
+        "House Proposal of Amendment (Official)",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ],
+      [
+        "62da4cba-30c1-49f5-a2f9-157274f92dd8",
+        "House Proposal of Amendment (Unofficial)",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ],
+      [
+        "b4169d26-efe1-4956-91bc-4d2bbc307c14",
+        "As Passed by Both House and Senate (Official)",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ],
+      [
+        "f73649a2-a497-4ced-9f49-39704b093500",
+        "As Passed by Both House and Senate (Unofficial)",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ],
+      [
+        "cbe7f4a6-a9b6-4b82-bbe5-263328a6c3dd",
+        "As Enacted",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ],
+      [
+        "4b12a95e-d7c6-4c92-901d-74c590312147",
+        "Act Summary",
+        "",
+        "ocd-bill/2eb87299-c8ce-4c4a-af3d-81f8fd1e44ca",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-03 03:31:44.525976+00",
+      "2024-04-03 03:31:44.526004+00",
+      "{}",
+      "ocd-vote/aa31a50d-9628-46d6-b4b0-e6f1a8896284",
+      "4/2/2024--Roll Call, Required by Rule,  Passed -- Needed 15 of 29 to Pass -- Yeas = 29, Nays = 0--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/167",
+      "Roll Call, Required by Rule,  Passed -- Needed 15 of 29 to Pass -- Yeas = 29, Nays = 0",
+      "{passage}",
+      "2024-04-02",
+      "pass",
+      "ocd-bill/16a05c5f-6306-4738-9140-8c51bf4f8ab5",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "94fb5880-7fc3-44a9-ab21-e66acd89cfb3",
+        "yes",
+        "29",
+        "ocd-vote/aa31a50d-9628-46d6-b4b0-e6f1a8896284"
+      ],
+      [
+        "f41cf2c6-ccd4-40da-8c96-50cee1056664",
+        "no",
+        "0",
+        "ocd-vote/aa31a50d-9628-46d6-b4b0-e6f1a8896284"
+      ],
+      [
+        "e86114a8-57ed-4605-813c-95123d468358",
+        "not voting",
+        "1",
+        "ocd-vote/aa31a50d-9628-46d6-b4b0-e6f1a8896284"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-02 18:23:54.445848+00",
+      "2024-07-03 03:45:12.893673+00",
+      "{}",
+      "ocd-bill/16a05c5f-6306-4738-9140-8c51bf4f8ab5",
+      "PR 3",
+      "Declaration of Rights; right to collectively bargain",
+      "{\"constitutional amendment\"}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-05-02",
+      "2024-04-30",
+      "As adopted by Senate and House",
+      "2024-04-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8fe5f5ec-6acc-4296-9530-9f78b498823a",
+        "As Introduced",
+        "",
+        "ocd-bill/16a05c5f-6306-4738-9140-8c51bf4f8ab5",
+        "{}",
+        ""
+      ],
+      [
+        "e81d7e07-4e8c-4572-a3d8-cb7ebc5fd1de",
+        "As Adopted By the Senate (Official)",
+        "",
+        "ocd-bill/16a05c5f-6306-4738-9140-8c51bf4f8ab5",
+        "{}",
+        ""
+      ],
+      [
+        "8196dad2-902f-4092-a14e-a232cca127ea",
+        "As Adopted By the Senate (Unofficial)",
+        "",
+        "ocd-bill/16a05c5f-6306-4738-9140-8c51bf4f8ab5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

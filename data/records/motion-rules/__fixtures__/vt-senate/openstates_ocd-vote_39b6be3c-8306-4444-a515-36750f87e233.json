@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-28 20:34:49.358124+00",
+      "2024-12-12 04:39:06.943499+00",
+      "{}",
+      "ocd-vote/39b6be3c-8306-4444-a515-36750f87e233",
+      "3/27/2024--Senator Brock motion to amend recommendation of amendment disagreed to on roll call Failed -- Needed 15 of 29 to Pass -- Yeas = 11, Nays = 18--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/155",
+      "Senator Brock motion to amend recommendation of amendment disagreed to on roll call Failed -- Needed 15 of 29 to Pass -- Yeas = 11, Nays = 18",
+      "{passage}",
+      "2024-03-27",
+      "fail",
+      "ocd-bill/b7cb684e-27d8-4686-af23-75362e0b58f8",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "94eaed6b-7f43-4601-b55f-9df95f72e1f4",
+        "yes",
+        "11",
+        "ocd-vote/39b6be3c-8306-4444-a515-36750f87e233"
+      ],
+      [
+        "e6d6c264-9d92-4af5-905c-6e0687f7b347",
+        "no",
+        "18",
+        "ocd-vote/39b6be3c-8306-4444-a515-36750f87e233"
+      ],
+      [
+        "8ff5e0df-2141-478f-b0b3-729025667b98",
+        "not voting",
+        "1",
+        "ocd-vote/39b6be3c-8306-4444-a515-36750f87e233"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-18 08:24:12.934481+00",
+      "2024-09-18 23:18:10.644068+00",
+      "{}",
+      "ocd-bill/b7cb684e-27d8-4686-af23-75362e0b58f8",
+      "S 285",
+      "An act relating to law enforcement interrogation policies",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2024-01-17",
+      "2024-04-02",
+      "Read first time and referred to the Committee on Judiciary",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c2b6ba41-750f-4f6e-9a06-a64766c53715",
+        "As Introduced",
+        "",
+        "ocd-bill/b7cb684e-27d8-4686-af23-75362e0b58f8",
+        "{}",
+        ""
+      ],
+      [
+        "acdbceab-5481-4259-ab6d-923740f2784b",
+        "As Passed By the Senate (Official)",
+        "",
+        "ocd-bill/b7cb684e-27d8-4686-af23-75362e0b58f8",
+        "{}",
+        ""
+      ],
+      [
+        "3c9e3941-c847-44e9-946d-eb78055673fb",
+        "As Passed By the Senate (Unofficial)",
+        "",
+        "ocd-bill/b7cb684e-27d8-4686-af23-75362e0b58f8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

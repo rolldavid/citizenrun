@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-16 22:32:29.550965+00",
+      "2026-11-01 09:46:45.545401+00",
+      "{}",
+      "ocd-vote/c18a334e-c8eb-42c0-b31d-ebd4cf07a429",
+      "6/16/2025--Committee of Conference report adopted on roll call Passed -- Needed 15 of 29 to Pass -- Yeas = 17, Nays = 12--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/80",
+      "Committee of Conference report adopted on roll call Passed -- Needed 15 of 29 to Pass -- Yeas = 17, Nays = 12",
+      "{passage}",
+      "2025-06-16",
+      "pass",
+      "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+      null,
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2597cd07-6b8c-40e5-85ca-db2350db66f8",
+        "yes",
+        "17",
+        "ocd-vote/c18a334e-c8eb-42c0-b31d-ebd4cf07a429"
+      ],
+      [
+        "b285d1b6-150f-4ff9-9ed7-d1d398b847df",
+        "no",
+        "12",
+        "ocd-vote/c18a334e-c8eb-42c0-b31d-ebd4cf07a429"
+      ],
+      [
+        "87b4f6bc-d008-4467-9d8f-bd3b4de931f4",
+        "not voting",
+        "1",
+        "ocd-vote/c18a334e-c8eb-42c0-b31d-ebd4cf07a429"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-28 02:12:37.459055+00",
+      "2026-10-28 11:21:23.767944+00",
+      "{}",
+      "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+      "H 454",
+      "An act relating to transforming Vermont’s education governance, quality, and finance systems",
+      "{bill}",
+      "{}",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "2025-02-28",
+      "2025-06-16",
+      "House message: Governor approved bill on July 1, 2025",
+      "2025-06-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "196b14e8-0faa-44e0-8f6e-7706f56e0bed",
+        "As IntroducedOpens in a new window",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ],
+      [
+        "f9910670-324f-4120-ae00-601d6ccc76ef",
+        "As Passed By the House (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ],
+      [
+        "a36b1c5b-7c5a-4f87-b285-c9d00d84f4b7",
+        "As Passed By the House (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ],
+      [
+        "1e50c878-c9b6-469d-a04f-995cc4294fa6",
+        "Senate Proposal of Amendment (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ],
+      [
+        "f7738567-4ff0-45bb-a287-3b52f8ae7a55",
+        "Senate Proposal of Amendment (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ],
+      [
+        "3bb51dc5-1772-4808-8205-b6f956c19554",
+        "As Passed by Both House and Senate (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ],
+      [
+        "df76c3a9-e73b-4d70-a8da-b48e8758c28a",
+        "As Passed by Both House and Senate (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ],
+      [
+        "0b48eb48-1763-472f-868c-c6b87f64e818",
+        "As EnactedOpens in a new window",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ],
+      [
+        "8ac68dfa-f21e-4d65-8fbd-0789c475cb7a",
+        "Act SummaryOpens in a new window",
+        "",
+        "ocd-bill/2086ad8d-7f5f-4bd2-9724-1f096cac6490",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

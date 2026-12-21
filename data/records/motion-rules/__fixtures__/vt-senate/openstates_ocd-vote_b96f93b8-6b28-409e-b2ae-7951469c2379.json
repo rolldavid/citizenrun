@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-03 04:33:35.267227+00",
+      "2024-12-12 22:34:52.834703+00",
+      "{}",
+      "ocd-vote/b96f93b8-6b28-409e-b2ae-7951469c2379",
+      "4/2/2024--Passed on roll call, requested by Senator Watson, Passed -- Needed 15 of 29 to Pass -- Yeas = 26, Nays = 3--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/169",
+      "Passed on roll call, requested by Senator Watson, Passed -- Needed 15 of 29 to Pass -- Yeas = 26, Nays = 3",
+      "{passage}",
+      "2024-04-02",
+      "pass",
+      "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "906d377e-0f70-4aa7-9af4-a992133ef092",
+        "yes",
+        "26",
+        "ocd-vote/b96f93b8-6b28-409e-b2ae-7951469c2379"
+      ],
+      [
+        "60669231-82ea-4710-8da8-179356e23195",
+        "no",
+        "3",
+        "ocd-vote/b96f93b8-6b28-409e-b2ae-7951469c2379"
+      ],
+      [
+        "0f434e5e-4dad-45dc-bce8-34ccc8e05840",
+        "not voting",
+        "1",
+        "ocd-vote/b96f93b8-6b28-409e-b2ae-7951469c2379"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-13 04:11:20.126797+00",
+      "2024-09-05 17:29:12.326388+00",
+      "{}",
+      "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+      "S 259",
+      "An act relating to climate change cost recovery",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2024-01-12",
+      "2024-05-10",
+      "Senate Message:  Allowed to become law without Governor's signature on May 30, 2024",
+      "2024-05-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "40b79579-21e8-4268-9de4-ca3d165ff8c9",
+        "As Introduced",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ],
+      [
+        "d6debc96-5018-4ebc-bea1-a2bcb5a93200",
+        "As Passed By the Senate (Official)",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ],
+      [
+        "15802d53-6b63-4d49-a715-0065ea27799d",
+        "As Passed By the Senate (Unofficial)",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ],
+      [
+        "a70be50b-bf4a-4ab9-9003-e0ca0d94023c",
+        "House Proposal of Amendment (Official)",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ],
+      [
+        "3c068f01-981c-4c2d-9020-5e269b884dc7",
+        "House Proposal of Amendment (Unofficial)",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ],
+      [
+        "39016d89-f9a7-43b9-9ee0-4dd42a81ab40",
+        "As Passed by Both House and Senate (Official)",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ],
+      [
+        "76353312-9a5b-431e-81dd-7507f65733a2",
+        "As Passed by Both House and Senate (Unofficial)",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ],
+      [
+        "1617d6c3-4111-45cd-b7a2-df86e45f832e",
+        "As Enacted",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ],
+      [
+        "00f9ca37-0d46-4f2f-a3fb-14d7da0c0aa1",
+        "Act Summary",
+        "",
+        "ocd-bill/f082b2d0-8798-4a31-80f9-d2c4477d4666",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

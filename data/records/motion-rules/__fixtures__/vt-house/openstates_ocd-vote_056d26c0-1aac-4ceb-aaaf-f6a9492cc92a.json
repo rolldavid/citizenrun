@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-30 09:48:54.972349+00",
+      "2026-11-01 09:47:14.256192+00",
+      "{}",
+      "ocd-vote/056d26c0-1aac-4ceb-aaaf-f6a9492cc92a",
+      "5/29/2026--Veto of the Governor sustained by a vote of Yeas = 83, Nays = 52--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188",
+      "Veto of the Governor sustained by a vote of Yeas = 83, Nays = 52",
+      "{passage}",
+      "2026-05-29",
+      "fail",
+      "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+      null,
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4bcd43e3-81b1-4b7b-be8f-2af937f59c40",
+        "yes",
+        "83",
+        "ocd-vote/056d26c0-1aac-4ceb-aaaf-f6a9492cc92a"
+      ],
+      [
+        "498f4d59-1ec8-47ee-9deb-53ae400bfe3f",
+        "no",
+        "52",
+        "ocd-vote/056d26c0-1aac-4ceb-aaaf-f6a9492cc92a"
+      ],
+      [
+        "ae1be826-47b9-4d3b-a60a-a16e886a3572",
+        "not voting",
+        "15",
+        "ocd-vote/056d26c0-1aac-4ceb-aaaf-f6a9492cc92a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 02:43:54.030516+00",
+      "2026-10-28 11:16:44.263247+00",
+      "{}",
+      "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+      "H 727",
+      "An act relating to sustainable data center deployment",
+      "{bill}",
+      "{}",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "2026-01-21",
+      "2026-05-29",
+      "Veto of the Governor sustained by a vote of Yeas = 83, Nays = 52",
+      "2026-05-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e8af79ba-b9b5-4c04-9ca3-db45b99eae9f",
+        "As IntroducedOpens in a new window",
+        "",
+        "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+        "{}",
+        ""
+      ],
+      [
+        "28bd7586-1a68-4876-9270-e2193aa404e3",
+        "As Passed By the House (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+        "{}",
+        ""
+      ],
+      [
+        "deda465c-68cb-4fd2-a855-f02defe0d5cc",
+        "As Passed By the House (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+        "{}",
+        ""
+      ],
+      [
+        "82cebc69-ab4d-4ad6-bd57-9e986ff254bc",
+        "Senate Proposal of Amendment (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+        "{}",
+        ""
+      ],
+      [
+        "18f0e6e0-acf5-4c17-996a-4dfe66322541",
+        "Senate Proposal of Amendment (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+        "{}",
+        ""
+      ],
+      [
+        "d142f5fe-94bd-4377-a6ae-10fe90901f3e",
+        "As Passed by Both House and Senate (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+        "{}",
+        ""
+      ],
+      [
+        "59331a9d-0284-47a7-a6d8-01285a78fa6e",
+        "As Passed by Both House and Senate (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/5e8bd847-06b3-4bd6-b034-8de39d0522d3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

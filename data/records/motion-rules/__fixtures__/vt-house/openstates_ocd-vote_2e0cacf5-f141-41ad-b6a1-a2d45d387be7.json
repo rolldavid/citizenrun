@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 22:22:45.51825+00",
+      "2024-12-16 14:02:01.052659+00",
+      "{}",
+      "ocd-vote/2e0cacf5-f141-41ad-b6a1-a2d45d387be7",
+      "3/2/2023--Roll Call Results Failed -- Needed 69 of 137 to Pass -- Yeas = 59, Nays = 78--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/9",
+      "Roll Call Results Failed -- Needed 69 of 137 to Pass -- Yeas = 59, Nays = 78",
+      "{passage}",
+      "2023-03-02",
+      "fail",
+      "ocd-bill/e1a7c39a-469f-4860-a3e0-c69e546ff111",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ba2cfbf3-8af1-47e3-8f7f-0830bcb3894a",
+        "yes",
+        "59",
+        "ocd-vote/2e0cacf5-f141-41ad-b6a1-a2d45d387be7"
+      ],
+      [
+        "d5d05d54-459b-4305-ab86-cc780d4107e6",
+        "no",
+        "78",
+        "ocd-vote/2e0cacf5-f141-41ad-b6a1-a2d45d387be7"
+      ],
+      [
+        "12796b9d-442d-439b-a8f6-befde84caad8",
+        "not voting",
+        "12",
+        "ocd-vote/2e0cacf5-f141-41ad-b6a1-a2d45d387be7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-28 17:57:22.953476+00",
+      "2024-05-05 02:29:37.515875+00",
+      "{}",
+      "ocd-bill/e1a7c39a-469f-4860-a3e0-c69e546ff111",
+      "H 429",
+      "An act relating to miscellaneous changes to election laws",
+      "{bill}",
+      "{}",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-02-28",
+      "2023-06-20",
+      "Recommitted to Committee on Government Operations on motion of Senator Baruth",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "179f2f6d-7563-49b0-a2ed-71521186a13a",
+        "As Introduced",
+        "",
+        "ocd-bill/e1a7c39a-469f-4860-a3e0-c69e546ff111",
+        "{}",
+        ""
+      ],
+      [
+        "6613b258-90d8-4f29-89dd-d9982daec23b",
+        "As Passed By the House (Official)",
+        "",
+        "ocd-bill/e1a7c39a-469f-4860-a3e0-c69e546ff111",
+        "{}",
+        ""
+      ],
+      [
+        "6e6eb7e8-34b5-4594-93f3-e1fca7a68b66",
+        "As Passed By the House (Unofficial)",
+        "",
+        "ocd-bill/e1a7c39a-469f-4860-a3e0-c69e546ff111",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
