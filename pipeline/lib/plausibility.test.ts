@@ -209,7 +209,7 @@ describe('checkPayAgainstMaximum', () => {
   const CHECKED = '2026-12-06T12:00:00.000Z';
   const pay = (
     amount: number,
-    period: 'year' | 'month' | 'meeting',
+    period: 'year' | 'month' | 'meeting' | 'day',
   ): Parameters<typeof checkPayAgainstMaximum>[0] => ({
     pay_amount_cents: amount,
     pay_period: period,
@@ -254,6 +254,21 @@ describe('checkPayAgainstMaximum', () => {
     expect(
       checkPayAgainstMaximum(pay(1_000_000, 'year'), max(1_000_000, 'year', 1_000_000), 'x'),
     ).toBeNull();
+  });
+
+  it('checks daily pay only against a daily limit, never an annual or meeting limit', () => {
+    const daily = pay(12000, 'day');
+    expect(checkPayAgainstMaximum(daily, max(11000, 'day', null), 'x')?.failure.check).toBe(
+      'pay_max_day',
+    );
+    expect(checkPayAgainstMaximum(daily, max(12000, 'day', null), 'x')).toBeNull();
+    expect(checkPayAgainstMaximum(daily, max(11000, 'meeting', null), 'x')).toBeNull();
+    expect(checkPayAgainstMaximum(daily, max(11000, 'year', 11000), 'x')).toBeNull();
+    expect(checkPay(daily, null)).toBeNull();
+    expect(checkPay({ ...daily, pay_annual_cents: 12000 }, null)?.check).toBe(
+      'pay_daily_annualized',
+    );
+    expect(checkPay(pay(500001, 'day'), null)?.check).toBe('pay_per_day');
   });
 
   it('compares a per-meeting pay with a per-meeting maximum, and a monthly with a monthly', () => {

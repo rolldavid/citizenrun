@@ -68,7 +68,9 @@ export const PayKindSchema = z
 export type PayKind = z.infer<typeof PayKindSchema>;
 
 /** `offices.pay_period`. */
-export const PayPeriodSchema = z.enum(['year', 'month', 'meeting']).meta({ id: 'PayPeriod' });
+export const PayPeriodSchema = z
+  .enum(['year', 'month', 'meeting', 'day'])
+  .meta({ id: 'PayPeriod' });
 
 export type PayPeriod = z.infer<typeof PayPeriodSchema>;
 

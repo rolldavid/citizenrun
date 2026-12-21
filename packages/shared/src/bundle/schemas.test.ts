@@ -623,6 +623,21 @@ describe('bundle row schemas', () => {
     expect(passes('offices', { ...row, pay_max_annual_cents: null })).toBe(true);
   });
 
+  it('reads a daily stipend independently of caps and rejects an annualized or per-meeting rate', () => {
+    const daily = {
+      ...ROW_FIXTURES.offices,
+      pay_kind: 'stipend',
+      pay_period: 'day',
+      pay_amount_cents: 12000,
+      pay_annual_cents: null,
+    };
+    expect(passes('offices', daily)).toBe(true);
+    expect(passes('offices', { ...daily, pay_annual_cents: 12000 })).toBe(false);
+    expect(passes('offices', { ...daily, pay_kind: 'per_meeting' })).toBe(false);
+    expect(passes('offices', { ...daily, pay_amount_cents: null })).toBe(false);
+    expect(passes('offices', { ...daily, placeholder: true })).toBe(false);
+  });
+
   it('a pay maximum needs its amount and its period', () => {
     const office = ROW_FIXTURES.offices;
     expect(passes('offices', { ...office, pay_max_cents: 10_000 })).toBe(false);

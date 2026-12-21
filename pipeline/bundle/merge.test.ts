@@ -76,6 +76,28 @@ const ORIGINS: OriginIndex = new Map([
 ]);
 
 describe('mergeFacts', () => {
+  it('keeps an independently reported salary separate from a register daily stipend', () => {
+    const rate = proof({ quote: 'Fixture daily rate' });
+    const current = office(SLUG, {
+      pay_kind: 'stipend',
+      pay_period: 'day',
+      pay_amount_cents: 12000,
+      pay_annual_cents: null,
+      field_meta: { pay_kind: rate, pay_period: rate, pay_amount_cents: rate },
+    });
+    const rows = rowsWith({ offices: [current] });
+    expect(mergeFacts(rows, [], ORIGINS, NOW).rows.offices).toEqual([current]);
+    const mixed = mergeFacts(rows, [fact('pay_annual_cents', 600000)], ORIGINS, NOW);
+    expect(mixed.rows.offices[0]).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: 600000,
+    });
+    expect(mixed.dropped['daily_pay_mixed_proofs']).toBe(1);
+    expect(mixed.rows.offices[0]?.field_meta['pay_period']).toBeUndefined();
+  });
+
   it.each([
     [MO_BOARD_SERVICE, 'school-board'],
     [MI_BOARD_SERVICE, 'community-college-board'],
@@ -712,6 +734,33 @@ describe('applyPlausibility', () => {
     expect(out.rows.offices[0]?.pay_annual_cents).toBeNull();
     expect(out.rows.offices[0]?.field_meta).toEqual({ term_years: proof() });
     expect(out.dropped).toEqual({ 'plausibility_dropped:pay_annual': 1 });
+  });
+
+  it('withholds an implausible daily stipend as a group, preserving independent proofs', () => {
+    const rate = proof();
+    const rows = rowsWith({
+      offices: [
+        office(SLUG, {
+          pay_kind: 'stipend',
+          pay_period: 'day',
+          pay_amount_cents: 500001,
+          field_meta: {
+            pay_kind: rate,
+            pay_period: rate,
+            pay_amount_cents: rate,
+            term_years: rate,
+          },
+        }),
+      ],
+    });
+    const out = applyPlausibility(rows, new Map(), TODAY);
+    expect(out.rows.offices[0]).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      field_meta: { term_years: rate },
+    });
+    expect(out.dropped).toEqual({ 'plausibility_dropped:pay_per_day': 1 });
   });
 
   it("pay within the template's pay_range is kept", () => {
