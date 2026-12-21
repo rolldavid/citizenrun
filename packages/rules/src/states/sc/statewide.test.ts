@@ -23,6 +23,7 @@ import {
   SC_PARTISAN,
   SC_RUNNING_MATE,
   SC_SENATE,
+  SC_STATEWIDE_RUN_PLAN_TYPES,
   SC_STATE_FEDERAL,
   SC_STATE_OFFICERS,
   scStatewidePart,
@@ -382,8 +383,39 @@ describe('SC statewide part', () => {
     }
   });
 
+  it('scopes congressional party filing to the pledge and commission without the state finance step', () => {
+    for (const type of ['us-house', 'us-senate']) {
+      expect(scStatewidePart.runPlanOfficeTypes).toContain(type);
+      for (const on of ['2026-12-31', '2027-01-01']) {
+        const plan = rules.runPlan(type, 'party_primary', on);
+        if (!plan) throw Error('Missing congressional primary plan');
+        assertRunPlanTemplate(plan, 'SC');
+        expect(plan.steps.map((step) => step.id)).not.toContain('register_committee');
+        const declaration = plan.steps.find((step) => step.id === 'prepare_declaration');
+        expect(declaration?.note).toMatchObject({
+          ruleCitation: 'S.C. Code § 7-11-15(A)(1)',
+          sourceUrl: 'https://www.scstatehouse.gov/code/t07c011',
+          quote: expect.stringContaining('with the State Election Commission'),
+        });
+        const charge = plan.steps.find((step) => step.id === 'pay_filing_fee')?.note;
+        if (on < '2027-01-01') expect(charge).toBeNull();
+        else expect(charge?.quote).toContain('may charge');
+      }
+      for (const kind of ['independent', 'write_in', 'nonpartisan', 'incumbent', null] as const) {
+        expect(rules.runPlan(type, kind, '2028-03-16')).toBeNull();
+      }
+      expect(rules.runPlan(type, 'party_primary', '2017-12-31')).toBeNull();
+    }
+    const local = rules.runPlan('state-house', 'party_primary', '2028-03-16');
+    expect(local?.steps.find((step) => step.id === 'register_committee')?.note?.ruleCitation).toBe(
+      'S.C. Code § 8-13-1308(A)',
+    );
+    const petition = rules.runPlan('state-house', 'independent', '2028-03-16');
+    expect(petition?.steps.find((step) => step.id === 'pay_filing_fee')?.note).toBeNull();
+  });
+
   it('run plans pass the shared check', () => {
-    for (const type of scStatewidePart.runPlanOfficeTypes) {
+    for (const type of SC_STATEWIDE_RUN_PLAN_TYPES) {
       for (const track of ['party_primary', 'independent'] as const) {
         const plan = rules.runPlan(type, track, '2026-03-01');
         expect(plan, `${type} ${track}`).not.toBeNull();
