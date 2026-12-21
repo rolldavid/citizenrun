@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-10 04:48:04.744234+00",
+      "2023-03-10 04:48:04.744257+00",
+      "{}",
+      "ocd-vote/229ef105-47a1-48b4-a759-c9b4815d3549",
+      "",
+      "Conference Committee report not adopted, no committee appointed",
+      "{}",
+      "2023-03-09",
+      "pass",
+      "ocd-bill/384ede5a-870d-4105-8198-62d982396798",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/78256"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8a30dc33-cc6d-423f-b104-ce45803d2e68",
+        "yes",
+        "26",
+        "ocd-vote/229ef105-47a1-48b4-a759-c9b4815d3549"
+      ],
+      [
+        "b23d3eb4-703d-4af8-8511-0abae1f23c93",
+        "no",
+        "7",
+        "ocd-vote/229ef105-47a1-48b4-a759-c9b4815d3549"
+      ],
+      [
+        "448dd86a-fa0c-4d6d-87dd-8749b929aac3",
+        "excused",
+        "2",
+        "ocd-vote/229ef105-47a1-48b4-a759-c9b4815d3549"
+      ],
+      [
+        "a42bcb5e-ff25-45a1-94c2-8ce17532876d",
+        "absent",
+        "0",
+        "ocd-vote/229ef105-47a1-48b4-a759-c9b4815d3549"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-25 18:18:51.862705+00",
+      "2023-04-19 16:43:56.635866+00",
+      "{}",
+      "ocd-bill/384ede5a-870d-4105-8198-62d982396798",
+      "SB 104",
+      "reduce certain gross receipts tax rates and a use tax rate, and to repeal a conditional reduction of certain gross receipts tax rates.",
+      "{bill}",
+      "{Appropriation,\"Emergency Clause\",\"Hoghouse-Vehicle Bill\"}",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-25",
+      "2023-03-09",
+      "House of Representatives Conference Committee Report adopted , Passed, YEAS 67, NAYS 3 H.J. 525",
+      "2023-02-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a440014f-0ae9-4dfc-93e6-aefe8ba09a8c",
+        "Introduced",
+        "2023-01-25",
+        "ocd-bill/384ede5a-870d-4105-8198-62d982396798",
+        "{}",
+        ""
+      ],
+      [
+        "3454fe33-572d-45e2-a20f-297b08a1e07a",
+        "House Engrossed",
+        "2023-03-07",
+        "ocd-bill/384ede5a-870d-4105-8198-62d982396798",
+        "{}",
+        ""
+      ],
+      [
+        "46192ddc-c2ee-4b3f-b12e-24b019779f5f",
+        "104A",
+        "",
+        "ocd-bill/384ede5a-870d-4105-8198-62d982396798",
+        "{}",
+        ""
+      ],
+      [
+        "9bf7c061-baa5-41b6-9e4c-8371d02757e4",
+        "104C",
+        "",
+        "ocd-bill/384ede5a-870d-4105-8198-62d982396798",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-01 22:26:50.693917+00",
+      "2023-02-01 22:26:50.693933+00",
+      "{}",
+      "ocd-vote/f86aa74b-ea97-444e-86c4-b7eb2f57bfec",
+      "",
+      "Concurred in amendments",
+      "{amendment}",
+      "2023-02-01",
+      "pass",
+      "ocd-bill/351e4ce0-a0c6-4af6-a1e3-e5011b95fde7",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "0",
+      "https://sdlegislature.gov/api/Votes/76620"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "230a867d-fc08-46f9-893c-ddebab45963f",
+        "yes",
+        "63",
+        "ocd-vote/f86aa74b-ea97-444e-86c4-b7eb2f57bfec"
+      ],
+      [
+        "4585174a-b7bb-488a-9634-f67e3fcf3cb9",
+        "no",
+        "5",
+        "ocd-vote/f86aa74b-ea97-444e-86c4-b7eb2f57bfec"
+      ],
+      [
+        "d27319dd-febf-467d-be04-0e6a472687a1",
+        "excused",
+        "2",
+        "ocd-vote/f86aa74b-ea97-444e-86c4-b7eb2f57bfec"
+      ],
+      [
+        "250947c6-80fe-4a2f-b3d4-5f55bb307da4",
+        "absent",
+        "0",
+        "ocd-vote/f86aa74b-ea97-444e-86c4-b7eb2f57bfec"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-06 08:03:55.213004+00",
+      "2023-02-23 05:42:36.213184+00",
+      "{}",
+      "ocd-bill/351e4ce0-a0c6-4af6-a1e3-e5011b95fde7",
+      "HB 1015",
+      "update provisions related to the licensure of funeral directors and the provision of funeral services.",
+      "{bill}",
+      "{\"Boards and Commissions\",\"Executive/Judiciary Request\",Fees,\"Professions and Occupations\",\"Promulgation of Rules\"}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-10",
+      "2023-02-13",
+      "Signed by the Governor on 2023-02-13 H.J. 280",
+      "2023-02-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cec4b378-26c7-419e-8241-0b0d07b98136",
+        "Introduced",
+        "2023-01-05",
+        "ocd-bill/351e4ce0-a0c6-4af6-a1e3-e5011b95fde7",
+        "{}",
+        ""
+      ],
+      [
+        "1ef45785-f0c7-4110-8061-7f14d3af9f10",
+        "Senate Commerce and Energy Engrossed",
+        "2023-01-24",
+        "ocd-bill/351e4ce0-a0c6-4af6-a1e3-e5011b95fde7",
+        "{}",
+        ""
+      ],
+      [
+        "87344cd3-3258-458c-b7d5-88dcb380c267",
+        "Enrolled",
+        "2023-02-02",
+        "ocd-bill/351e4ce0-a0c6-4af6-a1e3-e5011b95fde7",
+        "{}",
+        ""
+      ],
+      [
+        "20106304-b284-4be1-b482-30528e64be6d",
+        "1015A",
+        "",
+        "ocd-bill/351e4ce0-a0c6-4af6-a1e3-e5011b95fde7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

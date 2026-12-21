@@ -1,0 +1,200 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-02 01:35:23.868315+00",
+      "2023-03-02 01:35:23.868332+00",
+      "{}",
+      "ocd-vote/5c416b15-8f08-4a74-9288-34c1fa16961d",
+      "",
+      "Concurred in amendments",
+      "{amendment}",
+      "2023-03-01",
+      "pass",
+      "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/77863"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5139ec2c-4a05-4f05-800b-796ebbc0371b",
+        "yes",
+        "33",
+        "ocd-vote/5c416b15-8f08-4a74-9288-34c1fa16961d"
+      ],
+      [
+        "79805c2f-8af3-4c78-8f23-8aaf7884dba0",
+        "no",
+        "0",
+        "ocd-vote/5c416b15-8f08-4a74-9288-34c1fa16961d"
+      ],
+      [
+        "08f7de95-a4ef-4785-8bb5-0f5c5980c037",
+        "excused",
+        "2",
+        "ocd-vote/5c416b15-8f08-4a74-9288-34c1fa16961d"
+      ],
+      [
+        "c52add04-de77-448d-ad44-e7a8cc21cdd7",
+        "absent",
+        "0",
+        "ocd-vote/5c416b15-8f08-4a74-9288-34c1fa16961d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-26 18:23:34.525184+00",
+      "2023-04-18 10:45:01.030488+00",
+      "{}",
+      "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+      "SB 140",
+      "revise certain provisions relating to voter registration.",
+      "{bill}",
+      "{\"Election Verification\",Elections,\"Promulgation of Rules\",Voting}",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-26",
+      "2023-03-27",
+      "Signed by the Governor on 2023-03-27 S.J. 495",
+      "2023-03-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "89ad3535-d755-4814-af1b-e9ff993a68d9",
+        "Introduced",
+        "2023-01-26",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "604447e6-e5d6-475c-b395-460e2c0ce338",
+        "Senate State Affairs Engrossed",
+        "2023-02-03",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "70eb8b68-ade9-4b16-a2a7-523c0a83c4cb",
+        "Senate Engrossed",
+        "2023-02-09",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "b00c3f2a-4522-44c7-93d3-fca3fa30c4d0",
+        "House State Affairs Engrossed",
+        "2023-02-22",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "ea57a361-e27e-46d3-8b00-6a86d27ae1f6",
+        "House Engrossed",
+        "2023-02-28",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "5b077a1d-7151-4b30-bf56-8c05bec45285",
+        "Enrolled",
+        "2023-03-02",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "8fc400c8-0cdd-4b9d-8199-98012c55fec7",
+        "140B",
+        "",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "50339bcf-c37b-4520-b45c-d800e2b8b7fe",
+        "140D",
+        "",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "6d58d000-58ba-445e-9877-8313f3469846",
+        "140F",
+        "",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ],
+      [
+        "ad7302d8-60c0-465f-88c5-b72351fd4ba2",
+        "140H",
+        "",
+        "ocd-bill/49301df0-f592-4bb2-bf0c-01e95548b999",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-25 18:55:44.967724+00",
+      "2025-02-25 18:55:44.967781+00",
+      "{}",
+      "ocd-vote/16b5d995-3bf9-47c4-810c-5a7aeee7358f",
+      "",
+      "Deferred to the 41st legislative day",
+      "{}",
+      "2025-02-25",
+      "pass",
+      "ocd-bill/ef30ac74-249a-4a9d-ba27-c0f2caa665d8",
+      null,
+      "05d5aa42-c2b0-4c7c-8805-2c0fbc54a862",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/81828"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "695d72a6-0fcb-4ae8-a2ad-68b0427e6053",
+        "yes",
+        "4",
+        "ocd-vote/16b5d995-3bf9-47c4-810c-5a7aeee7358f"
+      ],
+      [
+        "d4d194a3-a31c-40a9-8b51-aac9680b8f3f",
+        "no",
+        "3",
+        "ocd-vote/16b5d995-3bf9-47c4-810c-5a7aeee7358f"
+      ],
+      [
+        "4bfb4098-96ad-4a60-95c9-89d617ede088",
+        "excused",
+        "0",
+        "ocd-vote/16b5d995-3bf9-47c4-810c-5a7aeee7358f"
+      ],
+      [
+        "8b0337f0-5896-4404-9365-aa91696ded25",
+        "absent",
+        "0",
+        "ocd-vote/16b5d995-3bf9-47c4-810c-5a7aeee7358f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-08 18:10:32.237767+00",
+      "2025-02-25 18:53:19.495395+00",
+      "{}",
+      "ocd-bill/ef30ac74-249a-4a9d-ba27-c0f2caa665d8",
+      "HB 1023",
+      "modify the definition of a conviction for purposes of license revocation.",
+      "{bill}",
+      "{\"Executive/Judiciary Request\",\"Game, Fish, Parks and Forestry\",Licensure}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "05d5aa42-c2b0-4c7c-8805-2c0fbc54a862",
+      "2025-01-14",
+      "2025-02-25",
+      "Judiciary Deferred to the 41st legislative day , Passed, YEAS 4, NAYS 3",
+      "2025-01-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8434f252-d864-438c-9a52-ac93cdc9a2cb",
+        "Introduced",
+        "2025-01-08",
+        "ocd-bill/ef30ac74-249a-4a9d-ba27-c0f2caa665d8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

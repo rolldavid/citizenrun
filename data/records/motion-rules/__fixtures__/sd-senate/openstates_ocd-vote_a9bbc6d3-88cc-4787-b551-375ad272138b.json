@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-04 07:29:27.766524+00",
+      "2023-02-24 22:40:55.208023+00",
+      "{}",
+      "ocd-vote/a9bbc6d3-88cc-4787-b551-375ad272138b",
+      "",
+      "Concurred in amendments",
+      "{amendment}",
+      "2023-02-03",
+      "pass",
+      "ocd-bill/e9d4b4e1-0bea-42e2-a6bb-3b20a0ac7693",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/76770"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "af557688-c137-461d-b6c7-b1528c6b9aca",
+        "yes",
+        "28",
+        "ocd-vote/a9bbc6d3-88cc-4787-b551-375ad272138b"
+      ],
+      [
+        "485f8841-cc65-4e26-b896-d88215193ea0",
+        "no",
+        "5",
+        "ocd-vote/a9bbc6d3-88cc-4787-b551-375ad272138b"
+      ],
+      [
+        "cc07dbeb-6116-421d-a550-6afad77845e3",
+        "excused",
+        "1",
+        "ocd-vote/a9bbc6d3-88cc-4787-b551-375ad272138b"
+      ],
+      [
+        "8f424d7d-8d98-409f-bd99-e1dd3430e417",
+        "absent",
+        "1",
+        "ocd-vote/a9bbc6d3-88cc-4787-b551-375ad272138b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 16:25:43.958589+00",
+      "2023-02-24 22:39:51.744891+00",
+      "{}",
+      "ocd-bill/e9d4b4e1-0bea-42e2-a6bb-3b20a0ac7693",
+      "SB 11",
+      "update the deposit threshold for actions related to general rate cases.",
+      "{bill}",
+      "{\"Executive/Judiciary Request\",Fees,\"Public Utilities and Carriers\"}",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-10",
+      "2023-02-24",
+      "Signed by the Governor on 2023-02-24 S.J. 336",
+      "2023-02-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4bf99412-ebf7-440c-98a0-42e6960933b7",
+        "Introduced",
+        "2023-01-03",
+        "ocd-bill/e9d4b4e1-0bea-42e2-a6bb-3b20a0ac7693",
+        "{}",
+        ""
+      ],
+      [
+        "0081e529-1c16-40d2-b1e7-01bd4cc591af",
+        "Senate Commerce and Energy Engrossed",
+        "2023-01-19",
+        "ocd-bill/e9d4b4e1-0bea-42e2-a6bb-3b20a0ac7693",
+        "{}",
+        ""
+      ],
+      [
+        "8d4efd14-d3dc-4569-bac7-0c2a2e188d3a",
+        "House Engrossed",
+        "2023-01-31",
+        "ocd-bill/e9d4b4e1-0bea-42e2-a6bb-3b20a0ac7693",
+        "{}",
+        ""
+      ],
+      [
+        "8d212619-866c-4aaf-935f-2a71fb304f54",
+        "Enrolled",
+        "2023-02-07",
+        "ocd-bill/e9d4b4e1-0bea-42e2-a6bb-3b20a0ac7693",
+        "{}",
+        ""
+      ],
+      [
+        "8a913577-3145-4c10-85c9-16213472381f",
+        "11A",
+        "",
+        "ocd-bill/e9d4b4e1-0bea-42e2-a6bb-3b20a0ac7693",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

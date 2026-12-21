@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-08 01:34:33.468412+00",
+      "2023-03-08 01:34:33.46843+00",
+      "{}",
+      "ocd-vote/8e1f52ef-44a3-4204-9d8c-03f944d42496",
+      "",
+      "Failed to concur, no committee appointed",
+      "{}",
+      "2023-03-07",
+      "pass",
+      "ocd-bill/f8db296b-bff4-43b2-a1e4-a31216d19370",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "0",
+      "https://sdlegislature.gov/api/Votes/78081"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dbcd5cf6-ac24-4e53-863b-81270b6fe5b2",
+        "yes",
+        "55",
+        "ocd-vote/8e1f52ef-44a3-4204-9d8c-03f944d42496"
+      ],
+      [
+        "d0ccf002-2911-445a-bb9d-595bcbc96738",
+        "no",
+        "14",
+        "ocd-vote/8e1f52ef-44a3-4204-9d8c-03f944d42496"
+      ],
+      [
+        "a737303a-0c89-44e5-8cfd-e7e2d3c15635",
+        "excused",
+        "1",
+        "ocd-vote/8e1f52ef-44a3-4204-9d8c-03f944d42496"
+      ],
+      [
+        "2b0eb362-c6d6-449a-84be-d5d4772f1384",
+        "absent",
+        "0",
+        "ocd-vote/8e1f52ef-44a3-4204-9d8c-03f944d42496"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 06:12:10.236608+00",
+      "2023-04-18 10:44:55.657862+00",
+      "{}",
+      "ocd-bill/f8db296b-bff4-43b2-a1e4-a31216d19370",
+      "HB 1094",
+      "lower the state sales tax rate and the state use tax rate on food to zero percent, and to repeal a conditional reduction of certain gross receipts tax rates.",
+      "{bill}",
+      "{Appropriation,\"Emergency Clause\",\"Hoghouse-Vehicle Bill\"}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-19",
+      "2023-03-07",
+      "House of Representatives Failed to concur, no committee appointed , Passed, YEAS 55, NAYS 14 H.J. 494",
+      "2023-02-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6dae28ae-ceb9-47b7-87d8-489e64bfcbcc",
+        "Introduced",
+        "2023-01-18",
+        "ocd-bill/f8db296b-bff4-43b2-a1e4-a31216d19370",
+        "{}",
+        ""
+      ],
+      [
+        "36cf79ac-4b75-481f-97cd-6c3c9fbc914f",
+        "Senate Engrossed",
+        "2023-03-07",
+        "ocd-bill/f8db296b-bff4-43b2-a1e4-a31216d19370",
+        "{}",
+        ""
+      ],
+      [
+        "7333b493-0ff4-45e9-b072-b7af06018674",
+        "1094C",
+        "",
+        "ocd-bill/f8db296b-bff4-43b2-a1e4-a31216d19370",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

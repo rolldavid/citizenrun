@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-01-24 18:20:01.613106+00",
+      "2025-01-24 18:20:01.613143+00",
+      "{}",
+      "ocd-vote/3072d774-7563-4783-af44-f2022456d78f",
+      "",
+      "Do Pass",
+      "{passage}",
+      "2025-01-24",
+      "pass",
+      "ocd-bill/c9079b52-84ec-4e26-b510-b4aca64db337",
+      null,
+      "05d5aa42-c2b0-4c7c-8805-2c0fbc54a862",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "0",
+      "https://sdlegislature.gov/api/Votes/80590"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "344f3fa3-a813-4757-9177-676b0f6b801f",
+        "yes",
+        "10",
+        "ocd-vote/3072d774-7563-4783-af44-f2022456d78f"
+      ],
+      [
+        "21025549-1fbf-47a4-b5c3-4ba4e7f422ea",
+        "no",
+        "3",
+        "ocd-vote/3072d774-7563-4783-af44-f2022456d78f"
+      ],
+      [
+        "3ca98ece-3430-49ba-bcc3-e6ffcaff13ba",
+        "excused",
+        "0",
+        "ocd-vote/3072d774-7563-4783-af44-f2022456d78f"
+      ],
+      [
+        "113dd1ad-5b21-4c93-bba1-351a4444d212",
+        "absent",
+        "0",
+        "ocd-vote/3072d774-7563-4783-af44-f2022456d78f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-31 18:06:56.878927+00",
+      "2025-03-27 17:03:09.403854+00",
+      "{}",
+      "ocd-bill/c9079b52-84ec-4e26-b510-b4aca64db337",
+      "HB 1007",
+      "prohibit use of the South Dakota public utilities commission gross receipts tax fund for reimbursement of costs incurred by the Public Utilities Commission.",
+      "{bill}",
+      "{\"Executive/Judiciary Request\",Fees,\"Public Utilities and Carriers\"}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "05d5aa42-c2b0-4c7c-8805-2c0fbc54a862",
+      "2025-01-14",
+      "2025-03-31",
+      "Signed by the Governor on 2025-03-31 H.J. 554",
+      "2025-03-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4bcf46b4-575b-46dd-af76-92122cf33d57",
+        "Introduced",
+        "2024-12-27",
+        "ocd-bill/c9079b52-84ec-4e26-b510-b4aca64db337",
+        "{}",
+        ""
+      ],
+      [
+        "dd3f63d0-d983-49fc-817b-65468b7190df",
+        "Senate Commerce and Energy Engrossed",
+        "2025-03-06",
+        "ocd-bill/c9079b52-84ec-4e26-b510-b4aca64db337",
+        "{}",
+        ""
+      ],
+      [
+        "cbcefb64-0b89-4c43-84f1-ae3e2e09bc90",
+        "Enrolled",
+        "2025-03-12",
+        "ocd-bill/c9079b52-84ec-4e26-b510-b4aca64db337",
+        "{}",
+        ""
+      ],
+      [
+        "eaee3f7f-6e2e-4b38-8d64-63ec2fd1c7ce",
+        "1007A",
+        "",
+        "ocd-bill/c9079b52-84ec-4e26-b510-b4aca64db337",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
