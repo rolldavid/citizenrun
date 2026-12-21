@@ -17,7 +17,8 @@ rules:
     match: { question_pattern: '^MOTION: ?[^;]+; To discharge committee(?: - Vote [0-9]+)?$' }
     kind: procedure
   - id: ny-house-motion-to-appeal-decision-of-the-chair
-    match: { question_pattern: '^MOTION: ?[^;]+; To appeal decision of the chair(?: - Vote [0-9]+)?$' }
+    match:
+      { question_pattern: '^MOTION: ?[^;]+; To appeal decision of the chair(?: - Vote [0-9]+)?$' }
     kind: procedure
   - id: ny-house-assembly-vote
     match: { question: 'Assembly Vote' }
