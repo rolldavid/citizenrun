@@ -1,10 +1,21 @@
-import { adminActions, legalHolds, posts, uploads, users, comments } from '@citizenrun/db';
+import {
+  adminActions,
+  legalHolds,
+  posts,
+  removeMessage,
+  uploads,
+  users,
+  comments,
+} from '@citizenrun/db';
 import {
   captureLogs,
+  captureOsEvents,
   getTestBucket,
   getTestDb,
   getTestObject,
   insertComment,
+  insertConversation,
+  insertMessage,
   insertPost,
   insertPostMedia,
   insertRepost,
@@ -15,11 +26,11 @@ import {
   resetStorage,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
-import type { JobPayload } from '@citizenrun/shared';
+import type { JobPayload, OsEvent } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { deleteKeys } from '../../lib/bucket-ops.ts';
 import { solidJpeg } from '../../lib/media/images.fixtures.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
@@ -119,6 +130,101 @@ async function holdActions(): Promise<{ id: string; adminId: string; target: unk
     .select({ id: adminActions.id, adminId: adminActions.adminId, target: adminActions.target })
     .from(adminActions)
     .where(eq(adminActions.action, 'legal_hold.create'));
+}
+
+type StoredMessage = { body: string | null; deleted_at: string | null; status: string };
+
+// A message as stored, read raw.
+async function storedMessage(id: string): Promise<StoredMessage | undefined> {
+  const [row] = await getTestDb().execute<StoredMessage>(
+    sql`select body, deleted_at::text, status from messages where id = ${id}::uuid`,
+    'objects',
+  );
+  return row;
+}
+
+async function storedPreview(conversationId: string): Promise<string | null | undefined> {
+  const [row] = await getTestDb().execute<{ last_preview: string | null }>(
+    sql`select last_preview from conversations where id = ${conversationId}::uuid`,
+    'objects',
+  );
+  return row?.last_preview;
+}
+
+/** A sender in two active conversations: with `other`, and with `third`. */
+async function correspondents(): Promise<{
+  sender: Awaited<ReturnType<typeof insertUser>>;
+  other: string;
+  third: string;
+  conversationId: string;
+  thirdConversationId: string;
+}> {
+  const db = getTestDb();
+  const sender = await insertUser(db);
+  const other = (await insertUser(db)).id;
+  const third = (await insertUser(db)).id;
+  const conversation = await insertConversation(db, { users: [sender.id, other] });
+  const thirdConversation = await insertConversation(db, { users: [sender.id, third] });
+  return {
+    sender,
+    other,
+    third,
+    conversationId: conversation.id,
+    thirdConversationId: thirdConversation.id,
+  };
+}
+
+/** A photo message by the sender with an original stored under the sender's `incoming/` prefix. */
+async function photoMessage(
+  conversationId: string,
+  senderId: string,
+  status: 'sent' | 'blocked',
+): Promise<{
+  id: string;
+  mediaKey: string;
+  thumbKey: string;
+  uploadId: string;
+  originalKey: string;
+}> {
+  const db = getTestDb();
+  const original = await solidJpeg(64, 48);
+  const upload = await insertUpload(db, {
+    userId: senderId,
+    purpose: 'message',
+    kind: 'photo',
+    declaredBytes: original.byteLength,
+    bytes: original.byteLength,
+    consumedAt: NOW,
+  });
+  await putTestObject('media', upload.key, original, 'image/jpeg');
+  const message = await insertMessage(db, {
+    conversationId,
+    senderId,
+    photo: true,
+    status,
+    uploadId: upload.id,
+    withObjects: status === 'sent',
+  });
+  const mediaKey = message.mediaKey ?? '';
+  return {
+    id: message.id,
+    mediaKey,
+    thumbKey: mediaKey.replace(/1080\.jpg$/, '320.jpg'),
+    uploadId: upload.id,
+    originalKey: upload.key,
+  };
+}
+
+/** Live events on os_events, stopped when the test ends. */
+async function liveEvents(): Promise<{ read(): Promise<OsEvent[]> }> {
+  const capture = await captureOsEvents(getTestDb());
+  onTestFinished(() => capture.stop());
+  return {
+    async read(): Promise<OsEvent[]> {
+      await capture.flush();
+      return [...capture.events];
+    },
+  };
 }
 
 describe('J-legal.hold', () => {
@@ -537,11 +643,261 @@ describe('J-legal.hold', () => {
     expect(kinds.sort()).toEqual(['post_removed', 'user_suspended']);
   });
 
-  it('a message hold is a permanent failure until the messages exist', async () => {
+  it('a hold on a message that is gone records the hold and changes nothing else', async () => {
     const payload = hold('message', newId());
     const result = await run(payload);
-    expect(result.outcome).toBe('permanent');
-    expect(await holdRow(payload.holdId)).toBeUndefined();
+    expect(result.outcome, String(result.error)).toBe('completed');
+    // As for a post that is gone: the hold names no user and holds nothing.
+    const row = await holdRow(payload.holdId);
+    expect(row?.targetType).toBe('message');
+    expect(row?.userId).toBeNull();
+    expect(row?.objectKeys).toEqual([]);
+    expect(row?.userSnapshot).toEqual({ user: null, identities: [], uploads: [], content: null });
+    expect(await replayJobs()).toEqual([]);
+  });
+
+  it("a hold on a message removes it through removeMessage and clears the conversation's preview when it was the last message", async () => {
+    const people = await correspondents();
+    const older = await insertMessage(getTestDb(), {
+      conversationId: people.conversationId,
+      senderId: people.other,
+    });
+    const last = await insertMessage(getTestDb(), {
+      conversationId: people.conversationId,
+      senderId: people.sender.id,
+    });
+    expect(await storedPreview(people.conversationId)).not.toBeNull();
+    const payload = hold('message', last.id, { reason: 'preservation_request' });
+
+    const result = await run(payload);
+
+    expect(result.outcome, String(result.error)).toBe('completed');
+    const stored = await storedMessage(last.id);
+    expect(stored?.deleted_at).not.toBeNull();
+    // Removal keeps the stored text until rule N28; only the masked reads lose it.
+    expect(stored?.body).toBe(last.body);
+    expect(await storedPreview(people.conversationId)).toBeNull();
+    expect((await storedMessage(older.id))?.deleted_at).toBeNull();
+    const row = await holdRow(payload.holdId);
+    expect(row?.targetType).toBe('message');
+    expect(row?.targetId).toBe(last.id);
+    expect(row?.userId).toBe(people.sender.id);
+    expect(await holdActions()).toEqual([
+      {
+        id: expect.any(String),
+        adminId: payload.adminId,
+        target: { type: 'message', id: last.id, hold_id: payload.holdId },
+      },
+    ]);
+
+    // A hold on an older message leaves the preview of the last one.
+    const keeps = await correspondents();
+    const earlier = await insertMessage(getTestDb(), {
+      conversationId: keeps.conversationId,
+      senderId: keeps.sender.id,
+    });
+    await insertMessage(getTestDb(), {
+      conversationId: keeps.conversationId,
+      senderId: keeps.other,
+    });
+    const preview = await storedPreview(keeps.conversationId);
+    expect(preview).not.toBeNull();
+    expect((await run(hold('message', earlier.id))).outcome).toBe('completed');
+    expect((await storedMessage(earlier.id))?.deleted_at).not.toBeNull();
+    expect(await storedPreview(keeps.conversationId)).toBe(preview);
+  });
+
+  it('the message photo and its original move to legal and leave media', async () => {
+    const people = await correspondents();
+    const photo = await photoMessage(people.conversationId, people.sender.id, 'sent');
+    const keys = [photo.mediaKey, photo.thumbKey, photo.originalKey];
+    const before = new Map<string, string | null>();
+    for (const key of keys) {
+      before.set(key, await bytesOf('media', key));
+      expect(before.get(key), key).not.toBeNull();
+    }
+    const payload = hold('message', photo.id);
+
+    const result = await run(payload);
+
+    expect(result.outcome, String(result.error)).toBe('completed');
+    const heldKeys = keys.map((key) => `holds/${payload.holdId}/${key}`).sort();
+    expect(await listTestKeys('legal', `holds/${payload.holdId}/`)).toEqual(heldKeys);
+    for (const key of keys) {
+      expect(await bytesOf('legal', `holds/${payload.holdId}/${key}`), key).toBe(before.get(key));
+      expect(await bytesOf('media', key), key).toBeNull();
+    }
+    const [upload] = await getTestDb()
+      .select({ deletedAt: uploads.objectDeletedAt })
+      .from(uploads)
+      .where(eq(uploads.id, photo.uploadId));
+    expect(upload?.deletedAt).toEqual(NOW);
+    const row = await holdRow(payload.holdId);
+    expect(row?.objectKeys).toEqual(heldKeys);
+    expect(
+      ((row?.userSnapshot?.['uploads'] ?? []) as { id: string }[]).map((item) => item.id),
+    ).toEqual([photo.uploadId]);
+    const done = result.logs.filter((line) => line.parsed.event === 'legal.hold.done');
+    expect(done.map((line) => line.parsed['objectCount'])).toEqual([3]);
+    // No line names a key.
+    for (const key of keys) {
+      expect(
+        result.logs.some((line) => line.raw.includes(key)),
+        key,
+      ).toBe(false);
+    }
+  });
+
+  it('the snapshot holds the message text', async () => {
+    const people = await correspondents();
+    const message = await insertMessage(getTestDb(), {
+      conversationId: people.conversationId,
+      senderId: people.sender.id,
+      body: `Fixture held message ${marker()}`,
+    });
+    const payload = hold('message', message.id);
+
+    const result = await run(payload);
+
+    expect(result.outcome, String(result.error)).toBe('completed');
+    const snapshot = (await holdRow(payload.holdId))?.userSnapshot ?? {};
+    expect(Object.keys(snapshot).sort()).toEqual(['content', 'identities', 'uploads', 'user']);
+    expect(snapshot['content']).toEqual({ body: message.body });
+    expect(snapshot['user']).toEqual({
+      id: people.sender.id,
+      handle: people.sender.handle,
+      email: people.sender.email,
+      created_at: people.sender.createdAt.toISOString(),
+    });
+    // The text is in the snapshot and in no log line, audit row or queued job.
+    const text = message.body ?? '';
+    expect(text.length).toBeGreaterThan(0);
+    expect(result.logs.some((line) => line.raw.includes(text))).toBe(false);
+    expect(captureLogs().lines.some((line) => line.raw.includes(text))).toBe(false);
+    expect(JSON.stringify(await holdActions())).not.toContain(text);
+    expect(JSON.stringify(await replayJobs())).not.toContain(text);
+    expect(JSON.stringify((await peekQueue('notify.event')).map((job) => job.data))).not.toContain(
+      text,
+    );
+  });
+
+  it('a hold on a blocked photo copies the original and skips keys that were never written', async () => {
+    const people = await correspondents();
+    const photo = await photoMessage(people.conversationId, people.sender.id, 'blocked');
+    // The derivatives were never written.
+    expect(await bytesOf('media', photo.mediaKey)).toBeNull();
+    const original = await bytesOf('media', photo.originalKey);
+    expect(original).not.toBeNull();
+    const payload = hold('message', photo.id);
+
+    const result = await run(payload);
+
+    expect(result.outcome, String(result.error)).toBe('completed');
+    const heldOriginal = `holds/${payload.holdId}/${photo.originalKey}`;
+    expect(await listTestKeys('legal', `holds/${payload.holdId}/`)).toEqual([heldOriginal]);
+    expect(await bytesOf('legal', heldOriginal)).toBe(original);
+    expect(await bytesOf('media', photo.originalKey)).toBeNull();
+    expect((await holdRow(payload.holdId))?.objectKeys).toEqual([heldOriginal]);
+    expect(result.logs.some((line) => line.parsed.event === 'legal.hold.object_missing')).toBe(
+      false,
+    );
+    expect((await storedMessage(photo.id))?.deleted_at).not.toBeNull();
+  });
+
+  it('the sender is suspended with no notice and every partner gets unread', async () => {
+    const people = await correspondents();
+    const message = await insertMessage(getTestDb(), {
+      conversationId: people.conversationId,
+      senderId: people.sender.id,
+    });
+    const events = await liveEvents();
+    const payload = hold('message', message.id, { reason: 'preservation_request' });
+
+    expect((await run(payload)).outcome).toBe('completed');
+
+    const user = await userRow(people.sender.id);
+    expect(user?.status).toBe('suspended');
+    expect(user?.suspendedReason).toBe('legal');
+    expect(user?.suspendedAt).toEqual(NOW);
+    // No notice of any kind reaches the account.
+    expect(await peekQueue('notify.event')).toEqual([]);
+    const actionId = (await holdActions())[0]?.id ?? '';
+    expect(await replayJobs()).toEqual([
+      {
+        kind: 'user_suspended',
+        targetId: people.sender.id,
+        adminActionId: actionId,
+        reason: 'legal',
+      },
+    ]);
+    const unread = (await events.read()).filter((event) => event.t === 'unread');
+    expect(unread.map((event) => event.u).sort()).toEqual([people.other, people.third].sort());
+  });
+
+  it('the E-06 frames reach the sender and, for a delivered message, the other member', async () => {
+    const people = await correspondents();
+    const delivered = await insertMessage(getTestDb(), {
+      conversationId: people.conversationId,
+      senderId: people.sender.id,
+    });
+    const blocked = await insertMessage(getTestDb(), {
+      conversationId: people.thirdConversationId,
+      senderId: people.sender.id,
+      photo: true,
+      status: 'blocked',
+    });
+    const events = await liveEvents();
+
+    expect((await run(hold('message', delivered.id))).outcome).toBe('completed');
+    expect((await run(hold('message', blocked.id))).outcome).toBe('completed');
+
+    const frames = (await events.read()).filter((event) => event.t === 'message');
+    expect(frames).toEqual([
+      { u: people.sender.id, t: 'message', c: people.conversationId, m: delivered.id },
+      { u: people.other, t: 'message', c: people.conversationId, m: delivered.id },
+      { u: people.sender.id, t: 'message', c: people.thirdConversationId, m: blocked.id },
+    ]);
+  });
+
+  it('a retry after the removal finishes with the body in the snapshot', async () => {
+    const people = await correspondents();
+    const message = await insertMessage(getTestDb(), {
+      conversationId: people.conversationId,
+      senderId: people.sender.id,
+      body: `Fixture retried message ${marker()}`,
+    });
+    // An earlier attempt removed the message and stopped before the hold row.
+    await getTestDb().transaction((tx) => removeMessage(tx, message.id));
+    const removedAt = (await storedMessage(message.id))?.deleted_at;
+    expect(removedAt).not.toBeNull();
+    const events = await liveEvents();
+    const payload = hold('message', message.id);
+
+    expect((await run(payload)).outcome).toBe('completed');
+
+    expect(((await holdRow(payload.holdId))?.userSnapshot ?? {})['content']).toEqual({
+      body: message.body,
+    });
+    expect((await storedMessage(message.id))?.deleted_at).toBe(removedAt);
+    // The removal already happened: no frame is sent again.
+    expect((await events.read()).filter((event) => event.t === 'message')).toEqual([]);
+  });
+
+  it("a hold on a post also tells the author's conversation partners", async () => {
+    const people = await correspondents();
+    const post = await photoPost(people.sender.id, 1);
+    const events = await liveEvents();
+
+    expect((await run(hold('post', post.postId))).outcome).toBe('completed');
+
+    expect((await userRow(people.sender.id))?.status).toBe('suspended');
+    const unread = (await events.read()).filter((event) => event.t === 'unread');
+    expect(unread.map((event) => event.u).sort()).toEqual([people.other, people.third].sort());
+
+    // An account already suspended is not suspended again, and its partners are not told again.
+    const again = await liveEvents();
+    expect((await run(hold('user', people.sender.id))).outcome).toBe('completed');
+    expect((await again.read()).filter((event) => event.t === 'unread')).toEqual([]);
   });
 
   it('is idempotent', async () => {

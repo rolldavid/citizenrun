@@ -1,6 +1,8 @@
 import { appEvents, moderationFlags, uploads, userConsents, users } from '@citizenrun/db';
 import {
+  idAt,
   insertConsent,
+  insertConversation,
   insertRateCounter,
   insertUpload,
   insertUser,
@@ -749,5 +751,60 @@ describe('PATCH /v1/me, screening', () => {
       expect(Object.keys(envelope.error.fields)).toEqual(['tagPolicy']);
     }
     expect((await userRow(user.id)).tagPolicy).toBe('everyone');
+  });
+});
+
+describe('PATCH /v1/me, dmPolicy', () => {
+  it('PATCH /v1/me sets dmPolicy and a repeat gives the same state', async () => {
+    const { user, auth } = await member();
+    for (const dmPolicy of ['following', 'none', 'everyone', 'none'] as const) {
+      const me = await expectMe(await patchMe({ dmPolicy }, { auth }));
+      expect(me.dmPolicy).toBe(dmPolicy);
+      expect((await userRow(user.id)).dmPolicy).toBe(dmPolicy);
+    }
+    // The same body again gives the same state.
+    const again = await expectMe(await patchMe({ dmPolicy: 'none' }, { auth }));
+    expect(again.dmPolicy).toBe('none');
+    // An omitted key leaves it unchanged.
+    const other = await expectMe(await patchMe({ name: 'Fixture Name' }, { auth }));
+    expect(other.dmPolicy).toBe('none');
+    expect((await userRow(user.id)).dmPolicy).toBe('none');
+  });
+
+  it('an unknown dmPolicy value gives 400 with fields.dmPolicy', async () => {
+    const { user, auth } = await member();
+    for (const dmPolicy of ['friends', null, 1]) {
+      const envelope = await expectEnvelope(
+        await patchMe({ dmPolicy }, { auth }),
+        'invalid_request',
+      );
+      expect(Object.keys(envelope.error.fields)).toEqual(['dmPolicy']);
+    }
+    expect((await userRow(user.id)).dmPolicy).toBe('everyone');
+  });
+
+  it('a suspended user gets 403 account_suspended', async () => {
+    const { user, auth } = await member({
+      status: 'suspended',
+      suspendedAt: now(),
+      suspendedReason: 'spam',
+    });
+    await expectEnvelope(await patchMe({ dmPolicy: 'none' }, { auth }), 'account_suspended');
+    expect((await userRow(user.id)).dmPolicy).toBe('everyone');
+  });
+
+  it('changing dmPolicy to none leaves an active conversation open', async () => {
+    const owner = await member({ onboardingStep: 'done' });
+    const partner = await member({ onboardingStep: 'done' });
+    const conversation = await insertConversation(testApp.deps.db, {
+      users: [owner.user.id, partner.user.id],
+    });
+    const me = await expectMe(await patchMe({ dmPolicy: 'none' }, { auth: owner.auth }));
+    expect(me.dmPolicy).toBe('none');
+    const sent = await testApp.request.post(`/v1/conversations/${conversation.id}/messages`, {
+      auth: partner.auth,
+      body: { id: idAt(now()), body: 'Fixture message after the policy change' },
+    });
+    expect(sent.status).toBe(201);
   });
 });

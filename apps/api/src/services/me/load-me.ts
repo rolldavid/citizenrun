@@ -137,6 +137,7 @@ export async function loadMe(
       tagPolicy: users.tagPolicy,
       bioHeld: users.bioHeld,
       personalize: users.personalize,
+      dmPolicy: users.dmPolicy,
       calendarFeedEnabled: sql<boolean>`users.calendar_token_hash is not null`,
     })
     .from(users)
@@ -253,5 +254,6 @@ export async function loadMe(
     bioHeld: user.bioHeld,
     flags: await loadKillSwitches(deps),
     personalize: user.personalize,
+    dmPolicy: user.dmPolicy,
   });
 }

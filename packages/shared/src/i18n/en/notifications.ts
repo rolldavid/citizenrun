@@ -46,6 +46,13 @@ export const notifications = {
     pushMany_one: '{{actor}} and {{count}} other person replied to your comments.',
     pushMany_other: '{{actor}} and {{count}} other people replied to your comments.',
   },
+  repost: {
+    single: '{{actor}} reposted your post.',
+    grouped_one: '{{actor}} and {{count}} other person reposted your post.',
+    grouped_other: '{{actor}} and {{count}} other people reposted your post.',
+    pushMany_one: '{{actor}} and {{count}} other person reposted your posts.',
+    pushMany_other: '{{actor}} and {{count}} other people reposted your posts.',
+  },
   follow: {
     single: '{{actor}} followed you.',
     grouped_one: '{{actor}} and {{count}} other person followed you.',

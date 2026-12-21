@@ -82,7 +82,14 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
 
   let refreshed = await reload();
   expect(refreshed.snapshotId).toBe(first.snapshotId);
-  const original = refreshed.items.find((item) => item.type === 'post');
+  // The first item with a like: a post, or a repost, whose like acts on the original.
+  const likeable = (items: typeof refreshed.items) => {
+    const item = items.find((entry) => entry.type === 'post' || entry.type === 'repost');
+    if (item?.type === 'post') return { item, post: item.post, key: 'post' as const };
+    if (item?.type === 'repost') return { item, post: item.original, key: 'original' as const };
+    return null;
+  };
+  const original = likeable(refreshed.items);
   if (!original) throw new Error('Missing seeded post');
   const likePath = '/v1/posts/' + original.post.id + '/like';
   if (original.post.viewer.liked) {
@@ -90,7 +97,7 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
     expect(off.ok()).toBe(true);
     refreshed = await reload();
   }
-  const target = refreshed.items.find((item) => item.type === 'post');
+  const target = likeable(refreshed.items);
   if (!target) throw new Error('Missing reloaded post');
   const updated = target.post.counts.likes + 1;
   const like = page.getByTestId(feed.itemLike).first();
@@ -115,8 +122,8 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   expect((await liked).ok()).toBe(true);
   await page.unroute(path);
   const after = await reload();
-  expect(after.items.find((item) => item.id === target.id)).toMatchObject({
-    post: { viewer: { liked: true }, counts: { likes: updated } },
+  expect(after.items.find((item) => item.id === target.item.id)).toMatchObject({
+    [target.key]: { viewer: { liked: true }, counts: { likes: updated } },
   });
   await expectNoA11yViolations(page);
 

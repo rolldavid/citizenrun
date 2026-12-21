@@ -82,3 +82,52 @@ describe('L-post-visibility', () => {
     expect(canSeePost('live', 'active', 'other', null)).toBe(true);
   });
 });
+
+describe('L-post-visibility, reposts', () => {
+  it('a repost of a live original by an active author is seen by others and logged out', () => {
+    expect(canSeePost('live', 'active', 'other', LIVE_ORIGINAL)).toBe(true);
+    expect(canSeePost('live', 'active', 'logged_out', LIVE_ORIGINAL)).toBe(true);
+    expect(canSeePost('live', 'active', 'author', LIVE_ORIGINAL)).toBe(true);
+  });
+
+  it('a repost of a held original is seen by nobody but its reposter', () => {
+    const held: OriginalPost = { status: 'held', authorStatus: 'active', blocked: false };
+    expect(VIEWERS.map((viewer) => canSeePost('live', 'active', viewer, held))).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('a repost of a removed original is seen by nobody but its reposter', () => {
+    const removed: OriginalPost = { status: 'removed', authorStatus: 'active', blocked: false };
+    expect(VIEWERS.map((viewer) => canSeePost('live', 'active', viewer, removed))).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('a repost whose original author is suspended is not seen by others', () => {
+    const suspended: OriginalPost = { status: 'live', authorStatus: 'suspended', blocked: false };
+    expect(canSeePost('live', 'active', 'other', suspended)).toBe(false);
+    expect(canSeePost('live', 'active', 'logged_out', suspended)).toBe(false);
+  });
+
+  it('a repost whose original author blocks the viewer is not seen', () => {
+    const blocking: OriginalPost = { status: 'live', authorStatus: 'active', blocked: true };
+    expect(canSeePost('live', 'active', 'other', blocking)).toBe(false);
+    // The reposter and the viewer are not blocked: only the original's author is.
+    expect(canSeePost('live', 'active', 'other', LIVE_ORIGINAL)).toBe(true);
+  });
+
+  it('an office share follows the table of its own row', () => {
+    const answers = TABLE.map(({ row, status, authorStatus }) => ({
+      row,
+      cells: VIEWERS.map((viewer) => canSeePost(status, authorStatus, viewer, null)),
+    }));
+    expect(answers).toEqual(TABLE.map(({ row, cells }) => ({ row, cells: [...cells] })));
+  });
+});

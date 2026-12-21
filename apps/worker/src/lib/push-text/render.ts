@@ -38,7 +38,8 @@ export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'e
  */
 export type PushRow =
   | {
-      type: 'like' | 'comment' | 'reply' | 'tag';
+      // A repost's postId is its original's.
+      type: 'like' | 'comment' | 'reply' | 'repost' | 'tag';
       id: string;
       actorId: string;
       actorHandle: string;
@@ -138,7 +139,10 @@ type RenderContext = {
   locale?: string;
 };
 
-type SocialRow = Extract<PushRow, { type: 'like' | 'comment' | 'reply' | 'tag' | 'follow' }>;
+type SocialRow = Extract<
+  PushRow,
+  { type: 'like' | 'comment' | 'reply' | 'repost' | 'tag' | 'follow' }
+>;
 type ReportOutcomeRow = Extract<PushRow, { type: 'report_outcome' }>;
 
 type PublicDeclarationRow = Extract<PushRow, { type: 'public_declaration' }>;
@@ -487,6 +491,8 @@ function socialSingle(type: SocialRow['type'], actor: string, t: NotificationsT)
       return t('notifications:comment.single', { actor, ...PLAIN_TEXT });
     case 'reply':
       return t('notifications:reply.single', { actor, ...PLAIN_TEXT });
+    case 'repost':
+      return t('notifications:repost.single', { actor, ...PLAIN_TEXT });
     case 'follow':
       return t('notifications:follow.single', { actor, ...PLAIN_TEXT });
     case 'tag':
@@ -511,6 +517,8 @@ function socialGrouped(
       return t('notifications:comment.grouped', values);
     case 'reply':
       return t('notifications:reply.grouped', values);
+    case 'repost':
+      return t('notifications:repost.grouped', values);
     case 'follow':
       return t('notifications:follow.grouped', values);
     case 'tag':
@@ -536,6 +544,8 @@ function socialMany(
       return t('notifications:comment.pushMany', values);
     case 'reply':
       return t('notifications:reply.pushMany', values);
+    case 'repost':
+      return t('notifications:repost.pushMany', values);
     case 'follow':
     case 'tag':
       return socialGrouped(type, actor, count, t);
@@ -545,9 +555,19 @@ function socialMany(
 }
 
 function socialUrl(row: SocialRow): string {
-  return row.type === 'follow'
-    ? notificationDeepLink({ type: 'follow', actorHandle: row.actorHandle })
-    : notificationDeepLink({ type: row.type, postId: row.postId });
+  switch (row.type) {
+    case 'follow':
+      return notificationDeepLink({ type: 'follow', actorHandle: row.actorHandle });
+    case 'repost':
+      return notificationDeepLink({ type: 'repost', originalId: row.postId });
+    case 'like':
+    case 'comment':
+    case 'reply':
+    case 'tag':
+      return notificationDeepLink({ type: row.type, postId: row.postId });
+    default:
+      return assertNever(row);
+  }
 }
 
 // One row → the single key; rows of one group_key → grouped; rows of several → pushMany (4.5).
@@ -694,6 +714,7 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
     case 'like':
     case 'comment':
     case 'reply':
+    case 'repost':
     case 'follow':
     case 'tag':
       return finish(

@@ -31,7 +31,11 @@ import { buildExportFile } from './export-file.ts';
 import type { FeatureSections } from './export-file.ts';
 
 // The feature's sections, which J-account.export reads; these cases read the launch tables only.
-const NO_FEATURE_ROWS: FeatureSections = { recordReportsFiled: [], repliesWritten: [] };
+const NO_FEATURE_ROWS: FeatureSections = {
+  recordReportsFiled: [],
+  repliesWritten: [],
+  conversations: [],
+};
 
 function testKeys(): KeyRing {
   const env = testWorkerEnv();

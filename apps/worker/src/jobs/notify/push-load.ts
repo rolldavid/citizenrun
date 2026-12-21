@@ -21,7 +21,7 @@ export type StoredNotification = {
   groupKey: string | null;
 };
 
-type SocialType = 'like' | 'comment' | 'reply' | 'tag';
+type SocialType = 'like' | 'comment' | 'reply' | 'repost' | 'tag';
 
 // What a row needs from current rows before it can be rendered, once its target parsed.
 type Parsed =
@@ -97,6 +97,19 @@ function parseRow(row: StoredNotification): Parsed | null {
       return target.success && row.actorId !== null && row.groupKey !== null
         ? {
             type: row.type,
+            id: row.id,
+            actorId: row.actorId,
+            postId: target.data.id,
+            groupKey: row.groupKey,
+          }
+        : null;
+    }
+    case 'repost': {
+      // The post a repost row links to is the original.
+      const target = targetSchemaFor('repost').safeParse(row.target);
+      return target.success && row.actorId !== null && row.groupKey !== null
+        ? {
+            type: 'repost',
             id: row.id,
             actorId: row.actorId,
             postId: target.data.id,
@@ -510,6 +523,7 @@ export async function loadPushRows(
       case 'like':
       case 'comment':
       case 'reply':
+      case 'repost':
       case 'tag':
       case 'follow': {
         const actorHandle = handles.get(row.actorId);

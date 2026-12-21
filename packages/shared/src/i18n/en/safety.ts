@@ -27,6 +27,8 @@ export const safety = {
       post: 'Report this post',
       comment: 'Report this comment',
       user: 'Report this account',
+      message: 'Report this message',
+      conversation: 'Report this conversation',
       person: 'Report this profile',
       declaration: 'Report this listing',
     },

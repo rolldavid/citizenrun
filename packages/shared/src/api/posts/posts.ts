@@ -22,7 +22,10 @@ import type {
   ErrorEnvelope,
   LikePostResponse,
   PostView,
+  RepostPostBody,
+  ShareOfficeBody,
   UnlikePostResponse,
+  UnrepostPostResponse,
 } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
@@ -78,6 +81,85 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getShareOfficeUrl = (id: string) => {
+  return `/v1/offices/${id}/share`;
+};
+
+export const shareOffice = async (
+  id: string,
+  shareOfficeBody?: ShareOfficeBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostView> => {
+  return apiFetch<PostView>(getShareOfficeUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(shareOfficeBody),
+  });
+};
+
+export const getShareOfficeMutationKey = () => ['shareOffice'] as const;
+
+export const getShareOfficeMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shareOffice>>,
+    TError,
+    ShareOfficeMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shareOffice>>,
+  TError,
+  ShareOfficeMutationVariables,
+  TContext
+> => {
+  const mutationKey = getShareOfficeMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shareOffice>>,
+    ShareOfficeMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return shareOffice(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ShareOfficeMutationResult = NonNullable<Awaited<ReturnType<typeof shareOffice>>>;
+export type ShareOfficeMutationBody = ShareOfficeBody | undefined;
+export type ShareOfficeMutationError = ErrorType<ErrorEnvelope>;
+export type ShareOfficeMutationVariables = { id: string; data?: ShareOfficeBody };
+
+export const useShareOffice = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shareOffice>>,
+      TError,
+      ShareOfficeMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof shareOffice>>,
+  TError,
+  ShareOfficeMutationVariables,
+  TContext
+> => {
+  return useMutation(getShareOfficeMutationOptions(options), queryClient);
+};
 export const getCreatePostUrl = () => {
   return `/v1/posts`;
 };
@@ -500,6 +582,161 @@ export const useUnlikePost = <TError = ErrorType<ErrorEnvelope>, TContext = unkn
   TContext
 > => {
   return useMutation(getUnlikePostMutationOptions(options), queryClient);
+};
+export const getRepostPostUrl = (id: string) => {
+  return `/v1/posts/${id}/repost`;
+};
+
+export const repostPost = async (
+  id: string,
+  repostPostBody?: RepostPostBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostView> => {
+  return apiFetch<PostView>(getRepostPostUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(repostPostBody),
+  });
+};
+
+export const getRepostPostMutationKey = () => ['repostPost'] as const;
+
+export const getRepostPostMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof repostPost>>,
+    TError,
+    RepostPostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof repostPost>>,
+  TError,
+  RepostPostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRepostPostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof repostPost>>,
+    RepostPostMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return repostPost(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RepostPostMutationResult = NonNullable<Awaited<ReturnType<typeof repostPost>>>;
+export type RepostPostMutationBody = RepostPostBody | undefined;
+export type RepostPostMutationError = ErrorType<ErrorEnvelope>;
+export type RepostPostMutationVariables = { id: string; data?: RepostPostBody };
+
+export const useRepostPost = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof repostPost>>,
+      TError,
+      RepostPostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof repostPost>>,
+  TError,
+  RepostPostMutationVariables,
+  TContext
+> => {
+  return useMutation(getRepostPostMutationOptions(options), queryClient);
+};
+export const getUnrepostPostUrl = (id: string) => {
+  return `/v1/posts/${id}/repost`;
+};
+
+export const unrepostPost = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<UnrepostPostResponse> => {
+  return apiFetch<UnrepostPostResponse>(getUnrepostPostUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getUnrepostPostMutationKey = () => ['unrepostPost'] as const;
+
+export const getUnrepostPostMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof unrepostPost>>,
+    TError,
+    UnrepostPostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof unrepostPost>>,
+  TError,
+  UnrepostPostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUnrepostPostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof unrepostPost>>,
+    UnrepostPostMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return unrepostPost(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UnrepostPostMutationResult = NonNullable<Awaited<ReturnType<typeof unrepostPost>>>;
+
+export type UnrepostPostMutationError = ErrorType<ErrorEnvelope>;
+export type UnrepostPostMutationVariables = { id: string };
+
+export const useUnrepostPost = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof unrepostPost>>,
+      TError,
+      UnrepostPostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof unrepostPost>>,
+  TError,
+  UnrepostPostMutationVariables,
+  TContext
+> => {
+  return useMutation(getUnrepostPostMutationOptions(options), queryClient);
 };
 export const getRemoveMyTagUrl = (id: string) => {
   return `/v1/posts/${id}/tags/me`;

@@ -125,6 +125,7 @@ const NEW_USER_ME = {
     dmsOpen: { enabled: true, message: null },
   },
   personalize: true,
+  dmPolicy: 'everyone',
 };
 
 function picks(count: number, starred = 0) {
@@ -168,7 +169,20 @@ describe('Me', () => {
       'bioHeld',
       'flags',
       'personalize',
+      'dmPolicy',
     ]);
+  });
+
+  it('Me holds dmPolicy', () => {
+    for (const dmPolicy of ['everyone', 'following', 'none'] as const) {
+      expect(MeSchema.parse({ ...NEW_USER_ME, dmPolicy }).dmPolicy).toBe(dmPolicy);
+    }
+    const without = Object.fromEntries(
+      Object.entries(NEW_USER_ME).filter(([key]) => key !== 'dmPolicy'),
+    );
+    expect(MeSchema.safeParse(without).success).toBe(false);
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, dmPolicy: 'friends' }).success).toBe(false);
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, dmPolicy: null }).success).toBe(false);
   });
 
   it('Me holds personalize', () => {
@@ -357,6 +371,7 @@ describe('ExportFile', () => {
     copyrightStrikes: [],
     feedHides: [],
     affinities: [],
+    conversations: [],
     recordReportsFiled: [],
     repliesWritten: [],
   };
@@ -382,6 +397,7 @@ describe('ExportFile', () => {
       'copyrightStrikes',
       'feedHides',
       'affinities',
+      'conversations',
       'recordReportsFiled',
       'repliesWritten',
     ]);
@@ -575,6 +591,93 @@ describe('ExportFile', () => {
   it('refuses another format version', () => {
     expect(ExportFileSchema.safeParse({ ...EMPTY_FILE, formatVersion: 2 }).success).toBe(false);
   });
+
+  const CONVERSATION_ID = '0190a8a0-0000-7000-8000-000000000003';
+  const MESSAGE_ID = '0190a8a0-0000-7000-8000-000000000004';
+  const exportedMessage = {
+    id: MESSAGE_ID,
+    fromMe: true,
+    body: null,
+    hasPhoto: true,
+    sharedType: null,
+    sharedId: null,
+    createdAt: AT,
+  };
+
+  it('an export conversation parses with hasPhoto', () => {
+    const file = {
+      ...EMPTY_FILE,
+      conversations: [
+        {
+          id: CONVERSATION_ID,
+          otherHandle: 'fixture_other',
+          messages: [
+            exportedMessage,
+            {
+              ...exportedMessage,
+              id: OFFICE_ID,
+              fromMe: false,
+              body: 'Fixture message',
+              hasPhoto: false,
+              sharedType: 'post',
+              sharedId: OFFICE_ID,
+            },
+          ],
+        },
+        { id: OFFICE_ID, otherHandle: null, messages: [exportedMessage] },
+      ],
+    };
+    expect(ExportFileSchema.parse(file)).toEqual(file);
+    // A photo is a flag, never a link: an added key is dropped from the parsed file.
+    const parsed = ExportFileSchema.parse({
+      ...EMPTY_FILE,
+      conversations: [
+        {
+          id: CONVERSATION_ID,
+          otherHandle: null,
+          messages: [{ ...exportedMessage, photoUrl: 'https://example.test/fixture.jpg' }],
+        },
+      ],
+    });
+    expect(parsed.conversations[0]?.messages[0]).toEqual(exportedMessage);
+  });
+
+  it('an exported message without hasPhoto is refused', () => {
+    const withoutPhoto: Partial<typeof exportedMessage> = { ...exportedMessage };
+    delete withoutPhoto.hasPhoto;
+    expect(
+      ExportFileSchema.safeParse({
+        ...EMPTY_FILE,
+        conversations: [{ id: CONVERSATION_ID, otherHandle: null, messages: [withoutPhoto] }],
+      }).success,
+    ).toBe(false);
+    expect(
+      ExportFileSchema.safeParse({
+        ...EMPTY_FILE,
+        conversations: [
+          {
+            id: CONVERSATION_ID,
+            otherHandle: null,
+            messages: [{ ...exportedMessage, hasPhoto: 'yes' }],
+          },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('an empty conversations section parses', () => {
+    expect(ExportFileSchema.parse(EMPTY_FILE).conversations).toEqual([]);
+    expect(
+      ExportFileSchema.parse({
+        ...EMPTY_FILE,
+        conversations: [{ id: CONVERSATION_ID, otherHandle: null, messages: [] }],
+      }).conversations,
+    ).toEqual([{ id: CONVERSATION_ID, otherHandle: null, messages: [] }]);
+    // The section itself is required.
+    expect(ExportFileSchema.safeParse({ ...EMPTY_FILE, conversations: undefined }).success).toBe(
+      false,
+    );
+  });
 });
 
 describe('UpdateMeBody', () => {
@@ -619,6 +722,18 @@ describe('UpdateMeBody', () => {
       { path: 'tagPolicy', code: 'invalid_value', params: undefined },
     ]);
     expect(UpdateMeBodySchema.safeParse({ tagPolicy: null }).success).toBe(false);
+  });
+
+  it('dmPolicy parses and an unknown policy is refused', () => {
+    for (const dmPolicy of ['everyone', 'following', 'none']) {
+      expect(UpdateMeBodySchema.parse({ dmPolicy })).toEqual({ dmPolicy });
+    }
+    // An omitted key leaves the policy unchanged.
+    expect(UpdateMeBodySchema.parse({})).toEqual({});
+    expect(fieldIssues(UpdateMeBodySchema.safeParse({ dmPolicy: 'friends' }))).toEqual([
+      { path: 'dmPolicy', code: 'invalid_value', params: undefined },
+    ]);
+    expect(UpdateMeBodySchema.safeParse({ dmPolicy: null }).success).toBe(false);
   });
 
   it('only the English locale is accepted', () => {

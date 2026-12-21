@@ -2,6 +2,7 @@ import {
   appEvents,
   authIdentities,
   bannedIdentities,
+  clearSharedUserMessages,
   emailCodes,
   feedEvents,
   feedFeatures,
@@ -11,6 +12,7 @@ import {
   rateLimits,
   reservedHandles,
   suggestions,
+  uploads,
   users,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
@@ -22,9 +24,9 @@ import {
   incomingUserPrefix,
   postPrefix,
 } from '@citizenrun/shared/storage';
-import { and, asc, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deletePrefix } from '../../lib/bucket-ops.ts';
+import { deleteKeys, deletePrefix } from '../../lib/bucket-ops.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
 import type { EmailContacts, NotificationsT } from '../../lib/email/render.ts';
 import { writeReplayEntry } from '../../lib/replay.ts';
@@ -39,6 +41,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const DELETION_DEFER_MAX_DAYS = 30; // J-account.delete step 2
 /** A deferred deletion runs again this many seconds later. */
 export const DELETION_DEFER_SECONDS = 86_400; // J-account.delete step 2
+
+/** `messages/<conversation id>/`: one conversation's photos in `media` (L-object-keys). */
+export function conversationMediaPrefix(conversationId: string): string {
+  return `messages/${conversationId}/`;
+}
 
 /** The user's three prefixes in the `media` bucket that deletion empties. */
 export function userMediaPrefixes(userId: string): readonly string[] {
@@ -182,8 +189,10 @@ async function revokeApple(
 }
 
 // Step 2 (R-134, D-407): true while a report on the user, one of their posts, comments or
-// declarations is open and the request is less than DELETION_DEFER_MAX_DAYS old. Material under a
-// legal hold is already in `legal` and never defers.
+// declarations, or a message of a conversation they are in, is open and the request is less than
+// DELETION_DEFER_MAX_DAYS old. A message or conversation report names a message, so both
+// reach the conversation through `messages`. Material under a legal hold is already in `legal` and
+// never defers.
 async function hasOpenReport(
   ctx: JobContext,
   userId: string,
@@ -195,7 +204,8 @@ async function hasOpenReport(
   ) {
     return false;
   }
-  // index: reports_target; posts_author, comments_author and declarations_user for the targets
+  // index: reports_target; posts_author, comments_author, declarations_user, messages_pkey and
+  // conversation_members_pkey for the targets
   const [row] = await ctx.db.execute<{ open: boolean }>(
     sql`select exists (
           select 1 from reports r
@@ -206,7 +216,12 @@ async function hasOpenReport(
               or (r.target_type = 'comment'
                   and r.target_id in (select id from comments where author_id = ${userId}::uuid))
               or (r.target_type = 'declaration'
-                  and r.target_id in (select id from declarations where user_id = ${userId}::uuid)))
+                  and r.target_id in (select id from declarations where user_id = ${userId}::uuid))
+              or (r.target_type in ('message', 'conversation') and exists (
+                    select 1 from messages m
+                    join conversation_members cm
+                      on cm.conversation_id = m.conversation_id and cm.user_id = ${userId}::uuid
+                    where m.id = r.target_id)))
         ) as open`,
     'objects',
   );
@@ -270,6 +285,7 @@ type UnreferencedRows = {
   followsOfUser: number;
   postTagsOfUser: number;
   moderationFlags: number;
+  sharedCardsCleared: number;
 };
 
 // Step 4: the rows no foreign key reaches, in one transaction.
@@ -318,6 +334,9 @@ async function deleteUnreferencedRows(
              or (target_type = 'comment'
                  and target_id in (select id from comments where author_id = ${userId}::uuid))`,
     );
+    // index: messages_shared_user. Other people's messages that share the user's profile read as
+    // removed; the members see it on their next read, so nothing is emitted.
+    const sharedCardsCleared = await clearSharedUserMessages(tx, userId);
     return {
       emailCodes: codes?.rowCount ?? 0,
       appEvents: events.rowCount ?? 0,
@@ -328,6 +347,7 @@ async function deleteUnreferencedRows(
       followsOfUser: followers.rowCount ?? 0,
       postTagsOfUser: tags.rowCount ?? 0,
       moderationFlags: flags.rowCount ?? 0,
+      sharedCardsCleared,
     };
   });
 }
@@ -352,6 +372,59 @@ async function deleteObjects(ctx: JobContext, userId: string): Promise<number> {
       afterBatch: () => ctx.touch(),
     });
   }
+  return objects;
+}
+
+// Step 6: every photo of every conversation the user is in, the other member's included, since
+// the conversation goes for both; then the originals still stored for those photos, which reach
+// the other member's unfinished or blocked photo under their own `incoming/` prefix that no
+// retention rule finds once the messages cascade. The conversation ids
+// are read before any bucket call and before step 9's cascade; the uploads are marked in a short
+// transaction after the deletes, so a crash between leaves rows the retry finds again.
+async function deleteConversationObjects(ctx: JobContext, userId: string): Promise<number> {
+  // index: conversation_members_user
+  const memberships = await ctx.db.execute<{ conversation_id: string }>(
+    sql`select conversation_id from conversation_members where user_id = ${userId}::uuid
+        order by conversation_id`,
+    'objects',
+  );
+  const conversationIds = memberships.map((row) => row.conversation_id);
+  if (conversationIds.length === 0) {
+    return 0;
+  }
+  let objects = 0;
+  for (const conversationId of conversationIds) {
+    objects += await deletePrefix(ctx.storage.media, conversationMediaPrefix(conversationId), {
+      signal: ctx.signal,
+      afterBatch: () => ctx.touch(),
+    });
+  }
+  // index: messages_thread
+  const originals = await ctx.db.execute<{ id: string; key: string }>(
+    sql`select u.id, u.key
+        from messages m join uploads u on u.id = m.upload_id
+        where m.conversation_id = any(${sql.param(conversationIds)}::uuid[])
+          and m.upload_id is not null and u.object_deleted_at is null
+        order by u.id`,
+    'objects',
+  );
+  if (originals.length === 0) {
+    return objects;
+  }
+  // A key already gone (an earlier attempt, or the user's own `incoming/` prefix above) deletes
+  // without error.
+  objects += await deleteKeys(
+    ctx.storage.media,
+    originals.map((row) => row.key),
+    { signal: ctx.signal, afterBatch: () => ctx.touch() },
+  );
+  const ids = originals.map((row) => row.id);
+  await ctx.db.transaction(async (tx) => {
+    await tx
+      .update(uploads)
+      .set({ objectDeletedAt: ctx.now() })
+      .where(and(inArray(uploads.id, ids), isNull(uploads.objectDeletedAt)));
+  });
   return objects;
 }
 
@@ -454,11 +527,12 @@ async function sendConfirmation(ctx: JobContext, user: DeletingUser): Promise<vo
 /**
  * J-account.delete: deletes a user marked `deleting` so that no row and no object of theirs is
  * left (L-account-deletion). Revokes Apple refresh tokens first, waits a day at a time (at most 30
- * days from the request) while a report on the user or their content is open, deletes the rows no
- * foreign key reaches and the user's objects, reserves the handle and, for a suspended account,
- * bans its identities, writes the replay entry, sends the confirmation, and last lowers other
- * people's counters and deletes the user in one transaction, so a failure anywhere leaves a
- * `deleting` account the retry finishes. Logs counts only, never an id, address or handle.
+ * days from the request) while a report on the user, their content or a conversation they are in
+ * is open, deletes the rows no foreign key reaches and the user's objects with every photo of their
+ * conversations, reserves the handle and, for a suspended account, bans its identities, writes
+ * the replay entry, sends the confirmation, and last lowers other people's counters and deletes
+ * the user in one transaction, so a failure anywhere leaves a `deleting` account the retry
+ * finishes. Logs counts only, never an id, address or handle.
  */
 export const accountDelete: JobDefinition<'account.delete'> = {
   name: 'account.delete',
@@ -490,6 +564,7 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     await checkpoint(ctx);
 
     const objects = await deleteObjects(ctx, userId);
+    const conversationObjectsDeleted = await deleteConversationObjects(ctx, userId);
     await checkpoint(ctx);
 
     const handleReserved = await reserveHandle(ctx, user.handle);
@@ -525,7 +600,9 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       followsOfUser: rows.followsOfUser,
       postTagsOfUser: rows.postTagsOfUser,
       moderationFlags: rows.moderationFlags,
+      sharedCardsCleared: rows.sharedCardsCleared,
       objects,
+      conversationObjectsDeleted,
       handleReserved,
       banned,
       likesCounted: counted.likes,

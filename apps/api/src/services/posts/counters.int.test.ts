@@ -1,11 +1,17 @@
 import { insertPost, insertUser } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FIXTURE_THREAT } from '../moderation/__fixtures__/keyword-lists.fixtures.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import type { TestAuth } from '../../testing/request.ts';
 import { rankedDelta } from '../limits/ranked.ts';
+
+vi.mock('../moderation/keyword-lists/index.ts', async () => {
+  const fixtures = await import('../moderation/__fixtures__/keyword-lists.fixtures.ts');
+  return { KEYWORD_LISTS: fixtures.FIXTURE_KEYWORD_LISTS };
+});
 
 // TEST-social-counters (TEST-posts `counters`): like, unlike, comment, comment delete and the
 // comment hold by reports, each toggle repeated, by an account under 7 days old and by an
@@ -236,5 +242,84 @@ describe('TEST-social-counters', () => {
         sql`update posts set ranked_like_count = like_count + 1 where id = ${post.id}::uuid`,
       ),
     ).rejects.toThrow();
+  });
+});
+
+/**
+ * TEST-social-counters for reposts: repost, repeat, undo, repost again and delete the repost row,
+ * then the same with a note that waits for screening, for an actor of `ageMs`; checks the original's
+ * six counters after every step.
+ */
+async function driveReposts(ageMs: number): Promise<string[]> {
+  const established = ageMs >= 7 * DAY_MS;
+  const r = established ? 1 : 0;
+  const author = await member(30 * DAY_MS);
+  const actor = await member(ageMs);
+  const post = await insertPost(testApp.deps.db, {
+    authorId: author.id,
+    caption: 'Fixture counted post.',
+  });
+  const request = testApp.request;
+  const steps: string[] = [];
+  const repost = async (note?: string): Promise<{ id: string; status: string }> => {
+    const response = await request.post(`/v1/posts/${post.id}/repost`, {
+      auth: actor.auth,
+      body: note === undefined ? {} : { note },
+    });
+    expect([200, 201]).toContain(response.status);
+    return response.json<{ id: string; status: string }>();
+  };
+  const undo = async (): Promise<void> => {
+    const response = await request.delete(`/v1/posts/${post.id}/repost`, { auth: actor.auth });
+    expect(response.status).toBe(200);
+  };
+  const step = async (name: string, reposts: number, ranked: number): Promise<void> => {
+    steps.push(name);
+    expect(await countersOf(post.id), name).toEqual({
+      like_count: 0,
+      comment_count: 0,
+      repost_count: reposts,
+      ranked_like_count: 0,
+      ranked_comment_count: 0,
+      ranked_repost_count: ranked,
+    });
+    expect(await checkHolds(post.id), name).toBe(true);
+  };
+
+  await repost();
+  await step('repost', 1, r);
+  await repost();
+  await step('repost again', 1, r);
+  await undo();
+  await step('undo', 0, 0);
+  await undo();
+  await step('undo again', 0, 0);
+  const second = await repost();
+  await step('repost after undo', 1, r);
+  expect((await request.delete(`/v1/posts/${second.id}`, { auth: actor.auth })).status).toBe(204);
+  await step('repost deleted', 0, 0);
+
+  // A note from a new account waits for screening; a keyword-free established note goes live.
+  const screened = await repost(established ? `well ${FIXTURE_THREAT} then` : 'Worth a read.');
+  expect(screened.status).toBe('processing');
+  await step('processing repost', 0, 0);
+  await repost();
+  await step('processing repeat', 0, 0);
+  await undo();
+  await step('processing undo', 0, 0);
+  const again = await repost(established ? `well ${FIXTURE_THREAT} then` : 'Worth a read.');
+  expect(again.status).toBe('processing');
+  expect((await request.delete(`/v1/posts/${again.id}`, { auth: actor.auth })).status).toBe(204);
+  await step('processing deleted', 0, 0);
+  return steps;
+}
+
+describe('TEST-social-counters, reposts', () => {
+  it("a new account's reposts move only repost_count", async () => {
+    expect(await driveReposts(3 * DAY_MS)).toHaveLength(10);
+  });
+
+  it("an established account's reposts move both counters", async () => {
+    expect(await driveReposts(30 * DAY_MS)).toHaveLength(10);
   });
 });

@@ -10,6 +10,7 @@ import {
   insertModerationFlag,
   insertPost,
   insertPostMedia,
+  insertRepost,
   insertUser,
 } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
@@ -136,6 +137,28 @@ describe('J-moderate.sweep', () => {
       { event: 'post_live', postId: stale.id },
     ]);
     expect(sweepCounts()).toEqual([{ comments: 0, posts: 1, failedPosts: 0, bios: 0 }]);
+  });
+
+  it('a keyword repost stuck in processing ends held with no counter moved', async () => {
+    const clock = new FakeClock();
+    const original = await insertPost(getTestDb());
+    // A new account's note: its text gate is still closed, so the sweep sets `error` first.
+    const author = await insertUser(getTestDb(), { newAccount: true });
+    const repost = await insertRepost(getTestDb(), {
+      original,
+      authorId: author.id,
+      status: 'processing',
+      caption: 'Fixture note.',
+      createdAt: ago(clock, 3 * MINUTE_MS),
+    });
+    await insertModerationFlag(getTestDb(), { targetType: 'post', targetId: repost.id });
+
+    await sweep(clock);
+
+    expect(await postRow(repost.id)).toMatchObject({ status: 'held', aiScreenStatus: 'error' });
+    const counted = await postRow(original.id);
+    expect([counted.repostCount, counted.rankedRepostCount]).toEqual([0, 0]);
+    expect(await peekQueue('notify.event')).toEqual([]);
   });
 
   it('stuck posts at sixty minutes', async () => {
