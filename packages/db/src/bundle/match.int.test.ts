@@ -390,6 +390,55 @@ describe('matchFilings', () => {
     ).toBe(0);
   });
 
+  it('keeps an archived filing and registration without announcing either or a later upgrade', async () => {
+    const election_date = '2026-11-03';
+    await zzElection(db, {
+      today: TODAY,
+      officeId: zz.officeId,
+      jurisdictionId: zz.jurisdictionId,
+      districtId: zz.districtId,
+      electionDate: election_date,
+      window: 'none',
+    });
+    const archived = named('Fixture Past', { raw: { election_date, status: 'on_ballot' } });
+    const registered = named('Fixture Registered', {
+      raw: { election_date, status: 'committee_registered' },
+    });
+    const { result } = await run([archived, registered]);
+    expect(result.match.created).toBe(2);
+    expect((await candidacyOf(archived.filing_key))?.status).toBe('on_ballot');
+    const filed = named('Fixture Registered', { source: 'zz-clerk', raw: { election_date } });
+    const second = await run([registered, filed], { now: LATER });
+    expect(second.result.match.matched).toBe(1);
+    expect((await candidacyOf(registered.filing_key))?.status).toBe('filed');
+    expect(await noticeJobs(db)).toEqual([]);
+    expect(sent).toEqual([]);
+    const [office] = await db.execute<{ changed: boolean }>(
+      sql`select changed_at in (${NOW.toISOString()}::timestamptz,${LATER.toISOString()}::timestamptz) as changed from offices where id = ${zz.officeId}::uuid`,
+      'objects',
+    );
+    expect(office?.changed).not.toBe(true);
+  });
+
+  it('counts each candidacy on local election day and excludes filings after local midnight', async () => {
+    await db.execute(
+      sql`update jurisdictions set timezone = 'America/Los_Angeles' where id = ${zz.jurisdictionId}::uuid`,
+    );
+    const first = await run([named('Current One'), named('Current Two')], {
+      now: new Date('2027-11-03T06:59:59Z'),
+    });
+    expect(first.result.match.created).toBe(2);
+    expect(await noticeJobs(db)).toHaveLength(2);
+    const second = await run([named('Later Three')], { now: new Date('2027-11-03T07:00:00Z') });
+    expect(second.result.match.created).toBe(1);
+    expect(await noticeJobs(db)).toHaveLength(2);
+    const stats = await db.execute<{ n: number }>(
+      sql`select (stats -> 'notices' ->> 'new_candidacies')::int as n from data_bundles where id in (${first.bundleId}::uuid, ${second.bundleId}::uuid) order by n`,
+      'objects',
+    );
+    expect(stats.map((r) => r.n)).toEqual([0, 2]);
+  });
+
   it('a committee_registered filing enqueues one new_registration and no new_candidacy', async () => {
     const row = named('Jane Committee', { raw: { status: 'committee_registered' } });
     const { bundleId, result } = await run([row]);

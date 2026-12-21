@@ -13,6 +13,7 @@
 // - Mobile home park recreation district trustees are elected each year on the day the creating
 //   ordinance sets, which the Election Code does not give, so their schedule gives no contest.
 // No canvass section read gives a computable day for a district office's certification (D-322).
+import { chapter99Plan, writeInOfficer } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { daysBefore, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -156,6 +157,10 @@ function qualifyingTracks(contest: ContestRef): readonly TrackOut[] {
   const opens = daysBefore(primary, OPENS_BEFORE_PRIMARY);
   const closes = daysBefore(primary, CLOSES_BEFORE_PRIMARY);
   const petitionDue = daysBefore(opens, PETITION_BEFORE_OPENING);
+  const officer = computed(
+    'the supervisor of elections of the county in which the district is located, or the Department of State for a multicounty district',
+    WHERE_TO_FILE,
+  );
   return [
     {
       track: 'nonpartisan',
@@ -172,10 +177,7 @@ function qualifyingTracks(contest: ContestRef): readonly TrackOut[] {
           signatures: computed({ kind: 'fixed', count: PETITION_COUNT }, PETITION_SIGNATURES),
         },
       ],
-      whereToFile: computed(
-        'the supervisor of elections of the county in which the district is located, or the Department of State for a multicounty district',
-        WHERE_TO_FILE,
-      ),
+      whereToFile: officer,
       withdrawalDeadline: null,
     },
     {
@@ -188,7 +190,11 @@ function qualifyingTracks(contest: ContestRef): readonly TrackOut[] {
       fee: computed({ kind: 'none' }, WRITE_IN_FEE),
       signatures: null,
       alternatives: [],
-      whereToFile: computed('the respective qualifying officer', FL_DISTRICT_WRITE_IN_SECTION),
+      whereToFile: writeInOfficer(
+        opens,
+        officer,
+        computed('the respective qualifying officer', FL_DISTRICT_WRITE_IN_SECTION),
+      ),
       withdrawalDeadline: null,
     },
   ];
@@ -291,6 +297,7 @@ function runPlan(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (track === 'write_in' && PLANS.has(officeTypeId)) return chapter99Plan(on, 'district', track);
   if (on < SERVED_FROM || (track !== null && track !== 'nonpartisan')) {
     return null;
   }

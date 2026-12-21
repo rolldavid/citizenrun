@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-29 13:13:22.44011+00",
+      "2025-01-08 01:19:00.948149+00",
+      "{}",
+      "ocd-vote/f2aa77a4-96a8-4710-ae52-3625915f9702",
+      "",
+      "Consider Motion",
+      "{passage}",
+      "2024-03-28T12:57:46-05:00",
+      "pass",
+      "ocd-bill/51a2786a-682f-4dd7-a229-f660df4555c9",
+      null,
+      "9ae3ceae-ce0c-439d-b307-dfaa900ea100",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-10 00:34:19.25045+00",
+      "2024-07-10 13:05:22.554336+00",
+      "{\"BDR\": \"128\"}",
+      "ocd-bill/51a2786a-682f-4dd7-a229-f660df4555c9",
+      "HB 5",
+      "AN ACT relating to crimes and punishments.",
+      "{bill}",
+      "{\"Bail and Pretrial Release\",\"Boards and Commissions\",\"Bonds of Surety\",\"Charitable Organizations and Institutions\",\"Children and Minors\",\"Civil Actions\",\"Corrections Impact\",\"Corrections and Correctional Facilities, State\",Courts,\"Courts, Circuit\",\"Courts, District\",\"Courts, Family\",\"Crime Victims\",\"Crimes and Punishments\",\"Criminal Procedure\",\"Domestic Relations\",\"Drugs and Medicines\",\"Effective Dates, Delayed\",Explosives,\"Firearms and Weapons\",\"Jails and Jailers\",\"Judges and Court Commissioners\",\"Juries and Jurors\",\"Landlord and Tenant\",\"Local Mandate\",\"Motor Vehicles\",\"Police, State\",\"Probation and Parole\",Property,Prosecutors,\"Public Protection\",\"Public Safety\",\"Reports Mandated\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "9ae3ceae-ce0c-439d-b307-dfaa900ea100",
+      "2024-01-09T05:00:00+00:00",
+      "2024-04-12T04:00:00+00:00",
+      "delivered to Secretary of State (Acts Ch. 174)",
+      "2024-04-12T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d15f5c0e-4a4a-45cf-99ce-87a1fb552b89",
+        "Acts Chapter 174",
+        "",
+        "ocd-bill/51a2786a-682f-4dd7-a229-f660df4555c9",
+        "{}",
+        ""
+      ],
+      [
+        "d75cc16d-a5a4-4ea2-90a8-f0fb5b5e7fc5",
+        "Current/Final",
+        "",
+        "ocd-bill/51a2786a-682f-4dd7-a229-f660df4555c9",
+        "{}",
+        ""
+      ],
+      [
+        "5fbbb3f5-c73c-4b77-8f81-35f0019c822e",
+        "Introduced",
+        "",
+        "ocd-bill/51a2786a-682f-4dd7-a229-f660df4555c9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

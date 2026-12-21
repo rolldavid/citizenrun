@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:39:50.100235+00",
+      "2024-07-06 00:24:28.26049+00",
+      "{}",
+      "ocd-vote/067b8f76-9ea5-406e-8b58-67d7be16ccea",
+      "",
+      "house passage",
+      "{passage}",
+      "2024-02-01",
+      "pass",
+      "ocd-bill/b3aa629e-1c73-4ca2-8a69-75aeebf81b49",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/HB0101HVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c062bbcb-b2a8-4e66-92c7-8dfa16c67775",
+        "yes",
+        "57",
+        "ocd-vote/067b8f76-9ea5-406e-8b58-67d7be16ccea"
+      ],
+      [
+        "87a56ec0-cd7c-47f6-89d9-b02ec9123e8d",
+        "no",
+        "6",
+        "ocd-vote/067b8f76-9ea5-406e-8b58-67d7be16ccea"
+      ],
+      [
+        "606efef9-9275-4ba4-9b0b-e7678dbf587f",
+        "excused",
+        "5",
+        "ocd-vote/067b8f76-9ea5-406e-8b58-67d7be16ccea"
+      ],
+      [
+        "6b795104-ec4e-4b48-81be-dad7b358efad",
+        "absent",
+        "2",
+        "ocd-vote/067b8f76-9ea5-406e-8b58-67d7be16ccea"
+      ],
+      [
+        "a3927a6f-00b2-4779-aba7-bd8acf009e37",
+        "other",
+        "0",
+        "ocd-vote/067b8f76-9ea5-406e-8b58-67d7be16ccea"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-11 00:01:20.505687+00",
+      "2024-03-19 20:04:34.270974+00",
+      "{}",
+      "ocd-bill/b3aa629e-1c73-4ca2-8a69-75aeebf81b49",
+      "HB 101",
+      "FIREFIGHTER & EMERGENCY PEER SUPPORT ACT",
+      "{bill}",
+      "{\"HEALTH & HEALTH FACILITIES\",\"MENTAL HEALTH & DEV. DISABILITIES\",\"PUBLIC SAFETY (emergency services, etc.)\"}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-10",
+      "2024-03-19",
+      "action postponed indefinitely",
+      "2024-02-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4496c92c-7b83-4ae1-8ce3-ef3466f6b5b4",
+        "introduced version",
+        "",
+        "ocd-bill/b3aa629e-1c73-4ca2-8a69-75aeebf81b49",
+        "{}",
+        ""
+      ],
+      [
+        "25a133c8-c40b-467a-aa31-0d49c3c7cccf",
+        "Amendments in Context",
+        "",
+        "ocd-bill/b3aa629e-1c73-4ca2-8a69-75aeebf81b49",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

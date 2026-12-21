@@ -14,6 +14,7 @@
 // a nonpartisan ballot at the primary, a majority electing, with a runoff at the general election,
 // and qualify from the 84th day to noon of the 70th day before it. County pay is the chapter 145
 // formula of `flCountyPay` (D-317).
+import { chapter99Plan, writeInOfficer } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -335,7 +336,9 @@ function partisanTrack(
         ]
       : [],
     whereToFile:
-      track === 'write_in' ? computed('The qualifying officer', WRITE_IN) : period.officer,
+      track === 'write_in'
+        ? writeInOfficer(opensOn, period.officer, computed('The qualifying officer', WRITE_IN))
+        : period.officer,
     withdrawalDeadline: null,
   };
 }
@@ -490,6 +493,11 @@ function runPlan(
   filer: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (
+    filer === 'write_in' &&
+    (FL_COUNTY_PARTISAN_PLAN_TYPES as readonly string[]).includes(officeTypeId)
+  )
+    return chapter99Plan(on, 'ordinary', filer);
   if (on < SERVED_FROM) {
     return null;
   }

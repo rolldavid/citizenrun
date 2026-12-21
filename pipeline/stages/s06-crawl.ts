@@ -13,6 +13,12 @@ import { discoverSite, fetchPage, refusalOf, refusalReason } from '../crawlers/d
 import type { FetchedPage } from '../crawlers/discover.ts';
 import { readCrawlInputs } from '../crawlers/inputs.ts';
 import type { CrawlInputs } from '../crawlers/inputs.ts';
+import {
+  approvedSchoolPage,
+  storedSchoolShell,
+  renderedSchoolPage,
+} from '../crawlers/school-shell.ts';
+import { extractHtmlText } from '../crawlers/text-html.ts';
 import { indexRow, writePageIndex } from '../crawlers/page-index.ts';
 import { readBodyPage, readByCode } from '../crawlers/parsers/bodies/index.ts';
 import { HOST_PARSERS } from '../crawlers/parsers/index.ts';
@@ -34,6 +40,7 @@ import type { QueueEntry } from '../extract/queue.ts';
 import { S06_CRAWL_FILES } from '../extract/stage6-files.ts';
 import type { PageIndexRow, UnitRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { SCHOOL_ASSETS } from '../lib/fetch/school-page.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { prioritizeBodies, readPriorities } from '../ops/office-priority.ts';
@@ -132,6 +139,8 @@ type Counts = {
   body_recent: number;
   body_cooling: number;
   body_unseen: number;
+  school_shell_attempted: number;
+  school_shell_read: number;
 };
 
 const ALL_FIELDS: readonly ExtractionField[] = EXTRACTION_FIELDS;
@@ -205,6 +214,8 @@ class CrawlRun {
       body_recent: 0,
       body_cooling: 0,
       body_unseen: 0,
+      school_shell_attempted: 0,
+      school_shell_read: 0,
     };
   }
 
@@ -390,7 +401,12 @@ class CrawlRun {
     const selected = new Map(selectPages(pages).map((entry) => [entry.page.url, entry]));
     for (const page of pages) {
       const prior = this.inputs.previousIndex.get(page.url);
-      if (prior && isBodyReason(prior.reason) && refusalOf(page.result) !== null) continue;
+      if (
+        prior &&
+        isBodyReason(prior.reason) &&
+        (refusalOf(page.result) !== null || prior.reason.endsWith(':rendered'))
+      )
+        continue;
       const chosen = selected.get(page.url);
       if (chosen !== undefined) {
         await this.keep(page, { url: page.url, ...this.siteKept(key, chosen.kind) }, chosen.reason);
@@ -457,19 +473,45 @@ class CrawlRun {
    * `body_code:<role>` and goes to no model (T:1031); any other is kept for extraction as
    * `body:<role>`, a members page as a roster page. A refusal keeps the page's previous body row.
    */
-  async bodyPage(url: string, entry: BodyPageEntry) {
+  async bodyPage(url: string, entry: BodyPageEntry, schoolShell = false) {
     const unit = entry.body.unit_key;
     const prior = this.inputs.previousIndex.get(url);
     const previous = this.rows.get(url) ?? prior;
+    if (schoolShell) {
+      if (!prior || !(await storedSchoolShell(this.ctx.bucket, prior))) {
+        if (
+          prior?.checked_at &&
+          this.ctx.now.getTime() - Date.parse(prior.checked_at) < 7 * 86400000
+        )
+          return;
+        schoolShell = false;
+      } else this.counts.school_shell_attempted++;
+    }
     const fetched = await fetchPage(
       this.ctx,
-      { url, state: this.state, depth: 0, anchor: '' },
+      {
+        url,
+        state: this.state,
+        depth: 0,
+        anchor: '',
+        ...(schoolShell ? { schoolShell: true as const } : {}),
+      },
       previous,
     );
     this.counts.pages_fetched += 1;
     this.counts.body_pages += 1;
     if (prior === undefined) this.counts.body_unseen++;
     const page = fetched.page;
+    if (schoolShell) {
+      if (!renderedSchoolPage(url, page, fetched.html)) {
+        // Do not replace the previous receipt, refresh its date or retry
+        // the same failed render on the next registered catch-up.
+        this.refused.add(url);
+        this.counts.body_refused++;
+        return;
+      }
+      this.counts.school_shell_read++;
+    }
     if (page === null || refusalOf(page.result) !== null) this.refused.add(url);
     if (page === null) {
       return;
@@ -484,6 +526,18 @@ class CrawlRun {
       return;
     }
     if (page.kind === 'html' && fetched.html !== null) {
+      // A later HTTP-only pass sees the same empty shell. Keep the actual
+      // browser receipt at its original date until a registered refresh.
+      if (
+        !schoolShell &&
+        prior?.reason.endsWith(':rendered') &&
+        prior.jurisdiction_key === unit &&
+        fetched.html.includes('window.clientWorkStateTemp') &&
+        extractHtmlText(fetched.html) === ''
+      ) {
+        this.rows.set(url, prior);
+        return;
+      }
       const read = readBodyPage({
         url,
         html: fetched.html,
@@ -492,7 +546,13 @@ class CrawlRun {
       });
       if (readByCode(read)) {
         this.counts.body_code += 1;
-        this.setRow(page, unit, true, `${BODY_CODE_REASON}${entry.role}`, this.previousText(page));
+        this.setRow(
+          page,
+          unit,
+          true,
+          `${BODY_CODE_REASON}${entry.role}${schoolShell ? ':rendered' : ''}`,
+          this.previousText(page),
+        );
         this.built.add(url);
         return;
       }
@@ -504,7 +564,11 @@ class CrawlRun {
       return;
     }
     const selectedBefore = this.counts.selected;
-    await this.keep(page, { url, ...kept }, `${BODY_AI_REASON}${entry.role}`);
+    await this.keep(
+      page,
+      { url, ...kept },
+      `${BODY_AI_REASON}${entry.role}${schoolShell ? ':rendered' : ''}`,
+    );
     this.counts.body_ai += this.counts.selected - selectedBefore;
   }
 
@@ -600,9 +664,12 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       run.counts.no_offices = withSite.length - crawlable.length;
       const rosterUrls = run.rosterUrls();
       const bodies = await (deps.bodies ?? loadStateBodies)(ctx, state);
+      const ambiguousPages = new Set<string>();
       for (const body of bodies) {
         for (const page of body.pages) {
-          if (!run.bodyPages.has(page.url)) {
+          if (run.bodyPages.has(page.url)) {
+            ambiguousPages.add(page.url);
+          } else {
             run.bodyPages.set(page.url, { body, role: page.role });
           }
         }
@@ -791,7 +858,37 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       const attempted = new Set<string>();
       const failures = bodies.length ? await recentFailures(ctx, state) : new Map<string, string>();
       if (deps.registeredOnly) {
+        const render = new Set<string>();
+        if (ctx.env.PIPELINE_BROWSER === true) {
+          const candidates = [...run.bodyPages].filter(
+            ([url, entry]) =>
+              !ambiguousPages.has(url) &&
+              eligible.has(entry.body) &&
+              approvedSchoolPage(
+                entry.body,
+                entry.role,
+                url,
+                inputs.previousIndex.get(url),
+                ctx.today,
+              ),
+          );
+          if (candidates.length) {
+            const { loadBodiesRegisters } = await import('../crawl/bodies-discover.ts');
+            const rules = await loadBodiesRegisters();
+            for (const [url] of candidates) {
+              const host = new URL(url).hostname,
+                base = host.replace(/^www\./, '');
+              if (
+                [host, base, 'www.' + base, ...SCHOOL_ASSETS].every(
+                  (h) => !rules.excludedHosts.has(h) && rules.termsDecisions.get(h) !== 'refuse',
+                )
+              )
+                render.add(url);
+            }
+          }
+        }
         const { due, fresh, cooling } = registeredRotation({
+          render,
           scheduled,
           owners: run.bodyPages,
           listed: listedUrls,
@@ -810,7 +907,7 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           const entry = run.bodyPages.get(page.url);
           if (!entry || run.built.has(page.url) || attempted.has(page.url)) continue;
           attempted.add(page.url);
-          await run.bodyPage(page.url, entry);
+          await run.bodyPage(page.url, entry, render.has(page.url));
         }
       } else {
         if (run.counts.over_budget > 0 && reserveMs > 0) {

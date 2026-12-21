@@ -1,0 +1,172 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:09:12.464905+00",
+      "2024-09-28 00:09:12.464926+00",
+      "{}",
+      "ocd-vote/fb91d66c-cc67-4939-922a-5f8703ca382b",
+      "",
+      "(H) 3rd Reading Conference Committee Report Adopted",
+      "{}",
+      "2023-04-28T19:50:00+00:00",
+      "pass",
+      "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+      "dcccab22-04da-4be9-8096-f548cb7bea56",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0e1c48ab-3302-4633-89f3-4677bf54d536",
+        "yes",
+        "75",
+        "ocd-vote/fb91d66c-cc67-4939-922a-5f8703ca382b"
+      ],
+      [
+        "35291f62-fe8e-4f1f-a77b-d3af31c57b7b",
+        "no",
+        "24",
+        "ocd-vote/fb91d66c-cc67-4939-922a-5f8703ca382b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-06 02:20:20.131895+00",
+      "2024-09-27 23:39:19.998424+00",
+      "{\"bill_draft_number\": \"LC1379\"}",
+      "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+      "HB 185",
+      "Increase appropriation to MSU Fire Service Training School",
+      "{bill}",
+      "{\"Appropriations  (see also: State Finance)\",\"Colleges  (see also: University System)\",\"Fires and Fire Protection\",\"University System (see also:  Colleges)\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-11-20T17:06:24+00:00",
+      "2023-05-22T20:43:36+00:00",
+      "Chapter Number Assigned",
+      "2023-05-11T18:40:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 625, HB 185\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "07dda1c0-005c-42fa-ba79-da9c625eda4c",
+        "HB0185_1.pdf",
+        "",
+        "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+        "{}",
+        ""
+      ],
+      [
+        "b5685c31-7264-433a-ae7a-8aa4f776aff0",
+        "HB0185_2.pdf",
+        "",
+        "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+        "{}",
+        ""
+      ],
+      [
+        "38d3f975-c69e-423b-b421-ac871fed21f1",
+        "HB0185_3.pdf",
+        "",
+        "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+        "{}",
+        ""
+      ],
+      [
+        "084f619f-dc02-4d77-9135-a220576c8fed",
+        "HB0185_X.pdf",
+        "",
+        "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+        "{}",
+        ""
+      ],
+      [
+        "c01eb63b-1ad5-4023-bf50-e4ab0b91f8d3",
+        "HB0185.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+        "{}",
+        ""
+      ],
+      [
+        "06ae5296-bd05-4c3d-9905-bda188f20ac3",
+        "HB0185.002.001.pdf",
+        "",
+        "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+        "{}",
+        ""
+      ],
+      [
+        "4394fd1a-234e-44f2-bc32-88d836c2a884",
+        "HB0185.002.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+        "{}",
+        ""
+      ],
+      [
+        "5e0a4392-0955-4636-a29c-d3c57a9bcbdb",
+        "HB0185.002.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/d310898c-981f-4c0d-8062-e784a2b0a816",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

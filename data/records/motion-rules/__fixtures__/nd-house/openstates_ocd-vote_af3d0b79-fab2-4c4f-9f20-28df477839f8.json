@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-25 04:00:24.673461+00",
+      "2024-12-04 03:48:58.423263+00",
+      "{}",
+      "ocd-vote/af3d0b79-fab2-4c4f-9f20-28df477839f8",
+      "",
+      "Motion for Motions and Resolutions on SCR 4019",
+      "{passage}",
+      "2023-03-24T17:43:00+00:00",
+      "pass",
+      "ocd-bill/01af4bb5-30f5-435b-afc4-0eb56ea7ca3e",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "615d30ad-6b15-43ee-b314-b2393a201077",
+        "yes",
+        "60",
+        "ocd-vote/af3d0b79-fab2-4c4f-9f20-28df477839f8"
+      ],
+      [
+        "fa6611c8-304e-4988-92c0-c6400d77cb5f",
+        "no",
+        "27",
+        "ocd-vote/af3d0b79-fab2-4c4f-9f20-28df477839f8"
+      ],
+      [
+        "0817135f-cd00-43c2-9b7b-5e683bb98890",
+        "other",
+        "7",
+        "ocd-vote/af3d0b79-fab2-4c4f-9f20-28df477839f8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-09 07:22:44.233593+00",
+      "2024-04-27 03:42:38.108877+00",
+      "{}",
+      "ocd-bill/01af4bb5-30f5-435b-afc4-0eb56ea7ca3e",
+      "SCR 4019",
+      "A concurrent resolution to repeal section 10 of article X of the Constitution of North Dakota, which imposes a statewide property tax levy of one mill for support of the state medical center at the University of North Dakota; and to provide an effective date.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-02-16",
+      "2023-03-24",
+      "Second reading, failed to adopt yeas 40 nays 47",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "185f04f8-2b9e-4d54-973d-567088bc7bce",
+        "INTRODUCED",
+        "",
+        "ocd-bill/01af4bb5-30f5-435b-afc4-0eb56ea7ca3e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

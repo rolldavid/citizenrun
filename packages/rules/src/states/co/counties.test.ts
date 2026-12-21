@@ -368,3 +368,33 @@ describe('Colorado counties family rules', () => {
     }
   });
 });
+
+describe('Colorado partisan filing offices', () => {
+  const general: ContestRef = { kind: 'general', party: null, date: '2028-11-07' };
+  const primary: ContestRef = { kind: 'primary', party: 'republican', date: '2028-06-27' };
+  function offices(type: string, contest: ContestRef) {
+    return rules
+      .filingTracks({ office: { ...office(GILPIN_CLERK, 'county'), officeTypeId: type }, contest })
+      .map((t) => [t.track, t.whereToFile?.value, t.whereToFile?.citation.citation]);
+  }
+  it.each([
+    ['district-attorney', 'Colorado Secretary of State'],
+    ['county-commission', 'County clerk and recorder'],
+  ] as const)('separates petition and write-in evidence for %s', (type, name) => {
+    expect(offices(type, primary)).toEqual([
+      ['party_primary', name, 'C.R.S. 1-4-907'],
+      ['write_in', name, 'C.R.S. 1-4-1101(1)'],
+    ]);
+    expect(offices(type, general)).toEqual([
+      ['independent', name, 'C.R.S. 1-4-907'],
+      ['write_in', name, 'C.R.S. 1-4-1101(1)'],
+    ]);
+  });
+  it('does not apply to old cycles or unidentified rows', () => {
+    expect(trackOf(GENERAL_2026, 'independent').whereToFile).toBeNull();
+    expect(offices('county-row-other', general)).toEqual([
+      ['independent', undefined, undefined],
+      ['write_in', undefined, undefined],
+    ]);
+  });
+});

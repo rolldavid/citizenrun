@@ -1,0 +1,32 @@
+# DATA-records-daily (New Mexico). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 57th Legislature's sessions (the 2025 and 2026 Regular
+# Sessions and the two special sessions of 2025), read 2026-12-20. Own source: the Legislature's
+# votes folder for the session, which lists each measure's final House and Senate roll-call sheets
+# with the time each was posted, read 2026-12-20.
+state: NM
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:nm/government'
+  sessions:
+    - id: '2025'
+      name: '2025 Regular Session'
+      start: 2025-01-21
+      end: 2025-03-22
+    - id: '2025S1'
+      name: '2025 First Special Session'
+      start: 2025-10-01
+      end: 2025-10-10
+    - id: '2025S2'
+      name: '2025 Second Special Session'
+      start: 2025-11-10
+      end: 2025-11-17
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-20
+      end: 2026-02-19
+own_source:
+  host: www.nmlegis.gov
+  listing_url: 'https://www.nmlegis.gov/Sessions/26%20Regular/votes/'
+  format: pdf
+  parser: null
+  reason: "no parser yet: the session's votes folder lists one roll-call sheet per measure and chamber (HB0001HVOTE.PDF, HB0001SVOTE.PDF) with every member's mark, and the Senate's floor-amendment sheets beside them; each session has its own folder"
+chambers: [nm-house, nm-senate]

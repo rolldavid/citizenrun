@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-02 17:59:06.884057+00",
+      "2024-11-02 17:59:06.884081+00",
+      "{}",
+      "ocd-vote/fa5caaa9-fe76-4ebb-aff8-fcc4e60a5eeb",
+      "",
+      "Pass",
+      "{passage}",
+      "2023-06-14",
+      "pass",
+      "ocd-bill/73cdd2e0-e136-4750-aa88-5afda509b77c",
+      null,
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "0",
+      "HB100:1094143"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "12204394-c155-49bb-a1de-1050fabf3067",
+        "yes",
+        "65",
+        "ocd-vote/fa5caaa9-fe76-4ebb-aff8-fcc4e60a5eeb"
+      ],
+      [
+        "acc06443-c1db-430f-b56b-c18f62f898d8",
+        "no",
+        "28",
+        "ocd-vote/fa5caaa9-fe76-4ebb-aff8-fcc4e60a5eeb"
+      ],
+      [
+        "936df11e-67fb-486f-b2c5-ee854978acfd",
+        "absent",
+        "0",
+        "ocd-vote/fa5caaa9-fe76-4ebb-aff8-fcc4e60a5eeb"
+      ],
+      [
+        "c21fab48-7f70-4da2-b1d5-eb291b27bc1c",
+        "excused",
+        "0",
+        "ocd-vote/fa5caaa9-fe76-4ebb-aff8-fcc4e60a5eeb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-10 04:49:58.768829+00",
+      "2024-12-13 22:43:02.020384+00",
+      "{}",
+      "ocd-bill/73cdd2e0-e136-4750-aa88-5afda509b77c",
+      "HB 100",
+      "Enact the Chief Steven DiSario Act",
+      "{bill}",
+      "{Commerce,\"Housing and Real Property\"}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "2023-03-09",
+      "2023-06-21",
+      "Refer to Committee",
+      "2023-06-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a8f70e44-4a82-417f-8cc8-4a1cb8c9cbea",
+        "As Passed by the House",
+        "",
+        "ocd-bill/73cdd2e0-e136-4750-aa88-5afda509b77c",
+        "{}",
+        ""
+      ],
+      [
+        "ea789a8a-9120-489f-9c43-ba9e66cf3184",
+        "As Reported by the House Government Oversight Committee",
+        "",
+        "ocd-bill/73cdd2e0-e136-4750-aa88-5afda509b77c",
+        "{}",
+        ""
+      ],
+      [
+        "d13c32ef-e68b-4de0-89ac-f2c9dc75bbfc",
+        "As Introduced",
+        "",
+        "ocd-bill/73cdd2e0-e136-4750-aa88-5afda509b77c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -38,6 +38,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { writeInPlan } from './write-in-plan.ts';
 
 const STATE = 'MI';
 
@@ -59,6 +60,8 @@ export const MI_PRIMARY_PARTIES = ['democratic', 'republican'] as const;
 
 /** The office types whose run plan this part answers. */
 export const MI_STATEWIDE_RUN_PLAN_TYPES = [
+  'us-house',
+  'us-senate',
   'governor',
   'statewide-executive-other',
   'secretary-of-state',
@@ -500,7 +503,7 @@ function step(
  * A filer's plan: the petition is the filing, so collecting signatures runs to the filing deadline
  * with the petition's section as its note.
  */
-function filerPlan(petition: Citation): RunPlanTemplate {
+function filerPlan(petition: Citation, federal: boolean): RunPlanTemplate {
   return {
     state: STATE,
     validFrom: RULES_FROM,
@@ -509,8 +512,8 @@ function filerPlan(petition: Citation): RunPlanTemplate {
       step('choose_ballot_line', 'partisan', null, []),
       step('collect_signatures', 'signatures', 'closes_on', ['petition'], noteOf(petition)),
       step('prepare_declaration', 'always', 'closes_on', ['declaration']),
-      // No registration deadline relative to the filing deadline was read, so the step has no anchor.
-      step('register_committee', 'always', null, ['finance_registration']),
+      // State campaign registration does not supply federal committee instructions.
+      ...(federal ? [] : [step('register_committee', 'always', null, ['finance_registration'])]),
       step('pay_filing_fee', 'fee', 'closes_on', []),
       step('file_paperwork', 'always', 'closes_on', []),
       step('confirm_on_ballot', 'always', null, []),
@@ -556,16 +559,20 @@ function runPlan(
   ) {
     return null;
   }
+  if (kind === 'write_in' && officeTypeId !== 'statewide-executive-other') {
+    return writeInPlan(WRITE_IN);
+  }
+  const federal = officeTypeId === 'us-house' || officeTypeId === 'us-senate';
   const convention = MI_CONVENTION_TYPES.includes(officeTypeId);
   if (kind === null) {
     return convention ? conventionPlan() : null;
   }
   if (kind === 'party_primary') {
     const petition = PETITIONS.get(officeTypeId);
-    return convention || petition === undefined ? null : filerPlan(petition.deadline);
+    return convention || petition === undefined ? null : filerPlan(petition.deadline, federal);
   }
   if (kind === 'independent' && officeTypeId !== 'statewide-executive-other') {
-    return filerPlan(QUALIFYING_DEADLINE);
+    return filerPlan(QUALIFYING_DEADLINE, federal);
   }
   return null;
 }

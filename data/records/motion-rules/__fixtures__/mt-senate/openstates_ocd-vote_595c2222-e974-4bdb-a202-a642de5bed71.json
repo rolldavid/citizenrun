@@ -1,0 +1,220 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:00:35.916233+00",
+      "2024-09-28 00:00:35.916253+00",
+      "{}",
+      "ocd-vote/595c2222-e974-4bdb-a202-a642de5bed71",
+      "",
+      "(S) 2nd Reading Governor's Proposed Amendments Adopt Motion Failed",
+      "{}",
+      "2023-03-28T21:10:00+00:00",
+      "fail",
+      "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+      "80f58d65-92f1-4356-b84a-243b69ae0fc8",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "27297f77-a728-4fd3-8e8e-7e230b452445",
+        "yes",
+        "23",
+        "ocd-vote/595c2222-e974-4bdb-a202-a642de5bed71"
+      ],
+      [
+        "89513c15-8967-4117-8464-3b549fca78b0",
+        "no",
+        "27",
+        "ocd-vote/595c2222-e974-4bdb-a202-a642de5bed71"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-11-29 07:30:33.342339+00",
+      "2024-09-27 23:38:26.802009+00",
+      "{\"by_request_of\": \"Law and Justice Interim Committee\", \"bill_draft_number\": \"LC0282\"}",
+      "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+      "SB 6",
+      "Gen. revise laws related to conditional release of crim. commitment defendant",
+      "{bill}",
+      "{\"Criminal Procedure  (see also: Law Enforcement)\",\"Mental Illness or Incapacity  (see also: Institutions)\"}",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-08-31T17:20:01+00:00",
+      "2023-05-22T20:52:29+00:00",
+      "Chapter Number Assigned",
+      "2023-05-11T20:30:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 639, SB 6\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "07e78f23-4006-4367-90dd-ddb5c7d4e8d0",
+        "SB0006_1.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "2a177804-4095-4467-a51c-53cf35f6a379",
+        "SB0006_2.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "e21840ab-342d-4ae4-91dc-9542f7f22430",
+        "SB0006_3.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "fbd9e93d-17cf-4e78-bf41-6a611cb0f627",
+        "SB0006_4.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "507a18da-c279-4ff0-9ab9-ede2147726ac",
+        "SB0006_X.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "7d3fa9d0-9b87-4969-8dd2-c737d460ecd3",
+        "SB0006.001.001_Amendments-in-Context_final-full (1).pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "b388b7a6-4d8b-49f2-a043-c09125fd0aba",
+        "SB0006.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "f5709988-5542-4c5e-913b-f99c00cd0a61",
+        "SB0006.003.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "ff204a32-6b69-42df-bd1f-1435dbef4947",
+        "SB0006.003.003.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "c11853d3-e21a-4b18-b54d-3e715d903195",
+        "SB0006.003.003_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "14626927-b5e7-434c-acc6-de38d99f6ae0",
+        "SB0006.003.003_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "a8989d96-1cc5-4062-98fd-73ba16742a09",
+        "SB0006001SCS17720.slc.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "2e4ce8ca-b437-4a47-b7d3-8327130515b3",
+        "SB0006003CWH15062.hlc.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ],
+      [
+        "9b467536-b2b5-4b13-95b2-16237d8385ee",
+        "SB0006GovAmd.pdf",
+        "",
+        "ocd-bill/1e18e824-7260-476c-8774-54dc7ceef033",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

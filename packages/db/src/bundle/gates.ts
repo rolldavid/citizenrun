@@ -1,6 +1,9 @@
 import { posix } from 'node:path';
 import {
   BUNDLE_SCHEMA_VERSION,
+  SHRINK_MIN_PERCENT,
+  SHRINK_RETIRING,
+  SHRINK_ALL_ROWS,
   FILE_FIRST_REVISION,
   LOADER_SCHEMA_REVISION,
 } from '@citizenrun/shared';
@@ -22,35 +25,12 @@ import type { FullFile, SideFile } from './tables.ts';
 // The sanity gates of PIPE-loader-gates (CTL-30). Every statement binds the bundle id
 // and never builds SQL from a bundle value; table names come from the constants below.
 
-export const GATE_ORDER = [
-  'schema_compatible',
-  'pipeline_checks',
-  'checksums',
-  'schema_valid',
-  'shrink',
-  'references',
-  'reference_ids',
-  'deadlines_before_elections',
-  'personal_data',
-  'geometry',
-  'assets',
-] as const;
-export const SHRINK_MIN_PERCENT = 95; // PIPE-loader-gates
-export const SHRINK_RETIRING = [
-  'jurisdictions',
-  'districts',
-  'district_registrations', // D-942
-  'offices',
-  'elections',
-  'people',
-] as const;
-export const SHRINK_ALL_ROWS = [
-  'office_powers',
-  'filing_tracks',
-  'officeholders',
-  'results',
-  'forms',
-] as const; // forms are never retired: every live row counts
+export {
+  GATE_ORDER,
+  SHRINK_MIN_PERCENT,
+  SHRINK_RETIRING,
+  SHRINK_ALL_ROWS,
+} from '@citizenrun/shared';
 
 const DETAIL_ENTRIES = 20; // PIPE-loader-gates
 const DETAIL_MAX_CHARS = 2000; // T-data_bundles

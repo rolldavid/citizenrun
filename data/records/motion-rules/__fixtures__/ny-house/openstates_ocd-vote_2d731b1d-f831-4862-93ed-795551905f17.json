@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-13 01:32:11.059891+00",
+      "2026-11-01 03:33:51.382869+00",
+      "{}",
+      "ocd-vote/2d731b1d-f831-4862-93ed-795551905f17",
+      "",
+      "Assembly Vote",
+      "{passage}",
+      "2025-06-11T00:00:00-04:00",
+      "pass",
+      "ocd-bill/b7a82fb5-3b0a-4b10-b3b5-1058c5dfa05b",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "0",
+      "https://nyassembly.gov/leg/?bn=S01353&term=2025&Floor%26nbspVotes=Y&default_fld=&leg_video=Assembly Vote06/11/2025"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5e3a96f2-bdf9-4c93-96d4-693087e6153d",
+        "yes",
+        "96",
+        "ocd-vote/2d731b1d-f831-4862-93ed-795551905f17"
+      ],
+      [
+        "4d7286fc-c7ff-40c6-909d-cde1737d9403",
+        "no",
+        "50",
+        "ocd-vote/2d731b1d-f831-4862-93ed-795551905f17"
+      ],
+      [
+        "cc7eb0d9-2d2b-44cf-ac63-d9af39248fd2",
+        "absent",
+        "0",
+        "ocd-vote/2d731b1d-f831-4862-93ed-795551905f17"
+      ],
+      [
+        "86c130d9-5dc4-426c-b1e9-37c8ff6b4474",
+        "excused",
+        "4",
+        "ocd-vote/2d731b1d-f831-4862-93ed-795551905f17"
+      ],
+      [
+        "0fb2b3a5-50c9-4b6f-bd82-bf30faaaa0c1",
+        "not voting",
+        "0",
+        "ocd-vote/2d731b1d-f831-4862-93ed-795551905f17"
+      ],
+      [
+        "368ac1fb-4af8-4359-ade9-d40be98adb76",
+        "other",
+        "0",
+        "ocd-vote/2d731b1d-f831-4862-93ed-795551905f17"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-10 00:49:22.64098+00",
+      "2026-03-18 11:06:11.00532+00",
+      "{}",
+      "ocd-bill/b7a82fb5-3b0a-4b10-b3b5-1058c5dfa05b",
+      "S 1353",
+      "Establishes a right of action for claims arising out of coerced debts",
+      "{bill}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2025-01-09",
+      "2025-12-19",
+      "APPROVAL MEMO.85",
+      "2025-06-11",
+      "[{\"url\": \"https://www.nysenate.gov/legislation/laws/GBS/\", \"expires\": null, \"citation\": \"GBS § A29-HHH\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}, {\"url\": \"https://www.nysenate.gov/legislation/laws/GBS/\", \"expires\": null, \"citation\": \"GBS § A29-HHH\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}, {\"url\": \"https://www.nysenate.gov/legislation/laws/GBS/\", \"expires\": null, \"citation\": \"GBS § A29-HHH\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c0e7e75c-e127-4dc2-b00a-7805291dcca9",
+        "S1353",
+        "",
+        "ocd-bill/b7a82fb5-3b0a-4b10-b3b5-1058c5dfa05b",
+        "{}",
+        ""
+      ],
+      [
+        "3b48ada3-b752-48e3-980a-7b88bd4aefd3",
+        "S1353A",
+        "",
+        "ocd-bill/b7a82fb5-3b0a-4b10-b3b5-1058c5dfa05b",
+        "{}",
+        ""
+      ],
+      [
+        "fa78c0de-414e-46e1-b984-28161e34deb0",
+        "S1353B",
+        "",
+        "ocd-bill/b7a82fb5-3b0a-4b10-b3b5-1058c5dfa05b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

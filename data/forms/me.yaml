@@ -1,9 +1,11 @@
+# Archive only the two explicitly 2026 petitions. The consent forms have separate addresses.
 # Maine's official candidate forms (PIPE-forms, D-334): the Secretary of State's petitions and candidate's consent
 # forms, and the Commission on Governmental Ethics and Election Practices' candidate registration. Both offices
 # publish on www.maine.gov, which refuses automated requests, so every entry is link only until the owner seeds the
 # file. The Secretary of State's consent forms are one per office; offices whose form was not found have no entry,
 # and the declaration of write-in candidacy (one per office, 21-A M.R.S. 722-A) has none.
 - id: me-primary-petition
+  distribution: past-edition
   kind: petition
   title: 2026 Primary Petition
   office_types: &state_and_county
@@ -23,6 +25,7 @@
   source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/2026%20Primary%20Petition_1.pdf
   field_map: null
 - id: me-non-party-petition
+  distribution: past-edition
   kind: petition
   title: Non-Party General Petition 2026
   office_types: *state_and_county

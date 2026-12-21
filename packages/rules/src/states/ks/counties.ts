@@ -25,6 +25,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { affidavitPlan } from './write-in-plan.ts';
 
 export const KS_COUNTY_PARTISAN = 'ks_county_partisan';
 export const KS_COUNTY_NONPARTISAN = 'ks_county_nonpartisan';
@@ -387,6 +388,7 @@ function runPlan(
   if (track === 'party_primary') {
     return plan(PARTY_PETITION, DEADLINE);
   }
+  if (track === 'write_in') return affidavitPlan(on, WRITE_IN);
   if (track === 'independent') {
     return plan(INDEPENDENT_SIGNERS, null);
   }

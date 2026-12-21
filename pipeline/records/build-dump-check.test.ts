@@ -133,7 +133,7 @@ describe('records-dump-check', () => {
     await expect(retry('AK,AK')).rejects.toThrow(RangeError);
   });
 
-  it('offers a missing reader receipt only on a configured single-state repair of the same month', async () => {
+  it('offers a missing reader receipt only on explicit selections of reviewed readers from the same month', async () => {
     const bucket = createMemoryBucket();
     const current = entry(LOCATED.month, LOCATED.lastModified);
     await cursor(bucket, { CA: current, IA: current, NC: current });
@@ -141,7 +141,9 @@ describe('records-dump-check', () => {
       runDumpCheck(buildContext(bucket), { bodies, scope, locate: () => Promise.resolve(LOCATED) });
     expect(await checkScope('CA')).toEqual({ isNew: true, states: ['CA'] });
     expect(await checkScope('IA')).toEqual({ isNew: true, states: ['IA'] });
-    expect((await checkScope('IA,CA')).isNew).toBe(false);
+    expect((await checkScope('IA,CA')).isNew).toBe(true);
+    expect((await checkScope('CA,IA')).isNew).toBe(true);
+    await expect(checkScope('CA,IA,CA')).rejects.toThrow(RangeError);
     expect((await checkScope('CA,NC')).isNew).toBe(false);
     expect((await checkScope('NC')).isNew).toBe(false);
     expect(bucket.keys()).toEqual([recordsStateKey('dump-cursor.json')]);

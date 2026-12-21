@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:18:32.409448+00",
+      "2024-09-28 00:18:32.409478+00",
+      "{}",
+      "ocd-vote/c33598ee-a9be-4441-a4e7-c56520ca0134",
+      "",
+      "(H) Tabled in Committee",
+      "{}",
+      "2023-01-12T20:16:59+00:00",
+      "pass",
+      "ocd-bill/e6e2aaa1-7115-4048-bf77-b9ebc01497a3",
+      "c97b89a4-e1c0-4bc3-9a71-51e82eaefe09",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e87c0132-93ec-4ba3-8c20-b2e8bc749406",
+        "yes",
+        "15",
+        "ocd-vote/c33598ee-a9be-4441-a4e7-c56520ca0134"
+      ],
+      [
+        "78109c3b-6fa0-4549-8290-789ae1547d09",
+        "no",
+        "4",
+        "ocd-vote/c33598ee-a9be-4441-a4e7-c56520ca0134"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-14 07:11:46.691128+00",
+      "2024-09-27 23:29:16.546935+00",
+      "{\"by_request_of\": \"Department of Revenue\", \"bill_draft_number\": \"LC0420\"}",
+      "ocd-bill/e6e2aaa1-7115-4048-bf77-b9ebc01497a3",
+      "HB 127",
+      "Creating a combined beer and table wine distributor license",
+      "{bill}",
+      "{\"Alcohol and Drugs\",\"Revenue, State\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-09-19T14:35:11+00:00",
+      "2023-04-19T20:40:10+00:00",
+      "Chapter Number Assigned",
+      "2023-04-12T18:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 138, HB 127\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "feb1dc86-a1c5-497c-b0e3-37786d5a0f8e",
+        "HB0127_1.pdf",
+        "",
+        "ocd-bill/e6e2aaa1-7115-4048-bf77-b9ebc01497a3",
+        "{}",
+        ""
+      ],
+      [
+        "301942d1-7c23-4d8f-b764-1b4f075bdd33",
+        "HB0127_2.pdf",
+        "",
+        "ocd-bill/e6e2aaa1-7115-4048-bf77-b9ebc01497a3",
+        "{}",
+        ""
+      ],
+      [
+        "6fbb4e8b-f0df-4d22-b94f-66f975098e5d",
+        "HB0127_X.pdf",
+        "",
+        "ocd-bill/e6e2aaa1-7115-4048-bf77-b9ebc01497a3",
+        "{}",
+        ""
+      ],
+      [
+        "40345d11-d054-4917-a3d6-6dac94c5abad",
+        "HB0127.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/e6e2aaa1-7115-4048-bf77-b9ebc01497a3",
+        "{}",
+        ""
+      ],
+      [
+        "b1cf6da7-8d98-4c02-908e-53f4a73dc10e",
+        "HB0127.001.011_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/e6e2aaa1-7115-4048-bf77-b9ebc01497a3",
+        "{}",
+        ""
+      ],
+      [
+        "4c8362ea-5886-4f01-8d14-e3da6fc2f846",
+        "HB0127.001.011_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/e6e2aaa1-7115-4048-bf77-b9ebc01497a3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

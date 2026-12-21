@@ -405,8 +405,12 @@ describe('the job list', () => {
     expect(schema.safeParse({ ...postMedia, mediaId: 'not-a-uuid' }).success).toBe(false);
     expect(schema.safeParse({ ...postMedia, postId: SAMPLE_ID }).success).toBe(false);
     expect(schema.safeParse({ target: 'post_media' }).success).toBe(false);
-    // Message photos and person photos arrive with their paths in later milestones.
-    expect(schema.safeParse({ target: 'message', messageId: SAMPLE_ID }).success).toBe(false);
+    const message = { target: 'message', messageId: SAMPLE_ID };
+    expect(schema.parse(message)).toEqual(message);
+    expect(schema.safeParse({ ...message, messageId: 'not-a-uuid' }).success).toBe(false);
+    expect(schema.safeParse({ ...message, conversationId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ ...message, key: 'incoming/x.jpg' }).success).toBe(false);
+    // Person photos arrive with their path in a later milestone.
     expect(
       schema.safeParse({ target: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID })
         .success,
@@ -1200,14 +1204,17 @@ describe('the notification vocabularies', () => {
         sessionIds: Array.from({ length: 11 }, () => SAMPLE_ID),
       }).success,
     ).toBe(false);
-    expect(
-      NotifyPushSchema.safeParse({
-        kind: 'message',
-        messageId: SAMPLE_ID,
-        recipientId: SAMPLE_ID,
-        sessionIds: null,
-      }).success,
-    ).toBe(false);
+    const message = {
+      kind: 'message',
+      messageId: SAMPLE_ID,
+      recipientId: SAMPLE_ID,
+      sessionIds: null,
+    };
+    expect(NotifyPushSchema.parse(message)).toEqual(message);
+    expect(NotifyPushSchema.safeParse({ ...message, sessionIds: [SAMPLE_ID] }).success).toBe(true);
+    expect(NotifyPushSchema.safeParse({ ...message, recipientId: undefined }).success).toBe(false);
+    // A push payload never carries the text it shows.
+    expect(NotifyPushSchema.safeParse({ ...message, body: 'hello' }).success).toBe(false);
   });
 
   it('the notification queues are job names', () => {

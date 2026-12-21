@@ -70,6 +70,11 @@ government_types:
             source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH12/SECT33-1271/'
             quote: 'The board of trustees of each school district, including specially chartered districts, or designated representatives of such district, is hereby empowered to and shall, upon its own initiative or upon the request of a local education organization representing a majority of the professional employees, enter into a negotiation agreement with the local education organization or designated representatives of such organization.'
             citation: 'Idaho Code § 33-1271(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH7/SECT33-701/'
+            quote: 'To invest any money coming into the hands of the school district in investments permitted by section 67-1210, Idaho Code.'
+            citation: 'Idaho Code § 33-701(10), district trustees limited to investments under § 67-1210'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -158,6 +163,11 @@ government_types:
             source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH12/SECT33-1271/'
             quote: 'The board of trustees of each school district, including specially chartered districts, or designated representatives of such district, is hereby empowered to and shall, upon its own initiative or upon the request of a local education organization representing a majority of the professional employees, enter into a negotiation agreement with the local education organization or designated representatives of such organization.'
             citation: 'Idaho Code § 33-1271(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH7/SECT33-701/'
+            quote: 'To invest any money coming into the hands of the school district in investments permitted by section 67-1210, Idaho Code.'
+            citation: 'Idaho Code § 33-701(10), district trustees limited to investments under § 67-1210'
         pay:
           kind: 'none'
           amount_cents: 0

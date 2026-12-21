@@ -15,6 +15,7 @@ import {
   insertBookmark,
   insertComment,
   insertConsents,
+  insertConversation,
   insertCopyrightStrike,
   insertDataExport,
   insertDeclaration,
@@ -29,6 +30,7 @@ import {
   insertFilingTrack,
   insertFollow,
   insertLike,
+  insertMessage,
   insertModelVersion,
   insertModerationFlag,
   insertNotification,
@@ -160,6 +162,11 @@ export type EveryKindSocial = {
   /** The user's copyright strike. */
   strikeId: string;
   noticeRef: string;
+  /** The user's active conversation with the other user, and the request the user started with a third user. */
+  activeConversationId: string;
+  requestConversationId: string;
+  /** The other user's own text message in the active conversation. */
+  otherMessageId: string;
 };
 
 /** The variants of the scenario. */
@@ -330,6 +337,9 @@ export async function everyKindUsers(
       otherFlagId: '',
       strikeId: '',
       noticeRef: '',
+      activeConversationId: '',
+      requestConversationId: '',
+      otherMessageId: '',
     },
     feed: {
       snapshotId: '',
@@ -1144,6 +1154,33 @@ export async function everyKindFeed(build: EveryKindBuild): Promise<void> {
   build.forbidden.push(snapshot.id, event.sessionId, event.itemKey, feature.itemKey, seen.itemKey);
 }
 
+/**
+ * `conversations`, `conversation_members` and `messages`: an active conversation between the user
+ * and the other user with one text message from each, and a request the user started with a third
+ * user holding one text message from the user. The user row's cascade removes them all.
+ */
+export async function everyKindConversations(build: EveryKindBuild): Promise<void> {
+  const active = await insertConversation(build.db, {
+    users: [build.user.id, build.other.id],
+    status: 'active',
+  });
+  await insertMessage(build.db, { conversationId: active.id, senderId: build.user.id });
+  const theirs = await insertMessage(build.db, {
+    conversationId: active.id,
+    senderId: build.other.id,
+  });
+  const third = await insertUser(build.db, {}, { now: build.now });
+  const request = await insertConversation(build.db, {
+    users: [build.user.id, third.id],
+    status: 'request',
+    requestedBy: build.user.id,
+  });
+  await insertMessage(build.db, { conversationId: request.id, senderId: build.user.id });
+  build.social.activeConversationId = active.id;
+  build.social.requestConversationId = request.id;
+  build.social.otherMessageId = theirs.id;
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -1179,6 +1216,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindModerationFlags,
   everyKindCopyrightStrikes,
   everyKindFeed,
+  everyKindConversations,
 ];
 
 /**

@@ -8,7 +8,7 @@ import type { z } from 'zod';
 import { bucketKeys, recordsStateKey, selectionKey, versionMapKey } from '../lib/bucket.ts';
 import type * as DataFilesModule from '../lib/data-files.ts';
 import type { RecordsAliasesFile, RecordsBodyEntry } from '../lib/data-files.ts';
-import { makeFetcher, removeStateDirs } from '../lib/fetch/test-fakes.ts';
+import { makeFetcher, removeStateDirs, TestClock } from '../lib/fetch/test-fakes.ts';
 import { runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { dumpUrl } from '../sources/openstates-dump/range.ts';
@@ -692,7 +692,7 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
     expect((await report((await plain()).ctx, 'NC')).counts['source_url_upgraded']).toBeUndefined();
   });
 
-  it.each(['CA', 'IA', 'MD', 'OK'] as const)(
+  it.each(['CA', 'GA', 'IA', 'MA', 'MD', 'MS', 'NH', 'NM', 'OK', 'VA', 'VT'] as const)(
     'replays an unchanged %s dump once and only marks a committed stage',
     async (state) => {
       const lower = state.toLowerCase();
@@ -709,8 +709,24 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
           table.lines[i] = line.replaceAll('state:nc/', 'state:' + lower + '/');
         });
       }
+      const reviewed = ['NH', 'MA', 'GA'].includes(state);
+      const aliases = new Map<string, RecordsAliasesFile>();
+      const first = { source_name: 'Synthetic Alias', person: 'openstates:' + PERSON_X };
+      const second = { source_name: 'Other Fixture', person: 'openstates:' + PERSON_Z };
+      if (reviewed) {
+        const votes = excerptOf(excerpts, 'opencivicdata_personvote');
+        const match = (l: string) =>
+          field(votes, l, 'vote_event_id') === NC_SENATE_1 &&
+          field(votes, l, 'voter_id') === PERSON_X;
+        setField(votes, match, 'voter_name', first.source_name);
+        setField(votes, match, 'voter_id', '\\N');
+      }
       const dump = excerptDump(excerpts);
       const { bucket, fetcher } = await makeFetcher({
+        // Many range reads advance the fake clock by minutes during one real
+        // second. Start it before the lock folder's real mtime so a release
+        // in progress cannot be mistaken for a stale ownerless lock.
+        clock: new TestClock('2024-01-01T00:00:00Z'),
         handler: rangeHandler({ [dumpUrl('2026-11')]: dump }),
       });
       const { log } = captureLogger();
@@ -722,15 +738,21 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
         finished_at: '2026-12-01T00:00:00.000Z',
       };
       await bucket.putJson(cursor, { states: { [state]: old, NC: old } }, DumpCursorSchema);
-      const check = () => runDumpCheck(ctx, { bodies, scope: state });
+      const check = () => runDumpCheck(ctx, { bodies, aliases, scope: state });
       const read = async (runId: string, repair: boolean, dryRun = false) => {
         const stage = createRecordsOpenstatesStage(stubRecordsMethod(), {
           states: [state],
+          aliases,
           ...(repair ? { repairScope: state } : {}),
         });
         const result = await runStage(stage, { ...ctx, runId }, [state], { dryRun });
         return result.summaries[0]?.status;
       };
+      if (reviewed) {
+        expect((await check()).isNew).toBe(state === 'MA');
+        if (state !== 'MA') expect(await read('pending', true)).toBe('skipped');
+        aliases.set(state, [first, second]);
+      }
       expect((await check()).isNew).toBe(true);
       expect(await read('weekly', false)).toBe('skipped');
       const invalid = new Uint8Array(dump);
@@ -740,7 +762,11 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
         handler: rangeHandler({ [dumpUrl('2026-11')]: invalid }),
       });
       const failed = await runStage(
-        createRecordsOpenstatesStage(stubRecordsMethod(), { states: [state], repairScope: state }),
+        createRecordsOpenstatesStage(stubRecordsMethod(), {
+          states: [state],
+          aliases,
+          repairScope: state,
+        }),
         { ...ctx, runId: 'failed', fetcher: bad.fetcher },
         [state],
         { dryRun: false },
@@ -753,11 +779,33 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
       expect(await read('repair', true)).toBe('done');
       expect((await rollCallsOf(ctx, state)).length).toBeGreaterThan(0);
       expect((await bucket.getJson(cursor, DumpCursorSchema))?.states).toEqual({
-        [state]: { ...old, finished_at: NOW.toISOString() },
+        [state]: old,
         NC: old,
       });
       expect((await check()).isNew).toBe(false);
       expect(await read('repeat', true)).toBe('skipped');
+      if (reviewed) {
+        const linked = async () =>
+          (await memberVotesOf(ctx, state, NC_SENATE_1)).some((v) => v.person_key === first.person);
+        expect(await linked()).toBe(true);
+        aliases.set(state, [second, { ...first, source_name: '  Synthetic   Alias ' }]);
+        expect((await check()).isNew).toBe(false);
+        aliases.set(state, [second, { ...first, person: second.person }]);
+        expect((await check()).isNew).toBe(true);
+        aliases.set(state, [first]);
+        expect((await check()).isNew).toBe(true);
+        expect(await read('updated', true)).toBe('done');
+        expect((await check()).isNew).toBe(false);
+        aliases.clear();
+        expect((await check()).isNew).toBe(true);
+        await bucket.delete(['pipeline-state/records/dump-reader/' + lower + '.json']);
+        expect((await check()).isNew).toBe(true);
+        expect(await read('withdraw', true)).toBe('done');
+        expect(await linked()).toBe(false);
+        expect((await check()).isNew).toBe(false);
+        expect(await read('empty', true)).toBe('skipped');
+        aliases.set(state, [first]);
+      }
       await bucket.delete([bucketKeys.stageMeta(STAGE, state)]);
       expect((await check()).isNew).toBe(true);
     },

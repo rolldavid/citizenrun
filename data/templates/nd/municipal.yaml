@@ -531,7 +531,22 @@ government_types:
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
-        powers: []
+        powers:
+          - power: assessment-appeals
+            relevance: 3
+            source_url: https://ndlegis.gov/cencode/t57c09.pdf
+            quote: 'All complaints and grievances of residents of the township must be heard and decided by the board'
+            citation: 'N.D.C.C. 57-09-01 and 57-09-04. Supervisors sit as the equalization board. Nonresident complaints and late assessments go to the county.'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ndlegis.gov/cencode/t24c06.pdf
+            quote: 'The board of supervisors of any township may contract for and purchase, upon credit or otherwise, any road machinery, implements, or equipment'
+            citation: 'N.D.C.C. 24-06-02. Township road equipment purchases.'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://ndlegis.gov/cencode/t21c04.pdf
+            quote: 'The board shall take into consideration, in selecting and designating the depository or depositories, the condition of each financial institution'
+            citation: 'N.D.C.C. 21-04-01(1) and 21-04-05. The board selects public depositories.'
         pay: null
         pay_range: null
         benefits: null
@@ -579,7 +594,12 @@ government_types:
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://ndlegis.gov/cencode/t58c04.pdf
+            quote: 'the name of each person whose vote is received shall be kept by the clerk of the meeting.'
+            citation: 'N.D.C.C. 58-04-05 and 58-04-13. The clerk keeps the poll list at a ballot election. A substitute serves if the township clerk is absent.'
         pay: null
         pay_range: null
         benefits: null
@@ -626,7 +646,12 @@ government_types:
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://ndlegis.gov/cencode/t21c04.pdf
+            quote: 'promptly upon receipt of such funds, shall deposit the same in such depository.'
+            citation: 'N.D.C.C. 21-04-01(4), 21-04-03 and 21-04-04. The treasurer deposits funds with a designated depository.'
         pay: null
         pay_range: null
         benefits: null
@@ -679,7 +704,12 @@ government_types:
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
-        powers: []
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://ndlegis.gov/cencode/t57c09.pdf
+            quote: 'has been properly placed upon the assessment list and duly valued by the assessor.'
+            citation: 'N.D.C.C. 57-09-04 and 57-09-06. Assessor values are subject to equalization. Only applies where the office is elected.'
         pay: null
         pay_range: null
         benefits: null

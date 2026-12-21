@@ -1,0 +1,20 @@
+# DATA-records-daily (Michigan). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025-2026 Regular Session, read 2026-12-16; the dump
+# holds no row for the 2027-2028 session. Own source: the Legislature's journals page, which lists
+# each chamber's journal for every session day; each journal prints every roll call of the day with
+# its question and every member's vote, read 2026-12-16.
+state: MI
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:mi/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-08
+      end: 2026-12-31
+own_source:
+  host: legislature.mi.gov
+  listing_url: 'https://legislature.mi.gov/Legislature/Journals'
+  format: html
+  parser: null
+  reason: "no parser yet: the journals page lists each chamber's journal for every session day, and each journal prints the day's roll calls with the question put and every member's vote"
+chambers: [mi-house, mi-senate]

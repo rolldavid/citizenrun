@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-09 18:44:06.402312+00",
+      "2024-11-13 13:13:19.58302+00",
+      "{}",
+      "ocd-vote/22e78262-ff08-492d-a23a-f1224d0e0d15",
+      "",
+      "Question is on the adoption of committee amendment number 150.",
+      "{passage}",
+      "2024-03-14",
+      "pass",
+      "ocd-bill/878c2b64-d74f-497d-b731-38551e32cda2",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/senate/0910.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0612b69d-bb35-4327-b6a2-967c73c11918",
+        "yes",
+        "43",
+        "ocd-vote/22e78262-ff08-492d-a23a-f1224d0e0d15"
+      ],
+      [
+        "5ec172c0-247f-48af-9553-eb1121e8f575",
+        "no",
+        "0",
+        "ocd-vote/22e78262-ff08-492d-a23a-f1224d0e0d15"
+      ],
+      [
+        "4b339253-173d-482e-86cc-0971585c550e",
+        "not voting",
+        "1",
+        "ocd-vote/22e78262-ff08-492d-a23a-f1224d0e0d15"
+      ],
+      [
+        "35ff5ef4-a783-4670-a06a-c1fb3c66687f",
+        "excused",
+        "1",
+        "ocd-vote/22e78262-ff08-492d-a23a-f1224d0e0d15"
+      ],
+      [
+        "539be142-1cdc-4b0b-83e4-753d07426cc7",
+        "absent",
+        "2",
+        "ocd-vote/22e78262-ff08-492d-a23a-f1224d0e0d15"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-17 09:03:21.185865+00",
+      "2024-11-14 17:51:01.316927+00",
+      "{\"date_effective\": \"June 1, 2024, June 1, 2025, June 1, 2026, June 1, 2027, June 1, 2028\"}",
+      "ocd-bill/878c2b64-d74f-497d-b731-38551e32cda2",
+      "SB 361",
+      "Creation of a State Debt - Maryland Consolidated Capital Bond Loan of 2024, and the Maryland Consolidated Capital Bond Loans of 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, and 2023",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2024-01-17",
+      "2024-05-16",
+      "Approved by the Governor - Chapter 720",
+      "2024-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4e5e018a-9c10-4de1-aaa8-a766c2afdc08",
+        "First - Creation of a State Debt - Maryland Consolidated Capital Bond Loan of 2024, and the Maryland Consolidated Capital Bond Loans of 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, and 2023",
+        "",
+        "ocd-bill/878c2b64-d74f-497d-b731-38551e32cda2",
+        "{}",
+        ""
+      ],
+      [
+        "0830823c-12ae-4ccf-a5da-91654cad676a",
+        "Third - Creation of a State Debt - Maryland Consolidated Capital Bond Loan of 2024, and the Maryland Consolidated Capital Bond Loans of 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, and 2023",
+        "",
+        "ocd-bill/878c2b64-d74f-497d-b731-38551e32cda2",
+        "{}",
+        ""
+      ],
+      [
+        "36864481-8aae-4dcd-9c56-9904eb29879f",
+        "Enrolled - Creation of a State Debt - Maryland Consolidated Capital Bond Loan of 2024, and the Maryland Consolidated Capital Bond Loans of 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, and 2023",
+        "",
+        "ocd-bill/878c2b64-d74f-497d-b731-38551e32cda2",
+        "{}",
+        ""
+      ],
+      [
+        "357015e3-4806-4594-9067-35bbce391612",
+        "Chapter - Creation of a State Debt - Maryland Consolidated Capital Bond Loan of 2024, and the Maryland Consolidated Capital Bond Loans of 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, and 2023",
+        "",
+        "ocd-bill/878c2b64-d74f-497d-b731-38551e32cda2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

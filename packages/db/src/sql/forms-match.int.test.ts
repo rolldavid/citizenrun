@@ -90,6 +90,37 @@ describe('formsForDeclaration', () => {
     expect(await matchedIds(db, party.declaration.id)).toEqual([]);
   });
 
+  it('matches each supported ballot line of a shared blank once without crossing into write-ins', async () => {
+    const db = getTestDb();
+    const sourceUrl = 'https://example.test/primary.pdf';
+    const blank = (ballotLine: string) =>
+      insertForm(
+        db,
+        {
+          ballotLine,
+          sourceUrl,
+          sourceKey: `ZZ|${sourceUrl}#ballot-line=${ballotLine}`,
+          sha256: 'd'.repeat(64),
+        },
+        { now: NOW },
+      );
+    const first = await blank('party:alpha');
+    const second = await blank('party:beta');
+    const write = await insertForm(db, { ballotLine: 'write_in' }, { now: NOW });
+    expect(first.objectKey).toBe(second.objectKey);
+    for (const [line, expected] of [
+      ['party:alpha', [first.id]],
+      ['party:beta', [second.id]],
+      ['party:other', []],
+      ['independent', []],
+      [null, []],
+      ['write_in', [write.id]],
+    ] as const) {
+      const { declaration } = await declared(db, line);
+      expect(await matchedIds(db, declaration.id)).toEqual(expected);
+    }
+  });
+
   it('order', async () => {
     const db = getTestDb();
     const { typeId, jurisdictionId, declaration } = await declared(db);

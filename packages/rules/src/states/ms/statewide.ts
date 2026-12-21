@@ -30,6 +30,7 @@ import type {
   SignatureRule,
   TrackOut,
 } from '../../types.ts';
+import { publishedQualifyingStart } from './qualifying.ts';
 
 const STATE = 'MS';
 
@@ -872,7 +873,8 @@ function qualifyingTrack(
   return {
     track: kind,
     opensOn:
-      opens === null || rule.opensCitation === null ? null : computed(opens, rule.opensCitation),
+      publishedQualifyingStart(office, contest) ??
+      (opens === null || rule.opensCitation === null ? null : computed(opens, rule.opensCitation)),
     closesOn: closes,
     closesTime: computed('17:00', rule.timeCitation),
     petitionOpens: null,

@@ -16,7 +16,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { labelFingerprint } from './audit-promote.ts';
 import { auditRunPrefix, batchFile } from './audit-worksheets.ts';
 import { auditState } from './bodies.ts';
-import { RecordsScopeError, runRecordsBuild } from './build.ts';
+import { RecordsScopeError, runRecordsBatch, runRecordsBuild } from './build.ts';
 import type { RecordsBuildInputs } from './build-inputs.ts';
 import {
   buildContext,
@@ -191,6 +191,24 @@ export function recordsBuildCases(make: MakeBucket): void {
     expect(JSON.stringify(wa.position_claims)).not.toContain(WA_VOTES.passageB);
   });
 
+  it('checksums private state evidence and excludes it from the national row files', async () => {
+    const { bucket, inputs } = await home();
+    await runRecordsBuild(buildContext(bucket), 'WA', { inputs });
+    const meta = await readStageMeta(bucket, RECORDS_STAGE, 'WA');
+    const file = meta?.files.find((f) => f.name === 'state_floor_history');
+    expect(file?.rows).toBeGreaterThan(0);
+    const output = await readScopeOutput(buildContext(bucket), 'WA');
+    expect(output).not.toBeNull();
+    expect(output?.rows).not.toHaveProperty('state_floor_history');
+    expect(output?.reports.stateHistory).toBeUndefined();
+    await bucket.putBytes(
+      bucketKeys.stageOut(RECORDS_STAGE, 'WA', 'state_floor_history.ndjson.gz'),
+      Buffer.from('broken'),
+      'application/gzip',
+    );
+    expect(await readScopeOutput(buildContext(bucket), 'WA')).toBeNull();
+  });
+
   it('member votes of those roll calls only', async () => {
     const { bucket, inputs } = await home();
     await runRecordsBuild(buildContext(bucket), 'US', { inputs });
@@ -318,9 +336,20 @@ export function recordsBuildCases(make: MakeBucket): void {
     const { bucket, inputs } = await home();
     await runRecordsBuild(buildContext(bucket, { runId: 'fixture-good' }), 'US', { inputs });
     const good = await readStageMeta(bucket, RECORDS_STAGE, 'US');
-    const result = await runRecordsBuild(buildContext(bucket, { runId: 'fixture-bad' }), 'US', {
-      inputs: { ...inputs, audits: new Map([['us-house', auditFile('zz-stated-mismatch.yaml')]]) },
-    });
+    const attempts = await runRecordsBatch(
+      buildContext(bucket, { runId: 'fixture-bad' }),
+      ['US', 'WA'],
+      {
+        inputs: {
+          ...inputs,
+          audits: new Map([['us-house', auditFile('zz-stated-mismatch.yaml')]]),
+        },
+      },
+    );
+    expect(attempts).toHaveLength(1);
+    expect(await readStageMeta(bucket, RECORDS_STAGE, 'WA')).toBeNull();
+    const result = attempts[0];
+    if (!result) throw new Error('missing failure receipt');
     expect(result.checks.find((check) => check.name === 'audit_file:us-house')?.passed).toBe(false);
     const after = await readStageMeta(bucket, RECORDS_STAGE, 'US');
     expect(after?.run_id).toBe('fixture-good');

@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:40:15.725691+00",
+      "2024-07-06 00:24:19.893453+00",
+      "{}",
+      "ocd-vote/2700a6bd-7275-4b47-bb41-db9f0eb23813",
+      "",
+      "house passage",
+      "{passage}",
+      "2024-02-15",
+      "pass",
+      "ocd-bill/84d643b3-6875-4a69-9529-58e8274432fe",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/HJM001HVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3add9094-1d1b-4ede-ae93-32c9277972e5",
+        "yes",
+        "70",
+        "ocd-vote/2700a6bd-7275-4b47-bb41-db9f0eb23813"
+      ],
+      [
+        "acc24177-0e2f-4dca-a5c3-72c7b465cf63",
+        "no",
+        "0",
+        "ocd-vote/2700a6bd-7275-4b47-bb41-db9f0eb23813"
+      ],
+      [
+        "5dfe34af-9a78-4b24-b443-7db29bf8311a",
+        "excused",
+        "0",
+        "ocd-vote/2700a6bd-7275-4b47-bb41-db9f0eb23813"
+      ],
+      [
+        "bad3194a-8738-4763-b806-49e968a4a530",
+        "absent",
+        "0",
+        "ocd-vote/2700a6bd-7275-4b47-bb41-db9f0eb23813"
+      ],
+      [
+        "63e05835-891d-4722-83be-bbdfd73bf92b",
+        "other",
+        "0",
+        "ocd-vote/2700a6bd-7275-4b47-bb41-db9f0eb23813"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 18:01:17.380255+00",
+      "2024-03-19 20:00:47.880453+00",
+      "{}",
+      "ocd-bill/84d643b3-6875-4a69-9529-58e8274432fe",
+      "HJM 1",
+      "FOUR CORNERS FREIGHT RAIL LINE",
+      "{\"joint memorial\"}",
+      "{\"BUSINESS & INDUSTRY\",\"MEMORIALS, OTHER\"}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-12",
+      "2024-03-19",
+      "action postponed indefinitely",
+      "2024-02-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "28091bde-0d37-456c-9b64-868712c6dfeb",
+        "introduced version",
+        "",
+        "ocd-bill/84d643b3-6875-4a69-9529-58e8274432fe",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

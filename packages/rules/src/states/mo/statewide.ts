@@ -7,6 +7,8 @@
 // RSMo 115.453(4), the withdrawal day of RSMo 115.359, the state canvass of RSMo 115.511 and the run
 // plans. No section of the election code moves these dates off a weekend or a holiday, and each
 // falls on a fixed weekday that no Missouri holiday can take.
+import { OTHER_WAIVER, waiverNotice } from './fee-waiver.ts';
+import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -257,12 +259,6 @@ const INDIGENCE_STATEWIDE = cite(
   'If the person filing declaration of indigence is to be a candidate for statewide office, his petition shall be signed by the number of registered voters in the state equal to at least one-half of one percent of the total number of votes cast in the state for the office at the last election in which a candidate ran for the office.',
   '2020-08-28',
 );
-const INDIGENCE_OTHER = cite(
-  'RSMo 115.357.3',
-  SECTION_115_357,
-  'If the person filing a declaration of indigence is to be a candidate for any other office, the petition shall be signed by the number of registered voters in the district or political subdivision which is equal to at least one percent of the total number of votes cast for the office at the last election in which a candidate ran for the office.',
-  '2020-08-28',
-);
 const NO_FEE_INDEPENDENT = cite(
   'RSMo 115.357.4',
   SECTION_115_357,
@@ -344,17 +340,15 @@ function partyPrimary(office: OfficeRef, contest: ContestRef): TrackOut {
       cents === null
         ? []
         : [
-            {
-              kind: 'petition_in_lieu_of_fee',
-              signatures: computed<SignatureRule>(
-                {
-                  kind: 'percent_of_votes',
-                  percent: statewide ? 0.5 : 1,
-                  base: 'last_same_office',
-                },
-                statewide ? INDIGENCE_STATEWIDE : INDIGENCE_OTHER,
-              ),
-            },
+            statewide
+              ? {
+                  kind: 'petition_in_lieu_of_fee',
+                  signatures: computed<SignatureRule>(
+                    { kind: 'percent_of_votes', percent: 0.5, base: 'last_same_office' },
+                    INDIGENCE_STATEWIDE,
+                  ),
+                }
+              : OTHER_WAIVER,
           ],
     whereToFile: computed(SECRETARY, WHERE_DECLARED),
     // The eleventh Tuesday before the primary, a Tuesday: 77 days.
@@ -382,16 +376,6 @@ const STATEWIDE_SIGNATURES = cite(
   'RSMo 115.321.3',
   SECTION_115_321,
   'If an independent candidate is to be nominated for a statewide office, the petition shall be signed by at least ten thousand registered voters of the state.',
-  '1993-08-28',
-);
-/**
- * "The lesser of" two percent of the office's last vote and ten thousand: the stated number, the
- * most a candidate can be asked for (PIPE-rules-api), since the vote by district is not loaded.
- */
-const DISTRICT_SIGNATURES = cite(
-  'RSMo 115.321.4',
-  SECTION_115_321,
-  'If the independent candidate is to be nominated for a district or county office, the petition shall be signed by the number of registered voters in the district or county which is equal to at least two percent of the total number of voters who voted at the last election for candidates for the office being sought or is equal to ten thousand voters, whichever is less.',
   '1993-08-28',
 );
 
@@ -539,7 +523,7 @@ function step(
   return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note: stepNote };
 }
 
-function plan(): RunPlanTemplate {
+function plan(waiver: Citation | null = null): RunPlanTemplate {
   return {
     state: STATE,
     validFrom: RUN_PLAN_FROM,
@@ -549,7 +533,7 @@ function plan(): RunPlanTemplate {
       step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
       step('prepare_declaration', 'always', 'closes_on', ['declaration'], note(DECLARATION_NOTE)),
       step('register_committee', 'always', null, ['finance_registration'], note(COMMITTEE)),
-      step('pay_filing_fee', 'fee', 'closes_on', [], null),
+      step('pay_filing_fee', 'fee', 'closes_on', [], waiver ? note(waiver) : null),
       step('file_paperwork', 'always', 'closes_on', [], null),
       step('confirm_on_ballot', 'always', null, [], null),
     ],
@@ -575,6 +559,14 @@ function runPlan(
   if (on < RUN_PLAN_FROM || !MO_STATEWIDE_RUN_PLAN_TYPES.includes(officeTypeId)) {
     return null;
   }
+  if (track === 'independent') {
+    return independentPlan(
+      plan(),
+      STATEWIDE_TYPES.has(officeTypeId) ? STATEWIDE_SIGNATURES : DISTRICT_SIGNATURES,
+    );
+  }
+  if (track === 'party_primary')
+    return plan(waiverNotice(STATEWIDE_TYPES.has(officeTypeId) ? 'statewide' : 'other'));
   return PLAN_TRACKS.has(track) ? plan() : null;
 }
 

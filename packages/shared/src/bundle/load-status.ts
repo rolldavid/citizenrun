@@ -1,0 +1,76 @@
+import { z } from 'zod';
+import { IsoInstantSchema } from './common.ts';
+
+// The worker gates and the publisher's advisory comparison use the same thresholds.
+export const GATE_ORDER = [
+  'schema_compatible',
+  'pipeline_checks',
+  'checksums',
+  'schema_valid',
+  'shrink',
+  'references',
+  'reference_ids',
+  'deadlines_before_elections',
+  'personal_data',
+  'geometry',
+  'assets',
+] as const;
+export const SHRINK_MIN_PERCENT = 95; // PIPE-loader-gates
+export const SHRINK_RETIRING = [
+  'jurisdictions',
+  'districts',
+  'district_registrations', // D-942
+  'offices',
+  'elections',
+  'people',
+] as const;
+export const SHRINK_ALL_ROWS = [
+  'office_powers',
+  'filing_tracks',
+  'officeholders',
+  'results',
+  'forms',
+] as const; // forms are never retired: every live row counts
+
+// The poll worker owns this environment-local file. Never extend the strict loader.json
+// handshake with operational metadata. An unknown gate must never copy free text into a report.
+export const BUNDLE_LOAD_STATUS_KEY = 'bundles/index/load-status.json';
+export const SHRINK_TABLES = [...SHRINK_RETIRING, ...SHRINK_ALL_ROWS] as const;
+export const LOAD_KINDS = ['full', 'filings', 'records', 'money'] as const;
+const Edition = z.string().regex(/^\d{8}T\d{6}Z-(full|filings|records|money)$/);
+const failedNames = new Set<string>([
+  ...GATE_ORDER,
+  'load_failed',
+  ...SHRINK_TABLES.map((t) => 'shrink:' + t),
+]);
+export const FailedGateSchema = z.string().refine((name) => failedNames.has(name));
+const loadState = z
+  .strictObject({
+    kind: z.enum(LOAD_KINDS),
+    latest: Edition,
+    status: z.enum(['loading', 'loaded', 'held', 'rejected', 'reverted']),
+    failed_gate: FailedGateSchema.nullable(),
+    active: z
+      .strictObject({
+        version: Edition,
+        loaded_at: IsoInstantSchema,
+        rows: z.partialRecord(z.enum(SHRINK_TABLES), z.int().nonnegative()),
+      })
+      .nullable(),
+  })
+  .refine(
+    (row) =>
+      row.latest.endsWith('-' + row.kind) &&
+      (row.active === null || row.active.version.endsWith('-' + row.kind)) &&
+      (row.status === 'loaded') === (row.active?.version === row.latest) &&
+      (row.status !== 'loaded' || row.failed_gate === null) &&
+      (row.kind === 'full' || Object.keys(row.active?.rows ?? {}).length === 0),
+  );
+export const BundleLoadStatusSchema = z.strictObject({
+  checked_at: IsoInstantSchema,
+  loads: z
+    .array(loadState)
+    .max(LOAD_KINDS.length)
+    .refine((rows) => new Set(rows.map((r) => r.kind)).size === rows.length),
+});
+export type BundleLoadStatus = z.infer<typeof BundleLoadStatusSchema>;

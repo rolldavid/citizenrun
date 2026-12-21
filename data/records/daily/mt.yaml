@@ -1,0 +1,24 @@
+# DATA-records-daily (Montana). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025 and 2027 Regular Sessions, read 2026-12-20; the
+# Legislature meets in odd years. Own source: the Legislature's API, which its vote application
+# (votes.legmt.gov) reads for each bill's floor votes with every member's vote and the reading,
+# read 2026-12-20.
+state: MT
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:mt/government'
+  sessions:
+    - id: '2025'
+      name: '2025 Regular Session'
+      start: 2025-01-06
+      end: 2025-05-03
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-04
+      end: 2027-04-30
+own_source:
+  host: bearbeta.legmt.gov
+  listing_url: 'https://bearbeta.legmt.gov/bills/v1/votes/findByBillId?billId=1'
+  format: json
+  parser: null
+  reason: "no parser yet: the API gives each bill's floor votes by bill id, with every member's vote and the reading the vote was taken on, and its bill search gives the bill ids"
+chambers: [mt-house, mt-senate]

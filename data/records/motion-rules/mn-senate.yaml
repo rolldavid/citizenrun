@@ -1,0 +1,57 @@
+# DATA-records-motion-rules
+# "Laid on table" sets the measure aside until a motion takes it from the table; it does not
+# decide the measure and is a procedure vote.
+body: mn-senate
+version: '2026.1'
+rules:
+  - id: mn-senate-amendment
+    match: { question_pattern: '^(reconsidered an amendment|special order: amended)$' }
+    kind: amendment
+  - id: mn-senate-measure-laid-on-table
+    match: { question_pattern: '^laid on table$' }
+    kind: procedure
+  - id: mn-senate-taken-from-table
+    match:
+      { question_pattern: '^(taken from table|motion did not prevail to take from the table)$' }
+    kind: procedure
+  - id: mn-senate-withdraw-or-re-refer
+    match:
+      {
+        question_pattern: '^(withdrawn( and re-referred to .+)?|motions? did not prevail to (withdraw|strike from general orders|re-refer)\b.*)$',
+      }
+    kind: procedure
+  - id: mn-senate-committee-report-motion
+    match: { question_pattern: '^motion did not prevail to adopt committee report$' }
+    kind: procedure
+  - id: mn-senate-reconsider-third-reading
+    match: { question_pattern: '^motion did not prevail to reconsider third reading$' }
+    kind: procedure
+  - id: mn-senate-urgency-rules-suspension
+    match:
+      {
+        question_pattern: '^motion did not prevail for urgency, rules suspension, pursuant to rule [0-9.]+$',
+      }
+    kind: procedure
+  - id: mn-senate-conference-report-motion
+    match:
+      {
+        question_pattern: '^(senate adopted cc report and repassed bill|motion to reject cc report, did not prevail)$',
+      }
+    kind: procedure
+  - id: mn-senate-repassage
+    match:
+      {
+        question_pattern: '^(third reading repassed|bill repassed|senate concurred and repassed bill)$',
+      }
+    kind: passage
+  - id: mn-senate-third-reading-passed
+    match: { question_pattern: '^third reading passed( as amended)?$' }
+    kind: passage
+  - id: mn-senate-resolution-adopted
+    match:
+      {
+        question_pattern: '^adopted( as amended)?$',
+        measure_types: [resolution, concurrent_resolution],
+      }
+    kind: passage
+default: unknown

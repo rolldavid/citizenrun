@@ -851,7 +851,14 @@ legislature:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    pay: null
+    # The monthly component alone. Session and committee attendance vary by member.
+    pay:
+      kind: 'stipend'
+      amount_cents: 62800
+      period: 'month'
+      source_url: 'https://ndlegis.gov/cencode/t54c03.pdf'
+      quote: 'six hundred ten dollars through June 30, 2026, and six hundred twenty-eight dollars thereafter per month, paid monthly.'
+      citation: 'N.D.C.C. § 54-03-20(7)(a), fixed monthly compensation from July 1, 2026, excluding attendance and leadership payments'
     schedule: 'nd_senate'
     track_set: 'nd_partisan'
     powers: []
@@ -936,7 +943,14 @@ legislature:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    pay: null
+    # The monthly component alone. Session and committee attendance vary by member.
+    pay:
+      kind: 'stipend'
+      amount_cents: 62800
+      period: 'month'
+      source_url: 'https://ndlegis.gov/cencode/t54c03.pdf'
+      quote: 'six hundred ten dollars through June 30, 2026, and six hundred twenty-eight dollars thereafter per month, paid monthly.'
+      citation: 'N.D.C.C. § 54-03-20(7)(a), fixed monthly compensation from July 1, 2026, excluding attendance and leadership payments'
     schedule: 'nd_house'
     track_set: 'nd_partisan'
     powers: []

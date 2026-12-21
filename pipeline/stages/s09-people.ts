@@ -58,7 +58,8 @@ import type { MunicipalityPerson } from '../sources/openstates-municipalities.ts
 import { WikidataQueryError, currentHolders } from '../sources/wikidata.ts';
 import type { WikidataHolder } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
-import { buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
+import { serviceHistory } from './people/history.ts';
+import { PAST_COUNTS, buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
 import type { HoldersOutput } from './people/holders.ts';
 import {
   knownPartyEvidence,
@@ -423,6 +424,7 @@ async function resolvePeopleParty(
   state: string,
   built: HoldersOutput,
   parties: PartiesFile,
+  knownHolders: readonly BOfficeholder[],
 ): Promise<PartyStep> {
   const checks: Check[] = [];
   const datasets: Datasets = {};
@@ -433,7 +435,7 @@ async function resolvePeopleParty(
   const knownCheckedAt = Date.parse(finished) < ctx.now.getTime() ? finished : nowIso;
 
   const holderRows: BOfficeholder[] = [
-    ...((await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? []),
+    ...knownHolders,
     ...((await loadStageRows(ctx, 's02-coops', state, 'officeholders', BOfficeholderSchema)) ?? []),
     ...built.officeholders,
   ];
@@ -832,7 +834,11 @@ async function runState(
       : ((await loadStageRows(ctx, 's04-expand', state, 'offices', BOfficeSchema)) ?? []).filter(
           (office) => office.office_type_id === 'mayor',
         );
+  const knownHolders =
+    (await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? [];
+  const history = await serviceHistory(ctx, state, officeRefs, knownHolders, datasets);
   const merged = buildHolders({
+    ...(history ? { history } : {}),
     state,
     today: ctx.today,
     now: ctx.now,
@@ -858,7 +864,7 @@ async function runState(
     officeRefs,
     local: await localHeld(ctx, state),
   });
-  const party = await resolvePeopleParty(ctx, state, built, parties);
+  const party = await resolvePeopleParty(ctx, state, built, parties, knownHolders);
   Object.assign(datasets, party.datasets);
   const outcomes = await resolvePhotos(
     ctx,
@@ -905,6 +911,18 @@ async function runState(
         passed: true,
         detail: `roster_in_local=${count('roster_in_local')} roster_detailed=${count('roster_detailed')}`,
       },
+      ...(history
+        ? [
+            {
+              name: 'past_holders',
+              passed: true,
+              detail:
+                PAST_COUNTS.map((name) => name + '=' + count(name)).join(' ') +
+                ' district_matches=' +
+                String(history.overlap.size),
+            },
+          ]
+        : []),
       { name: 'party', passed: true, detail: party.detail },
       ...party.checks,
     ],

@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-04 11:38:28.409353+00",
+      "2026-11-19 08:02:53.424078+00",
+      "{}",
+      "ocd-vote/5b41f97d-440a-4d62-a446-8e6fae061aea",
+      "",
+      "Senate (As Introduced)",
+      "{passage}",
+      "2025-06-02T07:00:00+00:00",
+      "pass",
+      "ocd-bill/446fa99d-e9d9-4ffc-b1bf-e68d7a6cd217",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4c1e2f93-2816-4006-8a59-f07713a44c59",
+        "yes",
+        "13",
+        "ocd-vote/5b41f97d-440a-4d62-a446-8e6fae061aea"
+      ],
+      [
+        "cbb7a0e7-7584-4376-a87e-df4255e22ac8",
+        "no",
+        "8",
+        "ocd-vote/5b41f97d-440a-4d62-a446-8e6fae061aea"
+      ],
+      [
+        "33c5eb11-9cad-4e21-8f3b-9422dd234f58",
+        "excused",
+        "0",
+        "ocd-vote/5b41f97d-440a-4d62-a446-8e6fae061aea"
+      ],
+      [
+        "3dee6e74-efd5-4c19-8cb1-795d2cce4805",
+        "not voting",
+        "0",
+        "ocd-vote/5b41f97d-440a-4d62-a446-8e6fae061aea"
+      ],
+      [
+        "1c125778-e3c8-4f68-9591-e2c6ee11ef81",
+        "absent",
+        "0",
+        "ocd-vote/5b41f97d-440a-4d62-a446-8e6fae061aea"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-04 11:32:55.744246+00",
+      "2026-11-19 07:49:42.318403+00",
+      "{\"BDR\": \"BDR R-1258\"}",
+      "ocd-bill/446fa99d-e9d9-4ffc-b1bf-e68d7a6cd217",
+      "SCR 8",
+      "Amends the Joint Standing Rules of the Senate and Assembly for the 83rd Session of the Legislature. (BDR R-1258)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2025-06-02T07:00:00+00:00",
+      "2025-06-06T07:00:00+00:00",
+      "Enrolled and delivered to Secretary of State.\rFile No. 39.",
+      "2025-06-04T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8175003a-0643-4dd0-836b-8edcbec2d6ee",
+        "As Introduced",
+        "",
+        "ocd-bill/446fa99d-e9d9-4ffc-b1bf-e68d7a6cd217",
+        "{}",
+        ""
+      ],
+      [
+        "dedf5664-1525-4d55-81fe-199e3a46a9f8",
+        "As Enrolled",
+        "",
+        "ocd-bill/446fa99d-e9d9-4ffc-b1bf-e68d7a6cd217",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import type { BElection, BFilingTrack, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { election, office, track } from '../../../bundle/testing/rows.ts';
+import { election, jurisdiction, office, track } from '../../../bundle/testing/rows.ts';
 import { fixtureTemplates } from './__fixtures__/zz-editions.fixtures.ts';
 import { measureScope } from './measure.ts';
 import type { MeasureContext, ScopeRows } from './measure.ts';
@@ -204,5 +204,98 @@ describe('measureScope', () => {
       p95_days: 2,
       checked_after_as_of: 0,
     });
+  });
+});
+
+describe('official originals outside the hosted forms catalog', () => {
+  const council = { ...seat('mi-fixture-council'), partisan: false };
+  const unit = jurisdiction(council.jurisdiction_key, { kind: 'city', state: 'MI' });
+  const general = sourcedElection(council.slug);
+  const ordinary = sourcedTrack(general.source_key, {
+    rule_citation: 'MCL 168.381(4)',
+    source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-381',
+  });
+  const writeIn = sourcedTrack(general.source_key, {
+    track: 'write_in',
+    rule_citation: 'MCL 168.737a(1)',
+    source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-737a',
+  });
+  function measure(changes: Partial<ScopeRows> = {}) {
+    return measureScope(
+      scope({
+        state: 'MI',
+        jurisdictions: [unit],
+        offices: [council],
+        elections: [general],
+        tracks: [ordinary],
+        forms: [],
+        ...changes,
+      }),
+      CONTEXT,
+    ).ledger.run;
+  }
+  it('requires every other counting cell on the same route without changing hosted counts', () => {
+    const run = measure({ tracks: [ordinary, { ...writeIn, opens_on: null }] });
+    expect(run.official_links).toEqual({ matched: 2, offices: 1, supported: 1, additional: 1 });
+    expect(run.routes.supported).toBe(0);
+    expect(run.requirements['run.documents']?.usable).toBe(0);
+    expect(run.opportunities.by_status.supported).toBe(0);
+    expect(measure({ tracks: [{ ...ordinary, opens_on: null }] }).official_links).toEqual({
+      matched: 1,
+      offices: 1,
+      supported: 0,
+      additional: 0,
+    });
+    expect(measure({ tracks: [{ ...ordinary, fee_cents: null }] }).official_links?.supported).toBe(
+      0,
+    );
+  });
+  it('does not count an already hosted document or unmeasured forms as an additional route', () => {
+    const hosted = measure({ forms: scope({}).forms?.map((f) => ({ ...f, state: 'MI' })) ?? [] });
+    expect(hosted.routes.supported).toBe(1);
+    expect(hosted.official_links).toEqual({ matched: 1, offices: 1, supported: 1, additional: 0 });
+    expect(measure({ forms: null }).official_links?.additional).toBe(0);
+  });
+  it('rejects duplicate and conflicting joins even when the first row would match', () => {
+    for (const changes of [
+      { offices: [council, council] },
+      { offices: [{ ...council, placeholder: true }] },
+      { offices: [{ ...council, partisan: null }] },
+      { jurisdictions: [] },
+      { jurisdictions: [unit, unit] },
+      { jurisdictions: [{ ...unit, state: 'MN' }] },
+      { elections: [general, general] },
+      { elections: [{ ...general, deadline_conflict: [] }] },
+      { tracks: [ordinary, ordinary] },
+      { tracks: [ordinary, { ...ordinary, source_key: 'other' }] },
+      { tracks: [{ ...ordinary, source_url: SOURCE }] },
+    ])
+      expect(measure(changes).official_links?.matched).toBe(0);
+  });
+  it('uses the shared Minnesota and New York route rules as well', () => {
+    expect(
+      measure({
+        state: 'MN',
+        jurisdictions: [{ ...unit, state: 'MN' }],
+        tracks: [sourcedTrack(general.source_key)],
+      }).official_links?.supported,
+    ).toBe(1);
+    const ny = {
+      state: 'NY',
+      jurisdictions: [{ ...unit, state: 'NY' }],
+      offices: [{ ...council, partisan: true }],
+    };
+    const independent = sourcedTrack(general.source_key, {
+      track: 'independent',
+      rule_citation: 'N.Y. Election Law § 6-158(9)',
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-158',
+    });
+    expect(measure({ ...ny, tracks: [independent] }).official_links?.supported).toBe(1);
+    expect(
+      measure({
+        ...ny,
+        tracks: [{ ...independent, rule_citation: 'N.Y. Election Law § 15-108(8)' }],
+      }).official_links?.matched,
+    ).toBe(0);
   });
 });

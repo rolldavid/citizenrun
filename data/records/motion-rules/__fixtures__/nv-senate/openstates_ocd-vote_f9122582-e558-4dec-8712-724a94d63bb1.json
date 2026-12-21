@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 10:01:01.397012+00",
+      "2025-02-21 07:19:08.290846+00",
+      "{}",
+      "ocd-vote/f9122582-e558-4dec-8712-724a94d63bb1",
+      "",
+      "Senate (As Introduced)",
+      "{passage}",
+      "2023-02-23T08:00:00+00:00",
+      "pass",
+      "ocd-bill/d536e2ba-f9d4-4e7a-9419-029df3b2f7a5",
+      null,
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6cb821d1-945f-4918-8222-319196ad6553",
+        "yes",
+        "21",
+        "ocd-vote/f9122582-e558-4dec-8712-724a94d63bb1"
+      ],
+      [
+        "0c49b676-215f-4a36-9d83-9643aeb973a5",
+        "no",
+        "0",
+        "ocd-vote/f9122582-e558-4dec-8712-724a94d63bb1"
+      ],
+      [
+        "202451e0-69e4-458d-a993-0c2ff5da5329",
+        "excused",
+        "0",
+        "ocd-vote/f9122582-e558-4dec-8712-724a94d63bb1"
+      ],
+      [
+        "6a4365e4-4ec0-4f27-885b-f43f374fcc97",
+        "not voting",
+        "0",
+        "ocd-vote/f9122582-e558-4dec-8712-724a94d63bb1"
+      ],
+      [
+        "a814341b-b76a-4cfa-93ac-5dd1baf386ff",
+        "absent",
+        "0",
+        "ocd-vote/f9122582-e558-4dec-8712-724a94d63bb1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 06:10:04.272794+00",
+      "2024-11-07 09:55:09.649895+00",
+      "{\"BDR\": \"C-496\"}",
+      "ocd-bill/d536e2ba-f9d4-4e7a-9419-029df3b2f7a5",
+      "AJR 10-2021",
+      "Proposes to amend the Ordinance of the Nevada Constitution and the Nevada Constitution to remove language authorizing the use of slavery and involuntary servitude as a criminal punishment. (BDR C-496)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "2023-02-06T08:00:00+00:00",
+      "2023-03-02T08:00:00+00:00",
+      "Enrolled and delivered to Secretary of State.\rFile No. 10.",
+      "2023-03-01T08:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "58db862d-527f-4395-95a4-451e25f5db18",
+        "As Introduced",
+        "",
+        "ocd-bill/d536e2ba-f9d4-4e7a-9419-029df3b2f7a5",
+        "{}",
+        ""
+      ],
+      [
+        "d7f63fff-08da-44b7-a5ec-acd0f8f12f16",
+        "As Enrolled",
+        "",
+        "ocd-bill/d536e2ba-f9d4-4e7a-9419-029df3b2f7a5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

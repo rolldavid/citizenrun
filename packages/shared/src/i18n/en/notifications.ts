@@ -6,6 +6,11 @@ export const notifications = {
     deadlines: 'Filing deadlines',
     account: 'Your account',
   },
+  message: {
+    photo: 'Sent a photo.',
+    shared: 'Shared a card.',
+    generic: 'Sent you a message.',
+  },
   email: {
     footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
     footerAddress: '{{appName}}, {{postalAddress}}',

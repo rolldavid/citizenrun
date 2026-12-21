@@ -1,0 +1,216 @@
+# FY 2027 Appropriations Report p. 426. The source prints January 1 columns
+# for 2024 through 2027. The stored rate is the 2026 column. Expansion reads
+# 2027 directly from the same grounded row, never by adding a projected raise.
+schema_version: 1
+state: AZ
+entries:
+  - key: az-governor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9500000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Governor $95,000 $95,000 $95,000 $95,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Governor, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-secretary-of-state
+    office_types: ['secretary-of-state']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Secretary of State $70,000 $70,000 $70,000 $70,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Secretary of State, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-state-treasurer
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Treasurer $70,000 $70,000 $70,000 $70,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Treasurer, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-attorney-general
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Attorney General $90,000 $90,000 $90,000 $90,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Attorney General, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-superintendent
+    office_types: ['state-education-board']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superintendent-of-public-instruction$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 8500000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Superintendent of Public Instruction $85,000 $85,000 $85,000 $85,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Superintendent of Public Instruction, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-commissioner
+    office_types: ['utility-commission']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^corporation-commission$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7950000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Corporation Commissioners $79,500 $79,500 $79,500 $79,500'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Corporation Commissioners, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-mine-inspector
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-mine-inspector$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Mine Inspector $50,000 $50,000 $50,000 $50,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Mine Inspector, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-regular-justice
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22500000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Other Supreme Court Justices $205,000 $215,000 $225,000 $235,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Other Supreme Court Justices, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-appeals-judge
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-division-(?:1(?:-maricopa)?|2(?:-pima)?)-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Appellate Judges $190,000 $200,000 $210,000 $220,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Appellate Judges, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: az-superior-judge
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^superior-court-judge-(?:apache|cochise|coconino|gila|graham|greenlee|la-paz|maricopa|mohave|navajo|pima|pinal|santa-cruz|yavapai|yuma)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Superior Court Judges $180,000 $190,000 $200,000 $210,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Superior Court Judges, annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

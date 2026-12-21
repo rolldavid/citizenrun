@@ -1,0 +1,13 @@
+{
+  "url": "https://elections.delaware.gov/candidates/candidatelist/prim_fcddt_2026.html",
+  "fetchedAt": "2026-12-16T18:13:10.501Z",
+  "sha256": "05a52d1cdcd8915c397ffaf205747998136c54a0c9a3247fcb466e104e1e101b",
+  "originalSha256": "4342f18ed45389a4a3e190d46e24103c02699d3999b3d0563f02fd1aacdb2104",
+  "contentType": "text/html",
+  "transformations": [
+    "Keep the headings, captions, columns and filing details in static HTML. Remove navigation, scripts, links and encoded data.",
+    "Replace candidate cells with synthetic names and test-only contact details.",
+    "Retain candidate ordinals 1, 7, 10, 13, 16, 28, 72, 74 and blank school district rows.",
+    "Rename the first Status header to Result."
+  ]
+}

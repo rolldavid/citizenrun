@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-02 20:05:13.406011+00",
+      "2024-11-09 07:35:41.384381+00",
+      "{}",
+      "ocd-vote/722770e8-57a8-48d3-9fc7-a233c32a5c6e",
+      "",
+      "Passage, as amended",
+      "{passage}",
+      "2024-05-01",
+      "pass",
+      "ocd-bill/04a1b3bd-2518-41e4-aa14-1e1d0b6675e5",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF2476&session_number=0&year=2023&id=801"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4dd02323-70fb-4223-bcbf-732a69dc6a35",
+        "yes",
+        "68",
+        "ocd-vote/722770e8-57a8-48d3-9fc7-a233c32a5c6e"
+      ],
+      [
+        "f3788b39-e6d9-4c6f-aaa0-17c8768b3521",
+        "no",
+        "62",
+        "ocd-vote/722770e8-57a8-48d3-9fc7-a233c32a5c6e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-03 07:35:21.955937+00",
+      "2024-10-30 19:09:37.273031+00",
+      "{}",
+      "ocd-bill/04a1b3bd-2518-41e4-aa14-1e1d0b6675e5",
+      "HF 2476",
+      "Child protection, economic supports, housing and homelessness, child care licensing, and Department of Children, Youth, and Families provisions modified; reports required; and money appropriated.",
+      "{bill}",
+      "{\"Children-Child Care and Facilities\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-03-02",
+      "2024-05-03",
+      "Second reading",
+      "2024-05-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d525a05c-9521-4dcf-9398-9adcf242d923",
+        "Introduction",
+        "2023-03-02",
+        "ocd-bill/04a1b3bd-2518-41e4-aa14-1e1d0b6675e5",
+        "{}",
+        ""
+      ],
+      [
+        "a29453b2-e5bf-462e-84e1-cb11b1bb897d",
+        "1st Engrossment",
+        "2024-04-24",
+        "ocd-bill/04a1b3bd-2518-41e4-aa14-1e1d0b6675e5",
+        "{}",
+        ""
+      ],
+      [
+        "aa55cfd2-1902-42ac-b7ba-14345fca02af",
+        "2nd Engrossment",
+        "2024-04-26",
+        "ocd-bill/04a1b3bd-2518-41e4-aa14-1e1d0b6675e5",
+        "{}",
+        ""
+      ],
+      [
+        "2c9bc740-3952-4c1a-bf77-d2f504e28444",
+        "3rd Engrossment",
+        "2024-05-01",
+        "ocd-bill/04a1b3bd-2518-41e4-aa14-1e1d0b6675e5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

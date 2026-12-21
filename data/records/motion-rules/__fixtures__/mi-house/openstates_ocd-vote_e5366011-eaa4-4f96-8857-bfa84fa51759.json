@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:11:11.342545+00",
+      "2025-05-07 02:11:11.342571+00",
+      "{}",
+      "ocd-vote/e5366011-eaa4-4f96-8857-bfa84fa51759",
+      "",
+      "roll call Roll Call # 58 Yeas 56 Nays 51 Excused 0 Not Voting 3",
+      "{passage}",
+      "2023-04-13",
+      "pass",
+      "ocd-bill/2b4a4596-a7f4-4006-ada4-8cb6d699c807",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "48e10a18-dbe2-47c8-b641-b7c14561a052",
+        "yes",
+        "56",
+        "ocd-vote/e5366011-eaa4-4f96-8857-bfa84fa51759"
+      ],
+      [
+        "617f114d-3a26-4ee8-9cef-d66fa44a4d79",
+        "no",
+        "51",
+        "ocd-vote/e5366011-eaa4-4f96-8857-bfa84fa51759"
+      ],
+      [
+        "e12a9d23-821b-4695-9254-833f889542e8",
+        "other",
+        "0",
+        "ocd-vote/e5366011-eaa4-4f96-8857-bfa84fa51759"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-12 18:42:34.813496+00",
+      "2024-04-01 18:18:50.212273+00",
+      "{}",
+      "ocd-bill/2b4a4596-a7f4-4006-ada4-8cb6d699c807",
+      "HR 72",
+      "A resolution to condemn the April 7, 2023, order in the case Alliance for Hippocratic Medicine v. FDA and to denounce any and all efforts to limit access to abortion in Michigan and throughout the country.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-04-12",
+      "2023-04-13",
+      "roll call Roll Call # 58 Yeas 56 Nays 51 Excused 0 Not Voting 3",
+      "2023-04-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "99c1a264-e171-4fd5-ad22-62abc096419a",
+        "House Introduced Resolution",
+        "",
+        "ocd-bill/2b4a4596-a7f4-4006-ada4-8cb6d699c807",
+        "{}",
+        ""
+      ],
+      [
+        "06206efe-8c31-4d9c-ba8c-a1e20213ddb2",
+        "House Adopted Resolution",
+        "",
+        "ocd-bill/2b4a4596-a7f4-4006-ada4-8cb6d699c807",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

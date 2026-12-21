@@ -905,7 +905,7 @@
   official_hosts: [mgaleg.maryland.gov]
   sort: 1710
 - key: md-senate
-  name: Maryland Senate
+  name: Senate of Maryland
   tier: state
   scope: MD
   state: MD
@@ -968,13 +968,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.house.mi.gov/ContactUs/ClerksOffice
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-11
   minutes_url: null
-  official_hosts: [legislature.mi.gov, senate.michigan.gov]
+  official_hosts: [legislature.mi.gov, www.legislature.mi.gov, senate.michigan.gov]
   sort: 1830
 - key: mi-senate
   name: Michigan Senate
@@ -986,13 +986,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://senate.michigan.gov/information/general-information/
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-11
   minutes_url: null
-  official_hosts: [legislature.mi.gov, senate.michigan.gov]
+  official_hosts: [legislature.mi.gov, www.legislature.mi.gov, senate.michigan.gov]
   sort: 1840
 - key: mn-house
   name: Minnesota House of Representatives
@@ -1004,13 +1004,21 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.house.mn.gov/cco/cco.asp
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [www.revisor.mn.gov, www.house.mn.gov, www.senate.mn, www.leg.mn.gov]
+  official_hosts:
+    [
+      www.revisor.mn.gov,
+      www.house.mn.gov,
+      www.senate.mn,
+      www.leg.mn.gov,
+      www.house.leg.state.mn.us,
+      www.mnsenate.gov,
+    ]
   sort: 1910
 - key: mn-senate
   name: Minnesota Senate
@@ -1022,13 +1030,21 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.mnsenate.gov/departments/secretary/index.html
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [www.revisor.mn.gov, www.house.mn.gov, www.senate.mn, www.leg.mn.gov]
+  official_hosts:
+    [
+      www.revisor.mn.gov,
+      www.house.mn.gov,
+      www.senate.mn,
+      www.leg.mn.gov,
+      www.house.leg.state.mn.us,
+      www.mnsenate.gov,
+    ]
   sort: 1920
 - key: mo-house
   name: Missouri House of Representatives
@@ -1082,7 +1098,7 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [billstatus.ls.state.ms.us, www.legislature.ms.gov]
+  official_hosts: [billstatus.ls.state.ms.us, billstatus.lbo.ms.gov, www.legislature.ms.gov]
   sort: 2110
 - key: ms-senate
   name: Mississippi State Senate
@@ -1100,7 +1116,7 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [billstatus.ls.state.ms.us, www.legislature.ms.gov]
+  official_hosts: [billstatus.ls.state.ms.us, billstatus.lbo.ms.gov, www.legislature.ms.gov]
   sort: 2120
 - key: mt-house
   name: Montana House of Representatives
@@ -1118,7 +1134,7 @@
   stage_target: listed
   window_from: 2017-01-02
   minutes_url: null
-  official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov]
+  official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov, bearbeta.legmt.gov]
   sort: 2210
 - key: mt-senate
   name: Montana Senate
@@ -1136,7 +1152,7 @@
   stage_target: listed
   window_from: 2017-01-02
   minutes_url: null
-  official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov]
+  official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov, bearbeta.legmt.gov]
   sort: 2220
 - key: nd-house
   name: North Dakota House of Representatives
@@ -1154,7 +1170,7 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [ndlegis.gov]
+  official_hosts: [ndlegis.gov, www.ndlegis.gov, www.legis.nd.gov]
   sort: 2230
 - key: nd-senate
   name: North Dakota Senate
@@ -1172,7 +1188,7 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [ndlegis.gov]
+  official_hosts: [ndlegis.gov, www.ndlegis.gov, www.legis.nd.gov]
   sort: 2240
 - key: ne-legislature
   name: Nebraska Legislature
@@ -1238,13 +1254,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.njleg.state.nj.us/assembly-clerk
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-01
   minutes_url: null
-  official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us]
+  official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us, pub.njleg.state.nj.us]
   sort: 2410
 - key: nj-senate
   name: New Jersey Senate
@@ -1256,13 +1272,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.njleg.state.nj.us/senate-secretary
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-01
   minutes_url: null
-  official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us]
+  official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us, pub.njleg.state.nj.us]
   sort: 2420
 - key: nm-house
   name: New Mexico House of Representatives
@@ -1274,16 +1290,16 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.nmlegis.gov/Staff_Directory?Entity=House
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-01-01
+  window_from: 2017-01-17
   minutes_url: null
   official_hosts: [www.nmlegis.gov, nmlegis.gov]
   sort: 2510
 - key: nm-senate
-  name: New Mexico Senate
+  name: New Mexico State Senate
   tier: state
   scope: NM
   state: NM
@@ -1292,16 +1308,16 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.nmlegis.gov/Staff_Directory?Entity=Senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-01-01
+  window_from: 2017-01-17
   minutes_url: null
   official_hosts: [www.nmlegis.gov, nmlegis.gov]
   sort: 2520
 - key: nv-house
-  name: Nevada Assembly
+  name: Nevada State Assembly
   tier: state
   scope: NV
   state: NV
@@ -1310,7 +1326,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.leg.state.nv.us/assembly/about/contact-us/
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1319,7 +1335,7 @@
   official_hosts: [www.leg.state.nv.us, leg.state.nv.us]
   sort: 2610
 - key: nv-senate
-  name: Nevada Senate
+  name: Nevada State Senate
   tier: state
   scope: NV
   state: NV
@@ -1328,7 +1344,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.leg.state.nv.us/Senate/About
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1386,7 +1402,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-01-02
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.legislature.ohio.gov, legislature.ohio.gov, search-prod.lis.state.oh.us]
   sort: 2810
@@ -1404,7 +1420,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-01-02
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.legislature.ohio.gov, legislature.ohio.gov, search-prod.lis.state.oh.us]
   sort: 2820
@@ -1422,9 +1438,9 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-02-06
+  window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [www.oklegislature.gov, www.okhouse.gov]
+  official_hosts: [www.oklegislature.gov, www.okhouse.gov, webserver1.lsb.state.ok.us]
   sort: 2830
 - key: ok-senate
   name: Oklahoma State Senate
@@ -1440,9 +1456,9 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-02-06
+  window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [www.oklegislature.gov, www.okhouse.gov]
+  official_hosts: [www.oklegislature.gov, www.okhouse.gov, webserver1.lsb.state.ok.us]
   sort: 2840
 - key: or-house
   name: Oregon House of Representatives

@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-08 02:08:28.911946+00",
+      "2023-05-23 06:38:17.490016+00",
+      "{}",
+      "ocd-vote/e2ca37ab-05a6-487d-8eab-187595553869",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-03-07T06:00:00+00:00",
+      "pass",
+      "ocd-bill/a48225a2-f4b3-44d8-b8ee-b15a127efc3b",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/senate/0640051.pdf#SC560"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5ffe67b0-2e8c-4f39-966c-c96de557ebbb",
+        "yes",
+        "40",
+        "ocd-vote/e2ca37ab-05a6-487d-8eab-187595553869"
+      ],
+      [
+        "8f2cf37e-ff9c-482a-9cd2-4f2197ea9fba",
+        "no",
+        "11",
+        "ocd-vote/e2ca37ab-05a6-487d-8eab-187595553869"
+      ],
+      [
+        "8318dbe8-1731-4785-abee-5bb15ebef721",
+        "absent",
+        "0",
+        "ocd-vote/e2ca37ab-05a6-487d-8eab-187595553869"
+      ],
+      [
+        "863bb40c-2e9c-4c6e-9ab1-b08384cbe3f7",
+        "not voting",
+        "0",
+        "ocd-vote/e2ca37ab-05a6-487d-8eab-187595553869"
+      ],
+      [
+        "7089eaed-d008-48a3-a00c-c1125d81df70",
+        "other",
+        "1",
+        "ocd-vote/e2ca37ab-05a6-487d-8eab-187595553869"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-23 10:02:36.144579+00",
+      "2023-04-04 08:14:22.355409+00",
+      "{\"summary\": \"A CONCURRENT RESOLUTION SUSPENDING THE DEADLINES FOR THE PURPOSE OF REQUESTING THE DRAFTING, INTRODUCTION, CONSIDERATION AND PASSAGE OF A BILL ENTITLED \\\"AN ACT TO REQUIRE THE PUBLIC SERVICE COMMISSION TO MODIFY THE BOUNDARIES OF THE ELECTRIC SERVICE AREA OPERATED BY THE CITY OF HOLLY SPRINGS SUCH THAT ITS SERVICE AREA IS LIMITED TO THE CITY LIMITS OF HOLLY SPRINGS; TO AUTHORIZE CERTAIN ELECTRIC COOPERATIVES TO PROVIDE ELECTRIC SERVICE TO THOSE CUSTOMERS WHO WOULD HAVE BEEN SERVED BY THE CITY OF HOLLY SPRINGS UNDER THE DISTRICT'S PREVIOUS BOUNDARIES; AND FOR RELATED PURPOSES.\\\"\"}",
+      "ocd-bill/a48225a2-f4b3-44d8-b8ee-b15a127efc3b",
+      "SC 560",
+      "Suspend rules; introduction of bill to require Public Service Commission to change boundaries of certain utility district.",
+      "{\"concurrent resolution\"}",
+      "{Rules}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-02-22T06:00:00+00:00",
+      "2023-04-01T05:00:00+00:00",
+      "Died In Committee",
+      "2023-03-07T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f606aef4-467f-45fd-95ff-fd77048dcb7c",
+        "Current version",
+        "",
+        "ocd-bill/a48225a2-f4b3-44d8-b8ee-b15a127efc3b",
+        "{}",
+        ""
+      ],
+      [
+        "51492b06-82ac-4a3f-ac84-811eeaae10a4",
+        "As Introduced",
+        "",
+        "ocd-bill/a48225a2-f4b3-44d8-b8ee-b15a127efc3b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

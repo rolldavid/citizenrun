@@ -16,13 +16,21 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { retainEvidence, seatCoverage, seatSummary } from './collection/seat-coverage.ts';
+import type { HolderEvidence } from './collection/seat-coverage.ts';
+import { publishFormReport } from './collection/form-feedback.ts';
+import { publishAssignments } from './collection/holder-ledger.ts';
+import { holderSignals } from './collection/holder-signals.ts';
+import type { HolderSignals } from './collection/holder-signals.ts';
+import { combineRefresh, refreshCounts, refreshLine } from './collection/refresh.ts';
+import type { Evidence } from './collection/refresh.ts';
 import { publishLedger } from './collection/office-ledger.ts';
 import { reportResults } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
-import { bit, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
-import { ORDER_KEY, OrderSchema, workload } from './collection/work-order.ts';
+import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
@@ -90,6 +98,13 @@ const trackSchema = z.object({
 const holderSchema = officeKey.extend({
   person_key: SourceKeySchema,
   term_end: IsoDateSchema.nullish(),
+  seat_label: z.string().nullish(),
+  seat_up_next: z.boolean().nullish(),
+  term_limited: z.boolean().nullish(),
+  not_running: z.boolean().nullish(),
+  cash_on_hand_cents: z.int().nonnegative().nullish(),
+  cash_as_of: IsoDateSchema.nullish(),
+  cash_source_url: z.string().nullish(),
   since: IsoDateSchema.nullable(),
   until: IsoDateSchema.nullable(),
   field_meta: z
@@ -152,6 +167,7 @@ export function rankUnits(
   rows: readonly Gap[],
   scores: ReadonlyMap<string, number> = new Map(),
   linkLosses: ReadonlyMap<string, string | null> = new Map(),
+  oldest: ReadonlyMap<string, string> = new Map(),
 ): string[] {
   // Merge before sorting and capping. Do not change the underlying roster gap counts.
   const candidates = new Map(rows.map((row) => [row.unit, row]));
@@ -166,6 +182,7 @@ export function rankUnits(
       (a, b) =>
         (a.closing ?? '9999-12-31').localeCompare(b.closing ?? '9999-12-31') ||
         Number(linkLosses.has(b.unit)) - Number(linkLosses.has(a.unit)) ||
+        (oldest.get(a.unit) ?? '9999-12-31').localeCompare(oldest.get(b.unit) ?? '9999-12-31') ||
         Number(b.page) - Number(a.page) ||
         (scores.get(b.unit) ?? 0) - (scores.get(a.unit) ?? 0) ||
         b.missing - a.missing ||
@@ -174,7 +191,12 @@ export function rankUnits(
     .slice(0, 2000)
     .map((r) => r.unit);
 }
-export async function scanOffices(bucket: DataBucket, version: string, day: string) {
+export async function scanOffices(
+  bucket: DataBucket,
+  version: string,
+  day: string,
+  assignments?: HolderSignals,
+) {
   const today = IsoDateSchema.parse(day);
   const through = new Date(Date.parse(today) + 60 * 86400000).toISOString().slice(0, 10);
   const pin = await readManifest(bucket, version, BundleManifestSchema, 'full:manifest');
@@ -205,6 +227,8 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     places.set(row.source_key, row);
   }
   const proofs = new Set<string>();
+  const evidence = new Map<string, Evidence>();
+  const rosterProofs = new Map<string, Map<string, { digest: string; checked: string }>>();
   for await (const o of rows('offices', officeSchema)) {
     if (!o.placeholder) {
       for (const [column, field] of [
@@ -218,8 +242,13 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
           !source?.derived &&
           source?.checked_at &&
           source.source_url?.startsWith('https://')
-        )
-          proofs.add(fieldDigest(o.slug, field, value, source.source_url, source.checked_at));
+        ) {
+          const digest = fieldDigest(o.slug, field, value, source.source_url, source.checked_at);
+          proofs.add(digest);
+          const current = evidence.get(o.slug) ?? {};
+          current[field] = digest;
+          evidence.set(o.slug, current);
+        }
       }
     }
     if (!places.has(o.jurisdiction_key) || offices.has(o.slug))
@@ -255,29 +284,46 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     });
   }
   if (!offices.size) throw new Error('No published offices');
-  // Retain only distinct person keys and an evidence bit. Feed overlap is a reason to
+  // Retain only distinct person keys and their evidence level. Feed overlap is a reason to
   // check the office again. It cannot justify dropping a holder or increasing capacity.
   const certified = new Set<string>();
   const observations = new Map<string, Map<string, Observation>>();
-  const holders = new Map<string, Map<string, boolean>>(),
+  const capacity = seatCoverage();
+  const holders = new Map<string, Map<string, HolderEvidence>>(),
     independent = new Set<string>(),
     powers = new Set<string>(),
     margins = new Set<string>();
   for await (const h of rows('officeholders', holderSchema)) {
     if ((h.since !== null && h.since > today) || (h.until !== null && h.until < today)) continue;
-    if (!offices.has(h.office_key)) throw new Error('Unresolved holding');
-    const roster = holders.get(h.office_key) ?? new Map<string, boolean>();
+    const office = offices.get(h.office_key);
+    if (!office) throw new Error('Unresolved holding');
+    const state = places.get(office.unit)?.state;
+    if (!state) throw new Error('Unresolved holding jurisdiction');
+    assignments?.holder(h, office.type.startsWith('us-') ? 'federal' : state);
+    const roster = holders.get(h.office_key) ?? new Map<string, HolderEvidence>();
     holders.set(h.office_key, roster);
     const person = h.field_meta?.person;
     const sourced =
       Boolean(person?.source_url?.trim()) &&
       !person?.derived &&
-      !h.person_key.startsWith('irs990:') &&
-      (h.term_end == null || h.term_end >= today);
-    if (sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
-      proofs.add(evidenceDigest(h.office_key, h.person_key, person.source_url, person.checked_at));
+      !h.person_key.startsWith('irs990:');
+    const expired = h.term_end != null && h.term_end < today;
+    if (!expired && sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
+      const digest = evidenceDigest(
+        h.office_key,
+        h.person_key,
+        person.source_url,
+        person.checked_at,
+      );
+      proofs.add(digest);
+      const current =
+        rosterProofs.get(h.office_key) ?? new Map<string, { digest: string; checked: string }>();
+      const prior = current.get(h.person_key);
+      if (!prior || person.checked_at > prior.checked)
+        current.set(h.person_key, { digest, checked: person.checked_at });
+      rosterProofs.set(h.office_key, current);
     }
-    roster.set(h.person_key, sourced || roster.get(h.person_key) === true);
+    retainEvidence(roster, h.person_key, expired, sourced);
     if (h.field_meta?.person?.derived?.rule !== 'result_winner') independent.add(h.office_key);
   }
   for await (const p of rows('office_powers', powerSchema)) {
@@ -351,11 +397,7 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     types.set(o.type, byType);
     const people = holders.get(slug);
     const headcount = people?.size ?? 0;
-    const supported =
-      !o.placeholder &&
-      people !== undefined &&
-      headcount === o.seats &&
-      [...people.values()].every(Boolean);
+    const { complete: supported, missingEvidence } = capacity.add(state, o, people);
     const roster = !supported;
     const groups = observations.get(state) ?? new Map<string, Observation>();
     observations.set(state, groups);
@@ -378,11 +420,21 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
         (certified.has(slug) ? bit('certifiedOutcome') : 0) |
         (o.basics ? bit('nearBasics') : 0) |
         (o.threshold ? bit('nearThreshold') : 0);
+    const current = evidence.get(slug);
+    const rosterSources = rosterProofs.get(slug);
+    const fullProofs =
+      supported && !o.placeholder && rosterSources?.size === o.seats
+        ? [...rosterSources.values()].map((entry) => entry.digest)
+        : undefined;
     groups.set(slug, {
+      ...(current || fullProofs
+        ? { evidence: { ...current, ...(fullProofs ? { sourcedRoster: fullProofs } : {}) } }
+        : {}),
       unit: o.unit,
       district: o.district,
       type: o.type,
       due: o.closing,
+      missingEvidence,
       seats: o.seats,
       hits,
       page: o.page,
@@ -424,7 +476,18 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
   }
   if ((await manifestDigestNow(bucket, pin.key)) !== pin.sha256)
     throw new Error('Office scan edition changed');
-  return { version, asOf: today, states, types, gaps, places, proofs, observations };
+  return {
+    version,
+    asOf: today,
+    fullDigest: pin.sha256,
+    capacity,
+    states,
+    types,
+    gaps,
+    places,
+    proofs,
+    observations,
+  };
 }
 
 // Integer ceiling keeps small populations in scope. A missing cohort has no target.
@@ -495,11 +558,17 @@ export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
 
 export async function publishPriorities(ctx: RunContext, version: string, day: string) {
   const { bucket } = ctx;
-  const { states, types, gaps, places, proofs, observations } = await scanOffices(
-    bucket,
-    version,
-    day,
-  );
+  const assignments = holderSignals(day);
+  const {
+    states,
+    types,
+    gaps,
+    places,
+    proofs,
+    observations,
+    fullDigest,
+    capacity: seats,
+  } = await scanOffices(bucket, version, day, assignments);
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
   const lines = [
@@ -516,6 +585,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   ];
   const order: Work[] = [];
   const reports: string[] = [];
+  let reviewOffices = 0,
+    reviewNames = 0;
+  const refresh = refreshCounts();
   let planned = 0,
     paths = 0,
     recovering = 0;
@@ -532,6 +604,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     }
     let scores: ReadonlyMap<string, number> = new Map();
     let linkLosses: ReadonlyMap<string, string | null> = new Map();
+    let pagesDue: ReadonlyMap<string, string> = new Map();
+    let rostersDue: ReadonlyMap<string, string> = new Map();
     const offices = observations.get(code);
     if (offices) {
       try {
@@ -541,11 +615,17 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
-          const ledger = await publishLedger(bucket, feedback.plan, offices);
+          const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
+          reviewOffices += feedback.capacity.size;
+          for (const check of feedback.capacity.values()) reviewNames += check.listed;
+          combineRefresh(refresh, ledger.refresh);
           planned += ledger.offices;
           paths = ledger.paths;
           recovering += ledger.losses;
           linkLosses = ledger.linkLosses;
+          pagesDue = ledger.body;
+          rostersDue = ledger.roster;
+          order.push(...ledger.order);
           const ranked = new Map(feedback.scores);
           for (const [unit, score] of ledger.scores)
             ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
@@ -554,7 +634,6 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           incomplete.push(code);
           ctx.log.warn('collection.office_ledger_unavailable', { state: code });
         }
-        order.push(...workload(feedback.plan));
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
       } catch {
         // A missing or damaged method ledger cannot block evidence collection or erase its history.
@@ -565,12 +644,18 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     if (code === 'US') continue;
     if (offices) {
       try {
-        await publishDiscovery(bucket, code, version, day, discoveryUnits(offices, scores));
+        await publishDiscovery(
+          bucket,
+          code,
+          version,
+          day,
+          discoveryUnits(offices, scores, pagesDue),
+        );
       } catch {
         ctx.log.warn('collection.discovery_unavailable', { state: code });
       }
     }
-    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses);
+    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses, rostersDue);
     await bucket.putJson(
       priorityKey(code),
       { version, asOf: day, state: code, units },
@@ -578,7 +663,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     );
     lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
   }
-  if (!unavailable.length && order.length) {
+  if (!unavailable.length && !incomplete.length && !missing.length && order.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version)
@@ -591,18 +676,30 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   const federal = states.get('US');
   if (federal) lines.push('| ' + ['US', ...Object.values(federal), 0].join(' | ') + ' |');
   if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
-  lines.push('', typeBreakdown(types));
+  lines.push('', ...seatSummary(seats), '', typeBreakdown(types));
   lines.push(
     '',
     '### Office-level collection',
     '',
+    refreshLine(refresh),
+    '',
     String(planned) +
       ' modeled offices have instructions for ' +
       String(paths) +
-      ' checks apiece. The publication measures 15 signals. Other checks need separate evidence and applicability review. ' +
+      ' checks apiece. The publication measures ' +
+      String(fields.length) +
+      ' office signals. Other checks need separate evidence and applicability review. ' +
       String(recovering) +
       ' offices have a previously observed signal to recover. Schedules suggest when to review a source. They do not send messages, authorize spending or confirm a fetch.',
   );
+  if (reviewOffices)
+    lines.push(
+      '',
+      String(reviewOffices) +
+        ' offices need a seat-count or district review. Their pages listed ' +
+        String(reviewNames) +
+        ' names across the affected groups. Each group lists more names than its modeled capacity. None of these signals establishes an assignment or changes the seat count.',
+    );
   if (incomplete.length || unavailable.length)
     lines.push(
       '',
@@ -652,5 +749,23 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       '',
       'Collection feedback unavailable for ' + unavailable.join(', ') + '. Default order used.',
     );
+  try {
+    lines.push(
+      '',
+      await publishAssignments(bucket, version, fullDigest, day, observations, assignments),
+    );
+  } catch {
+    ctx.log.warn('collection.assignment_evidence_unavailable');
+    lines.push(
+      '',
+      'Officeholder evidence unavailable. The last verified report is retained. Check the people, records and money editions before comparing coverage.',
+    );
+  }
+  try {
+    lines.push('', await publishFormReport(ctx, version, day, fullDigest, observations));
+  } catch {
+    ctx.log.warn('collection.forms_unavailable');
+    lines.push('', 'Filing form reconciliation unavailable. The last verified report is retained.');
+  }
   return { markdown: lines.join('\n') + '\n', missing, unavailable };
 }

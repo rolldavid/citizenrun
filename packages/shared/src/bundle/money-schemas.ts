@@ -411,6 +411,10 @@ export const BMoneyScopeSchema = z
     check(ctx, !federal || s.cycles.every(isEvenCycle), 'a federal cycle is even');
   });
 
+// FEC instructs PACs to report a void on Form 3X, Schedule B, line 23 as a
+// negative entry. A period, including either component, can net below zero.
+// https://www.fec.gov/help-candidates-and-committees/filing-pac-reports/voided-contributions/
+// Only per-filing checks are signed. Donor totals and receipts retain their own constraints.
 export const RawFilingSchema = z
   .strictObject({
     file_number: z.int().min(1),
@@ -418,11 +422,11 @@ export const RawFilingSchema = z
     coverage_from: IsoDateSchema,
     coverage_through: IsoDateSchema,
     amends: z.int().min(1).nullable(),
-    line23_cents: NonNegCentsSchema,
-    rows_cents: NonNegCentsSchema,
+    line23_cents: CentsSchema,
+    rows_cents: CentsSchema,
     rows: z.int().min(0),
-    own_cents: NonNegCentsSchema,
-    earmark_cents: NonNegCentsSchema,
+    own_cents: CentsSchema,
+    earmark_cents: CentsSchema,
   })
   .refine(
     (f) => f.own_cents + f.earmark_cents === f.rows_cents,

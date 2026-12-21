@@ -1,0 +1,33 @@
+{
+  "kind": "derived",
+  "sha256": "cff02afefef19e43a35600136619b72ca29e07891fdbc4f4b4696e120d79a6e4",
+  "contentType": "application/json",
+  "description": "California Elections Data Archive Table 2.1, November 2024. Contest headings matched to the 2026 Census government units. Combine with results-sources.json for the Alameda County unit.",
+  "inputs": [
+    {
+      "dataset": "ca-ceda-city-results",
+      "edition": "2024-11-05"
+    },
+    {
+      "dataset": "ca-ceda-school-results",
+      "edition": "2024-11-05"
+    },
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    },
+    {
+      "fixture": "pipeline/stages/contests/__fixtures__/history/results-sources.json",
+      "sha256": "68f01a1913afbba366ee7a0e25ab212c737f116ed5314894da1e76baff60e01c"
+    }
+  ],
+  "tool": {
+    "commit": "1e4857213225d0d2c9126e23e89e4576558e5f06",
+    "paths": [
+      "pipeline/sources/state-results/ca-ceda.ts",
+      "pipeline/stages/contests/resolve.ts",
+      "pipeline/stages/contests/rules.ts",
+      "data/local-contests.yaml"
+    ]
+  }
+}

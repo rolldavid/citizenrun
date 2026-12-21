@@ -104,10 +104,10 @@ export async function createReport(
     );
     // index: reports_reporter_target_key
     const inserted = await tx.execute<{ id: string }>(
-      sql`insert into reports (id, reporter_id, target_type, target_id, reason, note, context,
+      sql`insert into reports (id, reporter_id, target_type, target_id, reason, note,
                                reporter_addr_hash, counts_toward_hide, status, created_at)
           values (${newId()}, ${viewer.userId}, ${target.type}, ${target.id}, ${body.reason},
-                  ${note}, null, ${addrHash}, ${counts}, 'open', ${now}::timestamptz)
+                  ${note}, ${addrHash}, ${counts}, 'open', ${now}::timestamptz)
           on conflict on constraint reports_reporter_target_key do nothing
           returning id`,
       'objects',

@@ -445,6 +445,21 @@ describe('loadMoneyBundle gates', () => {
       );
     });
 
+    it('applies the same line 23 tolerance to a net void as a positive disbursement', async () => {
+      const signed = (amount: number, tolerance: number | null) =>
+        withChange(world, (rows) => {
+          replaceRow(rows, 'money_filers', conduit, (row) => ({
+            ...row,
+            raw_filings: [{ ...rawFiling(amount), line23_cents: -600_000 }],
+            tolerance_bp: tolerance,
+          }));
+        });
+      await expectLoaded(signed(-600_000, null));
+      await expectLoaded(signed(-599_400, 10));
+      await expectRejected({ rows: signed(-599_399, 10) }, 'money_gate_03');
+      await expectRejected({ rows: signed(-599_999, null) }, 'money_gate_03');
+    });
+
     it('rejects a complete filer more than 0.1% from its summary and passes the boundary', async () => {
       await expectRejected(
         {

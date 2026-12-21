@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 08:12:39.772142+00",
+      "2024-11-19 19:23:01.002327+00",
+      "{}",
+      "ocd-vote/88a5b1d2-0675-4571-b096-4fc13e841ccf",
+      "",
+      "Suspend House Rules",
+      "{passage}",
+      "2023-03-22",
+      "pass",
+      "ocd-bill/d00d2a7b-cbd7-416c-9bfe-e3c95a4e5e30",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/House/HB2289_VOTES.HTM#486"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cc9b762f-8083-4cff-bb53-17f7d36a1219",
+        "yes",
+        "77",
+        "ocd-vote/88a5b1d2-0675-4571-b096-4fc13e841ccf"
+      ],
+      [
+        "6d4c89b5-640e-486e-9927-766af14e4196",
+        "no",
+        "4",
+        "ocd-vote/88a5b1d2-0675-4571-b096-4fc13e841ccf"
+      ],
+      [
+        "2037a498-4331-44ca-bb6b-835f26f3e844",
+        "excused",
+        "20",
+        "ocd-vote/88a5b1d2-0675-4571-b096-4fc13e841ccf"
+      ],
+      [
+        "8ab019d5-d0f7-4887-8fc0-64eb7e865b52",
+        "other",
+        "0",
+        "ocd-vote/88a5b1d2-0675-4571-b096-4fc13e841ccf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 15:11:46.986619+00",
+      "2024-10-07 19:42:24.070481+00",
+      "{}",
+      "ocd-bill/d00d2a7b-cbd7-416c-9bfe-e3c95a4e5e30",
+      "HB 2289",
+      "Revenue and taxation; state and local taxes; procedures; administration; Oklahoma Tax Commission; effective date; emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-02-06",
+      "2023-05-01",
+      "Approved by Governor 04/28/2023",
+      "2023-04-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3b60a301-fb37-43c8-9f99-338c7014585c",
+        "Introduced",
+        "",
+        "ocd-bill/d00d2a7b-cbd7-416c-9bfe-e3c95a4e5e30",
+        "{}",
+        ""
+      ],
+      [
+        "7bafd66b-11d0-4178-a72a-4efbc964871a",
+        "Floor (House)",
+        "",
+        "ocd-bill/d00d2a7b-cbd7-416c-9bfe-e3c95a4e5e30",
+        "{}",
+        ""
+      ],
+      [
+        "0d2ae3f7-3f03-4fac-97d5-345635b5f2b3",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/d00d2a7b-cbd7-416c-9bfe-e3c95a4e5e30",
+        "{}",
+        ""
+      ],
+      [
+        "750e634f-c249-47b5-99b6-8dce5c588515",
+        "Engrossed",
+        "",
+        "ocd-bill/d00d2a7b-cbd7-416c-9bfe-e3c95a4e5e30",
+        "{}",
+        ""
+      ],
+      [
+        "eb6f720b-a8f2-461e-ae94-e43f7779997a",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/d00d2a7b-cbd7-416c-9bfe-e3c95a4e5e30",
+        "{}",
+        ""
+      ],
+      [
+        "f7c6ae02-9cc9-473c-9958-408814dc477c",
+        "1 Floor Amendment by PFEIFFER (UNTIMELY FILED)",
+        "",
+        "ocd-bill/d00d2a7b-cbd7-416c-9bfe-e3c95a4e5e30",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -440,7 +440,7 @@ describe('Idaho statute pass, merged', () => {
   });
 
   it("schools: a Melba trustee's powers, term start and pay", () => {
-    // 33-801, 33-802, 33-1271(1); the term from noon on January 1 (33-501(1)); no compensation
+    // 33-701, 33-801, 33-802, 33-1271(1); the term from noon on January 1 (33-501(1)); no compensation
     // (33-507(1)).
     const run = capture('schools');
     const trustee = officeByTitle(
@@ -451,6 +451,7 @@ describe('Idaho statute pass, merged', () => {
     expect(powersOf(run, trustee.slug)).toEqual([
       ['property-tax-levy', 2, `${LAW}/idstat/Title33/T33CH8/SECT33-802/`],
       ['public-employee-bargaining', 2, `${LAW}/idstat/Title33/T33CH12/SECT33-1271/`],
+      ['public-fund-investment', 2, `${LAW}/idstat/Title33/T33CH7/SECT33-701/`],
       ['school-governance', 3, `${LAW}/idstat/Title33/T33CH8/SECT33-801/`],
     ]);
     expect([
@@ -515,10 +516,14 @@ describe('Idaho statute pass, merged', () => {
       'party:ID:16061:democratic',
       'Lewis County Democratic Party Precinct Committeeman',
     );
-    // The party committee is outside the pass (Q4 item 1): its type's defaults, with no quote.
+    // The committee selects its county chair under § 34-502. No verified
+    // appointment duty is carried forward from the generic precinct type.
     expect(powersOf(run, office.slug)).toEqual([
-      ['party-nominations', 3, null],
-      ['poll-worker-appointments', 2, null],
+      [
+        'party-nominations',
+        3,
+        'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH5/SECT34-502/',
+      ],
     ]);
   });
 });

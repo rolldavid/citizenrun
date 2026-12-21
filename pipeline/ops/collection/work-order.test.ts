@@ -45,6 +45,15 @@ describe('matrix work order', () => {
       'WI',
     ]);
   });
+  it('handles missed refresh dates after urgent closing dates and losses, ahead of gap size', async () => {
+    const ctx = await fixture([
+      { ...base, gap: 9999 },
+      { ...base, state: 'NC', gap: 1, outstanding: '2026-11-03' },
+      { ...base, state: 'WA', loss: 1 },
+      { ...base, state: 'WI', deadlines: [day] },
+    ]);
+    expect(await orderFor(ctx, 'local', states)).toEqual(['WI', 'WA', 'NC', 'KY']);
+  });
   it('keeps the second closing date when the first has passed', async () => {
     const ctx = await fixture(
       rows.map((r) => (r.state === 'WA' ? { ...r, deadlines: [day, '2026-12-18'] } : r)),

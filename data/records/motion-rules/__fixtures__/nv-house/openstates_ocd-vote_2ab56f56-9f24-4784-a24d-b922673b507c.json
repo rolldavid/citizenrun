@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-15 11:44:06.009969+00",
+      "2025-02-21 09:19:11.357118+00",
+      "{}",
+      "ocd-vote/2ab56f56-9f24-4784-a24d-b922673b507c",
+      "",
+      "Assembly (As Introduced)",
+      "{passage}",
+      "2023-05-18T07:00:00+00:00",
+      "pass",
+      "ocd-bill/772516fa-0e14-478e-b21d-c0445081ffa2",
+      null,
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fcaddfe1-fb66-4dac-9dff-fdd344015436",
+        "yes",
+        "34",
+        "ocd-vote/2ab56f56-9f24-4784-a24d-b922673b507c"
+      ],
+      [
+        "8337a5c2-bddf-4e01-80e3-661e6fbd2037",
+        "no",
+        "7",
+        "ocd-vote/2ab56f56-9f24-4784-a24d-b922673b507c"
+      ],
+      [
+        "d9f96186-7f34-49eb-8289-b9e55423587b",
+        "excused",
+        "1",
+        "ocd-vote/2ab56f56-9f24-4784-a24d-b922673b507c"
+      ],
+      [
+        "17bc75a6-e8f1-4bdc-aefe-7437eea6883b",
+        "not voting",
+        "0",
+        "ocd-vote/2ab56f56-9f24-4784-a24d-b922673b507c"
+      ],
+      [
+        "3da8f402-6034-4fe5-8aec-f964c734c29b",
+        "absent",
+        "0",
+        "ocd-vote/2ab56f56-9f24-4784-a24d-b922673b507c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-06 20:09:52.905957+00",
+      "2023-06-23 03:20:56.879631+00",
+      "{}",
+      "ocd-bill/772516fa-0e14-478e-b21d-c0445081ffa2",
+      "SJR 7-2021",
+      "Proposes to amend the Nevada Constitution to remove the constitutional provisions governing the election and duties of the Board of Regents of the State University and to authorize the Legislature to provide by statute for the governance of the State University and for the auditi... +",
+      "{bill}",
+      "{}",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "2023-02-03T08:00:00+00:00",
+      "2023-05-22T07:00:00+00:00",
+      "Enrolled and delivered to Secretary of State.\rFile No. 23.",
+      "2023-05-19T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5061af80-f1f1-490a-9e9a-4569ac74d7be",
+        "As Introduced",
+        "",
+        "ocd-bill/772516fa-0e14-478e-b21d-c0445081ffa2",
+        "{}",
+        ""
+      ],
+      [
+        "17b40c81-85b0-410b-938b-6ccb038c6f46",
+        "As Enrolled",
+        "",
+        "ocd-bill/772516fa-0e14-478e-b21d-c0445081ffa2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

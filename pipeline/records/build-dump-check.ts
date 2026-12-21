@@ -2,7 +2,7 @@
 // Open States monthly dump the next run would read is new for any pilot state. Read-only: the one
 // request is the located dump's range request; nothing is written.
 import { loadRecordsFiles } from '../lib/data-files-records.ts';
-import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
+import type { RecordsAliasesFile, RecordsBodyEntry } from '../lib/data-files-records.ts';
 import { recordsStateKey } from '../lib/bucket.ts';
 import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -14,6 +14,7 @@ import { DumpCursorSchema } from './rows.ts';
 export type DumpCheckOptions = {
   /** A manual retry checks only the listed Open States bodies. */
   readonly scope?: string;
+  readonly aliases?: ReadonlyMap<string, RecordsAliasesFile>;
   /** `bodies.yaml`'s entries; the repository's when absent. */
   readonly bodies?: readonly RecordsBodyEntry[];
   /** Finds the dump; `locateDump` when absent. */
@@ -37,16 +38,14 @@ export function openstatesStates(bodies: readonly RecordsBodyEntry[], scope?: st
 
 /**
  * `isNew` when the cursor entry of at least one listed state is missing or differs from the
- * located dump in `dump_month` or `last_modified`, or an explicit CA repair needs the new reader.
+ * located dump in `dump_month` or `last_modified`, or an explicit scope needs a reviewed reader or alias correction.
  */
 export async function runDumpCheck(
   ctx: RunContext,
   opts: DumpCheckOptions = {},
 ): Promise<{ isNew: boolean; states: string[] }> {
-  const states = openstatesStates(
-    opts.bodies ?? loadRecordsFiles(repoRoot()).bodies ?? [],
-    opts.scope,
-  );
+  const files = opts.bodies ? undefined : loadRecordsFiles(repoRoot());
+  const states = openstatesStates(opts.bodies ?? files?.bodies ?? [], opts.scope);
   let located: LocatedDump;
   try {
     located = await (opts.locate ?? locateDump)(ctx);
@@ -70,12 +69,21 @@ export async function runDumpCheck(
       entry.last_modified !== located.lastModified
     );
   });
-  const entry = isReaderScope(opts.scope) ? cursor.states[opts.scope] : undefined;
-  const replay =
-    !changed &&
-    isReaderScope(opts.scope) &&
-    entry !== undefined &&
-    (await needsReaderReplay(ctx, opts.scope, entry));
+  // Only explicit selections comprised entirely of reviewed readers can
+  // reopen the same release. Each shard rechecks its own receipt before I/O.
+  let replay = false;
+  if (!changed && opts.scope !== undefined && states.every(isReaderScope)) {
+    for (const state of states) {
+      const entry = cursor.states[state];
+      if (
+        entry &&
+        (await needsReaderReplay(ctx, state, entry, (opts.aliases ?? files?.aliases)?.get(state)))
+      ) {
+        replay = true;
+        break;
+      }
+    }
+  }
   const isNew = changed || replay;
   ctx.log.info('records.dump_checked', { isNew, states: states.length, replay });
   return { isNew, states };

@@ -163,6 +163,15 @@ describe('rate-limit policies', () => {
       'feed.read': [{ subject: 'user', action: 'feed', limit: 120, window: '1m', store: 'db' }],
       'feed.events': [{ subject: 'user', action: 'feed_ev', limit: 6, window: '1m', store: 'db' }],
       'feed.hide': [{ subject: 'user', action: 'feed_hide', limit: 60, window: '1m', store: 'db' }],
+      'messages.read': [{ subject: 'user', action: 'msgr', limit: 120, window: '1m', store: 'db' }],
+      'messages.unread': [
+        { subject: 'user', action: 'msgc', limit: 60, window: '1m', store: 'db' },
+      ],
+      'messages.send': [{ subject: 'user', action: 'msg', limit: 60, window: '1m', store: 'db' }],
+      'messages.write': [
+        { subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' },
+      ],
+      'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],

@@ -68,7 +68,7 @@ import type {
 import { excludedFromConduits, platformCommittees, weeklyConduitTests } from './conduits.ts';
 import {
   calendarCoverageEnd,
-  ensureFilingHeaders,
+  fillBuildHeaders,
   loadFilingHeaders,
   makeCoverageEnd,
 } from './coverage.ts';
@@ -1235,15 +1235,12 @@ async function readShared(
   let headersRead = 0;
   let headersPending: number[] = [];
   if (wanted.length > 0) {
-    const result = await ensureFilingHeaders(ctx, wanted, {
-      maxFetches: Number.POSITIVE_INFINITY,
-    });
+    const result = await fillBuildHeaders(ctx, wanted);
     headersRead = result.read;
     headersPending = result.pending;
-    for (const n of wanted.map((w) => w.fileNumber)) {
-      if (!result.pending.includes(n)) {
-        cached.add(n);
-      }
+    const pending = new Set(headersPending);
+    for (const { fileNumber } of wanted) {
+      if (!pending.has(fileNumber)) cached.add(fileNumber);
     }
   }
   const used = new Set<number>([

@@ -1,8 +1,11 @@
 // PIPE-owner-saves: a matched file of the owner's folder stored once by content hash with its
 // sidecar (A1), and every stored save read back from the home's `owner-saves/` prefix. A file is
-// hashed and streamed byte for byte; nothing here parses or opens it otherwise.
+// hashed and streamed byte for byte. The protected Spokane projection is
+// validated and streamed from the same in-memory copy to exclude contact data.
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { OwnerSaveSidecarSchema } from '@citizenrun/shared';
 import type { OwnerSaveSidecar } from '@citizenrun/shared';
@@ -64,7 +67,19 @@ export async function storeLocalSave(
   file: ScannedFile,
   budget: StoreBudget,
 ): Promise<StoreResult> {
-  const sha256 = await sha256Of(file.path);
+  let projection: Buffer | undefined;
+  if (file.folder === 'wa-spokane' || /^spokane-pco-.*\.json$/iu.test(file.name.trim())) {
+    const { spokane, spokaneLimit, parseSpokane } =
+      await import('../sources/state-local-rosters/wa-spokane.ts');
+    if (file.folder !== spokane.folder || file.bytes > spokaneLimit)
+      throw Error('Only the prepared Spokane roster is allowed');
+    projection = await readFile(file.path);
+    if (projection.length !== file.bytes || !parseSpokane(projection, file.name))
+      throw Error('Invalid Spokane roster projection');
+  }
+  const sha256 = projection
+    ? createHash('sha256').update(projection).digest('hex')
+    : await sha256Of(file.path);
   const saveId = saveIdOf(sha256);
   const sidecarKey = bucketKeys.ownerSaveSidecar(file.folder, saveId);
   const present = await existingSidecar(ctx, sidecarKey);
@@ -77,7 +92,7 @@ export async function storeLocalSave(
   const contentType = contentTypeOf(file.name);
   const written = await ctx.bucket.putStream(
     bucketKeys.ownerSave(file.folder, saveId, extOf(file.name)),
-    createReadStream(file.path),
+    projection ? Readable.from([projection]) : createReadStream(file.path),
     contentType,
   );
   if (written.sha256 !== sha256 || written.bytes !== file.bytes) {

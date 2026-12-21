@@ -192,3 +192,22 @@ describe('field-level recovery', () => {
     expect(plan.actions.find((a) => a.field === 'sourcedRoster')?.review).toBe('free');
   });
 });
+
+describe('roster sources by recoverable seats', () => {
+  it('prefers a larger evidence gap within the same unit and deadline, without moving filing or pay work', () => {
+    const assignments = (due: string | null) =>
+      new Map<string, Observation>([
+        ['a-one', { ...sample, seats: 1, missingEvidence: 1, due }],
+        ['b-board', { ...sample, seats: 7, missingEvidence: 6 }],
+        ['c-full', { ...sample, seats: 9, missingEvidence: 0 }],
+      ]);
+    const plan = run(first, null, assignments(null)).plan;
+    expect(plan.actions.find((a) => a.field === 'sourcedRoster')?.office).toBe('b-board');
+    expect(plan.actions.find((a) => a.field === 'paySignal')?.office).toBe('a-one');
+    expect(
+      run(first, null, assignments('2026-12-27')).plan.actions.find(
+        (a) => a.field === 'sourcedRoster',
+      )?.office,
+    ).toBe('a-one');
+  });
+});

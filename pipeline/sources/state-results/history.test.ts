@@ -142,6 +142,19 @@ const labelled: HistorySource = {
 };
 
 describe('runHistory', () => {
+  it('keeps inventory-only exports out of the single-date result rows', async () => {
+    const { ctx } = runAt('2026-12-15T18:00:00Z');
+    const outcome = await runHistory(
+      ctx,
+      { ...waResults, inventoryOnly: true },
+      DATE,
+      context(),
+      new Map(),
+    );
+    expect(outcome.coverage.status).toBe('loaded');
+    expect(outcome.rows).toEqual([]);
+  });
+
   it('a past date is fetched outside the window', async () => {
     const { ctx, fetcher } = runAt('2026-12-15T18:00:00Z');
     const outcome = await runHistory(ctx, waResults, DATE, context(), new Map());

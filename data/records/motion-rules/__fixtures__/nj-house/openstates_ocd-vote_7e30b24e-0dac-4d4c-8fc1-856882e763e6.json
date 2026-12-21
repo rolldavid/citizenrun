@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-04 08:43:17.772272+00",
+      "2026-11-04 08:43:17.77229+00",
+      "{}",
+      "ocd-vote/7e30b24e-0dac-4d4c-8fc1-856882e763e6",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2026-06-30T04:00:00+00:00",
+      "pass",
+      "ocd-bill/ddc7df4b-0382-46c7-b346-4098308b0161",
+      null,
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "A1072_lower_3RDG_FINAL_PASSAGE_2026-06-30"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "474e4bc9-b087-4254-b578-cffc2c59ad91",
+        "yes",
+        "59",
+        "ocd-vote/7e30b24e-0dac-4d4c-8fc1-856882e763e6"
+      ],
+      [
+        "bd12eaef-0049-4660-a92c-e7c74127d8b2",
+        "no",
+        "20",
+        "ocd-vote/7e30b24e-0dac-4d4c-8fc1-856882e763e6"
+      ],
+      [
+        "deb36303-68a8-4f61-96b7-0818461c9732",
+        "other",
+        "1",
+        "ocd-vote/7e30b24e-0dac-4d4c-8fc1-856882e763e6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-06 14:12:44.45122+00",
+      "2026-09-30 09:35:27.745992+00",
+      "{}",
+      "ocd-bill/ddc7df4b-0382-46c7-b346-4098308b0161",
+      "A 1072",
+      "Direct BPU to establish certain incentive programs for energy storage and management.**",
+      "{bill}",
+      "{}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "2026-01-13T05:00:00+00:00",
+      "2026-09-28T04:00:00+00:00",
+      "Received in the Senate, Referred to Senate Budget and Appropriations Committee",
+      "2026-06-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "44d98754-06a2-407c-9bb6-6855bd85f780",
+        "Introduced",
+        "",
+        "ocd-bill/ddc7df4b-0382-46c7-b346-4098308b0161",
+        "{}",
+        ""
+      ],
+      [
+        "0e7ca00a-5cd6-44d3-86a5-6e838e62e55b",
+        "Statement",
+        "",
+        "ocd-bill/ddc7df4b-0382-46c7-b346-4098308b0161",
+        "{}",
+        ""
+      ],
+      [
+        "46803f68-487b-4047-92bf-9765403ac710",
+        "Assembly Committee Substitute",
+        "",
+        "ocd-bill/ddc7df4b-0382-46c7-b346-4098308b0161",
+        "{}",
+        ""
+      ],
+      [
+        "40c71bec-1f53-4195-9eae-2f71f8039471",
+        "Fiscal Estimate",
+        "",
+        "ocd-bill/ddc7df4b-0382-46c7-b346-4098308b0161",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+form_id: 'tn-appointment-of-political-treasurer'
+sha256: 'a61fc7e21ee85557ae80b93f77d2f9575ad7aec597df57cda10c928d021a3fc6'
+flatten: true
+rows_per_sheet: null
+never_fill:
+  [
+    'Date',
+    'Candidate or Committee',
+    'Email',
+    'Campaign Address',
+    'City',
+    'State',
+    'Zip',
+    'Phone',
+    'Home Address',
+    'City 2',
+    'State 2',
+    'Zip 2',
+    'Phone 2',
+    'Office Location',
+    'Election Year',
+    'Treasurer Name',
+    'Treasurer Email',
+    'Treasurer Address',
+    'Treasurer City',
+    'Treasurer State',
+    'Treasurer Zip',
+    'Treasurer Phone',
+    'Campaign Fund',
+    'Campaign Fund 2',
+    'Check Box2',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'Office Sought',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 2. Office sought.',
+    },
+    {
+      'pdf_name': 'Party',
+      'type': 'text',
+      'source': 'party',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 2. Party, if applicable.',
+    },
+  ]

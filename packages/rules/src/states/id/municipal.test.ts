@@ -289,7 +289,7 @@ describe('Idaho municipal family', () => {
     for (const type of idMunicipalPart.runPlanOfficeTypes) {
       for (const track of tracks) {
         const plan = idMunicipalPart.runPlan(type, track, '2027-08-16');
-        if (track !== 'nonpartisan') {
+        if (track === null) {
           expect(plan).toBeNull();
           continue;
         }
@@ -305,7 +305,9 @@ describe('Idaho municipal family', () => {
           ['file_paperwork', 'closes_on'],
           ['confirm_on_ballot', null],
         ]);
-        expect(plan.steps[3]?.note?.ruleCitation).toBe('Idaho Code § 50-410(1)');
+        expect(plan.steps[3]?.note?.ruleCitation).toBe(
+          track === 'write_in' ? 'Idaho Code § 34-1407(1)' : 'Idaho Code § 50-410(1)',
+        );
       }
     }
     expect(idMunicipalPart.runPlan('mayor', 'nonpartisan', '2014-06-30')).toBeNull();

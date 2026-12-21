@@ -116,6 +116,32 @@ export function buildInventory(
       entry.groups.push(group);
     }
   }
+  // A county report may give the council as a whole, without separating the districts.
+  // Preserve that office and its result joins. A numbered archive entry on the same unit
+  // could otherwise give a second office for the same seat (Dublin, Livermore, Pleasanton).
+  if (state === 'CA') {
+    const whole = new Set(
+      [...placed.values()]
+        .filter((entry) => entry.rule.office_type_id === 'city-council' && entry.label === null)
+        .map((entry) => entry.unit.key),
+    );
+    for (const [key, entry] of placed) {
+      if (
+        entry.rule.office_type_id !== 'city-council' ||
+        entry.label === null ||
+        !whole.has(entry.unit.key)
+      )
+        continue;
+      const keep: ContestGroup[] = [];
+      for (const group of entry.groups) {
+        if (group.source === 'ca-ceda-city-results')
+          unplaced.push({ group, reason: 'unit_ambiguous' });
+        else keep.push(group);
+      }
+      if (!keep.length) placed.delete(key);
+      else placed.set(key, { ...entry, groups: keep });
+    }
+  }
   const rows: InventoryRow[] = [];
   for (const [key, entry] of placed) {
     const contests = new Map<string, InventoryContest>();

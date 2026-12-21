@@ -14,6 +14,7 @@ import {
   BGivenNameAliasSchema,
   BJurisdictionSchema,
   BLegislativeCommitteeSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -41,6 +42,7 @@ import type {
   BJurisdiction,
   BLegislativeCommittee,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
   BOfficeholder,
   BPerson,
@@ -70,7 +72,8 @@ import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { HostRegistry, readQueue } from '../lib/fetch/hosts.ts';
 import type { PrintedPartyLabel } from '../lib/party.ts';
-import { readStageMeta, verifyStageOutput } from '../lib/runner.ts';
+import { readInBatches } from './batches.ts';
+import { readStageMeta, verifiedStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageId, StageMeta } from '../lib/runner.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { RECORDS_STAGE } from '../records/bundle-rows.ts';
@@ -82,7 +85,7 @@ import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { StageFileInvalid, loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
 import { DerivedFactSchema, S10_DERIVE_FILES } from '../stages/derive/output.ts';
 import type { DerivedFact } from '../stages/derive/output.ts';
-import { QuoteRowSchema, S03_FILES, readTemplateOutput } from '../templates/output.ts';
+import { QuoteRowSchema, S03_FILES, TemplateOutputSchema } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
 import type { StateFilings } from './filings-inputs.ts';
 import type {
@@ -172,6 +175,8 @@ export type StateInputs = {
     readonly meta: StageMeta | null;
     readonly offices: readonly BOffice[];
     readonly office_powers: readonly BOfficePower[];
+    /** Absent before the history writer or without a complete register input. */
+    readonly office_pay_years?: readonly BOfficePayYear[];
     readonly elections: readonly BElection[];
     readonly jurisdictions: readonly BJurisdiction[];
     readonly districts: readonly BDistrict[];
@@ -316,11 +321,13 @@ function byteOrder(a: string, b: string): number {
 
 /** A reader of one stage's complete output for one state; every file reads as [] without one. */
 async function stageReader(ctx: RunContext, stage: StageId, state: string) {
-  const meta = (await verifyStageOutput(ctx.bucket, stage, state))
-    ? await readStageMeta(ctx.bucket, stage, state)
-    : null;
+  const meta = await verifiedStageMeta(ctx.bucket, stage, state);
+  return stageSnapshot(ctx, stage, state, meta);
+}
+
+function stageSnapshot(ctx: RunContext, stage: StageId, state: string, meta: StageMeta | null) {
   const rows = async <T>(name: string, schema: z.ZodType<T>): Promise<readonly T[]> =>
-    meta === null ? [] : ((await loadStageRows(ctx, stage, state, name, schema)) ?? []);
+    meta === null ? [] : ((await loadStageRows(ctx, stage, state, name, schema, meta)) ?? []);
   return { meta, rows };
 }
 
@@ -352,14 +359,22 @@ async function blockedHostsByState(ctx: RunContext): Promise<ReadonlyMap<string,
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
   const out = new Map<string, Set<string>>();
-  for (const host of registry.blockedHosts()) {
-    for (const entry of await readQueue(ctx.bucket, host)) {
-      if (entry.state === null) {
+  const queues = await readInBatches(
+    registry.blockedHosts(),
+    async (host) => {
+      const queue = await readQueue(ctx.bucket, host);
+      return { host, states: new Set(queue.map((entry) => entry.state)) };
+    },
+    'queue',
+  );
+  for (const { host, states } of queues) {
+    for (const state of states) {
+      if (state === null) {
         continue;
       }
-      const set = out.get(entry.state) ?? new Set<string>();
+      const set = out.get(state) ?? new Set<string>();
       set.add(host);
-      out.set(entry.state, set);
+      out.set(state, set);
     }
   }
   return out;
@@ -391,7 +406,7 @@ async function readState(
   baseFailure: StageFailure | null,
   blocked: ReadonlySet<string>,
 ): Promise<StateInputs> {
-  const base = await stageReader(ctx, 's01-base', state);
+  const base = stageSnapshot(ctx, 's01-base', state, baseMeta);
   const known = await stageReader(ctx, 's02-known', state);
   const coops = await stageReader(ctx, 's02-coops', state);
   const templates = await stageReader(ctx, 's03-templates', state);
@@ -411,6 +426,10 @@ async function readState(
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
   const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
+  // Keep a missing history distinct from a complete empty file, including during a stage rewrite.
+  const history = expand.meta?.files.find((file) => file.name === 'office_pay_years');
+  const payYears =
+    history === undefined ? null : await expand.rows(history.name, BOfficePayYearSchema);
   const hosts = new Set(blocked);
   for (const quote of quotes) {
     const host = quote.reason === 'challenge' ? hostOf(quote.source_url) : null;
@@ -458,13 +477,16 @@ async function readState(
     templates: {
       meta: templates.meta,
       failure: await newestFailure(ctx, 's03-templates', state),
-      output: templates.meta === null ? null : await readTemplateOutput(ctx, state),
+      output: (await templates.rows(S03_FILES.template, TemplateOutputSchema))[0] ?? null,
       quotes,
     },
     expand: {
       meta: expand.meta,
       offices: await expand.rows('offices', BOfficeSchema),
       office_powers: await expand.rows('office_powers', BOfficePowerSchema),
+      ...(payYears !== null && payYears.length === history?.rows
+        ? { office_pay_years: payYears }
+        : {}),
       elections: await expand.rows('elections', BElectionSchema),
       jurisdictions: await expand.rows('jurisdictions', BJurisdictionSchema),
       districts: await expand.rows('districts', BDistrictSchema),
@@ -576,12 +598,15 @@ export async function readRecordActivity(
   let found = false;
   for (const scope of [...new Set(scopes)].sort(byteOrder)) {
     try {
+      const snapshot = await readStageMeta(ctx.bucket, RECORDS_STAGE, scope);
+      if (snapshot === null) continue;
       const scopeBodies = await loadStageRows(
         ctx,
         RECORDS_STAGE,
         scope,
         'record_bodies',
         BodyRefSchema,
+        snapshot,
       );
       const scopeCalls = await loadStageRows(
         ctx,
@@ -589,6 +614,7 @@ export async function readRecordActivity(
         scope,
         'roll_calls',
         RollCallRefSchema,
+        snapshot,
       );
       const scopeLabels = await loadStageRows(
         ctx,
@@ -596,6 +622,7 @@ export async function readRecordActivity(
         scope,
         'measure_labels',
         LabelRefSchema,
+        snapshot,
       );
       if (scopeBodies === null || scopeCalls === null || scopeLabels === null) continue;
       found = true;
@@ -720,21 +747,29 @@ export async function readInputs(
   const read: StateInputs[] = [];
   const missing: { state: string; failure: StageFailure }[] = [];
   const editions = new Set<string>();
-  for (const state of [...new Set(states)].sort(byteOrder)) {
-    const failure = await newestFailure(ctx, 's01-base', state);
-    const complete = await verifyStageOutput(ctx.bucket, 's01-base', state);
-    const meta = complete ? await readStageMeta(ctx.bucket, 's01-base', state) : null;
-    if (meta === null) {
+  const snapshots = await readInBatches([...new Set(states)].sort(byteOrder), async (state) => {
+    const [failure, meta] = await Promise.all([
+      newestFailure(ctx, 's01-base', state),
+      verifiedStageMeta(ctx.bucket, 's01-base', state),
+    ]);
+    const input =
+      meta === null
+        ? null
+        : await readState(ctx, state, meta, failure, blocked.get(state) ?? new Set());
+    return { state, failure, input };
+  });
+  for (const { state, failure, input } of snapshots) {
+    if (input === null) {
       if (failure !== null) {
         missing.push({ state, failure });
       }
       continue;
     }
-    const edition = meta.datasets[LISTING_DATASET]?.edition;
+    const edition = input.base.meta.datasets[LISTING_DATASET]?.edition;
     if (edition !== undefined) {
       editions.add(edition);
     }
-    read.push(await readState(ctx, state, meta, failure, blocked.get(state) ?? new Set()));
+    read.push(input);
   }
   const zip = await stageReader(ctx, 's01-base', 'US');
   const given = await stageReader(ctx, 's09-people', 'US');

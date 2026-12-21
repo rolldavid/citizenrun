@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-14 18:38:51.161617+00",
+      "2024-11-09 07:21:57.846779+00",
+      "{}",
+      "ocd-vote/45c0a969-30f7-478c-aba6-2781befca673",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-01-23",
+      "pass",
+      "ocd-bill/965f7097-830f-4b4f-a448-b3c1461bfaf1",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=SF0040&session_number=0&year=2023&id=25"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "480364b4-9a48-40d3-bebb-9cca1068897a",
+        "yes",
+        "127",
+        "ocd-vote/45c0a969-30f7-478c-aba6-2781befca673"
+      ],
+      [
+        "99cc12a3-3c6f-43f9-9b77-947df84be4a6",
+        "no",
+        "7",
+        "ocd-vote/45c0a969-30f7-478c-aba6-2781befca673"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-05 06:06:06.970194+00",
+      "2024-06-14 17:08:03.19152+00",
+      "{}",
+      "ocd-bill/965f7097-830f-4b4f-a448-b3c1461bfaf1",
+      "SF 40",
+      "Iron ore mining and related industry additional unemployment benefits program establishment",
+      "{bill}",
+      "{\"Labor, Employment, and Labor and Industry Department\",\"Mines and Mining\",\"Unemployment Insurance\"}",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2022-08-14",
+      "2023-01-25",
+      "Secretary of State Chapter 2 01/25/2023",
+      "2023-01-23",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=2\", \"expires\": null, \"citation\": \"Chapter 2\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2023, Regular Session\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0620c2a2-1d18-471f-b3ea-d6dcd7a2c201",
+        "Introduction",
+        "2023-01-04",
+        "ocd-bill/965f7097-830f-4b4f-a448-b3c1461bfaf1",
+        "{}",
+        ""
+      ],
+      [
+        "1e58478b-7f3f-45b1-bf89-126ea7b4b8cf",
+        "1st Engrossment",
+        "2023-01-09",
+        "ocd-bill/965f7097-830f-4b4f-a448-b3c1461bfaf1",
+        "{}",
+        ""
+      ],
+      [
+        "d1f2c30a-b060-4bc7-b6ce-b764d5067393",
+        "2nd Engrossment",
+        "2023-01-11",
+        "ocd-bill/965f7097-830f-4b4f-a448-b3c1461bfaf1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

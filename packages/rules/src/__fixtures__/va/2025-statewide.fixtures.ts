@@ -54,6 +54,7 @@ export const fixture: RulesFixture = {
       office: {
         templateKey: 'governor',
         officeTypeId: 'governor',
+        jurisdictionKind: 'state',
         schedule: 'va_june_primary',
         trackSet: 'va_partisan',
         partisan: true,
@@ -87,6 +88,7 @@ export const fixture: RulesFixture = {
       office: {
         templateKey: 'statewide-executive-other',
         officeTypeId: 'statewide-executive-other',
+        jurisdictionKind: 'state',
         schedule: 'va_june_primary',
         trackSet: 'va_partisan',
         partisan: true,
@@ -120,6 +122,7 @@ export const fixture: RulesFixture = {
       office: {
         templateKey: 'attorney-general',
         officeTypeId: 'attorney-general',
+        jurisdictionKind: 'state',
         schedule: 'va_june_primary',
         trackSet: 'va_partisan',
         partisan: true,

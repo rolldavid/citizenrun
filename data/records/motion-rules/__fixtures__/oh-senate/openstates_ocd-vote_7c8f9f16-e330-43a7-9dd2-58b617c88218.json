@@ -1,0 +1,180 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-14 02:35:01.916179+00",
+      "2025-11-14 02:35:01.916202+00",
+      "{}",
+      "ocd-vote/7c8f9f16-e330-43a7-9dd2-58b617c88218",
+      "",
+      "Refused to concur in House amendments",
+      "{passage}",
+      "2025-10-29T22:05:45+00:00",
+      "fail",
+      "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+      null,
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "0",
+      "vote-revno-791085"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4795a8fa-1df3-47a9-abe4-70ee8a3f5f9b",
+        "yes",
+        "0",
+        "ocd-vote/7c8f9f16-e330-43a7-9dd2-58b617c88218"
+      ],
+      [
+        "6275f626-030c-4c9e-bc27-ac06471217e9",
+        "no",
+        "32",
+        "ocd-vote/7c8f9f16-e330-43a7-9dd2-58b617c88218"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-28 20:47:07.581414+00",
+      "2026-09-03 01:20:50.641792+00",
+      "{}",
+      "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+      "SB 56",
+      "Revise medical and adult-use marijuana laws; levy marijuana taxes",
+      "{bill}",
+      "{Courts,\"Courts and Civil Law\",\"Crime and Punishment\",\"Crimes, Corrections, and Law Enforcement\",\"Marijuana, Cannabis, and Hemp\",Taxation}",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "2025-01-28T05:00:00+00:00",
+      "2026-03-20T04:00:00+00:00",
+      "Effective 3/20/26",
+      "2025-12-10T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "541b7972-2326-4db4-a98c-fecafeccb29e",
+        "As Introduced",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ],
+      [
+        "f690d650-fbe5-416d-bfcf-8e75634db1cb",
+        "As Reported by the Senate General Government Committee",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ],
+      [
+        "29adbc38-6d53-469a-a850-9a33058dbbdf",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ],
+      [
+        "34f2fdf5-6630-4734-a714-1aaa9f03bb7f",
+        "As Reported by the House Judiciary Committee",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ],
+      [
+        "22099198-120c-4fe1-b392-10b527a26ebf",
+        "As Re-Referred by the House Rules and Reference Committee",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ],
+      [
+        "e854dea7-f0ab-458e-954e-36babe781e57",
+        "As Reported by the House Finance Committee",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ],
+      [
+        "12c044cf-4ecc-4e69-8907-28e1ff64d5b5",
+        "As Passed by the House",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ],
+      [
+        "f29f1ee4-ed26-4b1b-a76a-253516c08e72",
+        "As Reported by the Committee of Conference",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ],
+      [
+        "2f8730e8-4aec-487d-ab88-6bb8778f5ca1",
+        "As Enrolled",
+        "",
+        "ocd-bill/13d7e8bc-8b9c-4614-b904-cbe045635140",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

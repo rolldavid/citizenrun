@@ -1,0 +1,12 @@
+{
+  "url": "https://elections.delaware.gov/candidates/candidatelist/genl_fcddt_2026.html",
+  "fetchedAt": "2026-12-16T18:13:10.501Z",
+  "sha256": "de75db33cc479d8ad77ff2b9f86bbc3e48dddb4935e9efdf1ba9e8f89654083f",
+  "originalSha256": "c2b4d5219db66c2cb973d0d8336884f5d38be45061d25edd4c4fec2085e68cc4",
+  "contentType": "text/html",
+  "transformations": [
+    "Keep the headings, captions, columns and filing details in static HTML. Remove navigation, scripts, links and encoded data.",
+    "Replace candidate cells with synthetic names and test-only contact details.",
+    "Retain candidate ordinals 1, 5, 6, 10, 11, 13, 34, 101, 102, 103, 104, 114, 116, 117, 119, 122, 123, 124, 125 and blank school district rows."
+  ]
+}

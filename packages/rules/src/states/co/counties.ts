@@ -27,6 +27,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withPartisanOffice } from './filing-office.ts';
 
 export const CO_COUNTY_PARTISAN = 'co_county_partisan';
 /**
@@ -458,7 +459,21 @@ function filingTracks(
   assertKnown(office.trackSet, 'track set');
   assertServed(Number(contest.date.slice(0, 4)));
   if (office.trackSet === CO_COUNTY_DENVER) {
-    return denverTracks(contest);
+    const tracks = denverTracks(contest);
+    // Denver's charter governs both routes for its Clerk and Recorder.
+    if (
+      contest.date < '2027-01-01' ||
+      office.officeTypeId !== 'county-clerk' ||
+      office.templateKey !== 'denver-clerk-and-recorder'
+    )
+      return tracks;
+    return tracks.map((t) => ({
+      ...t,
+      whereToFile: computed(
+        'Denver Elections Division',
+        t.track === 'write_in' ? DENVER_WRITE_IN : DENVER_PETITION_DUE,
+      ),
+    }));
   }
   if (contest.kind === 'primary') {
     return [partyTrack(contest, holidays), writeInTrack(contest, holidays)];
@@ -945,7 +960,8 @@ export const coCountiesPart: StateRulesPart = {
   trackSets: [CO_COUNTY_PARTISAN, CO_COUNTY_DENVER],
   runPlanOfficeTypes: CO_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
+  filingTracks: ({ office, contest }, holidays) =>
+    withPartisanOffice(office, contest, filingTracks(office, contest, holidays)),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   runPlan,
   countyPay: ({ office, year }) => countyPay(office, year),

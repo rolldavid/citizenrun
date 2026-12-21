@@ -197,7 +197,52 @@ describe('Vermont municipal family', () => {
           t.signatures,
           t.where_to_file,
         ]),
-      ).toEqual([['nonpartisan', '2027-01-25', '17:00', 30, 'the municipal clerk']]);
+      ).toEqual([['nonpartisan', '2027-01-25', '17:00', null, 'the municipal clerk']]);
+      const [petition] = tracksOf(run, next?.source_key ?? '');
+      expect(petition?.petition_due).toBe('2027-01-25');
+      expect(petition?.field_meta.petition_due?.rule_citation).toContain(
+        'one percent of the legal voters of the municipality, whichever is less',
+      );
+    }
+  });
+
+  it('limits vote declarations to floor elections and keeps the other town duties distinct', () => {
+    for (const key of [JAMAICA, WESTFORD, BRATTLEBORO, COLCHESTER]) {
+      const floor = key === JAMAICA || key === WESTFORD;
+      const rows = officesOf(run, key).map((office) => {
+        const powers = run.expand.officePowers.filter((p) => p.office_key === office.slug);
+        return [
+          office.title.split(',')[0],
+          powers.map((p) => [p.power_id, p.relevance, p.source_url?.split('/').at(-1)]).sort(),
+        ];
+      });
+      expect(Object.fromEntries(rows)).toEqual({
+        Auditor: [],
+        'First constable': [],
+        Lister: [['property-assessment', 3, '04041']],
+        'Selectboard member': [
+          ['local-transport-funding', 2, '00304'],
+          ['public-employee-bargaining', 1, '00933'],
+        ],
+        'Town clerk': [['election-administration', 2, '02534']],
+        'Town moderator': floor ? [['election-administration', 1, '02658']] : [],
+        'Town treasurer': [['public-fund-investment', 2, '01571']],
+      });
+    }
+    const entries = fragment.template.government_types.find((t) => t.key === 'town')?.offices ?? [];
+    expect(entries.filter((o) => o.powers.length > 0)).toHaveLength(53);
+    for (const { key, powers } of entries) {
+      if (key.startsWith('town-selectboard-')) {
+        expect(powers[1]?.quote).toContain('except as to their own pay');
+      } else if (key.startsWith('town-treasurer-')) {
+        expect(powers[0]?.quote).toContain('with the approval of the legislative body');
+      } else if (key.startsWith('town-moderator-australian-')) {
+        expect(powers).toEqual([]);
+      } else if (key.startsWith('town-moderator-floor-')) {
+        expect(powers[0]?.quote).toContain(
+          'except in elections using the Australian ballot system',
+        );
+      }
     }
   });
 

@@ -1,0 +1,14 @@
+# DATA-records-motion-rules
+# The source writes every New Mexico Senate roll call "senate passage". The Legislature posts one
+# roll call per measure and chamber, linked from the measure's page as its "Final Senate Vote": the
+# Senate's sheet names the measure as passed or failed ("SENATE BILL 163, AS AMENDED, WITH
+# EMERGENCY CLAUSE", "PASSED: 38-0"). A measure voted on without and then with its emergency clause
+# has a second final vote ("Final Senate Vote 2"), which passes it again. The Senate's floor
+# amendment roll calls are posted beside them but are not among the source's roll calls.
+body: nm-senate
+version: '2026.1'
+rules:
+  - id: nm-senate-final-passage
+    match: { question: 'senate passage' }
+    kind: passage
+default: unknown

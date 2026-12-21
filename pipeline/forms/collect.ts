@@ -36,13 +36,37 @@ export const FormEntrySchema = z.strictObject({
   id: z.string().max(80).regex(FORM_ID),
   kind: z.enum(['declaration', 'petition', 'finance_registration', 'other']),
   title: text(300),
-  office_types: z.array(RefIdSchema).min(1).max(40).nullable(),
+  office_types: z
+    .array(RefIdSchema)
+    .min(1)
+    .max(40)
+    .refine((types) => new Set(types).size === types.length, 'duplicate office type')
+    .nullable(),
   jurisdiction_key: z
     .string()
     .regex(/^census:\d{6}$/)
     .nullable(),
-  ballot_line: BallotLineSchema.nullable(),
+  // Several explicitly named ballot lines may use the same blank. A declaration of
+  // intent to be a write-in is a separate instrument, never an ordinary filing.
+  ballot_line: z.union([
+    BallotLineSchema.nullable(),
+    z
+      .array(BallotLineSchema)
+      .min(2)
+      .max(20)
+      .refine(
+        (lines) => !lines.includes('write_in') && new Set(lines).size === lines.length,
+        'use distinct ordinary ballot lines, or one separate write-in declaration',
+      ),
+  ]),
   source_url: SafeUrlSchema.refine((url) => !url.includes('#'), 'a form URL holds no #'),
+  // Optional for reviewed statewide blanks without a fill map. A changed file returns to review.
+  reviewed_sha256: Hex64Schema.optional(),
+  // Reviewed instructions, portals and election-specific archives are evidence of a
+  // process. None is a downloadable blank for a new election. A stable address may
+  // instead serve an obsolete edition now and a replacement in the future.
+  distribution: z.enum(['online-only', 'issued-on-request', 'past-edition']).optional(),
+  past_sha256: Hex64Schema.optional(),
   field_map: z
     .string()
     .regex(/^data\/forms\/[a-z]{2}\/[a-z0-9-]+\.fieldmap\.yaml$/)
@@ -58,6 +82,16 @@ export const FormsFileSchema = z
     const ids = new Set<string>();
     const urls = new Set<string>();
     entries.forEach((entry, index) => {
+      if (
+        (entry.distribution || entry.past_sha256) &&
+        (entry.field_map || entry.reviewed_sha256 || (entry.distribution && entry.past_sha256))
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index],
+          message: 'a held edition cannot be active or have two holds',
+        });
+      }
       if (ids.has(entry.id)) {
         ctx.addIssue({ code: 'custom', path: [index, 'id'], message: 'duplicate form id' });
       }
@@ -110,22 +144,33 @@ export function formsFileSchemaFor(
   });
 }
 
-/** The rows one entry gives: one per office type, the URL marked when there are several. */
+/** One download per entry. Retain legacy row identities on single lines. On multi-line
+ * entries and reviewed, line-specific blanks the scope belongs only to the key. */
 export function entryRows(
   state: string,
   entry: FormEntry,
-): readonly { officeTypeId: string | null; sourceUrl: string; sourceKey: string }[] {
-  const types = entry.office_types;
-  const rows =
-    types === null
-      ? [{ officeTypeId: null, sourceUrl: entry.source_url }]
-      : types.length === 1
-        ? [{ officeTypeId: types[0] ?? null, sourceUrl: entry.source_url }]
-        : types.map((type) => ({
-            officeTypeId: type,
-            sourceUrl: `${entry.source_url}#office-type=${type}`,
-          }));
-  return rows.map((row) => ({ ...row, sourceKey: `${state}|${row.sourceUrl}` }));
+): readonly {
+  officeTypeId: string | null;
+  ballotLine: string | null;
+  sourceUrl: string;
+  sourceKey: string;
+}[] {
+  const types = entry.office_types ?? [null];
+  const lines = entry.ballot_line;
+  return types.flatMap((officeTypeId) => {
+    const scope = officeTypeId !== null && types.length > 1 ? `office-type=${officeTypeId}` : '';
+    if (Array.isArray(lines)) {
+      return lines.map((ballotLine) => ({
+        officeTypeId,
+        ballotLine,
+        sourceUrl: entry.source_url,
+        sourceKey: `${state}|${entry.source_url}#${scope ? scope + '&' : ''}ballot-line=${ballotLine}`,
+      }));
+    }
+    const scoped = scope ? `${entry.source_url}#${scope}` : entry.source_url;
+    const sourceUrl = entry.reviewed_sha256 && lines !== null ? entry.source_url : scoped;
+    return [{ officeTypeId, ballotLine: lines, sourceUrl, sourceKey: `${state}|${scoped}` }];
+  });
 }
 
 const FormStateRecordSchema = z.strictObject({
@@ -142,6 +187,7 @@ const FormStateRecordSchema = z.strictObject({
     'not_modified',
     'not_pdf',
     'disallowed',
+    'source_only',
     'challenge',
     'error',
     'seeded',
@@ -385,7 +431,25 @@ export async function collectForm(
   entry: FormEntry,
   previous: FormStateRecord | null,
   refusal: HostRefusal | null,
+  observed?: (response: FetchResult) => void,
 ): Promise<CollectResult> {
+  if (entry.distribution) {
+    // Do not let an old download or even a manual upload convert an instruction
+    // page, online transaction or past election document into an active form.
+    const record: FormStateRecord = {
+      id: entry.id,
+      source_url: entry.source_url,
+      sha256: null,
+      etag: null,
+      last_modified: null,
+      validators: false,
+      checked_at: null,
+      origin: null,
+      last_result: 'source_only',
+      last_attempt_at: ctx.now.toISOString(),
+    };
+    return { record, bytes: null, result: 'source_only', refusal };
+  }
   if (refusal !== null) {
     return fromSeedOnly(ctx, state, entry, refusal);
   }
@@ -397,6 +461,7 @@ export async function collectForm(
     response = await ctx.fetcher.fetch({
       url: entry.source_url,
       class: 'adapter',
+      formPdf: true,
       ...(fetched === null
         ? {}
         : { conditional: { etag: fetched.etag, lastModified: fetched.last_modified } }),
@@ -410,6 +475,7 @@ export async function collectForm(
     }
     throw error;
   }
+  observed?.(response);
   switch (response.kind) {
     case 'ok': {
       const bytes = await ctx.bucket.getBytes(response.cacheKey);

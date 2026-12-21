@@ -585,6 +585,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['public-fund-investment', 3],
   ],
   'town-highway-superintendent': [['local-transport-funding', 2]],
+  'town-clerk': [['election-administration', 1]],
 };
 
 const JANUARY_FIRST_NEXT_YEAR = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
@@ -658,10 +659,9 @@ describe('New York statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // The town clerk, the public advocate, the village mayor and the mayors and officers of the
+    // The public advocate, the village mayor and the mayors and officers of the
     // charter cities hold no power an id names in the sections read; the placeholders get none.
     for (const key of [
-      'town-clerk',
       'nyc-public-advocate',
       'village-mayor',
       'buffalo-mayor',
@@ -683,6 +683,7 @@ describe('New York statute pass, municipal', () => {
       [NEW_YORK_CITY, 'New York city Council Member, District 7', 'nyc-council'],
       [DRYDEN_VILLAGE, 'Dryden village Trustee', 'village-trustees'],
       [DRYDEN_TOWN, 'Dryden town Supervisor', 'town-supervisor'],
+      [DRYDEN_TOWN, 'Dryden town Clerk', 'town-clerk'],
       [DRYDEN_TOWN, 'Dryden town Superintendent of Highways', 'town-highway-superintendent'],
     ];
     for (const [jurisdiction, title, key] of cases) {
@@ -714,9 +715,16 @@ describe('New York statute pass, municipal', () => {
       'The council shall fix the annual tax rates immediately upon the approval of the budget pursuant to section two hundred fifty-four.',
       NYC_CHARTER,
     ]);
-    // An office whose entry has no list keeps its type's defaults with no quote: the town clerk's
-    // type has none, the village mayor keeps the mayor's.
-    expect(powerRows(DRYDEN_TOWN, 'Dryden town Clerk')).toEqual([]);
+    // Special town elections only. The clerk records absentee ballots issued.
+    expect(powerRows(DRYDEN_TOWN, 'Dryden town Clerk')).toEqual([
+      [
+        'election-administration',
+        1,
+        expect.stringContaining('town clerk shall make an appropriate entry'),
+        `${SENATE_PDF}TWN84-A/`,
+      ],
+    ]);
+    expect(entry('town-clerk').powers[0]?.citation).toContain('special town elections');
     expect(
       powerRows(DRYDEN_VILLAGE, 'Dryden village Mayor').map((row) => [row[0], row[1], row[2]]),
     ).toEqual([
@@ -779,10 +787,11 @@ describe('New York statute pass, municipal', () => {
   });
 
   it('elected superintendents, regents and township officers: the township officers', () => {
-    // Town Law § 20(1): the clerk and the superintendent of highways are elected in every town;
-    // § 24: two-year terms.
+    // The modeled elective offices use the general Town Law §§ 20 and 24 rules.
     for (const key of ['town-clerk', 'town-highway-superintendent']) {
       const e = entry(key);
+      expect(e.seats.count?.source_url).toBe(`${SENATE_PDF}TWN20/`);
+      expect(e.term_years?.source_url).toBe(`${SENATE_PDF}TWN24/`);
       expect([e.office_type, e.schedule, e.track_set, e.term_years?.value], key).toEqual([
         'township-officer',
         'ny_muni_town',

@@ -12,9 +12,11 @@ import {
   insertBookmark,
   insertComment,
   insertConsents,
+  insertConversation,
   insertDataExport,
   insertDeclaration,
   insertDistrict,
+  insertMessage,
   insertMoneySurfaceFixture,
   insertNotification,
   insertRecordSurfaceFixture,
@@ -148,6 +150,12 @@ function explicitParameters(
     listReplies: [{ path: { id: target.commentId }, query: {}, reads: 'publicAuthor' }],
     listOfficePosts: [{ path: { id: target.publicOfficeId }, query: {}, reads: 'publicAuthor' }],
     listPersonPosts: [{ path: { id: target.personId }, query: {}, reads: 'publicAuthor' }],
+    // A's conversation with a second user, whose message holds the marker, read by others; B's
+    // own boxes; and B's lookup of A.
+    listConversations: [{ query: {} }, { query: { box: 'requests' } }],
+    getConversation: [{ path: { id: target.conversationId }, query: {} }],
+    listMessages: [{ path: { id: target.conversationId }, query: {} }],
+    lookupConversation: [{ path: { userId: target.userId }, query: {} }],
     // B's own feed: its first page, built from B's follows and places.
     getFeed: [{ query: {} }],
     // B's own suggestions, the right column's three and the longest list.
@@ -279,6 +287,7 @@ type Target = {
   publicOfficeId: string;
   publicOfficeSlug: string;
   feedToken: string;
+  conversationId: string;
 };
 
 /** Target user A, with the marker in every private column of an account. */
@@ -428,6 +437,11 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
   });
   // A's affinity weights, with the marker in a key.
   await insertUserAffinity(db, { userId: user.id, kind: 'issue', key: value, weight: 0.3 });
+  // A's conversation with a second user: the factory's message body holds the marker.
+  const partner = await insertUser(db);
+  const conversation = await insertConversation(db, { users: [user.id, partner.id] });
+  const message = await insertMessage(db, { conversationId: conversation.id, senderId: user.id });
+  expect(message.body).toContain(value);
   return {
     userId: user.id,
     handle: user.handle ?? '',
@@ -445,6 +459,7 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     publicOfficeId: publicOffice.id,
     publicOfficeSlug: publicOffice.slug,
     feedToken,
+    conversationId: conversation.id,
   };
 }
 

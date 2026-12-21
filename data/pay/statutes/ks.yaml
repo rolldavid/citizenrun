@@ -1,0 +1,176 @@
+# KLRD, December 18, 2026. The 2027 briefing book describes current rates.
+# Hold the three districts with only one district judge (12, 17 and 24)
+# because K.S.A. 20-329 requires a chief, with a separate salary.
+# The magistrate and appeals figures are the reported whole-dollar amounts,
+# checked against the Kansas statute and the contemporaneous district rate.
+schema_version: 1
+state: KS
+entries:
+  - key: governor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17400000
+      period: year
+      source_url: https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/
+      quote: 'The Governor’s salary is equal to 100.0 percent of the congressional salary ($174,000);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Annual salary for calendar 2026, K.S.A. 75-3101a(a)(1)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: attorney-general
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16965000
+      period: year
+      source_url: https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/
+      quote: 'The Attorney General’s salary is equal to 2.5 percent less than the congressional salary ($169,650);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Annual salary for calendar 2026, K.S.A. 75-3101a(a)(2)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: secretary-treasurer-insurance
+    office_types: ['secretary-of-state', 'state-treasurer', 'insurance-commissioner']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:secretary-of-state|state-treasurer|commissioner-of-insurance)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16095000
+      period: year
+      source_url: https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/
+      quote: 'The salaries of the Secretary of State, State Treasurer, and Commissioner of Insurance are equal to 7.5 percent less than the congressional salary ($160,950).'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Annual salary for calendar 2026, K.S.A. 75-3101a(a)(3)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-judge
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-judge-district-(?:[1-9]|1[013-689]|2[0-35-9]|3[01])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18742500
+      period: year
+      source_url: https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/
+      quote: 'District Judge salaries are equal to 75.0 percent of the annual salary of a U.S. District Judge ($187,425);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(1)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: supreme-court-justice
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22491000
+      period: year
+      source_url: https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/
+      quote: 'Supreme Court Justice salaries are equal to 120.0 percent of the annual salary of a District Judge ($224,910);'
+      citation: 'Kansas Legislative Research Department, December 18, 2026. Calendar 2026 base excluding chief pay, K.S.A. 75-3120n(a)(6)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-magistrate
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-magistrate-judge-district-(?:[124568]|1[1-7]|2[0-68]|3[01])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10308400
+      period: year
+      source_url: https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html
+      quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+      citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: greeley-magistrate
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^district-magistrate-judge-greeley$'
+      special_district_functions: null
+      name_pattern: '^Greeley County unified government$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10308400
+      period: year
+      source_url: https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html
+      quote: "(2) a district magistrate judge shall receive for services an annual salary equal to 55% of a district judge's salary as determined pursuant to subsection (a)(1);"
+      citation: 'K.S.A. 75-3120n(a)(2), 55% of the Kansas district rate of $187,425. Whole-dollar salary for 2026 reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: court-of-appeals-judge
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20616800
+      period: year
+      source_url: https://www.ksrevisor.gov/statutes/chapters/ch75/075_031_0020n.html
+      quote: "(4) a judge of the court of appeals who is not chief judge of the court of appeals shall receive for services an annual salary equal to 110% of a district judge's salary as determined pursuant to subsection (a)(1);"
+      citation: 'K.S.A. 75-3120n(a)(4), 110% of the Kansas district rate of $187,425. Whole-dollar 2026 salary excluding chief pay reported by KLRD, December 18, 2026. https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

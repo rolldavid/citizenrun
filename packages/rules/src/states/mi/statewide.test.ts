@@ -420,12 +420,21 @@ describe('MI statewide part', () => {
           ).not.toThrow();
         }
       }
-      expect(rules.runPlan(type, 'write_in', '2026-01-01')).toBeNull();
+      expect(rules.runPlan(type, 'write_in', '2026-01-01') !== null).toBe(
+        type !== 'statewide-executive-other',
+      );
       expect(rules.runPlan(type, 'party_primary', '2021-12-31')).toBeNull();
     }
     // governor, senate and house: party primary and independent; secretary of state and attorney
     // general: independent and the convention plan; the lieutenant governor: the convention plan.
-    expect(checked).toBe(11);
+    // Congress adds two primary and two independent routes. Seven offices allow write-ins.
+    expect(checked).toBe(22);
+    for (const type of ['us-house', 'us-senate']) {
+      for (const track of ['party_primary', 'independent', 'write_in'] as const) {
+        const plan = rules.runPlan(type, track, '2026-01-01');
+        expect(plan?.steps.some((s) => s.id === 'register_committee')).toBe(false);
+      }
+    }
     expect(rules.runPlan('governor', null, '2026-01-01')).toBeNull();
     expect(rules.runPlan('county-clerk', 'party_primary', '2026-01-01')).toBeNull();
   });

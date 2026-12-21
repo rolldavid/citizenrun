@@ -12,6 +12,7 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 import { isMissingObject } from './io.ts';
 import { rejectAbandonedLoads } from './load-failed.ts';
+import { writeLoadStatus } from './load-status.ts';
 
 // J-bundle.poll: writes the loader's revision for the bundle writer, starts the load of a newer
 // full bundle the pointer names, rejects a `loading` row no job is left to settle, and raises the
@@ -151,6 +152,13 @@ export const bundlePoll: JobDefinition<'bundle.poll'> = {
     // `loading` row refuses every admin approve, reject and reload.
     await rejectAbandonedLoads(ctx);
     await checkStale(ctx);
+    // An unavailable operations report must never undo enqueueing a load or the handshake.
+    try {
+      await writeLoadStatus(ctx);
+    } catch (error) {
+      if (ctx.signal.aborted) throw error;
+      ctx.log.warn('bundle.load_status_unavailable', {});
+    }
     if (outcome === 'new' && pointer.kind === 'full') {
       ctx.log.info('bundle.poll.done', { pointer: outcome, version: pointer.version });
     } else {

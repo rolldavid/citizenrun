@@ -1,0 +1,31 @@
+# DATA-records-motion-rules
+# The source writes each House roll call as "Motion for <roll-call title> on <measure>", the title
+# the House's vote record gives it. A bill is read twice (House Rule 325); the roll call on its
+# second reading is the House's final passage (House Rule 339), and a bill the House concurs in, or
+# whose conference committee report it adopts, is put on second reading and final passage again
+# (House Rules 319 and 352; Joint Rule 301). A vote on a committee report (a conference committee
+# report, or a minority report substituted for the majority's) is followed by the second reading
+# (House Rule 601; Joint Rule 301). "Motions and Resolutions" is the order of business under which
+# the House takes a motion to reconsider.
+body: nd-house
+version: '2026.1'
+rules:
+  - id: nd-house-consideration-of-amendments
+    match: { question_pattern: '^Motion for Consideration of Amendments on [A-Z]{1,4} [0-9]+$' }
+    kind: amendment
+  - id: nd-house-committee-report
+    match: { question_pattern: '^Motion for Committee Report on [A-Z]{1,4} [0-9]+$' }
+    kind: procedure
+  - id: nd-house-reconsideration
+    match: { question_pattern: '^Motion for Reconsideration on [A-Z]{1,4} [0-9]+$' }
+    kind: procedure
+  - id: nd-house-motions-and-resolutions
+    match: { question_pattern: '^Motion for Motions and Resolutions on [A-Z]{1,4} [0-9]+$' }
+    kind: procedure
+  - id: nd-house-floor-introduction
+    match: { question_pattern: '^Motion for Floor Introduction on [A-Z]{1,4} [0-9]+$' }
+    kind: procedure
+  - id: nd-house-final-passage
+    match: { question_pattern: '^Motion for Final Passage on [A-Z]{1,4} [0-9]+[.]?$' }
+    kind: passage
+default: unknown

@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:14:33.718626+00",
+      "2025-05-07 02:14:33.718648+00",
+      "{}",
+      "ocd-vote/63f796bc-d599-4fc6-824f-c56e6f123425",
+      "",
+      "Senate amendment(s) concurred in Roll Call # 38 Yeas 56 Nays 52 Excused 0 Not Voting 2",
+      "{passage}",
+      "2023-03-21",
+      "pass",
+      "ocd-bill/277f1d35-26d4-4aa3-8ca9-0a73856f9fb2",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4e8327d6-81ae-4f79-9f50-1cd70b4f5c60",
+        "yes",
+        "56",
+        "ocd-vote/63f796bc-d599-4fc6-824f-c56e6f123425"
+      ],
+      [
+        "70d4f6e2-d422-4888-bc36-f1039d75972d",
+        "no",
+        "52",
+        "ocd-vote/63f796bc-d599-4fc6-824f-c56e6f123425"
+      ],
+      [
+        "721788f2-ed43-4935-a1cb-97faed353ad8",
+        "other",
+        "0",
+        "ocd-vote/63f796bc-d599-4fc6-824f-c56e6f123425"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 06:33:21.593955+00",
+      "2024-04-01 18:43:23.505577+00",
+      "{}",
+      "ocd-bill/277f1d35-26d4-4aa3-8ca9-0a73856f9fb2",
+      "HB 4004",
+      "Labor: collective bargaining; requirement for agency fee for nonunion members; allow in bargaining agreements and as condition of employment in public sector. Amends secs. 9, 10 & 15 of 1947 PA 336 (MCL 423.209 et seq.).",
+      "{bill}",
+      "{\"Labor: collective bargaining\",\"Labor: organizations\",\"Labor: public service employment\",\"Public employees and officers: other\"}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-01-12",
+      "2023-03-23",
+      "assigned PA 9'23",
+      "2023-03-21",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 9 of 2023\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}, {\"url\": null, \"expires\": null, \"citation\": \"MCL 423.209\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fd5fee26-957a-4659-93d1-82456abf3a70",
+        "Substitute (H-6)",
+        "",
+        "ocd-bill/277f1d35-26d4-4aa3-8ca9-0a73856f9fb2",
+        "{}",
+        ""
+      ],
+      [
+        "76e17716-e310-436b-b6ca-62bc93e7fd24",
+        "House Introduced Bill",
+        "",
+        "ocd-bill/277f1d35-26d4-4aa3-8ca9-0a73856f9fb2",
+        "{}",
+        ""
+      ],
+      [
+        "540113af-721f-44a4-938b-db2f04697064",
+        "As Passed by the House",
+        "",
+        "ocd-bill/277f1d35-26d4-4aa3-8ca9-0a73856f9fb2",
+        "{}",
+        ""
+      ],
+      [
+        "20cd3ddc-4d25-449e-b12c-4f8d7a25671c",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/277f1d35-26d4-4aa3-8ca9-0a73856f9fb2",
+        "{}",
+        ""
+      ],
+      [
+        "e6b47d69-7584-46c5-a6b4-c7ed2bdf033e",
+        "House Concurred Bill",
+        "",
+        "ocd-bill/277f1d35-26d4-4aa3-8ca9-0a73856f9fb2",
+        "{}",
+        ""
+      ],
+      [
+        "9538324e-cb54-4421-9940-d434276d867f",
+        "Public Act",
+        "",
+        "ocd-bill/277f1d35-26d4-4aa3-8ca9-0a73856f9fb2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

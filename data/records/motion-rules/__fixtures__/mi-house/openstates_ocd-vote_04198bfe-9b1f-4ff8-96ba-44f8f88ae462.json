@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:18:21.384687+00",
+      "2025-05-07 02:18:21.384712+00",
+      "{}",
+      "ocd-vote/04198bfe-9b1f-4ff8-96ba-44f8f88ae462",
+      "",
+      "roll call Roll Call # 2 Yeas 100 Nays 9 Excused 0 Not Voting 1",
+      "{passage}",
+      "2023-01-11",
+      "pass",
+      "ocd-bill/df1e4e7f-0196-4ae0-a6b7-fc29359f9e7c",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "103eb499-7c98-4ed8-9202-7b8e2450fd50",
+        "yes",
+        "100",
+        "ocd-vote/04198bfe-9b1f-4ff8-96ba-44f8f88ae462"
+      ],
+      [
+        "adafcc3e-7460-4181-a0de-39c7351453ab",
+        "no",
+        "9",
+        "ocd-vote/04198bfe-9b1f-4ff8-96ba-44f8f88ae462"
+      ],
+      [
+        "1735864b-40aa-4124-b157-ced972b1bb0e",
+        "other",
+        "0",
+        "ocd-vote/04198bfe-9b1f-4ff8-96ba-44f8f88ae462"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 03:06:33.272926+00",
+      "2024-04-01 18:36:43.445263+00",
+      "{}",
+      "ocd-bill/df1e4e7f-0196-4ae0-a6b7-fc29359f9e7c",
+      "HR 2",
+      "A resolution to provide for Laurie Pohutsky to be Speaker Pro Tempore of the House of Representatives for the One Hundred Second Legislature.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-01-11",
+      "2023-01-11",
+      "roll call Roll Call # 2 Yeas 100 Nays 9 Excused 0 Not Voting 1",
+      "2023-01-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c7de25c2-81c2-416c-b38b-e8bee9d6d157",
+        "House Introduced Resolution",
+        "",
+        "ocd-bill/df1e4e7f-0196-4ae0-a6b7-fc29359f9e7c",
+        "{}",
+        ""
+      ],
+      [
+        "99395783-5b61-4333-acd7-2c8f7421fa14",
+        "House Adopted Resolution",
+        "",
+        "ocd-bill/df1e4e7f-0196-4ae0-a6b7-fc29359f9e7c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

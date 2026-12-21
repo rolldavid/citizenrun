@@ -23,6 +23,7 @@ import {
   findBodyName,
   namesUnit,
   planBodyUnits,
+  schoolSites,
   unitNameRule,
 } from './bodies-discover.ts';
 import type {
@@ -333,6 +334,442 @@ describe('planBodyUnits', () => {
     expect(bodyOfficeTypeIds('special_district', 'Fixture Mosquito District', null)).toEqual([
       'special-district-other',
     ]);
+  });
+});
+
+describe('NCES district sites', () => {
+  const school = { ...SCHOOL, name: 'Fixture Cnty Sch Dist', census_id: '000103' };
+  const agency = {
+    name: 'Fixture County Schools',
+    leaid: '0999901',
+    fips: '09',
+    website: S,
+    status: 1,
+    leaType: 1,
+    charter: false,
+    gradeLow: null,
+    gradeHigh: null,
+  };
+  const links = {
+    directory: new Map([[agency.leaid, agency]]),
+    byPid6: new Map([[school.census_id, agency]]),
+  };
+  const site = schoolSites(links).get(school.census_id);
+  const listing = new Map([
+    [
+      school.census_id,
+      {
+        web_address: null,
+        function_name: null,
+        school_level_description: null,
+        ...(site ? { school: site } : {}),
+      },
+    ],
+  ]);
+  const plan = (fields: Partial<BJurisdiction> = {}) =>
+    only(unitsOf([{ ...school, ...fields }], { listing }));
+
+  it('keeps the original site and its attribution while accepting a full agency name there', async () => {
+    const original = only(unitsOf([school]));
+    const { ctx } = harness(SCHOOL_SITE, NOW);
+    expect((await discoverUnit(ctx, 'ZZ', original, REGISTERS)).unit.tried[0]?.result).toBe(
+      'not_unit',
+    );
+    const unit = plan();
+    expect(unit.candidates).toEqual(original.candidates);
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(result.body).toMatchObject({
+      found_via: 'unit_website',
+      unit_key: school.source_key,
+      name: 'Board of Education',
+    });
+    NO_PERSONAL(result);
+  });
+
+  it('adds the unique directory homepage as a fallback and still screens terms and redirects', async () => {
+    const unit = plan({ website: PARKED });
+    const { ctx, urls, fetcher } = harness({ ...CITY_SITE, ...SCHOOL_SITE }, NOW);
+    const { body } = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(body).toMatchObject({
+      found_via: 'nces',
+      site: S + '/',
+      terms: { url: S + '/terms-of-use' },
+    });
+    expect(body?.pages.some((p) => p.role === 'members')).toBe(true);
+    expect(urls().slice(0, 3)).toEqual([PARKED, S + '/', S + '/terms-of-use']);
+    const follow = fetcher.requests[1]?.followRedirect;
+    expect(follow?.(S + '/home')).toBe(true);
+    expect(follow?.('https://elsewhere.example.org/')).toBe(false);
+    expect(follow?.(S + '/login')).toBe(false);
+    expect(urls()).not.toContain(BOARDDOCS);
+    const held = harness(SCHOOL_SITE, NOW);
+    const result = await discoverUnit(held.ctx, 'ZZ', plan({ website: null }), {
+      ...REGISTERS,
+      termsDecisions: new Map([[new URL(S).hostname, 'refuse']]),
+    });
+    expect(result.unit.tried[0]?.result).toBe('terms_refused');
+    const excluded = await discoverUnit(held.ctx, 'ZZ', plan({ website: null }), {
+      ...REGISTERS,
+      excludedHosts: new Set(['fixtureschools.example.org']),
+    });
+    expect(excluded.unit.tried[0]?.result).toBe('excluded');
+    expect(held.urls()).toEqual([]);
+  });
+
+  it('does not substitute one numbered district for another or accept an incidental logo', async () => {
+    const district = 'Fixture County School District 42';
+    const unit = plan({ website: null });
+    if (!unit.school) throw new Error('missing school site');
+    const numbered = { ...unit, school: { ...unit.school, name: district } };
+    for (const [title, expected] of [
+      [district, 'kept'],
+      ['Fixture County School District 4', 'not_unit'],
+      ['Other District', 'not_unit'],
+    ] as const) {
+      const { ctx } = harness(
+        { [S + '/']: page(title, '<h2>' + district + '</h2><img alt="' + district + '">') },
+        NOW,
+      );
+      expect((await discoverUnit(ctx, 'ZZ', numbered, REGISTERS)).unit.tried[0]?.result).toBe(
+        expected,
+      );
+    }
+  });
+
+  it('withholds aliases on other sites, inactive units, colleges and inconsistent Census IDs', async () => {
+    const { ctx } = harness({ [PARKED]: page(agency.name) }, NOW);
+    const result = await discoverUnit(ctx, 'ZZ', plan({ website: PARKED }), REGISTERS);
+    expect(result.unit.tried[0]?.result).toBe('not_unit');
+    for (const fields of [
+      { census_active: false },
+      { census_id: '000104' },
+      { kind: 'city' },
+      { name: 'Fixture Community College District' },
+    ] as const)
+      expect(plan({ ...fields, website: null }).candidates).toEqual([]);
+  });
+
+  const recent: BodyUnitRow = {
+    unit_key: school.source_key,
+    kind: 'school_district',
+    outcome: 'no_site',
+    platform: null,
+    tried: [{ found_via: 'census_listing', url: PARKED, result: 'unreachable' }],
+    read_on: '2026-12-01',
+  };
+  async function supplement(
+    before: BodyUnitRow,
+    answers: Record<string, FakeAnswer> = {},
+    options: {
+      budget?: number;
+      registers?: BodiesRegisters;
+      unit?: BodyUnit;
+      other?: BodyUnitRow;
+    } = {},
+  ) {
+    const { ctx, urls } = harness(answers, NOW);
+    const result = await discoverBodies(ctx, 'ZZ', [options.unit ?? plan({ website: PARKED })], {
+      registers: options.registers ?? REGISTERS,
+      previous: { bodies: [], units: options.other ? [before, options.other] : [before] },
+      unitsInFlight: 1,
+      refreshDays: 30,
+      budgetMinutes: options.budget ?? null,
+      clock: () => 0,
+    });
+    const row = BodyUnitRowSchema.parse(result.units[0]);
+    return { row, requests: urls(), result };
+  }
+
+  it('accepts full district owner aliases only when the independent expansion agrees', () => {
+    for (const [census, ccd, title] of [
+      ['Fixture Community Unit School District 42', 'Fixture CUSD 42', 'Fixture CUSD 42'],
+      [
+        'Fixture Community Unit School District 42',
+        'Fixture CUSD 42',
+        'Fixture Community Unit School District No. 42',
+      ],
+      [
+        'Fixture Township High School District 2',
+        'Fixture Twp HSD 2',
+        'Fixture Township High School District 2',
+      ],
+      ['Fixture Area School District', 'Fixture Area SD', 'Home | Fixture Area School District'],
+      ['Fixture Local School District', 'Fixture Local', 'Fixture Local Schools'],
+      [
+        'Fixture Community School District',
+        'Fixture Comm School District',
+        'Fixture Community Schools',
+      ],
+      [
+        'Fixture Community School District',
+        'Fixture Comm School District',
+        'Fixture Community School District',
+      ],
+      ['Fixture R-III School District', 'Fixture R-III', 'Fixture R-III Schools'],
+    ] as const) {
+      expect(
+        namesUnit(
+          '<title>' + title + '</title>',
+          { kind: 'school_district', name: census },
+          ccd,
+          true,
+        ),
+      ).toBe(true);
+    }
+    const owner = {
+      kind: 'school_district' as const,
+      name: 'Fixture Community Unit School District 42',
+    };
+    for (const title of [
+      'Fixture CUSD 43',
+      'Fixture CUSD 42B',
+      'Fixture SD 42',
+      'Fixture CUSD',
+      'Fixture Elementary School',
+      'Foundation for Fixture CUSD 42',
+      'Fixture CUSD 42 High School',
+    ]) {
+      expect(
+        namesUnit(
+          '<title>' + title + '</title><h2>Fixture CUSD 42</h2>',
+          owner,
+          'Fixture CUSD 42',
+          true,
+        ),
+      ).toBe(false);
+    }
+    expect(
+      namesUnit(
+        '<title>Fixture CUSD 42</title><h1>Fixture District 43</h1>',
+        owner,
+        'Fixture CUSD 42',
+        true,
+      ),
+    ).toBe(false);
+    expect(namesUnit('<title>Fixture CUSD 42</title>', owner, 'Fixture CCSD 42', true)).toBe(false);
+    expect(namesUnit('<title>Fixture CUSD 42</title>', owner, 'Fixture CUSD 43', true)).toBe(false);
+    expect(namesUnit('<title>Fixture CUSD 42</title>', owner, undefined, true)).toBe(false);
+  });
+
+  const namedUnit: BodyUnit = {
+    ...plan({ website: null }),
+    name: 'Fixture Area School District',
+    school: { name: 'Fixture Area SD', host: 'fixtureschools.example.org', url: S + '/' },
+  };
+  const missed = { found_via: 'nces', url: S + '/', result: 'not_unit' } as const;
+  const priorName = { ...recent, tried: [...recent.tried, missed] };
+  const matched = {
+    ...SCHOOL_SITE,
+    [S + '/']: page(namedUnit.name, '<a href="/board-of-education">Board of Education</a>'),
+  };
+  it('tries a changed identity check once on just the rejected district host', async () => {
+    const { row, requests, result } = await supplement(priorName, matched, { unit: namedUnit });
+    expect(requests[0]).toBe(S + '/');
+    expect(requests).not.toContain(PARKED);
+    expect(row.tried).toEqual([...priorName.tried, { ...missed, result: 'kept' }]);
+    expect(result.bodies[0]?.unit_key).toBe(school.source_key);
+    const fail = await supplement(
+      priorName,
+      { [S + '/']: page('Other Area School District') },
+      { unit: namedUnit },
+    );
+    expect(fail.requests).toEqual([S + '/']);
+    expect(fail.row.tried.at(-1)?.school_names).toBe('district-v1');
+    expect((await supplement(fail.row, matched, { unit: namedUnit })).requests).toEqual([]);
+    // A first visit with this code already considered the expansion.
+    const fresh = await supplement(
+      recent,
+      { [S + '/']: page('Other Area School District') },
+      { unit: namedUnit },
+    );
+    expect(fresh.row.tried).toHaveLength(2);
+    expect((await supplement(fresh.row, matched, { unit: namedUnit })).requests).toEqual([]);
+    const blocked = await supplement(priorName, matched, {
+      unit: namedUnit,
+      registers: {
+        ...REGISTERS,
+        termsDecisions: new Map([['fixtureschools.example.org', 'refuse']]),
+      },
+    });
+    expect(blocked.requests).toEqual([]);
+    expect(blocked.row.tried.at(-1)?.result).toBe('terms_refused');
+    expect((await supplement(priorName, matched, { unit: namedUnit, budget: 0 })).row).toEqual(
+      priorName,
+    );
+  });
+  it('keeps ambiguous and refused site attempts out of the identity retry', async () => {
+    for (const result of [
+      'blocked',
+      'challenged',
+      'unreachable',
+      'not_html',
+      'deferred',
+      'terms_unread',
+      'terms_held',
+      'terms_refused',
+      'excluded',
+      'forbidden_platform',
+      'kept',
+    ] as const) {
+      expect(
+        (
+          await supplement({ ...recent, tried: [{ ...missed, result }] }, matched, {
+            unit: namedUnit,
+          })
+        ).requests,
+      ).toEqual([]);
+    }
+    for (const tried of [
+      [missed, missed],
+      [{ ...missed, url: S + '/other' }],
+      [{ ...missed, found_via: 'unit_website' as const }, missed],
+      [
+        {
+          ...missed,
+          found_via: 'census_listing' as const,
+          result: 'challenged' as const,
+          url: PARKED,
+        },
+        missed,
+      ],
+    ])
+      expect(
+        (await supplement({ ...recent, tried }, matched, { unit: namedUnit })).requests,
+      ).toEqual([]);
+    expect(
+      (await supplement(priorName, matched, { unit: { ...namedUnit, name: 'Other District' } }))
+        .requests,
+    ).toEqual([]);
+    expect(
+      (
+        await supplement(priorName, matched, {
+          unit: namedUnit,
+          other: { ...priorName, unit_key: 'census:000108' },
+        })
+      ).requests,
+    ).toEqual([]);
+  });
+
+  it('tries only the new verified address during the refresh window and preserves the original history', async () => {
+    const { row, requests, result } = await supplement(recent, SCHOOL_SITE);
+    expect(requests.length).toBeGreaterThan(1);
+    expect(requests.every((url) => url.startsWith(S + '/'))).toBe(true);
+    expect(row.tried).toEqual([
+      ...recent.tried,
+      { url: S + '/', found_via: 'nces', result: 'kept' },
+    ]);
+    expect(result.bodies[0]?.found_via).toBe('nces');
+    expect(row.read_on).toBe(TODAY);
+    const failed = await supplement(recent);
+    expect(failed.requests).toEqual([S + '/']);
+    expect(failed.row.outcome).toBe('no_site');
+    expect(failed.row.tried).toEqual([
+      ...recent.tried,
+      { url: S + '/', found_via: 'nces', result: 'unreachable' },
+    ]);
+    expect((await supplement(failed.row, SCHOOL_SITE)).requests).toEqual([]);
+  });
+  it('does not advance a refusal, another host alias, a previous directory try, or an ambiguous history', async () => {
+    const prior = recent.tried[0];
+    if (!prior) throw new Error('missing fixture');
+    const other: BodyUnitRow = {
+      ...recent,
+      unit_key: 'census:000107',
+      tried: [{ ...prior, url: S + '/another-site' }],
+    };
+    expect((await supplement(recent, SCHOOL_SITE, { other })).requests).toEqual([]);
+    for (const tried of [
+      ...(
+        [
+          'blocked',
+          'challenged',
+          'terms_refused',
+          'terms_unread',
+          'excluded',
+          'forbidden_platform',
+          'kept',
+        ] as const
+      ).map((result) => [{ ...prior, result }]),
+      [{ ...prior, url: S + '/directory' }],
+      [{ ...prior, url: 'https://fixtureschools.example.org/old' }],
+      [{ ...prior, url: 'https://old.fixtureschools.example.org/' }],
+      [{ ...prior, found_via: 'nces' as const }],
+      Array.from({ length: 10 }, () => prior),
+    ]) {
+      expect((await supplement({ ...recent, tried }, SCHOOL_SITE)).requests).toEqual([]);
+    }
+    for (const outcome of ['terms_held', 'no_body_pages', 'forbidden_platform'] as const)
+      expect((await supplement({ ...recent, outcome }, SCHOOL_SITE)).requests).toEqual([]);
+    const unproven = only(
+      unitsOf([{ ...school, website: PARKED }], {
+        extra: new Map([[school.source_key, [{ url: S + '/', found_via: 'nces' }]]]),
+      }),
+    );
+    expect((await supplement(recent, SCHOOL_SITE, { unit: unproven })).requests).toEqual([]);
+    expect((await supplement({ ...recent, read_on: '2026-12-30' }, SCHOOL_SITE)).requests).toEqual(
+      [],
+    );
+    const verified = { ...REGISTERS, verifiedUnits: new Set([recent.unit_key]) };
+    expect((await supplement(recent, SCHOOL_SITE, { registers: verified })).requests).toEqual([]);
+    expect((await supplement(recent, SCHOOL_SITE, { budget: 0 })).row).toEqual(recent);
+  });
+  it('rejects off-site terms, respects the live budget and uses the regular order when stale', async () => {
+    const offSite = await supplement(recent, {
+      [S + '/']: page(
+        agency.name,
+        '<a href="https://legal.fixtureschools.example.org/terms">Terms of use</a>',
+      ),
+    });
+    expect(offSite.requests).toEqual([S + '/']);
+    expect(offSite.row.outcome).toBe('terms_held');
+    const deferred = await supplement(recent, {
+      [S + '/']: { kind: 'disallowed', reason: 'host_cap' },
+    });
+    expect(deferred.row).toEqual(recent);
+    const unread = await supplement(recent, { [S + '/']: saved('school-home') });
+    expect(unread.row.tried.at(-1)?.result).toBe('terms_unread');
+    expect((await supplement(unread.row, SCHOOL_SITE)).requests).toEqual([]);
+    const stale = await supplement({ ...recent, read_on: '2026-10-01' }, SCHOOL_SITE);
+    expect(stale.requests.slice(0, 2)).toEqual([PARKED, S + '/']);
+    expect(stale.row.tried).toHaveLength(2);
+  });
+
+  it('rejects shared hosts, multi-tenant URLs, sign-in addresses and unsafe input', () => {
+    const other = {
+      ...agency,
+      leaid: '0999902',
+      status: 2,
+      website: 'http://fixtureschools.example.org/other',
+    };
+    expect(
+      schoolSites({ ...links, directory: new Map(links.directory).set(other.leaid, other) }).size,
+    ).toBe(0);
+    for (const website of [
+      S + '/?district=1',
+      S + '/district',
+      'https://login.example.org',
+      'https://user@district.example.org',
+      'javascript:fixture',
+    ]) {
+      expect(
+        schoolSites({ ...links, directory: new Map([[agency.leaid, { ...agency, website }]]) })
+          .size,
+      ).toBe(0);
+    }
+  });
+
+  it('requires a full name on new leads even when part of the Census name would match', async () => {
+    const unit = plan({ name: 'Fixture Schools', website: null });
+    for (const name of [
+      'North Fixture County Schools',
+      'Fixture County Schools District 2',
+      'Fixture Schools',
+    ]) {
+      const { ctx } = harness({ [S + '/']: page(name) }, NOW);
+      expect((await discoverUnit(ctx, 'ZZ', unit, REGISTERS)).unit.tried[0]?.result).toBe(
+        'not_unit',
+      );
+    }
   });
 });
 

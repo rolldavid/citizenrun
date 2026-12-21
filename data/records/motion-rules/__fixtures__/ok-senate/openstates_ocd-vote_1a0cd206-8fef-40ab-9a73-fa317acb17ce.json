@@ -1,0 +1,182 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-06 19:08:07.544372+00",
+      "2026-10-26 11:20:20.914261+00",
+      "{}",
+      "ocd-vote/1a0cd206-8fef-40ab-9a73-fa317acb17ce",
+      "",
+      "Motion",
+      "{passage}",
+      "2026-05-05",
+      "pass",
+      "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/HB4422_VOTES.HTM#736"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8a51e5f9-84e5-480d-b47d-57df452f60ae",
+        "yes",
+        "39",
+        "ocd-vote/1a0cd206-8fef-40ab-9a73-fa317acb17ce"
+      ],
+      [
+        "9e882bd5-4b4b-4212-8762-8d0631de9d50",
+        "no",
+        "8",
+        "ocd-vote/1a0cd206-8fef-40ab-9a73-fa317acb17ce"
+      ],
+      [
+        "a6dc47f3-b8ae-4e35-a5c5-6d108240bc0c",
+        "excused",
+        "1",
+        "ocd-vote/1a0cd206-8fef-40ab-9a73-fa317acb17ce"
+      ],
+      [
+        "fdf79078-d827-4915-b17c-48f5c7806827",
+        "not voting",
+        "0",
+        "ocd-vote/1a0cd206-8fef-40ab-9a73-fa317acb17ce"
+      ],
+      [
+        "6ab372ab-3506-4f8f-84ae-24a9bde25055",
+        "other",
+        "0",
+        "ocd-vote/1a0cd206-8fef-40ab-9a73-fa317acb17ce"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 11:51:31.727+00",
+      "2026-05-17 14:15:35.913665+00",
+      "{}",
+      "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+      "HB 4422",
+      "Poor persons; Supplemental Nutrition Assistance Program; Temporary Assistance for Needy Families program; SAVE program; notification; Attorney General; effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2026-02-02",
+      "2026-05-05",
+      "Placed on General Order",
+      "2026-03-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6f636a33-0a7c-4bb4-bbdf-895505d2b3b3",
+        "Introduced",
+        "",
+        "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+        "{}",
+        ""
+      ],
+      [
+        "b140d298-6c6d-40f5-a06a-03d66d6c2223",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+        "{}",
+        ""
+      ],
+      [
+        "44e49b5f-af79-4ffc-9956-184c2b2f4ada",
+        "Floor (House)",
+        "",
+        "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+        "{}",
+        ""
+      ],
+      [
+        "b680a5a4-1aaf-44ca-a619-53d9ad62e402",
+        "Engrossed",
+        "",
+        "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+        "{}",
+        ""
+      ],
+      [
+        "d80bd9d8-0327-4be4-8bbe-fe2e69ab112e",
+        "Proposed Policy Committee Substitute 1",
+        "",
+        "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+        "{}",
+        ""
+      ],
+      [
+        "d6b75696-c8a4-4f42-80e7-378968be25f2",
+        "Proposed Policy Committee Substitute 2",
+        "",
+        "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+        "{}",
+        ""
+      ],
+      [
+        "cd190c8c-192d-435a-ba4f-f80a83c6eca0",
+        "Policy Committee Recommendation",
+        "",
+        "ocd-bill/849c9c77-b77b-4469-86f9-6161ad073e5a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

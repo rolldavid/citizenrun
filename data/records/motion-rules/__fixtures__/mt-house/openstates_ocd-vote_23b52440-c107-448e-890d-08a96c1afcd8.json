@@ -1,0 +1,148 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:21:37.95033+00",
+      "2024-09-28 00:21:37.950352+00",
+      "{}",
+      "ocd-vote/23b52440-c107-448e-890d-08a96c1afcd8",
+      "",
+      "(H) Committee Executive Action--Bill Passed",
+      "{}",
+      "2023-01-05T19:12:00+00:00",
+      "pass",
+      "ocd-bill/fae926d6-988b-4d76-ac3e-7384a467a2a5",
+      "83f91239-2564-4423-9aee-190e2db8a5b2",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "75f40b02-8e7f-4299-9f27-f4b7ad06a5fb",
+        "yes",
+        "12",
+        "ocd-vote/23b52440-c107-448e-890d-08a96c1afcd8"
+      ],
+      [
+        "6427a6a1-3839-43c6-8cbb-af6503d3fbba",
+        "no",
+        "7",
+        "ocd-vote/23b52440-c107-448e-890d-08a96c1afcd8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-14 07:13:14.186128+00",
+      "2024-09-27 23:34:57.785309+00",
+      "{\"by_request_of\": \"Department of Revenue\", \"bill_draft_number\": \"LC0446\"}",
+      "ocd-bill/fae926d6-988b-4d76-ac3e-7384a467a2a5",
+      "HB 120",
+      "Allow for state sponsored industry trade shows",
+      "{bill}",
+      "{\"Alcohol and Drugs\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-09-19T15:03:28+00:00",
+      "2023-03-06T21:51:58+00:00",
+      "Chapter Number Assigned",
+      "2023-02-23T16:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 41, HB 120\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "af484baf-4145-4101-960c-c457e3cae15c",
+        "HB0120_1.pdf",
+        "",
+        "ocd-bill/fae926d6-988b-4d76-ac3e-7384a467a2a5",
+        "{}",
+        ""
+      ],
+      [
+        "95c0e6e5-30fa-44d7-bb2d-14d22b7826c3",
+        "HB0120_2.pdf",
+        "",
+        "ocd-bill/fae926d6-988b-4d76-ac3e-7384a467a2a5",
+        "{}",
+        ""
+      ],
+      [
+        "fd589cfd-1b8c-44c4-9d2e-54c229248ab5",
+        "HB0120_X.pdf",
+        "",
+        "ocd-bill/fae926d6-988b-4d76-ac3e-7384a467a2a5",
+        "{}",
+        ""
+      ],
+      [
+        "17e70855-1f38-4105-ab7a-77b200faa31f",
+        "HB0120.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/fae926d6-988b-4d76-ac3e-7384a467a2a5",
+        "{}",
+        ""
+      ],
+      [
+        "42a24449-8dc9-4e54-ae5a-816ab2ca5e8a",
+        "HB0120.001.002.pdf",
+        "",
+        "ocd-bill/fae926d6-988b-4d76-ac3e-7384a467a2a5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

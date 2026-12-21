@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-28 09:54:06.347987+00",
+      "2026-11-19 08:04:42.318603+00",
+      "{}",
+      "ocd-vote/0a34198e-f0fa-4fea-bf4a-83d89bba2b5d",
+      "",
+      "Senate (2nd Reprint)",
+      "{passage}",
+      "2025-05-27T07:00:00+00:00",
+      "fail",
+      "ocd-bill/d310431c-ecea-4a4f-93ec-38f09708b9e3",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "86d0592d-f239-41e5-8f1d-fb1ce328208f",
+        "yes",
+        "13",
+        "ocd-vote/0a34198e-f0fa-4fea-bf4a-83d89bba2b5d"
+      ],
+      [
+        "7dbd80d2-405c-49e8-ba57-d6f5a41c7a6f",
+        "no",
+        "8",
+        "ocd-vote/0a34198e-f0fa-4fea-bf4a-83d89bba2b5d"
+      ],
+      [
+        "b8408a3d-8afd-4168-a115-c7458035a080",
+        "excused",
+        "0",
+        "ocd-vote/0a34198e-f0fa-4fea-bf4a-83d89bba2b5d"
+      ],
+      [
+        "1f440583-64ee-4aa9-81f5-5a9e292e29d5",
+        "not voting",
+        "0",
+        "ocd-vote/0a34198e-f0fa-4fea-bf4a-83d89bba2b5d"
+      ],
+      [
+        "83e749a1-a3d6-484d-a940-bf7b4f3fd73e",
+        "absent",
+        "0",
+        "ocd-vote/0a34198e-f0fa-4fea-bf4a-83d89bba2b5d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-18 10:40:03.401189+00",
+      "2026-11-19 07:47:56.363639+00",
+      "{\"BDR\": \"BDR 10-84\"}",
+      "ocd-bill/d310431c-ecea-4a4f-93ec-38f09708b9e3",
+      "SB 391",
+      "Revises provisions relating to real property. (BDR 10-84)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2025-03-17T07:00:00+00:00",
+      "2025-06-03T07:00:00+00:00",
+      "(No further action taken.)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "acfc17c0-7a97-4dc2-8afa-f61a2a1324d2",
+        "As Introduced",
+        "",
+        "ocd-bill/d310431c-ecea-4a4f-93ec-38f09708b9e3",
+        "{}",
+        ""
+      ],
+      [
+        "7aecf09b-e23e-4780-8b9f-8b290d585fc5",
+        "Amendment 257",
+        "",
+        "ocd-bill/d310431c-ecea-4a4f-93ec-38f09708b9e3",
+        "{}",
+        "amendment"
+      ],
+      [
+        "f47c8520-1e56-4c90-97da-a59fcefdc696",
+        "Reprint 1",
+        "",
+        "ocd-bill/d310431c-ecea-4a4f-93ec-38f09708b9e3",
+        "{}",
+        ""
+      ],
+      [
+        "87e397b1-9b73-469d-acc8-ae29a4f82bf6",
+        "Amendment 783",
+        "",
+        "ocd-bill/d310431c-ecea-4a4f-93ec-38f09708b9e3",
+        "{}",
+        "amendment"
+      ],
+      [
+        "43b771e3-fb53-4cf2-bc92-3ef2732c1520",
+        "Reprint 2",
+        "",
+        "ocd-bill/d310431c-ecea-4a4f-93ec-38f09708b9e3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

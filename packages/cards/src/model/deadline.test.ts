@@ -130,6 +130,33 @@ describe('buildDeadlineModel', () => {
     expect(one?.caption).toBe('day left to file');
   });
 
+  it('stops a cached countdown at the local closing minute even if the status is still open', () => {
+    const item = data(deadlineOn('2026-11-15', '09:00'));
+    const before = { ...FIXTURE_CTX, now: new Date('2026-11-15T16:59:59Z') };
+    expect(buildDeadlineModel(item, t, before)?.days).toBe(0);
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)).toBeNull();
+    expect(altText(item, t, FIXTURE_CTX)).toBe('');
+  });
+
+  it('omits the countdown and its alt text when filing is already closed today', () => {
+    const item = data({ ...deadlineOn('2026-11-15'), filingStatus: 'closed' });
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)).toBeNull();
+    expect(altTextSentences(item, t, FIXTURE_CTX)).toEqual([]);
+  });
+
+  it('counts until local midnight when the source gives no closing hour', () => {
+    const item = data(deadlineOn('2026-11-15'));
+    const at = (instant: string) =>
+      buildDeadlineModel(item, t, { ...FIXTURE_CTX, now: new Date(instant) });
+    expect(at('2026-11-16T07:59:59Z')?.days).toBe(0);
+    expect(at('2026-11-16T08:00:00Z')).toBeNull();
+  });
+
+  it('counts down to the deadline before the filing window opens', () => {
+    const item = data({ filingOpens: '2026-11-16', filingStatus: 'not_open_yet' });
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)?.days).toBe(5);
+  });
+
   it('the kicker by trigger', () => {
     expect(buildDeadlineModel(data({}, { trigger: 'closing' }), t, FIXTURE_CTX)?.kickerLabel).toBe(
       'Filing deadline',
@@ -197,6 +224,13 @@ describe('buildDeadlineModel', () => {
     expect(model?.sources).toEqual(['Confirm with your election office.']);
   });
 
+  it('keeps only the caution when a link has no usable publisher', () => {
+    const item = withTrack({ sourceUrl: 'http://elections.fixture.test/calendar' });
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)?.sources).toEqual([
+      'Confirm with your election office.',
+    ]);
+  });
+
   it('the source line by confidence', () => {
     expect(
       buildDeadlineModel(withTrack({ confidence: 'medium' }), t, FIXTURE_CTX)?.sources[0],
@@ -207,6 +241,34 @@ describe('buildDeadlineModel', () => {
     expect(buildDeadlineModel(withTrack({ sourceUrl: null }), t, FIXTURE_CTX)?.sources[0]).toBe(
       'State law, Nov 9. High confidence.',
     );
+  });
+
+  it('keeps the publisher recognizable beside a checked date from an earlier year', () => {
+    const lastYear = '2025-11-09T15:00:00Z';
+    const sourceUrl = 'https://www.examplecounty.example/elections';
+    const lines = (['high', 'medium', 'low'] as const).map(
+      (confidence) =>
+        buildDeadlineModel(
+          withTrack({ confidence, sourceUrl, checkedAt: lastYear }),
+          t,
+          FIXTURE_CTX,
+        )?.sources[0],
+    );
+    // The full wording leaves "exam…" at most; the shorter one keeps the date and the confidence.
+    expect(lines).toEqual([
+      'examplecounty…, Nov 9, 2025. High conf.',
+      'examplecoun…, Nov 9, 2025. Medium conf.',
+      'examplecounty.…, Nov 9, 2025. Low conf.',
+    ]);
+    for (const line of lines) expect(Array.from(line ?? '').length).toBeLessThanOrEqual(39);
+    // A short publisher is whole in the shorter wording; this year's date keeps the full one.
+    expect(
+      buildDeadlineModel(withTrack({ confidence: 'medium', checkedAt: lastYear }), t, FIXTURE_CTX)
+        ?.sources[0],
+    ).toBe('sos.example, Nov 9, 2025. Medium conf.');
+    expect(
+      buildDeadlineModel(withTrack({ confidence: 'medium' }), t, FIXTURE_CTX)?.sources[0],
+    ).toBe('sos.example, Nov 9. Medium confidence.');
   });
 });
 

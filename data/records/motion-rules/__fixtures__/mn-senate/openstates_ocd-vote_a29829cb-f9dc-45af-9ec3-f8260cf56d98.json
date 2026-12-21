@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 16:22:59.518255+00",
+      "2026-11-29 16:23:54.373165+00",
+      "{}",
+      "ocd-vote/a29829cb-f9dc-45af-9ec3-f8260cf56d98",
+      "",
+      "Senate adopted CC report and repassed bill",
+      "{passage}",
+      "2026-05-13",
+      "pass",
+      "ocd-bill/66f4dfdc-db8c-422c-ae0b-4541b17c3679",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4727b163-76a5-4d6a-8b1d-8c101e5b91c0",
+        "yes",
+        "39",
+        "ocd-vote/a29829cb-f9dc-45af-9ec3-f8260cf56d98"
+      ],
+      [
+        "13d2aea7-88d3-4ded-a532-befd5c159e28",
+        "no",
+        "27",
+        "ocd-vote/a29829cb-f9dc-45af-9ec3-f8260cf56d98"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-19 19:13:46.170574+00",
+      "2026-09-21 17:53:34.318387+00",
+      "{}",
+      "ocd-bill/66f4dfdc-db8c-422c-ae0b-4541b17c3679",
+      "HF 1141",
+      "Housing finance and policy bill.",
+      "{bill}",
+      "{Bonds,\"Housing and Housing Finance Agency\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2025-02-19",
+      "2026-05-18",
+      "Secretary of State Chapter 100 05/18/26",
+      "2026-05-07",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"Chapter 100\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2026 Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"chapter 37 article 1 section 2 subdivision 18 as amended by Laws 2024 chapter 127 article 14 section 9 and Laws 2026 chapter 43 section 1\", \"effective\": null, \"publication\": \"Laws 2023\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.37\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.37 subdivision 5\", \"effective\": null, \"publication\": \"Minnesota Statutes 2025 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 118A.09 subdivision 2\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 118A.09\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 118A.09 subdivision 4\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.041\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.05 subdivision 8\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.20 subdivision 2\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.20 subdivision 3\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.20 subdivision 4\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.20\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.21 subdivision 10\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.21 subdivision 12a\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/100/\", \"expires\": null, \"citation\": \"section 462A.44 subdivision 3\", \"effective\": null, \"publication\": \"Minnesota Statutes 2025 Supplement\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "660dd99a-1766-4e24-a951-e7186ac997db",
+        "Introduction",
+        "2025-02-18",
+        "ocd-bill/66f4dfdc-db8c-422c-ae0b-4541b17c3679",
+        "{}",
+        ""
+      ],
+      [
+        "6e7cb6a8-0ecf-486c-bd85-108c350f676a",
+        "1st Engrossment",
+        "2026-04-20",
+        "ocd-bill/66f4dfdc-db8c-422c-ae0b-4541b17c3679",
+        "{}",
+        ""
+      ],
+      [
+        "4a1317b8-54e8-4fd1-968e-33cc2a8691b9",
+        "2nd Engrossment",
+        "2026-04-27",
+        "ocd-bill/66f4dfdc-db8c-422c-ae0b-4541b17c3679",
+        "{}",
+        ""
+      ],
+      [
+        "5b1d4d07-ceea-4f45-8010-4e88ee18c158",
+        "3rd Engrossment",
+        "2026-05-15",
+        "ocd-bill/66f4dfdc-db8c-422c-ae0b-4541b17c3679",
+        "{}",
+        ""
+      ],
+      [
+        "f2ac84cc-af4e-469d-b0a1-06323874b27c",
+        "1st Unofficial Engrossment",
+        "2026-05-07",
+        "ocd-bill/66f4dfdc-db8c-422c-ae0b-4541b17c3679",
+        "{}",
+        ""
+      ],
+      [
+        "7d3945a7-6709-4948-8699-9727f327849a",
+        "CCR-HF1141A",
+        "2026-05-12",
+        "ocd-bill/66f4dfdc-db8c-422c-ae0b-4541b17c3679",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

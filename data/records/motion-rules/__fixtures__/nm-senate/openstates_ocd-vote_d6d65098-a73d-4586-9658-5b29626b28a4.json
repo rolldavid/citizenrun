@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:39:46.219276+00",
+      "2024-02-22 14:39:46.219298+00",
+      "{}",
+      "ocd-vote/d6d65098-a73d-4586-9658-5b29626b28a4",
+      "",
+      "senate passage",
+      "{passage}",
+      "2024-02-15",
+      "pass",
+      "ocd-bill/f5e1df56-09a0-49c1-be3c-2a6217dbb963",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/SM005SVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "748a7f91-aa88-4bb3-a95a-4ab117fbeebc",
+        "yes",
+        "41",
+        "ocd-vote/d6d65098-a73d-4586-9658-5b29626b28a4"
+      ],
+      [
+        "733998fc-7928-4306-bcb6-cacddfca17b9",
+        "no",
+        "0",
+        "ocd-vote/d6d65098-a73d-4586-9658-5b29626b28a4"
+      ],
+      [
+        "c74eeb01-fe22-453b-9ca4-adb3f2264efe",
+        "excused",
+        "1",
+        "ocd-vote/d6d65098-a73d-4586-9658-5b29626b28a4"
+      ],
+      [
+        "13b730ce-34e4-4500-aac0-1935c4d7d0e0",
+        "absent",
+        "0",
+        "ocd-vote/d6d65098-a73d-4586-9658-5b29626b28a4"
+      ],
+      [
+        "3adf97c5-367b-4907-860e-aaca8360a789",
+        "other",
+        "0",
+        "ocd-vote/d6d65098-a73d-4586-9658-5b29626b28a4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-24 00:01:23.567477+00",
+      "2024-02-23 00:04:15.66131+00",
+      "{}",
+      "ocd-bill/f5e1df56-09a0-49c1-be3c-2a6217dbb963",
+      "SM 5",
+      "CYFD RESTRUCTURING TASK FORCE",
+      "{memorial}",
+      "{\"CHILDREN & FAMILIES\",\"MEMORIALS, OTHER\",\"STATE AGENCIES & DEPARTMENTS (including reorganization)\"}",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-23",
+      "2024-02-22",
+      "Signed",
+      "2024-02-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d6fe1030-91d4-4653-84a0-94185012f63d",
+        "introduced version",
+        "",
+        "ocd-bill/f5e1df56-09a0-49c1-be3c-2a6217dbb963",
+        "{}",
+        ""
+      ],
+      [
+        "c2461ed3-13c0-4ec2-ac57-9caf0b03aae3",
+        "Amendments in Context",
+        "",
+        "ocd-bill/f5e1df56-09a0-49c1-be3c-2a6217dbb963",
+        "{}",
+        ""
+      ],
+      [
+        "8fe8c098-cd5a-4fcf-81fa-eade57c3cd73",
+        "Final Version",
+        "",
+        "ocd-bill/f5e1df56-09a0-49c1-be3c-2a6217dbb963",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

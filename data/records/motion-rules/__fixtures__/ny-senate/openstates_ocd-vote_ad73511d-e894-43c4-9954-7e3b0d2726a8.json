@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-28 07:15:36.472757+00",
+      "2025-05-28 07:15:36.47278+00",
+      "{}",
+      "ocd-vote/ad73511d-e894-43c4-9954-7e3b0d2726a8",
+      "",
+      "Floor Vote - Version: A",
+      "{passage}",
+      "2025-05-27",
+      "pass",
+      "ocd-bill/107d4046-103b-4f58-b67a-3de70af8ae45",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "de0e6114-f59e-4834-a9f6-89a416ed3882",
+        "yes",
+        "46",
+        "ocd-vote/ad73511d-e894-43c4-9954-7e3b0d2726a8"
+      ],
+      [
+        "71837d84-76e9-4159-80ed-51a229835762",
+        "no",
+        "13",
+        "ocd-vote/ad73511d-e894-43c4-9954-7e3b0d2726a8"
+      ],
+      [
+        "2f4807cb-8b71-4757-a819-44b5399131ca",
+        "excused",
+        "4",
+        "ocd-vote/ad73511d-e894-43c4-9954-7e3b0d2726a8"
+      ],
+      [
+        "48faf2d4-c01c-429e-a345-151b6d12b1f5",
+        "absent",
+        "0",
+        "ocd-vote/ad73511d-e894-43c4-9954-7e3b0d2726a8"
+      ],
+      [
+        "c623d6d4-a130-49e8-b4a9-15a4acd660b9",
+        "other",
+        "0",
+        "ocd-vote/ad73511d-e894-43c4-9954-7e3b0d2726a8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-14 17:01:10.965239+00",
+      "2026-11-26 13:36:14.611686+00",
+      "{}",
+      "ocd-bill/107d4046-103b-4f58-b67a-3de70af8ae45",
+      "S 4895",
+      "Relates to the effectiveness of the occupancy tax in the village of Briarcliff Manor",
+      "{bill}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2025-02-14",
+      "2025-08-07",
+      "SIGNED CHAP.273",
+      "2025-05-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f713a524-d0fb-4445-9b2b-93cef4aae3c5",
+        "S4895",
+        "",
+        "ocd-bill/107d4046-103b-4f58-b67a-3de70af8ae45",
+        "{}",
+        ""
+      ],
+      [
+        "746bdda4-6c6c-41b1-b66b-15f12fb382e1",
+        "S4895A",
+        "",
+        "ocd-bill/107d4046-103b-4f58-b67a-3de70af8ae45",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+# DATA-records-motion-rules
+# The source writes each Senate roll call as "Motion for <roll-call title> on <measure>", the title
+# the Senate's vote record gives it. A bill is read twice (Senate Rule 325); the roll call on its
+# second reading is the Senate's final passage (Senate Rule 339), and a bill the Senate concurs in,
+# or whose conference committee report it adopts, is put on second reading and final passage again
+# (Senate Rules 319 and 352; Joint Rule 301). A vote on a committee report is followed by the
+# second reading (Senate Rule 601; Joint Rule 301). "Motions and Resolutions" is the order of
+# business under which the Senate takes a motion to reconsider.
+body: nd-senate
+version: '2026.1'
+rules:
+  - id: nd-senate-consideration-of-amendments
+    match: { question_pattern: '^Motion for Consideration of Amendments on [A-Z]{1,4} [0-9]+$' }
+    kind: amendment
+  - id: nd-senate-committee-report
+    match: { question_pattern: '^Motion for Committee Report on [A-Z]{1,4} [0-9]+$' }
+    kind: procedure
+  - id: nd-senate-motions-and-resolutions
+    match: { question_pattern: '^Motion for Motions and Resolutions on [A-Z]{1,4} [0-9]+$' }
+    kind: procedure
+  - id: nd-senate-final-passage
+    match: { question_pattern: '^Motion for Final Passage on [A-Z]{1,4} [0-9]+[.]?$' }
+    kind: passage
+default: unknown

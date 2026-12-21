@@ -74,9 +74,16 @@ import { localOnlySources } from './filings/local-only.ts';
 import { openWindows } from './filings/windows.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
+import { localFormsContext, recoveryStates } from './forms/recovery.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
-import { CORPUS_LAW_MONTHLY_CAP_DEFAULT, EnvError, loadEnv, nycLegistarToken } from './env.ts';
+import {
+  CORPUS_LAW_MONTHLY_CAP_DEFAULT,
+  EnvError,
+  loadEnv,
+  nycLegistarToken,
+  nyOpenLegKey,
+} from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
 import { forecastReport, runForecast } from './extract/forecast.ts';
@@ -118,6 +125,7 @@ import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import { fetchStateDir } from './lib/fetch/host-lock.ts';
 import { readHostModes as readRecordedHostModes } from './lib/fetch/host-modes.ts';
 import { NO_MODE_RULES, effectiveMode } from './lib/fetch/modes.ts';
+import { nyOpenLegTransport } from './lib/fetch/ny-openleg.ts';
 import { nycLegistarTransport } from './lib/fetch/nyc-legistar.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
@@ -238,7 +246,7 @@ import {
   runRecordsIntake,
 } from './records/intake.ts';
 import { writeRecordsState } from './records/io.ts';
-import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
+import { RecordsScopeError, runRecordsBatch } from './records/build.ts';
 import { emptyLabelReview } from './records/empty-label-review.ts';
 import {
   fetchExecutiveDocumentTexts,
@@ -307,7 +315,7 @@ import {
   s09Local,
 } from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
-import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
+import { loadFormsLibrary, loadFormsRefusals, s12Forms } from './stages/s12-forms.ts';
 import { loadFundingFiles } from './lib/data-files-funding.ts';
 import { loadOwnerSaves } from './lib/data-files-owner-saves.ts';
 import { listLines, loadLine, runOwnerSavesLoad } from './owner-saves/load.ts';
@@ -317,6 +325,7 @@ import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
 import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
+import { orderFormRun } from './ops/collection/form-feedback.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
@@ -1482,8 +1491,10 @@ function moneyCommand(module: StageModule, dueModule: StageModule): Command {
   };
 }
 
-const FORMS_USAGE = 'forms [--state <ST,ST|all>] [--weekly] [--dry-run] [--plan-out <path>]';
+const FORMS_USAGE =
+  'forms [--state <ST,ST|all>] [--weekly | --recover-local] [--dry-run] [--plan-out <path>]';
 const WEEKLY = 'weekly';
+const RECOVER_FORMS = 'recover-local';
 
 /**
  * `forms` (PIPE-forms, stage 12): the states with a form list among `--state`; with `--weekly` only
@@ -1494,10 +1505,14 @@ function formsCommand(module: StageModule): Command {
     name: 'forms',
     usage: FORMS_USAGE,
     needsFetcher: (args) => !args.flags.has(PLAN_OUT),
-    async run(ctx, args) {
+    async run(ctx, args, fetcher) {
       const weekly = args.flags.get(WEEKLY);
+      const local = args.flags.get(RECOVER_FORMS);
       if (
-        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== WEEKLY) ||
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && flag !== WEEKLY && flag !== RECOVER_FORMS,
+        ) ||
+        (local !== undefined && (local !== SWITCH_ON || weekly !== undefined || ctx.isCi)) ||
         (weekly !== undefined && weekly !== SWITCH_ON)
       ) {
         console.error(`usage: pnpm run pipeline ${FORMS_USAGE}`);
@@ -1510,6 +1525,29 @@ function formsCommand(module: StageModule): Command {
       if (wanted !== null && wanted !== 'all') {
         for (const state of wanted.filter((st) => !listed.includes(st))) {
           ctx.log.info('forms.not_listed', { state });
+        }
+      }
+      if (local !== undefined) {
+        const { states: recoveryList, urls } = await recoveryStates(
+          ctx,
+          chosen,
+          loadFormsLibrary,
+          await loadFormsRefusals(),
+        );
+        const states = await orderFormRun(ctx, recoveryList, true);
+        const planOut = args.flags.get(PLAN_OUT);
+        if (planOut !== undefined) {
+          writeFileSync(planOut, JSON.stringify({ states }) + '\n');
+          return 0;
+        }
+        ctx.log.info('forms.recovery_plan', { states, forms: urls.size });
+        if (!states.length || args.dryRun) return 0;
+        const localRun = await localFormsContext(ctx, requireFetcher(fetcher), urls);
+        try {
+          const { exitCode } = await runStage(module, localRun.context, states, { dryRun: false });
+          return exitCode;
+        } finally {
+          await localRun.close();
         }
       }
       const { due, notDue } = statesForFormsRun(chosen, ctx.today, weekly !== undefined);
@@ -1526,7 +1564,9 @@ function formsCommand(module: StageModule): Command {
           ctx.log.info('forms.not_due', { state });
         }
       }
-      const { exitCode } = await runStage(module, ctx, runStates, { dryRun: args.dryRun });
+      const { exitCode } = await runStage(module, ctx, await orderFormRun(ctx, runStates, false), {
+        dryRun: args.dryRun,
+      });
       return exitCode;
     },
   };
@@ -3363,7 +3403,7 @@ const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 const TODAY = 'today';
 const DAILY = 'daily';
 const RECORDS_OPENSTATES_USAGE =
-  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|IA|MD|OK> [--dry-run]';
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|GA|IA|MA|MD|MS|NH|NM|OK|VT> [--dry-run]';
 const RECORDS_OPENSTATES = 'records-openstates';
 const FROM_RESTORE = 'from-restore';
 const MONTH = 'month';
@@ -4066,7 +4106,7 @@ function recordsLocalCommand(deps: CliDeps): Command {
 
 const RECORDS_AUDIT = 'records-audit';
 const RECORDS_BUILD_USAGE =
-  'records-build --scope <US|ST> [--dry-run] [--labels-plan | --label-review empty]';
+  'records-build --scope <US|ST>[,...] [--dry-run] [--labels-plan | --label-review empty]';
 const LABELS_PLAN = 'labels-plan';
 const LABEL_REVIEW = 'label-review';
 const RECORDS_BUNDLE_USAGE = 'records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]';
@@ -4440,18 +4480,21 @@ function recordsCommands(deps: CliDeps): Command[] {
       name: 'records-build',
       usage: RECORDS_BUILD_USAGE,
       description:
-        'run the records method for one scope from its ingest output; fetches nothing. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing. With --dry-run --label-review empty, summarize independent review candidates for one state',
+        'build distinct scopes in order against one full edition without fetching from sources. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing. With --dry-run --label-review empty, summarize independent review candidates for one state',
       needsFetcher: () => false,
       beforeEnv(args) {
         const scope = args.flags.get('scope');
         const plan = args.flags.get(LABELS_PLAN);
         const review = args.flags.get(LABEL_REVIEW);
+        const codes = scope?.split(',') ?? [];
         if (
           !onlyFlags(args, ['scope', LABELS_PLAN, LABEL_REVIEW]) ||
           (review !== undefined &&
             (review !== 'empty' || scope === 'US' || !args.dryRun || plan !== undefined)) ||
-          scope === undefined ||
-          !SCOPE_CODE.test(scope) ||
+          codes.length === 0 ||
+          codes.some((code) => !SCOPE_CODE.test(code)) ||
+          new Set(codes).size !== codes.length ||
+          (codes.length > 1 && (plan !== undefined || review !== undefined)) ||
           (plan !== undefined && plan !== SWITCH_ON)
         ) {
           return usageExit(RECORDS_BUILD_USAGE);
@@ -4459,7 +4502,7 @@ function recordsCommands(deps: CliDeps): Command[] {
         const log = deps.makeLogger('info');
         const scopes = recordScopes(log);
         if (scopes === null) return Promise.resolve(1);
-        if (!scopes.has(scope)) {
+        if (codes.some((code) => !scopes.has(code))) {
           log.error('records.unknown_scope', {});
           return Promise.resolve(2);
         }
@@ -4487,8 +4530,8 @@ function recordsCommands(deps: CliDeps): Command[] {
           return 0;
         }
         try {
-          const result = await runRecordsBuild(ctx, scope);
-          return result.checks.some((check) => !check.passed) ? 1 : 0;
+          const results = await runRecordsBatch(ctx, scope.split(','));
+          return results.some((result) => result.checks.some((check) => !check.passed)) ? 1 : 0;
         } catch (error) {
           if (error instanceof RecordsScopeError) {
             ctx.log.error('records.unknown_scope', {});
@@ -6715,7 +6758,10 @@ export function defaultCliDeps(): CliDeps {
       const register = await loadTimezoneRegister();
       const hostRules = sourceHostRules(sources);
       return createFetcher({
-        transport: nycLegistarTransport(nodeTransport, nycLegistarToken(env)),
+        transport: nyOpenLegTransport(
+          nycLegistarTransport(nodeTransport, nycLegistarToken(env)),
+          nyOpenLegKey(env),
+        ),
         clock: systemClock,
         bucket,
         log,
@@ -6904,7 +6950,8 @@ export async function main(
   const due = check === null ? null : takeSwitch(check.argv, DUE);
   const json = due === null ? null : takeSwitch(due.argv, JSON_SWITCH);
   const weekly = json === null ? null : takeSwitch(json.argv, WEEKLY);
-  const saveFixture = weekly === null ? null : takeSwitch(weekly.argv, SAVE_FIXTURE);
+  const recoverForms = weekly === null ? null : takeSwitch(weekly.argv, RECOVER_FORMS);
+  const saveFixture = recoverForms === null ? null : takeSwitch(recoverForms.argv, SAVE_FIXTURE);
   const linkOnly =
     saveFixture === null ? null : takeSwitch(saveFixture.argv, ALLOW_LINK_ONLY_FORMS);
   const archive = linkOnly === null ? null : takeSwitch(linkOnly.argv, FROM_ARCHIVE);
@@ -6938,6 +6985,7 @@ export async function main(
     due === null ||
     json === null ||
     weekly === null ||
+    recoverForms === null ||
     saveFixture === null ||
     linkOnly === null ||
     archive === null ||
@@ -6991,6 +7039,7 @@ export async function main(
     // commands read them as flags.
     for (const [on, name] of [
       [weekly.on, WEEKLY],
+      [recoverForms.on, RECOVER_FORMS],
       [saveFixture.on, SAVE_FIXTURE],
       [linkOnly.on, ALLOW_LINK_ONLY_FORMS],
       [archive.on, FROM_ARCHIVE],

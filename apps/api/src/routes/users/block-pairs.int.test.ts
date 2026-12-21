@@ -2,7 +2,9 @@ import { follows, offices, postTags, posts as postsTable, users } from '@citizen
 import {
   getTestDb,
   idAt,
+  insertConversation,
   insertFollow,
+  insertMessage,
   insertPost,
   insertPostTag,
   insertRepost,
@@ -24,6 +26,7 @@ import {
 import type { FeedPage } from '@citizenrun/shared';
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { blockBetween, buildBlockWorld, unblockBetween } from '../../testing/block-world.ts';
@@ -829,4 +832,207 @@ describe('suggestions: a blocked pair sees nothing', () => {
       }
     });
   }
+});
+
+// The conversation reads: A, B and C with conversations A-B, A-C and B-C, each holding messages.
+type ConversationWorld = {
+  a: WorldUser;
+  b: WorldUser;
+  c: WorldUser;
+  ab: string;
+  ac: string;
+  bc: string;
+};
+
+const MINUTE_MS = 60_000;
+
+async function conversationWorld(): Promise<ConversationWorld> {
+  const { db } = testApp.deps;
+  const now = testApp.deps.clock.now().getTime();
+  const at = (minutesAgo: number): Date => new Date(now - minutesAgo * MINUTE_MS);
+  const user = async (): Promise<WorldUser> => {
+    const row = await insertUser(db);
+    return { id: row.id, handle: row.handle ?? '', auth: await signIn(db, row, 'bearer') };
+  };
+  const [a, b, c] = [await user(), await user(), await user()];
+  const talk = async (first: WorldUser, second: WorldUser, minutesAgo: number): Promise<string> => {
+    const conversation = await insertConversation(db, { users: [first.id, second.id] });
+    await insertMessage(db, {
+      conversationId: conversation.id,
+      senderId: first.id,
+      createdAt: at(minutesAgo + 1),
+    });
+    await insertMessage(db, {
+      conversationId: conversation.id,
+      senderId: second.id,
+      createdAt: at(minutesAgo),
+    });
+    return conversation.id;
+  };
+  // Each conversation's last message is from its second user, so it is unread for its first.
+  return { a, b, c, ab: await talk(a, b, 30), ac: await talk(a, c, 20), bc: await talk(b, c, 10) };
+}
+
+async function boxes(auth: TestAuth): Promise<string> {
+  const inbox = await get('/v1/conversations', auth, { box: 'inbox' });
+  const requests = await get('/v1/conversations', auth, { box: 'requests' });
+  expect(inbox.status).toBe(200);
+  expect(requests.status).toBe(200);
+  return `${inbox.body}${requests.body}`;
+}
+
+async function unreadOf(auth: TestAuth): Promise<unknown> {
+  const seen = await get('/v1/messages/unread-count', auth);
+  expect(seen.status).toBe(200);
+  return JSON.parse(seen.body);
+}
+
+/** Blocks the pair in `direction`, runs `check`, lifts the block. */
+async function eachDirection(
+  check: (cw: ConversationWorld, direction: Direction) => Promise<void>,
+): Promise<void> {
+  for (const direction of DIRECTIONS) {
+    const cw = await conversationWorld();
+    const [blocker, blocked] = direction === 'A blocks B' ? [cw.a, cw.b] : [cw.b, cw.a];
+    await blockBetween(testApp, blocker, blocked);
+    await check(cw, direction);
+    await unblockBetween(testApp, blocker, blocked);
+  }
+}
+
+describe('conversation lists hide each from the other', () => {
+  it("neither sees the other's conversation in the inbox or Requests", async () => {
+    await eachDirection(async (cw, direction) => {
+      const ofA = await boxes(cw.a.auth);
+      const ofB = await boxes(cw.b.auth);
+      expectNone(ofA, [cw.ab, cw.b.id], `${direction}: A's boxes`);
+      expectNone(ofB, [cw.ab, cw.a.id], `${direction}: B's boxes`);
+      expectAll(ofA, [cw.ac], `${direction}: A's boxes`);
+      expectAll(ofB, [cw.bc], `${direction}: B's boxes`);
+    });
+  });
+
+  it('C still sees both conversations', async () => {
+    await eachDirection(async (cw, direction) => {
+      expectAll(await boxes(cw.c.auth), [cw.ac, cw.bc, cw.a.id, cw.b.id], `${direction}: C`);
+      for (const id of [cw.ac, cw.bc]) {
+        expect((await get(`/v1/conversations/${id}`, cw.c.auth)).status).toBe(200);
+        expect((await get(`/v1/conversations/${id}/messages`, cw.c.auth)).status).toBe(200);
+      }
+    });
+  });
+
+  it('after the unblock both see it again', async () => {
+    for (const direction of DIRECTIONS) {
+      const cw = await conversationWorld();
+      const [blocker, blocked] = direction === 'A blocks B' ? [cw.a, cw.b] : [cw.b, cw.a];
+      await blockBetween(testApp, blocker, blocked);
+      await unblockBetween(testApp, blocker, blocked);
+      for (const viewer of [cw.a, cw.b]) {
+        const label = `${direction} lifted`;
+        expectAll(await boxes(viewer.auth), [cw.ab], label);
+        expect((await get(`/v1/conversations/${cw.ab}`, viewer.auth)).status, label).toBe(200);
+        expect((await get(`/v1/conversations/${cw.ab}/messages`, viewer.auth)).status).toBe(200);
+      }
+      const other = (await get(`/v1/conversations/with/${cw.b.id}`, cw.a.auth)).body;
+      expectAll(other, [cw.ab], `${direction} lifted: lookup`);
+      expect(await unreadOf(cw.a.auth)).toEqual({ messages: 2, requests: 0 });
+    }
+  });
+});
+
+describe('conversation reads hide each from the other', () => {
+  it('the thread and the conversation answer 404 both ways, indistinguishable from a missing one', async () => {
+    await eachDirection(async (cw, direction) => {
+      for (const viewer of [cw.a, cw.b]) {
+        const label = `${direction}: ${viewer === cw.a ? 'A' : 'B'}`;
+        await expectMissing(
+          await get(`/v1/conversations/${cw.ab}`, viewer.auth),
+          `/v1/conversations/${UNKNOWN_ID}`,
+          viewer.auth,
+          label,
+        );
+        await expectMissing(
+          await get(`/v1/conversations/${cw.ab}/messages`, viewer.auth),
+          `/v1/conversations/${UNKNOWN_ID}/messages`,
+          viewer.auth,
+          label,
+        );
+      }
+    });
+  });
+});
+
+describe('the conversation lookup hides each from the other', () => {
+  it('the lookup answers 404 both ways', async () => {
+    await eachDirection(async (cw, direction) => {
+      await expectMissing(
+        await get(`/v1/conversations/with/${cw.b.id}`, cw.a.auth),
+        `/v1/conversations/with/${UNKNOWN_ID}`,
+        cw.a.auth,
+        `${direction}: A looks up B`,
+      );
+      await expectMissing(
+        await get(`/v1/conversations/with/${cw.a.id}`, cw.b.auth),
+        `/v1/conversations/with/${UNKNOWN_ID}`,
+        cw.b.auth,
+        `${direction}: B looks up A`,
+      );
+      expectAll(
+        (await get(`/v1/conversations/with/${cw.a.id}`, cw.c.auth)).body,
+        [cw.ac],
+        `${direction}: C looks up A`,
+      );
+    });
+  });
+});
+
+describe('the unread message count leaves a blocked pair out', () => {
+  it('the unread count leaves the blocked conversation out', async () => {
+    const cw = await conversationWorld();
+    // A: A-B (from B) and A-C (from C); B: B-C is from C; C: none.
+    expect(await unreadOf(cw.a.auth)).toEqual({ messages: 2, requests: 0 });
+    expect(await unreadOf(cw.b.auth)).toEqual({ messages: 1, requests: 0 });
+    await eachDirection(async (world, direction) => {
+      expect(await unreadOf(world.a.auth), direction).toEqual({ messages: 1, requests: 0 });
+      expect(await unreadOf(world.b.auth), direction).toEqual({ messages: 1, requests: 0 });
+    });
+  });
+});
+
+describe('a suspended or deleting member hides the conversation from everyone', () => {
+  it("a suspended or deleting member's conversation is hidden from everyone", async () => {
+    for (const status of ['suspended', 'deleting'] as const) {
+      const cw = await conversationWorld();
+      await testApp.deps.db
+        .update(users)
+        .set(
+          status === 'suspended'
+            ? { status, suspendedAt: testApp.deps.clock.now(), suspendedReason: 'other' }
+            : { status },
+        )
+        .where(eq(users.id, cw.b.id));
+      expectNone(await boxes(cw.a.auth), [cw.ab, cw.b.id], `${status}: A`);
+      expectNone(await boxes(cw.c.auth), [cw.bc, cw.b.id], `${status}: C`);
+      expectAll(await boxes(cw.a.auth), [cw.ac], `${status}: A`);
+      for (const [viewer, id] of [
+        [cw.a, cw.ab],
+        [cw.c, cw.bc],
+      ] as const) {
+        await expectMissing(
+          await get(`/v1/conversations/${id}`, viewer.auth),
+          `/v1/conversations/${UNKNOWN_ID}`,
+          viewer.auth,
+          status,
+        );
+        await expectMissing(
+          await get(`/v1/conversations/${id}/messages`, viewer.auth),
+          `/v1/conversations/${UNKNOWN_ID}/messages`,
+          viewer.auth,
+          status,
+        );
+      }
+      expect(await unreadOf(cw.a.auth), status).toEqual({ messages: 1, requests: 0 });
+    }
+  });
 });

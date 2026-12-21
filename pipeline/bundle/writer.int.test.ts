@@ -14,6 +14,7 @@ import {
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -40,7 +41,7 @@ import type {
   BResult,
   BundleManifest,
 } from '@citizenrun/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
 import { ZZ_RULES_IMPLAUSIBLE } from '../__fixtures__/s05/zz-rules-implausible.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -196,6 +197,7 @@ describe('the bundle writer', () => {
     const ctx = await context(bucket, T1);
     // Change the file hash without changing the fixture rows' meaning.
     await rewriteStageOutput(ctx, 's02-known', 'ZZ', { office_refs: (rows) => rows.reverse() });
+    const stream = vi.spyOn(ctx.bucket, 'getStream');
     expect(await runBundle(ctx, NO_RERUN, deps)).toEqual({
       status: 'stopped',
       reason: 'checks_failed',
@@ -204,6 +206,8 @@ describe('the bundle writer', () => {
         'calendar_stale:ZZ:s02-known/s05-deadlines',
       ],
     });
+    expect(stream.mock.calls.some(([key]) => key.endsWith('.ndjson.gz'))).toBe(false);
+    stream.mockRestore();
     await expectNothingPublished(bucket);
     expect((await runBundle(await context(bucket, T2), FULL, deps)).status).toBe('published');
   });
@@ -2210,5 +2214,68 @@ describe('the bundle writer at revision 11', () => {
     const manifest = await manifestOf(bucket, R11);
     expect(manifest.files.some((file) => file.name === 'district_registrations')).toBe(false);
     expect(await bucket.getBytes(`bundles/${R11}/district_registrations.ndjson.gz`)).toBeNull();
+  });
+});
+
+describe('pay history in full bundles', () => {
+  it.each([23, 24])(
+    'keeps register periods and proof from revision 24 (writer %i)',
+    async (revision) => {
+      const { bucket, deps } = await setup();
+      await writeLoader(bucket, { ...LOADER, schema_revision: revision });
+      const register = {
+        register: 'zz-register',
+        year: 2024,
+        jurisdiction_key: 'census:990001',
+        office_type_id: 'sheriff',
+        title_contains: null,
+        position: 'Sheriff',
+        rows_reported: 1,
+        pay: { kind: 'salary', amount_cents: 700_000, period: 'month' },
+        benefits: null,
+        source_url: 'https://example.test/zz/register/2024.csv',
+        quote: 'Sheriff, 2024: rate $7,000 per month',
+        checked_at: '2026-11-15T00:00:00.000Z',
+      };
+      const stage = fixtureStage('s03-pay', 'ZZ', { register_pay: [register], statute_pay: [] });
+      const ctx = await context(bucket, '2026-11-26T15:05:00.000Z');
+      expect((await runStage(stage, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+      expect(
+        await runBundle(await context(bucket, T1), FULL, { ...deps, writerRevision: revision }),
+      ).toMatchObject({ status: 'published' });
+      const file = (await manifestOf(bucket, R11)).files.find(
+        (item) => item.name === 'office_pay_years',
+      );
+      if (revision < 24) {
+        expect(file).toBeUndefined();
+        return;
+      }
+      expect(file).toMatchObject({ state: null, path: 'office_pay_years.ndjson.gz', rows: 1 });
+      expect(await bundleRows(bucket, R11, 'office_pay_years', BOfficePayYearSchema)).toEqual([
+        {
+          source_key: `${SHERIFF}|2024|month`,
+          office_key: SHERIFF,
+          year: register.year,
+          period: register.pay.period,
+          amount_cents: register.pay.amount_cents,
+          basis: 'register',
+          source_url: register.source_url,
+          quote: register.quote,
+          checked_at: register.checked_at,
+        },
+      ]);
+    },
+  );
+
+  it('omits the replacement file if a state expanded without a register', async () => {
+    const { bucket, deps } = await setup();
+    await writeLoader(bucket, { ...LOADER, schema_revision: 24 });
+    expect(
+      (await runBundle(await context(bucket, T1), NO_RERUN, { ...deps, writerRevision: 24 }))
+        .status,
+    ).toBe('published');
+    expect(
+      (await manifestOf(bucket, R11)).files.some((item) => item.name === 'office_pay_years'),
+    ).toBe(false);
   });
 });

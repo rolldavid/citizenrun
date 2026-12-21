@@ -202,8 +202,8 @@ describe('New Hampshire counties fragment', () => {
       [NH_COUNTY_BIENNIAL, NH_COUNTY_COMMISSION, NH_COUNTY_FOUR_YEAR].sort(),
     );
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([NH_COUNTY_PARTISAN]);
-    // RSA 23:7: each county convention sets its elected officers' pay.
-    expect(template.county_pay).toBe('local');
+    // County conventions set pay under RSA 23:7. RSA 548:17 fixes the register of probate salary.
+    expect(template.county_pay).toBe('mixed');
     expect(nhCountiesPart.countyPay).toBeUndefined();
     expect(template.county_sets).toEqual([]);
     expect(offices.every((o) => o.district === null && o.partisan?.value === true)).toBe(true);
@@ -309,10 +309,26 @@ describe('New Hampshire counties fragment', () => {
     ]);
   });
 
-  it('pay is left to each county', () => {
+  it('limits the statutory salary to registers of probate, including the two county-specific entries', () => {
     for (const key of CAPTURED) {
-      for (const office of officesOf(run, key)) {
-        expect(office.pay_annual_cents, office.title).toBeNull();
+      const offices = officesOf(run, key);
+      const probate = offices.filter((office) => office.title.endsWith(' Register of Probate'));
+      expect(probate).toHaveLength(1);
+      for (const office of offices) {
+        if (office === probate[0]) {
+          expect(office).toMatchObject({
+            pay_kind: 'salary',
+            pay_amount_cents: 10_000,
+            pay_period: 'year',
+            pay_annual_cents: 10_000,
+          });
+          expect(office.field_meta['pay_annual_cents']).toMatchObject({
+            source_url: 'https://gc.nh.gov/rsa/html/LVI/548/548-mrg.htm',
+            rule_citation: 'RSA 548:17',
+          });
+        } else {
+          expect(office.pay_annual_cents, office.title).toBeNull();
+        }
       }
     }
   });

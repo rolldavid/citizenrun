@@ -262,6 +262,8 @@ describe('the register files', () => {
       'al-sos-results',
       'ar-results',
       'az-sos-results',
+      'ca-ceda-city-results',
+      'ca-ceda-school-results',
       'ca-county-results',
       'ca-sos-results',
       'clarity-enr',
@@ -292,6 +294,7 @@ describe('the register files', () => {
       'nh-sos-results',
       'nm-sos-results',
       'nv-sos-results',
+      'ny-nyc-boe-results',
       'ny-sboe-results',
       'oh-sos-results',
       'ok-sos-results',
@@ -349,6 +352,32 @@ describe('data/training.yaml', () => {
 });
 
 describe('SourcesFileSchema', () => {
+  it('reuses only identical frozen registry data and fails closed on a bad replacement', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'source-register-'));
+    const path = join(dir, 'sources.yaml');
+    try {
+      const first = sourceYaml({ id: 'first-source' });
+      const second = sourceYaml({ id: 'other-source' });
+      expect(first.length).toBe(second.length);
+      await writeFile(path, first);
+      const [original] = await loadSources(dir);
+      expect(original?.id).toBe('first-source');
+      expect(Object.isFrozen(original)).toBe(true);
+      expect(Object.isFrozen(original?.schedule)).toBe(true);
+      expect((await loadSources(dir))[0]).toBe(original);
+      await writeFile(path, second);
+      expect((await loadSources(dir))[0]?.id).toBe('other-source');
+      await writeFile(path, sourceYaml({ kind: 'incorrect' }));
+      await expect(loadSources(dir)).rejects.toThrow(DataFileError);
+      await writeFile(path, first);
+      expect((await loadSources(dir))[0]?.id).toBe('first-source');
+      await rm(path);
+      await expect(loadSources(dir)).rejects.toMatchObject({ code: 'ENOENT' });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('accepts the fixture entry', () => {
     expect(problemsOf(sourceYaml(), SourcesFileSchema)).toEqual([]);
   });
@@ -707,6 +736,7 @@ describe('sourceHostRules', () => {
       'sos.wyo.gov',
       'sosmt.gov',
       'va2.elstats.civera.com',
+      'vote.nyc',
       'voteidaho.gov',
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
@@ -1289,8 +1319,9 @@ describe('the optional fields of a source row', () => {
     }
     // Every county of a county-level list is in the state the row names.
     for (const entry of sources.filter((row) => row.county_geoid !== undefined)) {
-      expect(entry.state, entry.id).toBe('TX');
-      expect(entry.county_geoid?.startsWith('48'), entry.id).toBe(true);
+      const state = PIPELINE_STATES.find((row) => row.code === entry.state);
+      expect(state, entry.id).toBeDefined();
+      expect(entry.county_geoid?.slice(0, 2), entry.id).toBe(state?.fips);
     }
   });
 });

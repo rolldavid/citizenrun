@@ -154,7 +154,13 @@ const STATE_FILES = readdirSync(FIXTURES)
 const STATES: readonly StateFixture[] = STATE_FILES.map((name) =>
   StateFixtureSchema.parse(readFixture(name)),
 );
-const RESULTS = ResultsFixtureSchema.parse(readFixture('results-sources.json'));
+const RESULT_FILES = ['results-sources.json', 'ca-ceda.json'];
+const samples = RESULT_FILES.map((name) => ResultsFixtureSchema.parse(readFixture(name)));
+const RESULTS = {
+  groups: samples.flatMap((sample) => sample.groups),
+  unplaced: samples.flatMap((sample) => sample.unplaced),
+  units: samples.flatMap((sample) => sample.units),
+};
 
 type Measure = { localGroups: number; localPlaced: number; placedRules: Set<LocalContestRule> };
 
@@ -232,7 +238,7 @@ describe('the history fixtures', () => {
   });
 
   it('hold counts, offices and places only: no personal data', () => {
-    for (const name of [...STATE_FILES, 'results-sources.json']) {
+    for (const name of [...STATE_FILES, ...RESULT_FILES]) {
       const text = readFileSync(join(FIXTURES, name), 'utf8');
       expect(text, name).not.toMatch(EMAIL);
       expect(text, name).not.toMatch(PHONE);

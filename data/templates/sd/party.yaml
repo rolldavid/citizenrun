@@ -64,7 +64,12 @@ party_committee:
         source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
         quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
         citation: 'SDCL 12-5-13'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-14.html'
+          quote: 'A county central committee of a political party shall form the party organization by electing a county chairperson'
+          citation: 'SDCL 12-5-14, county central committee officers'
       pay: null
       pay_range: null
       benefits: null

@@ -1,0 +1,97 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes the House's own roll calls with the short
+# motion the House's vote record prints ("Pass", "Final Passage", "Adopt", "Veto Override",
+# "Suspend the Rules"), and the Senate's with the bill named ("PASS HB 2 W/ scs1",
+# "FINAL PASSAGE HB 2"); in the 2023 and 2024 sessions it files each roll call under the chamber
+# where the measure began, so both forms appear in each chamber's file. "Adopt" on a bill is the
+# adoption of a floor amendment or committee substitute; on a resolution it is the resolution's
+# adoption. A bill the House concurs in, or whose conference report it adopts, is then put upon
+# its final passage (House Rules 44 and 59); a veto override passes the bill again. The adoption
+# of a motion to table defeats the subject (House Rule 11), and so does striking out the enacting
+# clause (House Rule 16); laying a question on the Clerk's desk only sets it aside (House Rule 15).
+body: ky-house
+version: '2026.1'
+rules:
+  - id: ky-house-adopt-amendment-or-substitute
+    match: { question: 'Adopt', measure_types: [bill] }
+    kind: amendment
+  - id: ky-house-named-floor-amendment
+    match:
+      {
+        question_pattern: '^(Adopt [sh]fa ?[0-9]+ to .+|Roll call for [SH]FA ?[0-9]+ to .+|[SH]FA ?[0-9]+)$',
+      }
+    kind: amendment
+  - id: ky-house-no-motion-joint-resolution-amendment
+    match: { question: 'No Motion Provided', measure_types: [joint_resolution] }
+    kind: amendment
+  - id: ky-house-table
+    match: { question: 'Table' }
+    kind: killing
+  - id: ky-house-strike-enacting-clause
+    match: { question_pattern: '^Strike [Ee]nacting [Cc]lause$' }
+    kind: killing
+  - id: ky-house-suspend-the-rules
+    match: { question_pattern: '^(Motion to )?Suspend the Rules$' }
+    kind: procedure
+  - id: ky-house-previous-question
+    match:
+      {
+        question_pattern: '^(Previous Question|Motion to move the previous question on [SH]B ?[0-9]+)$',
+      }
+    kind: procedure
+  - id: ky-house-reconsider
+    match: { question: 'Reconsider' }
+    kind: procedure
+  - id: ky-house-take-from-the-table
+    match: { question: 'Take from the Table' }
+    kind: procedure
+  - id: ky-house-lay-on-the-clerks-desk
+    match:
+      {
+        question_pattern: "^(Lay on the Clerks Desk|Motion to lay on the clerk's desk [SH]B ?[0-9]+)$",
+      }
+    kind: procedure
+  - id: ky-house-divide-the-question
+    match: { question_pattern: '^(Divide the [Bb]ill|Motion to [Dd]ivide)$' }
+    kind: procedure
+  - id: ky-house-ruling-of-the-chair
+    match:
+      {
+        question_pattern: '^(Ruling of the Chair|Challenge the Chair|Appeal the Ruling)( [SH]B ?[0-9]+)?$',
+      }
+    kind: procedure
+  - id: ky-house-consider-motion
+    match: { question: 'Consider Motion' }
+    kind: procedure
+  - id: ky-house-co-sponsor
+    match: { question: 'Co-Sponsor' }
+    kind: procedure
+  - id: ky-house-misc
+    match: { question: 'Misc' }
+    kind: procedure
+  - id: ky-house-veto-override
+    match: { question_pattern: '^(Vetoe? Override|OVERRIDE VETO|Override Veto)( .*)?$' }
+    kind: passage
+  - id: ky-house-consent
+    match:
+      {
+        question_pattern: '^(FOR CONSENT|CONSENT PASSAGE OF (HB|SB|HJR|SJR|HCR|SCR|HR|SR) ?[0-9]+( .*)?)$',
+      }
+    kind: passage
+  - id: ky-house-concur
+    match: { question: 'Concur' }
+    kind: passage
+  - id: ky-house-passage-bill-named
+    match:
+      {
+        question_pattern: '^`?((FINAL|Final) )?(PASS|Pass|PASSAGE|Passage|ADOPT|Adopt|ADOPTION|Adoption)( OF)? (HB|SB|HJR|SJR|HCR|SCR|HR|SR) ?[0-9]+(W?[ /].*)?$',
+      }
+    kind: passage
+  - id: ky-house-pass-or-final-passage
+    match: { question_pattern: '^(Pass|Final Passage)$' }
+    kind: passage
+  - id: ky-house-adopt-resolution
+    match:
+      { question: 'Adopt', measure_types: [resolution, joint_resolution, concurrent_resolution] }
+    kind: passage
+default: unknown

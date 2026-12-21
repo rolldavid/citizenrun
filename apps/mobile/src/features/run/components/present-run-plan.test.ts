@@ -194,12 +194,31 @@ describe('the run plan presenters', () => {
       const key = id.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
       expect(stepTitle(id, t)).toBe(t(`run:steps.${key}.title`));
       expect(stepBody(id, t)).toBe(t(`run:steps.${key}.body`));
+      for (const line of ['independent', 'party:democratic', null] as const) {
+        expect(stepTitle(id, t, line)).toBe(stepTitle(id, t));
+        expect(stepBody(id, t, line)).toBe(stepBody(id, t));
+      }
       titles.add(stepTitle(id, t));
     }
     expect(titles.size).toBe(8);
     expect(stepTitle('unknown_step', t)).toBe(t('run:steps.other.title'));
     expect(stepBody('unknown_step', t)).toBe(t('run:steps.other.body'));
     expect(titles.has(t('run:steps.other.title'))).toBe(false);
+  });
+
+  it('write-in steps avoid a printed-name check, assumed delivery methods or a promised fill', () => {
+    for (const [id, key] of [
+      ['choose_ballot_line', 'writeInRoute'],
+      ['prepare_declaration', 'writeInPapers'],
+      ['confirm_on_ballot', 'writeInStatus'],
+    ] as const) {
+      expect(stepTitle(id, t, 'write_in')).toBe(t(`run:steps.${key}.title`));
+      expect(stepBody(id, t, 'write_in')).toBe(t(`run:steps.${key}.body`));
+    }
+    expect(stepBody('file_paperwork', t, 'write_in')).toBe(
+      t('run:steps.filePaperwork.writeInBody'),
+    );
+    expect(stepTitle('collect_signatures', t, 'write_in')).toBe(stepTitle('collect_signatures', t));
   });
 
   it("a step's date and flag", () => {

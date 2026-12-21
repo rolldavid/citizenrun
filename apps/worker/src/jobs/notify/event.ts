@@ -4,6 +4,7 @@ import {
   claimPromptRow,
   commentRow,
   deadlineChangedRow,
+  emitEvent,
   followRow,
   insertNotificationRows,
   likeRow,
@@ -26,7 +27,7 @@ import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
-import { readNewCandidacy } from './new-candidacy.ts';
+import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
 import { planVote, readVoteOffices, voteFollowerBatch } from './vote-recipients.ts';
@@ -139,6 +140,17 @@ async function recipientBatch(
   );
 }
 
+// Step 5's live event: one `notification` per distinct recipient of the rows a batch inserted, in
+// that batch's transaction (E-13). A batch that inserted nothing sends nothing.
+async function sendNotificationEvents(
+  tx: Tx,
+  created: ReadonlyArray<{ userId: string }>,
+): Promise<void> {
+  for (const userId of new Set(created.map((row) => row.userId))) {
+    await emitEvent(tx, { u: userId, t: 'notification' });
+  }
+}
+
 // Steps 4 and 5 for one batch, in the caller's transaction: the rows, and a debounced push for
 // each inserted row whose recipient has the push on. Returns the rows inserted.
 async function writeDeclarationBatch(
@@ -161,6 +173,7 @@ async function writeDeclarationBatch(
     batch.map((recipient) => [recipient.user_id, recipient.notification_settings]),
   );
   const created = await insertNotificationRows(tx, rows);
+  await sendNotificationEvents(tx, created);
   for (const inserted of created) {
     if (resolveNotificationSetting(settings.get(inserted.userId), 'public_declaration', 'push')) {
       await enqueuePushFor(ctx.enqueue, tx, {
@@ -314,6 +327,7 @@ async function deadlineChanged(
   const settings = subject.notification_settings;
   const inserted = await ctx.db.transaction(async (tx) => {
     const created = await insertNotificationRows(tx, [row]);
+    await sendNotificationEvents(tx, created);
     for (const notification of created) {
       if (resolveNotificationSetting(settings, 'deadline_changed', 'push')) {
         await enqueuePushFor(ctx.enqueue, tx, {
@@ -362,6 +376,7 @@ async function writePlanned(
         tx,
         [...byId].map(([id, plan]) => ({ ...plan.row, id, userId: plan.recipient.userId })),
       );
+      await sendNotificationEvents(tx, created);
       for (const notification of created) {
         const plan = byId.get(notification.id);
         if (plan === undefined) {
@@ -863,7 +878,7 @@ async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promis
   const { event } = payload;
   const read = await readNewCandidacy(
     ctx.db,
-    { candidacyId: payload.candidacyId, bundleId: payload.bundleId },
+    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
     ctx.flags,
   );
   if ('dropped' in read) {
@@ -897,35 +912,6 @@ async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promis
     }
   }
   finish(ctx, event, totals);
-}
-
-type RegistrationSubject = {
-  id: string;
-  person_id: string;
-  status: string;
-  office_id: string;
-  reported: boolean;
-  bundle_status: string | null;
-};
-
-// Step 1 of a registration: the candidacy, its office and what the still-true rule reads.
-async function registrationSubject(
-  ctx: JobContext,
-  payload: NewRegistrationEvent,
-): Promise<RegistrationSubject | null> {
-  // index: candidacies_pkey; elections_pkey; reports_target; data_bundles_pkey
-  const [subject] = await ctx.db.execute<RegistrationSubject>(
-    sql`select c.id, c.person_id, c.status, e.office_id,
-               exists (select 1 from reports r
-                       where r.target_type = 'candidacy' and r.target_id = c.id
-                         and r.status = 'open') as reported,
-               (select b.status from data_bundles b where b.id = ${payload.bundleId}::uuid) as bundle_status
-        from candidacies c
-        join elections e on e.id = c.election_id
-        where c.id = ${payload.candidacyId}::uuid`,
-    'objects',
-  );
-  return subject ?? null;
 }
 
 // The office's followers and the users with an open declaration on it, active, once each; one batch
@@ -971,24 +957,16 @@ async function heartbeat(ctx: JobContext): Promise<void> {
 // reverted bundle, is told nothing. Pushes debounced 60 seconds per user, no email.
 async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  const subject = await registrationSubject(ctx, payload);
-  if (subject === null) {
-    drop(ctx, event, 'gone');
+  const found = await readFilingSubject(
+    ctx.db,
+    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
+    event,
+  );
+  if ('dropped' in found) {
+    drop(ctx, event, found.dropped);
     return;
   }
-  if (subject.status !== 'committee_registered') {
-    drop(ctx, event, 'not_notifiable');
-    return;
-  }
-  if (subject.reported) {
-    drop(ctx, event, 'reported');
-    return;
-  }
-  // A reverted bundle cancels its notices.
-  if (payload.bundleId !== null && subject.bundle_status !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
+  const { subject } = found;
   const row = newRegistrationRow({
     candidacyId: subject.id,
     officeId: subject.office_id,

@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-27 06:25:33.147103+00",
+      "2026-11-19 08:04:17.104874+00",
+      "{}",
+      "ocd-vote/de518b61-0d16-4057-9f4f-d3a3900df69d",
+      "",
+      "Senate (1st Reprint)",
+      "{passage}",
+      "2025-05-26T07:00:00+00:00",
+      "pass",
+      "ocd-bill/e68fa138-5f89-4b11-a041-8947d78d6733",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fc523dca-2b13-4d33-8a3a-ed07520c9c38",
+        "yes",
+        "20",
+        "ocd-vote/de518b61-0d16-4057-9f4f-d3a3900df69d"
+      ],
+      [
+        "1827a36f-50d2-4943-b8f9-5b958ff25829",
+        "no",
+        "0",
+        "ocd-vote/de518b61-0d16-4057-9f4f-d3a3900df69d"
+      ],
+      [
+        "b9c38ebe-1ffa-4413-b089-23e37ba93a17",
+        "excused",
+        "1",
+        "ocd-vote/de518b61-0d16-4057-9f4f-d3a3900df69d"
+      ],
+      [
+        "c302a14f-4487-4f93-ab4c-e647dfc45293",
+        "not voting",
+        "0",
+        "ocd-vote/de518b61-0d16-4057-9f4f-d3a3900df69d"
+      ],
+      [
+        "0f94afa5-8228-4547-aa76-b5e312c994d5",
+        "absent",
+        "0",
+        "ocd-vote/de518b61-0d16-4057-9f4f-d3a3900df69d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-18 00:30:39.64166+00",
+      "2026-11-19 07:51:15.540381+00",
+      "{\"BDR\": \"BDR 17-932\"}",
+      "ocd-bill/e68fa138-5f89-4b11-a041-8947d78d6733",
+      "AB 249",
+      "Revises provisions relating to fiscal notes. (BDR 17-932)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2025-02-18T08:00:00+00:00",
+      "2025-06-06T07:00:00+00:00",
+      "Chapter 309.",
+      "2025-05-27T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "98883082-3c90-4f62-8bd4-8e130a4ce149",
+        "As Introduced",
+        "",
+        "ocd-bill/e68fa138-5f89-4b11-a041-8947d78d6733",
+        "{}",
+        ""
+      ],
+      [
+        "1e5eed05-1a24-40ec-85de-566619035958",
+        "Amendment 103",
+        "",
+        "ocd-bill/e68fa138-5f89-4b11-a041-8947d78d6733",
+        "{}",
+        "amendment"
+      ],
+      [
+        "f593046e-7f91-418d-8415-b737fb27afd6",
+        "Reprint 1",
+        "",
+        "ocd-bill/e68fa138-5f89-4b11-a041-8947d78d6733",
+        "{}",
+        ""
+      ],
+      [
+        "d8d2fed5-bfe8-49be-a85f-cab155f2f53f",
+        "Amendment 807",
+        "",
+        "ocd-bill/e68fa138-5f89-4b11-a041-8947d78d6733",
+        "{}",
+        "amendment"
+      ],
+      [
+        "04fd3ddd-6b50-40f8-b4fd-7157537e28de",
+        "Reprint 2",
+        "",
+        "ocd-bill/e68fa138-5f89-4b11-a041-8947d78d6733",
+        "{}",
+        ""
+      ],
+      [
+        "5043ea27-f668-4258-9a3e-2b656fc0fb03",
+        "As Enrolled",
+        "",
+        "ocd-bill/e68fa138-5f89-4b11-a041-8947d78d6733",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -7,8 +7,10 @@ import type { Evidence } from '../lib/confidence.ts';
 import { UnknownFactFieldError } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { loadPrecinctRollout } from '../lib/data-files.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { MO_BOARD_SERVICE, MI_BOARD_SERVICE } from '../pay/board-service.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { FULL_FILES, emptyRows } from './assemble.ts';
 import type { Assembled, AssembledRows, OriginIndex } from './assemble.ts';
@@ -31,6 +33,7 @@ import {
   geometry,
   jurisdiction,
   office,
+  payYear,
   officeRef,
   proof,
   track,
@@ -74,6 +77,59 @@ const ORIGINS: OriginIndex = new Map([
 
 describe('mergeFacts', () => {
   it.each([
+    [MO_BOARD_SERVICE, 'school-board'],
+    [MI_BOARD_SERVICE, 'community-college-board'],
+  ])(
+    'does not mix base membership from %s with evidence of a separate local payment',
+    (url, type) => {
+      const rate = proof({ source_url: url });
+      const rows = rowsWith({
+        offices: [
+          office(SLUG, {
+            office_type_id: type,
+            pay_kind: 'none',
+            pay_period: 'year',
+            pay_amount_cents: 0,
+            pay_annual_cents: 0,
+            field_meta: {
+              pay_kind: rate,
+              pay_period: rate,
+              pay_amount_cents: rate,
+              pay_annual_cents: rate,
+            },
+          }),
+        ],
+      });
+      const local = fact('pay_amount_cents', 5000, { kind: 'page', quote: '$50 per meeting' });
+      const period = {
+        ...fact('pay_period', 0),
+        value: 'meeting',
+        evidence: { ...local.evidence, value: 'meeting' },
+      };
+      const positive = mergeFacts(rows, [local, period], ORIGINS, NOW).rows.offices[0];
+      expect(positive).toMatchObject({
+        pay_amount_cents: 5000,
+        pay_period: 'meeting',
+        pay_kind: null,
+        pay_annual_cents: null,
+      });
+      expect(positive?.field_meta['pay_annual_cents']).toBeUndefined();
+      expect(positive?.field_meta['pay_amount_cents']?.source_url).toBe(local.evidence.source_url);
+      expect(
+        mergeFacts(rows, [fact('filing_fee_cents', 5000)], ORIGINS, NOW).rows.offices[0]?.pay_kind,
+      ).toBe('none');
+      expect(
+        mergeFacts(rows, [fact('pay_annual_cents', 120000)], ORIGINS, NOW).rows.offices[0],
+      ).toMatchObject({
+        pay_amount_cents: null,
+        pay_kind: null,
+        pay_period: null,
+        pay_annual_cents: 120000,
+      });
+    },
+  );
+
+  it.each([
     'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
     'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a',
   ])('expires a cached fiscal salary and only its proof for %s', (url) => {
@@ -107,6 +163,64 @@ describe('mergeFacts', () => {
     for (const date of ['2026-07-01', '2027-01-01', '2027-06-30']) {
       expect(on(date)).toEqual(cached);
     }
+  });
+
+  it.each([
+    ['pdf', 7_000_000, '2027-01-05', '2027-01-06'],
+    ['html', 12_500_000, '2027-01-06', '2027-01-05'],
+  ] as const)(
+    'keeps the Maine governor salary from %s only within its period',
+    (ext, amount, valid, invalid) => {
+      const rate = proof({
+        source_url: 'https://legislature.maine.gov/statutes/2/title2sec1.' + ext,
+      });
+      const cached = office(SLUG, {
+        pay_annual_cents: amount,
+        field_meta: { pay_annual_cents: rate },
+      });
+      const rows = rowsWith({ offices: [cached] });
+      const on = (date: string) => mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
+      expect(on(valid)?.pay_annual_cents).toBe(amount);
+      expect(on(invalid)?.pay_annual_cents).toBeNull();
+      expect(on(invalid)?.field_meta['pay_annual_cents']).toBeUndefined();
+    },
+  );
+
+  it('invalidates undated and previous-year Ohio county rates without touching independent facts', () => {
+    const on = (date: string, citation: string, source: string) => {
+      const rate = proof({ source_url: source, rule_citation: citation });
+      const rows = rowsWith({
+        offices: [
+          office(SLUG, {
+            pay_kind: 'salary',
+            pay_period: 'year',
+            pay_annual_cents: 7_841_200,
+            pay_amount_cents: 7_841_200,
+            field_meta: {
+              pay_kind: rate,
+              pay_annual_cents: rate,
+              pay_amount_cents: rate,
+              pay_period: rate,
+              term_years: proof(),
+            },
+          }),
+        ],
+      });
+      return mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
+    };
+    const current = 'https://codes.ohio.gov/ohio-revised-code/section-325.18';
+    const old = current + '/12-27-2018';
+    const annual = 'Ohio county base 2026, regular terms only';
+    expect(on('2026-12-31', annual, old)?.pay_annual_cents).toBe(7_841_200);
+    expect(on('2026-12-31', 'R.C. 325.18(B)(2)', current)?.pay_annual_cents).toBeNull();
+    expect(on('2027-01-01', annual, old)).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: null,
+    });
+    expect(on('2027-01-01', annual, old)?.field_meta).toEqual({ term_years: proof() });
+    expect(on('2027-01-01', annual, FIXTURE_URL)?.pay_annual_cents).toBe(7_841_200);
   });
 
   it('drops a cached legislative salary on the day the term changes', () => {
@@ -633,11 +747,13 @@ describe('applyPlausibility', () => {
     const key = `${SLUG}|2027-11-02|general|`;
     const rows = rowsWith({
       offices: [office(SLUG, { seats: 0 }), office('zz-kept')],
+      office_pay_years: [payYear(SLUG), payYear('zz-kept')],
       elections: [election(SLUG, '2027-11-02'), election('zz-kept', '2027-11-02')],
       filing_tracks: [track(key), track('zz-kept|2027-11-02|general|')],
     });
     const out = applyPlausibility(rows, new Map(), TODAY);
     expect(out.rows.offices.map((o) => o.source_key)).toEqual(['zz-kept']);
+    expect(out.rows.office_pay_years).toEqual([payYear('zz-kept')]);
     expect(out.rows.elections.map((e) => e.office_key)).toEqual(['zz-kept']);
     expect(out.rows.filing_tracks.map((t) => t.election_key)).toEqual([
       'zz-kept|2027-11-02|general|',
@@ -913,6 +1029,39 @@ describe('the precinct ramp', () => {
       for (const seen of forms.values()) expect(seen.size).toBe(1);
     }
   }
+
+  it('admits Idaho from the checked-in rollout while Texas keeps its county form', async () => {
+    const order = (await loadPrecinctRollout()).map((row) => row.state);
+    expect(order[order.indexOf('MT') + 1]).toBe('ID');
+    const input = assembled({
+      ID: rolloutState('ID', '16', 2),
+      TX: rolloutState('TX', '48', 2),
+    });
+    const prior = { offices: 0, states: new Set<string>() };
+    for (const budget of [1, PRECINCT_RAMP_PER_BUNDLE]) {
+      const { assembled: out, ramp } = applyPrecinctRamp(input, order, prior, budget);
+      const admitted = budget >= 2;
+      expect(ramp.admitted).toEqual(admitted ? ['ID'] : []);
+      oneFormPerCounty(out);
+      for (const state of ['ID', 'TX']) {
+        const rows = stateRows(out, state);
+        const prefix = state.toLowerCase();
+        const usePrecincts = state === 'ID' && admitted;
+        const slugs = usePrecincts
+          ? [prefix + '-precinct-0', prefix + '-precinct-1']
+          : [prefix + '-county-precinct'];
+        expect(rows.offices.map((o) => o.slug)).toEqual([...slugs, prefix + '-county-committee']);
+        expect(rows.elections.map((e) => e.office_key)).toEqual([slugs[0]]);
+        expect(rows.filing_tracks.map((t) => t.election_key)).toEqual(
+          rows.elections.map((e) => e.source_key),
+        );
+        expect(rows.districts.some((d) => d.source_key.startsWith('county_approx:'))).toBe(true);
+        expect(out.geometry.get(state)?.some((d) => d.source_key.startsWith('tiger:vtd:'))).toBe(
+          usePrecincts,
+        );
+      }
+    }
+  });
 
   it(
     'the ramp admits states in order',

@@ -9,7 +9,12 @@ import {
   rememberNext,
   resetNavigationState,
 } from '@/lib/navigation';
-import { getSessionPresence, resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import {
+  getSessionPresence,
+  isSessionEnding,
+  resetSessionPresence,
+  setSessionPresence,
+} from '@/lib/session-state';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
@@ -139,6 +144,7 @@ async function expectDeletedAndSignedOut(hook: ReturnType<typeof render>, me: Me
   ]);
   expect(sessionFake.calls).toEqual([{ op: 'endLocal', reason: 'account_deleted' }]);
   expect(getSessionPresence()).toBe('absent');
+  expect(isSessionEnding()).toBe(false);
   expect(peekRememberedNext()).toBeNull();
   expect(queryClient.get().getQueryCache().getAll()).toEqual([]);
   expect(hook.result.current).toMatchObject({ status: 'ready' });
@@ -179,6 +185,8 @@ describe('useSettingsDeleteAccountViewModel', () => {
       readyData(hook.result.current).onConfirm();
     });
     expect(readyData(hook.result.current).status).toBe('deleting');
+    // The live socket's 4401 for this deletion is left to this flow.
+    expect(isSessionEnding()).toBe(true);
 
     await expectDeletedAndSignedOut(hook, me);
   });
@@ -249,6 +257,7 @@ describe('useSettingsDeleteAccountViewModel', () => {
     expect(readyData(hook.result.current).errorCode).toBe('unavailable');
     expect(sessionFake.calls).toEqual([]);
     expect(getSessionPresence()).toBe('present');
+    expect(isSessionEnding()).toBe(false);
     expect(routerCalls).toEqual([]);
 
     act(() => {

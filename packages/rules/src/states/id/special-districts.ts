@@ -30,6 +30,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { subdivisionIntentPlan } from './write-in-plan.ts';
 
 const STATE = 'ID';
 const CODE = 'https://legislature.idaho.gov/statutesrules/idstat/';
@@ -388,6 +389,10 @@ function runPlan(
   if (on < VALID_FROM || !(RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId)) {
     return null;
   }
+  // The catch-all includes highway districts. Office type alone cannot
+  // distinguish the 40-1404A exception in 34-702A(3).
+  if (track === 'write_in' && officeTypeId !== 'special-district-other')
+    return subdivisionIntentPlan(on);
   return track === null || track === 'nonpartisan' ? selectVersion(PLANS, on) : null;
 }
 

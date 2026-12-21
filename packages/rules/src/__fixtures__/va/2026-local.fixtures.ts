@@ -68,6 +68,7 @@ export const fixture: RulesFixture = {
       office: {
         templateKey: 'mayor',
         officeTypeId: 'mayor',
+        jurisdictionKind: 'city',
         schedule: 'va_june_primary',
         trackSet: 'va_partisan',
         partisan: true,

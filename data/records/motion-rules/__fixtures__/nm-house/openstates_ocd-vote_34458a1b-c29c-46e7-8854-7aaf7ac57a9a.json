@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-18 03:27:15.933195+00",
+      "2026-10-31 03:29:27.109563+00",
+      "{}",
+      "ocd-vote/34458a1b-c29c-46e7-8854-7aaf7ac57a9a",
+      "",
+      "house passage",
+      "{passage}",
+      "2026-02-16",
+      "pass",
+      "ocd-bill/20875ae2-d2c9-4776-9a19-3a64417c900a",
+      null,
+      "b4351744-5ccb-4659-9422-0249cc4ea80e",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "0",
+      "https://www.nmlegis.gov/Sessions/26%20Regular/votes/HR01HVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d6906c6f-fa82-47a7-a904-31d5ce9df35c",
+        "yes",
+        "62",
+        "ocd-vote/34458a1b-c29c-46e7-8854-7aaf7ac57a9a"
+      ],
+      [
+        "b5aa4cfc-5515-447c-91b1-fc5ced1e1c7c",
+        "no",
+        "0",
+        "ocd-vote/34458a1b-c29c-46e7-8854-7aaf7ac57a9a"
+      ],
+      [
+        "4f40777e-1e66-440c-bbbf-859c1a5350e8",
+        "excused",
+        "8",
+        "ocd-vote/34458a1b-c29c-46e7-8854-7aaf7ac57a9a"
+      ],
+      [
+        "74ae9920-9e13-4c3c-a0d3-06136c4ebfa4",
+        "absent",
+        "0",
+        "ocd-vote/34458a1b-c29c-46e7-8854-7aaf7ac57a9a"
+      ],
+      [
+        "d867e09d-6c48-447f-b069-fcb1d3b23d2f",
+        "other",
+        "0",
+        "ocd-vote/34458a1b-c29c-46e7-8854-7aaf7ac57a9a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 06:03:44.556222+00",
+      "2026-03-26 18:14:04.06684+00",
+      "{}",
+      "ocd-bill/20875ae2-d2c9-4776-9a19-3a64417c900a",
+      "HR 1",
+      "HOUSE INVESTIGATORY SUBCOMMITTEE",
+      "{resolution}",
+      "{\"CRIMES & PENALTIES\",LEGISLATURE}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "b4351744-5ccb-4659-9422-0249cc4ea80e",
+      "2026-01-22",
+      "2026-03-06",
+      "Signed",
+      "2026-02-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "10b1daf8-ec0e-4879-9f89-9c0bf86f2020",
+        "introduced version",
+        "",
+        "ocd-bill/20875ae2-d2c9-4776-9a19-3a64417c900a",
+        "{}",
+        ""
+      ],
+      [
+        "b2a2d94d-ca18-4ff4-87d4-778fa456376c",
+        "Final Version",
+        "",
+        "ocd-bill/20875ae2-d2c9-4776-9a19-3a64417c900a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

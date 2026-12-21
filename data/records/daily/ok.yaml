@@ -1,0 +1,24 @@
+# DATA-records-daily (Oklahoma). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 Regular Session and the 2027 Regular Session, the
+# active one, read 2026-12-20. Own source: the Legislature's vote pages, one per measure and chamber,
+# linked from each measure's page of the bill search; each roll call carries its number, date, time
+# and each member's vote (no key), read 2026-12-20.
+state: OK
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ok/government'
+  sessions:
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-02-02
+      end: 2026-05-29
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-02-01
+      end: 2027-05-28
+own_source:
+  host: www.oklegislature.gov
+  listing_url: 'https://www.oklegislature.gov/BasicSearchForm.aspx'
+  format: html
+  parser: null
+  reason: "no parser yet: each measure's page links its House and Senate vote pages, which list every floor and committee roll call with its number, date, time and each member's vote, with no key"
+chambers: [ok-house, ok-senate]

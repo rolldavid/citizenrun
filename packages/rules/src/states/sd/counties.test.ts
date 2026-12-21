@@ -148,6 +148,25 @@ describe('South Dakota counties family rules', () => {
     }
   });
 
+  it('keeps the January 1 filing and circulation authorities separate across the 2026 deadline amendment', () => {
+    for (const year of [2022, 2024, 2026, 2028]) {
+      const contests = rules.contests({ office: office(SHERIFF, 'filing'), year });
+      expect(contests.length).toBeGreaterThan(1);
+      for (const contest of contests) {
+        const party = contest.kind === 'primary';
+        const track = trackOf(SHERIFF, contest, party ? 'party_primary' : 'independent');
+        const day = `${String(year)}-01-01`;
+        expect(track.opensOn).toEqual({ value: day, citation: track.closesOn.citation });
+        expect(track.opensOn?.citation.quote).toContain('after December thirty-first');
+        expect(track.petitionOpens?.value).toBe(day);
+        expect(track.petitionOpens?.citation.citation).toBe(
+          party ? 'SDCL 12-6-4.1' : 'SDCL 12-7-1.1',
+        );
+        expect(track.petitionOpens?.citation.quote).toContain('circulated');
+      }
+    }
+  });
+
   it('the 2026 party petition window', () => {
     const track = trackOf(SHERIFF, PRIMARY_2026, 'party_primary');
     expect(tracksOf(SHERIFF, PRIMARY_2026).map((t) => t.track)).toEqual(['party_primary']);

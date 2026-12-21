@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 05:47:44.522785+00",
+      "2026-11-19 05:47:44.52281+00",
+      "{}",
+      "ocd-vote/514ef992-af44-4aa5-928e-64e04b69e99a",
+      "",
+      "Reconsider",
+      "{passage}",
+      "2025-03-27T18:47:56-04:00",
+      "pass",
+      "ocd-bill/eb6741b0-cbc4-4d8e-92fb-bda1d53ee721",
+      null,
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "97ec4ec1-2733-4c47-8e76-21a15930a0fc",
+        "yes",
+        "68",
+        "ocd-vote/514ef992-af44-4aa5-928e-64e04b69e99a"
+      ],
+      [
+        "259c1c63-c3de-4569-ba91-22aca0ed1155",
+        "no",
+        "12",
+        "ocd-vote/514ef992-af44-4aa5-928e-64e04b69e99a"
+      ],
+      [
+        "4e483877-bfd1-4173-8411-c0a775f5d1fb",
+        "other",
+        "20",
+        "ocd-vote/514ef992-af44-4aa5-928e-64e04b69e99a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 02:36:35.323179+00",
+      "2026-11-19 05:39:01.837564+00",
+      "{\"BDR\": \"1241\"}",
+      "ocd-bill/eb6741b0-cbc4-4d8e-92fb-bda1d53ee721",
+      "SB 65",
+      "AN ACT relating to deficient administrative regulations and declaring an emergency.",
+      "{bill}",
+      "{\"Administrative Regulations and Proceedings\",\"Effective Dates, Emergency\",\"General Assembly\",Governor,\"Health and Medical Services\",Medicaid,\"State Agencies\"}",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "2025-02-04T05:00:00+00:00",
+      "2025-03-27T04:00:00+00:00",
+      "delivered to Secretary of State (Acts Ch. 114)",
+      "2025-03-27T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b63a0214-763c-46ab-909d-0e2c4726a22c",
+        "Acts Chapter 114",
+        "",
+        "ocd-bill/eb6741b0-cbc4-4d8e-92fb-bda1d53ee721",
+        "{}",
+        ""
+      ],
+      [
+        "574d5e10-3179-4606-ae73-278900004f33",
+        "Current/Final",
+        "",
+        "ocd-bill/eb6741b0-cbc4-4d8e-92fb-bda1d53ee721",
+        "{}",
+        ""
+      ],
+      [
+        "a7aa3345-41e6-4c23-ad36-e5c61fade8d6",
+        "Introduced",
+        "",
+        "ocd-bill/eb6741b0-cbc4-4d8e-92fb-bda1d53ee721",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -26,6 +26,7 @@ import { stepBody, stepDeadline, stepTestId, stepTitle } from './present-run-pla
 import { passFocusOn, SHEET_SCROLL_CONTENT, useSheetScroll } from './run-plan-parts';
 import type { BlockProps, WriteState } from './run-plan-parts';
 import { SheetSource } from './source-row';
+import { stepForms } from './step-forms';
 
 const DETENTS = ['content', 'full'] as const;
 
@@ -117,7 +118,7 @@ export function NextStep({ data, t, writable, checklist }: StepsProps): JSX.Elem
       <ListRow
         form="floating"
         leading={<RowIcon name="arrow" />}
-        title={stepTitle(current.id, t)}
+        title={stepTitle(current.id, t, plan.ballotLine)}
         subtitle={t('run:steps.next', { done, total: steps.length })}
         trailing={{ kind: 'chevron' }}
         onPress={() => {
@@ -156,10 +157,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
       ? null
       : (deadlineConflictText([disputed], shown?.deadline?.timezone ?? null, t, ctx, 'step') ??
         t('run:steps.conflicting'));
-  const forms =
-    shown === undefined || typeof data.forms === 'string'
-      ? []
-      : data.forms.filter((entry) => shown.formKinds.includes(entry.form.kind));
+  const forms = stepForms(data, shown);
   const noteDomain = shown?.note == null ? null : sourceDomain(shown.note.sourceUrl);
 
   return (
@@ -199,7 +197,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
         {visible.map(({ step, number }, index) => (
           <ChecklistStep
             key={step.id}
-            title={stepTitle(step.id, t)}
+            title={stepTitle(step.id, t, data.plan.ballotLine)}
             number={number}
             done={step.done}
             current={step === current}
@@ -230,7 +228,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
       <Sheet
         open={sheet?.open === true && shown !== undefined}
         onClose={close}
-        {...(shown === undefined ? {} : { title: stepTitle(shown.id, t) })}
+        {...(shown === undefined ? {} : { title: stepTitle(shown.id, t, data.plan.ballotLine) })}
         detents={DETENTS}
         testID="run.step-sheet"
       >
@@ -258,7 +256,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
                 )}
               </View>
             )}
-            <Text role="body">{stepBody(shown.id, t)}</Text>
+            <Text role="body">{stepBody(shown.id, t, data.plan.ballotLine)}</Text>
             {shown.deadlineSource === null ? null : (
               <View style={PART}>
                 {/* The link opens outside the app: no sources sheet is laid over this sheet. */}

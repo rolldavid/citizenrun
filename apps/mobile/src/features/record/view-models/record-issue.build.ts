@@ -6,6 +6,17 @@ import type { Paged } from '@/lib/view-models/common.types';
 import type { RecordIssueBody } from './record-issue.types';
 import type { ItemFocus } from './shared.types';
 
+/** The requested route stays the same through manual selections and roster refreshes. */
+export function recordIssueKey(
+  personId: string | null,
+  issueId: string,
+  body: string | null,
+  group: 'votes' | 'larger' | null,
+  focus: ItemFocus,
+): string {
+  return JSON.stringify([personId, issueId, body, group, focus?.param, focus?.value]);
+}
+
 /** The topic's entry as the record sent it; null for an issue the record does not list. */
 export function topicOf(record: PersonRecord, issueId: string): RecordTopic | null {
   return record.topics.find((each) => each.issueId === issueId) ?? null;
@@ -43,19 +54,23 @@ export function initialGroup(
   return requested === 'larger' && topic.largerCount >= 1 ? 'larger' : 'votes';
 }
 
-/** Where a group's paging stands, from the infinite query's own flags. */
+/** A failed refresh can leave rows to read without settling a linked vote lookup. */
 export function toPagedStatus(q: {
   isPending: boolean;
   isError: boolean;
   hasData: boolean;
   isFetchingNextPage: boolean;
+  isRefetching: boolean;
+  missingLinkedVote?: boolean;
   hasNextPage: boolean;
   isFetchNextPageError: boolean;
 }): Paged<unknown>['status'] {
   if (q.isPending) return 'loading';
   if (q.isError && !q.hasData) return 'moreFailed';
   if (q.isFetchNextPageError) return 'moreFailed';
-  if (q.isFetchingNextPage) return 'loadingMore';
+  // A cached last page can gain rows or a cursor while the group refreshes.
+  if (q.isFetchingNextPage || q.isRefetching) return 'loadingMore';
+  if (q.isError && q.missingLinkedVote) return 'moreFailed';
   if (!q.hasNextPage) return 'end';
   return 'ready';
 }

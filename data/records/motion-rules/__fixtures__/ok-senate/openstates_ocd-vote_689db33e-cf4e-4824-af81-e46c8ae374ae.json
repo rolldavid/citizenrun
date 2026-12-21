@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-08 04:56:08.829314+00",
+      "2026-10-26 11:08:30.374178+00",
+      "{}",
+      "ocd-vote/689db33e-cf4e-4824-af81-e46c8ae374ae",
+      "",
+      "Adopt",
+      "{passage}",
+      "2025-04-07",
+      "pass",
+      "ocd-bill/a7efb6c8-b3dc-4c27-a9b0-9bf79cc7d41f",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/SR13_VOTES.HTM#350"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "19397ea6-66af-4b52-ae1f-eb31cda669a4",
+        "yes",
+        "45",
+        "ocd-vote/689db33e-cf4e-4824-af81-e46c8ae374ae"
+      ],
+      [
+        "65fb1b33-6062-4582-ac75-612019355bc3",
+        "no",
+        "0",
+        "ocd-vote/689db33e-cf4e-4824-af81-e46c8ae374ae"
+      ],
+      [
+        "3aa6dce6-7399-45e3-ab1e-f8c2ae3abd56",
+        "excused",
+        "2",
+        "ocd-vote/689db33e-cf4e-4824-af81-e46c8ae374ae"
+      ],
+      [
+        "e3d5cda0-eafb-4781-b711-133fb95219d6",
+        "not voting",
+        "0",
+        "ocd-vote/689db33e-cf4e-4824-af81-e46c8ae374ae"
+      ],
+      [
+        "3791f26a-4001-4d30-b397-5712d45430b7",
+        "other",
+        "0",
+        "ocd-vote/689db33e-cf4e-4824-af81-e46c8ae374ae"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 03:39:05.290261+00",
+      "2026-03-18 07:11:26.870657+00",
+      "{}",
+      "ocd-bill/a7efb6c8-b3dc-4c27-a9b0-9bf79cc7d41f",
+      "SR 13",
+      "Resolution; recognizing businessman, banker and accomplished journalist Russell M. Perry; and praising his significant contributions to the state.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2025-04-07",
+      "2025-04-08",
+      "Enrolled, filed with Secretary of State",
+      "2025-04-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0ee4e8b2-a8e1-4c7a-ba21-9191d91f5f09",
+        "Introduced",
+        "",
+        "ocd-bill/a7efb6c8-b3dc-4c27-a9b0-9bf79cc7d41f",
+        "{}",
+        ""
+      ],
+      [
+        "8c62c637-4bc9-44d2-88a8-cc2e964a499c",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/a7efb6c8-b3dc-4c27-a9b0-9bf79cc7d41f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

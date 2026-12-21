@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-16 00:22:31.863767+00",
+      "2026-11-30 21:51:08.319448+00",
+      "{}",
+      "ocd-vote/391b130f-ed97-478e-8393-bd2e8e273678",
+      "",
+      "not adopted by 2/3 vote Roll Call #170 Yeas 52 Nays 54 Excused 0 Not Voting 4",
+      "{passage}",
+      "2026-06-03",
+      "fail",
+      "ocd-bill/45b1f0b6-3a41-46aa-98d5-c19a04b516d2",
+      null,
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7394c90f-9dd0-40f9-9efc-5dbdee20a84a",
+        "yes",
+        "52",
+        "ocd-vote/391b130f-ed97-478e-8393-bd2e8e273678"
+      ],
+      [
+        "5df25362-eac3-4cee-91db-92acd925d994",
+        "no",
+        "54",
+        "ocd-vote/391b130f-ed97-478e-8393-bd2e8e273678"
+      ],
+      [
+        "4aacbc26-fa33-41d5-b0a1-66f56927cb49",
+        "other",
+        "0",
+        "ocd-vote/391b130f-ed97-478e-8393-bd2e8e273678"
+      ],
+      [
+        "55936018-fcb4-4861-b1f4-f9326140aae6",
+        "excused",
+        "0",
+        "ocd-vote/391b130f-ed97-478e-8393-bd2e8e273678"
+      ],
+      [
+        "e34adf0e-43ae-40dc-bb09-da8603f2cfb1",
+        "not voting",
+        "4",
+        "ocd-vote/391b130f-ed97-478e-8393-bd2e8e273678"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-21 22:33:49.995293+00",
+      "2026-10-02 12:24:43.516307+00",
+      "{}",
+      "ocd-bill/45b1f0b6-3a41-46aa-98d5-c19a04b516d2",
+      "HJR U",
+      "Elections: primary; nomination process for secretary of state and attorney general; modify, and provide for gubernatorial appointment of regents, trustees, or board of governors for universities. Amends sec. 21, art. V & sec. 5, art. VIII of the state constitution.",
+      "{resolution}",
+      "{\"Constitutional amendments: state\",\"Elections: ballots\",\"Elections: political parties\",\"Elections: primary\",\"Higher education: governing boards\",\"Public employees and officers: state\"}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "2026-05-21",
+      "2026-06-18",
+      "referred to Committee on Rules",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "66edea34-358e-46cb-9918-e6803537c00f",
+        "Substitute (H-2)",
+        "",
+        "ocd-bill/45b1f0b6-3a41-46aa-98d5-c19a04b516d2",
+        "{}",
+        ""
+      ],
+      [
+        "0a41be15-0b71-4163-bb34-384f41f51da3",
+        "House Introduced Joint Resolution",
+        "",
+        "ocd-bill/45b1f0b6-3a41-46aa-98d5-c19a04b516d2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

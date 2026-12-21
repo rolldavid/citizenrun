@@ -1,8 +1,10 @@
 // The pure half of PIPE-records-openstates: a state's decoded dump rows to roll calls, member
 // votes, party tallies, service dates, measures, version dates, sponsors and source links. No
 // clock, environment or network here; the stage passes `checkedAt`.
+import { mississippiBillSourceUrl, newMexicoBillSourceUrl } from './openstates-history.ts';
 import { marylandBillSourceUrl } from './openstates-maryland.ts';
 import { oklahomaBillSourceUrl } from './openstates-oklahoma.ts';
+import { vermontBillSourceUrl } from './openstates-vermont.ts';
 import { createHash } from 'node:crypto';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import {
@@ -302,7 +304,17 @@ export function iowaBillSourceUrl(
   return isSafe(encoded) ? encoded : null;
 }
 
+const BILL_SOURCE_REPAIRS = new Map([
+  ['MD', marylandBillSourceUrl],
+  ['MS', mississippiBillSourceUrl],
+  ['NM', newMexicoBillSourceUrl],
+  ['OK', oklahomaBillSourceUrl],
+  ['VT', vermontBillSourceUrl],
+]);
+
 const CA_LEGISLATURE = 'leginfo.legislature.ca.gov';
+const CA_BILL_PAGE =
+  /^https?:\/\/leginfo\.legislature\.ca\.gov\/faces\/billNavClient\.xhtml(?:[?#]|$)/i;
 
 /**
  * Prefer existing valid sources. Iowa's exact raw-space case is handled above.
@@ -328,8 +340,8 @@ export function measureSourceUrl(
     if (encoded !== null) bump(counts, 'bill_source_url_encoded');
     return encoded;
   }
-  if (bill.state === 'MD' || bill.state === 'OK') {
-    const repair = bill.state === 'MD' ? marylandBillSourceUrl : oklahomaBillSourceUrl;
+  const repair = BILL_SOURCE_REPAIRS.get(bill.state);
+  if (repair) {
     const secure = repair(urls, officialHosts, bill);
     if (secure !== null) bump(counts, 'bill_source_url_upgraded');
     return secure;
@@ -338,12 +350,17 @@ export function measureSourceUrl(
   const session = bill.session;
   if (session === undefined || !/^20[0-9][13579]20[0-9]{2}$/.test(session)) return null;
   if (Number(session.slice(0, 4)) + 1 !== Number(session.slice(4))) return null;
-  if (!/^(AB|SB) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
+  // The 2025-26 regular session also publishes these resolutions and amendments.
+  // This checks the source identity only. Classification stays with the original record.
+  const otherMeasure =
+    session === '20252026' &&
+    /^(ACR|SCR|AJR|SJR|ACA|SCA|HR|SR) [1-9][0-9]{0,3}$/.test(bill.identifier);
+  if (!otherMeasure && !/^(AB|SB) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
   const id = session + '0' + bill.identifier.replace(' ', '');
   const raw = urls.find(
     (url) => url === `http://${CA_LEGISLATURE}/faces/billNavClient.xhtml?bill_id=${id}`,
   );
-  if (raw === undefined) return null;
+  if (raw === undefined || urls.some((url) => CA_BILL_PAGE.test(url) && url !== raw)) return null;
   const upgraded = upgrade(raw);
   if (upgraded === null || !isSafe(upgraded)) return null;
   bump(counts, 'bill_source_url_upgraded');

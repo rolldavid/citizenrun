@@ -16,6 +16,9 @@ import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { statewideOffices } from '../expand/statewide.ts';
+import { GROUNDED, UNGROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
+import { buildKnownBodies } from '../s02-known.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -175,6 +178,92 @@ describe('WI statewide family', () => {
     const text = await readFile(FRAGMENT, 'utf8');
     const reference = await loadReferenceIds(repoRoot());
     expect(checkFragment(text, 'statewide', reference, { state: 'WI' })).toEqual({ ok: true });
+  });
+
+  it('changes both chambers together on the first day of the Assembly term', async () => {
+    const districts = refs
+      .filter((ref) => ref.district_key.startsWith('tiger:sld'))
+      .map((ref) => district('WI', ref.district_key, ref.slug));
+    const input = await knownInput({
+      state: 'WI',
+      stateFips: '55',
+      stateName: 'Wisconsin',
+      districts,
+    });
+    const current = 'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf';
+    const next = 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf';
+    for (const [today, mark, amount, source] of [
+      ['2026-12-20', 'pay', 6_092_400, current],
+      ['2027-01-03', 'pay', 6_092_400, current],
+      ['2027-01-04', 'next_pay', 6_402_300, next],
+      ['2028-12-31', 'next_pay', 6_402_300, next],
+      ['2029-01-01', 'next_pay', null, undefined],
+      ['2027-01-03', 'next_pay', null, undefined],
+      ['2027-01-04', 'pay', null, undefined],
+    ] as const) {
+      const grounded = { ...run.template.grounded };
+      for (const chamber of [0, 1]) {
+        for (const field of ['pay', 'next_pay']) {
+          grounded[`legislature.${String(chamber)}.${field}`] =
+            field === mark ? GROUNDED : UNGROUNDED;
+        }
+      }
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      expect(known.offices.filter((o) => o.office_type_id === 'state-house')).toHaveLength(99);
+      expect(known.offices.filter((o) => o.office_type_id === 'state-senate')).toHaveLength(33);
+      for (const office of known.offices) {
+        expect(office.pay_annual_cents, today).toBe(amount);
+        expect(office.field_meta['pay_annual_cents']?.source_url, today).toBe(source);
+      }
+      expect(known.officeRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
+    }
+  });
+
+  it('holds executive salaries to the term of office, independently from the legislature', async () => {
+    const { relevanceDefaults } = await knownInput({});
+    const current = [16_556_800, 8_742_300, 7_858_300, 7_858_300, 16_068_000];
+    const next = [18_468_400, 9_749_000, 8_763_100, 8_763_100, 17_921_300];
+    const unknown = [null, null, null, null, null];
+    for (const [today, mark, amounts] of [
+      ['2026-12-20', 'pay', current],
+      ['2027-01-03', 'pay', current],
+      ['2027-01-04', 'next_pay', next],
+      ['2031-01-05', 'next_pay', next],
+      ['2031-01-06', 'next_pay', unknown],
+      ['2027-01-03', 'next_pay', unknown],
+      ['2027-01-04', 'pay', unknown],
+    ] as const) {
+      const grounded = { ...run.template.grounded };
+      for (let i = 0; i < 5; i++) grounded['statewide.' + String(i) + '.' + mark] = GROUNDED;
+      const { drafts } = statewideOffices({
+        template: run.template.template,
+        stateFips: '55',
+        stateName: 'Wisconsin',
+        statePopulation: null,
+        ctx: {
+          state: 'WI',
+          out: { ...run.template, grounded },
+          rules,
+          today,
+          now: new Date(today),
+          relevanceDefaults,
+          newestRetrievedOn: null,
+          districtKeys: new Set(),
+          unionPopulations: new Map(),
+        },
+      });
+      const executives = drafts.filter(({ office }) => office.office_type_id !== 'pension-board');
+      expect(
+        executives.map(({ office }) => office.pay_annual_cents),
+        today,
+      ).toEqual(amounts);
+      expect(drafts.every(({ ref }) => ref.pay_annual_cents === null)).toBe(true);
+    }
   });
 
   it('the template validates', async () => {

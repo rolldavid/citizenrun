@@ -35,8 +35,12 @@ import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
+import { resolveNycRecap } from './nyc.ts';
 import { resolvePaTownship } from './pa-township.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
+import { districtPrimary } from './district-primary.ts';
+import { resolveVaGeneral } from './contest-maps/va.ts';
+import { resolveNdMayor } from './whole-place.ts';
 import { resolveCtGeneral } from './ct-map.ts';
 import { resolveRiGeneral } from './contest-maps/ri.ts';
 import { resolveLegislativeContest } from './legislative-contest.ts';
@@ -312,6 +316,26 @@ export function resolveResultContest(
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
     return null;
+  }
+  if (source && (state === 'CO' || state === 'CT' || state === 'RI')) {
+    const primary = districtPrimary(state, tally, electionDate, sourceUrl, parse, source);
+    if (primary !== undefined) return primary;
+  }
+  if (source?.id === 'va-results' && state === 'VA') {
+    const result = resolveVaGeneral(tally, electionDate, parse, source);
+    if (result !== undefined) return result;
+  }
+  if (source?.id === 'nd-results' && tally.contestName === 'Mayor') {
+    return state === 'ND' &&
+      source.severalPerDate !== true &&
+      (source.resolver ?? 'filing_map') === 'filing_map'
+      ? resolveNdMayor(tally, electionDate, parse)
+      : null;
+  }
+  if (source?.id === 'ny-nyc-boe-results') {
+    return state === 'NY' && source.severalPerDate === true && source.resolver === 'inventory'
+      ? resolveNycRecap(tally, electionDate, sourceUrl, parse)
+      : null;
   }
   const county = resolveEnhancedCounty(
     state,

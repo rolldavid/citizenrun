@@ -140,11 +140,13 @@ const FEE_US_HOUSE = feeCitation('(3) United States representative 3,125');
 const FEE_STATE_SENATE = feeCitation('(4) state senator 1,250');
 const FEE_STATE_HOUSE = feeCitation('(5) state representative 750');
 const FEE_SBOE = feeCitation('(6) member, State Board of Education 300');
+// Keep the statute's printed dot leaders between the offices, population tiers and amounts.
+// The calendar recheck requires the full quote including punctuation.
 const FEE_DISTRICT_ATTORNEY = feeCitation(
-  '(13) district attorney, criminal district attorney, or county attorney performing the duties of a district attorney 1,250',
+  '(13) district attorney, criminal district attorney, or county attorney performing the duties of a district attorney . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1,250',
 );
 const FEE_COUNTY_TIER = feeCitation(
-  '(14) county commissioner, district clerk, county clerk, sheriff, county tax assessor-collector, county treasurer, or judge, constitutional county court: (A) county with a population of 200,000 or more 1,250 (B) county with a population of under 200,000 750',
+  '(14) county commissioner, district clerk, county clerk, sheriff, county tax assessor-collector, county treasurer, or judge, constitutional county court: (A) county with a population of 200,000 or more . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1,250 (B) county with a population of under 200,000 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 750',
 );
 
 const INDEPENDENT_DECLARATION = cite(

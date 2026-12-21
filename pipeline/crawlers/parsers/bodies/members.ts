@@ -8,25 +8,28 @@
 // never read, never part of a quote and never part of a member page link (D-084). Pure.
 import { load } from 'cheerio';
 import type { CheerioAPI } from 'cheerio';
-import { SOURCE_URL_MAX, looksPersonal, parseSafeUrl } from '@citizenrun/shared';
+import { SOURCE_URL_MAX, looksPersonal, nameKey, parseSafeUrl } from '@citizenrun/shared';
 import { isQuoteGrounded } from '../../../extract/grounding.ts';
 import type { TextKeys } from '../../../extract/grounding.ts';
 import { holderName, words } from '../../../sources/state-local-rosters/types.ts';
 import type { HolderName } from '../../../sources/state-local-rosters/types.ts';
 import { registrableDomain } from '../../discover.ts';
+import { streamlineCards } from '../../streamline.ts';
 import { extractHtmlText } from '../../text-html.ts';
 import { notAfter, termFromText, writtenDate, WRITTEN_DATE } from './terms.ts';
 import type { WrittenTerm } from './terms.ts';
 
 /** The page families a member list is read from, in the order they are tried. */
-export const MEMBER_FAMILIES = [
+const GENERIC_FAMILIES = [
   'finalsite',
   'hcard',
   'civicplus_directory',
   'legistar',
   'table',
   'council_roster',
+  'streamline',
 ] as const;
+export const MEMBER_FAMILIES = [...GENERIC_FAMILIES, 'school_board'] as const;
 export type MemberFamily = (typeof MEMBER_FAMILIES)[number];
 
 /** What a member's title makes them: a seat on the body, the mayor, or the county executive. */
@@ -917,13 +920,113 @@ function emptySkips(): Record<MemberSkip, number> {
   return Object.fromEntries(MEMBER_SKIPS.map((skip) => [skip, 0])) as Record<MemberSkip, number>;
 }
 
-function foundBy($: CheerioAPI, family: MemberFamily, pageUrl: string, keys: TextKeys): Found[] {
+type DistrictBoard = {
+  readonly district: string;
+  readonly today: string;
+  readonly recent: boolean;
+};
+const BOARD_POSITION =
+  /^(?:director|board member|(?:vice[- ])?(?:president|chair(?:man|woman|person)?))(?: (?:&|and) (?:director|secretary|treasurer))?$/i;
+const BOARD_TERM =
+  /^(?:(?:term )?(?:expires|ends):? (?:May,? )?20\d{2}|(?:May,? )?20\d{2}\s*[-–—]\s*(?:May,? )?20\d{2})$/i;
+
+// On a current board list, “Term: May 2029” does not tell us whether this
+// date starts or ends a term. Use only the roster observation, and only when
+// the entire group shows two consistent staggered cohorts still in the future.
+function observedBoard(board: DistrictBoard, terms: readonly string[]): boolean {
+  if (!board.recent || terms.length < 3) return false;
+  const year = Number(board.today.slice(0, 4));
+  const labels = new Set<number>();
+  for (const text of terms) {
+    const match = /^(?:may,? )?(20\d{2})$/i.exec(text);
+    if (!match) return false;
+    const label = Number(match[1]);
+    if (label % 2 !== 1 || label <= year || label > year + 4) return false;
+    labels.add(label);
+  }
+  return labels.size === 2;
+}
+
+function districtMembers($: CheerioAPI, board: DistrictBoard): Found[] {
+  const group = streamlineCards($);
+  if (
+    !group ||
+    group.district.toLowerCase() !== board.district.toLowerCase() ||
+    group.cards.length < 2 ||
+    group.cards.length > 5
+  )
+    return [];
+  const observed = observedBoard(
+    board,
+    group.cards.map((card) => card.term),
+  );
+  const seen = new Set<string>();
+  const out: Found[] = [];
+  for (const card of group.cards) {
+    if (
+      !/^[\p{L}.'’ -]+$/u.test(card.name) ||
+      /\b(?:vacant|vacancy|former|interim|resigned|elect|appointed|staff|manager|open)\b/i.test(
+        card.name,
+      )
+    )
+      continue;
+    const named = memberName(card.name);
+    if (
+      !named?.name.first ||
+      !named.name.last ||
+      named.titles.length ||
+      named.name.full !== card.name
+    )
+      continue;
+    const key = nameKey(named.name.first, named.name.last);
+    if (!key) continue;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    if (!BOARD_POSITION.test(card.position) || (!observed && !BOARD_TERM.test(card.term))) continue;
+    // Use only explicit expirations or complete ranges. The annual or monthly
+    // precision cannot establish service during that turnover year or month.
+    const term = observed ? null : termFromText(card.term.replace(/^ends /i, 'Term ends '));
+    const endYear = Number(term?.end?.slice(0, 4));
+    if (
+      !observed &&
+      (!term?.end ||
+        term.end <= board.today.slice(0, term.end.length) ||
+        (term.start && term.start >= board.today.slice(0, term.start.length)) ||
+        endYear % 2 !== 1 ||
+        endYear > Number(board.today.slice(0, 4)) + 4 ||
+        (term.start && endYear - Number(term.start.slice(0, 4)) > 4))
+    )
+      continue;
+    const quote = card.name + ' Position: ' + card.position + ' Term: ' + card.term;
+    out.push({
+      family: 'streamline',
+      nameText: card.name,
+      titleText: card.position,
+      seatText: null,
+      term,
+      memberPage: null,
+      quote,
+      termQuote: term ? quote : null,
+    });
+  }
+  return out;
+}
+
+function foundBy(
+  $: CheerioAPI,
+  family: (typeof GENERIC_FAMILIES)[number],
+  pageUrl: string,
+  keys: TextKeys,
+  board?: DistrictBoard,
+): Found[] {
   switch (family) {
     case 'finalsite':
     case 'hcard': {
       const spec = CARD_SPECS.find((s) => s.family === family);
       return spec === undefined ? [] : cardMembers($, spec, pageUrl);
     }
+    case 'streamline':
+      return board ? districtMembers($, board) : [];
     case 'council_roster':
       return councilRoster($, pageUrl, keys);
     case 'civicplus_directory':
@@ -939,15 +1042,20 @@ function foundBy($: CheerioAPI, family: MemberFamily, pageUrl: string, keys: Tex
  * least one member gives the list. A name read twice on the page keeps its first reading. `keys`
  * are the keys of the page's main text, which every quote must be found in (PIPE-grounding).
  */
-export function readMembers(html: string, pageUrl: string, keys: TextKeys): MemberList {
+export function readMembers(
+  html: string,
+  pageUrl: string,
+  keys: TextKeys,
+  board?: DistrictBoard,
+): MemberList {
   const $ = load(html, { sourceCodeLocationInfo: keys.tight.includes('council') });
   $('script, style, noscript, template').remove();
   const skippedAll = emptySkips();
-  for (const family of MEMBER_FAMILIES) {
+  for (const family of GENERIC_FAMILIES) {
     const skipped = emptySkips();
     const members: BodyMember[] = [];
     const seen = new Set<string>();
-    for (const found of foundBy($, family, pageUrl, keys)) {
+    for (const found of foundBy($, family, pageUrl, keys, board)) {
       const outcome = finish(found, keys);
       if ('skip' in outcome) {
         skipped[outcome.skip] += 1;

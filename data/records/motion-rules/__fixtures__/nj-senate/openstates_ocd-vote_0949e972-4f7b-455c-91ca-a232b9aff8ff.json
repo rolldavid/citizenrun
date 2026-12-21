@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-04 08:46:05.245189+00",
+      "2026-11-04 08:46:05.245208+00",
+      "{}",
+      "ocd-vote/0949e972-4f7b-455c-91ca-a232b9aff8ff",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2026-03-23T04:00:00+00:00",
+      "pass",
+      "ocd-bill/9b7a6bf1-0fce-4c08-8f1b-c6671706054b",
+      null,
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "SJR30_upper_3RDG_FINAL_PASSAGE_2026-03-23"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2ef1cb3b-84ef-4613-abad-e19c5889ee55",
+        "yes",
+        "38",
+        "ocd-vote/0949e972-4f7b-455c-91ca-a232b9aff8ff"
+      ],
+      [
+        "c589a6c0-3d7d-4cf1-8512-673fd55cd3c5",
+        "no",
+        "0",
+        "ocd-vote/0949e972-4f7b-455c-91ca-a232b9aff8ff"
+      ],
+      [
+        "879420db-0ad2-4d22-a70d-548c372b288a",
+        "other",
+        "2",
+        "ocd-vote/0949e972-4f7b-455c-91ca-a232b9aff8ff"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 01:33:51.006822+00",
+      "2026-09-24 14:44:40.769741+00",
+      "{}",
+      "ocd-bill/9b7a6bf1-0fce-4c08-8f1b-c6671706054b",
+      "SJR 30",
+      "Designates October of each year as \"Eczema Awareness Month\" in New Jersey.",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "2026-01-13T05:00:00+00:00",
+      "2026-03-23T04:00:00+00:00",
+      "Received in the Assembly, Referred to Assembly Health Committee",
+      "2026-03-23T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "14210191-668b-4f3e-b773-3df56a16c78c",
+        "Introduced",
+        "",
+        "ocd-bill/9b7a6bf1-0fce-4c08-8f1b-c6671706054b",
+        "{}",
+        ""
+      ],
+      [
+        "0af977f4-1207-44e2-a999-28d650cf7c86",
+        "Technical Review Of Prefiled Bill",
+        "",
+        "ocd-bill/9b7a6bf1-0fce-4c08-8f1b-c6671706054b",
+        "{}",
+        ""
+      ],
+      [
+        "5a5f0f45-b632-4ba4-9657-e33d0e7defff",
+        "Statement",
+        "",
+        "ocd-bill/9b7a6bf1-0fce-4c08-8f1b-c6671706054b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

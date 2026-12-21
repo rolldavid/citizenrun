@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { choosePhoto, embedJpeg } from './og-photo.ts';
+import { choosePhoto, embedJpeg, embedStoredPhoto } from './og-photo.ts';
 import type { OgPhotoPerson } from './og-photo.ts';
 
 // CARD-photo-embed: the JPEG a canvas receives, and the rule that decides whether a photo is drawn.
@@ -28,6 +28,21 @@ describe('embedJpeg', () => {
   it('a PNG comes out as a JPEG of the box', async () => {
     const uri = await embedJpeg(await image('png'), BOX);
     expect(await decoded(uri)).toEqual({ format: 'jpeg', width: 400, height: 500 });
+  });
+});
+
+describe('embedStoredPhoto', () => {
+  it('a stored portrait is embedded at the photo slot', async () => {
+    const uri = await embedStoredPhoto(await image('jpeg'));
+    expect(uri).not.toBeNull();
+    expect((await decoded(uri ?? '')).format).toBe('jpeg');
+  });
+
+  it('an empty or corrupt object leaves the illustration instead of failing the render', async () => {
+    expect(await embedStoredPhoto(new Uint8Array(0))).toBeNull();
+    expect(await embedStoredPhoto(new Uint8Array([0xff, 0xd8, 0xff]))).toBeNull();
+    const cut = await image('jpeg');
+    expect(await embedStoredPhoto(cut.subarray(0, 40))).toBeNull();
   });
 });
 

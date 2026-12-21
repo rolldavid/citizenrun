@@ -1,0 +1,214 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-31 22:28:23.26892+00",
+      "2023-05-23 06:33:04.402526+00",
+      "{}",
+      "ocd-vote/9251e49b-6a97-4c24-ae23-bcf67abcd306",
+      "",
+      "Adopt Conference Report",
+      "{passage}",
+      "2023-03-30T05:00:00+00:00",
+      "pass",
+      "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/senate/0870043.pdf#HB1020"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fe64fd17-6e37-4f9f-a22b-c7e750eba256",
+        "yes",
+        "31",
+        "ocd-vote/9251e49b-6a97-4c24-ae23-bcf67abcd306"
+      ],
+      [
+        "a901e095-00c6-426d-bc5d-997d071afb38",
+        "no",
+        "15",
+        "ocd-vote/9251e49b-6a97-4c24-ae23-bcf67abcd306"
+      ],
+      [
+        "04b66cb8-14b2-44d9-9cf2-14d9269a82f0",
+        "absent",
+        "0",
+        "ocd-vote/9251e49b-6a97-4c24-ae23-bcf67abcd306"
+      ],
+      [
+        "72df5f8d-97ab-4f45-9f9e-5535d2ec7288",
+        "not voting",
+        "4",
+        "ocd-vote/9251e49b-6a97-4c24-ae23-bcf67abcd306"
+      ],
+      [
+        "7fb748db-b427-4137-8adb-b87fbdcd85a7",
+        "other",
+        "0",
+        "ocd-vote/9251e49b-6a97-4c24-ae23-bcf67abcd306"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 06:33:20.13015+00",
+      "2023-04-22 02:11:49.969523+00",
+      "{\"summary\": \"AN ACT TO AUTHORIZE FOUR TEMPORARY SPECIAL CIRCUIT JUDGES FOR THE SEVENTH CIRCUIT COURT DISTRICT TO BE APPOINTED BY THE CHIEF JUSTICE OF THE SUPREME COURT; TO AUTHORIZE THE PUBLIC DEFENDER OF THE SEVENTH CIRCUIT COURT DISTRICT TO APPOINT THREE FULL-TIME ASSISTANT PUBLIC DEFENDERS; TO AUTHORIZE THE DISTRICT ATTORNEY OF THE SEVENTH CIRCUIT COURT DISTRICT TO APPOINT TWO FULL-TIME ASSISTANT DISTRICT ATTORNEYS; TO CREATE AN INFERIOR COURT WITHIN THE CAPITOL COMPLEX IMPROVEMENT DISTRICT TO HEAR AND DETERMINE CERTAIN MATTERS THAT ARE UNDER THE JURISDICTION OF MUNICIPAL COURTS JURISDICTION OF A MUNICIPAL COURT; TO AUTHORIZE THE ATTORNEY GENERAL TO DESIGNATE TWO ATTORNEYS TO SERVE AS PROSECUTING ATTORNEYS FOR ANY CAUSE OF ACTION WITHIN THE JURISDICTION OF THE CAPITOL COMPLEX IMPROVEMENT DISTRICT; TO REQUIRE THE ADMINISTRATIVE OFFICE OF COURTS, IN CONSULTATION WITH THE CHIEF JUSTICE OF THE MISSISSIPPI SUPREME COURT TO APPOINT A CLERK FOR THE CCID INFERIOR COURT; TO REQUIRE THE DEPARTMENT OF FINANCE AND ADMINISTRATION TO DESIGNATE A SUITABLE LOCATION OR BUILDING FOR THE PURPOSE OF ALLOWING THE CCID INFERIOR COURT TO HOLD COURT; TO AMEND SECTION 29-5-203, MISSISSIPPI CODE OF 1972, TO REVISE THE BOUNDARIES OF THE CAPITOL COMPLEX IMPROVEMENT DISTRICT, FOR PURPOSES OF AMENDMENT; TO AMEND SECTION 27-65-75, MISSISSIPPI CODE OF 1972, AS AMENDED BY SENATE BILL NO. 2664, 2023 REGULAR SESSION, TO REVISE THE DISTRIBUTION OF STATE SALES TAX REVENUE TO THE CAPITOL COMPLEX IMPROVEMENT DISTRICT PROJECT FUND; TO REQUIRE THE COMMISSIONER OF THE DEPARTMENT OF PUBLIC SAFETY TO DEVELOP A 911 SYSTEM FOR EMERGENCIES WITHIN THE CAPITOL COMPLEX IMPROVEMENT DISTRICT; TO REQUIRE THE CHIEF JUSTICE OF THE SUPREME COURT, IN CONSULTATION WITH THE ADMINISTRATIVE OFFICE OF COURTS, TO APPOINT A COURT ADMINISTRATOR TO MANAGE THE CASELOAD OF THE SPECIAL JUDGES APPOINTED IN SECTION 1 OF THIS ACT; TO REQUIRE THE HINDS COUNTY CIRCUIT CLERK TO SELECT JURORS FROM ALL QUALIFIED ELECTORS IN HINDS COUNTY; TO PROVIDE HOW JURORS ARE CHOSEN FOR PROCEEDINGS BEFORE SPECIAL COURT JUDGES AUTHORIZED BY THIS ACT FOR THE SEVENTH CIRCUIT COURT DISTRICT; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+      "HB 1020",
+      "Capitol Complex Improvement District judicial jurisdiction; create and revise boundaries.",
+      "{bill}",
+      "{\"Judiciary, Division A\",\"Ways and Means\"}",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-01-16T06:00:00+00:00",
+      "2023-04-21T05:00:00+00:00",
+      "Approved by Governor",
+      "2023-03-07T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cbe46629-3590-46b5-968f-2e60a8080e35",
+        "Current version",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "208550ce-5526-4df5-9c82-ce211deacebb",
+        "As Introduced",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "783e7be3-64c0-4b31-87d1-86c448178d45",
+        "Committee Substitute",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "45b569e8-4f90-427f-a688-bbbf068e722a",
+        "As Passed the lower",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "843817e0-6722-46f8-990b-d6f321d12e0d",
+        "Amendment Report for House Bill No. 1020",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "4a95d277-a6ce-410b-af0d-8bad2ec276bc",
+        "Amendment No 1 (Adopted) ({Vote})",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "93ee3fa0-e5c3-4b95-81eb-7abd7cdd0046",
+        "Amendment No 8 to Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "aa408cd2-9e68-4a77-b0c5-312ecee105ec",
+        "Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "c7a50311-0944-4745-a464-452f7f467859",
+        "Amendment No 1 to Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "ae66dbb8-4e23-4c7f-9bf9-61493235060b",
+        "Amendment No 2 to Committee Amendment No 1 (Adopted) ({Vote})",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ],
+      [
+        "f726d4ee-5570-47ba-b6e6-f9c5da1eb216",
+        "Amendment No 8 to Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e0a93524-5bfe-46e0-9dcc-c5368386ce68",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

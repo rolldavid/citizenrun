@@ -324,7 +324,8 @@ describe('MI courts part', () => {
       expect(rules.runPlan(type, 'nonpartisan', '2019-12-31')).toBeNull();
     }
     // Two office types with a petition and an affidavit plan each, and the justices' convention plan.
-    expect(checked).toBe(5);
+    // Both also have a write-in declaration.
+    expect(checked).toBe(7);
     expect(rules.runPlan('trial-judge', null, '2026-01-01')).toBeNull();
     const petition = rules.runPlan('trial-judge', 'nonpartisan', '2026-01-01');
     expect(petition?.steps.find((s) => s.id === 'collect_signatures')?.note?.ruleCitation).toBe(

@@ -1,6 +1,8 @@
 // Stage 10, the bundle writer (PIPE-bundle-writer): files, ATTRIBUTION.md and coverage, then the
 // manifest, then the pointers, then the carried filing sources in published.json. Nothing is
 // written on any stop.
+import { distributableForms } from '../forms/publication.ts';
+import { adviseOnShrink, currentLoads } from './load-status.ts';
 import { spawn } from 'node:child_process';
 import {
   BDistrictFallbackSchema,
@@ -17,6 +19,7 @@ import {
   BGivenNameAliasSchema,
   BJurisdictionSchema,
   BLegislativeCommitteeSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -102,7 +105,7 @@ import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
-import { staleCalendar } from './stage-plan.ts';
+import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
@@ -534,6 +537,8 @@ export async function runBundle(
 
   // 2. The deployed loader's revision.
   const loader = await readLoader(ctx, deps.writerRevision);
+  const accepted =
+    opts.kind === 'full' && !opts.dryRun ? await currentLoads(ctx.bucket, ctx.now) : null;
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
@@ -566,7 +571,15 @@ export async function runBundle(
       }
     }
   }
-  const read = await readInputs(ctx, await baseStates(ctx));
+  const baseScopes = await baseStates(ctx);
+  if (opts.kind === 'full') {
+    const snapshots = await calendarSnapshots(ctx.bucket, baseScopes);
+    const stale = snapshots.flatMap((snapshot) =>
+      staleCalendar(snapshot).map((reason) => `calendar_stale:${snapshot.state}:${reason}`),
+    );
+    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+  }
+  const read = await readInputs(ctx, baseScopes);
   // The known offices can refresh while the stage matrix runs. Check what this bundle will use.
   if (opts.kind === 'full') {
     const stale = read.states.flatMap(({ state, known, templates, expand, deadlines }) =>
@@ -606,7 +619,7 @@ export async function runBundle(
   // and plausibility, per state.
   // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
   const ramped = applyPrecinctRamp(
-    assemble(inputs),
+    assemble(inputs, ctx.today),
     (await loadPrecinctRollout()).map((row) => row.state),
     await previousPrecincts(ctx),
   );
@@ -620,6 +633,19 @@ export async function runBundle(
   // From revision 11 a full bundle carries the registered voters; below it they are left out.
   const withRegistrations =
     opts.kind === 'full' && FILE_FIRST_REVISION.district_registrations <= deps.writerRevision;
+  // A present file replaces each included office's entire history. Withhold the file
+  // during a mixed rollout or when a state expanded without its register input.
+  const missingHistory = inputs.states.filter(
+    (input) => input.expand.office_pay_years === undefined,
+  );
+  const wantsHistory =
+    opts.kind === 'full' && FILE_FIRST_REVISION.office_pay_years <= deps.writerRevision;
+  const withHistory = wantsHistory && missingHistory.length === 0;
+  if (wantsHistory && !withHistory) {
+    ctx.log.warn('bundle.pay_history_incomplete', {
+      states: missingHistory.map((input) => input.state),
+    });
+  }
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
   const withoutOffice = new Map<string, number>();
   const states = assembled.states.map((state) => {
@@ -653,6 +679,7 @@ export async function runBundle(
     const rows = {
       ...plausible.rows,
       results: kept.results,
+      ...(withHistory ? {} : { office_pay_years: [] }),
       ...(withRegistrations ? {} : { district_registrations: [] }),
     };
     return { state: state.state, rows, counts };
@@ -671,6 +698,11 @@ export async function runBundle(
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
   });
+  const uploadable = distributableForms(rows.forms);
+  if (uploadable.length < rows.forms.length) {
+    ctx.log.info('bundle.forms_source_only', { withheld: rows.forms.length - uploadable.length });
+    rows.forms = uploadable;
+  }
   // The files this writer's revision declares.
   const fullFiles = FULL_FILES.filter((name) => FILE_FIRST_REVISION[name] <= deps.writerRevision);
 
@@ -972,6 +1004,21 @@ export async function runBundle(
         fileRows[name] = encoded.rows;
       }
     }
+    if (withHistory) {
+      const name = 'office_pay_years';
+      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
+      const path = 'office_pay_years.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
     const rules = new Map<
       string,
       { fixtures: number; passing: boolean; newest_source: string | null } | null
@@ -1092,9 +1139,10 @@ export async function runBundle(
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
     });
+    if (!opts.dryRun) adviseOnShrink(ctx, accepted, manifest.files);
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
-      text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows))),
+      text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows, sources))),
       MARKDOWN_TYPE,
     );
     if (!opts.dryRun) {

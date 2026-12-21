@@ -1,0 +1,48 @@
+form_id: 'wi-el-168-nomination-paper-partisan'
+sha256: '25404d7b54e7aa8c24ba006dae70f8c97f963936840b30f79d181effd92e4806'
+flatten: true
+rows_per_sheet: 10
+never_fill:
+  [
+    'candidate_residence',
+    'candidate_muni_type',
+    'candidate_residence_muni',
+    'candidate_mailing',
+    'candidate_zip',
+    'election_type',
+    'election_date',
+    'candidate_office_type',
+    'candidate_district_number',
+    'candidate_county_name',
+    'candidate_jurisdiction',
+    'candidate_pronoun',
+    'circulator_name',
+    'circulator_residence',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'candidate_name',
+      'type': 'text',
+      'source': 'name',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Candidate name.',
+    },
+    {
+      'pdf_name': 'candidate_office',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Office sought.',
+    },
+    {
+      'pdf_name': 'candidate_affiliation',
+      'type': 'text',
+      'source': 'party',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Party, if applicable.',
+    },
+  ]

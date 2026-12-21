@@ -1,0 +1,125 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-31 22:34:21.076688+00",
+      "2023-05-23 06:41:50.828215+00",
+      "{}",
+      "ocd-vote/015528b1-f3fb-4c18-b642-f3764ffdf6b3",
+      "",
+      "Appointment Confirmation",
+      "{passage}",
+      "2023-03-29T05:00:00+00:00",
+      "fail",
+      "ocd-bill/8f13a0ec-143e-4f35-8d28-8fb9816fcb9c",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/senate/0860031.pdf#SN77"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8052eedc-0792-4488-85df-d751cb0ca645",
+        "yes",
+        "21",
+        "ocd-vote/015528b1-f3fb-4c18-b642-f3764ffdf6b3"
+      ],
+      [
+        "6b28ec30-c2be-4db4-9053-191b79cdc007",
+        "no",
+        "31",
+        "ocd-vote/015528b1-f3fb-4c18-b642-f3764ffdf6b3"
+      ],
+      [
+        "17649744-ae83-44f6-a57d-9cc40be6776a",
+        "absent",
+        "0",
+        "ocd-vote/015528b1-f3fb-4c18-b642-f3764ffdf6b3"
+      ],
+      [
+        "668eca74-d158-431e-b867-38667853d845",
+        "not voting",
+        "0",
+        "ocd-vote/015528b1-f3fb-4c18-b642-f3764ffdf6b3"
+      ],
+      [
+        "7df8b318-5603-4014-85dc-069647abb199",
+        "other",
+        "0",
+        "ocd-vote/015528b1-f3fb-4c18-b642-f3764ffdf6b3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-16 09:55:54.349731+00",
+      "2023-04-04 14:23:17.547932+00",
+      "{\"summary\": \"\"}",
+      "ocd-bill/8f13a0ec-143e-4f35-8d28-8fb9816fcb9c",
+      "SN 77",
+      "Dr. Robert Pernell (Doc) Taylor, Flowood, Mississippi, State Superintendent of Public Education, term beginning January 16, 2023.",
+      "{nomination}",
+      "{Education}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-02-15T06:00:00+00:00",
+      "2023-03-30T05:00:00+00:00",
+      "Notified of Denial",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

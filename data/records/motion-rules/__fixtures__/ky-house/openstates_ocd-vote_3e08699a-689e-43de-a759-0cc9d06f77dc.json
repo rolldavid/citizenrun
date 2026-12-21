@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 05:45:32.028704+00",
+      "2026-11-19 05:45:32.028729+00",
+      "{}",
+      "ocd-vote/3e08699a-689e-43de-a759-0cc9d06f77dc",
+      "",
+      "Adopt",
+      "{passage}",
+      "2025-02-27T14:53:21-05:00",
+      "pass",
+      "ocd-bill/71047d73-3642-42ae-8a54-e0177f877133",
+      null,
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4703049d-8e37-423a-9a0f-c390a67ec91e",
+        "yes",
+        "88",
+        "ocd-vote/3e08699a-689e-43de-a759-0cc9d06f77dc"
+      ],
+      [
+        "b5b268af-d8ee-4b7d-a06e-5ddf3325bec6",
+        "no",
+        "6",
+        "ocd-vote/3e08699a-689e-43de-a759-0cc9d06f77dc"
+      ],
+      [
+        "ddc0ddae-c3d5-4ca4-b784-522525693a17",
+        "other",
+        "6",
+        "ocd-vote/3e08699a-689e-43de-a759-0cc9d06f77dc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-19 04:47:25.392113+00",
+      "2026-11-19 05:34:39.163246+00",
+      "{\"BDR\": \"1463\"}",
+      "ocd-bill/71047d73-3642-42ae-8a54-e0177f877133",
+      "HJR 30",
+      "A JOINT RESOLUTION authorizing the release of funds.",
+      "{\"joint resolution\"}",
+      "{Appropriations,\"Budget and Financial Administration\",\"Fiscal Note\",\"State Agencies\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "2025-02-18T05:00:00+00:00",
+      "2025-03-28T04:00:00+00:00",
+      "delivered to Secretary of State (Acts Ch. 127)",
+      "2025-03-28T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a28357f0-3746-434e-be35-01aa98839850",
+        "Acts Chapter 127",
+        "",
+        "ocd-bill/71047d73-3642-42ae-8a54-e0177f877133",
+        "{}",
+        ""
+      ],
+      [
+        "4b24f014-3307-4c6a-836f-488070b3058c",
+        "Current/Final",
+        "",
+        "ocd-bill/71047d73-3642-42ae-8a54-e0177f877133",
+        "{}",
+        ""
+      ],
+      [
+        "1fde89ab-02af-456f-8939-542bbea8f15b",
+        "Introduced",
+        "",
+        "ocd-bill/71047d73-3642-42ae-8a54-e0177f877133",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

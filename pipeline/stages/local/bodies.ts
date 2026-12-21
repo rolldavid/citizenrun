@@ -45,6 +45,7 @@ import type { Fact } from '../../lib/facts.ts';
 import { checkHours, checkPay } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
 import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { officeLabel } from './match.ts';
 
 /** The stage the facts are written by unless the caller names another. */
@@ -103,6 +104,10 @@ export type ListedMemberRow = z.infer<typeof ListedMemberRowSchema>;
 
 /** An office as the body facts read it. */
 export type BodyOffice = {
+  /** The single district named by an eligible metropolitan board template. */
+  readonly districtBoard?: string;
+  /** Active, district-wide office with its published capacity cross-checked. */
+  readonly schoolBoard?: true;
   readonly slug: string;
   readonly jurisdictionKey: string;
   readonly officeTypeId: string;
@@ -110,6 +115,34 @@ export type BodyOffice = {
   /** The seat label of its title (`District 3`, `Division 2`, `At Large`) or of its ward key; null for none. */
   readonly label: string | null;
 };
+
+/** Bind only a single Colorado metropolitan district to its five-seat template. */
+export function metropolitanDistrict(
+  state: string,
+  ref: Pick<
+    OfficeRefRow,
+    'slug' | 'template_key' | 'office_type_id' | 'jurisdiction_kind' | 'jurisdiction_key' | 'seats'
+  >,
+  row:
+    | Pick<
+        BOffice,
+        'source_key' | 'jurisdiction_key' | 'placeholder' | 'office_type_id' | 'seats' | 'title'
+      >
+    | undefined,
+): string | undefined {
+  return state === 'CO' &&
+    ref.template_key === 'metropolitan-district-board' &&
+    ref.jurisdiction_kind === 'special_district' &&
+    ref.office_type_id === 'special-district-other' &&
+    ref.seats === 5 &&
+    row?.source_key === ref.slug &&
+    row.jurisdiction_key === ref.jurisdiction_key &&
+    !row.placeholder &&
+    row.office_type_id === ref.office_type_id &&
+    row.seats === ref.seats
+    ? /^(.+ Metropolitan District) Board of Directors$/i.exec(row.title)?.[1]
+    : undefined;
+}
 
 /** The office as the body facts read it. */
 export function bodyOfficeOf(
@@ -129,6 +162,8 @@ export function bodyOfficeOf(
 
 /** A body page's stored HTML and when it was last checked. */
 export type StoredBodyPage = {
+  /** Successful same-unit cache binding for a district roster. */
+  readonly checkedUnit?: string;
   readonly url: string;
   readonly html: string;
   readonly checkedAt: string;
@@ -445,7 +480,52 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         bump('pages_not_fetched');
         continue;
       }
+      const [only] = bodyOffices;
+      const age = Date.parse(input.today) - Date.parse(stored.checkedAt.slice(0, 10));
+      const districtBoard =
+        bodyOffices.length === 1 &&
+        only?.officeTypeId === 'special-district-other' &&
+        only.seats === 5 &&
+        only.label === null &&
+        stored.checkedUnit === body.unit_key &&
+        stored.url === page.url &&
+        page.role === 'members' &&
+        page.page_kind === 'roster' &&
+        age >= 0 &&
+        age <= 30 * 86400000
+          ? only.districtBoard
+          : undefined;
+      // Recheck the supported templates before the next spring turnover.
+      const schoolBoard =
+        bodyOffices.length === 1 &&
+        only?.schoolBoard &&
+        only.officeTypeId === 'school-board' &&
+        body.office_type_ids.length === 1 &&
+        ['unit_website', 'census_listing', 'registry', 'nces', 'state_directory'].includes(
+          body.found_via,
+        ) &&
+        (page.role === 'members' || page.role === 'home') &&
+        stored.checkedUnit === body.unit_key &&
+        stored.url === page.url &&
+        age >= 0 &&
+        age <= 7 * 86400000 &&
+        input.today >= '2026-12-20' &&
+        input.today < '2027-04-01' &&
+        new URL(page.url).host.replace(/^www\./, '') ===
+          new URL(body.site).host.replace(/^www\./, '') &&
+        !/(?:archive|minutes|agenda|candidate|former|election|past|histor|foundation|alumni|pta|pto|booster|student|committee|\b20\d{2}\b)/i.test(
+          new URL(page.url).pathname + new URL(page.url).search,
+        )
+          ? {
+              seats: only.seats,
+              districtNumber: only.label !== null && /^district \d+$/i.test(only.label),
+            }
+          : undefined;
       const read = readBodyPage({
+        ...(schoolBoard ? { schoolBoard } : {}),
+        ...(districtBoard
+          ? { districtBoard: { district: districtBoard, recent: age <= 7 * 86400000 } }
+          : {}),
         url: page.url,
         html: stored.html,
         role: page.role,
@@ -461,9 +541,25 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       reads.push({ read, stored });
     }
 
+    // A second board list must agree before it can supplement an empty
+    // office. Never merge fragments across pages into a new school board.
+    const schoolLists = reads.filter((r) => r.read.family === 'school_board');
+    const skipSchool =
+      schoolLists.length > 0 &&
+      (reads.some((r) => r.read.family !== 'school_board' && r.read.members.length > 0) ||
+        new Set(
+          schoolLists.map((r) =>
+            JSON.stringify(
+              r.read.members
+                .map((m) => JSON.stringify([m.name.full, m.title, m.termEnd]))
+                .sort(byString),
+            ),
+          ),
+        ).size > 1);
     // Members, one reading per person.
     const chosen = new Map<string, { member: BodyMember; stored: StoredBodyPage }>();
     for (const { read, stored } of reads) {
+      if (skipSchool && read.family === 'school_board') continue;
       for (const member of read.members) {
         bump('members_read');
         const key = memberKey(member);
@@ -482,7 +578,10 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         bump('members_not_current');
         continue;
       }
-      const placement = placeMember(member, bodyOffices, unitOffices);
+      const placement =
+        member.family === 'school_board' && bodyOffices.length === 1 && bodyOffices[0]?.schoolBoard
+          ? { slug: bodyOffices[0].slug, seat: null }
+          : placeMember(member, bodyOffices, unitOffices);
       if ('listed' in placement) {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
         continue;
@@ -707,9 +806,13 @@ export async function readBodyPages(
 ): Promise<ReadonlyMap<string, StoredBodyPage>> {
   const index = await readPageIndex(ctx.bucket, state);
   const urls = new Set<string>();
+  const schoolPages = new Set<string>();
   for (const body of bodies) {
     urls.add(body.site);
-    for (const page of body.pages) urls.add(page.url);
+    for (const page of body.pages) {
+      urls.add(page.url);
+      if (body.office_type_ids.includes('school-board')) schoolPages.add(page.url);
+    }
   }
   const pages = [...urls].sort(byString).flatMap((url) => {
     const row = index.get(url);
@@ -721,7 +824,11 @@ export async function readBodyPages(
     ) {
       return [];
     }
-    return [{ url, sha: row.raw_sha256, checkedAt: row.checked_at }];
+    const checkedUnit =
+      (state === 'CO' || schoolPages.has(url)) && (row.status === 200 || row.status === 304)
+        ? row.jurisdiction_key
+        : undefined;
+    return [{ url, sha: row.raw_sha256, checkedAt: row.checked_at, checkedUnit }];
   });
 
   // One GET supplies both the bytes and their charset. As in rawBodyKey, try .html before .bin.
@@ -747,9 +854,10 @@ export async function readBodyPages(
   }
 
   const out = new Map<string, StoredBodyPage>();
-  for (const { url, sha, checkedAt } of pages) {
+  for (const { url, sha, checkedAt, checkedUnit } of pages) {
     const html = htmlBySha.get(sha);
-    if (html !== undefined) out.set(url, { url, html, checkedAt });
+    if (html !== undefined)
+      out.set(url, { url, html, checkedAt, ...(checkedUnit ? { checkedUnit } : {}) });
   }
   return out;
 }

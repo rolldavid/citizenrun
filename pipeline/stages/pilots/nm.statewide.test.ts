@@ -20,6 +20,8 @@ import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { GROUNDED, UNGROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
+import { buildKnownBodies } from '../s02-known.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -186,11 +188,43 @@ describe('NM statewide family', () => {
     );
   });
 
-  it("the legislature's pay is not a stated amount", () => {
-    // N.M. Const. art. IV, sec. 10 as amended in 2026: compensation "as provided by law" equal to
-    // the state's median household income, from the fifty-ninth legislature; no amount is stated,
-    // and a per diem is not pay.
-    expect(fragment.template.legislature.map((chamber) => chamber.pay)).toEqual([null, null]);
+  it('records no salary only with explicit proof before the 2029 transition', async () => {
+    const { knownRefs } = await loadPilotUnits(UNITS);
+    const districts = knownRefs
+      .filter((r) => r.district_key.startsWith('tiger:sld'))
+      .map((r) => district('NM', r.district_key, r.slug));
+    const input = await knownInput({
+      state: 'NM',
+      stateFips: '35',
+      stateName: 'New Mexico',
+      districts,
+    });
+    for (const [today, mark, amount] of [
+      ['2026-12-20', GROUNDED, 0],
+      ['2028-12-31', GROUNDED, 0],
+      ['2029-01-01', GROUNDED, null],
+      ['2026-12-20', UNGROUNDED, null],
+    ] as const) {
+      const grounded = {
+        ...run.template.grounded,
+        'legislature.0.pay': mark,
+        'legislature.1.pay': mark,
+      };
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      expect(known.offices).toHaveLength(112);
+      for (const office of known.offices) {
+        expect(office.pay_kind, today).toBe(amount === null ? null : 'none');
+        expect(office.pay_annual_cents, today).toBe(amount);
+        if (amount === 0)
+          expect(office.field_meta['pay_kind']?.quote).toContain('per diem and mileage');
+      }
+      expect(known.officeRefs.every((ref) => ref.pay_annual_cents === null)).toBe(true);
+    }
   });
 
   it('the legislature elects the senate every four years and the house every two', () => {

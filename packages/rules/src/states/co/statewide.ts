@@ -28,6 +28,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withPartisanOffice } from './filing-office.ts';
 
 const STATE = 'CO';
 
@@ -617,7 +618,8 @@ export const coStatewidePart: StateRulesPart = {
   trackSets: [CO_MAJOR_PARTY, CO_PENSION_TRUSTEE],
   runPlanOfficeTypes: CO_STATEWIDE_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }, holidays) => filingTracks({ office, contest, holidays }),
+  filingTracks: ({ office, contest }, holidays) =>
+    withPartisanOffice(office, contest, filingTracks({ office, contest, holidays })),
   certificationDate: () => certificationDate(),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-27 01:34:03.67645+00",
+      "2026-01-13 16:18:40.387083+00",
+      "{}",
+      "ocd-vote/7bae33c1-8291-44b2-ab8a-d2482d284ef9",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2024-03-18T04:00:00+00:00",
+      "pass",
+      "ocd-bill/91a1f48b-c3dc-4b76-95b1-eb349d363468",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "AJR69_lower_3RDG_FINAL_PASSAGE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1e6bdd06-2b4c-4300-aefa-734e2d7a0d04",
+        "yes",
+        "59",
+        "ocd-vote/7bae33c1-8291-44b2-ab8a-d2482d284ef9"
+      ],
+      [
+        "1ad6a4de-16bb-4d76-aa67-9529aa9fccda",
+        "no",
+        "17",
+        "ocd-vote/7bae33c1-8291-44b2-ab8a-d2482d284ef9"
+      ],
+      [
+        "d62dbc0b-a0d5-4fa4-b313-56deb9023f2e",
+        "other",
+        "4",
+        "ocd-vote/7bae33c1-8291-44b2-ab8a-d2482d284ef9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 06:56:54.206015+00",
+      "2024-10-08 08:58:59.892452+00",
+      "{}",
+      "ocd-bill/91a1f48b-c3dc-4b76-95b1-eb349d363468",
+      "AJR 69",
+      "Designates March 31 of each year as \"Cesar Chavez Day.\"",
+      "{\"joint resolution\"}",
+      "{COMMEMORATIO}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-01-09T05:00:00+00:00",
+      "2024-04-11T04:00:00+00:00",
+      "Received in the Senate, Referred to Senate Labor Committee",
+      "2024-03-18T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b955ccf5-85f5-4e1f-9ac0-f67d39a30b3f",
+        "Introduced Version",
+        "",
+        "ocd-bill/91a1f48b-c3dc-4b76-95b1-eb349d363468",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

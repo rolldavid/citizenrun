@@ -8,4 +8,5 @@ export type CreateUploadBodyPurpose =
 export const CreateUploadBodyPurpose = {
   avatar: 'avatar',
   post: 'post',
+  message: 'message',
 } as const;

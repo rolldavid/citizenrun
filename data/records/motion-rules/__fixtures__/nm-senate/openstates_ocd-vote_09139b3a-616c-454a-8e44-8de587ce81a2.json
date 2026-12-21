@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:39:59.730107+00",
+      "2024-02-22 14:39:59.730138+00",
+      "{}",
+      "ocd-vote/09139b3a-616c-454a-8e44-8de587ce81a2",
+      "",
+      "senate passage",
+      "{passage}",
+      "2024-02-09",
+      "fail",
+      "ocd-bill/ce42b554-f715-4bb4-82a4-4c8798b9b804",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/SJR05SVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bec9b901-d2d8-4be1-ba77-a6d5e7624f4e",
+        "yes",
+        "14",
+        "ocd-vote/09139b3a-616c-454a-8e44-8de587ce81a2"
+      ],
+      [
+        "7a33272e-b6d5-41b2-b095-6fffb6f5bd90",
+        "no",
+        "25",
+        "ocd-vote/09139b3a-616c-454a-8e44-8de587ce81a2"
+      ],
+      [
+        "6d35cc7e-dc87-47ba-a7a0-66af8fda3ad3",
+        "excused",
+        "2",
+        "ocd-vote/09139b3a-616c-454a-8e44-8de587ce81a2"
+      ],
+      [
+        "e8afba57-cdcf-4283-9d2c-8095e6d7e0ae",
+        "absent",
+        "1",
+        "ocd-vote/09139b3a-616c-454a-8e44-8de587ce81a2"
+      ],
+      [
+        "8cbb9236-8e68-40bb-9569-3097fdfde9f5",
+        "other",
+        "0",
+        "ocd-vote/09139b3a-616c-454a-8e44-8de587ce81a2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-19 04:01:52.035168+00",
+      "2024-02-14 06:03:11.254312+00",
+      "{}",
+      "ocd-bill/ce42b554-f715-4bb4-82a4-4c8798b9b804",
+      "SJR 5",
+      "PUBLIC EMPLOYEES RETIREE HEALTH CARE FUND, CA",
+      "{\"joint resolution\"}",
+      "{\"CONSTITUTION OF NEW MEXICO\",\"FINANCE, PUBLIC\"}",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-18",
+      "2024-02-09",
+      "failed passage in Senate",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3118ef44-269b-4af6-aff5-90f13b933fb7",
+        "introduced version",
+        "",
+        "ocd-bill/ce42b554-f715-4bb4-82a4-4c8798b9b804",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -18,6 +18,8 @@ import type {
   BRollCall,
 } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
+import { STATE_HISTORY_FILE } from './state-history.ts';
+import type { StateHistory } from './state-history.ts';
 import { checkoutGitSha } from '../bundle/publish.ts';
 import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
@@ -146,6 +148,9 @@ export type ScopeReports = {
   readonly recallPool: RecallPoolReport;
   readonly stability: StabilityReport | null;
   readonly queues?: ScopeQueues;
+  // Write-only private evidence. The national reader verifies its checksum but
+  // never materializes this file as bundle data or as an issues report.
+  readonly stateHistory?: StateHistory['calls'];
 };
 
 /**
@@ -178,7 +183,7 @@ const ExecutiveJsonSchemas = {
 } as const;
 
 /** The members of ScopeReports written as `report-<name>.json` (the queues have their own files). */
-export type ScopeReportMember = Exclude<keyof ScopeReports, 'queues'>;
+export type ScopeReportMember = Exclude<keyof ScopeReports, 'queues' | 'stateHistory'>;
 
 export type CheckLine = StageResult['checks'][number];
 export type DatasetsBlock = StageResult['datasets'];
@@ -453,6 +458,16 @@ export async function writeScopeOutput(
       object: `${file}.ndjson.gz`,
       bytes: encoded.bytes,
       rows: encoded.rows,
+      contentType: 'application/gzip',
+    });
+  }
+  if (reports.stateHistory?.length) {
+    const history = [...reports.stateHistory].sort((a, b) => byteOrder(a.source_key, b.source_key));
+    prepared.push({
+      name: STATE_HISTORY_FILE,
+      object: STATE_HISTORY_FILE + '.ndjson.gz',
+      bytes: encodeNdjsonGz(history),
+      rows: history.length,
       contentType: 'application/gzip',
     });
   }

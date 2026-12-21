@@ -510,7 +510,13 @@ legislature:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
       quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
       citation: 'Idaho Code § 34-704(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2500000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/resources/citizenlegislature/'
+      quote: 'Legislators receive $25,000 per year, plus housing and travel expenses during the session and a $2,500 constituent service allowance.'
+      citation: 'Idaho Legislature, Idaho’s Citizen Legislature, member salary excluding allowances and leadership pay'
     schedule: 'id_legislature'
     track_set: 'id_partisan'
     powers: []
@@ -572,7 +578,13 @@ legislature:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
       quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
       citation: 'Idaho Code § 34-704(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2500000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/resources/citizenlegislature/'
+      quote: 'Legislators receive $25,000 per year, plus housing and travel expenses during the session and a $2,500 constituent service allowance.'
+      citation: 'Idaho Legislature, Idaho’s Citizen Legislature, member salary excluding allowances and leadership pay'
     schedule: 'id_legislature'
     track_set: 'id_partisan'
     powers: []

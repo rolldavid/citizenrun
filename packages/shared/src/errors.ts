@@ -116,6 +116,18 @@ export const ERROR_CODES = {
   cannot_block_self: { status: 422, message: 'Users cannot block themselves.' },
   invalid_parent: { status: 422, message: 'The parent comment cannot take a reply.' },
   cannot_report_self: { status: 422, message: 'Users cannot report their own content.' },
+  repost_not_allowed: { status: 422, message: 'This post cannot be reposted.' },
+  report_target_empty: { status: 422, message: 'The conversation has no message to report.' },
+  cannot_message_self: { status: 422, message: 'Cannot message oneself.' },
+  messages_not_allowed: {
+    status: 403,
+    message: "The recipient's message setting refuses this sender.",
+  },
+  awaiting_reply: { status: 422, message: 'No more messages before a reply.' },
+  request_not_accepted: { status: 409, message: 'The request must be accepted first.' },
+  not_a_request: { status: 409, message: 'The conversation is not a request.' },
+  request_text_only: { status: 422, message: 'Requests carry text only.' },
+  shared_item_unavailable: { status: 422, message: 'The shared item is not available.' },
   snapshot_expired: {
     status: 409,
     message: "The feed snapshot is gone, expired or not the caller's.",

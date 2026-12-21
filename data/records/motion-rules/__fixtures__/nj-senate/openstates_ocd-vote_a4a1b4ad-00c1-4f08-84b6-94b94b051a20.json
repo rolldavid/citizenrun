@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-20 17:40:32.245531+00",
+      "2025-01-08 17:39:45.541609+00",
+      "{}",
+      "ocd-vote/a4a1b4ad-00c1-4f08-84b6-94b94b051a20",
+      "",
+      "MOTION",
+      "{passage}",
+      "2024-12-19T05:00:00+00:00",
+      "pass",
+      "ocd-bill/99ff5854-79d2-49bf-ba78-c480293379ea",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "S2788_upper_MOTION"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "84cb8119-f7c4-47ea-b3c7-9249e62f1f84",
+        "yes",
+        "38",
+        "ocd-vote/a4a1b4ad-00c1-4f08-84b6-94b94b051a20"
+      ],
+      [
+        "37b1bc92-5177-4bb5-9464-917fe7fb370b",
+        "no",
+        "0",
+        "ocd-vote/a4a1b4ad-00c1-4f08-84b6-94b94b051a20"
+      ],
+      [
+        "e873a856-8a47-49f9-be76-d9ec2914dc59",
+        "other",
+        "2",
+        "ocd-vote/a4a1b4ad-00c1-4f08-84b6-94b94b051a20"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-15 20:43:05.310396+00",
+      "2025-08-11 16:52:31.916928+00",
+      "{}",
+      "ocd-bill/99ff5854-79d2-49bf-ba78-c480293379ea",
+      "S 2788",
+      "Appropriates $128.241 million from constitutionally dedicated CBT revenues to State Agriculture Development Committee for farmland preservation purposes.",
+      "{bill}",
+      "{FARMLAND}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-02-15T05:00:00+00:00",
+      "2025-06-30T04:00:00+00:00",
+      "Approved P.L.2025, c.63.",
+      "2025-06-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f8c5275b-7fb1-4fea-9272-a41d0d385f2b",
+        "Introduced Version",
+        "",
+        "ocd-bill/99ff5854-79d2-49bf-ba78-c480293379ea",
+        "{}",
+        ""
+      ],
+      [
+        "fa5d0732-bf85-480b-8872-975b4ae72326",
+        "Reprint AAP 6/24/24 1R",
+        "",
+        "ocd-bill/99ff5854-79d2-49bf-ba78-c480293379ea",
+        "{}",
+        ""
+      ],
+      [
+        "ba89d979-eab3-4d7d-b0ad-f589657619d4",
+        "Reprint Senate 12/19/24 2R CONDITIONAL VETO",
+        "",
+        "ocd-bill/99ff5854-79d2-49bf-ba78-c480293379ea",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

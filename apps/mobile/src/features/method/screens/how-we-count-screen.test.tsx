@@ -1,4 +1,5 @@
-import { formatMoney, formatNumber } from '@citizenrun/shared';
+import { createI18n, formatMoney, formatNumber } from '@citizenrun/shared';
+import { MONEY_CHANNELS } from '@citizenrun/shared/funding';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -470,10 +471,25 @@ describe('HowWeCountScreenView', () => {
     expect(form.getAttribute('target')).toBe('_blank');
   });
 
-  it('the kinds of row, in the order Funding lists them', () => {
+  it('twelve kinds in order', () => {
     setViewport(...EXPANDED);
     draw(fixtures.howWeCountMoney);
     const rows = tableRows('kinds');
+    expect(rows).toHaveLength(12);
+    const { t } = createI18n();
+    expect(
+      rows.map((row) =>
+        within(row)
+          .getAllByRole('cell')
+          .map((cell) => cell.textContent),
+      ),
+    ).toEqual(
+      MONEY_CHANNELS.map((channel) => [
+        t(`funding:ui.channel.${channel}`),
+        t(`method:channel.${channel}`),
+        t(`method:channelSource.${channel}`),
+      ]),
+    );
     expect(rows.map((row) => within(row).getAllByRole('cell')[0]?.textContent)).toEqual([
       "A committee's own contribution",
       'Earmarked through a committee',
@@ -484,6 +500,9 @@ describe('HowWeCountScreenView', () => {
       'Electioneering communications',
       'Through a joint fundraising committee',
       'Joint fundraising transfer',
+      'Reported on Form 3L',
+      'State contribution',
+      'State independent spending',
     ]);
     expect(
       within(section('kinds'))

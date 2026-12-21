@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-04 08:48:02.070609+00",
+      "2026-11-04 08:48:02.070635+00",
+      "{}",
+      "ocd-vote/9fa3dbb9-d42a-4237-a6b7-e8066033a2e4",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2026-03-23T04:00:00+00:00",
+      "pass",
+      "ocd-bill/f270e34b-2d19-4a72-8efc-977e5b7a9167",
+      null,
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "SR18_upper_3RDG_FINAL_PASSAGE_2026-03-23"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3689aace-9342-494c-a727-5a7a3697ebf8",
+        "yes",
+        "22",
+        "ocd-vote/9fa3dbb9-d42a-4237-a6b7-e8066033a2e4"
+      ],
+      [
+        "a3a86056-f8bb-492f-908e-bda2db002b3f",
+        "no",
+        "15",
+        "ocd-vote/9fa3dbb9-d42a-4237-a6b7-e8066033a2e4"
+      ],
+      [
+        "c9f8f4d0-5804-4749-9385-f8d4b4047f82",
+        "other",
+        "3",
+        "ocd-vote/9fa3dbb9-d42a-4237-a6b7-e8066033a2e4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 01:25:03.308861+00",
+      "2026-03-24 21:01:18.42176+00",
+      "{}",
+      "ocd-bill/f270e34b-2d19-4a72-8efc-977e5b7a9167",
+      "SR 18",
+      "Urges states in PJM Interconnection region to require data centers to obtain electricity from new zero- or low-emission sources of energy.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "2026-01-13T05:00:00+00:00",
+      "2026-03-23T04:00:00+00:00",
+      "Filed with Secretary of State",
+      "2026-03-23T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9a74a32b-b05d-4f37-99cf-56e65a30f3f9",
+        "Introduced",
+        "",
+        "ocd-bill/f270e34b-2d19-4a72-8efc-977e5b7a9167",
+        "{}",
+        ""
+      ],
+      [
+        "42b9ff93-70b9-43ab-ae1c-79f4d630b9bf",
+        "Statement",
+        "",
+        "ocd-bill/f270e34b-2d19-4a72-8efc-977e5b7a9167",
+        "{}",
+        ""
+      ],
+      [
+        "bde94b55-8ba2-4356-9364-c9d244166167",
+        "Technical Review Of Prefiled Bill",
+        "",
+        "ocd-bill/f270e34b-2d19-4a72-8efc-977e5b7a9167",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

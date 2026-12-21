@@ -69,6 +69,7 @@ const LINE: ViewStyle = {
 const HEAD_STOP: ViewStyle = { ...LINE, outlineStyle: 'solid', outlineWidth: 0 };
 // The table is one card: its rows are cut to the card's corners.
 const CARD: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
+const EMPTY: ViewStyle = { padding: space.cardPadding };
 const CELL: ViewStyle = { justifyContent: 'center', paddingHorizontal: space.x2 };
 // A column with no width of its own shares the room the others leave, and is never narrower than
 // two targets and the room between them. The width is what the row is measured with before the
@@ -429,7 +430,7 @@ export function Table({
           </View>
         )}
       </Animated.ScrollView>
-      {rows.length === 0 && empty !== undefined ? empty : null}
+      {rows.length === 0 && empty !== undefined ? <View style={EMPTY}>{empty}</View> : null}
     </View>
   );
 }

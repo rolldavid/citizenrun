@@ -4378,7 +4378,12 @@ party_committee:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81580
         quote: 'Members of a parish executive committee of a recognized political party shall be elected every four years at the same time as the presidential preference primary election.'
         citation: R.S. 18:444(B)(1)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81580'
+          quote: 'the newly-elected members of the committee shall elect the officers provided for by the rules and regulations of the state central committee'
+          citation: 'R.S. 18:444(D), parish executive committee organization'
       pay: null
       pay_range: null
       benefits: null

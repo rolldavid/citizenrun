@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 11:10:41.660686+00",
+      "2024-11-09 07:35:37.098411+00",
+      "{}",
+      "ocd-vote/4eae22e8-62ab-43ac-87cd-2f3661a78fd3",
+      "",
+      "MINORITY REPORT Lay on the Table",
+      "{passage}",
+      "2023-03-08",
+      "pass",
+      "ocd-bill/ee55bf33-a5d0-4a0d-a6b6-7bb40ddd3abc",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF2093&session_number=0&year=2023&id=163"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c83cd743-2787-4b70-9478-c62a63db99a6",
+        "yes",
+        "70",
+        "ocd-vote/4eae22e8-62ab-43ac-87cd-2f3661a78fd3"
+      ],
+      [
+        "94bff697-01cc-4867-b154-618b40b52d80",
+        "no",
+        "61",
+        "ocd-vote/4eae22e8-62ab-43ac-87cd-2f3661a78fd3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-21 17:19:49.006359+00",
+      "2023-03-22 17:46:16.362404+00",
+      "{}",
+      "ocd-bill/ee55bf33-a5d0-4a0d-a6b6-7bb40ddd3abc",
+      "HF 2093",
+      "East Phillips Neighborhood Institute grant funding provided, and money appropriated.",
+      "{bill}",
+      "{\"Employment and Economic Development Department\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-02-21",
+      "2023-03-08",
+      "Motion prevailed majority report laid on table",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f980f0e2-f7fb-4fca-81df-8515a004bec1",
+        "Introduction",
+        "2023-02-20",
+        "ocd-bill/ee55bf33-a5d0-4a0d-a6b6-7bb40ddd3abc",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

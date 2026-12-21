@@ -14,7 +14,11 @@ import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
-import { presentFundingPeriod, presentMoneyRowDetail } from '@/ui/present/present-funding';
+import {
+  presentFundingPeriod,
+  presentFundingScope,
+  presentMoneyRowDetail,
+} from '@/ui/present/present-funding';
 import type {
   FundingT,
   ReportControl,
@@ -52,6 +56,7 @@ const QUIET = {
 
 const PART_TEST_IDS = {
   method: FUNDING_TEST_IDS.methodLink,
+  scope: 'funding.scope',
   period: FUNDING_TEST_IDS.period,
   notShown: FUNDING_TEST_IDS.notShown,
   footer: FUNDING_TEST_IDS.footer,
@@ -170,6 +175,18 @@ const nothing = (): void => undefined;
 function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolean }): JSX.Element {
   const { t, funding, report: reportT, ctx } = useFundingWords();
   const { money, selectedCycle, focus } = data;
+  const requestedScope = data.scope?.value ?? money.scope;
+  const periodLoading = requestedScope !== money.scope;
+  // Only a manual choice ends the link's focus. The hook may first switch to the linked scope.
+  const [hasChosenScope, setHasChosenScope] = useState(false);
+  const selectScope = (value: string): void => {
+    setHasChosenScope(true);
+    data.scope?.onSelect(value);
+  };
+  const scope = presentFundingScope(
+    data.scope === null ? null : { ...data.scope, onSelect: selectScope },
+    funding,
+  );
 
   // The groups whose "Show all" stands open, each as '<cycle>:<group>'. A group whose pages are
   // held when the section first draws starts open; "Show fewer" closes one and keeps its pages.
@@ -177,10 +194,18 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
     () => new Set(Object.keys(data.all)),
   );
   // The row whose detail is shown; `open` false while the sheet leaves.
-  const landing = focusedRow(data);
+  const canLand = !hasChosenScope && !periodLoading;
+  const landing = canLand ? focusedRow(data) : null;
   const [detail, setDetail] = useState<{ key: string; open: boolean } | null>(() =>
     landing === null ? null : { key: landing.key, open: true },
   );
+  // The hook drops the open groups on selection, even if the last answer stays on screen.
+  const [previousScope, setPreviousScope] = useState(requestedScope);
+  if (previousScope !== requestedScope) {
+    setPreviousScope(requestedScope);
+    setExpanded(new Set());
+    setDetail(null);
+  }
   // A link into the page lands once: its row's detail opens when the row first arrives, and a later
   // answer never opens it again.
   const landed = useRef(landing !== null);
@@ -221,7 +246,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
         ...(campaign === undefined ? {} : { campaign }),
         ...(earmarked === undefined ? {} : { earmarked }),
       };
-      if (focus?.param === 'committees') {
+      if (canLand && focus?.param === 'committees') {
         const first =
           campaign?.status === 'ready' && campaign.rows.length > 0
             ? campaign.rows[0]
@@ -233,12 +258,11 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
     }
     const presented = presentFundingPeriod<MoneyRow, MoneyGroupName>(period, funding, ctx, {
       testID: FUNDING_TEST_IDS.sectionPeriod,
-      focusedRowKey:
-        focus?.param === 'row'
-          ? focus.value
-          : focus?.param === 'committees'
-            ? firstTopicRowKey
-            : null,
+      defaultCycle: money.defaultCycle,
+      stateSummary: money.stateSummary,
+      asFiled: money.asFiled,
+      stateSiteUrl: money.stateSiteUrl,
+      focusedRowKey: landingKey ?? firstTopicRowKey,
       onOpenRow: (row) => {
         setDetail({ key: row.key, open: true });
       },
@@ -275,7 +299,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   const dropped =
     periodDropped + coverage.dropped + seat.dropped + notShown.dropped + footer.dropped;
 
-  const row = detail === null ? null : findRow(data, detail.key);
+  const row = periodLoading || detail === null ? null : findRow(data, detail.key);
   const detailProps =
     row === null || row.underReview || detail === null
       ? null
@@ -301,6 +325,8 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       <FundingSection
         title={t('funding:ui.section.title')}
         method={{ label: t('funding:ui.section.method'), href: data.methodHref }}
+        {...(scope === undefined ? {} : { scope })}
+        periodLoading={periodLoading}
         coverageLine={coverage.text}
         seatLine={seat.text}
         periods={periods}
@@ -335,7 +361,7 @@ export function FundingSectionBlock({ model }: { model: FundingSectionModel }): 
     case 'error':
       return <FundingFailed code={model.code} onRetry={model.onRetry} />;
     case 'ready':
-      return <FundingReady data={model.data} stale={model.stale} />;
+      return <FundingReady key={model.data.money.personId} data={model.data} stale={model.stale} />;
     default:
       return assertNever(model);
   }

@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-16 02:29:29.443317+00",
+      "2025-03-16 02:29:29.443374+00",
+      "{}",
+      "ocd-vote/f29537f2-d1e5-4998-b5ef-d52218fed3da",
+      "",
+      "house passage",
+      "{passage}",
+      "2025-03-15",
+      "pass",
+      "ocd-bill/88ea5c07-621b-4e4f-bce3-6624ce749a85",
+      null,
+      "a22c66e1-0650-445c-afda-11beebbd4118",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "0",
+      "https://www.nmlegis.gov/Sessions/25%20Regular/votes/HB0007HVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6e5e3ca5-3127-4c9d-b1be-280f13457e78",
+        "yes",
+        "38",
+        "ocd-vote/f29537f2-d1e5-4998-b5ef-d52218fed3da"
+      ],
+      [
+        "9fe960da-d59c-4e6d-9e4e-fc073a626766",
+        "no",
+        "26",
+        "ocd-vote/f29537f2-d1e5-4998-b5ef-d52218fed3da"
+      ],
+      [
+        "922b3a4e-c651-4f86-bdc7-6d057718aab8",
+        "excused",
+        "5",
+        "ocd-vote/f29537f2-d1e5-4998-b5ef-d52218fed3da"
+      ],
+      [
+        "4b2ead0b-9dd2-47e9-a662-8f2a97dfdb00",
+        "absent",
+        "1",
+        "ocd-vote/f29537f2-d1e5-4998-b5ef-d52218fed3da"
+      ],
+      [
+        "43150c79-f6e2-443f-b71b-7fb5eb967a5f",
+        "other",
+        "0",
+        "ocd-vote/f29537f2-d1e5-4998-b5ef-d52218fed3da"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-08 02:01:59.099141+00",
+      "2025-06-27 05:35:15.785934+00",
+      "{}",
+      "ocd-bill/88ea5c07-621b-4e4f-bce3-6624ce749a85",
+      "HB 7",
+      "CHILDREN'S FUTURE ACT & FUND",
+      "{bill}",
+      "{\"CHILDREN & FAMILIES\",\"FINANCE, PUBLIC\"}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "a22c66e1-0650-445c-afda-11beebbd4118",
+      "2025-02-07",
+      "2025-06-03",
+      "action postponed indefinitely",
+      "2025-03-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cc4529d1-987c-49bd-8177-80cec3ffcd9a",
+        "introduced version",
+        "",
+        "ocd-bill/88ea5c07-621b-4e4f-bce3-6624ce749a85",
+        "{}",
+        ""
+      ],
+      [
+        "f33ede0b-4f77-4a31-b3ba-c95aa74e5950",
+        "Amendments in Context",
+        "",
+        "ocd-bill/88ea5c07-621b-4e4f-bce3-6624ce749a85",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

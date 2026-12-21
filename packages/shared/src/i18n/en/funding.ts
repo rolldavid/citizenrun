@@ -226,6 +226,8 @@ export const funding = {
     group: {
       campaign: "Committees' own contributions to the campaign",
       earmarked: "Individuals' contributions earmarked through a committee",
+      bundled: 'Reported on FEC Form 3L',
+      state: 'Organizations, as filed with the state',
     },
     showAll_one: 'Show the 1 row',
     showAll_other: 'Show all {{count, number}} rows',
@@ -245,6 +247,12 @@ export const funding = {
     notFound: { title: 'That page is not available.' },
     topicRows: 'Rows of the committees named on the topic line.',
     topicLine: { unchecked: 'Could not be checked yet' },
+    scope: { federal: 'Federal' },
+    state: {
+      seeAll: 'See all on the state site',
+      matchedByName: 'Matched to this person by name, office and district.',
+      asFiled: 'Totals for this state are shown as filed.',
+    },
     committee: {
       title: 'Committee',
       asFiled: 'As filed: {{name}}',
@@ -253,6 +261,7 @@ export const funding = {
       totals: 'Reported totals',
       transfers: 'Transfers to other committees',
       status: 'Filing status',
+      registrant: 'Lobbying registration',
       changes: 'Changes',
       reportedCaption: 'As the committee reported',
       shownCaption: 'Rows shown here',
@@ -271,6 +280,8 @@ export const funding = {
       multicandidate: 'Multicandidate committee',
       registrantCommittee: 'Lobbyist or registrant committee',
       connected: 'Connected organization',
+      registrantName: 'Registrant',
+      issueCodes: 'Issue codes it reported',
     },
     column: {
       period: 'Period',

@@ -1,0 +1,190 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-02 22:18:07.557296+00",
+      "2026-11-30 23:12:44.246854+00",
+      "{}",
+      "ocd-vote/71b992d1-0d32-4884-b3cd-3929df75ceff",
+      "",
+      "Motion to Table",
+      "{passage}",
+      "2026-04-01T05:00:00+00:00",
+      "fail",
+      "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+      null,
+      "81c47f87-d968-4c37-8834-c07bb51aa609",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2026/pdf/votes/senate/0860011.pdf#SB2828"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "567ca6a3-6d90-4824-a6df-8a354067c650",
+        "yes",
+        "17",
+        "ocd-vote/71b992d1-0d32-4884-b3cd-3929df75ceff"
+      ],
+      [
+        "aacd38ab-b8e2-4265-ba83-e91d3af6fbd1",
+        "no",
+        "32",
+        "ocd-vote/71b992d1-0d32-4884-b3cd-3929df75ceff"
+      ],
+      [
+        "204b92c4-3287-4170-9bd4-5bd41bba2ce1",
+        "absent",
+        "0",
+        "ocd-vote/71b992d1-0d32-4884-b3cd-3929df75ceff"
+      ],
+      [
+        "0a01c0bf-9d0d-4ab2-8db5-db532b4b112f",
+        "not voting",
+        "1",
+        "ocd-vote/71b992d1-0d32-4884-b3cd-3929df75ceff"
+      ],
+      [
+        "9546a696-274f-4e1d-a241-009561d67438",
+        "other",
+        "0",
+        "ocd-vote/71b992d1-0d32-4884-b3cd-3929df75ceff"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 21:58:01.716565+00",
+      "2026-10-31 18:43:12.362628+00",
+      "{\"summary\": \"AN ACT TO REQUIRE LICENSEES UNDER THE MONEY TRANSMISSION MODERNIZATION ACT TO COLLECT A FEE OF $7.50 FOR EACH TRANSACTION NOT IN EXCESS OF $500.00 AND 1.5% OF ANY AMOUNT IN EXCESS OF $500.00; TO REQUIRE THE FEE TO BE REMITTED QUARTERLY TO THE DEPARTMENT OF REVENUE; TO REQUIRE THE DEPARTMENT OF REVENUE TO REMIT HALF OF SUCH FEES TO THE LAW ENFORCEMENT 287(G) PROGRAM FUND AND THE OTHER HALF TO THE STATE GENERAL FUND; TO REQUIRE LICENSEES TO POST NOTICE THAT FEES PAID MAY BE REIMBURSED THROUGH AN INCOME TAX CREDIT; TO PROVIDE FOR LICENSE SUSPENSION AND CLAIMS ON A LICENSEE'S SURETY BOND; TO PROVIDE THAT THIS ACT SHALL NOT APPLY TO TRANSACTIONS IN WHICH THE FUNDS BEING TRANSFERRED ARE WITHDRAWN FROM AN ACCOUNT HELD IN OR BY A FEDERALLY INSURED FINANCIAL INSTITUTION, OR FUNDED WITH A DEBIT CARD OR A CREDIT CARD ISSUED IN THE UNITED STATES; TO PROVIDE FOR THE REPEAL OF THE ABOVE PROVISIONS ON JULY 1, 2029; TO CREATE THE LAW ENFORCEMENT 287(G) PROGRAM FUND TO ASSIST THE ENFORCEMENT EFFORTS OF STATE AND LOCAL LAW ENFORCEMENT OFFICERS PARTNERING WITH U.S. IMMIGRATION AND CUSTOMS ENFORCEMENT (ICE) THROUGH THE 287(G) PROGRAM UNDER THE IMMIGRATION AND NATIONALITY ACT; TO CREATE AN INCOME TAX CREDIT FOR FEES PAID UNDER THIS ACT DURING CALENDAR YEAR 2026 OR ANY CALENDAR YEAR THEREAFTER; TO AMEND SECTION 75-16-5, MISSISSIPPI CODE OF 1972, TO DEFINE \\\"COMMISSIONER\\\" AS THE COMMISSIONER OF BANKING AND CONSUMER FINANCE, AND \\\"DEPARTMENT\\\" AS THE DEPARTMENT OF BANKING AND CONSUMER FINANCE, FOR PURPOSES OF THE MONEY TRANSMISSION MODERNIZATION ACT; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+      "SB 2828",
+      "Money Transmission Modernization Act; require licensee to charge fee for 287(g) and General Fund, refundable via income tax credit.",
+      "{bill}",
+      "{\"Banking and Financial Services\",Finance}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "81c47f87-d968-4c37-8834-c07bb51aa609",
+      "2026-01-19T06:00:00+00:00",
+      "2026-04-02T05:00:00+00:00",
+      "Died In Conference",
+      "2026-03-04T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "704493ea-620b-466b-a729-0cfd63579e94",
+        "Current version",
+        "",
+        "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+        "{}",
+        ""
+      ],
+      [
+        "13f73dc4-d1d4-470b-86b1-84db59a1e3cb",
+        "As Introduced",
+        "",
+        "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+        "{}",
+        ""
+      ],
+      [
+        "197f7936-1ac9-43d8-84f5-db9a24cd5e3f",
+        "Committee Substitute",
+        "",
+        "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+        "{}",
+        ""
+      ],
+      [
+        "fc5b2a35-baa5-474e-8aa3-7a48267b75a3",
+        "Amendment Report for Senate Bill No. 2828",
+        "",
+        "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0e9db6e5-89d8-4dfd-a8b0-433fc17f8481",
+        "Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ad4142e7-d65b-4a9c-878b-ed38ad6e4a9e",
+        "Amendment No 1 to Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+        "{}",
+        "amendment"
+      ],
+      [
+        "8631873e-2e1f-47ec-843f-cc61efceeb5e",
+        "Amendment No 2 to Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+        "{}",
+        "amendment"
+      ],
+      [
+        "75e6f577-aa56-454c-bb96-8ba6b1d8bdc5",
+        "Amendment No 1 (Cmte Sub) (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e6bcfd56-843c-41fa-b260-b9239a6ba453",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

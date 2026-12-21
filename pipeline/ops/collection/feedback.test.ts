@@ -278,6 +278,14 @@ describe('collection check isolation', () => {
   const missed = { name: 'wikidata', passed: false };
   it('keeps the independent sources available when only Wikidata failed', () => {
     expect(attemptChecks([...independent, missed])).toBe('without-wikidata');
+    const history = { name: 'wikidata_history', passed: false };
+    expect(attemptChecks([...independent, { ...missed, passed: true }, history])).toBe(
+      'without-history',
+    );
+    expect(() => attemptChecks([...independent, history])).toThrow('Incomplete local checks');
+    expect(() => attemptChecks([...independent, missed, history])).toThrow(
+      'Incomplete local checks',
+    );
     expect(attemptChecks([...independent, { ...missed, passed: true }])).toBe('complete');
   });
   it('rejects missing evidence, ambiguous or failed checks on the independent path', () => {

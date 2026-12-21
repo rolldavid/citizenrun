@@ -838,3 +838,53 @@ describe('documentChallenge (7.1 rule 5)', () => {
     expect(documentChallenge(doc(503, '<title>Just a moment...</title>'), once)).toBe('cloudflare');
   });
 });
+
+describe('registered school page gate', () => {
+  const url = 'https://school.example.test/page/board-of-education';
+  it('does not send redirects, form posts, frames or untrusted assets, and releases failed requests', async () => {
+    const { routeDeps, calls } = deps({});
+    const gate = createRouteGate(routeDeps, quiet());
+    gate.begin(url);
+    for (const req of [
+      routed(url, { method: 'POST' }),
+      routed(url + '/other'),
+      routed(url, { main: false }),
+      routed('https://outside.example.test/app.js', { main: false, type: 'script' }),
+      routed(url, { main: false, type: 'fetch' }),
+    ]) {
+      await gate.handle(req.route);
+      expect(req.outcome.value).toBe('abort');
+    }
+    expect(calls.slots).toEqual([]);
+    for (const status of [301, 307, 0, 200]) {
+      gate.begin(url);
+      const req = routed(url);
+      let fulfilled = false;
+      const options: number[] = [];
+      await gate.handle({
+        ...req.route,
+        fetch: (opts) => {
+          options.push(opts?.maxRedirects ?? -1);
+          if (!status) return Promise.reject(new Error('offline'));
+          return Promise.resolve({
+            status: () => status,
+            dispose: () => Promise.resolve(),
+          } as Awaited<ReturnType<NonNullable<GateRoute['fetch']>>>);
+        },
+        fulfill: () => {
+          fulfilled = true;
+          return Promise.resolve();
+        },
+      });
+      expect(options).toEqual([0]);
+      expect(req.outcome.value).toBe(status === 200 ? null : 'abort');
+      expect(fulfilled).toBe(status === 200);
+      gate.release(req.request);
+    }
+    gate.begin();
+    const normal = routed(url + '/other');
+    await gate.handle(normal.route);
+    expect(normal.outcome.value).toBe('continue');
+    gate.release(normal.request);
+  });
+});

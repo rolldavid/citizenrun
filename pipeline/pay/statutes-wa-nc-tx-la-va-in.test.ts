@@ -5,6 +5,11 @@
 import { join } from 'node:path';
 import { waRules } from '@citizenrun/rules/states/wa';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { parseYaml } from '../lib/yaml.ts';
+import { defaultTemplatesDir, readTemplateFile } from '../templates/load.ts';
+import { StateTemplateSchema } from '../templates/schema.ts';
+import { cachedPayInForce, payForRules } from './appropriations.ts';
 import { dataDir } from '../lib/paths.ts';
 import { loadPilotUnits, runPilotExpansion } from '../stages/pilots/harness.ts';
 import { officePay, statuteApplies } from '../stages/expand/pay.ts';
@@ -37,6 +42,12 @@ const NONE = { kind: 'none', amount_cents: 0, period: 'year' } as const;
 /** Every entry the record lists as written, with the figures its statute states. */
 const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string, Expected>>>> = {
   WA: {
+    'superior-court-judge': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 24_463_100, period: 'year' },
+      pay_max: null,
+      citation: 'RCW 43.03.012(3)(d)',
+    },
     'school-director-compensation-maximum': {
       office_types: ['school-board'],
       pay: null,
@@ -81,6 +92,27 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
     },
   },
   NC: {
+    'clerk-of-superior-court': {
+      office_types: ['county-row-other'],
+      pay: { kind: 'salary', amount_cents: 15444700, period: 'year' },
+      pay_max: null,
+      citation:
+        'N.C. S.L. 2026-41 § 41.7, G.S. 7A-101(a), clerk of superior court annual base from July 1, 2026. Excludes longevity pay.',
+    },
+    'district-court-judge': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 16749900, period: 'year' },
+      pay_max: null,
+      citation:
+        'N.C. S.L. 2026-41 § 41.6(a), ordinary district court judge annual base from July 1, 2026. Excludes chief judges and longevity pay.',
+    },
+    'superior-court-judge': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 17419900, period: 'year' },
+      pay_max: null,
+      citation:
+        'N.C. S.L. 2026-41 § 41.6(a), ordinary superior court judge annual base from July 1, 2026. Excludes senior regular resident judges and longevity pay.',
+    },
     'soil-water-supervisor-per-diem': {
       office_types: ['soil-water-conservation-board'],
       pay: null,
@@ -89,6 +121,48 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
     },
   },
   TX: {
+    'district-attorney-1-97': {
+      office_types: ['district-attorney'],
+      pay: { kind: 'salary', amount_cents: 17_500_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.',
+    },
+    'district-attorney-100-506-and-kleberg-kenedy': {
+      office_types: ['district-attorney'],
+      pay: { kind: 'salary', amount_cents: 17_500_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.',
+    },
+    'appeals-1-14-state-base': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 19_250_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Office of Court Administration, Judicial Salaries, p. 2, state base only (Tex. Gov. Code § 659.012(a)(2))',
+    },
+    'appeals-15-state-base': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 20_500_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Office of Court Administration, Judicial Salaries, p. 3, state base only (Tex. Gov. Code § 659.012(a)(3))',
+    },
+    'highest-courts-state-base': {
+      office_types: ['state-appellate-judge'],
+      pay: { kind: 'salary', amount_cents: 21_000_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Office of Court Administration, Judicial Salaries, p. 4, state base only (Tex. Gov. Code § 659.012(a)(4))',
+    },
+    'district-judge-state-base': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 17_500_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Office of Court Administration, Judicial Salaries, p. 1, state base only (Tex. Gov. Code § 659.012(a)(1))',
+    },
     'water-district-director-fees-annual-limit': {
       office_types: ['water-district-board'],
       pay: null,
@@ -126,7 +200,7 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
 const HOSTS: Readonly<Record<(typeof STATES)[number], readonly string[]>> = {
   WA: ['app.leg.wa.gov', 'lawfilesext.leg.wa.gov'],
   NC: ['www.ncleg.gov'],
-  TX: ['tcss.legis.texas.gov'],
+  TX: ['tcss.legis.texas.gov', 'www.txcourts.gov', 'www.lbb.texas.gov'],
   LA: ['legis.la.gov'],
   VA: ['law.lis.virginia.gov'],
   IN: ['iga.in.gov'],
@@ -189,8 +263,7 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
           entry.key,
         ).toEqual(want.pay_max);
         expect((entry.pay ?? entry.pay_max)?.citation, entry.key).toBe(want.citation);
-        // No entry here speaks of benefits, full-time or hours: none of the statutes read gives
-        // both parts of benefits (ruling R4) or declares an office full-time.
+        // These entries cover rates and caps only.
         expect(entry.benefits, entry.key).toBeNull();
         expect(entry.full_time, entry.key).toBeNull();
         expect(entry.hours_per_week, entry.key).toBeNull();
@@ -228,6 +301,243 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
         }
       }
     }
+  });
+
+  it('keeps NC judicial pay on reviewed templates for FY27 and out of annual filing fee inputs', async () => {
+    const path = join(defaultTemplatesDir(), 'nc.yaml');
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(path), path));
+    const file = (await files()).get('NC');
+    if (!file) throw new Error('missing NC schedules');
+    const statute = groundedRows(file, '2026-12-01T00:00:00.000Z');
+    const office: DraftOfficeForPay = {
+      source_key: 'fixture',
+      jurisdiction_key: 'state:NC',
+      jurisdiction_kind: 'state',
+      special_district_function: null,
+      unit_name: 'North Carolina',
+      population: null,
+      office_type_id: 'trial-judge',
+      title: 'Judge',
+      placeholder: false,
+    };
+    const rate = (draft: DraftOfficeForPay, date = '2026-12-01', rows = statute) =>
+      officePay({
+        office: draft,
+        template: [],
+        county: null,
+        inputs: { register: [], statute: rows },
+        now: new Date(date),
+      });
+    let district = 0;
+    let superior = 0;
+    for (const entry of template.statewide) {
+      const amount = rate({ ...office, template_key: entry.key, office_type_id: entry.office_type })
+        .columns.pay_annual_cents;
+      if (entry.key.startsWith('superior-court-district-') && (entry.seats.count?.value ?? 0) > 1) {
+        expect(amount, entry.key).toBe(17_419_900);
+        superior++;
+      } else if (entry.key.startsWith('district-court-district-')) {
+        expect(entry.seats.count?.value).toBeGreaterThan(1);
+        expect(amount, entry.key).toBe(16_749_900);
+        district++;
+      } else expect(amount, entry.key).toBeNull();
+    }
+    expect({ district, superior }).toEqual({ district: 39, superior: 24 });
+    const clerk = {
+      ...office,
+      jurisdiction_key: 'county:37001',
+      jurisdiction_kind: 'county',
+      office_type_id: 'county-row-other',
+      template_key: 'clerk-of-superior-court',
+    };
+    const county = template.government_types.find((e) => e.kind === 'county');
+    expect(county?.offices.find((e) => e.key === clerk.template_key)?.office_type).toBe(
+      clerk.office_type_id,
+    );
+    for (const [draft, cents] of [
+      [clerk, 15_444_700],
+      [{ ...office, template_key: 'district-court-district-1' }, 16_749_900],
+      [{ ...office, template_key: 'superior-court-district-1' }, 17_419_900],
+    ] as const) {
+      const joined = rate(draft, '2026-07-01');
+      const proof = joined.meta['pay_annual_cents'];
+      expect(joined.columns.pay_annual_cents).toBe(cents);
+      expect(rate(draft, '2027-06-30').columns.pay_annual_cents).toBe(cents);
+      expect(rate(draft, '2026-06-30').columns.pay_annual_cents).toBeNull();
+      expect(rate(draft, '2027-07-01').columns.pay_annual_cents).toBeNull();
+      expect(
+        rate(
+          draft,
+          '2026-12-01',
+          statute.map((row) => ({ ...row, grounded: {} })),
+        ).columns.pay_annual_cents,
+      ).toBeNull();
+      expect(cachedPayInForce(proof, '2027-07-01', cents, draft.office_type_id)).toBe(false);
+      expect(payForRules(cents, proof?.source_url)).toBeNull();
+    }
+    for (const other of [
+      { ...clerk, jurisdiction_kind: 'city' },
+      { ...clerk, template_key: 'clerk' },
+      { ...clerk, placeholder: true },
+      { ...clerk, office_type_id: 'trial-judge' },
+      { ...office, template_key: 'district-court-district-10' },
+      { ...office, template_key: 'superior-court-district-1-chief' },
+    ])
+      expect(rate(other).columns.pay_annual_cents).toBeNull();
+    // The Council of State uses section 41.4 and the HTML citation.
+    const governor = template.statewide.find((e) => e.key === 'governor')?.pay;
+    if (!governor || !('amount_cents' in governor)) throw new Error('missing NC governor salary');
+    expect(payForRules(governor.amount_cents, governor.source_url)).toBe(governor.amount_cents);
+  });
+
+  it('limits the Texas state prosecutor base to § 46.002(1) during the 2026–27 biennium', async () => {
+    const path = join(defaultTemplatesDir(), 'tx', 'counties.yaml');
+    const { statewide } = z
+      .object({ statewide: StateTemplateSchema.shape.statewide })
+      .parse(parseYaml(await readTemplateFile(path), path));
+    const file = (await files()).get('TX');
+    if (!file) throw new Error('missing Texas schedules');
+    const statute = groundedRows(file, '2026-12-20T00:00:00.000Z');
+    const draft: DraftOfficeForPay = {
+      source_key: 'fixture',
+      jurisdiction_key: 'state:TX',
+      jurisdiction_kind: 'state',
+      office_type_id: 'district-attorney',
+      title: 'District attorney',
+      special_district_function: null,
+      unit_name: 'Texas',
+      population: null,
+      placeholder: false,
+    };
+    const rate = (template_key: string, date = '2026-12-20', rows = statute) =>
+      officePay({
+        office: { ...draft, template_key },
+        template: [],
+        county: null,
+        inputs: { register: [], statute: rows },
+        now: new Date(date),
+      });
+    const numberedAndJoint = statewide.filter((e) => e.office_type === 'district-attorney');
+    expect(numberedAndJoint).toHaveLength(82);
+    const unpaidByThisSchedule = [];
+    for (const { key } of numberedAndJoint) {
+      const joined = rate(key);
+      const amount = joined.columns.pay_annual_cents;
+      if (amount === null) {
+        unpaidByThisSchedule.push(key);
+        continue;
+      }
+      expect(amount, key).toBe(17_500_000);
+      const proof = joined.meta['pay_annual_cents'];
+      expect(proof?.quote).toContain('State prosecutors (1)');
+      expect(proof?.rule_citation).toContain('state base only');
+      expect(payForRules(amount, proof?.source_url)).toBeNull();
+      expect(cachedPayInForce(proof, '2027-09-01', amount)).toBe(false);
+    }
+    expect(unpaidByThisSchedule.sort()).toEqual([
+      'district-attorney-293',
+      'district-attorney-harris-county',
+    ]);
+    for (const key of [
+      'district-attorney-1',
+      'district-attorney-506',
+      'district-attorney-kleberg-kenedy',
+    ]) {
+      expect(rate(key, '2025-09-01').columns.pay_annual_cents).toBe(17_500_000);
+      expect(rate(key, '2027-08-31').columns.pay_annual_cents).toBe(17_500_000);
+      expect(rate(key, '2025-08-31').columns.pay_annual_cents).toBeNull();
+      expect(rate(key, '2027-09-01').columns.pay_annual_cents).toBeNull();
+      expect(
+        rate(
+          key,
+          '2026-12-20',
+          statute.map((row) => ({ ...row, grounded: {} })),
+        ).columns.pay_annual_cents,
+      ).toBeNull();
+    }
+    for (const other of [
+      'district-attorney-3',
+      'district-attorney-1-extra',
+      'criminal-district-attorney-1',
+      'district-judge-1',
+    ])
+      expect(rate(other).columns.pay_annual_cents).toBeNull();
+  });
+
+  it('requires a verified in-period schedule and a matching state and office template', async () => {
+    const file = (await files()).get('TX');
+    if (file === undefined) throw new Error('missing Texas schedules');
+    const [row] = groundedRows(file, '2026-12-01T00:00:00.000Z').filter(
+      (r) => r.key === 'district-judge-state-base',
+    );
+    if (row === undefined) throw new Error('missing district judge schedule');
+    const base: DraftOfficeForPay = {
+      source_key: 'fixture',
+      jurisdiction_key: 'state:TX',
+      jurisdiction_kind: 'state',
+      special_district_function: null,
+      unit_name: 'Texas',
+      population: null,
+      office_type_id: 'trial-judge',
+      title: 'District Judge, 1st Judicial District',
+      placeholder: false,
+    };
+    const judge = { ...base, template_key: 'district-judge-1' };
+    const rate = (office: DraftOfficeForPay, date: string, schedule: StatutePayRow = row) =>
+      officePay({
+        office,
+        template: [],
+        county: null,
+        inputs: { register: [], statute: [schedule] },
+        now: new Date(date),
+      }).columns.pay_annual_cents;
+    expect(rate(judge, '2025-09-01')).toBe(17_500_000);
+    expect(rate(judge, '2027-08-31')).toBe(17_500_000);
+    expect(rate(judge, '2025-08-31')).toBeNull();
+    expect(rate(judge, '2027-09-01')).toBeNull();
+    expect(rate(judge, '2026-12-01', { ...row, grounded: {} })).toBeNull();
+    for (const other of [
+      base,
+      { ...judge, placeholder: true },
+      { ...judge, jurisdiction_key: 'state:OK' },
+      { ...judge, jurisdiction_kind: 'county' },
+      { ...judge, office_type_id: 'state-appellate-judge' },
+      { ...judge, template_key: 'district-judge-1-extra' },
+      { ...judge, template_key: 'multicounty-court-at-law-judge-1' },
+    ])
+      expect(rate(other, '2026-12-01')).toBeNull();
+  });
+
+  it('limits Washington judicial salaries to verified superior court places and the published period', async () => {
+    const file = (await files()).get('WA');
+    if (file === undefined) throw new Error('missing Washington schedules');
+    const statute = groundedRows(file, '2026-12-01T00:00:00.000Z');
+    function rate(template_key: string, date: string) {
+      return officePay({
+        office: {
+          source_key: 'fixture',
+          jurisdiction_key: 'state:WA',
+          jurisdiction_kind: 'state',
+          special_district_function: null,
+          unit_name: 'Washington',
+          population: null,
+          office_type_id: 'trial-judge',
+          template_key,
+          title: 'Judge',
+          placeholder: false,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute },
+        now: new Date(date),
+      }).columns.pay_annual_cents;
+    }
+    expect(rate('superior-court-spokane', '2026-06-30')).toBeNull();
+    expect(rate('superior-court-spokane', '2026-07-01')).toBe(24_463_100);
+    expect(rate('superior-court-benton-franklin', '2027-06-30')).toBe(24_463_100);
+    expect(rate('superior-court-spokane', '2027-07-01')).toBeNull();
+    expect(rate('district-court-judge', '2026-12-20')).toBeNull();
+    expect(rate('municipal-court-judge', '2026-12-20')).toBeNull();
   });
 
   it('the Texas water district limit leaves out units named as authorities', async () => {

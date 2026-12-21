@@ -187,6 +187,7 @@ describe('the past FEC cycles fetch', () => {
         return Promise.resolve({
           status: 'ok',
           file: 'fixture.zip',
+          sha256: 'a'.repeat(64),
           features: [
             {
               geoid: '3710',

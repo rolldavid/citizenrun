@@ -1,4 +1,9 @@
-import { civicId, decideFilingMatch, localDateTimeIn } from '@citizenrun/shared';
+import {
+  FALLBACK_TIME_ZONE,
+  civicId,
+  decideFilingMatch,
+  localDateTimeIn,
+} from '@citizenrun/shared';
 import type { CandidacyStatus, JobPayload, Logger, NicknamePairs } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
@@ -622,17 +627,31 @@ async function enqueueNotices(
       filed.add(change.id);
     }
   }
-  const notify = [...registered, ...filed].sort();
-  if (notify.length === 0) {
-    return 0;
-  }
-  for (const ids of chunk(notify, ID_CHUNK)) {
-    // index: candidacies_pkey; elections_pkey; offices_pkey
-    await tx.execute(
-      sql`update offices o set changed_at = ${ctx.now.toISOString()}::timestamptz
-          from elections e join candidacies c on c.election_id = e.id
-          where o.id = e.office_id and c.id = any(${sql.param(ids)}::uuid[])`,
+  // A historical backfill still creates dated candidacies. Only live contests through the
+  // local election day can announce a filing or mark the office changed for a notice.
+  const notify: string[] = [];
+  for (const ids of chunk([...registered, ...filed].sort(), ID_CHUNK)) {
+    // index: candidacies_pkey; elections_pkey; offices_pkey; jurisdictions_pkey
+    const eligible = await tx.execute<{ id: string }>(
+      sql`with current_filings as (
+            select c.id, o.id as office_id
+              from candidacies c
+              join elections e on e.id = c.election_id
+              join offices o on o.id = e.office_id
+              join jurisdictions j on j.id = o.jurisdiction_id
+             where c.id = any(${sql.param(ids)}::uuid[])
+               and e.retired_at is null and o.retired_at is null and j.retired_at is null
+               and e.election_date >= (${ctx.now.toISOString()}::timestamptz
+                    at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date
+          ), changed as (
+            update offices set changed_at = ${ctx.now.toISOString()}::timestamptz
+             where id in (select office_id from current_filings)
+             returning id
+          )
+          select f.id from current_filings f join changed o on o.id = f.office_id order by f.id`,
+      'objects',
     );
+    for (const row of eligible) notify.push(row.id);
   }
   for (const candidacyId of notify) {
     // The new_candidacy and new_registration members of J-notify.event's payload union.
@@ -646,7 +665,7 @@ async function enqueueNotices(
       startAfter: NOTICE_DELAY_SECONDS,
     });
   }
-  return filed.size;
+  return notify.filter((id) => filed.has(id)).length;
 }
 
 async function matchState(

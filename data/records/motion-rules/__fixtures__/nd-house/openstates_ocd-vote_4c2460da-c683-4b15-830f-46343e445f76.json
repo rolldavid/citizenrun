@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-25 03:57:27.327182+00",
+      "2024-12-04 03:53:04.069997+00",
+      "{}",
+      "ocd-vote/4c2460da-c683-4b15-830f-46343e445f76",
+      "",
+      "Motion for Committee Report on SB 2247",
+      "{passage}",
+      "2023-04-13T18:34:00+00:00",
+      "pass",
+      "ocd-bill/8eaf7f62-c787-4931-82d9-e9302db7138b",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "174d2f43-d308-43d7-a2a2-ea15f1bcf987",
+        "yes",
+        "51",
+        "ocd-vote/4c2460da-c683-4b15-830f-46343e445f76"
+      ],
+      [
+        "d4fba1b1-3676-4571-82b3-27aa2425916a",
+        "no",
+        "38",
+        "ocd-vote/4c2460da-c683-4b15-830f-46343e445f76"
+      ],
+      [
+        "981c5942-5413-4115-839f-e8b980bcf002",
+        "other",
+        "5",
+        "ocd-vote/4c2460da-c683-4b15-830f-46343e445f76"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-14 18:16:02.421989+00",
+      "2024-04-27 03:35:50.908826+00",
+      "{}",
+      "ocd-bill/8eaf7f62-c787-4931-82d9-e9302db7138b",
+      "SB 2247",
+      "AN ACT to create and enact chapter 15-10.6 of the North Dakota Century Code, relating to specified concepts at institutions of higher education.",
+      "{bill}",
+      "{}",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-01-13",
+      "2023-04-26",
+      "Filed with Secretary Of State 04/24",
+      "2023-04-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ae0c6f6e-9a36-4882-a818-0744f6605015",
+        "INTRODUCED",
+        "",
+        "ocd-bill/8eaf7f62-c787-4931-82d9-e9302db7138b",
+        "{}",
+        ""
+      ],
+      [
+        "bb211c3c-7e02-4be1-bbb9-7fd377053f20",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/8eaf7f62-c787-4931-82d9-e9302db7138b",
+        "{}",
+        ""
+      ],
+      [
+        "0d46ed7e-d2df-4b8d-93df-b4d05694f7f5",
+        "FIRST ENGROSSMENT with House Amendments - NOT ADOPTED",
+        "",
+        "ocd-bill/8eaf7f62-c787-4931-82d9-e9302db7138b",
+        "{}",
+        ""
+      ],
+      [
+        "c62fa105-7242-472e-84ad-a430cafc49ee",
+        "FIRST ENGROSSMENT with House Amendments",
+        "",
+        "ocd-bill/8eaf7f62-c787-4931-82d9-e9302db7138b",
+        "{}",
+        ""
+      ],
+      [
+        "8e0c7afd-bb15-49bb-bbbb-a3de72c372ea",
+        "Enrollment",
+        "",
+        "ocd-bill/8eaf7f62-c787-4931-82d9-e9302db7138b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

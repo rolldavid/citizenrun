@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-07 02:08:02.772712+00",
+      "2025-05-26 07:57:11.55013+00",
+      "{}",
+      "ocd-vote/f70eb925-a25a-4fca-934f-c58dcda0ec4a",
+      "",
+      "Passage",
+      "{passage}",
+      "2025-02-06T06:00:00+00:00",
+      "pass",
+      "ocd-bill/6e7884cf-2e75-4a13-8d42-f656309db4ae",
+      null,
+      "9b91388c-6dbd-4645-9681-f309cb5343a4",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0",
+      "http://billstatus.ls.state.ms.us/2025/pdf/votes/house/0310002.pdf#JR1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c0001643-5935-4cba-af91-b49d0a02e690",
+        "yes",
+        "81",
+        "ocd-vote/f70eb925-a25a-4fca-934f-c58dcda0ec4a"
+      ],
+      [
+        "cf8d6b9d-2484-4ee1-9ed8-a3484cf27a87",
+        "no",
+        "33",
+        "ocd-vote/f70eb925-a25a-4fca-934f-c58dcda0ec4a"
+      ],
+      [
+        "722f1868-3cd5-452d-9a83-376fd2e10ee6",
+        "absent",
+        "0",
+        "ocd-vote/f70eb925-a25a-4fca-934f-c58dcda0ec4a"
+      ],
+      [
+        "c3919369-d91e-4b13-b350-4a28fb0c1bb8",
+        "not voting",
+        "4",
+        "ocd-vote/f70eb925-a25a-4fca-934f-c58dcda0ec4a"
+      ],
+      [
+        "f7205a20-dbce-459f-939c-6797cc7175a0",
+        "other",
+        "2",
+        "ocd-vote/f70eb925-a25a-4fca-934f-c58dcda0ec4a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-04 23:46:48.024195+00",
+      "2025-03-08 06:26:30.003941+00",
+      "{\"summary\": \"A JOINT RESOLUTION TO AMEND CHAPTER 2149, LAWS OF 2022, TO REVISE THE COMPOSITION OF MISSISSIPPI HOUSE OF REPRESENTATIVE DISTRICTS 16, 22, 36, 39 AND 41.\"}",
+      "ocd-bill/6e7884cf-2e75-4a13-8d42-f656309db4ae",
+      "JR 1",
+      "MS House of Representatives; revise composition of Districts 16, 22, 36, 39 and 41.",
+      "{resolution}",
+      "{\"Apportionment and Elections\",Rules}",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "9b91388c-6dbd-4645-9681-f309cb5343a4",
+      "2025-02-04T06:00:00+00:00",
+      "2025-03-07T06:00:00+00:00",
+      "Enrolled Bill Signed",
+      "2025-03-05T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3c930bc6-515f-4ec3-8d63-e247f01e807a",
+        "Current version",
+        "",
+        "ocd-bill/6e7884cf-2e75-4a13-8d42-f656309db4ae",
+        "{}",
+        ""
+      ],
+      [
+        "d8c90a25-c8b7-4d7b-a902-0b1cd9541fb8",
+        "As Introduced",
+        "",
+        "ocd-bill/6e7884cf-2e75-4a13-8d42-f656309db4ae",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

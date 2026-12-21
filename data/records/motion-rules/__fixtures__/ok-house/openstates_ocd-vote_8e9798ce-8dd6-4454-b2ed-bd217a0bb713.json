@@ -1,0 +1,216 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-26 04:15:09.659419+00",
+      "2026-10-26 11:10:35.818496+00",
+      "{}",
+      "ocd-vote/8e9798ce-8dd6-4454-b2ed-bd217a0bb713",
+      "",
+      "Emergency",
+      "{passage}",
+      "2025-03-25",
+      "pass",
+      "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/House/HB2584_VOTES.HTM#356"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "426300e8-b186-4f2d-b925-ae8d18578824",
+        "yes",
+        "67",
+        "ocd-vote/8e9798ce-8dd6-4454-b2ed-bd217a0bb713"
+      ],
+      [
+        "a9adec91-2350-4aa0-8019-a3e5a73b06ba",
+        "no",
+        "26",
+        "ocd-vote/8e9798ce-8dd6-4454-b2ed-bd217a0bb713"
+      ],
+      [
+        "7ac2e526-3a0b-42d6-8d88-7795931ab7d6",
+        "excused",
+        "6",
+        "ocd-vote/8e9798ce-8dd6-4454-b2ed-bd217a0bb713"
+      ],
+      [
+        "40f71b0d-6319-4324-8e32-3f58ee37e4ee",
+        "other",
+        "0",
+        "ocd-vote/8e9798ce-8dd6-4454-b2ed-bd217a0bb713"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 03:29:50.85186+00",
+      "2026-07-09 07:14:03.497084+00",
+      "{}",
+      "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+      "HB 2584",
+      "Physicians assistants; Pharmacy Act; prescriptions for controlled dangerous substances; Physician Assistant Act; Committee; members; requirements; Public Health Code; authority for physician assistants to carry out certain functions; prescribing and administering controlled substances; supervision.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2025-02-03",
+      "2025-05-29",
+      "Filed with Secretary of State",
+      "2025-05-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "baa180d4-6f68-45ac-844f-a621a3bdc150",
+        "Introduced",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "f46219fe-8ad6-4c85-8a2b-e2f4e9af24a1",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "b3f121d9-6a1e-4ee7-bb2b-f72a92ed4232",
+        "Floor (House)",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "25ad4983-b46f-4d7d-ac1e-4e1f7a7340c6",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "8a8fe819-630e-4a37-8fb9-1d735c7d35ba",
+        "Engrossed",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "d482a167-f080-48ae-b453-fe975ba80ef0",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "92257dd2-3782-4bd6-8ce2-d915e2c48870",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "200d9027-9ade-42b0-b318-6c5e90645b25",
+        "HB2584 (5-07-25) (ROSINO) FA1.PDF",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "8fc3402c-69e9-4aad-b473-ed7322d7210a",
+        "Committee Amendment 1",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "64a4ebae-a77c-4563-bb0d-5ca7bbb76bab",
+        "Proposed Policy Committee Substitute 1",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "f85aa6ac-7a31-4e1f-b369-16935d7b4203",
+        "Proposed Committee Substitute (full committee) 1",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ],
+      [
+        "425d2b62-b4cd-43fd-bf03-c3684272f84b",
+        "Policy Committee Recommendation",
+        "",
+        "ocd-bill/3ac0308e-c9df-4348-83f2-2b15e5d9c3ec",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

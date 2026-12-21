@@ -20,6 +20,7 @@ import {
 } from '@citizenrun/db';
 import {
   captureLogs,
+  captureOsEvents,
   getTestDb,
   insertBlock,
   insertBookmark,
@@ -56,17 +57,35 @@ import {
   insertUser,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import type { DeclarationOverrides } from '@citizenrun/db/testing';
+import type { DeclarationOverrides, OsEventCapture } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { and, asc, eq, sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { FakePush } from '../../testing/fakes/push.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { notifyEvent } from './event.ts';
 import { notifyPush } from './push.ts';
+
+// The live-event capture of the case that started one; stopped after each case.
+let liveCapture: OsEventCapture | null = null;
+
+afterEach(async () => {
+  const capture = liveCapture;
+  liveCapture = null;
+  await capture?.stop();
+});
+
+/** Starts recording os_events from here on (E-13). */
+async function captureLive(): Promise<OsEventCapture> {
+  const capture = await captureOsEvents(getTestDb());
+  liveCapture = capture;
+  await capture.flush();
+  capture.clear();
+  return capture;
+}
 
 // J-notify.event and TEST-notify-rules' rows: the declaration half of `new filing or
 // public declaration`, `deadline changed`, `decisions and notices`, and the social rows (like,
@@ -310,12 +329,24 @@ describe('J-notify.event public_declaration', () => {
           select id, 'office', ${officeId}::uuid from users`,
     );
     const declaration = await publicDeclaration({ officeId });
+    const live = await captureLive();
     await run({ event: 'public_declaration', declarationId: declaration.id });
     const [count] = await db.execute<{ count: number }>(
       sql`select count(*)::int as count from notifications`,
       'objects',
     );
     expect(count?.count).toBe(2500);
+    // The 2,500-follower fan-out sends one notification event per recipient, none twice.
+    await live.flush();
+    expect(live.events).toHaveLength(2500);
+    expect(live.events.every((item) => item.t === 'notification')).toBe(true);
+    const recipients = new Set(live.events.map((item) => item.u));
+    expect(recipients.size).toBe(2500);
+    const followers = await db.execute<{ id: string }>(
+      sql`select follower_id as id from follows where target_id = ${officeId}::uuid`,
+      'objects',
+    );
+    expect([...recipients].sort()).toEqual(followers.map((row) => row.id).sort());
     expect(logLines('notify.event.batch').map((line) => [line.recipients, line.inserted])).toEqual([
       [1000, 1000],
       [1000, 1000],
@@ -1671,7 +1702,10 @@ describe('J-notify.event new_candidacy', () => {
       timezone: 'America/New_York',
     });
     const officeRow = await insertOffice(db, { jurisdictionId: jurisdiction.id, state: 'ZZ' });
-    const election = await insertElection(db, { officeId: officeRow.id });
+    const election = await insertElection(db, {
+      officeId: officeRow.id,
+      electionDate: '2027-11-02',
+    });
     const person = await insertPerson(db, { name: 'Fixture Filer' });
     const candidacy = await insertCandidacy(db, {
       personId: person.id,
@@ -1713,6 +1747,36 @@ describe('J-notify.event new_candidacy', () => {
       personId: subject.personId,
     };
   }
+
+  it.each([
+    ['2027-11-03T03:59:59Z', true],
+    ['2027-11-03T04:00:00Z', false],
+  ] as const)(
+    'rechecks the local election date at delivery for both recipients at %s',
+    async (at, current) => {
+      const subject = await filed();
+      const fan = await follower(subject.officeId);
+      const runner = await declarer(subject.officeId);
+      await run(subject.event, at);
+      expect((await rows(fan.id)).map((r) => r.type)).toEqual(current ? ['new_filing'] : []);
+      expect((await rows(runner.id)).map((r) => r.type)).toEqual(current ? ['claim_prompt'] : []);
+      if (!current) {
+        expect(dropReasons()).toEqual(['not_notifiable']);
+        expect(await peekQueue('notify.push')).toEqual([]);
+      }
+    },
+  );
+
+  it('drops a queued filing when the contest has retired', async () => {
+    const subject = await filed();
+    await follower(subject.officeId);
+    await getTestDb().execute(
+      sql`update elections set retired_at = ${NOW}::timestamptz where id = ${subject.electionId}::uuid`,
+    );
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['not_notifiable']);
+  });
 
   it('new filing reaches followers and declarers', async () => {
     const subject = await filed();
@@ -1941,7 +2005,10 @@ describe('J-notify.event new_registration', () => {
       timezone: 'America/New_York',
     });
     const officeRow = await insertOffice(db, { jurisdictionId: jurisdiction.id, state: 'ZZ' });
-    const election = await insertElection(db, { officeId: officeRow.id });
+    const election = await insertElection(db, {
+      officeId: officeRow.id,
+      electionDate: '2027-11-02',
+    });
     const person = await insertPerson(db, { name: 'Fixture Registrant' });
     const candidacy = await insertCandidacy(db, {
       personId: person.id,
@@ -1955,6 +2022,15 @@ describe('J-notify.event new_registration', () => {
     } satisfies NotifyEvent;
     return { officeId: officeRow.id, personId: person.id, candidacyId: candidacy.id, event };
   }
+
+  it('drops a queued registration after the local election day', async () => {
+    const subject = await registered();
+    await followerOf(subject.officeId);
+    await run(subject.event, '2027-11-03T04:00:00Z');
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['not_notifiable']);
+    expect(await peekQueue('notify.push')).toEqual([]);
+  });
 
   it("reaches a follower and a declarer once each, and the candidate's own claimant once", async () => {
     const db = getTestDb();
@@ -2472,5 +2548,120 @@ describe('J-notify.event new_money', () => {
     expect(push.messages.map((message) => message.body)).toEqual([
       expect.stringContaining('has raised $123,457 this cycle, as of Sep 30, 2026.'),
     ]);
+  });
+});
+
+// E-13: each recipient of an inserted row hears `notification` once, in the batch's transaction.
+describe('J-notify.event live events', () => {
+  it('each recipient of an inserted row gets one notification event', async () => {
+    const db = getTestDb();
+    const follower = await insertUser(db);
+    const followed = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'user', targetId: followed.id });
+    const live = await captureLive();
+
+    await run({
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'user',
+      targetId: followed.id,
+    });
+
+    await live.flush();
+    expect(live.events).toStrictEqual([{ u: followed.id, t: 'notification' }]);
+  });
+
+  it('a second run of the same event sends nothing', async () => {
+    const db = getTestDb();
+    const follower = await insertUser(db);
+    const followed = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'user', targetId: followed.id });
+    const event: NotifyEvent = {
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'user',
+      targetId: followed.id,
+    };
+    await run(event);
+    const live = await captureLive();
+
+    await run(event);
+
+    await live.flush();
+    expect(live.events).toEqual([]);
+    expect(await rows(followed.id)).toHaveLength(1);
+  });
+
+  it('a blocked recipient gets no event', async () => {
+    const db = getTestDb();
+    const follower = await insertUser(db);
+    const followed = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'user', targetId: followed.id });
+    await insertBlock(db, { blockerId: followed.id, blockedId: follower.id });
+    const live = await captureLive();
+
+    await run({
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'user',
+      targetId: followed.id,
+    });
+
+    await live.flush();
+    expect(live.events).toEqual([]);
+    expect(await rows()).toEqual([]);
+  });
+
+  it('a public declaration to several recipients sends each of them one event', async () => {
+    const db = getTestDb();
+    const { id: officeId } = await office();
+    const first = await insertUser(db);
+    const second = await insertUser(db);
+    for (const user of [first, second]) {
+      await insertFollow(db, { followerId: user.id, targetType: 'office', targetId: officeId });
+    }
+    const declaration = await publicDeclaration({ officeId });
+    const live = await captureLive();
+
+    await run({ event: 'public_declaration', declarationId: declaration.id });
+
+    await live.flush();
+    const sorted = [...live.events].sort((a, b) => a.u.localeCompare(b.u));
+    expect(sorted).toStrictEqual(
+      [first.id, second.id].sort().map((u) => ({ u, t: 'notification' })),
+    );
+  });
+});
+
+describe('J-notify.event deadline_changed live event', () => {
+  it('a deadline change sends the declarer one notification event, and a repeat sends none', async () => {
+    const db = getTestDb();
+    const { id: officeId } = await office();
+    const election = await insertElection(db, { officeId });
+    const user = await insertUser(db);
+    const declaration = await insertDeclaration(db, {
+      userId: user.id,
+      officeId,
+      electionId: election.id,
+    });
+    const bundle = await insertDataBundle(db, { status: 'loaded' });
+    const event: NotifyEvent = {
+      event: 'deadline_changed',
+      declarationId: declaration.id,
+      officeId,
+      electionId: election.id,
+      bundleId: bundle.id,
+      changes: [{ field: 'closes_on', old: '2027-03-05', new: '2027-03-12', formId: null }],
+    };
+    const live = await captureLive();
+
+    await run(event);
+    await live.flush();
+    expect(live.events).toStrictEqual([{ u: user.id, t: 'notification' }]);
+
+    live.clear();
+    await run(event);
+    await live.flush();
+    expect(live.events).toEqual([]);
   });
 });

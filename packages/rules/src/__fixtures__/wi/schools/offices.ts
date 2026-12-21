@@ -8,6 +8,7 @@ export const SCHOOL_BOARD: FixtureOffice = {
   templateKey: 'school-board',
   officeTypeId: 'school-board',
   jurisdictionKind: 'school_district',
+  districtKey: null,
   schedule: 'wi_school_spring',
   trackSet: 'wi_school_spring',
   // The office of a placeholder entry carries no term (PIPE-expand step 2).

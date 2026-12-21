@@ -1,0 +1,18 @@
+# DATA-records-motion-rules
+# The source holds only the roll calls the Legislature lists as final passage: the vote on third
+# reading, written as the chamber and the version of the measure voted on ("Senate (1st
+# Reprint)"). A measure passed again after its passage was reconsidered or rescinded has a second
+# final-passage roll call; the source marks it "(2)" when it is on the same version.
+body: nv-senate
+version: '2026.1'
+rules:
+  - id: nv-senate-final-passage
+    match: { question_pattern: '^Senate \((As Introduced|[1-9][0-9]*(st|nd|rd|th) Reprint)\)$' }
+    kind: passage
+  - id: nv-senate-final-passage-again
+    match:
+      {
+        question_pattern: '^Senate \((As Introduced|[1-9][0-9]*(st|nd|rd|th) Reprint)\) \([2-9]\)$',
+      }
+    kind: passage
+default: unknown

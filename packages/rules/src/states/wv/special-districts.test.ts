@@ -153,6 +153,10 @@ describe('WV special-district rules', () => {
     expect(nonpartisan?.closesOn.value).toBe('2028-01-29');
     expect(weekdayOf('2028-01-29')).toBe(SATURDAY);
     expect(writeIn?.closesOn.value).toBe('2028-03-21');
+    expect(writeIn?.whereToFile?.value).toBe('the clerk of the county commission');
+    expect(writeIn?.whereToFile?.citation.citation).toContain('3-5-7(b)(2)');
+    expect(writeIn?.whereToFile?.citation.citation).toContain('3-6-4a(b)');
+    expect(tracksOf(PARK, contest)[1]?.whereToFile).toBeNull();
     expect(writeIn?.closesOn.citation.citation).toBe('W. Va. Code § 3-6-4a(c)(1)');
   });
 

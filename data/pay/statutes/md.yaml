@@ -1,0 +1,112 @@
+# Joint Resolution 2 was enacted under Courts § 1-708 on March 13, 2026.
+# Its first pair of columns is the old rate followed by the rate beginning
+# July 1, 2026. Exclude the separate chief rates, administrative stipends,
+# appointed District Court judges and locally compensated orphans' courts.
+schema_version: 1
+state: MD
+entries:
+  - key: supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice-[1-7]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24233300
+      period: year
+      source_url: https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf
+      quote: 'July 1, 2026, judicial salaries shall be as follows: Position Current Salary Proposed Salary Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333'
+      citation: 'Maryland Joint Resolution 2 of 2026, p. 2, enacted March 13, 2026. Annual base from July 1, 2026 through June 30, 2027. Supreme Court Justice, excluding Chief Justice.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: appellate-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^appellate-court-judge-(?:[1-7]|at-large)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22953300
+      period: year
+      source_url: https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf
+      quote: 'July 1, 2026, judicial salaries shall be as follows: Position Current Salary Proposed Salary Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333 Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: 'Maryland Joint Resolution 2 of 2026, p. 2, enacted March 13, 2026. Annual base from July 1, 2026 through June 30, 2027. Appellate Court Judge, excluding Chief Judge and stipend.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-courts-a-h
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-judge-(?:allegany|anne-arundel|baltimore-county|calvert|caroline|carroll|cecil|charles|dorchester|frederick|garrett|harford|howard)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22033300
+      period: year
+      source_url: https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf
+      quote: 'July 1, 2026, judicial salaries shall be as follows: Position Current Salary Proposed Salary Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333 Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533 Circuit Courts Judge 214,433 220,333'
+      citation: 'Maryland Joint Resolution 2 of 2026, p. 2, enacted March 13, 2026. Annual base from July 1, 2026 through June 30, 2027. Circuit Court Judge, excluding administrative stipend.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-courts-k-w
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-judge-(?:kent|montgomery|prince-georges|queen-annes|st-marys|somerset|talbot|washington|wicomico|worcester)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22033300
+      period: year
+      source_url: https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf
+      quote: 'July 1, 2026, judicial salaries shall be as follows: Position Current Salary Proposed Salary Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333 Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533 Circuit Courts Judge 214,433 220,333'
+      citation: 'Maryland Joint Resolution 2 of 2026, p. 2, enacted March 13, 2026. Annual base from July 1, 2026 through June 30, 2027. Circuit Court Judge, excluding administrative stipend.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-court-baltimore-city
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^circuit-judge-baltimore-city$'
+      special_district_functions: null
+      name_pattern: '^Baltimore city$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22033300
+      period: year
+      source_url: https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf
+      quote: 'July 1, 2026, judicial salaries shall be as follows: Position Current Salary Proposed Salary Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333 Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533 Circuit Courts Judge 214,433 220,333'
+      citation: 'Maryland Joint Resolution 2 of 2026, p. 2, enacted March 13, 2026. Annual base from July 1, 2026 through June 30, 2027. Circuit Court Judge, excluding administrative stipend.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

@@ -389,7 +389,8 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
           ...setup,
           ...(deps.categoryFiles === undefined ? {} : { categoryFiles: deps.categoryFiles }),
           rebuildStates: async (runCtx, states) => {
-            await runStage(s06Extract, runCtx, states, { dryRun });
+            const result = await runStage(s06Extract, runCtx, states, { dryRun });
+            return result.summaries.filter((row) => row.status !== 'done').map((row) => row.state);
           },
         });
         return report.exitCode;

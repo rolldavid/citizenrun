@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:40:38.293366+00",
+      "2024-02-22 14:40:38.29339+00",
+      "{}",
+      "ocd-vote/5b303221-b458-43c1-bbab-211340ea4a46",
+      "",
+      "senate passage",
+      "{passage}",
+      "2024-02-06",
+      "fail",
+      "ocd-bill/f2a1f1bb-1c8d-470d-82d2-e125866ad4f1",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/SB0145SVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "55cb476c-1a37-4ca0-8938-747f66828bd4",
+        "yes",
+        "18",
+        "ocd-vote/5b303221-b458-43c1-bbab-211340ea4a46"
+      ],
+      [
+        "204b0067-8bed-40f3-a36e-93f9b29391ca",
+        "no",
+        "21",
+        "ocd-vote/5b303221-b458-43c1-bbab-211340ea4a46"
+      ],
+      [
+        "8b955bf4-8df2-4914-b056-22da6ea85bf8",
+        "excused",
+        "1",
+        "ocd-vote/5b303221-b458-43c1-bbab-211340ea4a46"
+      ],
+      [
+        "892dab64-613d-4eaf-a6fb-b750c0425c3b",
+        "absent",
+        "2",
+        "ocd-vote/5b303221-b458-43c1-bbab-211340ea4a46"
+      ],
+      [
+        "015b4262-888b-46c8-ac34-c498144ab999",
+        "other",
+        "0",
+        "ocd-vote/5b303221-b458-43c1-bbab-211340ea4a46"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-23 02:02:21.60146+00",
+      "2024-02-08 02:05:28.904567+00",
+      "{}",
+      "ocd-bill/f2a1f1bb-1c8d-470d-82d2-e125866ad4f1",
+      "SB 145",
+      "PUBLIC BODIES & FEDERAL IMMIGRATION VIOLATION",
+      "{bill}",
+      "{\"CORRECTIONS (prisons, prisoners, jails)\",\"STATE AGENCIES & DEPARTMENTS (including reorganization)\"}",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-22",
+      "2024-02-06",
+      "failed passage in Senate",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ad05ef13-a93f-4934-b25c-bc80df4135d5",
+        "introduced version",
+        "",
+        "ocd-bill/f2a1f1bb-1c8d-470d-82d2-e125866ad4f1",
+        "{}",
+        ""
+      ],
+      [
+        "152c0903-a8d1-4f9f-93f8-65cac190a6cf",
+        "Amendments in Context",
+        "",
+        "ocd-bill/f2a1f1bb-1c8d-470d-82d2-e125866ad4f1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

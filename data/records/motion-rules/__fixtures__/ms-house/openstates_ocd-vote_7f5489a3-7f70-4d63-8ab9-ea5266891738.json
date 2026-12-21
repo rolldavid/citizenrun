@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-30 02:23:22.777806+00",
+      "2026-11-30 23:14:21.595494+00",
+      "{}",
+      "ocd-vote/7f5489a3-7f70-4d63-8ab9-ea5266891738",
+      "",
+      "Adopt Conference Report",
+      "{passage}",
+      "2026-03-29T05:00:00+00:00",
+      "pass",
+      "ocd-bill/af96bde2-e316-4dff-91c1-97f6db1d475c",
+      null,
+      "81c47f87-d968-4c37-8834-c07bb51aa609",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0",
+      "http://billstatus.ls.state.ms.us/2026/pdf/votes/house/0830068.pdf#SB3124"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0e4632ee-8081-471e-b837-7b9688006801",
+        "yes",
+        "93",
+        "ocd-vote/7f5489a3-7f70-4d63-8ab9-ea5266891738"
+      ],
+      [
+        "3bb1ca57-4970-4d5e-aced-0ba664fef1ce",
+        "no",
+        "18",
+        "ocd-vote/7f5489a3-7f70-4d63-8ab9-ea5266891738"
+      ],
+      [
+        "716c61e9-3436-4006-a2b6-322c8c8d84bd",
+        "absent",
+        "0",
+        "ocd-vote/7f5489a3-7f70-4d63-8ab9-ea5266891738"
+      ],
+      [
+        "c1004213-1061-4a77-9cf8-42ccb3b25483",
+        "not voting",
+        "4",
+        "ocd-vote/7f5489a3-7f70-4d63-8ab9-ea5266891738"
+      ],
+      [
+        "e54cdbd3-4dc3-4688-9a31-2234c06ab9cb",
+        "other",
+        "7",
+        "ocd-vote/7f5489a3-7f70-4d63-8ab9-ea5266891738"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-18 16:21:55.267899+00",
+      "2026-10-31 18:49:02.632384+00",
+      "{\"summary\": \"AN ACT TO AMEND SECTION 27-7-22.43, MISSISSIPPI CODE OF 1972, TO REVISE THE DEFINITION OF \\\"ELIGIBLE CHARITABLE ORGANIZATION\\\" UNDER THE PREGNANCY RESOURCE ACT; TO MAKE THE STATE INCOME TAX CREDIT UNDER THE ACT AVAILABLE TO TAXPAYERS THAT ARE NOT BUSINESS ENTERPRISES; TO REVISE THE REQUIREMENTS OF AN ELIGIBLE CHARITABLE ORGANIZATION'S WRITTEN CERTIFICATION; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/af96bde2-e316-4dff-91c1-97f6db1d475c",
+      "SB 3124",
+      "Pregnancy Resource Act; revise tax credits authorized for contributions to certain charitable organizations.",
+      "{bill}",
+      "{Finance,\"Ways and Means\"}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "81c47f87-d968-4c37-8834-c07bb51aa609",
+      "2026-02-18T06:00:00+00:00",
+      "2026-04-08T05:00:00+00:00",
+      "Approved by Governor",
+      "2026-03-17T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ca9495e4-55dd-4f79-908d-620e0d309faf",
+        "Current version",
+        "",
+        "ocd-bill/af96bde2-e316-4dff-91c1-97f6db1d475c",
+        "{}",
+        ""
+      ],
+      [
+        "232d65e6-5bea-45f2-8a6b-a2bec9c8c675",
+        "As Introduced",
+        "",
+        "ocd-bill/af96bde2-e316-4dff-91c1-97f6db1d475c",
+        "{}",
+        ""
+      ],
+      [
+        "ff552a81-dec5-496c-a4ba-46a9e82ff4b4",
+        "Committee Substitute",
+        "",
+        "ocd-bill/af96bde2-e316-4dff-91c1-97f6db1d475c",
+        "{}",
+        ""
+      ],
+      [
+        "06cfd6a3-3c44-4f98-8c44-7113a2bd5bd8",
+        "As Passed the upper",
+        "",
+        "ocd-bill/af96bde2-e316-4dff-91c1-97f6db1d475c",
+        "{}",
+        ""
+      ],
+      [
+        "713675c2-0acd-45a7-ae62-caaaf671c2b1",
+        "Amendment Report for Senate Bill No. 3124",
+        "",
+        "ocd-bill/af96bde2-e316-4dff-91c1-97f6db1d475c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "5d6f54f8-d70e-46b6-bdb3-c153e52bc362",
+        "Amendment No 2 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/af96bde2-e316-4dff-91c1-97f6db1d475c",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

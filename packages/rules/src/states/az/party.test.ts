@@ -167,7 +167,7 @@ describe('Arizona party part', () => {
       expect(plan.steps[0]?.note?.quote).toBe(ELIGIBLE.quote);
       expect(plan.steps[2]?.note?.ruleCitation).toBe('A.R.S. § 16-314(A)');
     }
-    // The part answers no other track, so the generic template applies; nor before the years it serves.
+    // No write-in template before the review date.
     for (const track of [...TRACKS.filter((t) => t !== 'party_primary'), null]) {
       expect(rules.runPlan(PARTY_OFFICE_TYPE, track, '2026-02-23')).toBeNull();
     }
@@ -274,6 +274,102 @@ describe('Arizona party part', () => {
       expect(writeIn?.closesTime).toEqual({ value: '17:00', citation: WRITE_IN_DEADLINE });
       expect(writeIn?.opensOn).toBeNull();
     }
+  });
+
+  it('uses only corroborated precinct write-in opening dates and the correct filing officer', () => {
+    const intent = (office: Partial<OfficeRef>, contest: Partial<ContestRef> = {}) =>
+      rules
+        .filingTracks({
+          office: { ...committeeman, countyGeoid: '04013', ...office },
+          contest: { kind: 'primary', date: '2028-07-18', party: 'democratic', ...contest },
+        })
+        .find((t) => t.track === 'write_in');
+    for (const countyGeoid of ['04003', '04013', '04021']) {
+      for (const [date, opens, closes] of [
+        ['2026-07-21', '2026-02-21', '2026-04-06'],
+        ['2028-07-18', '2028-02-19', '2028-04-03'],
+      ] as const) {
+        for (const party of PARTIES) {
+          const track = intent({ countyGeoid }, { date, party });
+          expect(track).toMatchObject({
+            opensOn: {
+              value: opens,
+              citation: {
+                sourceUrl: expect.stringContaining('00312.htm'),
+                quote: expect.stringContaining('one hundred fifty days'),
+              },
+            },
+            closesOn: { value: closes, citation: WRITE_IN_DEADLINE },
+            closesTime: { value: '17:00' },
+            whereToFile: {
+              value: 'the county elections officer',
+              citation: {
+                sourceUrl: expect.stringContaining('00311.htm'),
+                citation: expect.stringContaining('via § 16-312(C)'),
+              },
+            },
+            fee: null,
+            signatures: null,
+            petitionOpens: null,
+            petitionDue: null,
+          });
+          expect(track?.whereToFile?.citation.quote).not.toContain('last date');
+        }
+      }
+    }
+    for (const countyGeoid of ['04011', '04012', '04023']) {
+      expect(intent({ countyGeoid })).toMatchObject({
+        opensOn: null,
+        whereToFile: { value: 'the county elections officer' },
+      });
+    }
+    expect(intent({}, { date: '2030-07-23' })?.opensOn).toBeNull();
+    for (const track of [
+      intent({ state: 'IL' }),
+      intent({ countyGeoid: null }),
+      intent({ countyGeoid: '04014' }),
+      intent({ templateKey: 'other' }),
+      intent({ partisan: false }),
+      intent({ officeTypeId: 'party-committee' }),
+      intent({ schedule: 'other' }),
+      intent({ jurisdictionKind: 'county' }),
+      intent({}, { date: '2024-07-30' }),
+      intent({}, { date: '2027-07-20' }),
+      intent({}, { party: null }),
+      intent({}, { party: 'other' }),
+    ])
+      expect(track).toMatchObject({ opensOn: null, whereToFile: null });
+    expect(intent({}, { date: '2028-07-25' })).toBeUndefined();
+  });
+
+  it('keeps the petition formula off the write-in route and does not guarantee a ballot', () => {
+    const template = (track: TrackKind | null, on = '2026-12-20') =>
+      rules.runPlan(PARTY_OFFICE_TYPE, track, on);
+    const primary = template('party_primary');
+    const writeIn = template('write_in');
+    if (!primary || !writeIn) throw Error('Missing reviewed plan');
+    assertRunPlanTemplate(primary, 'AZ');
+    assertRunPlanTemplate(writeIn, 'AZ');
+    expect(primary.steps.find((s) => s.id === 'prepare_declaration')?.note?.quote).toContain(
+      'ten signatures, whichever is less',
+    );
+    const notes = new Map(writeIn.steps.map((s) => [s.id, s.note]));
+    expect(notes.get('check_eligibility')?.quote).toBe(ELIGIBLE.quote);
+    expect(notes.get('choose_ballot_line')?.quote).toContain(
+      'entitled to representation pursuant to section 16-804',
+    );
+    expect(notes.get('prepare_declaration')?.quote).toContain(
+      'nomination paper, signed by the candidate',
+    );
+    expect(notes.get('file_paperwork')?.quote).toBe(WRITE_IN_DEADLINE.quote);
+    expect(notes.get('confirm_on_ballot')?.quote).toContain(
+      'notice of official write-in candidates',
+    );
+    expect(notes.get('collect_signatures')).toBeNull();
+    expect(template('write_in', '2026-12-19')).toBeNull();
+    expect(rules.runPlan('party-committee', 'write_in', '2028-01-01')).toBeNull();
+    expect(template(null)).toBeNull();
+    expect(template('independent')).toBeNull();
   });
 
   it('no closing hour without a source', () => {

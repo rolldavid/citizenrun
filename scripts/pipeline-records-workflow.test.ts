@@ -244,7 +244,10 @@ describe('pipeline-records workflow', () => {
           expect(JSON.stringify(steps(value)), `${file} ${id}`).not.toContain(command);
         }
       }
-      expect(condition(job(file, 'dispatch')), file).toContain(`inputs.command != '${command}'`);
+      if (file === RECORDS)
+        expect(condition(job(file, 'dispatch')), file).not.toContain(`'${command}'`);
+      else
+        expect(condition(job(file, 'dispatch')), file).toContain(`inputs.command != '${command}'`);
       const input = asMap(dispatchInputs(file).environment, 'environment input');
       expect(input).toMatchObject({
         type: 'choice',
@@ -488,6 +491,7 @@ describe('pipeline-records workflow', () => {
       'command',
       'body',
       'draw',
+      'bundle_after_build',
       'check',
       'scope',
       'environment',
@@ -513,14 +517,19 @@ describe('pipeline-records workflow', () => {
       'recall',
       'fairness',
     ]);
+    expect(asMap(inputs.bundle_after_build, 'bundle_after_build')).toMatchObject({
+      type: 'boolean',
+      default: false,
+    });
     expect(asMap(inputs.check, 'check')).toMatchObject({ type: 'boolean', default: false });
     const dispatch = job(RECORDS, 'dispatch');
     expect(condition(dispatch)).toBe(
-      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && inputs.command != 'records-local' && inputs.command != 'records-minutes' && inputs.command != 'records-socrata-catalog' && ${STAGING_READY} }}`,
+      `\${{ github.event_name == 'workflow_dispatch' && (inputs.command == 'records-audit' || inputs.command == 'own-words' || inputs.command == 'records-build' || inputs.command == 'records-bundle' || inputs.command == 'records-congress') && ${STAGING_READY} }}`,
     );
     const step = steps(dispatch).find((entry) => runOf(entry).includes('"${args[@]}"')) ?? {};
     expect(asMap(step.env, 'env')).toEqual({
       COMMAND: '${{ inputs.command }}',
+      BUNDLE_AFTER_BUILD: '${{ inputs.bundle_after_build }}',
       BODY: '${{ inputs.body }}',
       DRAW: '${{ inputs.draw }}',
       CHECK: '${{ inputs.check }}',
@@ -533,9 +542,15 @@ describe('pipeline-records workflow', () => {
     expect(script).toContain('*) echo "unknown command"; exit 1 ;;');
     // A dispatch of records-congress runs the capped backfill alone, with no scope.
     expect(script).toContain('args=(records-congress) ;;');
-    // Every run goes through the checked argument list, once per listed scope or once.
+    // Only a successful, explicitly requested staging build has a second command.
     expect(script.match(/pnpm run pipeline "\$\{args\[@\]\}"/g)).toHaveLength(2);
-    expect(script.match(/pnpm /g)).toHaveLength(2);
+    expect(script.match(/pnpm /g)).toHaveLength(3);
+    const guard = `if [ "$COMMAND" = 'records-build' ] && [ "$BUNDLE_AFTER_BUILD" = 'true' ]; then`;
+    const build = 'pnpm run pipeline "${args[@]}" || exit "$?"';
+    expect(script).toContain(build);
+    expect(script).toContain(guard);
+    expect(script.indexOf(build)).toBeLessThan(script.indexOf(guard));
+    expect(script.indexOf(guard)).toBeLessThan(script.indexOf('pnpm run pipeline records-bundle'));
     expect(script.trimEnd().split('\n').at(-1)).toBe('fi');
     // The monthly draw runs only in the first seven days of the month.
     const words = steps(job(RECORDS, 'weekly-words')).map(runOf).join('\n');
@@ -584,8 +599,6 @@ describe('pipeline-records workflow', () => {
       const guard = condition(value);
       if (id === 'states-plan' || id === 'reports-pull') {
         expect(guard, id).toContain("inputs.command == 'records-states'");
-      } else if (id === 'dispatch') {
-        expect(guard, id).toContain("inputs.command != 'records-states'");
       } else {
         expect(guard, id).not.toContain('records-states');
       }
@@ -767,7 +780,7 @@ describe('pipeline-records workflow', () => {
       'pnpm run pipeline records-executive --scope "$(IFS=,; echo "${rest[*]}")"',
     );
     expect(states.indexOf('records-executive')).toBeLessThan(
-      states.indexOf('pnpm run pipeline records-build --scope "$ST"'),
+      states.indexOf('pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"'),
     );
     const listed = String(asMap(buildStep.env, 'env').EXECUTIVE_STATES).split(' ');
     expect(listed).toHaveLength(51);
@@ -843,13 +856,13 @@ describe('pipeline-records workflow', () => {
     expect(checkout(local)).toBe(checkout(job(RECORDS, 'congress')));
   });
 
-  it('the local job runs records-local --state all --with-discovery once, then records-local --plan, then records-build per planned state, then records-bundle', () => {
+  it('the local job runs records-local --state all --with-discovery once, then records-local --plan, then records-build for the planned scopes, then records-bundle', () => {
     const list = steps(job(RECORDS, 'local'));
     const at = (needle: string): number => list.findIndex((step) => runOf(step).includes(needle));
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
     const ingest = at('records-local --state all');
     const plan = list.findIndex((step) => step.id === 'plan');
-    const build = at('records-build --scope "$ST"');
+    const build = at('records-build --scope "$(IFS=,; echo "${scopes[*]}")"');
     const bundle = at('records-bundle');
     expect(download).toBeGreaterThan(-1);
     expect(list[download]?.['continue-on-error']).toBe(true);
@@ -977,11 +990,7 @@ describe('pipeline-records workflow', () => {
       if (id === 'committees') continue;
       expect(JSON.stringify(steps(value)), id).not.toContain('records-committees');
       expect(condition(value), id).not.toContain('17 10 * * *');
-      if (id === 'dispatch') {
-        expect(condition(value), id).toContain("inputs.command != 'records-committees'");
-      } else {
-        expect(condition(value), id).not.toContain('records-committees');
-      }
+      expect(condition(value), id).not.toContain('records-committees');
     }
   });
 
@@ -1074,7 +1083,7 @@ describe('pipeline-records workflow', () => {
     const discover = at('records-minutes --discover');
     const check = list.findIndex((step) => step.id === 'minutes');
     const plan = list.findIndex((step) => step.id === 'plan');
-    const build = at('records-build --scope "$ST"');
+    const build = at('records-build --scope "$(IFS=,; echo "${scopes[*]}")"');
     const bundle = at('records-bundle');
     expect(runOf(list[discover] ?? {})).toBe(
       'pnpm run pipeline records-minutes --discover --state all --max-units 400',
@@ -1144,8 +1153,6 @@ describe('pipeline-records workflow', () => {
         const guard = condition(value);
         if (id === owner) {
           expect(guard, id).toContain(dispatchOf(command));
-        } else if (id === 'dispatch') {
-          expect(guard, id).toContain(`inputs.command != '${command}'`);
         } else {
           expect(guard, id).not.toContain(`'${command}'`);
         }

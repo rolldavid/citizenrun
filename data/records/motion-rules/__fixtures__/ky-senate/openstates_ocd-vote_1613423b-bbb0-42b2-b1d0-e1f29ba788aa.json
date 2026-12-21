@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 05:45:07.747066+00",
+      "2026-11-19 05:45:07.748386+00",
+      "{}",
+      "ocd-vote/1613423b-bbb0-42b2-b1d0-e1f29ba788aa",
+      "",
+      "PASS HB 1",
+      "{passage}",
+      "2025-02-04T14:27:22-05:00",
+      "pass",
+      "ocd-bill/c070c05c-4703-4758-8d31-85af1cfb37d2",
+      null,
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b7cff3e6-284b-434c-8f1f-2f4bba8d1175",
+        "yes",
+        "34",
+        "ocd-vote/1613423b-bbb0-42b2-b1d0-e1f29ba788aa"
+      ],
+      [
+        "3ce1e1bd-5f77-4db2-81d6-e718ee225073",
+        "no",
+        "3",
+        "ocd-vote/1613423b-bbb0-42b2-b1d0-e1f29ba788aa"
+      ],
+      [
+        "e97eeff9-63a0-4940-b367-900445214821",
+        "other",
+        "1",
+        "ocd-vote/1613423b-bbb0-42b2-b1d0-e1f29ba788aa"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-08 03:02:07.194119+00",
+      "2026-11-19 05:42:10.210432+00",
+      "{\"BDR\": \"195\"}",
+      "ocd-bill/c070c05c-4703-4758-8d31-85af1cfb37d2",
+      "HB 1",
+      "AN ACT relating to the individual income tax rate.",
+      "{bill}",
+      "{\"Fiscal Note\",Taxation,\"Taxation, Income--Individual\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "2025-01-07T05:00:00+00:00",
+      "2025-02-06T05:00:00+00:00",
+      "signed by Governor (Acts Ch. 1)",
+      "2025-02-05T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "668810c8-f464-457c-900c-cd604ea8f7de",
+        "Acts Chapter 1",
+        "",
+        "ocd-bill/c070c05c-4703-4758-8d31-85af1cfb37d2",
+        "{}",
+        ""
+      ],
+      [
+        "69c7d523-95e5-4f3d-ad4f-1517bf458794",
+        "Current/Final",
+        "",
+        "ocd-bill/c070c05c-4703-4758-8d31-85af1cfb37d2",
+        "{}",
+        ""
+      ],
+      [
+        "485f246f-beb7-47ea-a812-0eaf5f925ea5",
+        "Introduced",
+        "",
+        "ocd-bill/c070c05c-4703-4758-8d31-85af1cfb37d2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

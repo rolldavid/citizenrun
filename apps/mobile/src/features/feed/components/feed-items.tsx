@@ -27,16 +27,18 @@ import { DeadlineCard } from '@/ui/components/deadline-card';
 import { FilingCard } from '@/ui/components/filing-card';
 import { OfficeCard } from '@/ui/components/office-card';
 import { PromptCard } from '@/ui/components/prompt-card';
+import { Skeleton } from '@/ui/components/skeleton';
 import { SpotlightCarousel } from '@/ui/components/spotlight-carousel';
 import type { SpotlightPage } from '@/ui/components/spotlight-carousel';
 import { SuggestedFollows } from '@/ui/components/suggested-follows';
+import { useFontsReady } from '@/ui/fonts';
 import { presentOfficeCard } from '@/ui/present';
 import { presentPostCard, presentPostMedia } from '@/ui/present/post-card';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { color, issue } from '@/ui/tokens';
 import type { HomeItem, HomeData } from '../view-models/home.types';
-import { presentReasonLabel, suggestionRows } from './present-home';
+import { currentOfficeEntry, presentItemReason, suggestionRows } from './present-home';
 
 type Context = { locale: string; now: Date };
 type CanvasItem = Extract<HomeItem, { kind: 'office' | 'carousel' | 'prompt' }>;
@@ -53,6 +55,7 @@ export function rowVideo(row: Row) {
 
 export function useFeedCanvases(items: HomeData['items'], t: TFunction, ctx: Context) {
   const theme = useTheme();
+  const fontsReady = useFontsReady();
   const { canvasWidth } = useBreakpoint();
   const colors = useMemo(
     () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
@@ -77,6 +80,7 @@ export function useFeedCanvases(items: HomeData['items'], t: TFunction, ctx: Con
       return pages;
     }
     function draw(page: CanvasPage) {
+      if (!fontsReady) return <Skeleton shape="canvas" />;
       return (
         <View testID="feed.canvas-live">
           <CardCanvas page={page} colors={colors} width={canvasWidth} />
@@ -84,7 +88,7 @@ export function useFeedCanvases(items: HomeData['items'], t: TFunction, ctx: Con
       );
     }
     return { pagesFor, draw };
-  }, [items, t, ctx, canvasWidth, colors]);
+  }, [items, t, ctx, canvasWidth, colors, fontsReady]);
 }
 export function Suggestions({
   people,
@@ -218,7 +222,7 @@ export function FeedItemView({
   const pages = canvases.pagesFor(row);
   const first = pages[0];
   if (!first) return null;
-  const reason = presentReasonLabel(row.item.reason, t);
+  const reason = presentItemReason(row.item, t, ctx);
   if (row.kind === 'prompt')
     return (
       <PromptCard
@@ -250,7 +254,7 @@ export function FeedItemView({
   const { viewerIssueIds } = data;
   const present = (entry: OfficeEntry, page: CanvasPage) => {
     const props = presentOfficeCard(
-      entry,
+      currentOfficeEntry(entry, ctx.now),
       { element: canvases.draw(page), altText: page.alt },
       t,
       ctx,

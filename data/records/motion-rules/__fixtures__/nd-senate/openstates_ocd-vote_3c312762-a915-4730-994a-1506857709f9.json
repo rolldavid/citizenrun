@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-09 07:25:05.810005+00",
+      "2023-03-09 07:25:05.810027+00",
+      "{}",
+      "ocd-vote/3c312762-a915-4730-994a-1506857709f9",
+      "",
+      "Motion for Final Passage on SB 2387.",
+      "{passage}",
+      "2023-02-17T04:11:00-06:00",
+      "fail",
+      "ocd-bill/c5828096-1d2e-4b8f-aadc-872a21b8315a",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d75ad16e-9931-4c50-8bab-e0d4c69b0bdb",
+        "yes",
+        "22",
+        "ocd-vote/3c312762-a915-4730-994a-1506857709f9"
+      ],
+      [
+        "fe308224-549a-4114-b1f2-93a0175b8d0e",
+        "no",
+        "25",
+        "ocd-vote/3c312762-a915-4730-994a-1506857709f9"
+      ],
+      [
+        "3d5d26f2-5b4a-41cd-be3e-206d9964d4f0",
+        "excused",
+        "0",
+        "ocd-vote/3c312762-a915-4730-994a-1506857709f9"
+      ],
+      [
+        "e8d8287e-ef4d-4871-9468-30288debcf79",
+        "absent",
+        "0",
+        "ocd-vote/3c312762-a915-4730-994a-1506857709f9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-24 07:24:48.464356+00",
+      "2024-04-27 03:45:00.386711+00",
+      "{}",
+      "ocd-bill/c5828096-1d2e-4b8f-aadc-872a21b8315a",
+      "SB 2387",
+      "A BILL for an Act to provide for a legislative management study relating to property tax reform.",
+      "{bill}",
+      "{}",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-01-23",
+      "2023-02-17",
+      "Second reading, failed to pass, yeas 22 nays 25",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1a07788d-d5f0-4a66-8860-e9f4c5b71a6f",
+        "INTRODUCED",
+        "",
+        "ocd-bill/c5828096-1d2e-4b8f-aadc-872a21b8315a",
+        "{}",
+        ""
+      ],
+      [
+        "b9767b7a-29e6-4a9d-8492-5ffb3444d55a",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/c5828096-1d2e-4b8f-aadc-872a21b8315a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
