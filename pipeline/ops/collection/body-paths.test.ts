@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { activeDirectoryPaths, directoryIndex, directoryPath } from '../../lib/body-paths.ts';
+import { pathFinder } from './body-paths.ts';
+
+const site = 'https://town.example.gov/';
+const url = site + 'government/select-board';
+const unit = {
+  state: 'ZZ',
+  source_key: 'census:123456',
+  kind: 'township' as const,
+  name: 'Sample township',
+  census_active: true,
+  website: site,
+};
+const file = 'county_maple__place_sample.yml';
+const today = '2026-12-21';
+const people = ['First', 'Second', 'Third'].map((name) => ({
+  name: 'Fixture ' + name,
+  updated_at: '2026-11-17T12:00:00Z',
+  roles: [
+    {
+      jurisdiction_ocdid:
+        'ocd-jurisdiction/country:us/state:zz/county:maple/place:sample/government',
+    },
+  ],
+  source_urls: [url, url, site + 'staff', site + 'contact-us'],
+}));
+const revision = 'a'.repeat(40);
+const path = ['ZZ', unit.source_key, unit.kind, unit.name, url];
+
+describe('navigation paths for active government sites', () => {
+  it('selects a majority route only and emits no people', () => {
+    const find = pathFinder('ZZ', [unit], today);
+    expect(find(file, people)).toEqual(path);
+    expect(find(file, [...people.slice(0, 2), { ...people[2], source_urls: [] }])).toEqual(path);
+    expect(
+      find(
+        file,
+        people.map((p, i) => (i ? { ...p, source_urls: [] } : p)),
+      ),
+    ).toBeNull();
+    expect(find(file, [...people, people[0]])).toBeNull();
+    expect(find('place_sample.yml', people)).toBeNull();
+    expect(
+      find(
+        file,
+        people.map((p) => ({ ...p, updated_at: '2024-02-01T03:00:00Z' })),
+      ),
+    ).toBeNull();
+    expect(
+      find(
+        file,
+        people.map((p) => ({ ...p, updated_at: '2030-01-08T00:00:00Z' })),
+      ),
+    ).toBeNull();
+    expect(pathFinder('ZZ', [{ ...unit, name: 'Another town' }], today)(file, people)).toBeNull();
+  });
+  it('requires a single, still active, unchanged and unshared website at runtime', () => {
+    const index = directoryIndex({ revision, paths: [path] });
+    expect(activeDirectoryPaths('ZZ', [unit], index).get(unit.source_key)).toBe(url);
+    expect(activeDirectoryPaths('YY', [unit], index).size).toBe(0);
+    for (const u of [
+      { ...unit, name: 'New township' },
+      { ...unit, website: null },
+      { ...unit, website: 'https://other.example.gov/' },
+      { ...unit, kind: 'city' as const },
+      { ...unit, census_active: false },
+    ]) {
+      expect(activeDirectoryPaths('ZZ', [u], index).size).toBe(0);
+    }
+    expect(
+      activeDirectoryPaths(
+        'ZZ',
+        [unit, { ...unit, source_key: 'census:654321', website: 'https://www.town.example.gov/' }],
+        index,
+      ).size,
+    ).toBe(0);
+    expect(() => directoryIndex({ revision, paths: [path, path] })).toThrow();
+    expect(() =>
+      directoryIndex({
+        revision,
+        paths: [['ZZ', unit.source_key, unit.kind, unit.name, url + '?id=4']],
+      }),
+    ).toThrow();
+  });
+  it('excludes off-role and individual links', () => {
+    for (const s of [
+      site,
+      site + 'government',
+      site + 'council/contact',
+      site + 'council/minutes',
+      site + 'council/Jane-Doe',
+      site + 'council/staff',
+      site + 'government/boards/2026',
+      url + '#later',
+      url + '?login=1',
+      url.replace('https', 'http'),
+    ])
+      expect(directoryPath(s), s).toBe(false);
+  });
+});

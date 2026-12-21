@@ -1,0 +1,2255 @@
+{
+  "revision": "a13ede51a10ab86340e12235b244a8d2e16a7fa0",
+  "paths": [
+    ["CA", "census:100673", "city", "Alhambra city", "https://www.alhambraca.gov/297/City-Council"],
+    ["CA", "census:161162", "city", "Avalon city", "https://cityofavalon.gov/216/City-Council"],
+    ["CA", "census:123158", "city", "Campbell city", "https://www.campbellca.gov/189/City-Council"],
+    ["CA", "census:161243", "city", "Chino city", "https://www.cityofchino.org/369/City-Council"],
+    ["CA", "census:161244", "city", "Colton city", "https://www.coltonca.gov/118/City-Council"],
+    ["CA", "census:123151", "city", "Del Mar city", "https://www.delmar.ca.us/142/City-Council"],
+    ["CA", "census:207578", "city", "Dublin city", "https://dublin.ca.gov/71/Mayor-City-Council"],
+    ["CA", "census:183861", "city", "Gardena city", "https://cityofgardena.org/elected-officials/"],
+    [
+      "CA",
+      "census:123110",
+      "city",
+      "Inglewood city",
+      "https://www.cityofinglewood.org/624/City-Council"
+    ],
+    [
+      "CA",
+      "census:228280",
+      "city",
+      "Jurupa Valley city",
+      "https://www.jurupavalley.org/215/City-Council"
+    ],
+    ["CA", "census:189639", "city", "King City city", "https://www.kingcity.com/448/City-Council"],
+    [
+      "CA",
+      "census:183838",
+      "city",
+      "Laguna Niguel city",
+      "https://www.cityoflagunaniguel.org/396/Mayor-City-Council"
+    ],
+    [
+      "CA",
+      "census:211208",
+      "city",
+      "Lake Forest city",
+      "https://www.lakeforestca.gov/city_government/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:203981",
+      "city",
+      "Lindsay city",
+      "https://www.lindsay.ca.us/citycouncil/page/city-council"
+    ],
+    [
+      "CA",
+      "census:203976",
+      "city",
+      "Los Altos Hills town",
+      "https://losaltoshills.ca.gov/346/Meet-your-Mayor-and-City-Councilmembers"
+    ],
+    [
+      "CA",
+      "census:203974",
+      "city",
+      "Millbrae city",
+      "https://www.ci.millbrae.ca.us/380/City-Council"
+    ],
+    ["CA", "census:100661", "city", "Moraga town", "https://www.moraga.ca.us/230/Town-Council"],
+    [
+      "CA",
+      "census:184452",
+      "city",
+      "Rancho Palos Verdes city",
+      "https://rpvca.gov/168/City-Council"
+    ],
+    [
+      "CA",
+      "census:161266",
+      "city",
+      "San Carlos city",
+      "https://cityofsancarlos.org/city_hall/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:161193",
+      "city",
+      "San Dimas city",
+      "https://www.sandimasca.gov/city_council/index.php"
+    ],
+    [
+      "CA",
+      "census:161274",
+      "city",
+      "Solvang city",
+      "https://www.cityofsolvang.com/187/City-Council"
+    ],
+    [
+      "CA",
+      "census:193111",
+      "city",
+      "Temple City city",
+      "https://www.templecityca.gov/116/City-Council"
+    ],
+    [
+      "CO",
+      "census:201502",
+      "city",
+      "Eagle town",
+      "https://www.townofeagle.org/80/Town-Board-of-Trustees"
+    ],
+    [
+      "MA",
+      "census:128140",
+      "township",
+      "Acton town",
+      "https://www.actonma.gov/87/Board-of-Selectmen"
+    ],
+    [
+      "MA",
+      "census:204627",
+      "township",
+      "Acushnet town",
+      "https://www.acushnet.ma.us/1200/Elected-Officials"
+    ],
+    ["MA", "census:166486", "township", "Andover town", "https://andoverma.gov/286/Select-Board"],
+    [
+      "MA",
+      "census:106129",
+      "township",
+      "Ashland town",
+      "https://www.ashlandmass.com/208/Board-of-Selectmen"
+    ],
+    [
+      "MA",
+      "census:183905",
+      "township",
+      "Bedford town",
+      "https://www.bedfordma.gov/656/Select-Board"
+    ],
+    [
+      "MA",
+      "census:128136",
+      "township",
+      "Belchertown town",
+      "https://www.belchertown.org/335/Select-Board"
+    ],
+    [
+      "MA",
+      "census:166533",
+      "township",
+      "Bellingham town",
+      "https://www.bellinghamma.org/539/Selectboard"
+    ],
+    [
+      "MA",
+      "census:166535",
+      "township",
+      "Canton town",
+      "https://www.town.canton.ma.us/348/Select-Board"
+    ],
+    [
+      "MA",
+      "census:106132",
+      "township",
+      "Carlisle town",
+      "https://www.carlislema.gov/157/Select-Board"
+    ],
+    [
+      "MA",
+      "census:185844",
+      "township",
+      "Charlton town",
+      "https://www.townofcharlton.net/233/Select-Board"
+    ],
+    [
+      "MA",
+      "census:166522",
+      "township",
+      "Chelmsford town",
+      "https://www.chelmsfordma.gov/269/Select-Board"
+    ],
+    [
+      "MA",
+      "census:166479",
+      "township",
+      "Freetown town",
+      "https://www.freetownma.gov/1341/Board-of-Selectmen"
+    ],
+    [
+      "MA",
+      "census:166484",
+      "township",
+      "Gosnold town",
+      "https://www.gosnold-ma.gov/205/Selectboard"
+    ],
+    [
+      "MA",
+      "census:185832",
+      "township",
+      "Granville town",
+      "https://www.granville-ma.gov/354/Selectboard"
+    ],
+    [
+      "MA",
+      "census:208262",
+      "township",
+      "Hamilton town",
+      "https://www.hamiltonma.gov/government/board-of-selectmen/"
+    ],
+    [
+      "MA",
+      "census:128138",
+      "township",
+      "Hatfield town",
+      "https://www.townofhatfield.org/395/Select-Board"
+    ],
+    [
+      "MA",
+      "census:128157",
+      "township",
+      "Hubbardston town",
+      "https://www.hubbardstonma.gov/334/Select-Board"
+    ],
+    ["MA", "census:166450", "city", "Malden city", "https://cityofmalden.org/469/City-Council"],
+    [
+      "MA",
+      "census:193477",
+      "township",
+      "Mattapoisett town",
+      "https://www.mattapoisett.gov/317/Select-Board"
+    ],
+    ["MA", "census:166540", "township", "Milton town", "https://www.miltonma.gov/399/Select-Board"],
+    [
+      "MA",
+      "census:128122",
+      "township",
+      "Newbury town",
+      "https://www.newburyma.gov/858/Select-Board"
+    ],
+    [
+      "MA",
+      "census:166567",
+      "township",
+      "North Brookfield town",
+      "https://www.northbrookfield.net/1380/Board-of-Selectmen"
+    ],
+    [
+      "MA",
+      "census:128106",
+      "city",
+      "Northampton city",
+      "https://northamptonma.gov/2570/City-Council"
+    ],
+    [
+      "MA",
+      "census:166566",
+      "township",
+      "Northbridge town",
+      "https://www.northbridgemass.org/196/Elected-Officials"
+    ],
+    [
+      "MA",
+      "census:166485",
+      "township",
+      "Oak Bluffs town",
+      "https://www.oakbluffsma.gov/148/Select-Board"
+    ],
+    [
+      "MA",
+      "census:208272",
+      "township",
+      "Pembroke town",
+      "https://www.pembroke-ma.gov/1762/Select-Board"
+    ],
+    [
+      "MA",
+      "census:166527",
+      "township",
+      "Pepperell town",
+      "https://town.pepperell.ma.us/129/Select-Board"
+    ],
+    [
+      "MA",
+      "census:166570",
+      "township",
+      "Phillipston town",
+      "https://www.phillipston-ma.gov/290/Board-of-Selectmen"
+    ],
+    [
+      "MA",
+      "census:166541",
+      "township",
+      "Plainville town",
+      "https://www.plainvillema.gov/1435/Select-Board"
+    ],
+    [
+      "MA",
+      "census:183900",
+      "township",
+      "Rutland town",
+      "https://www.rutlandma.gov/525/Select-Board"
+    ],
+    [
+      "MA",
+      "census:208264",
+      "township",
+      "Saugus town",
+      "https://www.saugus-ma.gov/198/Board-of-Selectmen"
+    ],
+    [
+      "MA",
+      "census:166481",
+      "township",
+      "Seekonk town",
+      "https://www.seekonk-ma.gov/304/Select-Board"
+    ],
+    [
+      "MA",
+      "census:208270",
+      "township",
+      "Sherborn town",
+      "https://www.sherbornma.org/307/Select-Board"
+    ],
+    [
+      "MA",
+      "census:193474",
+      "township",
+      "South Hadley town",
+      "https://www.southhadley.org/218/Selectboard"
+    ],
+    [
+      "MA",
+      "census:128119",
+      "township",
+      "Swansea town",
+      "https://www.swanseama.gov/government/board_of_selectmen/index.php"
+    ],
+    [
+      "MA",
+      "census:106143",
+      "township",
+      "Tyngsborough town",
+      "https://www.tyngsboroughma.gov/281/Select-Board"
+    ],
+    [
+      "MA",
+      "census:128135",
+      "township",
+      "Wales town",
+      "https://www.townofwales.net/256/Board-of-Selectmen"
+    ],
+    ["MA", "census:106159", "township", "Wareham town", "https://www.wareham.gov/397/Select-Board"],
+    [
+      "MA",
+      "census:166543",
+      "township",
+      "Wellesley town",
+      "https://wellesleyma.gov/349/Select-Board"
+    ],
+    [
+      "ME",
+      "census:105877",
+      "township",
+      "Bethel town",
+      "https://bethelmaine.org/pages/elected-boards"
+    ],
+    [
+      "ME",
+      "census:208202",
+      "city",
+      "Biddeford city",
+      "https://www.biddefordmaine.org/2276/Office-of-the-Mayor"
+    ],
+    [
+      "ME",
+      "census:166270",
+      "township",
+      "Bradley town",
+      "https://townofbradley.net/pages/boards-and-committees"
+    ],
+    [
+      "ME",
+      "census:208210",
+      "township",
+      "Cape Elizabeth town",
+      "https://www.capeelizabeth.gov/government/elected_officials/town_council/members.php"
+    ],
+    [
+      "ME",
+      "census:166256",
+      "township",
+      "Denmark town",
+      "https://denmarkmaine.org/pages/boards-committees"
+    ],
+    [
+      "ME",
+      "census:127921",
+      "township",
+      "Fayette town",
+      "https://fayettemaine.org/pages/boards-and-commissions-1"
+    ],
+    [
+      "ME",
+      "census:127971",
+      "township",
+      "Kennebunkport town",
+      "https://kennebunkportme.gov/government/board_of_selectmen.php"
+    ],
+    [
+      "ME",
+      "census:105928",
+      "township",
+      "Limington town",
+      "https://limingtonmaine.gov/pages/boards-committees"
+    ],
+    [
+      "ME",
+      "census:204613",
+      "township",
+      "North Berwick town",
+      "https://www.townofnorthberwick.org/217/Select-Board"
+    ],
+    [
+      "ME",
+      "census:166315",
+      "township",
+      "St. Albans town",
+      "https://townofstalbans.net/pages/boards-and-committees"
+    ],
+    [
+      "ME",
+      "census:204599",
+      "township",
+      "Wayne town",
+      "https://www.waynemaine.org/pages/boards-and-committees"
+    ],
+    ["ME", "census:166359", "township", "York town", "https://www.yorkmaine.org/206/Selectboard"],
+    ["MI", "census:166834", "township", "Curtis township", "https://curtistownship.com/officials"],
+    [
+      "MI",
+      "census:166843",
+      "township",
+      "Cheshire township",
+      "https://cheshiretownshipmi.gov/board.html"
+    ],
+    [
+      "MI",
+      "census:193497",
+      "township",
+      "Gun Plain township",
+      "https://www.gunplain.org/elected-officials/"
+    ],
+    [
+      "MI",
+      "census:208335",
+      "township",
+      "Laketown township",
+      "https://laketowntwp.org/boards-commissions/"
+    ],
+    [
+      "MI",
+      "census:166846",
+      "township",
+      "Leighton township",
+      "https://leightontownship.org/officials/"
+    ],
+    ["MI", "census:204675", "township", "Valley township", "https://valleytwp.org/boards.htm"],
+    [
+      "MI",
+      "census:166854",
+      "township",
+      "Helena township",
+      "https://www.helenatownship.com/board-members/"
+    ],
+    [
+      "MI",
+      "census:106447",
+      "township",
+      "Kawkawlin township",
+      "https://www.kawkawlintwp.org/boards-and-commissions/"
+    ],
+    [
+      "MI",
+      "census:106458",
+      "township",
+      "Hudson township",
+      "https://hudsontownship.org/township-officials/"
+    ],
+    [
+      "MI",
+      "census:128412",
+      "township",
+      "Mundy township",
+      "https://www.mundytwp-mi.gov/elected_officials/index.php"
+    ],
+    [
+      "MI",
+      "census:185942",
+      "township",
+      "Stanton township",
+      "https://www.stantontownship.com/board/directory/"
+    ],
+    [
+      "MI",
+      "census:167080",
+      "township",
+      "Oakfield township",
+      "https://www.oakfieldtwp.org/elected-officials"
+    ],
+    [
+      "MI",
+      "census:208384",
+      "township",
+      "Goodland township",
+      "https://www.goodlandtownship.org/township-officials.html"
+    ],
+    [
+      "MI",
+      "census:208389",
+      "township",
+      "Medina township",
+      "https://medinatownshipmi.gov/officials/"
+    ],
+    [
+      "MI",
+      "census:128478",
+      "township",
+      "Marilla township",
+      "https://marillatownshipmi.gov/officials/"
+    ],
+    [
+      "MI",
+      "census:212042",
+      "township",
+      "Dalton township",
+      "https://daltontownship.org/government/board_of_trustees.php"
+    ],
+    [
+      "MI",
+      "census:167195",
+      "township",
+      "Holton township",
+      "https://holtontownship.com/government/elected-officials/"
+    ],
+    ["MI", "census:167252", "township", "Spring Lake township", "https://springlaketwp.org/board"],
+    [
+      "MI",
+      "census:193532",
+      "township",
+      "Blumfield township",
+      "https://www.blumfieldtwp.org/townshipboard"
+    ],
+    ["MI", "census:201950", "township", "Flynn township", "https://flynntownship.org/officials"],
+    [
+      "MI",
+      "census:208427",
+      "township",
+      "Wales township",
+      "https://www.walestownship.org/officials/"
+    ],
+    [
+      "MI",
+      "census:167330",
+      "township",
+      "Saline township",
+      "https://salinetownship.org/board-members"
+    ],
+    [
+      "MI",
+      "census:167333",
+      "township",
+      "Webster township",
+      "https://www.twp.webster.mi.us/government/boards___commissions/board_of_trustees.php"
+    ],
+    [
+      "MI",
+      "census:208332",
+      "city",
+      "Allen Park city",
+      "https://www.cityofallenpark.org/government/elected_officials.php"
+    ],
+    [
+      "MI",
+      "census:166702",
+      "city",
+      "Brooklyn village",
+      "https://www.villageofbrooklyn.com/council.html"
+    ],
+    [
+      "MI",
+      "census:166706",
+      "city",
+      "Caledonia village",
+      "https://www.villageofcaledonia.org/about/officials/"
+    ],
+    ["MI", "census:128318", "city", "Carleton village", "https://carletonmi.us/village-officials/"],
+    [
+      "MI",
+      "census:208330",
+      "city",
+      "Dexter city",
+      "https://dextermi.gov/government/city_council_directory.php"
+    ],
+    [
+      "MI",
+      "census:128339",
+      "city",
+      "Durand city",
+      "https://www.durandmi.com/city_government/city_officials.php"
+    ],
+    [
+      "MI",
+      "census:166689",
+      "city",
+      "East Lansing city",
+      "https://www.cityofeastlansing.com/996/Meet-the-Council"
+    ],
+    [
+      "MI",
+      "census:166632",
+      "city",
+      "Frankfort city",
+      "https://www.frankfortmich.com/government/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:166729",
+      "city",
+      "Fraser city",
+      "https://www.frasercitymi.gov/621/Elected-Officials"
+    ],
+    [
+      "MI",
+      "census:166819",
+      "city",
+      "Garden City city",
+      "https://www.gardencitymi.org/256/Mayor-City-Council"
+    ],
+    [
+      "MI",
+      "census:128277",
+      "city",
+      "Gladstone city",
+      "https://www.gladstonemi.gov/city-commission"
+    ],
+    [
+      "MI",
+      "census:106347",
+      "city",
+      "Grass Lake village",
+      "https://www.villageofgrasslake.com/village-council"
+    ],
+    [
+      "MI",
+      "census:166783",
+      "city",
+      "Holland city",
+      "https://www.cityofholland.com/377/Mayor-City-Council"
+    ],
+    [
+      "MI",
+      "census:166784",
+      "city",
+      "Hudsonville city",
+      "https://www.hudsonville.org/directory/city_commission.php"
+    ],
+    [
+      "MI",
+      "census:194776",
+      "city",
+      "Ironwood city",
+      "https://ironwoodmi.gov/government/boards-and-committees/"
+    ],
+    [
+      "MI",
+      "census:208316",
+      "city",
+      "Lathrup Village city",
+      "https://www.lathrupvillage.org/page/government-city-council"
+    ],
+    ["MI", "census:106342", "city", "Leslie city", "https://www.cityofleslie.org/213/City-Council"],
+    ["MI", "census:166788", "city", "Merrill village", "https://www.merrillvillage.com/officials/"],
+    ["MI", "census:166807", "city", "Morrice village", "https://morrice.mi.us/village-council/"],
+    [
+      "MI",
+      "census:166617",
+      "city",
+      "Munising city",
+      "https://cityofmunising.org/about-the-city-commission/"
+    ],
+    [
+      "MI",
+      "census:166730",
+      "city",
+      "New Baltimore city",
+      "https://www.cityofnewbaltimore.org/168/City-Council"
+    ],
+    ["MI", "census:166756", "city", "Norton Shores city", "https://nortonshores.org/officials"],
+    ["MI", "census:208325", "city", "Perry city", "https://perry.mi.us/officials/city-officials/"],
+    [
+      "MI",
+      "census:166727",
+      "city",
+      "Pinckney village",
+      "https://villageofpinckney.org/government/council.php"
+    ],
+    [
+      "MI",
+      "census:166732",
+      "city",
+      "Richmond city",
+      "https://www.cityofrichmond.net/152/City-Council"
+    ],
+    [
+      "MI",
+      "census:166711",
+      "city",
+      "Rockford city",
+      "https://www.rockford.mi.us/city_hall/government/city_council/council_members.php"
+    ],
+    [
+      "MI",
+      "census:166755",
+      "city",
+      "Roosevelt Park city",
+      "https://rooseveltpark.org/city-council-boards/council/"
+    ],
+    ["MI", "census:166712", "city", "Sparta village", "https://spartami.org/village-council.php"],
+    ["MI", "census:194782", "city", "Stephenson city", "https://stephenson-mi.org/city-officials/"],
+    [
+      "MI",
+      "census:201923",
+      "city",
+      "Utica city",
+      "https://cityofutica.org/government/city_council/index.php"
+    ],
+    [
+      "MI",
+      "census:213144",
+      "city",
+      "Vicksburg village",
+      "https://vicksburgmi.org/government/officials/"
+    ],
+    [
+      "MI",
+      "census:194786",
+      "city",
+      "West Branch city",
+      "https://www.westbranch.com/government/mayor_and_city_council.php"
+    ],
+    [
+      "MI",
+      "census:128356",
+      "city",
+      "Westland city",
+      "https://www.cityofwestland.com/266/City-Council"
+    ],
+    [
+      "NC",
+      "census:131674",
+      "county",
+      "Anson County",
+      "https://www.co.anson.nc.us/200/Board-of-Commissioners"
+    ],
+    [
+      "NC",
+      "census:186807",
+      "city",
+      "Boonville town",
+      "https://boonvillenc.com/town-government/town-officials"
+    ],
+    [
+      "NC",
+      "census:171197",
+      "city",
+      "Cherryville city",
+      "https://www.cityofcherryville.com/elected-officials"
+    ],
+    [
+      "NC",
+      "census:110100",
+      "city",
+      "Columbus town",
+      "https://www.columbusnc.com/town_government/mayor_and_council.php"
+    ],
+    [
+      "NC",
+      "census:171148",
+      "city",
+      "Navassa town",
+      "https://townofnavassa.org/government/elected_officials.php"
+    ],
+    [
+      "NC",
+      "census:139456",
+      "city",
+      "North Topsail Beach town",
+      "https://www.northtopsailbeachnc.gov/aldermen"
+    ],
+    [
+      "NC",
+      "census:110051",
+      "city",
+      "Pine Knoll Shores town",
+      "https://www.townofpks.com/electedofficials"
+    ],
+    [
+      "NC",
+      "census:131777",
+      "city",
+      "Rolesville town",
+      "https://www.rolesvillenc.gov/boards-commissions"
+    ],
+    [
+      "NC",
+      "census:186782",
+      "city",
+      "Trent Woods town",
+      "https://trentwoodsnc.org/elected_officials/index.php"
+    ],
+    [
+      "NC",
+      "census:171173",
+      "city",
+      "Whiteville city",
+      "https://www.whitevillenc.gov/mayor-and-council"
+    ],
+    [
+      "NC",
+      "census:202304",
+      "city",
+      "Williamston town",
+      "https://townofwilliamston.com/government/town_commissioners/index.php"
+    ],
+    [
+      "NC",
+      "census:194744",
+      "city",
+      "Winston-Salem city",
+      "https://www.cityofws.org/3499/City-Council"
+    ],
+    [
+      "NH",
+      "census:170034",
+      "township",
+      "Ashland town",
+      "https://ashland.nh.gov/pages/boards-committees"
+    ],
+    ["NH", "census:130732", "city", "Berlin city", "https://www.berlinnh.gov/173/City-Council"],
+    [
+      "NH",
+      "census:108973",
+      "township",
+      "Charlestown town",
+      "https://charlestown-nh.gov/pages/city-council"
+    ],
+    [
+      "NH",
+      "census:204922",
+      "township",
+      "Chester town",
+      "https://www.chesternh.org/1426/Selectboard"
+    ],
+    [
+      "NH",
+      "census:108964",
+      "township",
+      "Danbury town",
+      "https://www.townofdanburynh.com/government/town-officials/"
+    ],
+    [
+      "NH",
+      "census:108966",
+      "township",
+      "Danville town",
+      "https://www.townofdanville.org/1313/Board-of-Selectmen"
+    ],
+    [
+      "NH",
+      "census:202155",
+      "township",
+      "Deering town",
+      "https://www.deering.nh.us/342/Board-of-Selectmen"
+    ],
+    [
+      "NH",
+      "census:170065",
+      "township",
+      "Dunbarton town",
+      "https://www.dunbartonnh.org/board-selectmen"
+    ],
+    ["NH", "census:208751", "township", "Epping town", "https://www.eppingnh.gov/215/Select-Board"],
+    ["NH", "census:108967", "township", "Fremont town", "https://www.fremont.nh.gov/select-board"],
+    [
+      "NH",
+      "census:170049",
+      "township",
+      "Goffstown town",
+      "https://goffstownnh.gov/381/Select-Board"
+    ],
+    [
+      "NH",
+      "census:108957",
+      "township",
+      "Grafton town",
+      "https://www.townofgraftonnh.com/board-selectmen"
+    ],
+    [
+      "NH",
+      "census:170050",
+      "township",
+      "Greenfield town",
+      "https://www.greenfield-nh.gov/selectboard"
+    ],
+    [
+      "NH",
+      "census:170040",
+      "township",
+      "Hebron town",
+      "https://www.hebronnh.gov/1241/Select-Board"
+    ],
+    [
+      "NH",
+      "census:170053",
+      "township",
+      "Litchfield town",
+      "https://www.litchfieldnh.gov/203/Board-of-Selectmen"
+    ],
+    [
+      "NH",
+      "census:170041",
+      "township",
+      "Littleton town",
+      "https://www.townoflittleton.org/select-board"
+    ],
+    [
+      "NH",
+      "census:108965",
+      "township",
+      "Loudon town",
+      "https://www.loudonnh.org/1219/Board-of-Selectmen"
+    ],
+    [
+      "NH",
+      "census:108972",
+      "township",
+      "Middleton town",
+      "https://middletonnh.gov/pages/boards-committees"
+    ],
+    [
+      "NH",
+      "census:193715",
+      "township",
+      "New Ipswich town",
+      "https://www.newipswichnh.gov/pages/boards-committees"
+    ],
+    [
+      "NH",
+      "census:208754",
+      "township",
+      "Newfields town",
+      "https://www.newfieldsnh.gov/234/Select-Board"
+    ],
+    [
+      "NJ",
+      "census:170252",
+      "township",
+      "Egg Harbor township",
+      "https://www.ehtnj.gov/government/elected_officials/index.php"
+    ],
+    [
+      "NJ",
+      "census:184025",
+      "township",
+      "Hamilton township",
+      "https://www.hamiltonatlnj.gov/government/mayor"
+    ],
+    [
+      "NJ",
+      "census:130875",
+      "township",
+      "Weymouth township",
+      "https://www.weymouthnj.org/government/township_committee/index.php"
+    ],
+    [
+      "NJ",
+      "census:212068",
+      "township",
+      "Mahwah township",
+      "https://www.mahwahtwp.org/226/Township-Council"
+    ],
+    [
+      "NJ",
+      "census:170258",
+      "township",
+      "Washington township",
+      "https://www.twpofwashington.us/page/mayor-council"
+    ],
+    [
+      "NJ",
+      "census:170267",
+      "township",
+      "Southampton township",
+      "https://www.southamptonnj.org/mayor___committee/index.php"
+    ],
+    [
+      "NJ",
+      "census:170271",
+      "township",
+      "Gloucester township",
+      "https://glotwp.com/official/elected/"
+    ],
+    [
+      "NJ",
+      "census:193745",
+      "township",
+      "Pennsauken township",
+      "https://www.pennsauken.gov/193/Mayor-Township-Committee"
+    ],
+    ["NJ", "census:170274", "township", "Lower township", "https://townshipoflower.org/mayor.php"],
+    [
+      "NJ",
+      "census:130884",
+      "township",
+      "Downe township",
+      "https://downetwpnj.org/government/mayor-and-committee/"
+    ],
+    [
+      "NJ",
+      "census:212069",
+      "township",
+      "Maurice River township",
+      "https://www.mauricerivertwp.org/2171/Mayor-Committee"
+    ],
+    [
+      "NJ",
+      "census:211233",
+      "township",
+      "Upper Deerfield township",
+      "https://upperdeerfield.com/administration/directory-of-officials/"
+    ],
+    [
+      "NJ",
+      "census:109142",
+      "township",
+      "Bloomfield township",
+      "https://www.bloomfieldtwpnj.com/313/Your-Elected-Officials"
+    ],
+    [
+      "NJ",
+      "census:170282",
+      "township",
+      "Millburn township",
+      "https://twp.millburn.nj.us/211/Township-Committee"
+    ],
+    [
+      "NJ",
+      "census:130889",
+      "township",
+      "East Greenwich township",
+      "https://www.eastgreenwichnj.com/government/meet-our-township-committee"
+    ],
+    [
+      "NJ",
+      "census:130890",
+      "township",
+      "Greenwich township",
+      "https://www.greenwichtwp.com/2158/Boards-Committees"
+    ],
+    [
+      "NJ",
+      "census:193747",
+      "township",
+      "Mantua township",
+      "https://mantuatownship.com/township-committee/"
+    ],
+    [
+      "NJ",
+      "census:170296",
+      "township",
+      "Washington township",
+      "https://www.twp.washington.nj.us/government/township_council/index.php"
+    ],
+    [
+      "NJ",
+      "census:109148",
+      "township",
+      "West Deptford township",
+      "https://www.westdeptford.com/government/township_committee.php"
+    ],
+    [
+      "NJ",
+      "census:170301",
+      "township",
+      "East Amwell township",
+      "https://www.eastamwelltownship.com/177/Mayor-Township-Committee"
+    ],
+    [
+      "NJ",
+      "census:193748",
+      "township",
+      "Kingwood township",
+      "https://www.kingwoodtownship.gov/government/mayor"
+    ],
+    [
+      "NJ",
+      "census:208781",
+      "township",
+      "West Amwell township",
+      "https://www.westamwelltwp.org/township-committee"
+    ],
+    ["NJ", "census:184022", "township", "Ewing township", "https://ewingnj.org/our-council"],
+    [
+      "NJ",
+      "census:130895",
+      "township",
+      "Cranbury township",
+      "https://www.cranburytownship.org/township-committee"
+    ],
+    [
+      "NJ",
+      "census:109155",
+      "township",
+      "Plainsboro township",
+      "https://www.plainsboronj.com/309/Mayor-Township-Committee"
+    ],
+    [
+      "NJ",
+      "census:130897",
+      "township",
+      "Woodbridge township",
+      "https://www.twp.woodbridge.nj.us/340/Council"
+    ],
+    [
+      "NJ",
+      "census:170314",
+      "township",
+      "Freehold township",
+      "https://www.twp.freehold.nj.us/177/Township-Committee"
+    ],
+    [
+      "NJ",
+      "census:170318",
+      "township",
+      "Hazlet township",
+      "https://www.hazlettwp.org/202/Township-Committee"
+    ],
+    [
+      "NJ",
+      "census:170315",
+      "township",
+      "Manalapan township",
+      "https://mtnj.org/government/mayor_township_committee/"
+    ],
+    [
+      "NJ",
+      "census:170320",
+      "township",
+      "Boonton township",
+      "https://www.boontontownship.com/township-committee"
+    ],
+    [
+      "NJ",
+      "census:170321",
+      "township",
+      "Chatham township",
+      "https://chathamtownship.org/government/mayor-township-committee/"
+    ],
+    [
+      "NJ",
+      "census:130901",
+      "township",
+      "Harding township",
+      "https://www.hardingnj.org/government/mayor"
+    ],
+    [
+      "NJ",
+      "census:170325",
+      "township",
+      "Mendham township",
+      "https://www.mendhamtownship.org/township-committee"
+    ],
+    [
+      "NJ",
+      "census:109159",
+      "township",
+      "Montville township",
+      "https://www.montvillenj.org/242/Township-Committee"
+    ],
+    [
+      "NJ",
+      "census:184045",
+      "township",
+      "Mount Olive township",
+      "https://www.mountolivetwpnj.org/township-council"
+    ],
+    [
+      "NJ",
+      "census:170328",
+      "township",
+      "Randolph township",
+      "https://www.randolphnj.org/330/Township-Council"
+    ],
+    [
+      "NJ",
+      "census:193752",
+      "township",
+      "Barnegat township",
+      "https://www.barnegat.net/township-committee/"
+    ],
+    [
+      "NJ",
+      "census:184041",
+      "township",
+      "Little Egg Harbor township",
+      "https://www.leht.com/mayor-committee/"
+    ],
+    [
+      "NJ",
+      "census:170334",
+      "township",
+      "Alloway township",
+      "https://allowaytownship.com/township-committee"
+    ],
+    [
+      "NJ",
+      "census:109166",
+      "township",
+      "Mannington township",
+      "https://manningtontwp.com/township-committee/"
+    ],
+    [
+      "NJ",
+      "census:170336",
+      "township",
+      "Pennsville township",
+      "https://www.pennsville.org/government/township-committee-2/"
+    ],
+    [
+      "NJ",
+      "census:130907",
+      "township",
+      "Pittsgrove township",
+      "https://www.pittsgrovetownship.com/committees/"
+    ],
+    [
+      "NJ",
+      "census:170340",
+      "township",
+      "Bedminster township",
+      "https://www.bedminster.us/government/mayor_township_committee"
+    ],
+    [
+      "NJ",
+      "census:194989",
+      "township",
+      "Bernards township",
+      "https://www.bernards.org/government/mayor"
+    ],
+    [
+      "NJ",
+      "census:170348",
+      "township",
+      "Montague township",
+      "https://www.montaguenj.org/government___boards/mayor___township_committee/index.php"
+    ],
+    [
+      "NJ",
+      "census:170349",
+      "township",
+      "Sandyston township",
+      "https://www.sandystontownship.com/government/mayor"
+    ],
+    [
+      "NJ",
+      "census:212655",
+      "township",
+      "Union township",
+      "https://www.uniontownship.com/133/Township-Committee"
+    ],
+    [
+      "NJ",
+      "census:109173",
+      "township",
+      "Franklin township",
+      "https://www.franklintwpwarren.org/township-committee/"
+    ],
+    [
+      "NJ",
+      "census:130916",
+      "township",
+      "Washington township",
+      "https://www.washington-twp-warren.org/government/township_committee.php"
+    ],
+    [
+      "NJ",
+      "census:170109",
+      "city",
+      "Allendale borough",
+      "https://www.allendalenj.gov/your-government/mayor-and-council/"
+    ],
+    [
+      "NJ",
+      "census:225080",
+      "city",
+      "Allenhurst borough",
+      "https://www.allenhurstnj.org/board-commissioners"
+    ],
+    [
+      "NJ",
+      "census:130828",
+      "city",
+      "Audubon Park borough",
+      "https://audubonparknj.org/council.html"
+    ],
+    [
+      "NJ",
+      "census:208767",
+      "city",
+      "Eatontown borough",
+      "https://www.eatontownnj.com/272/Borough-Council"
+    ],
+    [
+      "NJ",
+      "census:208756",
+      "city",
+      "Egg Harbor City city",
+      "https://www.eggharborcity.org/electedofficials"
+    ],
+    [
+      "NJ",
+      "census:130852",
+      "city",
+      "Farmingdale borough",
+      "https://www.farmingdaleborough.org/government/governing_body.php"
+    ],
+    [
+      "NJ",
+      "census:211389",
+      "city",
+      "Fort Lee borough",
+      "https://www.fortleenj.org/164/Mayor-Council"
+    ],
+    [
+      "NJ",
+      "census:170121",
+      "city",
+      "Glen Rock borough",
+      "https://www.glenrocknj.net/government/mayor"
+    ],
+    ["NJ", "census:186538", "city", "Haddon Heights borough", "https://www.haddonhts.com/council"],
+    [
+      "NJ",
+      "census:109089",
+      "city",
+      "Harrison town",
+      "https://townofharrison.com/184/Mayor-City-Council"
+    ],
+    [
+      "NJ",
+      "census:193729",
+      "city",
+      "Laurel Springs borough",
+      "https://www.laurelsprings-nj.com/1201/Borough-Council"
+    ],
+    [
+      "NJ",
+      "census:190895",
+      "city",
+      "Lindenwold borough",
+      "https://www.lindenwoldnj.gov/borough-council"
+    ],
+    [
+      "NJ",
+      "census:190898",
+      "city",
+      "Little Silver borough",
+      "https://www.littlesilvernj.gov/215/Mayor-Council"
+    ],
+    [
+      "NJ",
+      "census:190896",
+      "city",
+      "North Caldwell borough",
+      "https://www.northcaldwell.org/1204/Mayor-Council"
+    ],
+    [
+      "NJ",
+      "census:170154",
+      "city",
+      "Oaklyn borough",
+      "https://www.oaklyn-nj.net/page/mayor-council"
+    ],
+    ["NJ", "census:186539", "city", "Ocean City city", "https://www.ocnj.us/city-council"],
+    [
+      "NJ",
+      "census:170131",
+      "city",
+      "Old Tappan borough",
+      "https://www.oldtappan.net/government/mayor"
+    ],
+    ["NJ", "census:193726", "city", "Oradell borough", "https://www.oradell.org/mayor-council"],
+    [
+      "NJ",
+      "census:225449",
+      "city",
+      "Paramus borough",
+      "https://www.paramusborough.gov/292/Mayor-Council"
+    ],
+    [
+      "NJ",
+      "census:170223",
+      "city",
+      "Pine Beach borough",
+      "https://pinebeachnj.gov/electedofficials"
+    ],
+    [
+      "NJ",
+      "census:170231",
+      "city",
+      "Pompton Lakes borough",
+      "https://www.pomptonlakes-nj.gov/243/Borough-Council"
+    ],
+    ["NJ", "census:170133", "city", "Ramsey borough", "https://www.ramseynj.com/179/Mayor-Council"],
+    [
+      "NJ",
+      "census:190894",
+      "city",
+      "Ridgewood village",
+      "https://www.ridgewoodnj.net/226/Village-Council"
+    ],
+    [
+      "NJ",
+      "census:193728",
+      "city",
+      "Riverton borough",
+      "https://riverton-nj.com/elected-officials/"
+    ],
+    [
+      "NJ",
+      "census:170205",
+      "city",
+      "Sea Girt borough",
+      "https://www.seagirt-nj.gov/borough-council"
+    ],
+    [
+      "NJ",
+      "census:208772",
+      "city",
+      "Somerville borough",
+      "https://www.somervillenj.org/mayor-and-borough-council/"
+    ],
+    [
+      "NJ",
+      "census:170217",
+      "city",
+      "Victory Gardens borough",
+      "https://www.victorygardensnj.gov/mayor-council/"
+    ],
+    [
+      "NJ",
+      "census:170248",
+      "city",
+      "Westfield town",
+      "https://www.westfieldnj.gov/2177/Mayor-and-Town-Council"
+    ],
+    [
+      "NJ",
+      "census:170218",
+      "city",
+      "Wharton borough",
+      "https://www.whartonnj.com/index.php/borough/governing-body"
+    ],
+    [
+      "NM",
+      "census:109315",
+      "county",
+      "Mora County",
+      "https://www.countyofmora.com/board-county-commission"
+    ],
+    [
+      "NM",
+      "census:170381",
+      "city",
+      "Eagle Nest village",
+      "https://www.eaglenest.org/departments/elected_officials.php"
+    ],
+    ["NM", "census:131031", "city", "Hobbs city", "https://www.hobbsnm.gov/commission.html"],
+    [
+      "NM",
+      "census:170379",
+      "city",
+      "Los Ranchos de Albuquerque village",
+      "https://www.losranchosnm.gov/board-of-trustees"
+    ],
+    [
+      "NM",
+      "census:186596",
+      "city",
+      "Ruidoso village",
+      "https://www.ruidoso-nm.gov/village-officials"
+    ],
+    [
+      "NM",
+      "census:131028",
+      "city",
+      "Sunland Park city",
+      "https://www.sunlandpark-nm.gov/government/elected-officials/"
+    ],
+    [
+      "OR",
+      "census:173611",
+      "county",
+      "Columbia County",
+      "https://www.columbiacountyor.gov/elected-officials"
+    ],
+    ["OR", "census:173702", "city", "Dufur city", "https://cityofdufur.org/pages/city-council"],
+    [
+      "OR",
+      "census:202430",
+      "city",
+      "Florence city",
+      "https://www.ci.florence.or.us/166/City-Council"
+    ],
+    ["OR", "census:173701", "city", "Joseph city", "https://josephoregon.org/pages/city-council"],
+    [
+      "OR",
+      "census:205220",
+      "city",
+      "Manzanita city",
+      "https://ci.manzanita.or.us/council-commission-committee-directory/"
+    ],
+    [
+      "OR",
+      "census:173674",
+      "city",
+      "Millersburg city",
+      "https://www.millersburgoregon.gov/1203/Meet-Your-Council"
+    ],
+    [
+      "OR",
+      "census:173642",
+      "city",
+      "Prineville city",
+      "https://www.cityofprineville.com/1251/City-Council"
+    ],
+    [
+      "OR",
+      "census:191290",
+      "city",
+      "Seaside city",
+      "https://www.cityofseaside.us/295/City-Council"
+    ],
+    [
+      "OR",
+      "census:184240",
+      "city",
+      "Toledo city",
+      "https://www.cityoftoledo.org/1293/Meet-the-City-Council-Mayor"
+    ],
+    [
+      "OR",
+      "census:133234",
+      "city",
+      "Union city",
+      "https://www.cityofunionor.gov/pages/city-council"
+    ],
+    [
+      "SC",
+      "census:112859",
+      "city",
+      "Barnwell city",
+      "https://www.cityofbarnwell.com/elected-officials"
+    ],
+    [
+      "SC",
+      "census:174930",
+      "city",
+      "Bishopville city",
+      "https://cityofbishopvillesc.com/government/city-council/"
+    ],
+    [
+      "SC",
+      "census:209449",
+      "city",
+      "Clinton city",
+      "https://www.cityofclintonsc.com/1200/Mayor-and-Council"
+    ],
+    ["SC", "census:205361", "city", "Forest Acres city", "https://forestacres.net/city-council"],
+    ["SC", "census:174977", "city", "Fort Mill town", "https://fortmillsc.gov/241/Town-Council"],
+    [
+      "SC",
+      "census:134443",
+      "city",
+      "Greenwood city",
+      "https://www.cityofgreenwoodsc.com/government/city_council.php"
+    ],
+    [
+      "SC",
+      "census:194044",
+      "city",
+      "Heath Springs town",
+      "https://townofheathsprings.org/mayor-and-council"
+    ],
+    [
+      "SC",
+      "census:134464",
+      "city",
+      "Lyman town",
+      "https://www.lymansc.gov/government/town_council.php"
+    ],
+    [
+      "SC",
+      "census:174924",
+      "city",
+      "North Myrtle Beach city",
+      "https://www.nmb.us/259/City-Council"
+    ],
+    [
+      "SC",
+      "census:174886",
+      "city",
+      "Port Royal town",
+      "https://www.portroyal.org/173/Government-Officials"
+    ],
+    ["SC", "census:184068", "city", "Seneca city", "https://seneca.sc.us/city-council-home"],
+    [
+      "TN",
+      "census:175663",
+      "county",
+      "Cheatham County",
+      "https://cheathamcountytn.gov/commission.html"
+    ],
+    [
+      "TN",
+      "census:191566",
+      "city",
+      "Bluff City city",
+      "https://www.bluffcitytn.org/officials/index.html"
+    ],
+    [
+      "TN",
+      "census:134915",
+      "city",
+      "Coopertown town",
+      "https://www.coopertowntn.org/governing-body"
+    ],
+    [
+      "TN",
+      "census:175722",
+      "city",
+      "Kingston Springs town",
+      "https://kingstonsprings.net/elected-officials-1"
+    ],
+    ["TN", "census:209526", "city", "Munford city", "https://www.munford.com/elected-officials/"],
+    [
+      "TN",
+      "census:175735",
+      "city",
+      "Newbern town",
+      "https://www.cityofnewbern.org/government/boards-and-commissions/board-of-mayor-and-aldermen"
+    ],
+    [
+      "TN",
+      "census:175790",
+      "city",
+      "Selmer town",
+      "https://www.townofselmer.com/officials-and-departments"
+    ],
+    [
+      "TN",
+      "census:211260",
+      "city",
+      "Smyrna town",
+      "https://townofsmyrna.org/government/town_council.php"
+    ],
+    [
+      "TX",
+      "census:135189",
+      "city",
+      "Alton city",
+      "https://www.alton-tx.gov/government/elected_officials.php"
+    ],
+    ["TX", "census:113566", "city", "Anna city", "https://www.annatexas.gov/319/city-council"],
+    ["TX", "census:176189", "city", "Athens city", "https://www.athenstx.gov/215/city-council"],
+    [
+      "TX",
+      "census:135111",
+      "city",
+      "Atlanta city",
+      "https://atlantatexas.org/government/mayor___city_council/government_mayor_city_council_index.php"
+    ],
+    ["TX", "census:113718", "city", "Azle city", "https://www.cityofazle.org/29/city-council"],
+    [
+      "TX",
+      "census:176073",
+      "city",
+      "Balch Springs city",
+      "https://balchspringstx.gov/180/mayor-city-council"
+    ],
+    [
+      "TX",
+      "census:202618",
+      "city",
+      "Bartonville town",
+      "https://www.townofbartonville.com/2152/town-council"
+    ],
+    [
+      "TX",
+      "census:135159",
+      "city",
+      "Bayou Vista city",
+      "https://bayouvista.us/departments/city_hall/city_officials.php"
+    ],
+    ["TX", "census:176235", "city", "Bevil Oaks city", "https://cityofbeviloaks.com/council"],
+    [
+      "TX",
+      "census:213209",
+      "city",
+      "Bridge City city",
+      "https://www.bridgecitytex.com/150/City-Council"
+    ],
+    [
+      "TX",
+      "census:113729",
+      "city",
+      "Brookshire city",
+      "https://www.brookshiretx.gov/page/council-members"
+    ],
+    [
+      "TX",
+      "census:176390",
+      "city",
+      "Brownfield city",
+      "https://www.ci.brownfield.tx.us/196/city-council"
+    ],
+    ["TX", "census:176011", "city", "Bryan city", "https://www.bryantx.gov/mayor-city-council"],
+    ["TX", "census:135100", "city", "Caldwell city", "https://www.caldwelltx.gov/electedofficials"],
+    ["TX", "census:176346", "city", "Calvert city", "https://calverttx.gov/electedofficials"],
+    [
+      "TX",
+      "census:175986",
+      "city",
+      "Castle Hills city",
+      "https://cityofcastlehills.com/2152/City-Council"
+    ],
+    [
+      "TX",
+      "census:176266",
+      "city",
+      "Cleveland city",
+      "https://www.clevelandtexas.com/143/city-council"
+    ],
+    [
+      "TX",
+      "census:113583",
+      "city",
+      "Coppell city",
+      "https://www.coppelltx.gov/702/Mayor-City-Council"
+    ],
+    ["TX", "census:113576", "city", "Dalhart city", "https://www.dalharttx.gov/225/city-council"],
+    [
+      "TX",
+      "census:135096",
+      "city",
+      "Danbury city",
+      "https://www.danburytx.gov/city-council/pages/elected-officials"
+    ],
+    [
+      "TX",
+      "census:135160",
+      "city",
+      "Dickinson city",
+      "https://www.dickinsontexas.gov/133/City-Council"
+    ],
+    ["TX", "census:135124", "city", "Eden city", "https://www.edentexas.com/citycouncil"],
+    [
+      "TX",
+      "census:113634",
+      "city",
+      "Edinburg city",
+      "https://cityofedinburg.com/government/mayor_and_city_council/mayor_and_city_council_members.php"
+    ],
+    [
+      "TX",
+      "census:176055",
+      "city",
+      "Fairview town",
+      "https://www.fairviewtexas.org/government/town-council.html"
+    ],
+    [
+      "TX",
+      "census:135297",
+      "city",
+      "Florence city",
+      "https://www.florencetex.com/1207/city-council"
+    ],
+    ["TX", "census:194819", "city", "Fredericksburg city", "https://www.fbgtx.org/84/city-council"],
+    [
+      "TX",
+      "census:176154",
+      "city",
+      "Gladewater city",
+      "https://cityofgladewater.com/electedofficials"
+    ],
+    [
+      "TX",
+      "census:209636",
+      "city",
+      "Grand Saline city",
+      "https://www.grandsalinetx.gov/city-council"
+    ],
+    [
+      "TX",
+      "census:135104",
+      "city",
+      "Granite Shoals city",
+      "https://www.graniteshoals.org/174/city-council"
+    ],
+    [
+      "TX",
+      "census:205461",
+      "city",
+      "Hillsboro city",
+      "https://www.hillsborotx.org/government/city_council/index.php"
+    ],
+    ["TX", "census:135165", "city", "Howe town", "https://cityofhowetx.gov/electedofficials"],
+    [
+      "TX",
+      "census:113693",
+      "city",
+      "Hudson Oaks city",
+      "https://www.hudsonoaks.com/government/elected-officials"
+    ],
+    [
+      "TX",
+      "census:135097",
+      "city",
+      "Iowa Colony village",
+      "https://www.iowacolonytx.gov/174/city-council"
+    ],
+    [
+      "TX",
+      "census:135202",
+      "city",
+      "Jacksboro city",
+      "https://www.cityofjacksboro.com/136/city-council"
+    ],
+    [
+      "TX",
+      "census:175973",
+      "city",
+      "Jourdanton city",
+      "https://jourdantontexas.org/2157/city-council"
+    ],
+    ["TX", "census:135212", "city", "Junction city", "https://cityofjunction.com/officials.html"],
+    ["TX", "census:176088", "city", "Justin city", "https://www.cityofjustin.com/202/city-council"],
+    ["TX", "census:187660", "city", "Kemah city", "https://www.kemahtx.gov/157/mayor-city-council"],
+    ["TX", "census:113613", "city", "Kilgore city", "https://cityofkilgore.com/249/city-council"],
+    [
+      "TX",
+      "census:212232",
+      "city",
+      "Kyle city",
+      "https://www.cityofkyle.gov/city-hall/mayor-and-council"
+    ],
+    ["TX", "census:202637", "city", "Lake Worth city", "https://www.lakeworthtx.org/city-council"],
+    [
+      "TX",
+      "census:209622",
+      "city",
+      "Lindale city",
+      "https://www.lindaletx.gov/193/city-council-mayor"
+    ],
+    [
+      "TX",
+      "census:209595",
+      "city",
+      "Littlefield city",
+      "https://littlefieldtexas.net/192/city-council"
+    ],
+    [
+      "TX",
+      "census:176338",
+      "city",
+      "Livingston city",
+      "https://www.cityoflivingston-tx.com/148/city-council"
+    ],
+    ["TX", "census:135227", "city", "Llano city", "https://www.cityofllano.com/280/Mayor-Council"],
+    [
+      "TX",
+      "census:194824",
+      "city",
+      "Longview city",
+      "https://www.longviewtexas.gov/2198/City-Council"
+    ],
+    ["TX", "census:187638", "city", "Lytle city", "https://www.lytletx.org/100/city-council"],
+    ["TX", "census:113706", "city", "Mathis city", "https://cityofmathis.com/240/city-council"],
+    ["TX", "census:209558", "city", "Melissa city", "https://cityofmelissa.com/202/City-Council"],
+    ["TX", "census:176198", "city", "Mission city", "https://missiontexas.us/160/City-Council"],
+    ["TX", "census:194129", "city", "Murphy city", "https://murphytx.org/1961/city-council"],
+    [
+      "TX",
+      "census:176398",
+      "city",
+      "Mustang Ridge city",
+      "https://www.mustangridgetx.gov/citycouncil"
+    ],
+    ["TX", "census:205474", "city", "Nacogdoches city", "https://nactx.us/838/City-Council"],
+    [
+      "TX",
+      "census:176131",
+      "city",
+      "Needville city",
+      "https://www.cityofneedville.com/city-council"
+    ],
+    [
+      "TX",
+      "census:135137",
+      "city",
+      "Northlake town",
+      "https://www.town.northlake.tx.us/219/town-council"
+    ],
+    ["TX", "census:205450", "city", "Ovilla city", "https://www.cityofovilla.org/58/city-council"],
+    [
+      "TX",
+      "census:176148",
+      "city",
+      "Pampa city",
+      "https://www.cityofpampa.org/government/local/mayor_commission/index.php"
+    ],
+    [
+      "TX",
+      "census:113719",
+      "city",
+      "Pelican Bay city",
+      "https://cityofpelicanbay.com/1198/city-council"
+    ],
+    [
+      "TX",
+      "census:205488",
+      "city",
+      "Pflugerville city",
+      "https://www.pflugervilletx.gov/178/city-council-mayor"
+    ],
+    [
+      "TX",
+      "census:135082",
+      "city",
+      "Pleasanton city",
+      "https://www.pleasantontx.gov/government/city_council/index.php"
+    ],
+    ["TX", "census:176054", "city", "Princeton city", "https://princetontx.gov/286/City-Council"],
+    [
+      "TX",
+      "census:187700",
+      "city",
+      "Rhome city",
+      "https://www.cityofrhome.com/city_government/mayor___council.php"
+    ],
+    ["TX", "census:202630", "city", "Robinson city", "https://robinsontexas.org/212/city-council"],
+    [
+      "TX",
+      "census:176349",
+      "city",
+      "Royse City city",
+      "https://www.roysecity.com/223/city-council"
+    ],
+    ["TX", "census:135136", "city", "Sanger city", "https://www.sangertexas.org/282/city-council"],
+    [
+      "TX",
+      "census:113717",
+      "city",
+      "Sansom Park city",
+      "https://www.sansompark.org/2147/city-council"
+    ],
+    [
+      "TX",
+      "census:176082",
+      "city",
+      "Seagoville city",
+      "https://seagoville.us/119/mayor-city-council"
+    ],
+    [
+      "TX",
+      "census:175993",
+      "city",
+      "Selma city",
+      "https://www.ci.selma.tx.us/149/mayor-city-council"
+    ],
+    ["TX", "census:135228", "city", "Shallowater city", "https://shallowatertx.us/mayor-council"],
+    [
+      "TX",
+      "census:113681",
+      "city",
+      "Shenandoah city",
+      "https://www.shenandoahtx.us/220/city-council"
+    ],
+    ["TX", "census:209616", "city", "Sinton city", "https://www.sintontexas.org/2151/city-council"],
+    [
+      "TX",
+      "census:113542",
+      "city",
+      "Smithville city",
+      "https://www.ci.smithville.tx.us/189/city-council"
+    ],
+    ["TX", "census:191600", "city", "South Padre Island town", "https://www.myspi.org/council"],
+    [
+      "TX",
+      "census:135179",
+      "city",
+      "Spring Valley Village city",
+      "https://springvalleytx.com/157/city-council"
+    ],
+    [
+      "TX",
+      "census:187641",
+      "city",
+      "St. Hedwig town",
+      "https://sainthedwigcity.com/leadership/city_council/index.php"
+    ],
+    [
+      "TX",
+      "census:205486",
+      "city",
+      "The Hills village",
+      "https://www.villageofthehills.org/2144/mayor-and-city-council"
+    ],
+    [
+      "TX",
+      "census:135170",
+      "city",
+      "Todd Mission city",
+      "https://toddmissiontx.gov/government/city-council"
+    ],
+    [
+      "TX",
+      "census:191612",
+      "city",
+      "Weslaco city",
+      "https://weslacotx.gov/government/office_of_the_mayor/index.php"
+    ],
+    [
+      "TX",
+      "census:135233",
+      "city",
+      "West city",
+      "https://www.cityofwest.com/city-administration/city-leadership"
+    ],
+    [
+      "TX",
+      "census:194132",
+      "city",
+      "Westlake town",
+      "https://www.westlake-tx.org/148/town-council"
+    ],
+    [
+      "TX",
+      "census:176382",
+      "city",
+      "Westworth Village city",
+      "https://www.cityofwestworth.com/1227/city-council"
+    ],
+    [
+      "TX",
+      "census:205472",
+      "city",
+      "Willis city",
+      "https://www.ci.willis.tx.us/86/mayor-city-council"
+    ],
+    [
+      "TX",
+      "census:194901",
+      "city",
+      "Wimberley city",
+      "https://www.cityofwimberley.com/245/City-Council"
+    ],
+    [
+      "TX",
+      "census:176276",
+      "city",
+      "Wolfforth city",
+      "https://www.wolfforthtx.us/government/city_council.php"
+    ],
+    [
+      "VT",
+      "census:209680",
+      "township",
+      "Brookline town",
+      "https://brooklinevt.com/elected-town-officers/"
+    ],
+    [
+      "VT",
+      "census:205558",
+      "township",
+      "Granby town",
+      "https://www.granbyvt.gov/committees-boards-and-elected-officers"
+    ],
+    [
+      "VT",
+      "census:135972",
+      "township",
+      "Rochester town",
+      "https://rochestervermont.org/officials/"
+    ],
+    [
+      "VT",
+      "census:114434",
+      "township",
+      "Royalton town",
+      "https://www.royaltonvt.gov/government/select_board.php"
+    ],
+    [
+      "VT",
+      "census:211471",
+      "township",
+      "Sandgate town",
+      "https://sandgatevermont.org/elected_officers/"
+    ],
+    [
+      "VT",
+      "census:114407",
+      "township",
+      "Starksboro town",
+      "https://www.starksborovt.org/selectboard"
+    ],
+    [
+      "VT",
+      "census:114431",
+      "township",
+      "Wardsboro town",
+      "https://wardsborovt.gov/town-officials/"
+    ],
+    [
+      "VT",
+      "census:140625",
+      "township",
+      "Waterford town",
+      "https://www.waterfordvt.gov/selectboard.html"
+    ],
+    [
+      "WA",
+      "census:176792",
+      "county",
+      "Asotin County",
+      "https://www.asotincountywa.gov/164/Commissioners"
+    ],
+    [
+      "WA",
+      "census:114606",
+      "county",
+      "Columbia County",
+      "https://www.columbiaco.com/205/Board-of-County-Commissioners"
+    ],
+    [
+      "WA",
+      "census:176872",
+      "city",
+      "Arlington city",
+      "https://www.arlingtonwa.gov/396/City-Council"
+    ],
+    [
+      "WA",
+      "census:176847",
+      "city",
+      "Bainbridge Island city",
+      "https://bainbridgewa.gov/217/City-Council"
+    ],
+    [
+      "WA",
+      "census:136125",
+      "city",
+      "Buckley city",
+      "https://www.cityofbuckley.com/250/City-Council"
+    ],
+    [
+      "WA",
+      "census:194191",
+      "city",
+      "Carbonado town",
+      "https://www.carbonado.org/government/electedofficials"
+    ],
+    [
+      "WA",
+      "census:176887",
+      "city",
+      "Cathlamet town",
+      "https://www.townofcathlamet.com/elected-officials-1"
+    ],
+    [
+      "WA",
+      "census:176881",
+      "city",
+      "Chewelah city",
+      "https://www.cityofchewelah.org/1290/City-Council"
+    ],
+    [
+      "WA",
+      "census:176817",
+      "city",
+      "Dayton city",
+      "https://www.daytonwa.com/168/City-Council-Members"
+    ],
+    [
+      "WA",
+      "census:194187",
+      "city",
+      "Des Moines city",
+      "https://www.desmoineswa.gov/your_government/city_council"
+    ],
+    [
+      "WA",
+      "census:209741",
+      "city",
+      "Edmonds city",
+      "https://edmondswa.gov/government/city_council"
+    ],
+    [
+      "WA",
+      "census:136101",
+      "city",
+      "Kennewick city",
+      "https://www.go2kennewick.com/531/City-Council"
+    ],
+    ["WA", "census:114632", "city", "Lake Forest Park city", "https://www.cityoflfp.gov/115/Mayor"],
+    [
+      "WA",
+      "census:176876",
+      "city",
+      "Lake Stevens city",
+      "https://www.lakestevenswa.gov/320/Council-Members"
+    ],
+    ["WA", "census:114636", "city", "Napavine city", "https://www.cityofnapavine.com/citycouncil"],
+    ["WA", "census:209727", "city", "North Bend city", "https://northbendwa.gov/74/City-Council"],
+    ["WA", "census:114622", "city", "Oak Harbor city", "https://oakharbor.gov/466/City-Council"],
+    ["WA", "census:114612", "city", "Prosser city", "https://cityofprosser.com/council"],
+    ["WA", "census:205586", "city", "Rock Island city", "https://www.rockislandwa.gov/citycouncil"],
+    ["WA", "census:114645", "city", "Rockford town", "https://rockfordwa.com/mayor-council.html"],
+    [
+      "WA",
+      "census:209739",
+      "city",
+      "Steilacoom town",
+      "https://townofsteilacoom.org/170/Mayor-Town-Council"
+    ],
+    [
+      "WA",
+      "census:176857",
+      "city",
+      "Twisp town",
+      "https://www.townoftwisp.com/government/town_council/index.php"
+    ],
+    [
+      "WA",
+      "census:194194",
+      "city",
+      "Yelm city",
+      "https://ci.yelm.wa.us/government/city_council/index.php"
+    ]
+  ]
+}

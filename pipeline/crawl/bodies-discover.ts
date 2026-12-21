@@ -8,6 +8,7 @@
 // CivicClerk) is recorded and never requested (D-331). Every request is a crawl-class call through
 // the run's fetcher; nothing passes a challenge or a sign-in page. Rows hold no person's name,
 // email address, phone number or street address; logs hold counts only.
+import { activeDirectoryPaths, directoryPath } from '../lib/body-paths.ts';
 import { load } from 'cheerio';
 import { BJurisdictionSchema, IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
@@ -162,6 +163,8 @@ export type CandidatePage = { readonly url: string; readonly role: GoverningBody
 export type SiteCandidate = {
   readonly url: string;
   readonly found_via: BodyFoundVia;
+  /** Optional navigation hint for a verified, unique unit website. Never a named page. */
+  readonly directory?: string;
   /** Pages the source names for the body; each joins a kept site's body when its host may. */
   readonly pages?: readonly CandidatePage[];
 };
@@ -330,6 +333,7 @@ export function planBodyUnits(
   legistar: readonly LegistarDiscoveryClient[],
   extra: ReadonlyMap<string, readonly SiteCandidate[]>,
 ): readonly BodyUnit[] {
+  const paths = activeDirectoryPaths(state, jurisdictions);
   const clients = new Map<string, string>();
   for (const client of legistar) {
     if (client.state === state && client.answer === 'ok' && !clients.has(client.jurisdiction)) {
@@ -343,7 +347,14 @@ export function planBodyUnits(
     if (!BodyUnitKeySchema.safeParse(unit.source_key).success) continue;
     const facts = listing.get(unit.source_key.slice('census:'.length)) ?? null;
     const raw: SiteCandidate[] = [];
-    if (unit.website !== null) raw.push({ url: unit.website, found_via: 'unit_website' });
+    if (unit.website !== null) {
+      const directory = paths.get(unit.source_key);
+      raw.push({
+        url: unit.website,
+        found_via: 'unit_website',
+        ...(directory ? { directory } : {}),
+      });
+    }
     const listed = facts?.web_address == null ? null : websiteRequestUrl(facts.web_address);
     if (listed !== null) raw.push({ url: listed, found_via: 'census_listing' });
     const client = clients.get(unit.source_key);
@@ -714,7 +725,15 @@ export function classifyPage(page: {
   if ((MEETINGS_STRONG.test(text) && !other) || (MEETINGS_WEAK.test(text) && body)) {
     return { role: 'meetings', score };
   }
-  if ((member && body) || (TITLE_PLURALS.test(stripped) && !other)) {
+  if (
+    (member && body) ||
+    (TITLE_PLURALS.test(stripped) && !other) ||
+    (!other &&
+      /\belected\s+officials\b/iu.test(text) &&
+      !/\b(?:former|past|prior|historical|candidates?|archive|legislation|recall|lobbying|guide|training|handbook|ethics)\b/iu.test(
+        text,
+      ))
+  ) {
     return { role: 'members', score };
   }
   // A member's title alone ("Commissioner <name>") is not the body's page.
@@ -828,6 +847,7 @@ type Answer =
   | {
       readonly kind: 'page';
       readonly finalUrl: string;
+      readonly status: number;
       readonly html: string | null;
       readonly bytes: Uint8Array | null;
       readonly contentType: string | null;
@@ -883,7 +903,14 @@ async function request(
     bytes !== null && HTML_TYPE.test(result.contentType?.trim() ?? '')
       ? decodeHtml(bytes, result.contentType)
       : null;
-  return { kind: 'page', finalUrl: result.finalUrl, html, bytes, contentType: result.contentType };
+  return {
+    kind: 'page',
+    status: result.status,
+    finalUrl: result.finalUrl,
+    html,
+    bytes,
+    contentType: result.contentType,
+  };
 }
 
 /** What discovery reads besides the units. */
@@ -993,6 +1020,7 @@ async function walkSite(
   home: { readonly url: string; readonly html: string },
   bounds: SiteBounds,
   budget: Budget,
+  directory?: string,
 ): Promise<{
   readonly pages: readonly FoundPage[];
   readonly platformLinks: readonly FoundPage[];
@@ -1029,8 +1057,10 @@ async function walkSite(
     return out.sort(byRank);
   };
   const walk = { stopped: false };
+  const attempted = new Set<string>([home.url]);
   const open = async (link: Link & { depth: number }) => {
     budget.remaining -= 1;
+    attempted.add(link.url);
     const answer = await request(ctx, state, link.url, follow);
     if (answer.kind === 'refused') {
       if (answer.result !== 'unreachable' && answer.result !== 'excluded') walk.stopped = true;
@@ -1055,6 +1085,48 @@ async function walkSite(
   for (const link of depth2.sort(byRank)) {
     if (budget.remaining < 1 || walk.stopped) break;
     await open(link);
+  }
+  // A validated home sometimes hides its roster behind script navigation. Only use
+  // spare requests, never repeat a failed visit or trust a suggested path as a role.
+  if (
+    directory &&
+    !walk.stopped &&
+    budget.remaining >= 1 &&
+    !attempted.has(directory) &&
+    !pages.some((p) => p.url === directory || classifyPage(p)?.role === 'members') &&
+    directoryPath(directory) &&
+    follow(directory) &&
+    new URL(directory).origin === new URL(home.url).origin
+  ) {
+    budget.remaining--;
+    const found = await request(ctx, state, directory, () => false);
+    if (
+      found.kind === 'page' &&
+      found.status === 200 &&
+      found.finalUrl === directory &&
+      found.html
+    ) {
+      const header = load(found.html)('h1')
+        .first()
+        .text()
+        .replace(/\s+/gu, ' ')
+        .trim()
+        .slice(0, ANCHOR_MAX);
+      const title = pageTitle(found.html);
+      const words = header + ' ' + (title ?? '');
+      // Establish the page role from live, visible publishing context alone.
+      const visible = classifyPage({ title, anchor: header, url: new URL('/', directory).href });
+      if (
+        !NOT_THE_BODY.test(words) &&
+        !/\b(?:archive|former|history|past|candidate|sign in|not found|login|error|404)\b/iu.test(
+          words,
+        ) &&
+        (visible?.role === 'members' || visible?.role === 'home')
+      ) {
+        const page = { url: directory, title, anchor: header, depth: 2 };
+        if (classifyPage(page)?.role === visible.role) pages.push(page);
+      }
+    }
   }
   return { pages, platformLinks, linkHosts };
 }
@@ -1240,7 +1312,14 @@ export async function discoverUnit(
     const walked =
       candidate.found_via === 'legistar'
         ? { pages: [], platformLinks: [], linkHosts: new Set<string>([host]) }
-        : await walkSite(ctx, state, home, bounds, budget);
+        : await walkSite(
+            ctx,
+            state,
+            home,
+            bounds,
+            budget,
+            candidate.found_via === 'unit_website' ? candidate.directory : undefined,
+          );
     const named = [...(candidate.pages ?? []), ...unit.legistarPages].filter((page) => {
       const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
       return (
