@@ -55,6 +55,24 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
+  // The term changes for Maryland's executives and legislators happen a week apart.
+  // Item 1A(4) of the 2022 Assembly resolution covers the days before the 2027 term.
+  [
+    'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf',
+    { from: '2026-01-01', through: '2027-01-12', series: 'md-legislature' },
+  ],
+  [
+    'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/2026-Report-of-the-General-Assembly-Compensation-Commission.pdf',
+    { from: '2027-01-13', through: '2027-12-31', series: 'md-legislature' },
+  ],
+  [
+    'https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf',
+    { from: '2026-01-18', through: '2027-01-19', series: 'md-executives' },
+  ],
+  [
+    'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_1_sj0001f.pdf',
+    { from: '2027-01-20', through: '2028-01-19', series: 'md-executives' },
+  ],
   // Maryland JR 2, page 2, has new judicial columns every July.
   [
     'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf',

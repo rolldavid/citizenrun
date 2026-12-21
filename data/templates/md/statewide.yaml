@@ -92,6 +92,13 @@ statewide:
       source_url: 'https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf'
       quote: 'For the fourth year, $195,000; and'
       citation: 'Md. Const. art. II, § 21A; Joint Resolution 4 of 2022 (the salaries for the term beginning January 18, 2023)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 19500000
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_1_sj0001f.pdf'
+      quote: 'For the first year, $195,000; For the second year, $202,000;'
+      citation: 'Maryland Joint Resolution 1 of 2026, enacted March 13, 2026 under Md. Const. art. II, § 21A(d). Governor, first year of term beginning January 20, 2027.'
     pay_range: null
     benefits: null
     eligibility:
@@ -164,6 +171,13 @@ statewide:
       source_url: 'https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf'
       quote: 'For the fourth year, $175,000; and be it further'
       citation: 'Md. Const. art. II, § 21A; Joint Resolution 4 of 2022 (the salaries for the term beginning January 18, 2023)'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_1_sj0001f.pdf'
+      quote: 'Lieutenant Governor For the first year, $175,000;'
+      citation: 'Maryland Joint Resolution 1 of 2026, enacted March 13, 2026 under Md. Const. art. II, § 21A(d). Lieutenant Governor, first year of term beginning January 20, 2027.'
     pay_range: null
     benefits: null
     eligibility:
@@ -432,6 +446,11 @@ statewide:
     district: null
     wikidata_position: null
     roster_url: null
+# The last 2022 rate runs into the following January (Item 1A(4), PDF p. 35).
+# https://mgaleg.maryland.gov/Pubs/Other/2022-Report-of-the-General-Assembly-Compensation-Commission.pdf
+# The 2026 final status index, pp. 27 and 53, records no joint reduction of
+# General Assembly member pay. The separate resolutions cover judges and executives.
+# https://mgaleg.maryland.gov/Pubs/LegisLegal/2026RS_Final%20Status%20Index.pdf
 legislature:
   - office_type: 'state-senate'
     title: 'State Senator, District {label}'
@@ -469,7 +488,14 @@ legislature:
       period: 'year'
       source_url: 'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf'
       quote: 'Item 1A – Members 2023 52,343 2024 54,437 2025 55,526 2026 56,636'
-      citation: 'Md. Const. art. III, § 15(2); General Assembly Compensation Commission, 2022 Resolution, Item 1A'
+      citation: 'Md. Const. art. III, § 15(3), General Assembly Compensation Commission, 2022 Resolution, Item 1A(4), ordinary member rate through January 12, 2027.'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 5762700
+      period: 'year'
+      source_url: 'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/2026-Report-of-the-General-Assembly-Compensation-Commission.pdf'
+      quote: 'Each member of the General Assembly, except the President of the Senate and the Speaker of the House of Delegates, shall receive an annual salary as follows, payable in twelve monthly installments each year: (1) Fifty–seven thousand six hundred twenty–seven dollars ($57,627) during calendar year 2027;'
+      citation: 'Md. Const. art. III, § 15(3), General Assembly Compensation Commission, 2026 Resolution, Item 1A(1). Ordinary member rate from January 13 through December 31, 2027.'
     schedule: 'md_gubernatorial'
     track_set: 'md_partisan'
     powers: []
@@ -598,7 +624,14 @@ legislature:
       period: 'year'
       source_url: 'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf'
       quote: 'Item 1A – Members 2023 52,343 2024 54,437 2025 55,526 2026 56,636'
-      citation: 'Md. Const. art. III, § 15(2); General Assembly Compensation Commission, 2022 Resolution, Item 1A'
+      citation: 'Md. Const. art. III, § 15(3), General Assembly Compensation Commission, 2022 Resolution, Item 1A(4), ordinary member rate through January 12, 2027.'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 5762700
+      period: 'year'
+      source_url: 'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/2026-Report-of-the-General-Assembly-Compensation-Commission.pdf'
+      quote: 'Each member of the General Assembly, except the President of the Senate and the Speaker of the House of Delegates, shall receive an annual salary as follows, payable in twelve monthly installments each year: (1) Fifty–seven thousand six hundred twenty–seven dollars ($57,627) during calendar year 2027;'
+      citation: 'Md. Const. art. III, § 15(3), General Assembly Compensation Commission, 2026 Resolution, Item 1A(1). Ordinary member rate from January 13 through December 31, 2027.'
     schedule: 'md_gubernatorial'
     track_set: 'md_partisan'
     powers: []
