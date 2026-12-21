@@ -205,7 +205,7 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
   it('each file parses with its state and the entry count the record lists', () => {
     expect(file('FL').entries).toHaveLength(9);
     expect(file('OH').entries).toHaveLength(13);
-    expect(file('CO').entries).toHaveLength(34);
+    expect(file('CO').entries).toHaveLength(38);
     // Only the five Superior Court scopes documented in the Legislative Analyst's schedule.
     expect(file('CA').entries.map((row) => row.key)).toEqual([
       'superior-court-san-francisco',
@@ -440,6 +440,114 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
       }
     },
   );
+
+  it('uses the enacted FY 2026-27 Colorado judicial column for the exact full-time courts', () => {
+    const statute = file('CO')
+      .entries.filter((e) => e.key.startsWith('co-judicial-'))
+      .map((entry) =>
+        StatutePayRowSchema.parse({
+          ...entry,
+          state: 'CO',
+          grounded: {
+            pay: { grounded: true, reason: 'grounded', checked_at: '2026-12-20T00:00:00.000Z' },
+          },
+        }),
+      );
+    const rate = (
+      key: string,
+      type = 'trial-judge',
+      day = '2026-12-20',
+      state = 'CO',
+      rows = statute,
+    ) =>
+      officePay({
+        office: office({
+          jurisdiction_kind: 'state',
+          jurisdiction_key: 'state:' + state,
+          office_type_id: type,
+          template_key: key,
+        }),
+        template: [],
+        county: null,
+        inputs: { statute: rows, register: [] },
+        now: new Date(day),
+      });
+    expect(rate('supreme-court-justice', 'state-appellate-judge').columns.pay_annual_cents).toBe(
+      22_130_200,
+    );
+    expect(rate('court-of-appeals-judge', 'state-appellate-judge').columns.pay_annual_cents).toBe(
+      21_253_500,
+    );
+    const courts = [
+      ...Array.from({ length: 23 }, (_, i) => 'district-court-judge-' + String(i + 1)),
+      'denver-probate-court-judge',
+      'denver-juvenile-court-judge',
+    ];
+    for (const key of courts) {
+      const result = rate(key);
+      expect(result.columns.pay_annual_cents, key).toBe(20_376_800);
+      expect(result.meta['pay_amount_cents']?.rule_citation).toContain(
+        'FY 2026-27 annual base rounded to whole dollars',
+      );
+      expect(result.conflicts).toEqual([]);
+    }
+    // C.R.S. 13-6-201(2)(b) supplies the Class B list expressly incorporated by 13-30-103(1)(j).
+    for (const county of [
+      'Adams',
+      'Arapahoe',
+      'Boulder',
+      'Douglas',
+      'Eagle',
+      'El Paso',
+      'Fremont',
+      'Garfield',
+      'Jefferson',
+      'La Plata',
+      'Larimer',
+      'Mesa',
+      'Montezuma',
+      'Montrose',
+      'Pueblo',
+      'Summit',
+      'Weld',
+      'Broomfield',
+    ]) {
+      const key = 'county-court-judge-' + county.toLowerCase().replace(' ', '-');
+      expect(rate(key).columns.pay_annual_cents, key).toBe(19_500_100);
+    }
+    for (const key of [
+      'district-court-judge-24',
+      'district-court-judge-01',
+      'county-court-judge-weld-associate',
+      'county-court-judge-alamosa',
+      'county-court-judge-elbert',
+      'denver-county-court-judge',
+      'supreme-court-justice',
+      'chief-judge',
+    ]) {
+      expect(rate(key).columns.pay_annual_cents, key).toBeNull();
+    }
+    const firstCourt = 'district-court-judge-1';
+    for (const day of ['2026-06-30', '2026-07-01', '2027-06-30', '2027-07-01']) {
+      const expected = day === '2026-07-01' || day === '2027-06-30';
+      const result = rate(firstCourt, 'trial-judge', day);
+      expect(result.columns.pay_annual_cents !== null, day).toBe(expected);
+      expect(
+        cachedPayInForce(rate(firstCourt).meta['pay_amount_cents'], day, 20_376_800, 'trial-judge'),
+        day,
+      ).toBe(expected);
+    }
+    expect(rate(firstCourt, 'trial-judge', '2026-12-20', 'UT').columns.pay_annual_cents).toBeNull();
+    expect(
+      rate(
+        firstCourt,
+        'trial-judge',
+        '2026-12-20',
+        'CO',
+        statute.map((row) => ({ ...row, grounded: {} })),
+      ).columns.pay_annual_cents,
+    ).toBeNull();
+  });
 
   it('checks the effective term and the exact template on reused Colorado schedules', () => {
     const item = entry('CO', 'co-county-officers-iv-a');

@@ -753,3 +753,92 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Metropolitan, park and recreation and ambulance districts (Special District Act boards); the board sets its directors pay within this cap.'
+
+  # The JBC briefing for the *next* budget reprints the enacted FY 2026-27
+  # judicial appropriation (HB 26-1410, pp. 144-145, footnote 53). Use
+  # its last salary column. The current authorized schedule is in whole
+  # dollars. Chief positions are not separately elected or retained here.
+  - key: 'co-judicial-supreme'
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22130200
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf'
+      quote: &co-judicial-schedule "In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001 Funding is also provided in the Long Bill to maintain the salary of the State Public Defender at the level of an associate judge of the Court of Appeals and to maintain the salaries of the Alternate Defense Counsel, the Executive Director of the Office of the Child's Representative, and the Executive Director of the Office of the Respondent Parents’ Counsel at the level of a district court judge. Comment: This footnote specifies salaries as defined in statute for FY 2026-27."
+      citation: 'C.R.S. 13-30-104(3). Associate supreme court justice. HB 26-1410, footnote 53. FY 2026-27 annual base rounded to whole dollars, July 1, 2026 through June 30, 2027. JBC staff, Dec 14, 2026, PDF page 58.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Ordinary justice rate. The chief justice has a separate rate.'
+  - key: 'co-judicial-appeals'
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^court-of-appeals-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21253500
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf'
+      quote: *co-judicial-schedule
+      citation: 'C.R.S. 13-30-104(3). Associate court of appeals judge. HB 26-1410, footnote 53. FY 2026-27 annual base rounded to whole dollars, July 1, 2026 through June 30, 2027. JBC staff, Dec 14, 2026, PDF page 58.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Ordinary judge rate. The chief judge has a separate rate.'
+  - key: 'co-judicial-district'
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^(district-court-judge-([1-9]|1[0-9]|2[0-3])|denver-(juvenile|probate)-court-judge)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20376800
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf'
+      quote: *co-judicial-schedule
+      citation: 'C.R.S. 13-30-104(3). District, Denver juvenile and Denver probate judges. HB 26-1410, footnote 53. FY 2026-27 annual base rounded to whole dollars, July 1, 2026 through June 30, 2027. JBC staff, Dec 14, 2026, PDF page 58.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'District courts and the two named Denver courts only. Denver County Court is separately paid under local ordinances.'
+  - key: 'co-judicial-class-b'
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: 'state'
+      template_key_pattern: '^county-court-judge-(adams|arapahoe|boulder|broomfield|douglas|eagle|el-paso|fremont|garfield|jefferson|la-plata|larimer|mesa|montezuma|montrose|pueblo|summit|weld)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19500100
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf'
+      quote: *co-judicial-schedule
+      citation: 'C.R.S. 13-30-104(3). Full-time Class B county judges. C.R.S. 13-6-201(2)(b), 13-6-204(1), 13-30-103(1)(j). HB 26-1410, footnote 53. FY 2026-27 annual base rounded to whole dollars, July 1, 2026 through June 30, 2027. JBC staff, Dec 14, 2026, PDF page 58.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'C.R.S. 13-30-103(1)(i), (j) and (l) distinguish Denver, Class B and workload-based compensation. Excludes Class C and D, assistant and associate judges. https://olls.info/crs/crs2026-title-13.htm'

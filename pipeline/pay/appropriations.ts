@@ -39,6 +39,12 @@ export const CO_COUNTIES =
 const SCHEDULES = new Map<string, PayPeriod>([
   // Colorado Table 1 covers new county terms, not sitting officials' payroll.
   // SB 26-092 changed county assignments on August 12, 2026.
+  // Enacted HB 26-1410, Judicial Department, footnote 53, reprinted
+  // in the Dec 14 JBC briefing under the FY 2026-27 salary column.
+  [
+    'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   [CO_PREVIOUS_COUNTIES, { from: '2026-01-01', through: '2026-08-11' }],
   [CO_COUNTIES, { from: '2026-08-12', through: '2027-12-31' }],
   // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
