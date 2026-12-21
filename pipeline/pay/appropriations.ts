@@ -55,6 +55,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   [CO_PREVIOUS_COUNTIES, { from: '2026-01-01', through: '2026-08-11' }],
   [CO_COUNTIES, { from: '2026-08-12', through: '2027-12-31' }],
+  // Wyoming LSO Table 2 reports current salaries as of the October memo.
+  // Recheck before FY 2028. The higher proposed row is not an effective schedule.
+  [
+    'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4',
+    { from: '2026-10-02', through: '2027-06-30' },
+  ],
   // Montana's salary survey specifies a new-pay column and a biennial
   // period independent of the survey year and the individual office term.
   [

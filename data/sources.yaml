@@ -18451,6 +18451,23 @@
   schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
   fetch_class: crawl
 
+- id: wy-lso-judicial-salaries
+  kind: crawl_host
+  name: 'Wyoming judicial and district attorney salary table'
+  publisher: 'Wyoming Legislative Service Office'
+  url: https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf
+  terms_url: https://www.wyoleg.gov/Legislature/disclaimer
+  terms_read_on: 2026-12-21
+  basis: 'Public legislative fiscal analysis, cited as an informational salary schedule. Link to the original table and credit the Legislative Service Office.'
+  licence_spdx: null
+  attribution: 'Wyoming Legislative Service Office, Budget and Fiscal Division'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WY
+  notes: 'October 2, 2026, Table 2 on p. 4. Use only the Current salary row. Exclude proposed raises, benefits, fiscal costs and the estimates in Table 3. The same publisher hosts W.S. 9-1-802(c) in title09.pdf.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: wy-finance-statute
   kind: crawl_host
   name: 'Wyoming campaign finance reporting statutes'
