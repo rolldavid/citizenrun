@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { alRules } from '@citizenrun/rules/states/al';
 import { alCourtsPart } from '@citizenrun/rules/states/al/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
@@ -19,7 +20,7 @@ import type { OfficeEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -486,5 +487,243 @@ describe('Alabama courts family', () => {
     expect(rows(JEFFERSON, 'Jefferson County Probate Judge', '2024-11-05')).toEqual([
       ['general', null, 'independent', '2024-03-05', '17:00', 'the judge of probate'],
     ]);
+  });
+});
+
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'al');
+const CODE = 'https://alison.legislature.state.al.us/code-of-alabama?section=';
+const CONSTITUTION =
+  'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf';
+
+type PowerRow = [string, number];
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Alabama statute pass, court', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: alRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's entries of this family's types. */
+  function courtEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    return only(courtEntries().filter((e) => e.key === key));
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    return only(officesOf(merged, unit).filter((o) => o.title === title));
+  }
+
+  function powersOf(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // Circuit courts: every felony prosecution (12-11-30(2)); district courts: every misdemeanor
+  // prosecution (12-12-32(a)); both hear evictions within their jurisdictions (35-9A-461(b)).
+  const TRIAL: PowerRow[] = [
+    ['bail-and-sentencing', 3],
+    ['housing-court', 2],
+  ];
+  // The judge of probate: the county's chief elections official (17-1-3(b)) and one of the three
+  // members of the board that appoints the poll officials (17-8-1(a)).
+  const PROBATE: PowerRow[] = [
+    ['election-administration', 2],
+    ['poll-worker-appointments', 2],
+  ];
+
+  const CASES: [unit: string, title: string, key: string, powers: PowerRow[]][] = [
+    [STATE, 'Circuit Judge, 19th Judicial Circuit', 'circuit-judge-circuit-19', TRIAL],
+    [STATE, 'Circuit Judge, 4th Judicial Circuit', 'circuit-judge-circuit-4', TRIAL],
+    [STATE, 'Circuit Judge, 10th Judicial Circuit', 'circuit-judge-circuit-10', TRIAL],
+    [AUTAUGA, 'Autauga County District Judge', 'district-judge', TRIAL],
+    [MADISON, 'Madison County District Judge', 'district-judge-madison', TRIAL],
+    [
+      JEFFERSON,
+      'Jefferson County District Judge, Bessemer Division',
+      'district-judge-jefferson-bessemer',
+      TRIAL,
+    ],
+    [JEFFERSON, 'Jefferson County Probate Judge', 'probate-judge', PROBATE],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+      for (const power of written.powers) {
+        expect(power.source_url.startsWith(CODE), `${key} ${power.power}`).toBe(true);
+      }
+    }
+    expect(
+      powersOf(STATE, 'Circuit Judge, 10th Judicial Circuit')
+        .map((r) => [r.power_id, r.quote, r.source_url])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        'The circuit court shall have exclusive original jurisdiction of all felony prosecutions and of misdemeanor or ordinance violations which are lesser included offenses within a felony charge or which arise from the same incident as a felony charge',
+        `${CODE}12-11-30`,
+      ],
+      [
+        'housing-court',
+        'District courts and circuit courts, according to their respective established jurisdictions, shall have jurisdiction over eviction actions',
+        `${CODE}35-9A-461`,
+      ],
+    ]);
+    expect(
+      powersOf(MADISON, 'Madison County District Judge').find(
+        (r) => r.power_id === 'bail-and-sentencing',
+      )?.source_url,
+    ).toBe(`${CODE}12-12-32`);
+    // Every circuit and every district-judge entry of the fragment (the merged run keeps only the
+    // circuits of its saved units) carries the same grants, quoted the same.
+    const circuits = familyEntries().filter((e) => e.key.startsWith('circuit-judge-circuit-'));
+    expect(circuits).toHaveLength(41);
+    for (const circuit of circuits) {
+      expect(circuit.powers, circuit.key).toEqual(mergedEntry('circuit-judge-circuit-19').powers);
+    }
+    const districts = familyEntries().filter((e) => e.key.startsWith('district-judge'));
+    expect(districts).toHaveLength(7);
+    for (const district of districts) {
+      expect(district.powers, district.key).toEqual(mergedEntry('district-judge').powers);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The circuit and district judges' lists hold the type's two defaults, now with their quotes.
+    expect([...(defaults.get('trial-judge') ?? [])].sort(byPower)).toEqual(TRIAL);
+    // The judge of probate's list replaces them: the probate court has no criminal or eviction
+    // jurisdiction (Const. 144), so neither default is carried.
+    expect(
+      powersOf(JEFFERSON, 'Jefferson County Probate Judge')
+        .map((r) => [r.power_id, r.relevance])
+        .sort(byPower),
+    ).toEqual(PROBATE);
+    // The appellate courts: no default for the type and no power of the list in their
+    // jurisdiction sections, so no rows.
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    for (const key of [
+      'supreme-court-chief-justice',
+      'supreme-court-associate-justice',
+      'court-of-criminal-appeals-judge',
+      'court-of-civil-appeals-judge',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+    }
+    expect(powersOf(STATE, 'Chief Justice of the Supreme Court of Alabama')).toEqual([]);
+    expect(powersOf(STATE, 'Judge of the Alabama Court of Criminal Appeals')).toEqual([]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Autauga (01001) lies in the 19th circuit, whose five judges the state's office holds.
+    const set = only(
+      merged.template.template.county_sets.filter((s) => s.id === 'court-circuit-19'),
+    );
+    expect(set.counties).toContain('01001');
+    const office = mergedOffice(STATE, 'Circuit Judge, 19th Judicial Circuit');
+    expect([office.office_type_id, office.seats, office.term_years, office.district_key]).toEqual([
+      'trial-judge',
+      5,
+      6,
+      'county_union:AL:court-circuit-19',
+    ]);
+    // Bibb (01007) lies in the 4th circuit.
+    const fourth = only(
+      merged.template.template.county_sets.filter((s) => s.id === 'court-circuit-4'),
+    );
+    expect(fourth.counties).toContain('01007');
+    expect(mergedOffice(STATE, 'Circuit Judge, 4th Judicial Circuit').district_key).toBe(
+      'county_union:AL:court-circuit-4',
+    );
+  });
+
+  it('courts of one county are county offices', () => {
+    expect(
+      [
+        mergedOffice(JEFFERSON, 'Jefferson County Probate Judge'),
+        mergedOffice(MADISON, 'Madison County District Judge'),
+      ].map((o) => [o.office_type_id, o.seats, o.district_key]),
+    ).toEqual([
+      ['trial-judge', 1, 'tiger:county:01073'],
+      ['trial-judge', 5, 'tiger:county:01089'],
+    ]);
+  });
+
+  it("judges carry the judicial article's qualifications", () => {
+    for (const entry of familyEntries()) {
+      // Const. 155: no one is elected to a judicial office after reaching seventy.
+      const age = entry.eligibility.filter((e) => e.citation === 'Ala. Const. § 155');
+      expect(
+        age.map((e) => [e.kind, e.value, e.source_url]),
+        entry.key,
+      ).toEqual([['other', 'under the age of seventy when elected', CONSTITUTION]]);
+      // Const. 147: no judge practises law; no judge but a probate judge seeks a nonjudicial
+      // elective office or holds another office of public trust.
+      expect(
+        entry.job_restrictions.map((j) => [j.kind, j.citation]),
+        entry.key,
+      ).toEqual([
+        [
+          'outside_employment_ban',
+          entry.key === 'probate-judge' ? 'Ala. Const. § 147(a)' : 'Ala. Const. § 147(a), (b)',
+        ],
+      ]);
+    }
+  });
+
+  it('term starts the schema cannot state stay unset', () => {
+    // 12-2-1(a), 12-13-30 and Const. 153: terms run from the first Monday after the second
+    // Tuesday in January, a day the rule's shape cannot state. No court entry has a rule.
+    expect(familyEntries()).toHaveLength(53);
+    for (const entry of familyEntries()) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('no judge stands for retention', () => {
+    // Const. 152: all judges are elected; no court holds a retention vote.
+    for (const entry of familyEntries()) {
+      expect(entry.retention, entry.key).toBeNull();
+    }
+    const slugs = [STATE, AUTAUGA, BIBB, JEFFERSON, MADISON].flatMap((u) =>
+      officesOf(merged, u)
+        .filter((o) => FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id))
+        .map((o) => o.slug),
+    );
+    expect(slugs.length).toBeGreaterThan(0);
+    for (const slug of slugs) {
+      expect(
+        electionsOf(merged, slug).filter((e) => e.kind === 'retention'),
+        slug,
+      ).toEqual([]);
+    }
   });
 });
