@@ -46,6 +46,8 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const openShare = shareMenu.open;
   const shareSlug = detail?.slug ?? slug;
   const shareName = detail?.name ?? null;
+  // "Send in a message" hands this person to the recipient picker; a signed-in viewer only.
+  const sendInMessage = signedIn && detail !== undefined ? detail : null;
   const share = useCallback(() => {
     openShare(
       {
@@ -53,9 +55,16 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         url: publicPageUrl(`/c/${shareSlug}`),
         title: shareName ?? shareSlug,
       },
-      { feedOrigin },
+      {
+        feedOrigin,
+        extras: {
+          onRepost: null,
+          onShareToFollowers: null,
+          sendInMessage: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
+        },
+      },
     );
-  }, [feedOrigin, openShare, shareSlug, shareName]);
+  }, [feedOrigin, openShare, sendInMessage, shareSlug, shareName]);
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.
@@ -118,6 +127,8 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             menu: personMenu({ personId: detail.id, signedIn, share, report }),
             report,
             block,
+            // SCR-c-slug: null until PersonDetail carries claimedBy
+            messageHref: null,
           },
     online,
   );

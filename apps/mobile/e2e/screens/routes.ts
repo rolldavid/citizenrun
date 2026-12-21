@@ -6247,6 +6247,11 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'u-handle-user-block-error', path: '/dev/screens/u-handle/userBlockError', auth: 'none' },
   { id: 'u-handle-user-share-menu', path: '/dev/screens/u-handle/userShareMenu', auth: 'none' },
+  {
+    id: 'u-handle-user-can-message',
+    path: '/dev/screens/u-handle/userCanMessage',
+    auth: 'none',
+  },
   { id: 'u-handle-user-error', path: '/dev/screens/u-handle/userError', auth: 'none' },
   { id: 'u-handle-user-offline', path: '/dev/screens/u-handle/userOffline', auth: 'none' },
   { id: 'u-handle-user-stale', path: '/dev/screens/u-handle/userStale', auth: 'none' },
@@ -6273,6 +6278,8 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-no-posts', path: '/dev/screens/c-slug/personNoPosts', auth: 'none' },
   { id: 'c-slug-person-report-sheet', path: '/dev/screens/c-slug/personReportSheet', auth: 'none' },
   { id: 'c-slug-person-share-menu', path: '/dev/screens/c-slug/personShareMenu', auth: 'none' },
+  // The Message slot of the actions.
+  { id: 'c-slug-person-message', path: '/dev/screens/c-slug/personMessage', auth: 'none' },
   // Blocked accounts.
   {
     id: 'settings-blocked-blocked-list',
@@ -6329,6 +6336,22 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-privacy-privacy-personalize-saving',
     path: '/dev/screens/settings-privacy/privacyPersonalizeSaving',
+    auth: 'none',
+  },
+  // Who can message me, with every control.
+  {
+    id: 'settings-privacy-privacy-all',
+    path: '/dev/screens/settings-privacy/privacyAll',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-dm-following',
+    path: '/dev/screens/settings-privacy/privacyDmFollowing',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-dm-saving',
+    path: '/dev/screens/settings-privacy/privacyDmSaving',
     auth: 'none',
   },
   // The profile form's refusals.
@@ -6434,6 +6457,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'activity-activity-account-notices',
     path: '/dev/screens/activity/activityAccountNotices',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-reposts',
+    path: '/dev/screens/activity/activityReposts',
     auth: 'none',
   },
   { id: 'office-slug-office-posts', path: '/dev/screens/office-slug/officePosts', auth: 'none' },

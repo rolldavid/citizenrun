@@ -20,6 +20,7 @@ function readyWith(
       errorCode: null,
       onSetTagPolicy: noop,
       onSetPersonalize: noop,
+      onSetDmPolicy: noop,
       ...rest,
     },
     refreshing: false,
@@ -53,6 +54,21 @@ export const privacyPersonalizeOff = readyWith({
 export const privacyPersonalizeSaving = readyWith({
   me: { personalize: true },
   saving: 'personalize',
+}) satisfies SettingsPrivacyViewModel;
+
+// Every control through milestone 7; anyone can start a conversation
+export const privacyAll = readyWith({
+  me: { dmPolicy: 'everyone' },
+}) satisfies SettingsPrivacyViewModel;
+
+// "Who can message me" set to the people the viewer follows
+export const privacyDmFollowing = readyWith({
+  me: { dmPolicy: 'following' },
+}) satisfies SettingsPrivacyViewModel;
+
+export const privacyDmSaving = readyWith({
+  me: { dmPolicy: 'everyone' },
+  saving: 'dmPolicy',
 }) satisfies SettingsPrivacyViewModel;
 
 export const privacyLoading = { status: 'loading' } satisfies SettingsPrivacyViewModel;

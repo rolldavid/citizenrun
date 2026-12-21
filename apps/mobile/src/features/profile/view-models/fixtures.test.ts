@@ -43,6 +43,7 @@ describe("a user's profile fixtures", () => {
         'userBlockSending',
         'userBlockError',
         'userShareMenu',
+        'userCanMessage',
         'userError',
         'userOffline',
         'userStale',
@@ -171,10 +172,24 @@ describe("a user's profile fixtures", () => {
       if (state === undefined) throw new Error(name);
       expect(userData(state).report.target, name).toBeNull();
     }
-    expect(userData(userFixtures.userShareMenu).shareMenu).toMatchObject({
-      open: true,
-      items: ['shareLink', 'copyLink'],
+    const shareMenu = userData(userFixtures.userShareMenu).shareMenu;
+    expect(shareMenu).toMatchObject({ open: true, items: ['shareLink', 'copyLink'] });
+    expect(shareMenu.extraItems.map((item) => item.id)).toEqual(['sendInMessage']);
+  });
+
+  it('Message: only where the account may be messaged', () => {
+    const can = userData(userFixtures.userCanMessage);
+    expect(can.profile.canMessage).toBe(true);
+    expect(can.messageHref).toBe(`/messages/to-${can.profile.id}`);
+    expect(userData(userFixtures.userShareMenu)).toMatchObject({
+      profile: { canMessage: true },
+      messageHref: can.messageHref,
     });
+    for (const [name, vm] of Object.entries(USER_STATES)) {
+      if (vm.status !== 'ready' || name === 'userCanMessage' || name === 'userShareMenu') continue;
+      expect(vm.data.profile.canMessage, name).toBe(false);
+      expect(vm.data.messageHref, name).toBeNull();
+    }
   });
 
   it('long text', () => {
@@ -211,6 +226,7 @@ describe("a person's page fixtures", () => {
         'personNoPosts',
         'personReportSheet',
         'personShareMenu',
+        'personMessage',
       ].sort(),
     );
   });
@@ -250,5 +266,15 @@ describe("a person's page fixtures", () => {
       open: true,
       items: ['shareLink', 'copyLink'],
     });
+  });
+
+  it('the Message slot is set only in personMessage', () => {
+    const message = personData(personFixtures.personMessage);
+    expect(message.messageHref).toMatch(/^\/messages\/to-[0-9a-f-]{36}$/);
+    expect(message.person).toEqual(personData(personFixtures.personOfficeholder).person);
+    for (const [name, vm] of Object.entries(PERSON_STATES)) {
+      if (vm.status !== 'ready' || name === 'personMessage') continue;
+      expect(vm.data.messageHref, name).toBeNull();
+    }
   });
 });

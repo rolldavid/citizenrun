@@ -49,10 +49,12 @@ export type PersonReadyData = {
   menu: ItemMenu; // Share; Report when signed in
   report: ReportFlow;
   block: BlockFlow; // a person is not a user until a claim: nothing offers it yet
+  messageHref: Href | null; // null until PersonDetail carries claimedBy; then the claimed owner's '/messages/to-<id>' when they may be messaged
   onRefresh: () => void;
 };
 
 /** The keys the page's social layer fills in, beside the person builder's. */
-export type PersonSocialKey = 'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block';
+export type PersonSocialKey =
+  'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block' | 'messageHref';
 
 export type PersonViewModel = ViewState<PersonReadyData>;

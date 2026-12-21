@@ -7,6 +7,7 @@ import { publicPageUrl, useFeedOriginReporter } from '@/lib/navigation';
 import { useShareMenu } from '@/lib/share-menu';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 
+import { useMessageHref } from '../data/use-message-href';
 import { useUserFollowToggle } from '../data/user-follow';
 import { useUserPostPages, useUserProfileQuery } from '../data/user-queries';
 
@@ -64,15 +65,27 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
 
   const shown = kept ?? profile.data;
   const lists = useFollowList({ handle, isSelf: shown?.isSelf ?? false, signedIn });
+  // Called on every render; once the viewer blocks this user no lookup is enabled. A logged-out
+  // viewer gets canMessage false from the API, so null.
+  const messageHref = useMessageHref(kept !== null ? null : (profile.data ?? null));
 
   const openShare = shareMenu.open;
   const shareHandle = shown?.handle ?? handle;
+  // "Send in a message" hands this account to the recipient picker; a signed-in viewer only.
+  const sendInMessage = signedIn && shown !== undefined ? shown : null;
   const share = useCallback(() => {
     openShare(
       { kind: 'link', url: publicPageUrl(`/u/${shareHandle}`), title: `@${shareHandle}` },
-      { feedOrigin },
+      {
+        feedOrigin,
+        extras: {
+          onRepost: null,
+          onShareToFollowers: null,
+          sendInMessage: sendInMessage === null ? null : { type: 'user', user: sendInMessage },
+        },
+      },
     );
-  }, [feedOrigin, openShare, shareHandle]);
+  }, [feedOrigin, openShare, sendInMessage, shareHandle]);
 
   const profileRefetch = profile.refetch;
   const postsRefetch = posts.source.refetch;
@@ -84,6 +97,7 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
   const build = (from: UserProfile, blockedByViewer: boolean): ReadyData =>
     buildUserProfile({
       profile: from,
+      messageHref: blockedByViewer ? null : messageHref,
       posts: posts.posts,
       postsPaging: {
         status: posts.status,

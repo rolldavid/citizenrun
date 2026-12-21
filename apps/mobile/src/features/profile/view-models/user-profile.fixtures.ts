@@ -66,6 +66,7 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
   return {
     profile: BELL,
     onToggleFollow: noop,
+    messageHref: null,
     running: [],
     posts: pagedOf(GRID, 'ready'),
     blockedByViewer: false,
@@ -240,8 +241,24 @@ export const userBlockError = ready(
   readyData({ block: fixtureBlockFlow({ target: BLOCK_TARGET, status: 'error' }) }),
 ) satisfies UserProfileViewModel;
 
+// The viewer may message this account and has no conversation with it yet: the new-pair route.
+const CAN_MESSAGE: Partial<ReadyData> = {
+  profile: { ...BELL, canMessage: true },
+  messageHref: `/messages/to-${FIXTURE_BELL_ID}`,
+};
+
+export const userCanMessage = ready(readyData(CAN_MESSAGE)) satisfies UserProfileViewModel;
+
+// The phone's link items, then "Send in a message" (a signed-in viewer).
 export const userShareMenu = ready(
-  readyData({ shareMenu: fixtureShareMenu({ open: true, items: ['shareLink', 'copyLink'] }) }),
+  readyData({
+    ...CAN_MESSAGE,
+    shareMenu: fixtureShareMenu({
+      open: true,
+      items: ['shareLink', 'copyLink'],
+      extraItems: [{ id: 'sendInMessage', onSelect: noop }],
+    }),
+  }),
 ) satisfies UserProfileViewModel;
 
 export const userError = {
