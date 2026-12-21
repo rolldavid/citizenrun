@@ -118,7 +118,7 @@ function verify(row: DirectoryHolder, day: string) {
 }
 
 function bench(area: Area, rows: DirectoryHolder[], offices: Map<string, string>, day: string) {
-  const counties = new Set(
+  const counties = new Set<string>(
     arCounties.filter((c) => area.counties.includes(c.fips)).map((c) => c.name),
   );
   if (!counties.size || counties.size !== area.counties.length) return null;
