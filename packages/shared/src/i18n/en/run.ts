@@ -121,6 +121,10 @@ export const run = {
     sheets_one: 'Print {{count, number}} sheet',
     sheets_other: 'Print {{count, number}} sheets',
     open: 'Open the form',
+    mnAffidavit: 'Minnesota affidavit of candidacy (PDF)',
+    mnSource: 'Minnesota Secretary of State',
+    mnTownDates:
+      'Some towns vote in November instead of March. Confirm election and filing dates with your town clerk.',
     none: 'No official forms loaded for this office. Use the links in each step.',
     loadFailed: "We couldn't load the official forms.",
     make: 'Fill the form',

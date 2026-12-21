@@ -70,6 +70,7 @@ export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
 export * from './map/index.ts';
 export * from './run/steps.ts';
+export * from './run/official-links.ts';
 export * from './notifications/settings.ts';
 export * from './notifications/deep-links.ts';
 export * from './party/index.ts';

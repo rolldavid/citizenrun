@@ -465,6 +465,58 @@ describe('RunPlanScreenView', () => {
     expect(onRetryForms).toHaveBeenCalledTimes(1);
   });
 
+  it('opens the Minnesota affidavit only on request, independently of any hosted forms', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const { office } = data.declaration;
+    const declaration = {
+      ...data.declaration,
+      office: {
+        ...office,
+        state: 'MN',
+        officeTypeId: 'township-board',
+        jurisdiction: { ...office.jurisdiction, state: 'MN', kind: 'township' as const },
+      },
+    };
+    const plan = { ...data.plan, state: 'MN' };
+    const onOpenSource = vi.fn();
+    const onOpenForm = vi.fn();
+    const local = { declaration, plan, onOpenSource, onOpenForm };
+    draw(planWith(fixtures.runPlanOpen, { ...local, forms: [] }));
+    expect(screen.queryByText(english('run:forms.none'))).toBeNull();
+    expect(screen.getByText(english('run:forms.mnTownDates'))).toBeTruthy();
+    expect(onOpenSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.mn-affidavit'));
+    const url =
+      'https://www.sos.mn.gov/media/13tfz2xq/affidavit-of-candidacy-for-city-town-school-district-and-special-district.pdf';
+    expect(onOpenSource).toHaveBeenCalledWith(url);
+    expect(onOpenForm).not.toHaveBeenCalled();
+    const entry =
+      typeof data.forms === 'string'
+        ? undefined
+        : data.forms.find((item) => item.form.id === LINK_ONLY_FORM);
+    if (!entry) throw Error('Missing link-only fixture');
+    const duplicate = {
+      ...entry,
+      form: { ...entry.form, sourceUrl: url + '#office-type=township-board' },
+    };
+    draw(planWith(fixtures.runPlanOpen, { ...local, forms: [duplicate] }));
+    expect(screen.queryByTestId('run.mn-affidavit')).toBeNull();
+    expect(screen.getByTestId(`run.form-${LINK_ONLY_FORM}-open`)).toBeTruthy();
+    expect(screen.getByText(english('run:forms.mnTownDates'))).toBeTruthy();
+    draw(planWith(fixtures.runPlanOpen, { ...local, forms: 'error' }));
+    expect(screen.getByTestId('run.mn-affidavit')).toBeTruthy();
+    expect(screen.getByTestId('run.forms-retry')).toBeTruthy();
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        ...local,
+        forms: [],
+        plan: { ...plan, ballotLine: 'write_in' },
+      }),
+    );
+    expect(screen.queryByTestId('run.mn-affidavit')).toBeNull();
+    expect(screen.queryByText(english('run:forms.mnTownDates'))).toBeNull();
+  });
+
   it('fill and open', () => {
     const onOpenForm = vi.fn();
     const onOpenOfficial = vi.fn();
