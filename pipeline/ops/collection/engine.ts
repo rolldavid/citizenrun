@@ -430,7 +430,7 @@ export function summary(plan: Plan) {
   return [
     plan.state,
     plan.actions.length,
-    plan.receipts.filter((r) => !r.rejected).length,
+    plan.receipts.filter((r) => !r.rejected && r.outcome !== 'zero_yield').length,
     plan.receipts.filter((r) => r.rejected).length,
     plan.pending,
     plan.metrics.filter((m) => (m.change?.losses ?? 0) > 0 || (m.delta !== null && m.delta < 0))
