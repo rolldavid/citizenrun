@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-05 18:56:16.187158+00",
+      "2024-11-13 13:02:02.147377+00",
+      "{}",
+      "ocd-vote/72bcdb6c-c79d-4fea-9335-df5f6a686b6c",
+      "",
+      "Amd. #14",
+      "{passage}",
+      "2024-03-12",
+      "pass",
+      "ocd-bill/69211f3f-ba0d-4ce4-925e-273f2b9e18f5",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/house/0911.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "be8ad1dc-f134-4177-aa73-649f6fec851b",
+        "yes",
+        "95",
+        "ocd-vote/72bcdb6c-c79d-4fea-9335-df5f6a686b6c"
+      ],
+      [
+        "ec844e11-9bc9-4f77-936f-da80afe6d749",
+        "no",
+        "34",
+        "ocd-vote/72bcdb6c-c79d-4fea-9335-df5f6a686b6c"
+      ],
+      [
+        "28f44d25-0f65-465d-91fb-d1de9e2fb9cd",
+        "not voting",
+        "7",
+        "ocd-vote/72bcdb6c-c79d-4fea-9335-df5f6a686b6c"
+      ],
+      [
+        "46c33a89-ce5d-4e0d-96a2-f2ad8ab935d8",
+        "excused",
+        "0",
+        "ocd-vote/72bcdb6c-c79d-4fea-9335-df5f6a686b6c"
+      ],
+      [
+        "48197e3b-0c34-4869-af0c-c4f172066c1a",
+        "absent",
+        "5",
+        "ocd-vote/72bcdb6c-c79d-4fea-9335-df5f6a686b6c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-17 09:02:19.539324+00",
+      "2024-11-14 18:08:34.028359+00",
+      "{\"date_effective\": \"June 1, 2024, July 1, 2024\"}",
+      "ocd-bill/69211f3f-ba0d-4ce4-925e-273f2b9e18f5",
+      "SB 362",
+      "Budget Reconciliation and Financing Act of 2024",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2024-01-17",
+      "2024-05-16",
+      "Approved by the Governor - Chapter 717",
+      "2024-04-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a1ac51b7-e290-4775-8c39-218e752c9b34",
+        "First - Budget Reconciliation and Financing Act of 2024",
+        "",
+        "ocd-bill/69211f3f-ba0d-4ce4-925e-273f2b9e18f5",
+        "{}",
+        ""
+      ],
+      [
+        "59ac6431-81b5-4fca-93c9-04473d2337f0",
+        "Third - Budget Reconciliation and Financing Act of 2024",
+        "",
+        "ocd-bill/69211f3f-ba0d-4ce4-925e-273f2b9e18f5",
+        "{}",
+        ""
+      ],
+      [
+        "94c097dc-3bd1-4f07-9019-b60907e7270d",
+        "Enrolled - Budget Reconciliation and Financing Act of 2024",
+        "",
+        "ocd-bill/69211f3f-ba0d-4ce4-925e-273f2b9e18f5",
+        "{}",
+        ""
+      ],
+      [
+        "05d5e6e3-48f3-4fb2-a428-fc6b5c33526b",
+        "Chapter - Budget Reconciliation and Financing Act of 2024",
+        "",
+        "ocd-bill/69211f3f-ba0d-4ce4-925e-273f2b9e18f5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

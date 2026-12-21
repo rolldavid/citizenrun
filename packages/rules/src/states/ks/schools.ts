@@ -33,6 +33,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { affidavitPlan } from './write-in-plan.ts';
 
 const STATE = 'KS';
 
@@ -674,6 +675,7 @@ function schoolRunPlan(
     return COLLEGE_PLAN;
   }
   if (officeTypeId === STATE_EDUCATION_BOARD && on >= STATE_FROM) {
+    if (track === 'write_in') return affidavitPlan(on, WRITE_IN_DEADLINE);
     if (track === 'party_primary') {
       return PARTY_PRIMARY_PLAN;
     }

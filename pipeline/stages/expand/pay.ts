@@ -11,9 +11,11 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { arkansasOffice } from '../../pay/arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
 import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
+import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
 import { payInForce } from '../../pay/appropriations.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
@@ -332,6 +334,7 @@ function matchedRegisterRows(
     (row) =>
       row.jurisdiction_key === office.jurisdiction_key &&
       row.office_type_id === office.office_type_id &&
+      arkansasOffice(row, office) &&
       (row.title_contains === null || title.includes(row.title_contains.toLowerCase())),
   );
 }
@@ -661,6 +664,12 @@ export function officePay(input: OfficePayInput): OfficePay {
           statute.some((item) => (item.pay?.amount_cents ?? 0) > 0))
       )
         continue;
+      let mark = row.grounded.pay;
+      if (row.pay.source_url === KS_JUDICIARY) {
+        const checked = kansasJudicialCheck(row, inputs.statute);
+        if (checked === null || !mark) continue;
+        mark = { ...mark, checked_at: checked };
+      }
       let proof = row.pay;
       let cents = row.pay.amount_cents;
       if (row.pay.source_url === ARIZONA_PAY) {
@@ -702,7 +711,7 @@ export function officePay(input: OfficePayInput): OfficePay {
         period: row.pay.period,
       };
       payItems.push({
-        evidence: markEvidence(row.grounded.pay, stated, proof, now),
+        evidence: markEvidence(mark, stated, proof, now),
         stated,
         source: 'statute_file',
       });

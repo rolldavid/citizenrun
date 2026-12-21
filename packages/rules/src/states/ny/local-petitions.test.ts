@@ -150,3 +150,135 @@ describe('New York local Article 6 petitions', () => {
     }
   });
 });
+
+describe('New York local petition evidence after 2026', () => {
+  it('keeps the ordinary date while documenting both required conditions for the extra week', () => {
+    for (const office of [town, sheriff, buffalo, { ...town, countyGeoid: '36119' }]) {
+      const [ordinary, opportunity] = tracks(office);
+      expect(ordinary?.closesOn.value).toBe('2028-04-06');
+      expect(opportunity?.closesOn.value).toBe('2028-04-13');
+      expect(opportunity?.petitionDue).toEqual(opportunity?.closesOn);
+      expect(opportunity?.closesOn.citation.sourceUrl).toBe(
+        'https://www.nysenate.gov/legislation/laws/ELN/6-158',
+      );
+      expect(opportunity?.closesOn.citation.quote).toContain(
+        'declined such designation and another person has been designated',
+      );
+      expect(opportunity?.closesOn.citation.quote).toContain('tenth Thursday');
+      expect(opportunity?.petitionOpens?.value).toBe('2028-03-21');
+      expect(opportunity?.petitionOpens?.citation.citation).toContain(
+        'signers required for designation',
+      );
+      expect(opportunity?.petitionOpens?.citation.quote).toContain('sixteen days');
+      expect(opportunity?.whereToFile).toEqual(ordinary?.whereToFile);
+      expect(opportunity).toMatchObject({ signatures: null, opensOn: null, closesTime: null });
+      expect(
+        nyRules
+          .runPlan(office.officeTypeId, 'write_in', '2028-03-20')
+          ?.steps.find((s) => s.id === 'file_paperwork')?.note?.quote,
+      ).toBe(opportunity?.closesOn.citation.quote);
+    }
+    expect(tracks({ ...town, countyGeoid: null })[1]?.whereToFile).toBeNull();
+    expect(tracks({ ...town, countyGeoid: null })[1]?.closesOn.citation).not.toEqual(
+      tracks(town)[1]?.closesOn.citation,
+    );
+  });
+
+  it('uses the statute for current county plans and dates without changing the earlier calendar evidence', () => {
+    for (const t of [...tracks(sheriff), ...tracks(sheriff, general)]) {
+      for (const d of [
+        t.opensOn,
+        t.closesOn,
+        t.petitionOpens,
+        t.petitionDue,
+        t.withdrawalDeadline,
+      ]) {
+        if (!d) continue;
+        expect(d.citation.sourceUrl).toContain('www.nysenate.gov/legislation/laws/ELN/');
+        expect(d.citation.validFrom).toBe('2027-01-01');
+      }
+      expect(t.closesTime).toBeNull();
+    }
+    const prior = tracks(sheriff, { ...primary, date: '2026-06-23' });
+    expect(prior[0]?.closesOn.value).toBe('2026-04-06');
+    expect(prior[1]?.closesOn.citation.sourceUrl).toContain('elections.erie.gov');
+    for (const kind of ['party_primary', 'independent'] as const) {
+      const note = (day: string) =>
+        nyRules.runPlan('sheriff', kind, day)?.steps.find((s) => s.id === 'file_paperwork')?.note;
+      expect(note('2026-05-03')?.sourceUrl).toContain('elections.erie.gov');
+      expect(note('2027-02-03')?.sourceUrl).toContain('ELN/6-158');
+    }
+  });
+});
+
+describe('New York local opportunity to ballot plans', () => {
+  const on = '2026-12-20';
+  it.each([
+    'township-officer',
+    'township-board',
+    'city-council',
+    'city-officer',
+    'mayor',
+    'county-clerk',
+    'county-executive',
+    'county-commission',
+    'sheriff',
+    'county-treasurer',
+    'district-attorney',
+  ])('makes the primary petition by party voters explicit for %s', (type) => {
+    const plan = nyRules.runPlan(type, 'write_in', on);
+    if (!plan) throw new Error('missing local petition plan');
+    assertRunPlanTemplate(plan, 'NY');
+    const visible = new Map(
+      plan.steps.filter((s) => s.when === 'always').map((s) => [s.id, s.note]),
+    );
+    const petition = visible.get('check_eligibility');
+    expect(petition?.quote).toContain('Enrolled members of a party entitled to vote');
+    expect(petition?.quote).toContain('who need not be specified');
+    expect(petition?.quote).toContain('number of signers required to designate');
+    expect(petition?.ruleCitation).toContain('Confirm the party and its nomination method');
+    expect(visible.get('prepare_declaration')?.quote).toContain('signed in ink');
+    expect(visible.get('prepare_declaration')?.ruleCitation).toContain(
+      'committee to receive notices',
+    );
+    expect(visible.get('file_paperwork')?.quote).toContain(
+      'declined such designation and another person has been designated',
+    );
+    expect(plan.steps.find((s) => s.id === 'collect_signatures')?.note?.quote).toContain(
+      'sixteen days',
+    );
+    const method = plan.steps.find((s) => s.id === 'choose_ballot_line')?.note;
+    if (type.startsWith('township-')) expect(method?.quote).toContain('caucus or primary election');
+    else expect(method).toBeNull();
+    expect(nyRules.runPlan(type, 'write_in', '2026-12-19')).toBeNull();
+  });
+  it('does not project a primary petition onto caucuses, other tracks, or unrelated offices', () => {
+    for (const type of ['governor', 'party-precinct-committee', 'trial-judge', 'school-board']) {
+      expect(nyRules.runPlan(type, 'write_in', on), type).toBeNull();
+    }
+    for (const track of [null, 'nonpartisan', 'independent', 'party_primary'] as const) {
+      for (const type of ['mayor', 'township-officer', 'sheriff']) {
+        expect(
+          nyRules
+            .runPlan(type, track, on)
+            ?.steps.some((s) => s.note?.sourceUrl.includes('6-166')) ?? false,
+        ).toBe(false);
+      }
+    }
+    expect(
+      nyRules.runPlan('mayor', null, on)?.steps.find((s) => s.id === 'choose_ballot_line')?.note
+        ?.quote,
+    ).toContain('party caucus');
+    const village = {
+      ...buffalo,
+      templateKey: 'village-mayor',
+      officeTypeId: 'mayor',
+      schedule: 'ny_muni_village',
+      trackSet: 'ny_muni_village',
+    };
+    expect(tracks(village)).toEqual([]);
+    expect(tracks(village, { ...general, date: '2027-03-16' }).map((t) => t.track)).not.toContain(
+      'write_in',
+    );
+  });
+});

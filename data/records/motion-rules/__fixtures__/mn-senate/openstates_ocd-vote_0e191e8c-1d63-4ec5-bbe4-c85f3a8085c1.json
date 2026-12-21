@@ -1,0 +1,107 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-09-21 04:42:31.837771+00",
+      "2026-11-29 04:45:13.990889+00",
+      "{}",
+      "ocd-vote/0e191e8c-1d63-4ec5-bbe4-c85f3a8085c1",
+      "",
+      "Adopted",
+      "{passage}",
+      "2025-02-03",
+      "pass",
+      "ocd-bill/4173b2dd-6e1d-4906-97ab-df4a23d172eb",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5d506c99-9bf1-4ede-b257-c701e8706e53",
+        "yes",
+        "34",
+        "ocd-vote/0e191e8c-1d63-4ec5-bbe4-c85f3a8085c1"
+      ],
+      [
+        "8c338ae4-54cd-4534-8146-73e1630b3f6b",
+        "no",
+        "33",
+        "ocd-vote/0e191e8c-1d63-4ec5-bbe4-c85f3a8085c1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-03 18:39:34.491463+00",
+      "2026-09-25 05:59:34.780983+00",
+      "{}",
+      "ocd-bill/4173b2dd-6e1d-4906-97ab-df4a23d172eb",
+      "SR 8",
+      "A Senate resolution relating to the termination of Senate Resolution 1",
+      "{resolution}",
+      "{}",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2025-02-03",
+      "2025-02-03",
+      "Adopted",
+      "2025-02-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

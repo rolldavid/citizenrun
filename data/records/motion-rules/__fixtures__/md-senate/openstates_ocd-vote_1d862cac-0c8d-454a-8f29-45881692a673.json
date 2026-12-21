@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 19:06:37.098134+00",
+      "2024-11-13 13:03:58.612477+00",
+      "{}",
+      "ocd-vote/1d862cac-0c8d-454a-8f29-45881692a673",
+      "",
+      "Suspend Rule 24 to allow two readings of a bill in the same day",
+      "{passage}",
+      "2024-03-25",
+      "pass",
+      "ocd-bill/8adb48b0-26f0-4489-8ed0-fcf93f927f6e",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/senate/1459.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d5fe3c2c-177b-43b2-b188-fbd19284e3e1",
+        "yes",
+        "31",
+        "ocd-vote/1d862cac-0c8d-454a-8f29-45881692a673"
+      ],
+      [
+        "c37cf551-bb8f-4547-8bd0-9680c7277b44",
+        "no",
+        "14",
+        "ocd-vote/1d862cac-0c8d-454a-8f29-45881692a673"
+      ],
+      [
+        "64f456da-2452-43d1-a0c9-1f2df92a7f58",
+        "not voting",
+        "2",
+        "ocd-vote/1d862cac-0c8d-454a-8f29-45881692a673"
+      ],
+      [
+        "7e728e3d-e49a-4253-a4b1-cc137e56c992",
+        "excused",
+        "0",
+        "ocd-vote/1d862cac-0c8d-454a-8f29-45881692a673"
+      ],
+      [
+        "c0a24c91-4ced-4750-844f-788380fe9903",
+        "absent",
+        "0",
+        "ocd-vote/1d862cac-0c8d-454a-8f29-45881692a673"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-02 13:27:41.902964+00",
+      "2024-11-14 18:09:20.064976+00",
+      "{\"date_effective\": \"June 1, 2024\"}",
+      "ocd-bill/8adb48b0-26f0-4489-8ed0-fcf93f927f6e",
+      "HB 947",
+      "Civil Actions - Public Nuisances - Firearm Industry Members (Gun Industry Accountability Act of 2024)",
+      "{bill}",
+      "{}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2024-02-02",
+      "2024-05-16",
+      "Approved by the Governor - Chapter 714",
+      "2024-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5f4c3532-067f-42c3-848c-8105b71659f7",
+        "First - Civil Actions - Public Nuisances - Firearm Industry Members (Gun Industry Accountability Act of 2024)",
+        "",
+        "ocd-bill/8adb48b0-26f0-4489-8ed0-fcf93f927f6e",
+        "{}",
+        ""
+      ],
+      [
+        "fea30041-a409-4e79-9a22-29055e0a1491",
+        "Third - Civil Actions - Public Nuisances - Firearm Industry Members (Gun Industry Accountability Act of 2024)",
+        "",
+        "ocd-bill/8adb48b0-26f0-4489-8ed0-fcf93f927f6e",
+        "{}",
+        ""
+      ],
+      [
+        "144697f4-34ee-4aca-96d7-d8ed6ba60dbf",
+        "Chapter - Civil Actions - Public Nuisances - Firearm Industry Members (Gun Industry Accountability Act of 2024)",
+        "",
+        "ocd-bill/8adb48b0-26f0-4489-8ed0-fcf93f927f6e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

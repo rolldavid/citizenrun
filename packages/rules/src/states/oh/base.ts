@@ -35,6 +35,7 @@ import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
+import { regularFilings } from './regular-filings.ts';
 import { OHIO_COUNTY_CENSUS } from './county-census.ts';
 
 const STATE = 'OH';
@@ -712,7 +713,7 @@ const STATUTORY_WARDS = new Set([
 
 // The state guide gives the sum of both parts of R.C. 3513.10 for each office.
 // The municipal entries are statutory defaults. Do not extend them to a charter.
-function filingFee2027(page: 14 | 15 | 18 | 22): NonNullable<TrackOut['fee']> {
+function filingFee2027(page: 14 | 15 | 18 | 22 | 24): NonNullable<TrackOut['fee']> {
   return {
     value: { kind: 'fixed', cents: page === 18 ? 4500 : 3000 },
     citation: cite(
@@ -726,6 +727,24 @@ function filingFee2027(page: 14 | 15 | 18 | 22): NonNullable<TrackOut['fee']> {
       '2027-01-01',
       '2027-12-31',
     ),
+  };
+}
+
+// The guide expressly applies the same fee to write-ins. Only share a checked
+// office amount, never petition dates or signatures. Municipal charters and
+// local reviews (including write-in-only contests) need separate verification.
+function localWriteInFee2027(office: OfficeRef, track: TrackOut): TrackOut['fee'] {
+  if (office.jurisdictionKind !== 'township' && office.jurisdictionKind !== 'school_district')
+    return null;
+  const fee = track.fee;
+  if (fee?.citation.sourceUrl !== GUIDE_2027) return null;
+  return {
+    value: fee.value,
+    citation: {
+      ...fee.citation,
+      citation: `${fee.citation.citation} and PDF p. 26 (write-in candidates)`,
+      quote: 'Filing Fee Same fee as any other candidate for that office (R.C. 3513.10).',
+    },
   };
 }
 
@@ -836,7 +855,7 @@ function primarySigners(
 const COUNTY_COMMITTEE_FEE = cite(
   'R.C. 3513.10(C) (member of the county central committee of a political party)',
   `${ORC}/section-3513.10`,
-  'No fee shall be required of candidates filing for the office',
+  'No fee shall be required of candidates filing for the office of delegate or alternate to the national convention of political parties, member of the state central committee of a political party, or member of the county central committee of a political party.',
   '2025-09-30',
 );
 
@@ -1003,10 +1022,11 @@ function independentTrack(office: OfficeRef, contestRef: ContestRef): TrackOut {
 }
 
 /** The declaration of intent, due before 4 p.m. on the 72nd day before the election (R.C. 3513.041). */
-function writeInTrack(office: OfficeRef, election: IsoDate): TrackOut {
+function writeInTrack(office: OfficeRef, election: IsoDate, fee: TrackOut['fee'] = null): TrackOut {
   const due = lastDay(daysBefore(election, 72), WRITE_IN_DEADLINE, election);
   return {
     ...emptyTrack('write_in', due),
+    fee,
     closesTime: { value: SIXTEEN, citation: WRITE_IN_DEADLINE },
     whereToFile: filesWithCounty(office)
       ? { value: 'the board of elections of that county', citation: WRITE_IN_FILED_WITH }
@@ -1055,8 +1075,19 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | nu
   }
   if (office.jurisdictionKind === 'school_district') {
     const due = lastDay(unrolled, SCHOOL_DEADLINE, election);
+    // PDF p. 24 gives one total for city, local and exempted village boards.
+    // The amount does not select a primary or no-primary nomination process.
+    const school =
+      regular2027 &&
+      office.partisan === false &&
+      office.schedule === 'oh_school' &&
+      office.officeTypeId === 'school-board' &&
+      ['city-board-of-education', 'board-of-education', 'edison-local-board-of-education'].includes(
+        office.templateKey,
+      );
     return {
       ...emptyTrack('nonpartisan', due),
+      fee: school ? filingFee2027(24) : null,
       closesTime: { value: SIXTEEN, citation: SCHOOL_DEADLINE },
       petitionDue: due,
       signatures: schoolSigners(office.population),
@@ -1099,24 +1130,37 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | nu
 function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly TrackOut[] {
   switch (office.trackSet) {
     case 'oh_partisan':
-    case 'oh_judicial':
-      if (contestRef.kind === 'primary') {
-        return [
-          partyPrimaryTrack(office, contestRef, false),
-          writeInTrack(office, contestRef.date),
-        ];
-      }
-      if (contestRef.kind === 'general') {
-        return [independentTrack(office, contestRef), writeInTrack(office, contestRef.date)];
-      }
-      return [];
+    case 'oh_judicial': {
+      if (contestRef.kind !== 'primary' && contestRef.kind !== 'general') return [];
+      const tracks = [
+        contestRef.kind === 'primary'
+          ? partyPrimaryTrack(office, contestRef, false)
+          : independentTrack(office, contestRef),
+        writeInTrack(office, contestRef.date),
+      ];
+      const year = yearOf(contestRef.date);
+      if (
+        year < 2028 ||
+        year % 2 !== 0 ||
+        office.trackSet !== 'oh_partisan' ||
+        office.schedule !== 'oh_general'
+      )
+        return tracks;
+      const regular =
+        contestRef.kind === 'primary'
+          ? contestRef.date === primaryDay(year).date &&
+            contestRef.party !== null &&
+            primaryParties(year).includes(contestRef.party)
+          : contestRef.date === novemberElectionDay(year) && contestRef.party === null;
+      return regular ? regularFilings(office, tracks) : tracks;
+    }
     case 'oh_precinct_committee': {
       if (contestRef.kind !== 'primary') return [];
       const primary = partyPrimaryTrack(office, contestRef, true);
-      // Ohio Election Official Manual, ch. 15, pp. 15-511–512: the county
-      // exception (1970 Ohio Atty.Gen.Ops. No. 1970-11) does not extend to state seats.
+      // Ohio Election Official Manual (Dir. 2026-42), p. 15-516 permits only county
+      // write-ins. R.C. 3513.10(C) exempts that office regardless of filing method.
       return office.officeTypeId === 'party-precinct-committee'
-        ? [primary, writeInTrack(office, contestRef.date)]
+        ? [primary, writeInTrack(office, contestRef.date, primary.fee)]
         : [primary];
     }
     case 'oh_nonpartisan': {
@@ -1126,7 +1170,7 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
       const track = nonpartisanTrack(office, contestRef);
       return track === null
         ? [writeInTrack(office, contestRef.date)]
-        : [track, writeInTrack(office, contestRef.date)];
+        : [track, writeInTrack(office, contestRef.date, localWriteInFee2027(office, track))];
     }
     case 'oh_swcd':
     case 'oh_pension_board':

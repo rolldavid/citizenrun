@@ -108,8 +108,12 @@ import {
 import {
   FullBundleInvalidError,
   FullBundleMissingError,
-  readPeopleFacts,
+  readPeopleRows,
+  buildPeopleFacts,
 } from './own-words-people.ts';
+import { senateProfiles } from './official-members.ts';
+import { officialRolls } from './official-rolls.ts';
+import { stateService } from './state-service.ts';
 import { selectByRules } from './select.ts';
 import { currentMembersOf, executiveMeasures, sponsoredOnly } from './select-sponsored.ts';
 import type { ExecutiveMeasureSelection, SponsorLink } from './select-sponsored.ts';
@@ -1235,9 +1239,22 @@ function phaseTwo(
 async function readStateMembers(
   ctx: RunContext,
   bodies: readonly RecordsBodyEntry[],
-): Promise<ReadonlyMap<string, string> | null> {
+  states: readonly string[],
+) {
   try {
-    return currentMembersOf(await readPeopleFacts(ctx), bodies);
+    const rows = await readPeopleRows(ctx);
+    const people = buildPeopleFacts(rows);
+    const profiles =
+      rows.legislatureEdition && states.some((s) => s === 'MA' || s === 'VA')
+        ? await senateProfiles(
+            ctx,
+            rows.legislatureEdition,
+            people,
+            stateService(rows, ctx.today),
+            states,
+          ).catch(() => 'unavailable' as const)
+        : null;
+    return { current: currentMembersOf(people, bodies), profiles, version: rows.fullVersion };
   } catch (error) {
     if (!(error instanceof FullBundleMissingError) && !(error instanceof FullBundleInvalidError)) {
       throw error;
@@ -1324,7 +1341,8 @@ async function prepareRun(
 
   // Rules 6 and 7's inputs, read before the dump so its bills can be kept in one pass.
   const staleBodies = stale.flatMap((state) => bodiesByState.get(state) ?? []);
-  const currentMembers = await readStateMembers(ctx, staleBodies);
+  const published = await readStateMembers(ctx, staleBodies, transport === 'fetch' ? stale : []);
+  const currentMembers = published?.current ?? null;
   const executive = new Map<string, readonly ExecutiveMeasureSelection[]>();
   const executiveBills = new Set<string>();
   const windowFrom = new Map<string, string>();
@@ -1411,7 +1429,7 @@ async function prepareRun(
   const people = await loadPublishedPeopleKeys(ctx);
   for (const [state, one] of ones) {
     try {
-      const built = phaseTwo(method, one, bodiesByState.get(state) ?? [], {
+      let built = phaseTwo(method, one, bodiesByState.get(state) ?? [], {
         texts,
         extract: read.extract,
         peopleKeys: people?.keys ?? null,
@@ -1419,6 +1437,14 @@ async function prepareRun(
         today: ctx.today,
         cursor,
       });
+      if ((state === 'VA' || state === 'MA') && published?.profiles) {
+        // An unavailable supplemental archive is a state-local failure,
+        // never a reason to abandon other states sharing a dump read.
+        if (published.profiles === 'unavailable') throw Error('Chamber profiles unavailable');
+        if (published.version !== people?.version)
+          throw Error('Chamber people edition changed during ingest');
+        built = await officialRolls(ctx, state, published.profiles.get(state) ?? [], built);
+      }
       outcomes.set(state, {
         kind: 'built',
         built,

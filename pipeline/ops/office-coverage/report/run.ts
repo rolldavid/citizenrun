@@ -914,8 +914,12 @@ export function officeCoverageLines(result: OfficeCoverageResult): string[] {
       continue;
     }
     const { run } = ledger;
+    const links = run.official_links;
+    const detail = links
+      ? ` official_links=${String(links.matched)} official_links_supported=${String(links.supported)} official_links_additional=${String(links.additional)}`
+      : '';
     lines.push(
-      `${report.state} offices=${String(ledger.discovery.offices)} opportunities=${String(run.opportunities.total)} supported=${String(run.opportunities.by_status.supported)} routes=${String(run.routes.applicable)} routes_supported=${String(run.routes.supported)} cross_track_only=${String(run.opportunities.cross_track_only)}`,
+      `${report.state} offices=${String(ledger.discovery.offices)} opportunities=${String(run.opportunities.total)} supported=${String(run.opportunities.by_status.supported)} routes=${String(run.routes.applicable)} routes_supported=${String(run.routes.supported)} cross_track_only=${String(run.opportunities.cross_track_only)}${detail}`,
     );
   }
   for (const item of summary.incomplete) {

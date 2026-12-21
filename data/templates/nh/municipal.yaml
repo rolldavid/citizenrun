@@ -415,7 +415,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
+            citation: 'RSA 41:9, VII'
         pay: null
         pay_range: null
         benefits: null
@@ -456,7 +461,17 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 3
+            source_url: https://gc.nh.gov/rsa/html/LXIII/659/659-9.htm
+            quote: 'It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.'
+            citation: 'RSA 659:9'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://gc.nh.gov/rsa/html/LXIII/658/658-7.htm
+            quote: 'For all state elections, the moderator is authorized to appoint an assistant moderator'
+            citation: 'RSA 658:7, state elections'
         pay: null
         pay_range: null
         benefits: null
@@ -504,7 +519,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 3
+            source_url: https://gc.nh.gov/rsa/html/LXIII/654/654-25.htm
+            quote: 'the supervisors of the checklist shall compile and correct the checklist.'
+            citation: 'RSA 654:25'
         pay: null
         pay_range: null
         benefits: null
@@ -545,7 +565,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://gc.nh.gov/rsa/html/LXIII/657/657-15.htm
+            quote: 'The clerk shall mail absentee ballots in response to verified absentee ballot requests'
+            citation: 'RSA 657:15, I'
         pay: null
         pay_range: null
         benefits: null
@@ -586,7 +611,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://gc.nh.gov/rsa/html/III/41/41-29.htm
+            quote: 'the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
+            citation: 'RSA 41:29, IV, excess funds not immediately needed for expenditure'
         pay: null
         pay_range: null
         benefits: null
@@ -634,7 +664,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_unofficial
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://gc.nh.gov/rsa/html/III/31/31-25.htm
+            quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents'
+            citation: 'RSA 31:25, trust funds in their custody'
         pay: null
         pay_range: null
         benefits: null
@@ -675,7 +710,17 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 3
+            source_url: https://gc.nh.gov/rsa/html/LXIII/659/659-9.htm
+            quote: 'It shall be the duty of the moderator to secure the observance of the provisions of the following sections relating to the conduct of voting.'
+            citation: 'RSA 659:9'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://gc.nh.gov/rsa/html/LXIII/658/658-7.htm
+            quote: 'For all state elections, the moderator is authorized to appoint an assistant moderator'
+            citation: 'RSA 658:7, state elections'
         pay: null
         pay_range: null
         benefits: null
@@ -723,7 +768,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 3
+            source_url: https://gc.nh.gov/rsa/html/LXIII/654/654-25.htm
+            quote: 'the supervisors of the checklist shall compile and correct the checklist.'
+            citation: 'RSA 654:25'
         pay: null
         pay_range: null
         benefits: null
@@ -764,7 +814,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://gc.nh.gov/rsa/html/LXIII/657/657-15.htm
+            quote: 'The clerk shall mail absentee ballots in response to verified absentee ballot requests'
+            citation: 'RSA 657:15, I'
         pay: null
         pay_range: null
         benefits: null
@@ -805,7 +860,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://gc.nh.gov/rsa/html/III/41/41-29.htm
+            quote: 'the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
+            citation: 'RSA 41:29, IV, excess funds not immediately needed for expenditure'
         pay: null
         pay_range: null
         benefits: null
@@ -853,7 +913,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://gc.nh.gov/rsa/html/III/31/31-25.htm
+            quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents'
+            citation: 'RSA 31:25, trust funds in their custody'
         pay: null
         pay_range: null
         benefits: null
@@ -901,7 +966,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
+            citation: 'RSA 41:9, VII'
         pay: null
         pay_range: null
         benefits: null
@@ -949,7 +1019,12 @@ government_types:
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
+            citation: 'RSA 41:9, VII'
         pay: null
         pay_range: null
         benefits: null

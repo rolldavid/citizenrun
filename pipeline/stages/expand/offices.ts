@@ -211,9 +211,47 @@ function countyPayEvidence(
   return computedEvidence(stated, computed.citation, ctx.newestRetrievedOn, ctx.now);
 }
 
-function powerRows(ctx: OfficeContext, entry: OfficeEntry, path: string): DraftPowerRow[] {
+// The Census functions include forms that can have a different governing body.
+// Keep every office in the catalogue. Apply these two boards' cited duties only
+// to unambiguous district titles with a grounded statute for the specific power.
+function districtPowerScope(
+  state: string,
+  entry: OfficeEntry,
+  target: EntryTarget,
+): boolean | null {
+  const name = target.jurisdictionName;
+  if (state === 'KS' && entry.key === 'cemetery-district-directors') {
+    // A city and its townships can instead use trustees under K.S.A. 17-1344.
+    return (
+      target.jurisdictionKind === 'special_district' &&
+      entry.office_type === 'special-district-other' &&
+      target.specialDistrictFunction === '02 - CEMETERIES' &&
+      /\bcemetery district\b/i.test(name) &&
+      !/\b(?:city|township|association|joint|union|consolidated)\b/i.test(name)
+    );
+  }
+  if (state === 'OR' && entry.key === 'rural-fire-protection-district-directors') {
+    return (
+      target.jurisdictionKind === 'special_district' &&
+      entry.office_type === 'fire-district-board' &&
+      target.specialDistrictFunction === '24 - LOCAL FIRE PROTECTION' &&
+      /\bfire(?: protection)? district\b/i.test(name) &&
+      !/\bauthority\b/i.test(name)
+    );
+  }
+  return null;
+}
+
+function powerRows(
+  ctx: OfficeContext,
+  entry: OfficeEntry,
+  path: string,
+  target: EntryTarget,
+): DraftPowerRow[] {
   const seen = new Set<string>();
   const rows: DraftPowerRow[] = [];
+  const district = districtPowerScope(ctx.state, entry, target);
+  if (district === false) return [];
   if (entry.powers.length > 0) {
     entry.powers.forEach((power, j) => {
       if (seen.has(power.power)) {
@@ -221,6 +259,11 @@ function powerRows(ctx: OfficeContext, entry: OfficeEntry, path: string): DraftP
       }
       seen.add(power.power);
       const at = `${path}.powers.${String(j)}`;
+      if (district === true) {
+        const mark = ctx.out.grounded[at];
+        if (!mark?.grounded || mark.reason !== 'grounded' || !mark.checked_at || !mark.text_sha256)
+          return;
+      }
       rows.push({
         power_id: power.power,
         relevance: power.relevance,
@@ -284,7 +327,7 @@ export function entryOffices(
       ? null
       : citedEvidence(ctx.out, `${path}.benefits`, entry.benefits, entry.benefits.value);
   const placeholder = entry.placeholder === true;
-  const powers = placeholder ? [] : powerRows(ctx, entry, path);
+  const powers = placeholder ? [] : powerRows(ctx, entry, path, target);
 
   const union =
     entry.district === null ? null : `county_union:${ctx.state}:${entry.district.county_union}`;

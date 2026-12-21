@@ -1,4 +1,5 @@
 import type { TFunction } from '@citizenrun/shared';
+import { officialFilingLink } from '@citizenrun/shared/filing-links';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
@@ -15,6 +16,19 @@ import { presentFormRow } from './present-run-plan';
 import type { PresentCtx } from './present-run-plan';
 import { ROWS } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';
+
+function formLabel(source: NonNullable<ReturnType<typeof officialFilingLink>>, t: TFunction) {
+  switch (source.id) {
+    case 'mn-affidavit':
+      return { title: t('run:forms.mnAffidavit'), subtitle: t('run:forms.mnSource') };
+    case 'ny-independent':
+      return { title: t('run:forms.nyIndependent'), subtitle: t('run:forms.nySource') };
+    case 'mi-affidavit':
+      return { title: t('run:forms.miAffidavit'), subtitle: t('run:forms.miSource') };
+    case 'mi-write-in':
+      return { title: t('run:forms.miWriteIn'), subtitle: t('run:forms.miSource') };
+  }
+}
 
 type FormRowProps = {
   entry: RunFormEntry;
@@ -82,7 +96,12 @@ export function FormRow({ entry, t, ctx, form, idPrefix, onFill }: FormRowProps)
  */
 export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   const { forms } = data;
-  let body: JSX.Element;
+  const source = officialFilingLink(data.declaration, data.plan);
+  const showSource =
+    source &&
+    (typeof forms === 'string' ||
+      !forms.some(({ form }) => form.sourceUrl.split('#')[0] === source.url));
+  let body: JSX.Element | null;
   if (forms === 'loading') {
     body = (
       <View testID="run.forms-loading">
@@ -104,7 +123,7 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
       />
     );
   } else if (forms.length === 0) {
-    body = (
+    body = showSource ? null : (
       <GroupCard>
         <Text role="body">{t('run:forms.none')}</Text>
       </GroupCard>
@@ -129,7 +148,25 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   return (
     <View>
       <SectionHeader label={t('run:section.forms')} />
-      {body}
+      <View style={ROWS}>
+        {source && showSource ? (
+          <ListRow
+            form="floating"
+            {...formLabel(source, t)}
+            trailing={{ kind: 'chevron' }}
+            onPress={() => {
+              data.onOpenSource(source.url);
+            }}
+            testID={`run.${source.id}`}
+          />
+        ) : null}
+        {source?.confirmTownCalendar ? (
+          <GroupCard>
+            <Text role="body">{t('run:forms.mnTownDates')}</Text>
+          </GroupCard>
+        ) : null}
+        {body}
+      </View>
     </View>
   );
 }

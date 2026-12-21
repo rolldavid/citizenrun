@@ -27,7 +27,15 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
-import { petitionBoard, PRIMARY_PARTIES } from './local-petitions.ts';
+import {
+  electionLaw,
+  OPPORTUNITY_DUE,
+  OPPORTUNITY_SIGNING,
+  REGULAR_FROM,
+  petitionBoard,
+  PRIMARY_PARTIES,
+} from './local-petitions.ts';
+import { opportunityPlan } from './opportunity-plan.ts';
 
 export const NY_COUNTY_CONSTITUTIONAL = 'ny_county_constitutional';
 export const NY_COUNTY_EVEN_YEAR = 'ny_county_even_year';
@@ -156,6 +164,50 @@ const INDEPENDENT_DECLINE = cite(
   ERIE_2025,
   'May 30 Last day to accept or decline a nomination. §6-158(11)',
 );
+// The county calendar provides historical examples only. Future contests
+// must show the relative statutory rules, not purported dates from 2025.
+const REGULAR = {
+  primary: electionLaw(
+    '8-100',
+    '(1)(a)',
+    'A primary election shall be held on the fourth Tuesday in June before every general election unless otherwise changed by an act of the legislature.',
+  ),
+  general: electionLaw(
+    '8-100',
+    '(1)(c)',
+    'The general election shall be held annually on the Tuesday next succeeding the first Monday in November.',
+  ),
+  designating: electionLaw(
+    '6-158',
+    '(1)',
+    'A designating petition shall be filed not earlier than the thirteenth Monday before, and not later than the twelfth Thursday preceding the primary election.',
+  ),
+  signing: electionLaw(
+    '6-134',
+    '(4)',
+    'A signature made earlier than thirty-seven days before the last day to file designating petitions for the primary election shall not be counted.',
+  ),
+  decline: electionLaw(
+    '6-158',
+    '(2)',
+    'A certificate of acceptance or declination of a designation shall be filed not later than the fourth day after the last day to file such designation.',
+  ),
+  independent: electionLaw(
+    '6-158',
+    '(9)',
+    'A petition for an independent nomination for an office to be filled at the time of a general election shall be filed not earlier than twenty-four weeks and not later than twenty-three weeks preceding such election.',
+  ),
+  independentSigning: electionLaw(
+    '6-138',
+    '(4)',
+    'A signature made earlier than six weeks prior to the last day to file independent petitions shall not be counted.',
+  ),
+  independentDecline: electionLaw(
+    '6-158',
+    '(11)',
+    'A certificate of acceptance or declination of an independent nomination for an office to be filled at the time of a general election shall be filed not later than the third day after the twenty-third Tuesday preceding such election except that a candidate who files such a certificate of acceptance for an office for which there have been filed certificates or petitions designating more than one candidate for the nomination of any party, may thereafter file a certificate of declination not later than the third day after the primary election.',
+  ),
+};
 const ODD_YEAR_CITY_OFFICERS = cite(
   'N.Y. Const. art. XIII, § 8',
   CONSTITUTION,
@@ -287,13 +339,18 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     return [];
   }
   const primary = junePrimary(year);
-  const general = office.schedule === NY_COUNTY_NYC ? ODD_YEAR_CITY_OFFICERS : GENERAL_DAY;
+  const general =
+    office.schedule === NY_COUNTY_NYC
+      ? ODD_YEAR_CITY_OFFICERS
+      : primary >= REGULAR_FROM
+        ? REGULAR.general
+        : GENERAL_DAY;
   return [
     ...PRIMARY_PARTIES.map((party): ContestOut => ({
       date: primary,
       kind: 'primary',
       party,
-      dateCitation: PRIMARY_DAY,
+      dateCitation: primary >= REGULAR_FROM ? REGULAR.primary : PRIMARY_DAY,
       electsOutright: false,
     })),
     {
@@ -340,7 +397,10 @@ function countyBoard(office: OfficeRef, contest: ContestRef): TrackOut['whereToF
 function designatingDue(year: number, primary: IsoDate): Computed<IsoDate> {
   return year === TWELFTH_MONDAY_YEAR
     ? computed(addDays(primary, -78), DESIGNATING_FILING_2026)
-    : computed(addDays(primary, -82), DESIGNATING_FILING);
+    : computed(
+        addDays(primary, -82),
+        primary >= REGULAR_FROM ? REGULAR.designating : DESIGNATING_FILING,
+      );
 }
 
 /**
@@ -355,13 +415,15 @@ function designatingTrack(
   whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
   const due = designatingDue(year, primary);
-  const opensCitation = year === TWELFTH_MONDAY_YEAR ? DESIGNATING_FILING_2026 : DESIGNATING_FILING;
   return {
     track: 'party_primary',
-    opensOn: computed(addDays(primary, -85), opensCitation),
+    opensOn: computed(addDays(primary, -85), due.citation),
     closesOn: due,
     closesTime: null,
-    petitionOpens: computed(addDays(primary, -119), DESIGNATING_SIGNING),
+    petitionOpens: computed(
+      addDays(primary, -119),
+      primary >= REGULAR_FROM ? REGULAR.signing : DESIGNATING_SIGNING,
+    ),
     petitionDue: due,
     // No filing fee is charged; none is cited, so it is not given.
     fee: null,
@@ -370,7 +432,10 @@ function designatingTrack(
     signatures,
     alternatives: [],
     whereToFile,
-    withdrawalDeadline: computed(addDays(due.value, 4), DESIGNATING_DECLINE),
+    withdrawalDeadline: computed(
+      addDays(due.value, 4),
+      primary >= REGULAR_FROM ? REGULAR.decline : DESIGNATING_DECLINE,
+    ),
   };
 }
 
@@ -384,13 +449,19 @@ function opportunityTrack(
   primary: IsoDate,
   whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
-  const due = computed(addDays(primary, -75), OTB_FILING);
+  const due = computed(
+    addDays(primary, -75),
+    primary >= REGULAR_FROM ? OPPORTUNITY_DUE : OTB_FILING,
+  );
   return {
     track: 'write_in',
     opensOn: null,
     closesOn: due,
     closesTime: null,
-    petitionOpens: computed(addDays(designatingDue(year, primary).value, -16), OTB_SIGNING),
+    petitionOpens: computed(
+      addDays(designatingDue(year, primary).value, -16),
+      primary >= REGULAR_FROM ? OPPORTUNITY_SIGNING : OTB_SIGNING,
+    ),
     petitionDue: due,
     fee: null,
     signatures: null,
@@ -409,13 +480,19 @@ function independentTrack(
   signatures: Computed<SignatureRule> | null,
   whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
-  const due = computed(addDays(primary, -28), INDEPENDENT_FILING);
+  const due = computed(
+    addDays(primary, -28),
+    primary >= REGULAR_FROM ? REGULAR.independent : INDEPENDENT_FILING,
+  );
   return {
     track: 'independent',
-    opensOn: computed(addDays(primary, -35), INDEPENDENT_FILING),
+    opensOn: computed(addDays(primary, -35), due.citation),
     closesOn: due,
     closesTime: null,
-    petitionOpens: computed(addDays(primary, -70), INDEPENDENT_SIGNING),
+    petitionOpens: computed(
+      addDays(primary, -70),
+      primary >= REGULAR_FROM ? REGULAR.independentSigning : INDEPENDENT_SIGNING,
+    ),
     petitionDue: due,
     fee: null,
     // Five per cent of the last gubernatorial vote in the political unit: a base no signature
@@ -424,7 +501,10 @@ function independentTrack(
     signatures,
     alternatives: [],
     whereToFile,
-    withdrawalDeadline: computed(addDays(due.value, 3), INDEPENDENT_DECLINE),
+    withdrawalDeadline: computed(
+      addDays(due.value, 3),
+      primary >= REGULAR_FROM ? REGULAR.independentDecline : INDEPENDENT_DECLINE,
+    ),
   };
 }
 
@@ -465,11 +545,12 @@ function step(
   return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note: stepNote };
 }
 
-function runPlanFor(filer: TrackKind): RunPlanTemplate {
+function runPlanFor(filer: TrackKind, on: IsoDate): RunPlanTemplate {
+  const regular = on >= REGULAR_FROM;
   const party = filer === 'party_primary';
   return {
     state: STATE,
-    validFrom: SERVED_FROM,
+    validFrom: regular ? REGULAR_FROM : SERVED_FROM,
     steps: [
       step('check_eligibility', 'always', null, [], null),
       step('choose_ballot_line', 'partisan', null, [], null),
@@ -478,7 +559,15 @@ function runPlanFor(filer: TrackKind): RunPlanTemplate {
         'signatures',
         'petition_due',
         ['petition'],
-        note(party ? DESIGNATING_SIGNING : INDEPENDENT_SIGNING),
+        note(
+          regular
+            ? party
+              ? REGULAR.signing
+              : REGULAR.independentSigning
+            : party
+              ? DESIGNATING_SIGNING
+              : INDEPENDENT_SIGNING,
+        ),
       ),
       step('prepare_declaration', 'always', 'closes_on', ['declaration'], null),
       step('pay_filing_fee', 'fee', 'closes_on', [], null),
@@ -487,7 +576,15 @@ function runPlanFor(filer: TrackKind): RunPlanTemplate {
         'always',
         'closes_on',
         [],
-        note(party ? DESIGNATING_FILING : INDEPENDENT_FILING),
+        note(
+          regular
+            ? party
+              ? REGULAR.designating
+              : REGULAR.independent
+            : party
+              ? DESIGNATING_FILING
+              : INDEPENDENT_FILING,
+        ),
       ),
       step('confirm_on_ballot', 'always', null, [], null),
     ],
@@ -516,13 +613,13 @@ function runPlan(
 ): RunPlanTemplate | null {
   if (
     filer === null ||
-    !FILER_TRACKS.has(filer) ||
     !(NY_COUNTY_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) ||
     on < SERVED_FROM
   ) {
     return null;
   }
-  return runPlanFor(filer);
+  if (filer === 'write_in') return opportunityPlan(on);
+  return FILER_TRACKS.has(filer) ? runPlanFor(filer, on) : null;
 }
 
 export const nyCountiesPart: StateRulesPart = {

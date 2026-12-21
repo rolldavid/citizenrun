@@ -1,0 +1,212 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-27 23:55:57.610512+00",
+      "2024-09-27 23:55:57.610534+00",
+      "{}",
+      "ocd-vote/1ad61d0b-41a7-485e-820a-cc4ef62c2105",
+      "",
+      "(S) Motion Failed",
+      "{}",
+      "2023-03-16T19:49:00+00:00",
+      "fail",
+      "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+      "6df55db0-6d64-4482-8eec-bec1d7882e92",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a96addaa-c513-4883-bd25-84ddadb0901d",
+        "yes",
+        "18",
+        "ocd-vote/1ad61d0b-41a7-485e-820a-cc4ef62c2105"
+      ],
+      [
+        "1eb24c6c-030a-4805-b6ad-f78ec68d1ab6",
+        "no",
+        "32",
+        "ocd-vote/1ad61d0b-41a7-485e-820a-cc4ef62c2105"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 02:28:24.464464+00",
+      "2024-09-27 23:38:38.820115+00",
+      "{\"bill_draft_number\": \"LC0892\"}",
+      "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+      "HB 234",
+      "Revise dissemination of obscene material to minors laws",
+      "{bill}",
+      "{Crimes,\"Minors  (see also: Family Law)\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-10-28T18:08:13+00:00",
+      "2023-05-09T14:37:05+00:00",
+      "Chapter Number Assigned",
+      "2023-05-02T18:15:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 449, HB 234\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e0a49061-e48b-42f8-b4af-35dd1fe22cc1",
+        "HB0234_1.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "37c19ae0-6175-4e71-9af9-2b23f5bf7db5",
+        "HB0234_2.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "84521e73-1d1d-4edb-8213-9d63b3f4b826",
+        "HB0234_3.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "baddb951-c480-41d9-8d8e-924ab70d26ef",
+        "HB0234_X.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "4b3e4df2-107f-414b-a2bd-0b83aab96844",
+        "HB0234.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "3e35a878-2d70-4653-9578-4a10046ffc5e",
+        "HB0234.001.002_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "5ea9b77c-230d-494f-8604-62f25585b1dc",
+        "HB0234.001.003_Amendments-in-Context_final-full (1).pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "f5de6d20-242b-4646-b203-49201c863197",
+        "HB0234.001.003_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "28b8af64-db49-497a-bc7b-e1d6c5402d10",
+        "HB0234.001.004_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "23b663cb-f217-4b3b-87b6-71138acecfb0",
+        "HB0234.001.005_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "ba75b053-098e-43e7-b67b-c03829c0c3be",
+        "HB0234.001.006_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "02b5e50f-03eb-4f95-9c61-4ef0f59a58d8",
+        "HB0234.002.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ],
+      [
+        "af6b904c-e50a-417e-bd57-feb507b6b2d0",
+        "HB0234.002.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/78276e84-d246-436d-bf6b-ef8bfa5084ca",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

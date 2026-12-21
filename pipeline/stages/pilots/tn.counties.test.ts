@@ -510,7 +510,19 @@ describe('Tennessee counties fragment', () => {
     const assessor = officeByTitle(HAMILTON_COUNTY, 'Hamilton County Assessor of Property');
     const march = electionsOf(run, assessor.slug).find((e) => e.kind === 'primary');
     // The second Thursday in December 2027 (2-5-101(a)(3)).
-    expect(tracksOf(run, march?.source_key ?? '').map((t) => t.closes_on)).toEqual(['2027-12-09']);
+    expect(tracksOf(run, march?.source_key ?? '')).toMatchObject([
+      {
+        closes_on: '2027-12-09',
+        petition_due: '2027-12-09',
+        opens_on: null,
+        field_meta: {
+          petition_due: {
+            source_url:
+              'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf',
+          },
+        },
+      },
+    ]);
   });
 
   it('elections follow the schedules', () => {

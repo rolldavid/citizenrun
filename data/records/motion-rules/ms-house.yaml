@@ -1,0 +1,17 @@
+# DATA-records-motion-rules
+body: ms-house
+version: '2026.1'
+rules:
+  - id: ms-house-concurrence-in-senate-amendment
+    match: { question: 'Concurrence in Amendment From Senate' }
+    kind: passage
+  - id: ms-house-adopt-conference-report
+    match: { question: 'Adopt Conference Report' }
+    kind: passage
+  - id: ms-house-override-veto
+    match: { question: 'Override Veto' }
+    kind: passage
+  - id: ms-house-passage
+    match: { question_pattern: '^Passage( as Amended)?$' }
+    kind: passage
+default: unknown

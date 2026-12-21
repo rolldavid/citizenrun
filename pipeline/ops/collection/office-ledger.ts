@@ -2,9 +2,18 @@
 // Store identical plans once. Unknown fields are research instructions, never missing facts.
 import { IsoDateSchema, RefIdSchema, SlugSchema, SourceKeySchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import {
+  countRefresh,
+  deadlineChange,
+  exceptionsSchema,
+  refreshCounts,
+  stagger,
+  verifiedChecks,
+} from './refresh.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
 import { bit, fields } from './engine.ts';
 import type { Plan } from './engine.ts';
+import { dispatchFor, DispatchSchema, dispatchKey } from './dispatch.ts';
 import { isBodyTarget } from './discovery.ts';
 import { outcomes } from './feedback.ts';
 import type { Observation } from './feedback.ts';
@@ -42,6 +51,9 @@ const officeSchema = z.strictObject({
   lost: index,
   flat: z.array(z.int().min(0).max(255)),
   program: index,
+  start: IsoDateSchema.optional(),
+  windowStart: IsoDateSchema.optional(),
+  changes: exceptionsSchema.optional(),
 });
 const versionSchema = z.string().regex(/^\d{8}T\d{6}Z-full$/u);
 export const LedgerSchema = z
@@ -90,6 +102,25 @@ export const LedgerSchema = z
         o.lost >= 2 ** l.signals.length
       )
         invalid();
+      if (
+        (o.start && o.start > l.day) ||
+        (o.windowStart && (!o.due || o.windowStart > l.day)) ||
+        (!o.start && (o.changes || o.windowStart))
+      )
+        invalid();
+      for (const [field, clock] of Object.entries(o.changes ?? {})) {
+        const i = l.fields.indexOf(field);
+        const rule = l.rules[l.programs[o.program]?.[i] ?? -1];
+        if (
+          !tracked(o, field) ||
+          !rule ||
+          (clock.verified &&
+            (clock.verified > l.day ||
+              !['bodyPage', 'contact', 'sourcedRoster'].includes(field))) ||
+          Date.parse(clock.due) > Date.parse(l.day) + rule.days * 86400000
+        )
+          invalid();
+      }
       seen.add(o.office);
     }
   });
@@ -97,7 +128,23 @@ export type Ledger = z.infer<typeof LedgerSchema>;
 type Row = Ledger['offices'][number];
 export function ledgerKey(state: string) {
   if (!/^[A-Z]{2}$/u.test(state)) throw Error('Bad state code');
-  return 'reports/collection/v1/offices/' + state + '.json';
+  return 'reports/collection/v2/offices/' + state + '.json';
+}
+
+export async function readLedger(bucket: DataBucket, state: string) {
+  const key = ledgerKey(state);
+  const current = await bucket.getJson(key, LedgerSchema);
+  if (current) {
+    if (current.state !== state || current.offices.some((o) => !o.start))
+      throw Error('Incomplete office refresh history');
+    return current;
+  }
+  const legacy = await bucket.getJson(
+    'reports/collection/v1/offices/' + state + '.json',
+    LedgerSchema,
+  );
+  if (legacy?.state !== state && legacy) throw Error('Incorrect office ledger');
+  return legacy;
 }
 
 function tracked(row: Row, field: string) {
@@ -149,6 +196,11 @@ export function buildLedger(
 ) {
   const { state, version, day } = plan;
   const base = stateMemory(previous, plan);
+  const refresh = refreshCounts();
+  const routes = dispatchFor(plan);
+  const receipts = new Map(plan.receipts.map((r) => [r.digest, r]));
+  if (receipts.size !== plan.receipts.length) throw Error('Duplicate source receipt');
+  const oldFields = new Map(previous?.fields.map((name, i) => [name, i]));
   const history = outcomes(state, plan.receipts);
   const rank = learner(history);
   const methodsByType = new Set(history.map((r) => [r.type, r.field, r.method].join('|')));
@@ -189,7 +241,21 @@ export function buildLedger(
       flat: fields.map(() => 0),
       program: 0,
     };
-    current(row, base.get(office), previous?.version === version);
+    const prior = base.get(office);
+    current(row, prior, previous?.version === version);
+    const same =
+      prior &&
+      prior.type === row.type &&
+      prior.unit === row.unit &&
+      prior.district === row.district &&
+      prior.seats === row.seats
+        ? prior
+        : undefined;
+    row.start = same?.start ?? (same && previous ? previous.day : day);
+    if (row.due)
+      row.windowStart = same?.due === row.due ? (same.windowStart ?? previous?.day ?? day) : day;
+    const checked = verifiedChecks(office, row, day, o.evidence, receipts);
+    const priorProgram = same && previous?.programs[same.program];
     const scope = {
       state,
       office,
@@ -243,6 +309,28 @@ export function buildLedger(
             ? 'identity'
             : 'free';
       const days = lost || due ? 1 : spec.refreshDays;
+      if (tracked(row, field)) {
+        const near = field.startsWith('near');
+        const start = (near ? row.windowStart : row.start) ?? day;
+        const position = oldFields.get(field);
+        const oldRule =
+          position === undefined ? undefined : previous?.rules[priorProgram?.[position] ?? -1];
+        const old =
+          oldRule && same && previous && (!near || same.due === row.due)
+            ? {
+                start: (near ? same.windowStart : same.start) ?? previous.day,
+                days: oldRule.days,
+                lost: i !== undefined && Boolean(same.lost & (1 << i)),
+                clock: same.changes?.[field],
+              }
+            : undefined;
+        const verified = !missing && !lost && !priority ? checked?.get(field) : undefined;
+        const change = deadlineChange(start, day, office, field, days, lost, verified, old);
+        if (change) (row.changes ??= {})[field] = change;
+        const checkOn = change?.due ?? stagger(start, office, field, days);
+        countRefresh(refresh, day, checkOn, verified !== undefined);
+        routes.note(row, field, methods[0] ?? 'review', checkOn, i === undefined, missing, lost);
+      }
       // A flat metric or a unit-wide receipt cannot establish that this office tried every method.
       const exhausted =
         missing &&
@@ -287,17 +375,7 @@ export function buildLedger(
     row.program = id;
     book.offices.push(row);
   }
-  return { book, scores };
-}
-
-// Spread work across calendar days, keeping the same office and field on the same cadence.
-function nextCheck(day: string, office: string, field: string, days: number) {
-  if (days === 1) return day;
-  let seed = 2166136261;
-  for (const c of office + '|' + field) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619);
-  const epoch = Date.parse(day + 'T00:00:00Z') / 86400000;
-  const offset = (((seed >>> 0) % days) - (epoch % days) + days) % days;
-  return new Date((epoch + offset) * 86400000).toISOString().slice(0, 10);
+  return { book, scores, refresh, ...routes.finish(book.offices.length) };
 }
 
 // Expand a single office lazily, including conditional checks that have no measuring
@@ -321,13 +399,20 @@ export function officeSteps(
           : row.hits & (1 << signal)
             ? 'monitor'
             : 'research';
+    const record = row.changes?.[field];
+    const start = (field.startsWith('near') ? row.windowStart : row.start) ?? book.day;
+    const checkOn =
+      status === 'outside-window'
+        ? null
+        : (record?.due ?? stagger(start, row.office, field, step.days));
     return {
       field,
       status,
       ...step,
       channels: channelsForSource(step.channels ?? sourceChannels(field, step.methods), access),
-      checkOn:
-        status === 'outside-window' ? null : nextCheck(book.day, row.office, field, step.days),
+      checkOn,
+      lastVerified: record?.verified ?? null,
+      overdue: checkOn !== null && checkOn < book.day,
     };
   });
 }
@@ -339,9 +424,15 @@ export async function publishLedger(
   capacity?: ReadonlyMap<string, CapacityCheck>,
 ) {
   const key = ledgerKey(plan.state);
-  const previous = await bucket.getJson(key, LedgerSchema);
-  const { book, scores } = buildLedger(plan, offices, previous, capacity);
+  const previous = await readLedger(bucket, plan.state);
+  const { book, scores, refresh, dispatch, order, body, roster } = buildLedger(
+    plan,
+    offices,
+    previous,
+    capacity,
+  );
   await bucket.putJson(key, book, LedgerSchema);
+  await bucket.putJson(dispatchKey(plan.state), dispatch, DispatchSchema);
   // Only actual link losses on the same office can re-open a crawl priority.
   // A high score alone may reflect a different field or a neighboring office.
   const linkLosses = new Map<string, string | null>();
@@ -356,6 +447,10 @@ export async function publishLedger(
   }
   return {
     linkLosses,
+    order,
+    body,
+    roster,
+    refresh,
     scores,
     offices: book.offices.length,
     paths: book.fields.length,

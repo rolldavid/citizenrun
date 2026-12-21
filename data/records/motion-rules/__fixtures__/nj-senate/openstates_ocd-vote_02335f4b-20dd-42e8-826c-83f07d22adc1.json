@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-02 06:01:08.980757+00",
+      "2026-01-13 16:15:26.935573+00",
+      "{}",
+      "ocd-vote/02335f4b-20dd-42e8-826c-83f07d22adc1",
+      "",
+      "SUSPEND RULE 23:5",
+      "{passage}",
+      "2025-06-30T04:00:00+00:00",
+      "pass",
+      "ocd-bill/5ff1a2b4-7da9-4a37-97a7-11acd2825087",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "A3361_upper_SUSPEND_RULE_23:5"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f57d9371-e92e-4e1a-9fa9-dc8a510ae7d1",
+        "yes",
+        "27",
+        "ocd-vote/02335f4b-20dd-42e8-826c-83f07d22adc1"
+      ],
+      [
+        "09fd0943-eac6-4bc5-b3d5-8170613e95bb",
+        "no",
+        "12",
+        "ocd-vote/02335f4b-20dd-42e8-826c-83f07d22adc1"
+      ],
+      [
+        "21caca91-ba6e-4241-9818-e0d41648de8f",
+        "other",
+        "1",
+        "ocd-vote/02335f4b-20dd-42e8-826c-83f07d22adc1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 07:03:02.404969+00",
+      "2025-08-21 18:50:42.158819+00",
+      "{}",
+      "ocd-bill/5ff1a2b4-7da9-4a37-97a7-11acd2825087",
+      "A 3361",
+      "Establishes limit on rent increase for certain dwelling sites for modular or industrialized buildings or manufactured homes.*",
+      "{bill}",
+      "{LANDLORD}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-01-29T05:00:00+00:00",
+      "2025-07-01T04:00:00+00:00",
+      "Approved P.L.2025, c.85.",
+      "2025-06-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c93d6ada-d911-4415-bfba-7e60555ee9bc",
+        "Introduced Version",
+        "",
+        "ocd-bill/5ff1a2b4-7da9-4a37-97a7-11acd2825087",
+        "{}",
+        ""
+      ],
+      [
+        "ee512778-75c0-4dd3-8e46-c525cdab5e9a",
+        "Reprint of Substitute Assembly 9/26/24 1R ACS",
+        "",
+        "ocd-bill/5ff1a2b4-7da9-4a37-97a7-11acd2825087",
+        "{}",
+        ""
+      ],
+      [
+        "f8af36fc-967e-4ec7-b153-d22f57d563f2",
+        "Reprint of Substitute Senate 2/25/25 2R ACS",
+        "",
+        "ocd-bill/5ff1a2b4-7da9-4a37-97a7-11acd2825087",
+        "{}",
+        ""
+      ],
+      [
+        "1b1b69c4-dc46-4b20-a52f-24bef99fd123",
+        "Reprint of Substitute Conditional Veto 3R ACS",
+        "",
+        "ocd-bill/5ff1a2b4-7da9-4a37-97a7-11acd2825087",
+        "{}",
+        ""
+      ],
+      [
+        "3e579905-449f-4326-bde9-8d5995bc73b2",
+        "Assembly Committee Substitute AHO 6/13/24 ACS",
+        "",
+        "ocd-bill/5ff1a2b4-7da9-4a37-97a7-11acd2825087",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

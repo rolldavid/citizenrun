@@ -1,3 +1,4 @@
+import { weeklyRotation } from '../../sources/state-local-rosters/weekly.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
@@ -11,24 +12,19 @@ import {
   TX_TAX_ROLE,
 } from '../../sources/state-local-rosters/tx-tax.ts';
 
-// Preserve the previous batch and its original attempted_at for other
-// weekdays. A refusal on either shared host stops the whole rotation.
-export function txTaxRotation(today: string, outcomes: Readonly<Record<string, string>> = {}) {
-  const key = taxDay(today);
-  const held = txTaxDays.some((k) =>
-    ['refused', 'terms_refused', 'ok_partly_refused'].includes(outcomes[k] ?? ''),
-  );
-  const due = held ? undefined : key;
-  return {
-    due,
-    missing: due !== undefined && outcomes[due] === undefined,
-    skip: txTaxDays.filter((k) => k !== due),
-  };
+export function txTaxRotation(
+  today: string,
+  outcomes: Readonly<Record<string, string>> = {},
+  attempted: Readonly<Record<string, string>> = {},
+  fallback?: string,
+) {
+  return weeklyRotation(txTaxDays, taxDay(today), today, outcomes, attempted, fallback);
 }
 export function retainTaxCheck(today: string, row: Pick<DirectoryHolder, 'directory' | 'read_on'>) {
   return (
     taxPeriod(today) &&
-    taxDay(row.read_on) === row.directory &&
+    taxPeriod(row.read_on) &&
+    isTxTax(row.directory) &&
     row.read_on <= today &&
     Date.parse(today) - Date.parse(row.read_on) <= 7 * 86400000
   );

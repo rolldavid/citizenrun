@@ -34,6 +34,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { nominationForms, nominationOffices } from './nomination.ts';
 
 const STATE = 'CT';
 
@@ -331,8 +332,6 @@ function track(
 }
 
 const REGISTRARS = 'The registrars of voters of the municipality';
-const PETITION_PLACES =
-  'The town clerk of the town in which the signers reside, or the Secretary of the State';
 const SECRETARY = 'The Secretary of the State';
 
 /** The primary petition of a candidate the party did not endorse (§§ 9-405, 9-406). */
@@ -350,12 +349,13 @@ function nominatingPetition(election: IsoDate, holidays: StateHolidays): TrackOu
     election < PETITION_PLACES_FROM ? NOMINATING_PETITION_DAY_BEFORE_2023 : NOMINATING_PETITION_DAY;
   const closes = lastDay(daysBefore(election, 90), holidays, citation);
   return track('independent', closes, {
+    petitionOpens: election >= '2027-01-01' ? nominationForms(election, holidays) : null,
     petitionDue: closes,
     signatures: computed(
       { kind: 'percent_of_votes', percent: 1, base: 'last_same_office' },
       NOMINATING_SIGNATURES,
     ),
-    whereToFile: computed(PETITION_PLACES, NOMINATING_PETITION_PLACE),
+    whereToFile: nominationOffices(election, NOMINATING_PETITION_PLACE),
   });
 }
 

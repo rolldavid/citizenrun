@@ -14,6 +14,7 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { ksHolidays } from '@citizenrun/rules/states/ks/holidays';
 import { ksStatewidePart } from '@citizenrun/rules/states/ks/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -298,6 +299,69 @@ describe('KS statewide family', () => {
       ['independent', null, '2026-08-03', '12:00', null],
       ['write_in', null, '2026-10-12', '12:00', null],
     ]);
+  });
+
+  it('binds the current annual member rate to each verified chamber only through 2026', async () => {
+    const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const input = await knownInput({
+      state: 'KS',
+      stateFips: '20',
+      stateName: 'Kansas',
+      districts,
+      rules,
+      openStates: [],
+      legislators: [],
+    });
+    const source =
+      'https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf';
+    const proof = {
+      grounded: true,
+      checked_at: NOW.toISOString(),
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    for (const [today, senate, active] of [
+      ['2026-07-29', true, false],
+      ['2026-07-30', true, true],
+      ['2026-12-20', false, true],
+      ['2026-12-31', true, true],
+      ['2027-01-01', true, false],
+      ['2027-01-11', true, false],
+    ] as const) {
+      const grounded = {
+        'legislature.1.pay': proof,
+        ...(senate ? { 'legislature.0.pay': proof } : {}),
+      };
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const members = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(members).toHaveLength(4);
+      for (const office of members) {
+        const paid = active && (office.office_type_id === 'state-house' || senate);
+        expect([
+          office.pay_kind,
+          office.pay_period,
+          office.pay_amount_cents,
+          office.pay_annual_cents,
+        ]).toEqual(paid ? ['salary', 'year', 4_489_200, 4_489_200] : [null, null, null, null]);
+        const meta = office.field_meta['pay_annual_cents'];
+        expect(meta?.source_url).toBe(paid ? source : undefined);
+        if (paid) expect(meta?.quote).toContain('current compensation rate of $44,892 annually');
+      }
+      expect(cachedPayInForce({ source_url: source, quote: null }, today, 4_489_200)).toBe(active);
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
   });
 
   it('House and Senate districts elect one member each', async () => {

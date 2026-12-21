@@ -1,0 +1,182 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-15 01:28:47.205695+00",
+      "2023-05-23 06:42:46.143791+00",
+      "{}",
+      "ocd-vote/c18318f0-b923-4415-bbf3-6a08a3b9481c",
+      "",
+      "Concurrence in Amendment From House",
+      "{passage}",
+      "2023-03-14T05:00:00+00:00",
+      "pass",
+      "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/senate/0710023.pdf#SB2358"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "726c1a5a-4c83-4393-82b0-82c256881dc9",
+        "yes",
+        "33",
+        "ocd-vote/c18318f0-b923-4415-bbf3-6a08a3b9481c"
+      ],
+      [
+        "850e9f6e-738d-4fc3-babb-a75ddb190a09",
+        "no",
+        "13",
+        "ocd-vote/c18318f0-b923-4415-bbf3-6a08a3b9481c"
+      ],
+      [
+        "83bb8c4b-05ff-4688-8c28-3bb7a4946f4c",
+        "absent",
+        "0",
+        "ocd-vote/c18318f0-b923-4415-bbf3-6a08a3b9481c"
+      ],
+      [
+        "5b50f58e-620f-440e-9e22-e5edc5ab4947",
+        "not voting",
+        "2",
+        "ocd-vote/c18318f0-b923-4415-bbf3-6a08a3b9481c"
+      ],
+      [
+        "ea8eaced-f7f3-4c8c-8835-3b8f1b79e346",
+        "other",
+        "0",
+        "ocd-vote/c18318f0-b923-4415-bbf3-6a08a3b9481c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-17 06:23:38.529174+00",
+      "2023-03-22 18:16:18.763686+00",
+      "{\"summary\": \"AN ACT TO PROHIBIT BALLOT HARVESTING; TO PROVIDE EXCEPTIONS FOR CERTAIN INSTANCES WHERE BALLOT COLLECTION DOES NOT CONSTITUTE BALLOT HARVESTING; TO PROVIDE PENALTIES AS PROVIDED IN SECTION 97-13-37 FOR INDIVIDUALS FOUND GUILTY OF IMPROPERLY COLLECTING BALLOTS; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+      "SB 2358",
+      "Ballot harvesting; ban.",
+      "{bill}",
+      "{\"Apportionment and Elections\",Elections}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-01-16T06:00:00+00:00",
+      "2023-03-22T05:00:00+00:00",
+      "Approved by Governor",
+      "2023-03-07T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "91632172-02ca-47c6-b40b-5ab13b00bb7a",
+        "Current version",
+        "",
+        "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+        "{}",
+        ""
+      ],
+      [
+        "a654fb07-0826-4bd0-baaa-8b0351491282",
+        "As Introduced",
+        "",
+        "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+        "{}",
+        ""
+      ],
+      [
+        "3ca4dda2-900b-4c47-ab06-2932b6fbbb34",
+        "Committee Substitute",
+        "",
+        "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+        "{}",
+        ""
+      ],
+      [
+        "3d283f46-c8ce-470b-9f74-1f660222fef4",
+        "As Passed the upper",
+        "",
+        "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+        "{}",
+        ""
+      ],
+      [
+        "db837af9-5236-43bc-95b2-fd6a777d79ea",
+        "Amendment Report for Senate Bill No. 2358",
+        "",
+        "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+        "{}",
+        ""
+      ],
+      [
+        "6c3ea4fd-2f3c-47c5-b680-dd6852575b62",
+        "Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+        "{}",
+        ""
+      ],
+      [
+        "773bfdcd-0225-4b42-942c-565fe026fea8",
+        "Amendment No 1 (Cmte Sub) (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/79fbaa47-2a05-47cf-b2c0-b1974d8bb323",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

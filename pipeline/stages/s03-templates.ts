@@ -11,7 +11,12 @@ import { applyTemplateChecks, readTemplateChecks } from '../templates/checked.ts
 import { citedNodes } from '../templates/cited.ts';
 import type { TemplateError } from '../templates/errors.ts';
 import { crossCheckNyLaws } from '../templates/ny-law.ts';
-import { previousRules, ruleReceipts, RULE_CHECKS_FILE } from '../templates/rule-checks.ts';
+import {
+  previousRules,
+  preserveRuleChecks,
+  ruleReceipts,
+  RULE_CHECKS_FILE,
+} from '../templates/rule-checks.ts';
 import { groundCited } from '../templates/ground.ts';
 import type { GroundedMark, PreviousMarks } from '../templates/ground.ts';
 import { TEMPLATE_FAMILIES } from '../templates/families.ts';
@@ -183,21 +188,28 @@ export function makeS03Templates(deps: S03Deps): StageModule {
       // PIPE-templates, re-grounding on change: the daily crawl's later re-checks (PIPE-confidence).
       const probes = await previousRules(ctx, state, nodes);
       const rulePaths = new Set(probes.map((p) => p.path));
+      const outages = new Set<string>();
       const allMarks = await groundCited(ctx, [...nodes, ...probes], {
         state,
         previous,
         rulePaths,
+        outages,
       });
       const templateMarks = Object.fromEntries(
         Object.entries(allMarks).filter(([key]) => !rulePaths.has(key)),
       );
       const senate = await crossCheckNyLaws(ctx, state, probes, allMarks);
-      const receipts = ruleReceipts(state, probes, allMarks, ctx.now);
-      const { marks } = applyTemplateChecks(
-        nodes,
-        templateMarks,
-        await readTemplateChecks(ctx, state),
+      for (const check of senate) if (check.result !== 'agrees') outages.delete(check.id);
+      const templateChecks = await readTemplateChecks(ctx, state);
+      const receipts = await preserveRuleChecks(
+        ctx,
+        state,
+        probes,
+        ruleReceipts(state, probes, allMarks, ctx.now),
+        outages,
+        templateChecks,
       );
+      const { marks } = applyTemplateChecks(nodes, templateMarks, templateChecks);
       const output: TemplateOutput = TemplateOutputSchema.parse({
         schema_version: 1,
         state,
@@ -240,6 +252,7 @@ export function makeS03Templates(deps: S03Deps): StageModule {
           state,
           citations: receipts.length,
           grounded: valid.length,
+          carried: receipts.filter((r) => r.reason === 'carried').length,
           pages: new Set(probes.map((p) => p.node.source_url)).size,
           elections: valid.reduce((n, r) => n + r.elections, 0),
           tracks: valid.reduce((n, r) => n + r.tracks, 0),

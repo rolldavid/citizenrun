@@ -1,0 +1,284 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:16:04.728371+00",
+      "2024-09-28 00:16:04.728393+00",
+      "{}",
+      "ocd-vote/3ced9656-2b4b-433e-8bb1-e598753c8d63",
+      "",
+      "(S) Conference Committee Report Received",
+      "{}",
+      "2023-04-27T22:00:01+00:00",
+      "pass",
+      "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+      "edcddd0e-df58-434e-ad46-eb0356210a2c",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "721894e5-113b-44ba-9263-70cbf619d742",
+        "yes",
+        "4",
+        "ocd-vote/3ced9656-2b4b-433e-8bb1-e598753c8d63"
+      ],
+      [
+        "4a19bc03-5ec5-44b0-a953-bdf812a3c4bd",
+        "no",
+        "2",
+        "ocd-vote/3ced9656-2b4b-433e-8bb1-e598753c8d63"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-11-29 07:30:48.443829+00",
+      "2024-09-27 23:01:50.215191+00",
+      "{\"by_request_of\": \"Children, Families, Health, and Human Services Interim Committee\", \"bill_draft_number\": \"LC0161\"}",
+      "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+      "HB 16",
+      "Revise laws relating to child abuse and neglect proceedings",
+      "{bill}",
+      "{\"Appropriations  (see also: State Finance)\",\"Courts  (see also: Judges and Justices; Juries and Jurors)\",\"Minors  (see also: Family Law)\",\"Social Services\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-07-26T20:01:15+00:00",
+      "2023-05-22T22:55:00+00:00",
+      "Chapter Number Assigned",
+      "2023-05-11T23:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 711, HB 16\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f7beb6c3-eb98-4ae4-8a1e-62981fde0a38",
+        "HB0016_1.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "e99fc07b-6fb7-497a-a9b7-1cd765af1ce0",
+        "HB0016_2.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "33327461-56ad-4f82-8780-2491bfb32849",
+        "HB0016_3.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "6adc47ca-67df-487f-a66b-59c5fe7847a3",
+        "HB0016_4.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "30171654-1c06-48c0-bc54-c0fdd647d9c8",
+        "HB0016_5.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "26c1312d-6729-4ed5-8226-14bca9e51ebb",
+        "HB0016_X.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "c0d067b0-4eeb-4319-9cdd-276eb74b04ce",
+        "HB0016.001.001_Amendments-in-Context_final-condensed (1).pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "42ed22b9-049a-4db0-9c5f-ef5641e574a4",
+        "HB0016.001.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "42b5be94-8e8e-4f09-8e13-e4811b681ad9",
+        "HB0016.001.001_Amendments-in-Context_final-full (1).pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "594d4447-7727-410c-b6e5-fa286611078b",
+        "HB0016.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "04411ac2-6069-4d7f-99c4-dea0bf6be25e",
+        "HB0016.001.002_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "d6410807-1ba0-4c44-a9ed-92a03bac6b0c",
+        "HB0016.001.002_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "e291beef-4050-422d-8d0f-4fc8e2cec833",
+        "HB0016.001.003_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "98286858-9bdb-4ce7-855f-49bd639362fb",
+        "HB0016.002.001.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "0a25815e-54c0-44c2-aba7-800146e2ca96",
+        "HB0016.002.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "fcb4412f-8965-4ddd-83b1-047c9573c25e",
+        "HB0016.002.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "7edf4793-4542-434d-ae36-535db73115c2",
+        "HB0016.003.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "bec264d2-2815-479e-8764-1af8305091ca",
+        "HB0016.003.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "4a2bd9ec-5f08-4a45-9cdc-f898125c193a",
+        "HB0016.004.001(1).pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "806fdebe-58fd-4f10-bfbc-e116264d2efa",
+        "HB0016.004.001.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "8cd229df-2e59-497b-ad1b-20d21eda6d34",
+        "HB0016.004.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ],
+      [
+        "bb995989-668d-4ca1-a4f4-6a5169c0b15a",
+        "HB0016.004.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/35dcb42b-1057-498d-a1a0-00f02d146b63",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

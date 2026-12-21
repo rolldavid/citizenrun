@@ -1,6 +1,7 @@
 // One scope's ledger: each in-horizon opportunity's routes through the catalog's evaluators, each
 // requirement's cell partitioned once by status, the cumulative intersection of a compatible route,
 // the holder, record, funding and support dimensions apart, and each seat's outcome. Pure.
+import { officialLinkForRoute } from '@citizenrun/shared';
 import type {
   BCampaignLink,
   BElection,
@@ -136,20 +137,22 @@ function percentile(sorted: readonly number[], p: number): number {
 function unique<T>(
   rows: readonly T[],
   keyOf: (row: T) => string,
-): { rows: T[]; duplicates: number } {
+): { rows: T[]; duplicates: number; ambiguous: Set<string> } {
   const seen = new Set<string>();
   const out: T[] = [];
+  const ambiguous = new Set<string>();
   let duplicates = 0;
   for (const row of rows) {
     const key = keyOf(row);
     if (seen.has(key)) {
+      ambiguous.add(key);
       duplicates += 1;
       continue;
     }
     seen.add(key);
     out.push(row);
   }
-  return { rows: out, duplicates };
+  return { rows: out, duplicates, ambiguous };
 }
 
 function groupBy<T>(rows: readonly T[], keyOf: (row: T) => string): Map<string, T[]> {
@@ -203,7 +206,9 @@ export function measureScope(rows: ScopeRows, ctx: MeasureContext): Measured {
   const routes = unique(trackRows.rows, (row) => `${row.election_key}\u0000${row.track}`);
   const holders = unique(rows.holders, (row) => row.source_key);
 
-  const zones = new Map(rows.jurisdictions.map((row) => [row.source_key, row.timezone] as const));
+  const units = unique(rows.jurisdictions, (row) => row.source_key);
+  const jurisdictions = new Map(rows.jurisdictions.map((row) => [row.source_key, row]));
+  const officialLinks = { matched: 0, offices: 0, supported: 0, additional: 0 };
   const windowOpen = routes.rows.some(
     (track) =>
       track.opens_on !== null &&
@@ -283,7 +288,23 @@ export function measureScope(rows: ScopeRows, ctx: MeasureContext): Measured {
     seatCapacity += office.seats;
     if (office.placeholder) placeholders += 1;
     const wireOffice = routeOffice(office, proof);
-    const timezone = zones.get(office.jurisdiction_key) ?? null;
+    const jurisdiction = jurisdictions.get(office.jurisdiction_key);
+    const timezone = jurisdiction?.timezone ?? null;
+    const linkOffice =
+      jurisdiction &&
+      !units.ambiguous.has(office.jurisdiction_key) &&
+      !offices.ambiguous.has(office.slug) &&
+      office.source_key === office.slug
+        ? {
+            id: office.slug,
+            officeTypeId: office.office_type_id,
+            partisan: office.partisan,
+            placeholder: office.placeholder,
+            state: rows.state,
+            jurisdiction,
+          }
+        : null;
+    let hadLink = false;
 
     // Holders: current tenures, each evaluated; the record and funding sides apart.
     const current = (holdersByOffice.get(office.slug) ?? []).filter(
@@ -383,6 +404,39 @@ export function measureScope(rows: ScopeRows, ctx: MeasureContext): Measured {
           routeCounts.supported += 1;
           byTrack[route.track].supported += 1;
         }
+        // A publisher reference is separate from a hosted form. Require a unique
+        // join before the first-wins projection and never borrow another route's dates.
+        if (
+          linkOffice &&
+          !elections.ambiguous.has(election.source_key) &&
+          !trackRows.ambiguous.has(route.trackId) &&
+          !routes.ambiguous.has(`${election.source_key}\u0000${route.track}`)
+        ) {
+          const track = wireTracks.find((t) => t.id === route.trackId);
+          if (
+            track &&
+            officialLinkForRoute(linkOffice, view, track, ballotLineOf(track.track, view.party))
+          ) {
+            officialLinks.matched += 1;
+            if (!hadLink) officialLinks.offices += 1;
+            hadLink = true;
+            if (
+              COUNTING.every(
+                (id) =>
+                  id === 'run.documents' ||
+                  route.cells.some((cell) => cell.requirement === id && cell.status === 'usable'),
+              )
+            ) {
+              officialLinks.supported += 1;
+              if (
+                route.cells.some(
+                  (cell) => cell.requirement === 'run.documents' && cell.status === 'missing',
+                )
+              )
+                officialLinks.additional += 1;
+            }
+          }
+        }
         countRoute(route, requirements, quality, intersections, firstFailure);
         if (unmeasuredOnly(route.cells)) routeCounts.unmeasured_only += 1;
         const template = templateOf.get(route.trackId) ?? 'none';
@@ -457,6 +511,7 @@ export function measureScope(rows: ScopeRows, ctx: MeasureContext): Measured {
         cross_track_only: crossTrack,
       },
       routes: { ...routeCounts, by_track: byTrack },
+      official_links: officialLinks,
       requirements,
       intersections: COUNTING.map((id, index) => ({
         through: id,

@@ -6,6 +6,7 @@ import type { BOffice } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { cityEd } from '../nyc-precincts.ts';
 import { vtdCounty } from '../../stages/expand/precincts.ts';
 
 export const NYC_BOE_ED =
@@ -13,7 +14,7 @@ export const NYC_BOE_ED =
 export const NYC_DCP_ED =
   'https://data.cityofnewyork.us/resource/wwxk-38u4.json?' +
   new URLSearchParams({ $select: 'elect_dist', $order: 'elect_dist', $limit: '6000' }).toString();
-// The larger geometry and earlier county report are for explicit review only.
+// The geometry is validated separately. The prior mayoral returns corroborate the district, never a party member.
 export const NYC_DCP_SHAPES =
   'https://data.cityofnewyork.us/resource/wwxk-38u4.json?' +
   new URLSearchParams({
@@ -226,6 +227,7 @@ export function nycDistrictCounts(
   >[],
 ): Record<string, number> {
   if (inventory.kind !== 'ok') return { [inventory.kind]: 1 };
+  const current = new Set<string>();
   const old = new Set<string>(),
     city = new Set(counties.values());
   let placeholders = 0;
@@ -238,12 +240,14 @@ export function nycDistrictCounts(
       !office.jurisdiction_key.startsWith('party:NY:' + county + ':')
     )
       continue;
-    old.add(office.district_key);
+    if (cityEd(office.district_key)) current.add(office.district_key);
+    else old.add(office.district_key);
     if (office.placeholder) placeholders++;
   }
   const rows = inventory.districts;
   return {
     vtd_2020: old.size,
+    ...(current.size ? { mapped_2026: current.size } : {}),
     placeholder_rows: placeholders,
     ed_2026: rows.length,
     distinct_ad: new Set(rows.map((r) => r.ad)).size,

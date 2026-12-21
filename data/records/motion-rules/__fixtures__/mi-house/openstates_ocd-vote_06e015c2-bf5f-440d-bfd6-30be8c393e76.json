@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:11:12.053518+00",
+      "2025-05-07 02:11:12.053551+00",
+      "{}",
+      "ocd-vote/06e015c2-bf5f-440d-bfd6-30be8c393e76",
+      "",
+      "roll call Roll Call # 136 Yeas 52 Nays 54 Excused 0 Not Voting 4",
+      "{passage}",
+      "2023-06-06",
+      "fail",
+      "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "52ac3fe8-3c89-4167-88f6-01a411980d36",
+        "yes",
+        "52",
+        "ocd-vote/06e015c2-bf5f-440d-bfd6-30be8c393e76"
+      ],
+      [
+        "20b3f0b1-81fa-4999-8faa-d510bd4ad8c7",
+        "no",
+        "54",
+        "ocd-vote/06e015c2-bf5f-440d-bfd6-30be8c393e76"
+      ],
+      [
+        "7e025eed-2382-4564-b5c2-1f495e76ca30",
+        "other",
+        "0",
+        "ocd-vote/06e015c2-bf5f-440d-bfd6-30be8c393e76"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-21 21:51:14.271906+00",
+      "2024-04-01 18:27:23.418896+00",
+      "{}",
+      "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+      "HB 4310",
+      "Appropriations: department of health and human services; appropriations for fiscal year 2023-2024; provide for. Creates appropriation act.",
+      "{bill}",
+      "{\"Appropriations: department of health and human services\"}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-03-21",
+      "2023-06-08",
+      "referred to conference committee 06/08/2023",
+      "2023-05-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f166a845-6041-4a0e-864f-34945b5826e6",
+        "Substitute (H-2)",
+        "",
+        "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+        "{}",
+        ""
+      ],
+      [
+        "c97aaf28-16e7-4521-b263-fc351dbff2e0",
+        "Substitute (H-2) - 2",
+        "",
+        "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+        "{}",
+        ""
+      ],
+      [
+        "6ff9d7fb-5e55-4fd1-9c63-2a9b5b973874",
+        "Substitute (S-1)",
+        "",
+        "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+        "{}",
+        ""
+      ],
+      [
+        "28e7b8a7-b1bf-4464-8b82-c6609b3d838b",
+        "Substitute (S-1) - 2",
+        "",
+        "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+        "{}",
+        ""
+      ],
+      [
+        "dbd2d151-9058-4e81-9b81-592dfbd7cc1a",
+        "House Introduced Bill",
+        "",
+        "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+        "{}",
+        ""
+      ],
+      [
+        "15e92753-daa6-4f31-afbd-199a36c632c2",
+        "As Passed by the House",
+        "",
+        "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+        "{}",
+        ""
+      ],
+      [
+        "b09ffcfb-5bf6-4620-a7c3-e0ebc7587f15",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/302a2244-1352-4fc1-a046-14eca646ecf0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

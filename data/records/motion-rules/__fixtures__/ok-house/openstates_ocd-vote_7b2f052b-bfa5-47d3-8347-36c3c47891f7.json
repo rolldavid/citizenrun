@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-17 23:55:27.827115+00",
+      "2024-11-19 19:00:27.550082+00",
+      "{}",
+      "ocd-vote/7b2f052b-bfa5-47d3-8347-36c3c47891f7",
+      "",
+      "Adopt Resolution",
+      "{passage}",
+      "2023-01-03",
+      "pass",
+      "ocd-bill/81912536-83d0-4055-9c75-92e0d0feec39",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/House/HR1001_VOTES.HTM#2"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "897a72c2-c842-4661-8e83-6aaa7bb00038",
+        "yes",
+        "75",
+        "ocd-vote/7b2f052b-bfa5-47d3-8347-36c3c47891f7"
+      ],
+      [
+        "f65d57bd-2e7e-4f3e-b371-95b3f13fe63e",
+        "no",
+        "19",
+        "ocd-vote/7b2f052b-bfa5-47d3-8347-36c3c47891f7"
+      ],
+      [
+        "ed93083b-fcad-4627-a81f-34b5a025cc62",
+        "excused",
+        "7",
+        "ocd-vote/7b2f052b-bfa5-47d3-8347-36c3c47891f7"
+      ],
+      [
+        "3f961d02-8303-44f5-b058-ce10ff68b042",
+        "other",
+        "0",
+        "ocd-vote/7b2f052b-bfa5-47d3-8347-36c3c47891f7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 05:52:37.71061+00",
+      "2024-10-07 18:46:22.986523+00",
+      "{}",
+      "ocd-bill/81912536-83d0-4055-9c75-92e0d0feec39",
+      "HR 1001",
+      "Resolution; House Rules.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-01-03",
+      "2023-01-03",
+      "Enrolled, signed, filed with Secretary of State",
+      "2023-01-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "acdbac65-bc3b-43a5-8e96-d6a9be0a50be",
+        "Introduced",
+        "",
+        "ocd-bill/81912536-83d0-4055-9c75-92e0d0feec39",
+        "{}",
+        ""
+      ],
+      [
+        "5020b937-1d9e-433f-86da-f7123d71e89f",
+        "Floor (House)",
+        "",
+        "ocd-bill/81912536-83d0-4055-9c75-92e0d0feec39",
+        "{}",
+        ""
+      ],
+      [
+        "46dc5c2a-ddee-4f78-a252-b3eb2b1b4b89",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/81912536-83d0-4055-9c75-92e0d0feec39",
+        "{}",
+        ""
+      ],
+      [
+        "0f3b83c9-9a2d-4bf5-a439-47c4596415f1",
+        "1 Floor Amendment by FUGATE",
+        "",
+        "ocd-bill/81912536-83d0-4055-9c75-92e0d0feec39",
+        "{}",
+        ""
+      ],
+      [
+        "4ee58589-8ed7-49f1-9d2e-10d68fb1a867",
+        "2 Floor Amendment by MUNSON",
+        "",
+        "ocd-bill/81912536-83d0-4055-9c75-92e0d0feec39",
+        "{}",
+        ""
+      ],
+      [
+        "694f53bf-eb8a-442e-8e34-7b9d9392c300",
+        "3 Floor Amendment by FUGATE",
+        "",
+        "ocd-bill/81912536-83d0-4055-9c75-92e0d0feec39",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

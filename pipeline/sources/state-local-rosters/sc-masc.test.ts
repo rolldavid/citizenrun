@@ -12,7 +12,7 @@ import {
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { MASC, mascDay, mascDays, mascMayor, mascLinks, readMasc } from './sc-masc.ts';
+import { MASC, mascDay, mascDays, mascMayor, mascLinks, readMascGroups } from './sc-masc.ts';
 
 const today = '2026-12-20',
   checkedAt = today + 'T22:00:00Z';
@@ -151,6 +151,13 @@ it('rechecks geography and proof with single mayor precedence over the associati
   expect(municipalMayorTargets(f, 'SC')).toMatchObject([t]);
   const h = placeDirectoryRows(f).holdings;
   expect(h).toHaveLength(1);
+  const later = {
+    ...f,
+    today: '2026-12-21',
+    checkedAt: '2026-12-21T03:00:00Z',
+    rows: f.rows.map((r) => ({ ...r, read_on: '2026-12-21' })),
+  };
+  expect(placeDirectoryRows(later).holdings).toHaveLength(1);
   const first = h[0];
   if (!first) throw Error();
   expect(leagueFallback(h, [], [{ office_key: first.officeKey }])).toEqual([]);
@@ -186,7 +193,17 @@ it('reads linked pages for the selected group and holds the entire host on refus
       expect(req.transientStream).toBe(true);
       expect(req.followRedirect?.(MASC)).toBe(false);
       if (challenged && req.url !== MASC) return { kind: 'challenge', status: 403 };
-      const bytes = Buffer.from(req.url === url ? html : index);
+      const bytes = Buffer.from(
+        req.url === url
+          ? html
+          : req.url.endsWith('/more-example')
+            ? html.replace('Little Example', 'More Example')
+            : req.url === MASC + '?page=7'
+              ? index
+                  .replace('Little Example', 'More Example')
+                  .replace('little-example', 'more-example')
+              : index.replace('Next</a>', 'Next</a><a href="?page=7">Also</a>'),
+      );
       await consume(Readable.from([bytes]), {
         contentType: 'text/html',
         status: 200,
@@ -205,9 +222,24 @@ it('reads linked pages for the selected group and holds the entire host on refus
     },
   };
   const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
-  expect((await readMasc(ctx, [t])).kind).toBe('ok');
-  expect(calls).toEqual([MASC, MASC + '?page=6', url]);
+  const skip = new Set(mascDays.filter((k) => k !== 'sc-masc-3' && k !== 'sc-masc-4'));
+  const targets = [t, { ...t, city: 'More Example', place: '4500501' }];
+  const reads = await readMascGroups(ctx, targets, skip);
+  expect(reads).toMatchObject([
+    { kind: 'ok', directory: 'sc-masc-3', rows: [{ directory: 'sc-masc-3' }] },
+    { kind: 'ok', directory: 'sc-masc-4', rows: [{ directory: 'sc-masc-4', readOn: today }] },
+  ]);
+  expect(calls).toEqual([
+    MASC,
+    MASC + '?page=6',
+    url,
+    MASC + '?page=7',
+    url.replace('little', 'more'),
+  ]);
+  calls.length = 0;
+  expect(await readMascGroups(ctx, targets, new Set(mascDays))).toEqual([]);
+  expect(calls).toEqual([]);
   challenged = true;
-  expect((await readMasc(ctx, [t])).kind).toBe('refused');
+  expect(await readMascGroups(ctx, targets, skip)).toMatchObject([{ kind: 'refused' }]);
   expect(calls.at(-1)).toBe(MASC + '?page=6');
 });

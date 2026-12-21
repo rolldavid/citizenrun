@@ -264,6 +264,104 @@ function allCited(track: TrackOut): void {
   }
 }
 
+describe('Ohio regular county and district filings', () => {
+  const county = { ...COMMISSIONER, countyGeoid: '39049' };
+  const legislative = (type: string) =>
+    office({
+      jurisdictionKind: 'state',
+      templateKey: type,
+      officeTypeId: type,
+      schedule: 'oh_general',
+      trackSet: 'oh_partisan',
+    });
+  const all = (ref: OfficeRef) =>
+    ohRules
+      .contests({ office: ref, year: 2028 })
+      .flatMap((contest) => ohRules.filingTracks({ office: ref, contest }));
+  it('combines both fees on declarations, independent petitions and write-ins for each regular office', () => {
+    for (const [ref, cents] of [
+      [county, 8000],
+      [{ ...county, templateKey: 'clerk-of-courts', officeTypeId: 'county-row-other' }, 8000],
+      [legislative('us-house'), 8500],
+      [legislative('state-senate'), 8500],
+      [legislative('state-house'), 8500],
+      [legislative('us-senate'), 15000],
+    ] as const) {
+      const tracks = all(ref);
+      expect(tracks.map((t) => t.track)).toEqual([
+        'party_primary',
+        'write_in',
+        'party_primary',
+        'write_in',
+        'independent',
+        'write_in',
+      ]);
+      for (const t of tracks) {
+        expect(t.fee?.value).toEqual({ kind: 'fixed', cents });
+        expect(t.fee?.citation.sourceUrl).toBe(
+          'https://codes.ohio.gov/ohio-revised-code/section-3513.10',
+        );
+        expect(t.fee?.citation.quote).toContain('additional fee');
+        if (t.track === 'independent') expect(t.fee?.citation.citation).toContain('3513.261');
+        if (ref.jurisdictionKind === 'county') expect(t.whereToFile?.value).toContain('county');
+        if (ref.officeTypeId === 'us-senate')
+          expect(t.whereToFile?.value).toBe('the Ohio Secretary of State');
+      }
+    }
+  });
+  it('keeps district filing authorities conditional on each route’s statutory county test', () => {
+    for (const t of all(legislative('state-house'))) {
+      const section =
+        t.track === 'independent'
+          ? '3513.257'
+          : t.track === 'party_primary'
+            ? '3513.05'
+            : '3513.041';
+      expect(t.whereToFile?.citation.sourceUrl).toBe(
+        'https://codes.ohio.gov/ohio-revised-code/section-' + section,
+      );
+      expect(t.whereToFile?.value).toContain('county board of elections');
+      expect(t.whereToFile?.value).toContain(
+        t.track === 'independent'
+          ? 'portions inside the district'
+          : t.track === 'party_primary'
+            ? 'district population'
+            : 'most populous county',
+      );
+      expect(t.whereToFile?.citation.quote.length).toBeLessThanOrEqual(500);
+    }
+  });
+  it('holds mismatched offices, charter counties, joint tickets, other elections and wrong parties', () => {
+    const ref = legislative('state-house');
+    for (const o of [
+      { ...ref, state: 'IL' },
+      { ...ref, partisan: null },
+      { ...ref, templateKey: 'other' },
+      legislative('governor'),
+      legislative('statewide-executive-other'),
+      { ...county, countyGeoid: null },
+      { ...county, countyGeoid: '39035' },
+      { ...county, countyGeoid: '39153' },
+      { ...county, countyGeoid: '99999' },
+      { ...county, officeTypeId: 'county-executive' },
+    ])
+      for (const t of all(o)) expect(t.fee).toBeNull();
+    for (const contest of [
+      { date: '2028-03-21', kind: 'primary', party: null },
+      { date: '2028-03-21', kind: 'primary', party: 'other' },
+      { date: '2028-03-22', kind: 'primary', party: 'democratic' },
+      { date: '2028-11-07', kind: 'general', party: 'republican' },
+      { date: '2028-11-06', kind: 'general', party: null },
+      { date: '2024-11-05', kind: 'general', party: null },
+      { date: '2027-11-02', kind: 'general', party: null },
+    ] as const)
+      for (const track of ohRules.filingTracks({ office: ref, contest })) {
+        expect(track.fee).toBeNull();
+        expect(track.whereToFile).toBeNull();
+      }
+  });
+});
+
 describe('Ohio municipal council party petitions', () => {
   const ward = office({
     officeTypeId: 'city-council',
@@ -487,7 +585,7 @@ describe('Ohio rules beyond the fixtures', () => {
     }
   });
 
-  it('cites the 2027 township fee only on regular trustee and fiscal officer petitions', () => {
+  it('cites separate petition and write-in evidence for regular 2027 township offices', () => {
     const tracks = (ref: OfficeRef, date = '2027-11-02', party: string | null = null) =>
       byTrack(ohRules.filingTracks({ office: ref, contest: { date, kind: 'general', party } }));
     const fiscal = {
@@ -511,7 +609,18 @@ describe('Ohio rules beyond the fixtures', () => {
         closesTime: { value: '16:00' },
         opensOn: null,
       });
-      expect(tracks(ref)['write_in']?.fee).toBeNull();
+      expect(tracks(ref)['write_in']).toMatchObject({
+        fee: {
+          value: { kind: 'fixed', cents: 3000 },
+          citation: {
+            citation: expect.stringContaining('p. 22'),
+            quote: 'Filing Fee Same fee as any other candidate for that office (R.C. 3513.10).',
+          },
+        },
+        signatures: null,
+        petitionDue: null,
+        closesOn: { value: '2027-08-23' },
+      });
       for (const override of [
         { state: 'MO' },
         { partisan: true },
@@ -520,12 +629,57 @@ describe('Ohio rules beyond the fixtures', () => {
         { officeTypeId: 'other' },
         { schedule: 'oh_school' },
       ]) {
-        expect(tracks({ ...ref, ...override })['nonpartisan']?.fee).toBeNull();
+        for (const track of Object.values(tracks({ ...ref, ...override })))
+          expect(track.fee).toBeNull();
       }
       for (const date of ['2025-11-04', '2027-11-03', '2029-11-06'])
         expect(tracks(ref, date)['nonpartisan']?.fee).toBeNull();
       expect(tracks(ref, '2027-11-02', 'republican')['nonpartisan']?.fee).toBeNull();
     }
+  });
+
+  it('uses the guide total for 2027 city, local and exempted village boards only', () => {
+    const fees = (ref: Partial<OfficeRef>, date = '2027-11-02', party: string | null = null) =>
+      ohRules
+        .filingTracks({
+          office: office({
+            officeTypeId: 'school-board',
+            templateKey: 'city-board-of-education',
+            jurisdictionKind: 'school_district',
+            partisan: false,
+            schedule: 'oh_school',
+            trackSet: 'oh_nonpartisan',
+            ...ref,
+          }),
+          contest: { date, kind: 'general', party },
+        })
+        .map((t) => t.fee);
+    for (const templateKey of [
+      'city-board-of-education',
+      'board-of-education',
+      'edison-local-board-of-education',
+    ]) {
+      const result = fees({ templateKey });
+      expect(result.map((f) => f?.value)).toEqual([
+        { kind: 'fixed', cents: 3000 },
+        { kind: 'fixed', cents: 3000 },
+      ]);
+      expect(result[0]?.citation.quote).toContain('$30');
+      expect(result[1]?.citation.quote).toContain('Same fee');
+      for (const fee of result) expect(fee?.citation.citation).toContain('p. 24');
+    }
+    for (const patch of [
+      { state: 'IN' },
+      { templateKey: 'non-operating-board-of-education' },
+      { partisan: null },
+      { partisan: true },
+      { officeTypeId: 'other' },
+      { schedule: 'oh_municipal_general' },
+    ]) {
+      expect(fees(patch)).toEqual([null, null]);
+    }
+    expect(fees({}, '2027-11-02', 'democratic')).toEqual([null, null]);
+    expect(fees({}, '2029-11-06')).toEqual([null, null]);
   });
 
   it('the presidential-year primary date', () => {
@@ -832,7 +986,11 @@ describe('Ohio rules beyond the fixtures', () => {
           alternatives: [],
           opensOn: null,
         });
-        expect(result['write_in']?.fee).toBeNull();
+        expect(result['write_in']?.fee).toEqual(result['party_primary']?.fee);
+        expect(result['write_in']?.fee?.citation.quote).toContain(
+          'member of the county central committee',
+        );
+        expect(result['write_in']).toMatchObject({ signatures: null, petitionDue: null });
       }
     }
     const franklin = {
@@ -842,6 +1000,9 @@ describe('Ohio rules beyond the fixtures', () => {
       schedule: 'oh_committee_presidential',
     };
     expect(tracks(franklin)['party_primary']?.fee?.value).toEqual({ kind: 'none' });
+    expect(tracks(franklin)['write_in']?.fee?.value).toEqual({ kind: 'none' });
+    expect(tracks(franklin, '2028-03-21', 'republican')['write_in']?.fee).toBeNull();
+    expect(tracks(franklin, '2026-05-05')['write_in']?.fee).toBeNull();
     expect(tracks(franklin, '2028-03-21', 'republican')['party_primary']?.fee).toBeNull();
     expect(tracks(franklin, '2026-05-05')['party_primary']?.fee).toBeNull();
     for (const o of [
@@ -852,12 +1013,13 @@ describe('Ohio rules beyond the fixtures', () => {
       { ...ref, schedule: 'oh_general' },
       { ...ref, officeTypeId: 'party-committee' },
     ]) {
-      expect(tracks(o)['party_primary']?.fee).toBeNull();
+      for (const track of Object.values(tracks(o))) expect(track.fee).toBeNull();
     }
     for (const date of ['2024-03-19', '2027-05-04', '2028-03-22'])
-      expect(tracks(ref, date)['party_primary']?.fee).toBeNull();
+      for (const track of Object.values(tracks(ref, date))) expect(track.fee).toBeNull();
     for (const party of [null, 'other'])
-      expect(tracks(ref, '2028-03-21', party)['party_primary']?.fee).toBeNull();
+      for (const track of Object.values(tracks(ref, '2028-03-21', party)))
+        expect(track.fee).toBeNull();
   });
 
   it('uses only the county, party and election for which the board actually published Form 2-L', () => {

@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-25 03:53:40.145308+00",
+      "2024-12-04 03:47:22.279913+00",
+      "{}",
+      "ocd-vote/df2fff0a-bd98-47ae-8d3a-d57a88668811",
+      "",
+      "Motion for Committee Report on HB 1015",
+      "{passage}",
+      "2023-04-27T13:28:00+00:00",
+      "pass",
+      "ocd-bill/51bcef15-d3c3-4cc7-8cf8-c8b5140e9801",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2932afe5-49be-45e2-b149-86fdac4c6a17",
+        "yes",
+        "55",
+        "ocd-vote/df2fff0a-bd98-47ae-8d3a-d57a88668811"
+      ],
+      [
+        "67e8c480-4238-4851-a5b8-8fd603dbbcdb",
+        "no",
+        "36",
+        "ocd-vote/df2fff0a-bd98-47ae-8d3a-d57a88668811"
+      ],
+      [
+        "05c8087f-e5aa-4e31-813b-e1db4f295b39",
+        "other",
+        "3",
+        "ocd-vote/df2fff0a-bd98-47ae-8d3a-d57a88668811"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-03 17:38:05.278281+00",
+      "2024-10-10 17:39:14.757111+00",
+      "{}",
+      "ocd-bill/51bcef15-d3c3-4cc7-8cf8-c8b5140e9801",
+      "HB 1015",
+      "AN ACT to provide an appropriation for defraying the expenses of the department of corrections and rehabilitation; to provide a statement of legislative intent; and to provide an exemption.",
+      "{bill}",
+      "{}",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-01-03",
+      "2023-05-18",
+      "Filed with Secretary Of State 05/09",
+      "2023-04-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5e4cf627-8f10-4bf9-bc85-ecadcf8e1ae1",
+        "INTRODUCED",
+        "",
+        "ocd-bill/51bcef15-d3c3-4cc7-8cf8-c8b5140e9801",
+        "{}",
+        ""
+      ],
+      [
+        "6af35115-0b00-47b9-b5fc-1075dc8ee62f",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/51bcef15-d3c3-4cc7-8cf8-c8b5140e9801",
+        "{}",
+        ""
+      ],
+      [
+        "9be82912-9803-4b2f-8d78-834abdee0d15",
+        "SECOND ENGROSSMENT",
+        "",
+        "ocd-bill/51bcef15-d3c3-4cc7-8cf8-c8b5140e9801",
+        "{}",
+        ""
+      ],
+      [
+        "445334f8-0cb3-41cc-a0c3-158278f3b08f",
+        "SECOND ENGROSSMENT with Senate Amendments",
+        "",
+        "ocd-bill/51bcef15-d3c3-4cc7-8cf8-c8b5140e9801",
+        "{}",
+        ""
+      ],
+      [
+        "5125dcae-1e48-436a-ad33-4189d94bc830",
+        "SECOND ENGROSSMENT with Conference Committee Amendments",
+        "",
+        "ocd-bill/51bcef15-d3c3-4cc7-8cf8-c8b5140e9801",
+        "{}",
+        ""
+      ],
+      [
+        "bb102154-e41a-417c-98da-0a362786c012",
+        "Enrollment",
+        "",
+        "ocd-bill/51bcef15-d3c3-4cc7-8cf8-c8b5140e9801",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -20,7 +20,7 @@ import {
   leagueDays,
   leagueDay,
   leagueGroup,
-  readIaLeague,
+  readIaGroups,
 } from './ia-league.ts';
 
 const today = '2026-12-20',
@@ -183,12 +183,15 @@ it('uses disjoint weekly groups and holds every group after refusal', async () =
     });
   expect(leagueDay(today)).toBe(leagueGroup(target.place));
   expect(leagueRotation(today).missing).toBe(true);
-  expect(leagueRotation(today, { [directory]: 'ok' }).missing).toBe(false);
+  expect(leagueRotation(today, { [directory]: 'ok' }).missing).toBe(true);
+  expect(leagueRotation(today, Object.fromEntries(leagueDays.map((k) => [k, 'ok']))).missing).toBe(
+    false,
+  );
   expect(leagueRotation(today, { 'ia-league-1': 'refused' }).skip).toHaveLength(7);
   expect(retainLeague('2026-12-27', { directory, read_on: today })).toBe(true);
   expect(retainLeague('2026-12-28', { directory, read_on: today })).toBe(false);
 });
-it('streams only indexed weekday profiles and stops on any challenge', async () => {
+it('shares one index between selected groups and stops on any challenge', async () => {
   const bucket = createMemoryBucket(),
     calls: string[] = [];
   const fetcher: Fetcher = {
@@ -206,7 +209,9 @@ it('streams only indexed weekday profiles and stops on any challenge', async () 
                 line.replace('555', '556').replaceAll('Example', 'Other') +
                 line.replace('555', '557').replaceAll('Example', 'Third'),
             )
-          : html,
+          : req.url.endsWith('/557/')
+            ? html.replace('>Example</h1>', '>Third</h1>')
+            : html,
       );
       await consume(Readable.from([bytes]), {
         status: 200,
@@ -226,18 +231,41 @@ it('streams only indexed weekday profiles and stops on any challenge', async () 
     },
   };
   const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+
+  const other = { ...target, city: 'Other', place: '1900501' };
+  const third = { ...target, city: 'Third', place: '1900502' };
+  const selected = [target, other, third];
+  const skip = new Set(leagueDays.filter((k) => k !== directory && k !== leagueGroup(third.place)));
+  expect(await readIaGroups(ctx, selected, skip)).toMatchObject([
+    { kind: 'ok', directory, rows: [{ directory }] },
+    { kind: 'ok', directory: 'ia-league-5', rows: [{ directory: 'ia-league-5', readOn: today }] },
+  ]);
+  expect(calls).toEqual([IA_LEAGUE, url, url.replace('555', '557')]);
+  calls.length = 0;
+  expect(await readIaGroups(ctx, selected, new Set())).toMatchObject([
+    { kind: 'ok', directory },
+    { kind: 'refused', directory: 'ia-league-4' },
+  ]);
+  expect(calls).toEqual([IA_LEAGUE, url, url.replace('555', '556')]);
+  calls.length = 0;
   expect(
-    (await readIaLeague(ctx, [target, { ...target, city: 'Other', place: '1900501' }])).kind,
-  ).toBe('ok');
-  expect(calls).toEqual([IA_LEAGUE, url]);
-  expect(
-    (
-      await readIaLeague(ctx, [
-        target,
-        { ...target, city: 'Other', place: '1900507' },
-        { ...target, city: 'Third', place: '1900514' },
-      ])
-    ).kind,
-  ).toBe('refused');
+    await readIaGroups(ctx, [target, { ...other, place: '1900507' }, third], new Set()),
+  ).toMatchObject([{ kind: 'refused', directory }]);
   expect(calls.at(-1)).toMatch(/\/556\/$/);
+});
+it('keeps the place group and observation day distinct on a catch-up pass', () => {
+  const f = model();
+  const changed = {
+    ...f,
+    today: '2026-12-21',
+    checkedAt: '2026-12-21T03:00:00Z',
+    rows: f.rows.map((r) => ({ ...r, read_on: '2026-12-21' })),
+  };
+  expect(placeDirectoryRows(changed).holdings).toHaveLength(1);
+  expect(
+    placeDirectoryRows({
+      ...changed,
+      rows: changed.rows.map((r) => ({ ...r, directory: 'ia-league-4' })),
+    }).holdings,
+  ).toEqual([]);
 });

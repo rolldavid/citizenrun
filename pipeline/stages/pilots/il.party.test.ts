@@ -333,8 +333,13 @@ describe('Illinois party family', () => {
       ]),
     ).toEqual([
       ['party_primary', '2025-10-27', '2025-11-03', 'the county clerk'],
-      ['write_in', null, '2026-01-15', 'the election authority'],
+      ['write_in', null, '2026-01-15', 'the proper election authority or authorities'],
     ]);
+    const intent = tracksOf(run, election.source_key).find((t) => t.track === 'write_in');
+    expect(intent?.field_meta.where_to_file).toMatchObject({
+      source_url: expect.stringContaining('K7-59.htm'),
+      quote: 'with the proper election authority or authorities',
+    });
   });
 
   it('a committeeperson must live where elected', () => {

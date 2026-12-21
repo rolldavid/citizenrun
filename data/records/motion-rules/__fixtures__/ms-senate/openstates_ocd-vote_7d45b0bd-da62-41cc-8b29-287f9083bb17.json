@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-17 02:17:50.793348+00",
+      "2023-05-23 06:35:33.090337+00",
+      "{}",
+      "ocd-vote/7d45b0bd-da62-41cc-8b29-287f9083bb17",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-03-16T05:00:00+00:00",
+      "pass",
+      "ocd-bill/0067fcec-a5d6-44fe-92fe-6eca60201e63",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/senate/0730006.pdf#SB2004"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "29035a31-98d5-4315-a170-0fd535673386",
+        "yes",
+        "46",
+        "ocd-vote/7d45b0bd-da62-41cc-8b29-287f9083bb17"
+      ],
+      [
+        "f18c0897-5b96-4021-845f-1996ffab33c8",
+        "no",
+        "3",
+        "ocd-vote/7d45b0bd-da62-41cc-8b29-287f9083bb17"
+      ],
+      [
+        "659bdab6-20e8-49bb-9a0a-012dbaf59664",
+        "absent",
+        "0",
+        "ocd-vote/7d45b0bd-da62-41cc-8b29-287f9083bb17"
+      ],
+      [
+        "9da5b8df-69e3-48ce-9ad3-2fc887460ff4",
+        "not voting",
+        "2",
+        "ocd-vote/7d45b0bd-da62-41cc-8b29-287f9083bb17"
+      ],
+      [
+        "dab15fc8-d5f6-45e3-a3e6-c33c6924166b",
+        "other",
+        "1",
+        "ocd-vote/7d45b0bd-da62-41cc-8b29-287f9083bb17"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 18:05:06.239186+00",
+      "2023-04-04 14:23:16.563192+00",
+      "{\"summary\": \"AN ACT TO AUTHORIZE THE GOVERNING AUTHORITIES OF THE TOWN OF DUCK HILL, MISSISSIPPI, TO LEVY A TAX UPON THE GROSS PROCEEDS OF THE SALES OF RESTAURANTS AND SALES OF PREPARED FOOD AT CONVENIENCE STORES, WHICH SHALL BE USED TO PROMOTE TOURISM, PARKS AND RECREATION WITHIN THE TOWN; TO PROVIDE FOR AN ELECTION ON THE QUESTION OF IMPLEMENTING THE TAX; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/0067fcec-a5d6-44fe-92fe-6eca60201e63",
+      "SB 2004",
+      "Town of Duck Hill; authorize governing authorities to levy tourism tax.",
+      "{bill}",
+      "{Finance,\"Local and Private\",\"Local and Private Legislation\"}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-01-04T06:00:00+00:00",
+      "2023-04-03T05:00:00+00:00",
+      "Approved by Governor",
+      "2023-03-24T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c34cd2c5-29f0-4184-ad45-6455c61c8763",
+        "Current version",
+        "",
+        "ocd-bill/0067fcec-a5d6-44fe-92fe-6eca60201e63",
+        "{}",
+        ""
+      ],
+      [
+        "dc72da72-ed83-4f81-88ff-c981d01979fe",
+        "As Introduced",
+        "",
+        "ocd-bill/0067fcec-a5d6-44fe-92fe-6eca60201e63",
+        "{}",
+        ""
+      ],
+      [
+        "f5a3d25d-7e78-4cf7-8b48-ac40311bf1d3",
+        "As Passed the upper",
+        "",
+        "ocd-bill/0067fcec-a5d6-44fe-92fe-6eca60201e63",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -73,6 +73,7 @@ export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
 export * from './map/index.ts';
 export * from './run/steps.ts';
+// Filing links are specific to the paperwork screen. Import @citizenrun/shared/filing-links there.
 export * from './notifications/settings.ts';
 export * from './notifications/deep-links.ts';
 export * from './party/index.ts';

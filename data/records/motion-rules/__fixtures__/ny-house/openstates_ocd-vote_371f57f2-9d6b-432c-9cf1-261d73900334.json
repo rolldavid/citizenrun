@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-02 03:45:01.880352+00",
+      "2026-11-01 03:31:21.480918+00",
+      "{}",
+      "ocd-vote/371f57f2-9d6b-432c-9cf1-261d73900334",
+      "",
+      "Assembly Vote",
+      "{passage}",
+      "2026-05-29T00:00:00-04:00",
+      "pass",
+      "ocd-bill/372d2075-661a-434b-a407-055fdf8a8a6e",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "0",
+      "https://nyassembly.gov/leg/?bn=A08751&term=2025&Floor%26nbspVotes=Y&default_fld=&leg_video=Assembly Vote05/29/2026"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "af805501-3b13-4014-854a-7df7d2df795d",
+        "yes",
+        "129",
+        "ocd-vote/371f57f2-9d6b-432c-9cf1-261d73900334"
+      ],
+      [
+        "8d71dd8d-5d8d-4434-842e-f6a2ddd20ae3",
+        "no",
+        "0",
+        "ocd-vote/371f57f2-9d6b-432c-9cf1-261d73900334"
+      ],
+      [
+        "d114f24a-8fe6-4a15-8ae0-e3ae2fbdbc07",
+        "absent",
+        "0",
+        "ocd-vote/371f57f2-9d6b-432c-9cf1-261d73900334"
+      ],
+      [
+        "9dc02d40-be32-4fb5-b6a7-d75d9c9700b1",
+        "excused",
+        "21",
+        "ocd-vote/371f57f2-9d6b-432c-9cf1-261d73900334"
+      ],
+      [
+        "de55c361-4e1c-4cc7-96b2-40f75132a178",
+        "not voting",
+        "0",
+        "ocd-vote/371f57f2-9d6b-432c-9cf1-261d73900334"
+      ],
+      [
+        "50f650f2-26fa-413f-b6ad-6e7127da1fff",
+        "other",
+        "0",
+        "ocd-vote/371f57f2-9d6b-432c-9cf1-261d73900334"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-02 21:53:58.926134+00",
+      "2026-06-02 14:49:57.753872+00",
+      "{}",
+      "ocd-bill/372d2075-661a-434b-a407-055fdf8a8a6e",
+      "A 8751",
+      "Authorizes holders of certain operating certificates to employ or contract with applied behavior analysts and mental health counselors",
+      "{bill}",
+      "{}",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2025-06-02",
+      "2026-05-29",
+      "REFERRED TO FINANCE",
+      "2026-05-29",
+      "[{\"url\": \"https://www.nysenate.gov/legislation/laws/MHY/\", \"expires\": null, \"citation\": \"MHY § 16.03\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9e7ce0b6-6421-49a1-ba2f-dfbff6f2692d",
+        "A8751",
+        "",
+        "ocd-bill/372d2075-661a-434b-a407-055fdf8a8a6e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

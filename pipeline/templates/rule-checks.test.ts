@@ -1,15 +1,20 @@
+import { gzipSync } from 'node:zlib';
+import { bucketKeys } from '../lib/bucket.ts';
+import { textSha256 } from '../crawlers/text-store.ts';
 import type { BElection, BFilingTrack, FieldMetaRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { ZZ_ELECTIONS } from '../__fixtures__/s05/zz-elections.ts';
 import { runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule } from '../lib/runner.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
 import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import { groundCited } from './ground.ts';
 import type { GroundItem } from './ground.ts';
 import {
   electionCheck,
   previousRules,
+  preserveRuleChecks,
   readRuleChecks,
   RULE_CHECKS_FILE,
   ruleReceipts,
@@ -286,4 +291,137 @@ describe('Illinois statute continuation lines', () => {
     expect(await verify(url, page.replace('width="500"', 'width="600"'))).toBe(false);
     expect(await verify(url.replace('ilga.gov', 'example.test'), page)).toBe(false);
   });
+});
+
+describe('temporary calendar source outages', () => {
+  const recent = new Date(now.getTime() + 3_600_000);
+  async function verified() {
+    const { ctx, items } = await setup();
+    const marks = await groundCited(ctx, items, {
+      state: 'ZZ',
+      previous: null,
+      rulePaths: new Set(items.map((i) => i.path)),
+    });
+    await table(ctx, 's03-templates', RULE_CHECKS_FILE, ruleReceipts('ZZ', items, marks, now));
+    const checks = await readRuleChecks(ctx, 'ZZ');
+    await table(ctx, 's04-expand', 'elections', [electionCheck('ZZ', row(), checks)]);
+    await table(ctx, 's05-deadlines', 'filing_tracks', [trackCheck('ZZ', track, checks)]);
+    return ctx.bucket;
+  }
+
+  async function replay(
+    bucket: RunContext['bucket'],
+    answer?: FakeAnswer,
+    when = recent,
+    pageChanged = false,
+  ) {
+    const fetcher = fakeFetcher(bucket, answer ? { [source]: answer } : {});
+    const ctx = fixtureContext({ bucket, fetcher, now: when });
+    const probes = await previousRules(ctx, 'ZZ', [template]);
+    const outages = new Set<string>();
+    const marks = await groundCited(ctx, probes, {
+      state: 'ZZ',
+      previous: null,
+      rulePaths: new Set(probes.map((i) => i.path)),
+      outages,
+    });
+    const receipts = await preserveRuleChecks(
+      ctx,
+      'ZZ',
+      probes,
+      ruleReceipts('ZZ', probes, marks, ctx.now),
+      outages,
+      pageChanged
+        ? {
+            schema_version: 1,
+            state: 'ZZ',
+            written_at: when.toISOString(),
+            pages: { [source]: { checked_at: when.toISOString(), unchanged: false } },
+            nodes: {},
+          }
+        : null,
+    );
+    await table(ctx, 's03-templates', RULE_CHECKS_FILE, receipts);
+    return { checks: await readRuleChecks(ctx, 'ZZ'), receipts };
+  }
+
+  it('retains only the proofs actually used on identical results, through repeated outages', async () => {
+    const bucket = await verified();
+    for (const answer of [
+      undefined,
+      { kind: 'error', status: 503, reason: 'http_status' },
+    ] as const) {
+      const { checks, receipts } = await replay(bucket, answer);
+      const receipt = receipts.find((r) => r.reason === 'carried');
+      expect(receipt?.checked_at).toBe(now.toISOString());
+      expect(receipt?.carried_uses).toHaveLength(2);
+      expect(JSON.stringify(receipt)).not.toContain('zz-track');
+      expect(trackCheck('ZZ', track, checks).field_meta.fee_cents?.checked_at).toBe(
+        now.toISOString(),
+      );
+      expect(electionCheck('ZZ', row(), checks).field_meta.election_date?.checked_at).toBe(
+        now.toISOString(),
+      );
+      for (const change of [
+        { fee_cents: 1051 },
+        { source_key: 'zz-other' },
+        { election_key: 'zz-other' },
+        { closes_on: '2027-01-13' },
+      ]) {
+        const other = { ...track, ...change };
+        expect(trackCheck('ZZ', other, checks)).toEqual(other);
+      }
+      for (const change of [
+        { source_url: source + '-new' },
+        { quote: sentence + '.' },
+        { rule_citation: 'ZZ Fixture Code 25' },
+      ]) {
+        const other = row({ ...p, ...change });
+        expect(electionCheck('ZZ', other, checks)).toEqual(other);
+      }
+      const changed = { ...row(), election_date: '2027-06-01' };
+      expect(electionCheck('ZZ', changed, checks)).toEqual(changed);
+    }
+    const expired = await replay(bucket, undefined, new Date(now.getTime() + 86_400_001));
+    expect(expired.checks.size).toBe(0);
+  });
+
+  it('never promotes a successful citation that the prior calendar did not use', async () => {
+    const bucket = await verified();
+    const ctx = fixtureContext({ bucket, fetcher: fakeFetcher(bucket, {}), now });
+    await table(ctx, 's04-expand', 'elections', [row()]);
+    await table(ctx, 's05-deadlines', 'filing_tracks', [track]);
+    expect((await replay(bucket)).checks.size).toBe(0);
+  });
+
+  it('honors a newer change event and does not revive the match on a second outage', async () => {
+    const bucket = await verified();
+    expect((await replay(bucket, undefined, recent, true)).checks.size).toBe(0);
+    expect((await replay(bucket)).checks.size).toBe(0);
+  });
+
+  it('withholds a past match when its saved text has been corrupted', async () => {
+    const bucket = await verified();
+    const key = bucketKeys.textCache(textSha256(sentence));
+    await bucket.putBytes(key, gzipSync('No longer the same law.'), 'application/gzip');
+    expect((await replay(bucket)).checks.size).toBe(0);
+  });
+
+  it.each([
+    { kind: 'disallowed', reason: 'blocked_host' },
+    { kind: 'challenge', status: 503 },
+    { kind: 'error', reason: 'http_status', status: 429 },
+    { kind: 'error', reason: 'http_status', status: 404 },
+    { kind: 'error', reason: 'http_status', status: 403 },
+    { kind: 'error', reason: 'redirect_refused', status: 302 },
+    { contentType: 'text/plain', body: 'The filing fee is $10.51 for a regular election.' },
+    { contentType: 'application/octet-stream', body: sentence },
+  ] satisfies FakeAnswer[])(
+    'does not recover a denied, changed or unreadable law %#',
+    async (answer) => {
+      const bucket = await verified();
+      expect((await replay(bucket, answer)).checks.size).toBe(0);
+      expect((await replay(bucket)).checks.size).toBe(0);
+    },
+  );
 });

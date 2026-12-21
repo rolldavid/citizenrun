@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-23 02:37:10.304001+00",
+      "2026-10-26 11:07:23.7246+00",
+      "{}",
+      "ocd-vote/36824c34-38a7-42c0-84da-6fbad17c9915",
+      "",
+      "Joint Committee On Appropriations And Budget",
+      "{passage}",
+      "2026-04-20",
+      "pass",
+      "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/HB4028_VOTES.HTM#14"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "03e004c5-ad19-459b-9c44-d31ea3809dc3",
+        "yes",
+        "16",
+        "ocd-vote/36824c34-38a7-42c0-84da-6fbad17c9915"
+      ],
+      [
+        "74cfebf3-decb-41e9-882b-e4ddad694b07",
+        "no",
+        "5",
+        "ocd-vote/36824c34-38a7-42c0-84da-6fbad17c9915"
+      ],
+      [
+        "55564ad4-455e-41d2-9cb8-8ffffc64cbe2",
+        "other",
+        "0",
+        "ocd-vote/36824c34-38a7-42c0-84da-6fbad17c9915"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 12:20:31.875472+00",
+      "2026-07-09 07:23:10.847508+00",
+      "{}",
+      "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+      "HB 4028",
+      "Revenue and taxation; certain income tax deduction; taxable years for which deductible allowable; effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2026-02-02",
+      "2026-05-04",
+      "Becomes law without Governor's signature 05/03/2026",
+      "2026-04-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fb0b3e2b-385f-41e9-83e1-5a8dbaa52bf5",
+        "Introduced",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "8e6048f2-772d-42e4-b227-285cee7f1b7e",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "703e6d9c-448f-4f7e-8345-7a9048f26f17",
+        "Floor (House)",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "fcfd9a56-1766-4e40-a7a7-67fcdd01a9e0",
+        "Engrossed",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "eb75b8cf-1c7a-4cd3-8320-4a1e6287372a",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ],
+      [
+        "9809a434-2151-4c10-9b69-b4aa6088f98f",
+        "Proposed Committee Substitute (full committee) 1",
+        "",
+        "ocd-bill/b6a9234c-ff7c-43b3-925a-a0fde445adbf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

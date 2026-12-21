@@ -1,0 +1,226 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 07:55:43.220221+00",
+      "2024-03-05 07:55:43.220247+00",
+      "{}",
+      "ocd-vote/2c7599db-e929-4440-8c0e-49563a4d8720",
+      "",
+      "Appropriations And Budget Committee: Do Pass As Amended By Cs",
+      "{passage}",
+      "2023-02-16",
+      "pass",
+      "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/House/HB1935_VOTES.HTM#14"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c381dab8-f36a-49e2-86a1-dc50fa31cb72",
+        "yes",
+        "27",
+        "ocd-vote/2c7599db-e929-4440-8c0e-49563a4d8720"
+      ],
+      [
+        "4f1c9804-2779-4c28-b351-1eaa5433ab7e",
+        "no",
+        "8",
+        "ocd-vote/2c7599db-e929-4440-8c0e-49563a4d8720"
+      ],
+      [
+        "ef8c7e11-48ad-4a56-8fdc-ae6400d1f88e",
+        "other",
+        "0",
+        "ocd-vote/2c7599db-e929-4440-8c0e-49563a4d8720"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 14:49:45.717221+00",
+      "2024-10-07 19:36:09.777282+00",
+      "{}",
+      "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+      "HB 1935",
+      "Students; creating the Oklahoma Parental Choice Tax Credit Act; creating income tax credit for certain taxpayers; emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-02-06",
+      "2023-05-26",
+      "Died in conference",
+      "2023-03-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d7b3168b-f261-4b7e-8e0b-d3c880672ec7",
+        "Introduced",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "acf12f25-c984-435f-80a9-08c513965584",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "a9794de8-62c1-4f84-9692-a87f8800167d",
+        "Senate Committee Substitute for House Bill",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "2077ef7c-921b-44f2-931d-f08b184401fd",
+        "Floor (House)",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "03b59325-85a3-4de6-988b-3a99a254c5d2",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "cb1df5b0-d13d-4d14-8285-69c592c57a4e",
+        "Engrossed",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "aa7ae942-05de-40d9-b42a-17fcbf768dcf",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "06539acf-7fa3-460c-a9e1-589ef0fa0945",
+        "1 Floor Amendment by PROVENZANO",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "a7e4d386-c363-4b3b-a2cc-f7cd3748238a",
+        "2 Floor Amendment by FUGATE",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "b633d499-e73b-4229-a8e4-d1764133b93e",
+        "3 Floor Amendment by MCCALL",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "ee6f357f-998a-472d-95f9-e109753d5373",
+        "1  Amendment to Amendment by PROVENZANO",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "d3e00527-74e6-452d-bb3d-c69f4f7b85ca",
+        "2  Amendment to Amendment by FUGATE",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "561f14c4-9bea-430b-a973-4fe0fb6ffbe5",
+        "Committee Amendment",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ],
+      [
+        "f77f517b-996c-451d-8cbb-f100fbc125ad",
+        "HB1935 FULLPCS1 CHARLES MCCALL-EK.PDF",
+        "",
+        "ocd-bill/deed7f1f-1d2b-4e5b-94c7-ec775e7d6951",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

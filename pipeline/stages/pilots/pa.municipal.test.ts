@@ -502,6 +502,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'philadelphia-council-at-large': PHILADELPHIA_COUNCIL,
   'philadelphia-council-district': PHILADELPHIA_COUNCIL,
   'township-supervisors': SUPERVISORS,
+  'township-auditors': [['public-employee-bargaining', 1]],
 };
 const SOURCE_HOSTS = ['https://www.palegis.us/', 'https://www.legis.state.pa.us/'];
 // Philadelphia's entries cite the Home Rule Charter as American Legal Publishing prints it.
@@ -598,6 +599,7 @@ describe('Pennsylvania statute pass, municipal', () => {
       [MCKEESPORT, 'McKeesport city Mayor', 'city-mayor'],
       [MCKEESPORT, 'McKeesport city Council', 'city-council'],
       [KILBUCK, 'Kilbuck township Board of Supervisors', 'township-supervisors'],
+      [KILBUCK, 'Kilbuck township Auditor', 'township-auditors'],
       [PHILADELPHIA, 'Philadelphia city Council Member at Large', 'philadelphia-council-at-large'],
       [
         PHILADELPHIA,
@@ -698,12 +700,11 @@ describe('Pennsylvania statute pass, municipal', () => {
   it('elected superintendents, regents and township officers: the township officers', () => {
     for (const key of ['township-tax-collector', 'township-auditors']) {
       const e = entry(key);
-      expect([e.office_type, e.schedule, e.track_set, e.applies_to, e.powers], key).toEqual([
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
         'township-officer',
         'pa_muni_regular',
         'pa_muni_borough_township',
         null,
-        [],
       ]);
     }
     expect(
@@ -715,10 +716,17 @@ describe('Pennsylvania statute pass, municipal', () => {
       ['Kilbuck township Auditor', 3, false, 'tiger:cousub:4200339624'],
       ['Kilbuck township Tax Collector', 1, false, 'tiger:cousub:4200339624'],
     ]);
-    // The township officer type has no national default, and no power id covers collecting taxes
-    // or auditing accounts, so neither office has power rows.
+    // Collecting tax does not confer levy authority. Under § 901(a), the auditors
+    // set pay for supervisors in their capacity as township employees.
     expect(powerRows(KILBUCK, 'Kilbuck township Tax Collector')).toEqual([]);
-    expect(powerRows(KILBUCK, 'Kilbuck township Auditor')).toEqual([]);
+    expect(powerRows(KILBUCK, 'Kilbuck township Auditor')).toEqual([
+      [
+        'public-employee-bargaining',
+        1,
+        expect.stringContaining('for supervisors employed by the township'),
+        'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM',
+      ],
+    ]);
     // The supervisors and the taxing authorities fix the tax collector's pay within a share of the
     // taxes collected (72 P.S. § 5511.35(a)); the supervisors' own pay is set by ordinance within
     // the caps of 53 P.S. § 65606(a). The auditors' statutory hourly rate (53 P.S. § 65902(a)) has

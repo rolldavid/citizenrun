@@ -1,6 +1,7 @@
 // City clerks submit updates after elections and can amend the public register
 // throughout the year. https://iowaleague.org/cities-in-iowa/updating-city-information/
 // No member portal, mailing lists, personal contacts, or raw page cache.
+import { readWeeklyGroups } from './weekly.ts';
 import { load } from 'cheerio';
 import {
   mayorName,
@@ -68,10 +69,9 @@ export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
 }
 
 export function leagueFact(t: LeagueTarget, url: string, name: string, day: string) {
-  const directory = leagueDay(day);
+  const directory = leagueGroup(t.place);
   const holder = mayorName(name);
-  if (!directory || leagueGroup(t.place) !== directory || !profilePattern.test(url) || !holder)
-    return null;
+  if (!directory || !leagueDay(day) || !profilePattern.test(url) || !holder) return null;
   const row = directoryRow({
     directory,
     unit: { kind: 'city', state: 'IA', name: t.city, county: t.county },
@@ -129,19 +129,39 @@ export function leagueMayor(html: string, t: LeagueTarget, url: string, day: str
   return leagueFact(t, url, words(cells.eq(1).text()), day);
 }
 
-export async function readIaLeague(
+// Parse the public index once per sweep. Only the selected place codes can
+// trigger a profile request, even when several groups are missing.
+function iaReader(ctx: RunContext, targets: readonly LeagueTarget[]) {
+  let links: ReturnType<typeof leagueProfiles> | undefined;
+  return async (directory: string, expired: () => boolean): Promise<DirectoryRead> => {
+    const due = targets.filter((t) => leagueGroup(t.place) === directory);
+    const format = { kind: 'format', directory, url: IA_LEAGUE } as const;
+    if (!due.length || due.length > 120 || new Set(due.map((t) => t.place)).size !== due.length)
+      return format;
+    const pages = links ? 0 : 1;
+    if (!links) {
+      const index = await municipalPage('IA', false, ctx, directory, IA_LEAGUE);
+      if (typeof index !== 'string') return index ?? format;
+      links = leagueProfiles(index, targets);
+    }
+    const profiles = links.filter((p) => leagueGroup(p.target.place) === directory);
+    if (profiles.length < due.length / 2) return format;
+    return municipalProfiles(
+      ctx,
+      'IA',
+      directory,
+      profiles,
+      leagueMayor,
+      pages,
+      IA_LEAGUE,
+      expired,
+    );
+  };
+}
+export function readIaGroups(
   ctx: RunContext,
   targets: readonly LeagueTarget[],
-): Promise<DirectoryRead> {
-  const directory = leagueDay(ctx.today);
-  if (!directory) return { kind: 'not_found', directory: 'ia-league-0', url: IA_LEAGUE };
-  const due = targets.filter((t) => leagueGroup(t.place) === directory);
-  const format = { kind: 'format', directory, url: IA_LEAGUE } as const;
-  if (!due.length || due.length > 120 || new Set(due.map((t) => t.place)).size !== due.length)
-    return format;
-  const index = await municipalPage('IA', false, ctx, directory, IA_LEAGUE);
-  if (typeof index !== 'string') return index ?? format;
-  const profiles = leagueProfiles(index, due);
-  if (profiles.length < due.length / 2) return format;
-  return municipalProfiles(ctx, 'IA', directory, profiles, leagueMayor, 1, IA_LEAGUE);
+  skip: ReadonlySet<string>,
+) {
+  return readWeeklyGroups(leagueDays, leagueDay(ctx.today), 45, iaReader(ctx, targets), skip);
 }

@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-29 22:07:41.018136+00",
+      "2026-10-26 11:28:35.655295+00",
+      "{}",
+      "ocd-vote/c783441c-40dc-4cc8-96c1-418f3b79c0c3",
+      "",
+      "Veto Override With Emer.",
+      "{passage}",
+      "2025-05-29",
+      "pass",
+      "ocd-bill/a9981daa-a5a4-4dbc-ad30-3d3e9068a1f5",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/House/HB2163_VOTES.HTM#1001"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fe1449d4-fc56-442a-8684-52181f1af0d0",
+        "yes",
+        "76",
+        "ocd-vote/c783441c-40dc-4cc8-96c1-418f3b79c0c3"
+      ],
+      [
+        "f5d3305a-54e7-4e9d-8258-53b2af7c21e2",
+        "no",
+        "13",
+        "ocd-vote/c783441c-40dc-4cc8-96c1-418f3b79c0c3"
+      ],
+      [
+        "2e838ec9-445d-4f4a-a0de-511cb9d20d3e",
+        "excused",
+        "9",
+        "ocd-vote/c783441c-40dc-4cc8-96c1-418f3b79c0c3"
+      ],
+      [
+        "6d02044c-0d4b-4d29-b279-79f9913c32ab",
+        "other",
+        "0",
+        "ocd-vote/c783441c-40dc-4cc8-96c1-418f3b79c0c3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 03:45:32.50901+00",
+      "2026-03-18 07:32:14.86505+00",
+      "{}",
+      "ocd-bill/a9981daa-a5a4-4dbc-ad30-3d3e9068a1f5",
+      "HB 2163",
+      "Open records; public access counselor; review; subpoena; Attorney General; binding opinion; advisory opinion; emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2025-02-03",
+      "2025-05-29",
+      "Filed with Secretary of State",
+      "2025-05-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "97219d19-1767-40e8-9f2d-35d84c309ed3",
+        "Introduced",
+        "",
+        "ocd-bill/a9981daa-a5a4-4dbc-ad30-3d3e9068a1f5",
+        "{}",
+        ""
+      ],
+      [
+        "3727a86d-5b8d-4fc1-b550-7d95e4c1c23c",
+        "Floor (House)",
+        "",
+        "ocd-bill/a9981daa-a5a4-4dbc-ad30-3d3e9068a1f5",
+        "{}",
+        ""
+      ],
+      [
+        "b84012cc-0da3-4cce-a2fd-6d70df06855e",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/a9981daa-a5a4-4dbc-ad30-3d3e9068a1f5",
+        "{}",
+        ""
+      ],
+      [
+        "0e5e147d-a09b-4f7e-852c-c9d318a0ae51",
+        "Engrossed",
+        "",
+        "ocd-bill/a9981daa-a5a4-4dbc-ad30-3d3e9068a1f5",
+        "{}",
+        ""
+      ],
+      [
+        "da57a660-96b9-4a61-a876-3ad19577c8c2",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/a9981daa-a5a4-4dbc-ad30-3d3e9068a1f5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

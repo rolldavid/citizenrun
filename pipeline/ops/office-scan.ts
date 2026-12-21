@@ -22,13 +22,15 @@ import { publishFormReport } from './collection/form-feedback.ts';
 import { publishAssignments } from './collection/holder-ledger.ts';
 import { holderSignals } from './collection/holder-signals.ts';
 import type { HolderSignals } from './collection/holder-signals.ts';
+import { combineRefresh, refreshCounts, refreshLine } from './collection/refresh.ts';
+import type { Evidence } from './collection/refresh.ts';
 import { publishLedger } from './collection/office-ledger.ts';
 import { reportResults } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
 import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
-import { ORDER_KEY, OrderSchema, workload } from './collection/work-order.ts';
+import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
@@ -165,6 +167,7 @@ export function rankUnits(
   rows: readonly Gap[],
   scores: ReadonlyMap<string, number> = new Map(),
   linkLosses: ReadonlyMap<string, string | null> = new Map(),
+  oldest: ReadonlyMap<string, string> = new Map(),
 ): string[] {
   // Merge before sorting and capping. Do not change the underlying roster gap counts.
   const candidates = new Map(rows.map((row) => [row.unit, row]));
@@ -179,6 +182,7 @@ export function rankUnits(
       (a, b) =>
         (a.closing ?? '9999-12-31').localeCompare(b.closing ?? '9999-12-31') ||
         Number(linkLosses.has(b.unit)) - Number(linkLosses.has(a.unit)) ||
+        (oldest.get(a.unit) ?? '9999-12-31').localeCompare(oldest.get(b.unit) ?? '9999-12-31') ||
         Number(b.page) - Number(a.page) ||
         (scores.get(b.unit) ?? 0) - (scores.get(a.unit) ?? 0) ||
         b.missing - a.missing ||
@@ -223,6 +227,8 @@ export async function scanOffices(
     places.set(row.source_key, row);
   }
   const proofs = new Set<string>();
+  const evidence = new Map<string, Evidence>();
+  const rosterProofs = new Map<string, Map<string, { digest: string; checked: string }>>();
   for await (const o of rows('offices', officeSchema)) {
     if (!o.placeholder) {
       for (const [column, field] of [
@@ -236,8 +242,13 @@ export async function scanOffices(
           !source?.derived &&
           source?.checked_at &&
           source.source_url?.startsWith('https://')
-        )
-          proofs.add(fieldDigest(o.slug, field, value, source.source_url, source.checked_at));
+        ) {
+          const digest = fieldDigest(o.slug, field, value, source.source_url, source.checked_at);
+          proofs.add(digest);
+          const current = evidence.get(o.slug) ?? {};
+          current[field] = digest;
+          evidence.set(o.slug, current);
+        }
       }
     }
     if (!places.has(o.jurisdiction_key) || offices.has(o.slug))
@@ -298,7 +309,19 @@ export async function scanOffices(
       !h.person_key.startsWith('irs990:');
     const expired = h.term_end != null && h.term_end < today;
     if (!expired && sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
-      proofs.add(evidenceDigest(h.office_key, h.person_key, person.source_url, person.checked_at));
+      const digest = evidenceDigest(
+        h.office_key,
+        h.person_key,
+        person.source_url,
+        person.checked_at,
+      );
+      proofs.add(digest);
+      const current =
+        rosterProofs.get(h.office_key) ?? new Map<string, { digest: string; checked: string }>();
+      const prior = current.get(h.person_key);
+      if (!prior || person.checked_at > prior.checked)
+        current.set(h.person_key, { digest, checked: person.checked_at });
+      rosterProofs.set(h.office_key, current);
     }
     retainEvidence(roster, h.person_key, expired, sourced);
     if (h.field_meta?.person?.derived?.rule !== 'result_winner') independent.add(h.office_key);
@@ -397,7 +420,16 @@ export async function scanOffices(
         (certified.has(slug) ? bit('certifiedOutcome') : 0) |
         (o.basics ? bit('nearBasics') : 0) |
         (o.threshold ? bit('nearThreshold') : 0);
+    const current = evidence.get(slug);
+    const rosterSources = rosterProofs.get(slug);
+    const fullProofs =
+      supported && !o.placeholder && rosterSources?.size === o.seats
+        ? [...rosterSources.values()].map((entry) => entry.digest)
+        : undefined;
     groups.set(slug, {
+      ...(current || fullProofs
+        ? { evidence: { ...current, ...(fullProofs ? { sourcedRoster: fullProofs } : {}) } }
+        : {}),
       unit: o.unit,
       district: o.district,
       type: o.type,
@@ -555,6 +587,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   const reports: string[] = [];
   let reviewOffices = 0,
     reviewNames = 0;
+  const refresh = refreshCounts();
   let planned = 0,
     paths = 0,
     recovering = 0;
@@ -571,6 +604,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     }
     let scores: ReadonlyMap<string, number> = new Map();
     let linkLosses: ReadonlyMap<string, string | null> = new Map();
+    let pagesDue: ReadonlyMap<string, string> = new Map();
+    let rostersDue: ReadonlyMap<string, string> = new Map();
     const offices = observations.get(code);
     if (offices) {
       try {
@@ -583,10 +618,14 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
           reviewOffices += feedback.capacity.size;
           for (const check of feedback.capacity.values()) reviewNames += check.listed;
+          combineRefresh(refresh, ledger.refresh);
           planned += ledger.offices;
           paths = ledger.paths;
           recovering += ledger.losses;
           linkLosses = ledger.linkLosses;
+          pagesDue = ledger.body;
+          rostersDue = ledger.roster;
+          order.push(...ledger.order);
           const ranked = new Map(feedback.scores);
           for (const [unit, score] of ledger.scores)
             ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
@@ -595,7 +634,6 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           incomplete.push(code);
           ctx.log.warn('collection.office_ledger_unavailable', { state: code });
         }
-        order.push(...workload(feedback.plan));
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
       } catch {
         // A missing or damaged method ledger cannot block evidence collection or erase its history.
@@ -606,12 +644,18 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     if (code === 'US') continue;
     if (offices) {
       try {
-        await publishDiscovery(bucket, code, version, day, discoveryUnits(offices, scores));
+        await publishDiscovery(
+          bucket,
+          code,
+          version,
+          day,
+          discoveryUnits(offices, scores, pagesDue),
+        );
       } catch {
         ctx.log.warn('collection.discovery_unavailable', { state: code });
       }
     }
-    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses);
+    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses, rostersDue);
     await bucket.putJson(
       priorityKey(code),
       { version, asOf: day, state: code, units },
@@ -619,7 +663,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     );
     lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
   }
-  if (!unavailable.length && order.length) {
+  if (!unavailable.length && !incomplete.length && !missing.length && order.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version)
@@ -636,6 +680,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   lines.push(
     '',
     '### Office-level collection',
+    '',
+    refreshLine(refresh),
     '',
     String(planned) +
       ' modeled offices have instructions for ' +

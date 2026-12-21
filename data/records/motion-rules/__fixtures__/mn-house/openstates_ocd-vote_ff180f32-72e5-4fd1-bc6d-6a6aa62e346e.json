@@ -1,0 +1,204 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 07:09:00.151509+00",
+      "2024-11-09 07:28:39.698319+00",
+      "{}",
+      "ocd-vote/ff180f32-72e5-4fd1-bc6d-6a6aa62e346e",
+      "",
+      "Adoption",
+      "{passage}",
+      "2023-02-13",
+      "pass",
+      "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF0002&session_number=0&year=2023&id=104"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3c575b32-3ed0-405e-8f48-ce6b32caa1aa",
+        "yes",
+        "70",
+        "ocd-vote/ff180f32-72e5-4fd1-bc6d-6a6aa62e346e"
+      ],
+      [
+        "120f76a0-3b75-4164-b107-da9158a37a5c",
+        "no",
+        "60",
+        "ocd-vote/ff180f32-72e5-4fd1-bc6d-6a6aa62e346e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 20:03:49.06947+00",
+      "2024-06-14 18:43:20.245916+00",
+      "{}",
+      "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+      "HF 2",
+      "Paid family, bonding, and applicant's serious medical condition benefits provided; employment leaves regulated and required; income tax withholdings authorized and taxes imposed; penalties authorized; actuarial report required; and money appropriated.",
+      "{bill}",
+      "{\"Employment and Economic Development Department\",Family}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-01-04",
+      "2023-05-25",
+      "Secretary of State Chapter 59 05/25/23",
+      "2023-05-08",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"Chapter 59\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2023, Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 13.719\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 62A.01 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 177.27 subdivision 4\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 181.032\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 256B.0659 subdivision 18\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 256B.85 subdivision 13\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 256B.85 subdivision 13a\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 268.19 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 256B.057 subdivision 9\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 256J.561\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 256J.95 subdivision 3\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 256J.95 subdivision 11\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=59\", \"expires\": null, \"citation\": \"section 256P.01 subdivision 3\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5c0436b9-8842-4d7d-9275-7413d755c2a0",
+        "Introduction",
+        "2023-01-04",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "a86fa2dd-035e-4d38-a840-8d690c983fd7",
+        "1st Engrossment",
+        "2023-01-26",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "978b726f-d6ef-40ac-b63b-5d56fe6fd7af",
+        "2nd Engrossment",
+        "2023-02-01",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "139bbba9-8c22-4c8a-a299-493616a31f06",
+        "3rd Engrossment",
+        "2023-02-06",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "f94d89d0-427b-4656-a8c4-feb1576ae72b",
+        "4th Engrossment",
+        "2023-02-08",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "d2df21a1-fc62-4455-92a8-455fd00386f9",
+        "5th Engrossment",
+        "2023-04-12",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "7f10cbc6-e600-47eb-94c5-c67d2a3cd120",
+        "6th Engrossment",
+        "2023-04-21",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "e123d140-1bc0-4ee8-9254-e690a2aea814",
+        "7th Engrossment",
+        "2023-04-25",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "efd0b24c-f15a-49ce-9bf1-c026fec8af0a",
+        "8th Engrossment",
+        "2023-05-03",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "fc3df07a-2894-4e5a-b399-11ecacefdca7",
+        "9th Engrossment",
+        "2023-05-19",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "ee3fee1c-b5f7-4344-8e80-82c65b68dedc",
+        "1st Unofficial Engrossment",
+        "2023-05-08",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ],
+      [
+        "c7e4d7cf-bda1-46f2-9dec-4e440b48b103",
+        "CCR-HF0002",
+        "2023-05-15",
+        "ocd-bill/bddc413b-0ec7-4188-b4d7-0303285000ae",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

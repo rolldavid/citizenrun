@@ -1,0 +1,13 @@
+# DATA-records-motion-rules
+# The source writes every New Mexico House roll call "house passage". The Legislature posts one
+# roll call per measure and chamber, linked from the measure's page as its "Final House Vote", and
+# the House's roll-call sheet reads "FINAL PASSAGE"; a memorial, joint memorial, resolution or
+# joint resolution is adopted by the same vote. Floor amendments, concurrence and committee reports
+# are recorded in the journal and are not among the source's roll calls.
+body: nm-house
+version: '2026.1'
+rules:
+  - id: nm-house-final-passage
+    match: { question: 'house passage' }
+    kind: passage
+default: unknown

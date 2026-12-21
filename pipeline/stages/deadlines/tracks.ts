@@ -83,13 +83,40 @@ function computedMeta(
   return meta;
 }
 
-// These lesser-of provisions encode a fixed ceiling with the full clause in
-// its citation. Without the VT municipal legal-voter count or MO's prior
-// office-specific voter count, the ceiling is not an exact requirement.
+const NY_DESIGNATING_CAPS = new Map([
+  ['N.Y. Election Law § 6-136(1)', 15000],
+  ['N.Y. Election Law § 6-136(2)(g)', 1250],
+  ['N.Y. Election Law § 6-136(2)(h)', 1000],
+  ['N.Y. Election Law § 6-136(2)(i)', 500],
+]);
+const NY_INDEPENDENT_CAPS = new Map([
+  ['N.Y. Election Law § 6-142(1)', 45000],
+  ['N.Y. Election Law § 6-142(2)(e)', 3500],
+  ['N.Y. Election Law § 6-142(2)(f)', 3000],
+  ['N.Y. Election Law § 6-142(2)(g)', 1500],
+]);
+
+// These lesser-of provisions encode a fixed ceiling with a separate
+// statutory formula. Never publish the ceiling as the required number
+// without the applicable voter, party enrollment or election denominator.
 function petitionLimit(state: string, out: TrackOut): Citation | null {
   const rule = out.signatures;
   if (rule?.value.kind !== 'fixed') return null;
   const section = rule.citation.citation;
+  // New York P6 item 5. Section 6-164 adopts the designating threshold.
+  // Signature and deadline sources differ. The run plan cites the formula
+  // directly, without attaching it to the section 6-158 deadline.
+  if (state === 'NY') {
+    const designation = out.track === 'write_in' || out.track === 'party_primary';
+    const key =
+      out.track === 'write_in' ? section.replace(/^N\.Y\. Election Law § 6-164; /, '') : section;
+    const cap = designation
+      ? NY_DESIGNATING_CAPS.get(key)
+      : out.track === 'independent'
+        ? NY_INDEPENDENT_CAPS.get(key)
+        : undefined;
+    return cap === rule.value.count ? rule.citation : null;
+  }
   if (
     state === 'MO' &&
     out.track === 'independent' &&

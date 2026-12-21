@@ -2,6 +2,8 @@
 // This selects existing rows only. It never changes motion kinds, label eligibility or claims.
 import type { BMemberVote, BRecordBodyMember } from '@citizenrun/shared/kinds';
 import { byteOrder } from './build-rows.ts';
+import { confirmedStart } from './state-service.ts';
+import type { StateService } from './state-service.ts';
 import { keepStateHistory } from './state-history.ts';
 import { floorReceipt } from './floor-receipts.ts';
 import type { RecordsMeasureRow, RecordsRollCallRow } from './rows.ts';
@@ -56,6 +58,8 @@ type RecessInput = {
   // Supplying keys already going to the edition enables the private history and
   // the extra, bounded publication pass without paying again for the same votes.
   existing?: ReadonlySet<string>;
+  service?: StateService;
+  windowFrom?: string | null;
   measures?: ReadonlyMap<string, RecordsMeasureRow>;
   // Before person resolution. These corroborate totals only, never assignments.
   sourceVotes?: readonly BMemberVote[];
@@ -83,6 +87,16 @@ export function stateRecessPlan(i: RecessInput) {
       )
       .map((m) => [m.person_key, m]),
   );
+  // The two-year selection is unchanged. Only a recorded choice with the
+  // exact office and a dated start can bring an older classified passage
+  // into the separate, bounded history selection.
+  const starts = new Map<string, string>();
+  if (i.existing && i.service && i.windowFrom) {
+    for (const member of members.values()) {
+      const first = confirmedStart(i.service, member);
+      if (first && first < from) starts.set(member.person_key, first);
+    }
+  }
   const dates = new Map(i.rollCalls.map((r) => [r.source_key, r]));
   const recorded = new Set<string>();
   const tally = new Map<string, { yes: number; no: number; people: Set<string> }>();
@@ -113,6 +127,10 @@ export function stateRecessPlan(i: RecessInput) {
     const member = members.get(vote.person_key);
     const call = dates.get(vote.roll_call_key);
     if (call && member && member.body_key === call.body_key && member.first_day <= call.vote_date) {
+      if (call.vote_date < from) {
+        const start = starts.get(vote.person_key);
+        if (!start || start > call.vote_date) continue;
+      }
       recorded.add(vote.roll_call_key);
       if (receipts.has(vote.roll_call_key)) continue;
       const n = tally.get(vote.roll_call_key);
@@ -134,7 +152,8 @@ export function stateRecessPlan(i: RecessInput) {
   };
   const calls = i.rollCalls.filter(
     (r) =>
-      r.vote_date >= from &&
+      (r.vote_date >= from ||
+        (i.windowFrom && r.vote_date >= i.windowFrom && r.kind === 'passage')) &&
       r.vote_date <= i.today &&
       r.cross_check === 'openstates' &&
       !r.tally_only &&
@@ -152,12 +171,14 @@ export function stateRecessPlan(i: RecessInput) {
   calls.sort(
     (a, b) => byteOrder(b.vote_date, a.vote_date) || byteOrder(a.source_key, b.source_key),
   );
-  const retained = new Set(calls.slice(0, STATE_RECESS_CALLS).map((r) => r.source_key));
+  const recent = calls.filter((r) => r.vote_date >= from);
+  const retained = new Set(recent.slice(0, STATE_RECESS_CALLS).map((r) => r.source_key));
   const history =
     i.existing === undefined
       ? undefined
       : keepStateHistory({
           calls,
+          archive: { from, starts },
           receipts,
           members,
           memberVotes: i.memberVotes,
@@ -170,5 +191,5 @@ export function stateRecessPlan(i: RecessInput) {
       .map((r) => r.source_key),
   );
   for (const key of receipts.keys()) if (!publishable.has(key)) receipts.delete(key);
-  return { retained, receipts, eligible: calls.length, history };
+  return { retained, receipts, eligible: recent.length, history };
 }

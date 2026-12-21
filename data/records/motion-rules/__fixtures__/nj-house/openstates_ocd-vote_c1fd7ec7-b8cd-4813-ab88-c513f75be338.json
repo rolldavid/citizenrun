@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-12-23 16:29:31.726641+00",
+      "2025-12-23 16:29:31.726667+00",
+      "{}",
+      "ocd-vote/c1fd7ec7-b8cd-4813-ab88-c513f75be338",
+      "",
+      "TABLE",
+      "{passage}",
+      "2025-12-22T05:00:00+00:00",
+      "fail",
+      "ocd-bill/72de9e93-f618-4360-9f24-0c2a3d146c23",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "A5907_lower_TABLE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "067b4c05-8394-44ad-9e6d-24042d8b49bb",
+        "yes",
+        "25",
+        "ocd-vote/c1fd7ec7-b8cd-4813-ab88-c513f75be338"
+      ],
+      [
+        "e98149b8-0fe2-4b54-b22f-366e7733d808",
+        "no",
+        "45",
+        "ocd-vote/c1fd7ec7-b8cd-4813-ab88-c513f75be338"
+      ],
+      [
+        "65b92316-9a11-467e-94f3-b6cdf25e74a7",
+        "other",
+        "10",
+        "ocd-vote/c1fd7ec7-b8cd-4813-ab88-c513f75be338"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-28 03:26:48.067141+00",
+      "2026-01-08 18:14:30.32267+00",
+      "{}",
+      "ocd-bill/72de9e93-f618-4360-9f24-0c2a3d146c23",
+      "A 5907",
+      "Prohibits sharing automated license plate reader information for interstate investigation concerning reproductive health care services that are legal in NJ.",
+      "{bill}",
+      "{\"PUB SAFETY\"}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2025-06-30T04:00:00+00:00",
+      "2026-01-06T05:00:00+00:00",
+      "Received in the Senate, Referred to Senate Law and Public Safety Committee",
+      "2025-12-22T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5ab5bdda-2583-4fef-805a-ecaf35a52302",
+        "Introduced Version",
+        "",
+        "ocd-bill/72de9e93-f618-4360-9f24-0c2a3d146c23",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

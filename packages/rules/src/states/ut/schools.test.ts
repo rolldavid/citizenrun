@@ -489,3 +489,15 @@ describe('UT school and education rules', () => {
     ).toBeNull();
   });
 });
+
+it('keeps state board alternatives separate from local board evidence', () => {
+  const p: ContestRef = { date: '2028-06-27', kind: 'primary', party: 'democratic' };
+  const g: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+  const tracks = [...tracksFor(STATE_BOARD_DISTRICT_3, p), ...tracksFor(STATE_BOARD_DISTRICT_3, g)];
+  expect(tracks).toHaveLength(3);
+  for (const track of tracks)
+    expect(track.whereToFile?.citation.citation).toBe('Utah Code 20A-9-101(6)(b)–(d)');
+  expect(tracksFor(LOCAL_BOARD, p)[0]?.whereToFile?.citation.citation).toBe(
+    'Utah Code 20A-14-203(1)(a)',
+  );
+});

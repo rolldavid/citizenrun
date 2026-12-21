@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-20 22:40:18.700792+00",
+      "2025-12-05 04:06:00.791683+00",
+      "{}",
+      "ocd-vote/ebab807b-e085-41e3-8de1-54e269058179",
+      "",
+      "Promulgate Certain Rules Relating To Affordable",
+      "{passage}",
+      "2025-02-20",
+      "fail",
+      "ocd-bill/e32314f5-5578-47c8-ab95-96417e1bfba0",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/SB1003_VOTES.HTM#17"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8a18955d-3d28-4da3-8915-b82179306eeb",
+        "yes",
+        "4",
+        "ocd-vote/ebab807b-e085-41e3-8de1-54e269058179"
+      ],
+      [
+        "bcd86ac4-8071-4f1e-9e48-b1437e34f888",
+        "no",
+        "7",
+        "ocd-vote/ebab807b-e085-41e3-8de1-54e269058179"
+      ],
+      [
+        "adf5e244-5e7b-46f3-bd6b-9b8b00542c25",
+        "other",
+        "0",
+        "ocd-vote/ebab807b-e085-41e3-8de1-54e269058179"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 03:38:04.179603+00",
+      "2026-03-18 07:39:27.767381+00",
+      "{}",
+      "ocd-bill/e32314f5-5578-47c8-ab95-96417e1bfba0",
+      "SB 1003",
+      "Corporation Commission; directing Commission to promulgate certain rules relating to affordable and reliable electricity; providing for coordination with certain utilities and organizations. Effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2025-02-03",
+      "2025-02-20",
+      "Failed in Committee - Energy",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8668cd32-748f-4b1e-b004-62bd13e0c048",
+        "Introduced",
+        "",
+        "ocd-bill/e32314f5-5578-47c8-ab95-96417e1bfba0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

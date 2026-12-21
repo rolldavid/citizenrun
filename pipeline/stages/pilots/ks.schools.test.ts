@@ -205,6 +205,33 @@ describe('KS school and education boards', () => {
     expect([butler.body_size, butler.term_years, butler.partisan]).toEqual([6, 4, false]);
   });
 
+  it('keeps governance and adds each school board’s own levy, staff pay and investment powers', () => {
+    for (const title of [KCK_BOARD, KCKCC_BOARD, BUTLER_BOARD]) {
+      const slug = officeTitled(title).slug;
+      const powers = run.expand.officePowers.filter((p) => p.office_key === slug);
+      expect(powers.map((p) => p.power_id).sort()).toEqual([
+        'property-tax-levy',
+        'public-employee-bargaining',
+        'public-fund-investment',
+        'school-governance',
+      ]);
+      const district = title === KCK_BOARD;
+      expect(powers.find((p) => p.power_id === 'property-tax-levy')?.quote).toContain(
+        district
+          ? 'not to exceed the statutorily prescribed mill rate'
+          : 'community college maintenance and operation',
+      );
+      expect(powers.find((p) => p.power_id === 'public-employee-bargaining')?.quote).toContain(
+        district
+          ? 'compensation fixed by the board'
+          : 'fix their compensation and terms of employment',
+      );
+      expect(powers.find((p) => p.power_id === 'public-fund-investment')?.quote).toContain(
+        'the investment of which is not subject to or regulated by any other statute',
+      );
+    }
+  });
+
   it('a unit no entry applies to gets its placeholder', () => {
     // Fort Leavenworth's board is appointed (K.S.A. 72-1210(a)) and Washburn University's regents
     // are appointed (K.S.A. 13-13a04): no entry applies, so each gets PIPE-expand step 3's
@@ -219,6 +246,7 @@ describe('KS school and education boards', () => {
         key,
       ).toEqual([['school-board', title, 1, true]]);
       const [office] = offices;
+      expect(run.expand.officePowers.filter((p) => p.office_key === office?.slug)).toEqual([]);
       expect(office?.filing_fee_cents ?? null).toBeNull();
       expect(office?.where_to_file ?? null).toBeNull();
       expect(electionsOf(run, office?.slug ?? '')).toEqual([]);

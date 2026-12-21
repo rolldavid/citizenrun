@@ -156,6 +156,8 @@ export async function groundCited(
     readonly state: string | null;
     readonly previous: PreviousMarks | null;
     readonly rulePaths?: ReadonlySet<string>;
+    /** A policy refusal, redirect, missing page or unreadable response never qualifies. */
+    readonly outages?: Set<string>;
   },
 ): Promise<Record<string, GroundedMark>> {
   const byUrl = new Map<string, GroundItem[]>();
@@ -187,14 +189,20 @@ export async function groundCited(
     }
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     let result: FetchResult;
+    const request = { redirected: false };
     try {
       result = await ctx.fetcher.fetch({
         url,
         // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
         class: RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl',
         method: 'GET',
-        ...(rulesOnly
-          ? { followRedirect: (next: string) => new URL(next).origin === new URL(url).origin }
+        ...(rulesOnly || (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
+          ? {
+              followRedirect: (next: string) => {
+                request.redirected = true;
+                return !rulesOnly || new URL(next).origin === new URL(url).origin;
+              },
+            }
           : {}),
         ...(opts.state === null ? {} : { state: opts.state }),
       });
@@ -204,6 +212,16 @@ export async function groundCited(
         throw error;
       }
       result = { kind: 'disallowed', reason: 'blocked_host' };
+    }
+    if (
+      !request.redirected &&
+      result.kind === 'error' &&
+      (((result.reason === 'network' || result.reason === 'timeout') && result.status === null) ||
+        (result.reason === 'http_status' &&
+          result.status !== null &&
+          [500, 502, 503, 504].includes(result.status)))
+    ) {
+      for (const { path } of group) if (opts.rulePaths?.has(path)) opts.outages?.add(path);
     }
     let page: PageText;
     let checkedAt = ctx.now.toISOString();

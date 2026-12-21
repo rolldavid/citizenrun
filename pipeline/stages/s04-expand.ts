@@ -30,6 +30,7 @@ import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
 import { electionCheck, readRuleChecks } from '../templates/rule-checks.ts';
 import { readTemplateOutput } from '../templates/output.ts';
+import type { TemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { InventoryRowSchema } from './contests/inventory.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
@@ -56,6 +57,7 @@ import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
+import { inventoryPowers } from './expand/inventory-powers.ts';
 import { PAY_COUNTS, officePay, officePayYearRows, readPayInputs } from './expand/pay.ts';
 import type { PayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
@@ -299,6 +301,7 @@ async function applyInventory(
   state: string,
   output: ExpandOutput,
   frame: {
+    readonly template: TemplateOutput;
     readonly units: readonly ExpandUnit[];
     readonly districts: readonly BDistrict[];
     readonly geometry: readonly BGeometry[];
@@ -359,10 +362,11 @@ async function applyInventory(
       taken.set(ref.identity, ref.slug);
     }
   }
+  const units = new Map(frame.units.map((unit) => [unit.key, unit]));
   const plan = inventoryOffices({
     state,
     rows,
-    units: new Map(frame.units.map((unit) => [unit.key, unit])),
+    units,
     unitOffices,
     checkedAt: meta.finished_at,
     wards: new Set(
@@ -387,7 +391,17 @@ async function applyInventory(
     fallbackRow,
   });
 
-  const units = new Map(frame.units.map((unit) => [unit.key, unit]));
+  const keptPowers = output.officePowers.filter((power) => !replaced.has(power.office_key));
+  const powers = inventoryPowers({
+    state,
+    template: frame.template,
+    now: frame.now,
+    units,
+    unitOffices,
+    refBySlug,
+    rows,
+    plan,
+  });
   const paid = joinInventoryPay(plan.offices, plan.refs, units, frame.pay, frame.now);
   const offices = bySourceKey([
     ...output.offices.filter((office) => !replaced.has(office.slug)),
@@ -409,7 +423,7 @@ async function applyInventory(
         ...output.officePayYears.filter((row) => !replaced.has(row.office_key)),
         ...paid.payYears,
       ]),
-      officePowers: output.officePowers.filter((power) => !replaced.has(power.office_key)),
+      officePowers: powers.length === 0 ? keptPowers : bySourceKey([...keptPowers, ...powers]),
       elections: output.elections.filter((election) => !replaced.has(election.office_key)),
       conflicts: [
         ...output.conflicts.filter(
@@ -710,6 +724,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       }
       // Step 3a: offices from the contest inventory (D-942 O-B).
       const inventory = await applyInventory(ctx, state, output, {
+        template,
         units,
         districts,
         geometry: geometryRows,

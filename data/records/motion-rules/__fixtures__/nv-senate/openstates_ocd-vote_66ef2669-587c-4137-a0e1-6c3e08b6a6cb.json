@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-01 08:15:33.191989+00",
+      "2024-11-04 11:38:28.387177+00",
+      "{}",
+      "ocd-vote/66ef2669-587c-4137-a0e1-6c3e08b6a6cb",
+      "",
+      "Senate (1st Reprint)",
+      "{passage}",
+      "2023-06-13T07:00:00+00:00",
+      "pass",
+      "ocd-bill/a6d7925e-8294-485e-a69c-7b54f371f745",
+      null,
+      "bac5240e-1ece-4356-a10f-884428a7ab80",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "11b9a28b-b001-4f87-af86-c3037c07b4b8",
+        "yes",
+        "13",
+        "ocd-vote/66ef2669-587c-4137-a0e1-6c3e08b6a6cb"
+      ],
+      [
+        "915880c4-4ac0-4a39-a61c-b1e7b9cef197",
+        "no",
+        "8",
+        "ocd-vote/66ef2669-587c-4137-a0e1-6c3e08b6a6cb"
+      ],
+      [
+        "e593ed9a-efd2-49b3-8490-995f30147433",
+        "excused",
+        "0",
+        "ocd-vote/66ef2669-587c-4137-a0e1-6c3e08b6a6cb"
+      ],
+      [
+        "bf803817-39aa-490f-9622-c5a7593afb2b",
+        "not voting",
+        "0",
+        "ocd-vote/66ef2669-587c-4137-a0e1-6c3e08b6a6cb"
+      ],
+      [
+        "0748d088-3542-4abf-933c-67e538e43754",
+        "absent",
+        "0",
+        "ocd-vote/66ef2669-587c-4137-a0e1-6c3e08b6a6cb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-06-08 02:49:55.693235+00",
+      "2023-06-24 06:12:11.179661+00",
+      "{}",
+      "ocd-bill/a6d7925e-8294-485e-a69c-7b54f371f745",
+      "SB 1",
+      "Revises provisions governing economic infrastructure projects. (BDR S-9)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "bac5240e-1ece-4356-a10f-884428a7ab80",
+      "2023-06-07T07:00:00+00:00",
+      "2023-06-16T07:00:00+00:00",
+      "Chapter 1.",
+      "2023-06-14T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "38443dee-6bd1-422d-8e3b-84bca90ae1e0",
+        "As Introduced",
+        "",
+        "ocd-bill/a6d7925e-8294-485e-a69c-7b54f371f745",
+        "{}",
+        ""
+      ],
+      [
+        "5e79ac1e-5430-4a83-b7da-113141fc9f7d",
+        "Amendment 1",
+        "",
+        "ocd-bill/a6d7925e-8294-485e-a69c-7b54f371f745",
+        "{}",
+        ""
+      ],
+      [
+        "404e2c6b-a159-46c9-b146-da4e99a4b462",
+        "Reprint 1",
+        "",
+        "ocd-bill/a6d7925e-8294-485e-a69c-7b54f371f745",
+        "{}",
+        ""
+      ],
+      [
+        "0c2f286c-7dd3-411f-a670-c35106559ad9",
+        "Amendment 2",
+        "",
+        "ocd-bill/a6d7925e-8294-485e-a69c-7b54f371f745",
+        "{}",
+        ""
+      ],
+      [
+        "d764e962-b646-4639-9524-218f03d73521",
+        "Reprint 2",
+        "",
+        "ocd-bill/a6d7925e-8294-485e-a69c-7b54f371f745",
+        "{}",
+        ""
+      ],
+      [
+        "90b022da-cec5-42b1-a40a-cab639e04239",
+        "As Enrolled",
+        "",
+        "ocd-bill/a6d7925e-8294-485e-a69c-7b54f371f745",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

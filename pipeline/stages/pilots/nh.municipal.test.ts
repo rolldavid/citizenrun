@@ -166,6 +166,36 @@ describe('New Hampshire municipal family', () => {
     expect(named).toHaveLength(29);
   });
 
+  it('grounds each town power in the officer’s own duties across both ballot systems', () => {
+    for (const key of [BOW, WEARE, WILTON, GOFFSTOWN]) {
+      const powers = officesOf(run, key).map((office) => {
+        const rows = run.expand.officePowers.filter((p) => p.office_key === office.slug);
+        const title = office.title.split(',')[0];
+        const actual = rows.map((p) => {
+          expect(p.quote).toBeTruthy();
+          return [p.power_id, p.relevance, p.source_url?.split('/').at(-1)];
+        });
+        return [title, actual.sort()];
+      });
+      expect(Object.fromEntries(powers)).toEqual({
+        [key === GOFFSTOWN ? 'Select Board member' : 'Selectman']: [
+          ['public-fund-investment', 2, '41-9.htm'],
+        ],
+        'Supervisor of the checklist': [['election-administration', 3, '654-25.htm']],
+        'Town clerk': [['election-administration', 2, '657-15.htm']],
+        'Town moderator': [
+          ['election-administration', 3, '659-9.htm'],
+          ['poll-worker-appointments', 2, '658-7.htm'],
+        ],
+        'Town treasurer': [['public-fund-investment', 3, '41-29.htm']],
+        'Trustee of trust funds': [['public-fund-investment', 3, '31-25.htm']],
+      });
+    }
+    // No transfer of selectmen’s statutory powers to Salem’s charter council.
+    const salem = officesOf(run, SALEM).map((o) => o.slug);
+    expect(run.expand.officePowers.filter((p) => salem.includes(p.office_key))).toEqual([]);
+  });
+
   it('a town gets its defaults', () => {
     for (const [key, name] of [
       [BOW, 'Bow town'],

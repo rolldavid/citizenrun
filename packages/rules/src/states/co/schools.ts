@@ -32,6 +32,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withPartisanOffice } from './filing-office.ts';
 
 /** A board of education or a board of trustees as a whole: every regular biennial school election. */
 export const CO_SCHOOL_BOARD = 'co_school_board';
@@ -379,6 +380,24 @@ const TRUSTEE_PETITION = cite(
   'Any person desiring to be a candidate for the office of trustee shall file a petition for nomination pursuant to section 1-4-803 and part 9 of article 4 of title 1, C.R.S.',
   '1993-01-01',
 );
+const DIRECTOR_SIGNATURES: Note = {
+  ruleCitation: 'C.R.S. 1-4-803(1)(a)',
+  sourceUrl: 'https://olls.info/crs/crs2026-title-01.htm',
+  quote:
+    "Any person who desires to be a candidate for the office of school director in a school district in which fewer than one thousand students are enrolled shall file a nomination petition signed by at least twenty-five eligible electors from throughout the school district, regardless of the school district's plan of representation. Any person who desires to be a candidate for the office of school director in a school district in which one thousand students or more are enrolled shall file a nomination petition signed by at least fifty eligible electors from throughout the school district, regardless of the school district's plan of representation.",
+};
+const WRITE_IN_AFFIDAVIT = {
+  ruleCitation: 'C.R.S. 1-4-1101(1)',
+  sourceUrl: 'https://olls.info/crs/crs2026-title-01.htm',
+  quote:
+    'A person who wishes to be a write-in candidate for an office in an election shall file an affidavit of intent stating that he or she desires the office and is qualified to assume its duties if elected.',
+} satisfies Note;
+const LOCAL_AFFIDAVIT = cite(
+  WRITE_IN_AFFIDAVIT.ruleCitation,
+  WRITE_IN_AFFIDAVIT.sourceUrl,
+  'The affidavit shall be filed with the county clerk and recorder if it is for a county office and with the designated election official if it is for a local office.',
+  '2027-01-01', // first regular school election served from this edition
+);
 const WRITE_IN_NONPARTISAN = cite(
   'C.R.S. 1-4-1102(2)',
   CRS_TITLE_1,
@@ -416,14 +435,38 @@ function petitionTrack(
   };
 }
 
-function nonpartisanWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function nonpartisanWriteIn(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): TrackOut | null {
   if (!fromDay(WRITE_IN_NONPARTISAN, contest)) {
     return null;
   }
-  return emptyTrack(
+  const affidavit = emptyTrack(
     'write_in',
     shortened(daysBefore(contest.date, 64), WRITE_IN_NONPARTISAN, holidays),
   );
+  // The district's designated election official takes the affidavit. The board
+  // secretary provision in 22-31-107(2) is for the petition and written notice.
+  const year = yearOf(contest.date);
+  if (
+    office.state !== 'CO' ||
+    office.officeTypeId !== 'school-board' ||
+    office.templateKey !== 'board-of-education' ||
+    office.schedule !== CO_SCHOOL_BOARD ||
+    office.jurisdictionKind !== 'school_district' ||
+    office.partisan !== false ||
+    contest.party !== null ||
+    !isOdd(year) ||
+    contest.date !== schoolElectionDay(year) ||
+    !fromDay(LOCAL_AFFIDAVIT, contest)
+  )
+    return affidavit;
+  return {
+    ...affidavit,
+    whereToFile: computed('the school district’s designated election official', LOCAL_AFFIDAVIT),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -519,7 +562,10 @@ function filingTracks(
   switch (office.trackSet) {
     case CO_SCHOOL_DIRECTOR:
       return contest.kind === 'general'
-        ? present([petitionTrack(office, contest, holidays), nonpartisanWriteIn(contest, holidays)])
+        ? present([
+            petitionTrack(office, contest, holidays),
+            nonpartisanWriteIn(office, contest, holidays),
+          ])
         : [];
     case CO_SCHOOL_STATEWIDE_BOARD:
       if (contest.kind === 'primary') {
@@ -603,7 +649,22 @@ export const CO_SCHOOL_RUN_PLANS: readonly RunPlanGroup[] = [
   {
     officeTypes: ['school-board'],
     tracks: ['nonpartisan'],
-    versions: only(template({ prepare_declaration: note(DIRECTOR_NOTICE) })),
+    versions: only(
+      template({
+        collect_signatures: DIRECTOR_SIGNATURES,
+        prepare_declaration: note(DIRECTOR_NOTICE),
+      }),
+    ),
+  },
+  {
+    officeTypes: ['school-board'],
+    tracks: ['write_in'],
+    versions: only(
+      template({
+        prepare_declaration: WRITE_IN_AFFIDAVIT,
+        file_paperwork: note(WRITE_IN_NONPARTISAN),
+      }),
+    ),
   },
   {
     officeTypes: ['community-college-board'],
@@ -641,7 +702,8 @@ export const coSchoolsPart: StateRulesPart = {
   trackSets: [CO_SCHOOL_DIRECTOR, CO_SCHOOL_STATEWIDE_BOARD],
   runPlanOfficeTypes: OFFICE_TYPES,
   contests,
-  filingTracks,
+  filingTracks: (input, holidays) =>
+    withPartisanOffice(input.office, input.contest, filingTracks(input, holidays)),
   // A school election is canvassed by its county and a congressional-district or at-large seat by
   // the state board of canvassers (C.R.S. 1-10-102, 1-10-103): which canvass finishes an office is
   // not in the office reference and those sections were not read for a day, so none is given.

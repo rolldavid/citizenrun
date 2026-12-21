@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-14 03:24:19.654456+00",
+      "2026-10-31 03:30:10.396142+00",
+      "{}",
+      "ocd-vote/a7924187-33f4-4276-afdb-0a16ca2037ce",
+      "",
+      "house passage",
+      "{passage}",
+      "2026-02-13",
+      "pass",
+      "ocd-bill/e58cfa94-f695-46f4-8f02-e2c69097c47e",
+      null,
+      "b4351744-5ccb-4659-9422-0249cc4ea80e",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "0",
+      "https://www.nmlegis.gov/Sessions/26%20Regular/votes/HJR05HVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8d060151-8ab5-4aa9-977c-66c6e8ed9a30",
+        "yes",
+        "41",
+        "ocd-vote/a7924187-33f4-4276-afdb-0a16ca2037ce"
+      ],
+      [
+        "69c965ec-319c-4aab-a090-26aeaed1fdc9",
+        "no",
+        "26",
+        "ocd-vote/a7924187-33f4-4276-afdb-0a16ca2037ce"
+      ],
+      [
+        "431fdd39-3e80-4bae-8c96-a7d4dbe9bd56",
+        "excused",
+        "3",
+        "ocd-vote/a7924187-33f4-4276-afdb-0a16ca2037ce"
+      ],
+      [
+        "592919a0-239e-464b-b09c-be30904bbc46",
+        "absent",
+        "0",
+        "ocd-vote/a7924187-33f4-4276-afdb-0a16ca2037ce"
+      ],
+      [
+        "87699467-cf77-41cb-bdff-06eed917c347",
+        "other",
+        "0",
+        "ocd-vote/a7924187-33f4-4276-afdb-0a16ca2037ce"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-17 06:02:45.58001+00",
+      "2026-04-30 08:07:05.116121+00",
+      "{}",
+      "ocd-bill/e58cfa94-f695-46f4-8f02-e2c69097c47e",
+      "HJR 5",
+      "LEGISLATIVE COMPENSATION, CA",
+      "{\"joint resolution\"}",
+      "{\"CONSTITUTION OF NEW MEXICO\",LEGISLATURE}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "b4351744-5ccb-4659-9422-0249cc4ea80e",
+      "2026-01-16",
+      "2026-03-06",
+      "Signed",
+      "2026-02-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8c51f8b2-4c85-4a4c-8007-e9581c245493",
+        "introduced version",
+        "",
+        "ocd-bill/e58cfa94-f695-46f4-8f02-e2c69097c47e",
+        "{}",
+        ""
+      ],
+      [
+        "d6af2854-1294-4ce8-b9fc-93f20a4e4537",
+        "Amendments in Context",
+        "",
+        "ocd-bill/e58cfa94-f695-46f4-8f02-e2c69097c47e",
+        "{}",
+        ""
+      ],
+      [
+        "ec6bdbfd-bdf5-4aa1-8c8b-c1b060d6703e",
+        "Final Version",
+        "",
+        "ocd-bill/e58cfa94-f695-46f4-8f02-e2c69097c47e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

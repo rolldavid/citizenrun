@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-07 15:14:41.469879+00",
+      "2025-11-25 04:12:48.796892+00",
+      "{}",
+      "ocd-vote/4626009f-06c0-4d22-84a8-937277c4fafb",
+      "",
+      "FLA Del. Fisher /733422/1 Previous Question",
+      "{passage}",
+      "2025-02-26",
+      "pass",
+      "ocd-bill/750a5a57-8aa3-4e23-81b7-fd32500c72ba",
+      null,
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2025RS/votes/house/0272.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e2185a7a-3725-4f7e-ab21-4ea6330bff87",
+        "yes",
+        "109",
+        "ocd-vote/4626009f-06c0-4d22-84a8-937277c4fafb"
+      ],
+      [
+        "71c3407f-5951-4ffe-a642-bc84855b9875",
+        "no",
+        "22",
+        "ocd-vote/4626009f-06c0-4d22-84a8-937277c4fafb"
+      ],
+      [
+        "c5715634-24b6-4d54-b14a-33b287617cc7",
+        "not voting",
+        "6",
+        "ocd-vote/4626009f-06c0-4d22-84a8-937277c4fafb"
+      ],
+      [
+        "6e83c980-7870-4c3c-b738-071c322dd6fe",
+        "excused",
+        "0",
+        "ocd-vote/4626009f-06c0-4d22-84a8-937277c4fafb"
+      ],
+      [
+        "f8e9ffcc-4354-4012-a1d5-df81fa6eca37",
+        "absent",
+        "4",
+        "ocd-vote/4626009f-06c0-4d22-84a8-937277c4fafb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-22 09:10:45.850433+00",
+      "2025-12-04 06:40:08.411899+00",
+      "{\"date_effective\": \"July 1, 2025\"}",
+      "ocd-bill/750a5a57-8aa3-4e23-81b7-fd32500c72ba",
+      "HB 504",
+      "Excellence in Maryland Public Schools Act",
+      "{bill}",
+      "{A}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "2025-01-22",
+      "2025-05-06",
+      "Approved by the Governor - Chapter 237",
+      "2025-04-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "07a6fec6-47db-440d-a1ea-cfdf3f4b63e1",
+        "First - Excellence in Maryland Public Schools Act",
+        "",
+        "ocd-bill/750a5a57-8aa3-4e23-81b7-fd32500c72ba",
+        "{}",
+        ""
+      ],
+      [
+        "eb35a881-d2cd-4056-b213-24e6b97654cf",
+        "Third - Excellence in Maryland Public Schools Act",
+        "",
+        "ocd-bill/750a5a57-8aa3-4e23-81b7-fd32500c72ba",
+        "{}",
+        ""
+      ],
+      [
+        "fb75f8b0-db54-44ec-b7ba-404e76a2d64e",
+        "Enrolled - Excellence in Maryland Public Schools Act",
+        "",
+        "ocd-bill/750a5a57-8aa3-4e23-81b7-fd32500c72ba",
+        "{}",
+        ""
+      ],
+      [
+        "425bdc1e-9601-4a79-8638-fe5299fa2b41",
+        "Chapter - Excellence in Maryland Public Schools Act",
+        "",
+        "ocd-bill/750a5a57-8aa3-4e23-81b7-fd32500c72ba",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1047,7 +1047,13 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          # The board sets pay only for supervisors working as township employees (§ 606(a)).
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of auditors shall determine the compensations for the current year authorized in section 606 for supervisors employed by the township.'
+            citation: '53 P.S. § 65901(a), pay for supervisors employed by the township under § 65606(a)'
         pay: null
         pay_range: null
         benefits: null

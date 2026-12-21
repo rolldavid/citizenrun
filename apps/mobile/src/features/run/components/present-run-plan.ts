@@ -81,21 +81,24 @@ export function stepTestId(stepId: string): string {
   return `${STEP_ID}-${kebab(stepId)}`;
 }
 
-export function stepTitle(stepId: string, t: TFunction): string {
+export function stepTitle(stepId: string, t: TFunction, line: BallotLine | null = null): string {
   switch (stepId) {
     case 'check_eligibility':
       return t('run:steps.checkEligibility.title');
     case 'choose_ballot_line':
+      if (line === 'write_in') return t('run:steps.writeInRoute.title');
       return t('run:steps.chooseBallotLine.title');
     case 'collect_signatures':
       return t('run:steps.collectSignatures.title');
     case 'prepare_declaration':
+      if (line === 'write_in') return t('run:steps.writeInPapers.title');
       return t('run:steps.prepareDeclaration.title');
     case 'pay_filing_fee':
       return t('run:steps.payFilingFee.title');
     case 'file_paperwork':
       return t('run:steps.filePaperwork.title');
     case 'confirm_on_ballot':
+      if (line === 'write_in') return t('run:steps.writeInStatus.title');
       return t('run:steps.confirmOnBallot.title');
     case 'register_committee':
       return t('run:steps.registerCommittee.title');
@@ -105,21 +108,25 @@ export function stepTitle(stepId: string, t: TFunction): string {
   }
 }
 
-export function stepBody(stepId: string, t: TFunction): string {
+export function stepBody(stepId: string, t: TFunction, line: BallotLine | null = null): string {
   switch (stepId) {
     case 'check_eligibility':
       return t('run:steps.checkEligibility.body');
     case 'choose_ballot_line':
+      if (line === 'write_in') return t('run:steps.writeInRoute.body');
       return t('run:steps.chooseBallotLine.body');
     case 'collect_signatures':
       return t('run:steps.collectSignatures.body');
     case 'prepare_declaration':
+      if (line === 'write_in') return t('run:steps.writeInPapers.body');
       return t('run:steps.prepareDeclaration.body');
     case 'pay_filing_fee':
       return t('run:steps.payFilingFee.body');
     case 'file_paperwork':
+      if (line === 'write_in') return t('run:steps.filePaperwork.writeInBody');
       return t('run:steps.filePaperwork.body');
     case 'confirm_on_ballot':
+      if (line === 'write_in') return t('run:steps.writeInStatus.body');
       return t('run:steps.confirmOnBallot.body');
     case 'register_committee':
       return t('run:steps.registerCommittee.body');

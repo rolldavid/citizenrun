@@ -229,7 +229,7 @@ describe('scheduled office evidence', () => {
   it('queues incomplete rosters even with a holder, counting each active person once', async () => {
     const base = editionRows('before');
     const slug = 'ky-fixture-house-1';
-    const person = { source_url: 'https://example.gov/board' };
+    const person = { source_url: 'https://example.gov/board', checked_at: BEFORE_AS_OF };
     const active = {
       office_key: slug,
       person_key: 'fixture-person:a',
@@ -262,6 +262,7 @@ describe('scheduled office evidence', () => {
       });
       const result = await scanOffices(bucket, version, day);
       return {
+        digests: result.observations.get('KY')?.get(slug)?.evidence?.sourcedRoster,
         counts: result.types.get('state-house'),
         queued: result.gaps.get('KY')?.has('state:KY'),
       };
@@ -279,6 +280,19 @@ describe('scheduled office evidence', () => {
       sourcedRoster: 0,
     });
     expect(partial.queued).toBe(true);
+    expect(partial.digests).toBeUndefined();
+    const complete = await check(2, [active, active, other]);
+    expect(complete.digests).toHaveLength(2);
+    expect(new Set(complete.digests).size).toBe(2);
+    expect(
+      (
+        await check(2, [
+          active,
+          { ...other, field_meta: { person: { source_url: person.source_url } } },
+        ])
+      ).digests,
+    ).toBeUndefined();
+    expect((await check(1, [active, other])).digests).toBeUndefined();
     expect((await check(1, [active, other])).counts).toMatchObject({
       overCapacity: 1,
       sourcedRoster: 0,

@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-27 16:40:28.616583+00",
+      "2026-10-26 11:21:26.404479+00",
+      "{}",
+      "ocd-vote/6bb549ed-1efa-4db8-932d-923c148f6a37",
+      "",
+      "Table",
+      "{passage}",
+      "2026-03-25",
+      "pass",
+      "ocd-bill/3670e66d-723a-4e39-b90d-70f624a80ff7",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/SB1767_VOTES.HTM#311"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f0d32292-8f24-43af-9a16-7091ff28f272",
+        "yes",
+        "35",
+        "ocd-vote/6bb549ed-1efa-4db8-932d-923c148f6a37"
+      ],
+      [
+        "cd1e8bbf-cae6-479e-88d1-744e4040e230",
+        "no",
+        "11",
+        "ocd-vote/6bb549ed-1efa-4db8-932d-923c148f6a37"
+      ],
+      [
+        "d9e7ed7b-4048-4599-b40c-18b370204b3d",
+        "excused",
+        "2",
+        "ocd-vote/6bb549ed-1efa-4db8-932d-923c148f6a37"
+      ],
+      [
+        "127e2f77-9651-411f-846e-8c2e17d15741",
+        "not voting",
+        "0",
+        "ocd-vote/6bb549ed-1efa-4db8-932d-923c148f6a37"
+      ],
+      [
+        "731ee252-ca41-4b52-be64-ef72bb60e741",
+        "other",
+        "0",
+        "ocd-vote/6bb549ed-1efa-4db8-932d-923c148f6a37"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 04:34:51.272733+00",
+      "2026-04-23 02:15:01.612085+00",
+      "{}",
+      "ocd-bill/3670e66d-723a-4e39-b90d-70f624a80ff7",
+      "SB 1767",
+      "Alcoholic beverages; prohibiting retailer from shipping alcoholic beverages; allowing Attorney General to enforce provisions; allowing ABLE Commission to initiate investigations; creating revolving fund. Effective date. Emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2026-02-02",
+      "2026-04-21",
+      "Recommendation to the full committee; Do Pass Appropriations and Budget Public Safety Subcommittee",
+      "2026-03-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "39ca9724-0191-4553-b079-ec93308daef9",
+        "Introduced",
+        "",
+        "ocd-bill/3670e66d-723a-4e39-b90d-70f624a80ff7",
+        "{}",
+        ""
+      ],
+      [
+        "72023cf5-d79d-49f2-826e-76faf8d5afd6",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/3670e66d-723a-4e39-b90d-70f624a80ff7",
+        "{}",
+        ""
+      ],
+      [
+        "9194ac7b-2a2a-4e7e-96a3-3e819ab0f574",
+        "Engrossed",
+        "",
+        "ocd-bill/3670e66d-723a-4e39-b90d-70f624a80ff7",
+        "{}",
+        ""
+      ],
+      [
+        "4bb1d446-a5c6-4693-b181-0608af9b9696",
+        "SB1767 (2-25-26) (COLEMAN) RT FA1.PDF",
+        "",
+        "ocd-bill/3670e66d-723a-4e39-b90d-70f624a80ff7",
+        "{}",
+        ""
+      ],
+      [
+        "f7308f31-d1cd-4ce8-9d35-1d5ea84ed546",
+        "SB1767 (3-23-26) (JETT) FA2.PDF",
+        "",
+        "ocd-bill/3670e66d-723a-4e39-b90d-70f624a80ff7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

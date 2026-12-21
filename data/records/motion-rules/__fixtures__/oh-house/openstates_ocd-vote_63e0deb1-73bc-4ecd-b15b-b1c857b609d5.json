@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-14 02:36:04.519291+00",
+      "2026-10-19 19:30:52.517821+00",
+      "{}",
+      "ocd-vote/63e0deb1-73bc-4ecd-b15b-b1c857b609d5",
+      "",
+      "Reported",
+      "{amendment,committee-passage}",
+      "2025-10-29T19:07:20+00:00",
+      "pass",
+      "ocd-bill/a062fa35-a4e8-4882-bbc1-ea4a70cb32c1",
+      null,
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "0",
+      "vote-revno-791259"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e581c689-909c-45ba-b796-1cf7c8b813d2",
+        "yes",
+        "7",
+        "ocd-vote/63e0deb1-73bc-4ecd-b15b-b1c857b609d5"
+      ],
+      [
+        "114863e6-e727-4669-ac57-9c6919b268a9",
+        "no",
+        "6",
+        "ocd-vote/63e0deb1-73bc-4ecd-b15b-b1c857b609d5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-25 20:44:46.476622+00",
+      "2026-11-26 03:44:40.912299+00",
+      "{}",
+      "ocd-bill/a062fa35-a4e8-4882-bbc1-ea4a70cb32c1",
+      "HB 137",
+      "Permit tax authority to decline submitting certain levy to voters",
+      "{bill}",
+      "{\"Housing and Real Property\",\"Local Government\",\"State and Local Government\",Taxation}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "2025-02-25T05:00:00+00:00",
+      "2025-10-29T04:00:00+00:00",
+      "Reported - Amended",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f5c1219a-a8d1-46a3-be7f-afe8212baf83",
+        "As Introduced",
+        "",
+        "ocd-bill/a062fa35-a4e8-4882-bbc1-ea4a70cb32c1",
+        "{}",
+        ""
+      ],
+      [
+        "64154f9f-1414-4607-9592-0446928afae3",
+        "As Reported by the House Local Government Committee",
+        "",
+        "ocd-bill/a062fa35-a4e8-4882-bbc1-ea4a70cb32c1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

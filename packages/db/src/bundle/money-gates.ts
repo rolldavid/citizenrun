@@ -291,7 +291,7 @@ export async function moneyGate03(c: MoneyGateContext): Promise<MoneyGateResult>
                       (e.filing ->> 'rows')::numeric as rows) x
              where (${num('tolerance_bp')} is null and x.rows_cents <> x.line23_cents)
                 or (${num('tolerance_bp')} is not null
-                    and abs(x.rows_cents - x.line23_cents) * 10000 > ${num('tolerance_bp')} * x.line23_cents)
+                    and abs(x.rows_cents - x.line23_cents) * 10000 > ${num('tolerance_bp')} * abs(x.line23_cents))
                 or (x.rows = 0 and x.line23_cents <> 0)))
        or (f.data ->> 'line23_status' = 'complete'
            and (${num('line23_summary_cents')} is null or ${num('line23_itemised_cents')} is null

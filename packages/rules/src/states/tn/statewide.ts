@@ -84,6 +84,15 @@ const QUALIFYING_RULE = cite(
   'Qualifying Deadline Tuesday, March 10, 2026, 12:00 Noon (2nd Tuesday in March)',
   RULE_FROM,
 );
+// The Code Commission's 2026 reenactment volume, p.25, identifies the
+// nominating petition itself as the qualifying filing for both ballot lines.
+// Preserve published past cycles, including the special 2026 House window.
+const NOVEMBER_PETITION_DUE = cite(
+  'Tenn. Code Ann. § 2-5-101(a)(2)',
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf',
+  'Independent and primary candidates for any office to be filled at the regular November election for which a primary is required to be held at the regular August election shall qualify by filing such candidates’ nominating petitions no later than twelve o’clock (12:00) noon, prevailing time, on the second Tuesday in March.',
+  '2027-01-01',
+);
 const PETITIONS_RULE = cite(
   'Tenn. Code Ann. § 2-5-102',
   KEY_DATES_2026_RULES,
@@ -281,7 +290,10 @@ function track(kind: TrackKind, papers: Papers, closesOn: Computed<IsoDate>): Tr
     closesOn,
     closesTime: papers.closesTime,
     petitionOpens: papers.petitionOpens,
-    petitionDue: null,
+    petitionDue:
+      closesOn.value >= NOVEMBER_PETITION_DUE.validFrom
+        ? { value: closesOn.value, citation: NOVEMBER_PETITION_DUE }
+        : null,
     fee: papers.fee,
     signatures: papers.signatures,
     alternatives: [],

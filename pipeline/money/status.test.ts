@@ -143,6 +143,13 @@ describe('line23FromBulk', () => {
 });
 
 describe('line23FromRaw', () => {
+  it('reconciles a signed F3X period by magnitude and keeps a cent outside the boundary', () => {
+    expect(line23FromRaw([check(-600_000, -600_000)], null)).toBe('reconciled');
+    expect(line23FromRaw([check(-600_000, -599_400)], 10)).toBe('reconciled');
+    expect(line23FromRaw([check(-600_000, -599_399)], 10)).toBe('unreconciled');
+    expect(line23FromRaw([check(-600_000, -599_999)], null)).toBe('unreconciled');
+  });
+
   it('a raw read with one filing a cent off is unreconciled', () => {
     expect(line23FromRaw([check(1_000_000, 1_000_000), check(1_000_000, 999_999)], null)).toBe(
       'unreconciled',

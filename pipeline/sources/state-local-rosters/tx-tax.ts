@@ -1,6 +1,7 @@
 // The Comptroller publishes a separate update date for each county's tax
 // assessor-collector. Compare it with the Secretary of State's serving officers.
 // Never read the adjacent Chief Appraiser, or the sheriff as a tax official.
+import { readWeeklyGroups } from './weekly.ts';
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -126,56 +127,64 @@ async function fetchTaxIndex(ctx: RunContext, directory: string): Promise<Index 
   }
   return { links, people };
 }
-export async function readTexasTax(
+
+// Share both corroborating indexes within a pass, never across check dates.
+export function readTexasTaxGroups(
   ctx: RunContext,
-  directory: string,
   targets: readonly TaxTarget[],
-): Promise<DirectoryRead> {
-  if (taxDay(ctx.today) !== directory || !isTxTax(directory))
-    return { kind: 'not_found', directory, url: TX_TAX_INDEX };
-  const selected = targets.filter((t) => countyDay(t.fips) === directory);
-  if (
-    !selected.length ||
-    selected.length > 37 ||
-    new Set(selected.map((t) => t.county)).size !== selected.length ||
-    new Set(selected.map((t) => t.fips)).size !== selected.length
-  )
-    return { kind: 'format', directory, url: TX_TAX_INDEX };
-  const index = await fetchTaxIndex(ctx, directory);
-  if ('kind' in index) return { ...index, directory };
-  const rows: DirectoryRow[] = [],
-    failed: string[] = [];
-  let docs = 7;
-  for (const { county } of selected) {
-    const name = index.people.get(county),
-      url = taxUrl(county);
-    // The three-digit Comptroller index is not a Census code. Require a
-    // matching county name and the precise live link before reading any path.
-    if (
-      !name ||
-      !/^[A-Za-z ]+ County$/u.test(county) ||
-      index.links.get(county) !== url.slice(TX_TAX_INDEX.length)
-    )
-      continue;
-    const file = await txCourtFile(ctx, url, directory);
-    if (file.kind === 'fetch_error') {
-      failed.push(url);
-      continue;
-    }
-    if (file.kind !== 'body') return file;
-    docs++;
-    const row = taxRow(file.bytes.toString('utf8'), county, directory, ctx.today, name);
-    if (row) rows.push(row);
-  }
-  if (!rows.length)
-    return { kind: failed.length ? 'fetch_error' : 'format', directory, url: TX_TAX_INDEX };
-  return {
-    kind: 'ok',
-    directory,
-    rows,
-    counts: countsOf(rows, docs, 0, selected.length - rows.length),
-    refused: [],
-    failed,
-    unreadLines: [],
-  };
+  skip: ReadonlySet<string>,
+) {
+  let index: Index | undefined;
+  return readWeeklyGroups(
+    txTaxDays,
+    taxDay(ctx.today),
+    25,
+    async (directory, expired): Promise<DirectoryRead> => {
+      const selected = targets.filter((t) => countyDay(t.fips) === directory);
+      if (
+        !selected.length ||
+        selected.length > 37 ||
+        new Set(selected.map((t) => t.county)).size !== selected.length ||
+        new Set(selected.map((t) => t.fips)).size !== selected.length
+      )
+        return { kind: 'format', directory, url: TX_TAX_INDEX };
+      let docs = 0;
+      if (!index) {
+        const entries = await fetchTaxIndex(ctx, directory);
+        if ('kind' in entries) return { ...entries, directory };
+        index = entries;
+        docs = 7;
+      }
+      const rows: DirectoryRow[] = [];
+      for (const { county } of selected) {
+        const name = index.people.get(county),
+          url = taxUrl(county);
+        // The three-digit Comptroller index is not a Census code. Require a
+        // matching county name and the precise live link before reading any path.
+        if (
+          !name ||
+          !/^[A-Za-z ]+ County$/u.test(county) ||
+          index.links.get(county) !== url.slice(TX_TAX_INDEX.length)
+        )
+          continue;
+        if (expired()) return { kind: 'deferred', directory };
+        const file = await txCourtFile(ctx, url, directory);
+        if (file.kind !== 'body') return file;
+        docs++;
+        const row = taxRow(file.bytes.toString('utf8'), county, directory, ctx.today, name);
+        if (row) rows.push(row);
+      }
+      if (!rows.length) return { kind: 'format', directory, url: TX_TAX_INDEX };
+      return {
+        kind: 'ok',
+        directory,
+        rows,
+        counts: countsOf(rows, docs, 0, selected.length - rows.length),
+        refused: [],
+        failed: [],
+        unreadLines: [],
+      };
+    },
+    skip,
+  );
 }

@@ -9,6 +9,7 @@
 // 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
 // URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
 // voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
+import { serviceDiagnostics, stateService } from './state-service.ts';
 import type { StateHistory } from './state-history.ts';
 import { stateVenue } from './state-venue.ts';
 import { stateRecessPlan } from './state-recess.ts';
@@ -298,6 +299,7 @@ function knownPerson(people: PeopleFacts, personKey: string): boolean {
 /** What the first pass of a body leaves for the second. */
 type BodyWork = {
   readonly entry: RecordsBodyEntry;
+  readonly service: ReturnType<typeof serviceDiagnostics> | null;
   readonly sourceCommittees: number;
   readonly scopeReview: number;
   readonly hold: 'no_rule_file' | 'fixtures_failed' | null;
@@ -444,7 +446,16 @@ async function prepareBuild(ctx: RunContext, scopes: readonly string[], opts: Re
   };
   const earlier = earlierOfficeInputs(files, people, inputs.bodies);
   const membership = membershipInputs(rows, inputs.bodies);
-  return { inputs, localFiles, people, files, earlier, terms, membership };
+  return {
+    inputs,
+    localFiles,
+    people,
+    files,
+    earlier,
+    terms,
+    membership,
+    service: stateService(rows, ctx.today),
+  };
 }
 
 /** A single writer in caller order. A failed check stops the batch before another scope starts. */
@@ -683,6 +694,10 @@ async function buildScope(
     );
     works.push({
       entry,
+      service:
+        entry.tier === 'state'
+          ? serviceDiagnostics(current, prepared.service, members, latest)
+          : null,
       sourceCommittees: identifiedCommittees.size,
       scopeReview,
       hold,
@@ -870,6 +885,8 @@ async function buildScope(
         ? stateRecessPlan({
             measures: measuresByKey,
             sourceVotes: votesByBody.get(entry.key) ?? [],
+            service: prepared.service,
+            windowFrom: entry.window_from,
             today: ctx.today,
             rollCalls: publishable,
             members: work.members,
@@ -945,6 +962,7 @@ async function buildScope(
       eligible_state_calls: eligible,
       known_state_committee_calls: work.sourceCommittees,
       state_venue_review_calls: work.scopeReview,
+      ...work.service,
       ...history?.counts,
       verified_floor_receipts: receipts.size,
       retained_older_state_calls: sent.rollCalls.filter(

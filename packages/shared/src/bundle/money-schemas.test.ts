@@ -1183,6 +1183,35 @@ describe('scope refinements', () => {
 });
 
 describe('filer and filing refinements', () => {
+  it('preserves signed Schedule B voids without changing public total constraints', () => {
+    const own = {
+      ...RAW_FILING_1,
+      line23_cents: -500,
+      rows_cents: -500,
+      own_cents: -500,
+      earmark_cents: 0,
+    };
+    const earmark = {
+      ...RAW_FILING_2,
+      line23_cents: -100,
+      rows_cents: -100,
+      own_cents: 300,
+      earmark_cents: -400,
+    };
+    const filer = { ...MONEY_FILER, raw_filings: [own, earmark] };
+    expect(BMoneyFilerSchema.parse(filer).raw_filings).toEqual([own, earmark]);
+    for (const invalid of [
+      { own_cents: -501 },
+      { rows: -1 },
+      { line23_cents: -0.1 },
+      { line23_cents: Number.MIN_SAFE_INTEGER - 1 },
+    ])
+      expect(moneySchemas.RawFilingSchema.safeParse({ ...own, ...invalid }).success).toBe(false);
+    expect(BMoneyFilerSchema.safeParse({ ...filer, line23_itemised_cents: -1 }).success).toBe(
+      false,
+    );
+  });
+
   failsWith([
     [
       'money_filers_status_source_check',

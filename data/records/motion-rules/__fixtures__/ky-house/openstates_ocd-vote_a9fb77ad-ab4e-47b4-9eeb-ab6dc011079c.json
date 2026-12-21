@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 05:44:51.355782+00",
+      "2026-11-19 05:44:51.35581+00",
+      "{}",
+      "ocd-vote/a9fb77ad-ab4e-47b4-9eeb-ab6dc011079c",
+      "",
+      "Adopt",
+      "{passage}",
+      "2025-01-08T14:30:19-05:00",
+      "fail",
+      "ocd-bill/8dcff4f0-6cf9-4b9e-9b94-5702e5719f42",
+      null,
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4df2446b-72ad-40aa-83d9-4c9a66beb4df",
+        "yes",
+        "20",
+        "ocd-vote/a9fb77ad-ab4e-47b4-9eeb-ab6dc011079c"
+      ],
+      [
+        "725eac41-f63b-407c-b0aa-5a06106c6c79",
+        "no",
+        "75",
+        "ocd-vote/a9fb77ad-ab4e-47b4-9eeb-ab6dc011079c"
+      ],
+      [
+        "670d3907-f752-4ec2-aa45-612ab351c731",
+        "other",
+        "5",
+        "ocd-vote/a9fb77ad-ab4e-47b4-9eeb-ab6dc011079c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-08 03:01:57.678293+00",
+      "2026-11-19 05:42:34.169889+00",
+      "{\"BDR\": \"1090\"}",
+      "ocd-bill/8dcff4f0-6cf9-4b9e-9b94-5702e5719f42",
+      "HR 7",
+      "A RESOLUTION adopting the Rules of Procedure for the 2025 Regular Session of the House of Representatives.",
+      "{resolution}",
+      "{\"General Assembly\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "2025-01-07T05:00:00+00:00",
+      "2025-01-08T05:00:00+00:00",
+      "defeated 20-75",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6d4c6a83-eb08-48ed-ab49-ccf09e61aa8f",
+        "Introduced",
+        "",
+        "ocd-bill/8dcff4f0-6cf9-4b9e-9b94-5702e5719f42",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

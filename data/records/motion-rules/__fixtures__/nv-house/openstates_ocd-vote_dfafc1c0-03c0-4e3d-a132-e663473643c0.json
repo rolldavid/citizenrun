@@ -1,0 +1,190 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-15 10:21:54.361782+00",
+      "2025-02-21 07:40:29.697726+00",
+      "{}",
+      "ocd-vote/dfafc1c0-03c0-4e3d-a132-e663473643c0",
+      "",
+      "Assembly (3rd Reprint) (2)",
+      "{passage}",
+      "2023-06-05T07:00:00+00:00",
+      "pass",
+      "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+      null,
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7d4e1d24-d37d-4e04-96e0-06283e17e664",
+        "yes",
+        "42",
+        "ocd-vote/dfafc1c0-03c0-4e3d-a132-e663473643c0"
+      ],
+      [
+        "1cff9443-da3a-49ea-96e0-d480c9d591bd",
+        "no",
+        "0",
+        "ocd-vote/dfafc1c0-03c0-4e3d-a132-e663473643c0"
+      ],
+      [
+        "11eaeed6-fdf8-47ad-8bc9-c7a3d8adbcb4",
+        "excused",
+        "0",
+        "ocd-vote/dfafc1c0-03c0-4e3d-a132-e663473643c0"
+      ],
+      [
+        "31cd9667-b3ff-44cf-9e79-f570e35566a2",
+        "not voting",
+        "0",
+        "ocd-vote/dfafc1c0-03c0-4e3d-a132-e663473643c0"
+      ],
+      [
+        "d418ae29-4a5a-4dc8-a96e-647f41ca30c3",
+        "absent",
+        "0",
+        "ocd-vote/dfafc1c0-03c0-4e3d-a132-e663473643c0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-27 12:07:15.748259+00",
+      "2024-11-06 10:10:36.030028+00",
+      "{\"BDR\": \"28-535\"}",
+      "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+      "SB 82",
+      "Revises provisions related to public works. (BDR 28-535)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "2023-01-26T08:00:00+00:00",
+      "2023-06-16T07:00:00+00:00",
+      "Chapter 462.",
+      "2023-06-05T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6db3709b-2e1c-44e3-80ce-4e5c200623d0",
+        "As Introduced",
+        "",
+        "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+        "{}",
+        ""
+      ],
+      [
+        "64f39bf0-bebe-4c4d-9d8d-4d3630796d7d",
+        "Amendment 457",
+        "",
+        "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+        "{}",
+        ""
+      ],
+      [
+        "bbf8f709-f974-4f35-8642-0cc3f87e59ff",
+        "Reprint 1",
+        "",
+        "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+        "{}",
+        ""
+      ],
+      [
+        "9e918769-99b8-4996-b9c7-723e1f2e12da",
+        "Amendment 623",
+        "",
+        "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+        "{}",
+        ""
+      ],
+      [
+        "f55fa149-ca68-41dc-95e3-efdb7f22928d",
+        "Reprint 2",
+        "",
+        "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+        "{}",
+        ""
+      ],
+      [
+        "f7a1c2cf-8e01-4911-a1e2-07650e0fe1c2",
+        "Amendment 953",
+        "",
+        "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+        "{}",
+        ""
+      ],
+      [
+        "cf77bb0e-0794-4759-adce-1b448ce160f7",
+        "Reprint 3",
+        "",
+        "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+        "{}",
+        ""
+      ],
+      [
+        "3daca796-4e11-4b94-8291-29d22e5b28a1",
+        "As Enrolled",
+        "",
+        "ocd-bill/3b796083-9ba2-46bb-b321-39c0ff6997bd",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

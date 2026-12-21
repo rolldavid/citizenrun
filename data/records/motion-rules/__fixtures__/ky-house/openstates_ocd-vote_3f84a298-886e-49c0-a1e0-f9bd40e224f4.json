@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 05:46:15.57278+00",
+      "2026-11-19 05:46:15.572806+00",
+      "{}",
+      "ocd-vote/3f84a298-886e-49c0-a1e0-f9bd40e224f4",
+      "",
+      "Adopt",
+      "{passage}",
+      "2025-02-26T15:28:34-05:00",
+      "fail",
+      "ocd-bill/7c07662f-9bb5-4299-9e70-ded1658df542",
+      null,
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "272a612e-0d78-46e1-9160-925cf4f11203",
+        "yes",
+        "47",
+        "ocd-vote/3f84a298-886e-49c0-a1e0-f9bd40e224f4"
+      ],
+      [
+        "4bb60499-2891-434f-81dc-118fc28f2a3d",
+        "no",
+        "48",
+        "ocd-vote/3f84a298-886e-49c0-a1e0-f9bd40e224f4"
+      ],
+      [
+        "4834c173-0233-4d85-af16-18c3e25d03d8",
+        "other",
+        "5",
+        "ocd-vote/3f84a298-886e-49c0-a1e0-f9bd40e224f4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-07 00:37:35.037924+00",
+      "2026-11-19 05:33:38.34118+00",
+      "{\"BDR\": \"905\"}",
+      "ocd-bill/7c07662f-9bb5-4299-9e70-ded1658df542",
+      "HB 398",
+      "AN ACT relating to occupational safety and health.",
+      "{bill}",
+      "{\"Administrative Regulations and Proceedings\",\"Federal Laws and Regulations\",\"Labor and Industry\",\"Occupational Safety and Health\",\"Personnel and Employment\",Safety,Workforce}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "2025-02-06T05:00:00+00:00",
+      "2025-03-27T04:00:00+00:00",
+      "delivered to Secretary of State (Acts Ch. 105)",
+      "2025-03-27T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "63e47c49-7932-4eb9-ae18-0619cf32b736",
+        "Acts Chapter 105",
+        "",
+        "ocd-bill/7c07662f-9bb5-4299-9e70-ded1658df542",
+        "{}",
+        ""
+      ],
+      [
+        "96d0159e-5e3b-4e4c-8b54-8244b30a2e75",
+        "Current/Final",
+        "",
+        "ocd-bill/7c07662f-9bb5-4299-9e70-ded1658df542",
+        "{}",
+        ""
+      ],
+      [
+        "2dadafca-0614-468c-a94e-31d7e7e24fb2",
+        "Introduced",
+        "",
+        "ocd-bill/7c07662f-9bb5-4299-9e70-ded1658df542",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

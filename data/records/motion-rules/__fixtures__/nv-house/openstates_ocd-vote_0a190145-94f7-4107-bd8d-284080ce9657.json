@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-01 02:07:06.792853+00",
+      "2026-11-19 07:57:51.401029+00",
+      "{}",
+      "ocd-vote/0a190145-94f7-4107-bd8d-284080ce9657",
+      "",
+      "Assembly (3rd Reprint)",
+      "{passage}",
+      "2025-05-31T07:00:00+00:00",
+      "pass",
+      "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bfa0a3cb-68cc-4be4-9733-59e12f455ceb",
+        "yes",
+        "23",
+        "ocd-vote/0a190145-94f7-4107-bd8d-284080ce9657"
+      ],
+      [
+        "c2b20e7a-8186-4faf-af14-325fedaa8927",
+        "no",
+        "16",
+        "ocd-vote/0a190145-94f7-4107-bd8d-284080ce9657"
+      ],
+      [
+        "773752d9-17b8-4096-86ea-083283bb3ab0",
+        "excused",
+        "3",
+        "ocd-vote/0a190145-94f7-4107-bd8d-284080ce9657"
+      ],
+      [
+        "640e1fa3-2a53-45b1-a23b-7912188bfeba",
+        "not voting",
+        "0",
+        "ocd-vote/0a190145-94f7-4107-bd8d-284080ce9657"
+      ],
+      [
+        "27dbe535-eb4e-4714-9280-b12ad5c6bdf8",
+        "absent",
+        "0",
+        "ocd-vote/0a190145-94f7-4107-bd8d-284080ce9657"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-07 00:57:17.851422+00",
+      "2026-11-19 07:55:30.342557+00",
+      "{\"BDR\": \"BDR 40-86\"}",
+      "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+      "SB 192",
+      "Revises provisions relating to public health. (BDR 40-86)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2025-02-06T08:00:00+00:00",
+      "2025-06-03T07:00:00+00:00",
+      "(No further action taken.)",
+      "2025-06-02T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ea4c8920-d2fc-499a-8543-2583344577df",
+        "As Introduced",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        ""
+      ],
+      [
+        "576ecd3f-140e-468a-aa30-364c33a4f7ac",
+        "Amendment 460",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        "amendment"
+      ],
+      [
+        "b7c400b0-b299-4bd9-9246-1d0bf7b06f8e",
+        "Reprint 1",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        ""
+      ],
+      [
+        "24883451-dd62-40cc-a391-ebecbecfc6de",
+        "Amendment 787",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        "amendment"
+      ],
+      [
+        "89e122d6-3924-4b4c-ba63-404362a11eb3",
+        "Reprint 2",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        ""
+      ],
+      [
+        "3dba3b8e-4378-4ccd-b1cd-b38b3fdf9900",
+        "Amendment 904",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        "amendment"
+      ],
+      [
+        "01f08ada-c458-491b-a652-9a9859ef6c90",
+        "Reprint 3",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        ""
+      ],
+      [
+        "e47a6f20-f100-4fe6-b096-55f36c2ef93a",
+        "Amendment 965",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        "amendment"
+      ],
+      [
+        "4140b617-5812-4f4a-9964-953215e98ff8",
+        "Reprint 4",
+        "",
+        "ocd-bill/f18227bb-f804-4056-bcf8-027f0563e537",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

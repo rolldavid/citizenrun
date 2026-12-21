@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-18 08:28:33.367011+00",
+      "2025-02-21 05:26:31.117854+00",
+      "{}",
+      "ocd-vote/36d3c655-ecec-4eb9-85c1-0c1ec8bee0db",
+      "",
+      "Assembly (1st Reprint)",
+      "{passage}",
+      "2023-04-14T07:00:00+00:00",
+      "pass",
+      "ocd-bill/f8d93891-ea96-4316-a4ae-81a1ddc23869",
+      null,
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e3ada0d3-66df-456e-afe7-7e0b3487f442",
+        "yes",
+        "42",
+        "ocd-vote/36d3c655-ecec-4eb9-85c1-0c1ec8bee0db"
+      ],
+      [
+        "ccc3fc54-d273-4a92-af19-25e4a7dc3eac",
+        "no",
+        "0",
+        "ocd-vote/36d3c655-ecec-4eb9-85c1-0c1ec8bee0db"
+      ],
+      [
+        "11f825bd-99d6-40f4-998d-7df6ff1515c0",
+        "excused",
+        "0",
+        "ocd-vote/36d3c655-ecec-4eb9-85c1-0c1ec8bee0db"
+      ],
+      [
+        "d929eebf-aa2e-4fbd-b1c9-26a7e8b377ea",
+        "not voting",
+        "0",
+        "ocd-vote/36d3c655-ecec-4eb9-85c1-0c1ec8bee0db"
+      ],
+      [
+        "8e841ef8-24d8-493c-84fc-de5655454a24",
+        "absent",
+        "0",
+        "ocd-vote/36d3c655-ecec-4eb9-85c1-0c1ec8bee0db"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-02 00:09:27.519235+00",
+      "2024-11-06 08:24:04.221192+00",
+      "{\"BDR\": \"S-562\"}",
+      "ocd-bill/f8d93891-ea96-4316-a4ae-81a1ddc23869",
+      "AB 100",
+      "Provides for certain assessments relating to caregivers. (BDR S-562)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "2023-02-01T08:00:00+00:00",
+      "2023-05-30T07:00:00+00:00",
+      "Approved by the Governor. Chapter 65.",
+      "2023-05-23T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "424b5e22-5977-49e4-a491-53d4c7e93df0",
+        "As Introduced",
+        "",
+        "ocd-bill/f8d93891-ea96-4316-a4ae-81a1ddc23869",
+        "{}",
+        ""
+      ],
+      [
+        "a470b89d-7614-4489-a0c6-ae34ed506dc8",
+        "Amendment 65",
+        "",
+        "ocd-bill/f8d93891-ea96-4316-a4ae-81a1ddc23869",
+        "{}",
+        ""
+      ],
+      [
+        "a738d698-3170-40d3-b82e-e1e7ae20545e",
+        "Reprint 1",
+        "",
+        "ocd-bill/f8d93891-ea96-4316-a4ae-81a1ddc23869",
+        "{}",
+        ""
+      ],
+      [
+        "73e6786f-16ca-4473-98fe-50cdf0f2dcf4",
+        "As Enrolled",
+        "",
+        "ocd-bill/f8d93891-ea96-4316-a4ae-81a1ddc23869",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

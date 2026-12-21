@@ -1,25 +1,59 @@
 import { nameKey } from '@citizenrun/shared';
-import { MULTNOMAH, multnomahCount, multnomahCode } from '../../sources/or-precincts.ts';
+import {
+  MULTNOMAH,
+  multnomahCount,
+  multnomahCode,
+  LANE,
+  laneCount,
+  laneCode,
+} from '../../sources/or-precincts.ts';
 import {
   MULTNOMAH_PCP,
   multnomahMember,
   multnomahPeriod,
   multnomahReports,
 } from '../../sources/state-local-rosters/or-multnomah.ts';
+import {
+  LANE_PCP,
+  lanePeriod,
+  laneMember,
+  laneReports,
+} from '../../sources/state-local-rosters/or-lane.ts';
 import type { philadelphiaSeats } from './pa-committee.ts';
 import type { DirectoryHolder } from './state.ts';
 
-const directory = MULTNOMAH_PCP.key;
-function confirmed(row: DirectoryHolder, day: string) {
+const counties = [
+  {
+    map: MULTNOMAH,
+    directory: MULTNOMAH_PCP.key,
+    reports: multnomahReports,
+    period: multnomahPeriod,
+    count: multnomahCount,
+    code: multnomahCode,
+  },
+  {
+    map: LANE,
+    directory: LANE_PCP.key,
+    reports: laneReports,
+    period: lanePeriod,
+    count: laneCount,
+    code: laneCode,
+  },
+] as const;
+type County = (typeof counties)[number];
+export function oregonCommittee(directory: string) {
+  return counties.some((c) => c.directory === directory);
+}
+function confirmed(row: DirectoryHolder, day: string, county: County) {
   const p = row.roster_party;
   if (
     !p ||
     !row.seat ||
     !row.name ||
     row.read_on !== day ||
-    row.source_url !== MULTNOMAH.directory ||
-    row.body_page !== multnomahReports[p].url ||
-    row.unit_name !== multnomahReports[p].unit ||
+    row.source_url !== county.map.directory ||
+    row.body_page !== county.reports[p].url ||
+    row.unit_name !== county.reports[p].unit ||
     row.unit_kind !== null ||
     row.term_start !== null ||
     row.term_end !== null ||
@@ -33,9 +67,13 @@ function confirmed(row: DirectoryHolder, day: string) {
     row.meeting_schedule
   )
     return null;
-  const [, , , , , , raw, status] = row.quote.split(' … ');
+  const parts = row.quote.split(' … ');
+  const lane = county.directory === LANE_PCP.key;
+  const [raw, status, date] = parts.slice(lane ? 5 : 6);
   if (!raw || !status) return null;
-  const proof = multnomahMember(p, row.seat, raw, status, day);
+  const proof = lane
+    ? laneMember(p, row.seat, raw, status, day, date)
+    : multnomahMember(p, row.seat, raw, status, day);
   if (
     !proof?.holder ||
     proof.asOf !== row.as_of ||
@@ -51,7 +89,18 @@ function confirmed(row: DirectoryHolder, day: string) {
   return nameKey(row.first, row.last);
 }
 
-export function multnomahSeats(input: Parameters<typeof philadelphiaSeats>[0]) {
+type Input = Parameters<typeof philadelphiaSeats>[0];
+export function oregonCommitteeSeats(input: Input) {
+  const placed = new Map<DirectoryHolder, { slug: string; unit: string; seats: number }>();
+  for (const county of counties) {
+    const rows = input.rows.filter((row) => row.directory === county.directory);
+    if (!rows.length) continue;
+    for (const [row, target] of countySeats({ ...input, rows }, county)) placed.set(row, target);
+  }
+  return placed;
+}
+function countySeats(input: Input, county: County) {
+  const { directory } = county;
   type Target = { slug: string; unit: string; seats: number };
   const placed = new Map<DirectoryHolder, Target>();
   const check = input.attemptedAt?.[directory] ?? input.checkedAt;
@@ -60,8 +109,8 @@ export function multnomahSeats(input: Parameters<typeof philadelphiaSeats>[0]) {
     !input.records ||
     !input.refs ||
     input.outcomes?.[directory] !== 'ok' ||
-    !multnomahPeriod(day) ||
-    !multnomahPeriod(input.today) ||
+    !county.period(day) ||
+    !county.period(input.today) ||
     !(Date.parse(check) <= Date.parse(input.checkedAt)) ||
     !(Date.parse(input.today) - Date.parse(day) <= 7 * 86400000) ||
     day > input.today
@@ -69,10 +118,10 @@ export function multnomahSeats(input: Parameters<typeof philadelphiaSeats>[0]) {
     return placed;
   const targets = new Map<string, Target | null>();
   for (const p of ['democratic', 'republican'] as const) {
-    const unit = 'party:OR:41051:' + p;
+    const unit = 'party:OR:' + county.map.county + ':' + p;
     const units = input.units.filter((u) => u.source_key === unit),
       match = units[0];
-    const name = multnomahReports[p].unit;
+    const name = county.reports[p].unit;
     if (
       units.length !== 1 ||
       match?.name !== name ||
@@ -83,10 +132,10 @@ export function multnomahSeats(input: Parameters<typeof philadelphiaSeats>[0]) {
     for (const ref of input.refs) {
       if (ref.jurisdiction_key !== unit || ref.office_type_id !== 'party-precinct-committee')
         continue;
-      const code = multnomahCode(ref.district_key),
+      const code = county.code(ref.district_key),
         record = input.records.get(ref.slug);
       if (!code) continue;
-      const seats = multnomahCount(code);
+      const seats = county.count(code);
       if (!seats) continue;
       const key = p + '|' + code;
       if (
@@ -100,7 +149,7 @@ export function multnomahSeats(input: Parameters<typeof philadelphiaSeats>[0]) {
         ref.party !== p ||
         ref.party_selection !== 'primary_ballot' ||
         ref.partisan !== true ||
-        ref.county_geoid !== MULTNOMAH.county ||
+        ref.county_geoid !== county.map.county ||
         ref.jurisdiction_kind !== 'party' ||
         ref.template_key !== 'precinct-committeeperson' ||
         ref.schedule !== 'or_party_primary' ||
@@ -131,7 +180,7 @@ export function multnomahSeats(input: Parameters<typeof philadelphiaSeats>[0]) {
       !target ||
       group.length > target.seats ||
       group.some((row) => {
-        const name = confirmed(row, day);
+        const name = confirmed(row, day, county);
         return !name || names.get(name) !== 1;
       })
     )

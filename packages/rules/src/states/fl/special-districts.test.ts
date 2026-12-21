@@ -212,6 +212,14 @@ describe('Florida special-districts family rules', () => {
     expect(writeIn?.alternatives).toEqual([]);
   });
 
+  it('retains both possible write-in officers until the county footprint is known', () => {
+    const [ordinary, writeIn] = tracksOf(FIRE_COMMISSIONER, general(2030, '2030-11-05'));
+    expect(writeIn?.whereToFile?.value).toEqual(ordinary?.whereToFile?.value);
+    expect(writeIn?.whereToFile?.citation.quote).toContain('single-county');
+    expect(writeIn?.whereToFile?.citation.quote).toContain('multicounty');
+    expect(writeIn?.whereToFile?.citation.citation).toContain('99.061(3)');
+  });
+
   it('no track at a primary', () => {
     // The boards are on the general election ballot only.
     expect(

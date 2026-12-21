@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-08 06:50:11.154789+00",
+      "2023-03-08 06:50:11.154805+00",
+      "{}",
+      "ocd-vote/0dde9f8c-f813-49c8-86b3-87e4550dda93",
+      "",
+      "FOR CONSENT",
+      "{passage}",
+      "2023-03-07T19:09:31-06:00",
+      "pass",
+      "ocd-bill/a19b95fa-6969-4ec0-9e04-8b46cb1bb4e4",
+      null,
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-23 08:20:48.883066+00",
+      "2023-11-10 09:01:01.859947+00",
+      "{\"BDR\": \"1755\"}",
+      "ocd-bill/a19b95fa-6969-4ec0-9e04-8b46cb1bb4e4",
+      "HB 519",
+      "AN ACT relating to tourist and convention commissions in counties containing a city of the first class or a consolidated local government and declaring an emergency.",
+      "{bill}",
+      "{\"Boards and Commissions\",\"Consolidated Local Governments\",Counties,\"Effective Dates, Emergency\",\"Local Government\",Tourism}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "2023-02-22T05:00:00+00:00",
+      "2023-03-30T04:00:00+00:00",
+      "delivered to Secretary of State  (Acts Ch. 143)",
+      "2023-03-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4a0d7206-f17c-47dc-8130-030aec9feb03",
+        "Acts Chapter 143",
+        "",
+        "ocd-bill/a19b95fa-6969-4ec0-9e04-8b46cb1bb4e4",
+        "{}",
+        ""
+      ],
+      [
+        "d9662491-7011-4af3-90a2-5f724548c74d",
+        "Current/Final",
+        "",
+        "ocd-bill/a19b95fa-6969-4ec0-9e04-8b46cb1bb4e4",
+        "{}",
+        ""
+      ],
+      [
+        "ca35059a-910f-4977-b2e1-46a1f9e633b1",
+        "Introduced",
+        "",
+        "ocd-bill/a19b95fa-6969-4ec0-9e04-8b46cb1bb4e4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

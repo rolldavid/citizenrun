@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-23 01:21:16.150596+00",
+      "2025-05-23 01:21:16.150622+00",
+      "{}",
+      "ocd-vote/cbffd491-2f27-4487-a25c-084b5903998d",
+      "",
+      "Floor Vote",
+      "{passage}",
+      "2025-05-22",
+      "pass",
+      "ocd-bill/1632c7c7-a4b1-4867-8445-656035f8dd0e",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "122859d0-c3e4-4833-af8c-107d203b7b1f",
+        "yes",
+        "56",
+        "ocd-vote/cbffd491-2f27-4487-a25c-084b5903998d"
+      ],
+      [
+        "fcfd607f-1bd0-4fc2-bf2c-4a2befa5b0be",
+        "no",
+        "1",
+        "ocd-vote/cbffd491-2f27-4487-a25c-084b5903998d"
+      ],
+      [
+        "526f2004-0b8e-45d0-b659-769675cf5630",
+        "excused",
+        "5",
+        "ocd-vote/cbffd491-2f27-4487-a25c-084b5903998d"
+      ],
+      [
+        "0cf39a1e-37d0-4695-b6d5-d86fd38eab00",
+        "absent",
+        "0",
+        "ocd-vote/cbffd491-2f27-4487-a25c-084b5903998d"
+      ],
+      [
+        "7e19931d-c257-4266-b54d-3794f1b59861",
+        "other",
+        "0",
+        "ocd-vote/cbffd491-2f27-4487-a25c-084b5903998d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 19:12:29.980294+00",
+      "2026-03-18 08:46:11.822411+00",
+      "{}",
+      "ocd-bill/1632c7c7-a4b1-4867-8445-656035f8dd0e",
+      "S 1746",
+      "Provides for the review of policies and practices pertaining to emerging infectious disease outbreaks in correctional facilities",
+      "{bill}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2025-01-13",
+      "2026-01-07",
+      "REFERRED TO HEALTH",
+      "2025-05-22",
+      "[{\"url\": \"https://www.nysenate.gov/legislation/laws/PBH/\", \"expires\": null, \"citation\": \"PBH § 206\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "40065464-4807-4733-9bb3-1f00c1ba7d54",
+        "S1746",
+        "",
+        "ocd-bill/1632c7c7-a4b1-4867-8445-656035f8dd0e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

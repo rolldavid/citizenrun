@@ -8,7 +8,14 @@ import {
   iasbUrl,
   readIasbPage,
 } from '../../sources/state-local-rosters/il-iasb.ts';
-import { IasbState, iasbHoldings, iasbQueue, iasbTargets, rotateIasb } from './il-iasb.ts';
+import {
+  IasbState,
+  iasbHoldings,
+  iasbQueue,
+  iasbTargets,
+  pendingIasb,
+  rotateIasb,
+} from './il-iasb.ts';
 
 const district = 'Example SD 123',
   host = 'example-school.test',
@@ -272,7 +279,55 @@ describe('IASB membership directory', () => {
     });
     expect(iasbHoldings(election.state, targets, blocked, '2027-04-06T03:00:00.000Z')).toEqual([]);
   });
-  it('checkpoints in tens, resumes within the same daily cap, and does not request occupied boards', async () => {
+  it('resumes after the wall-clock deadline but never reopens a transport or host stop', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      ...target,
+      slug: 'district-' + String(i),
+      district: 'Example SD ' + String(i),
+    }));
+    let clock = 0;
+    const first = await rotateIasb({
+      ...options,
+      targets: many,
+      clock: () => clock,
+      page: (label) => {
+        clock += 10 * 60 * 1000;
+        return options.page(label);
+      },
+    });
+    expect(first.attempted).toBe(4);
+    expect(pendingIasb(today, first.state)).toBe(true);
+    const later = today + 'T05:00:00.000Z';
+    const next = await rotateIasb({ ...options, targets: many, at: later, previous: first.state });
+    expect(next.attempted).toBe(8);
+    expect(pendingIasb(today, next.state)).toBe(false);
+    const placed = iasbHoldings(next.state, many, blocked, later);
+    expect(placed).toHaveLength(84);
+    expect(placed.filter((r) => r.proof.checked_at === at)).toHaveLength(28);
+    for (const kind of ['temporary', 'hold'] as const) {
+      const halted = await rotateIasb({
+        ...options,
+        targets: many,
+        page: () => Promise.resolve({ kind }),
+      });
+      expect(halted.attempted).toBe(kind === 'hold' ? 0 : 3);
+      expect(pendingIasb(today, halted.state)).toBe(false);
+    }
+  });
+  it('fits a statewide queue while retaining the reviewed menu ceiling and same-day accounting', () => {
+    const many = Array.from({ length: 905 }, (_, i) => ({
+      ...target,
+      slug: 'school-' + String(i),
+    }));
+    expect(iasbQueue(today, many, new Map(), blocked)).toHaveLength(900);
+    const entries = new Map(
+      many.slice(0, 140).map((t) => [t.slug, { ...t, tried: today, evidence: null }]),
+    );
+    const queued = iasbQueue(today, many, entries, blocked);
+    expect(queued).toHaveLength(760);
+    expect(queued.some((t) => entries.has(t.slug))).toBe(false);
+  });
+  it('checkpoints in tens and finishes a legacy 140-board pass without rereading districts', async () => {
     const many = Array.from({ length: 150 }, (_, i) => ({
       ...target,
       slug: 'office-' + String(i),
@@ -289,7 +344,24 @@ describe('IASB membership directory', () => {
       },
       page: () => Promise.resolve({ kind: 'removed' }),
     });
-    expect(first.attempted).toBe(140);
+    expect(first.attempted).toBe(149);
+    const legacy: State = { ...first.state, entries: first.state.entries.slice(0, 140) };
+    delete legacy.sweep;
+    expect(pendingIasb(today, IasbState.parse(legacy))).toBe(true);
+    expect(pendingIasb(today, { ...legacy, sweep: true })).toBe(false);
+    expect(pendingIasb(today, { ...legacy, stopped: true })).toBe(false);
+    const resumed = await rotateIasb({
+      ...options,
+      targets: many,
+      blocked: new Set(['office-0']),
+      previous: legacy,
+      page: (label) => {
+        expect(legacy.entries.some((e) => e.district === label)).toBe(false);
+        return Promise.resolve({ kind: 'removed' });
+      },
+    });
+    expect(resumed.attempted).toBe(9);
+    expect(pendingIasb(today, resumed.state)).toBe(false);
     const checkpoint = saved[0];
     if (!checkpoint) throw Error('checkpoint');
     expect(checkpoint.complete).toBe(false);
@@ -301,7 +373,7 @@ describe('IASB membership directory', () => {
       previous: checkpoint,
       page: () => Promise.resolve({ kind: 'removed' }),
     });
-    expect(replay.attempted).toBe(130);
+    expect(replay.attempted).toBe(140);
     expect(replay.state.complete).toBe(true);
     expect(
       (await rotateIasb({ ...options, targets: many, previous: replay.state })).attempted,

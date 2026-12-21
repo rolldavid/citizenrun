@@ -98,6 +98,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/
 - Wikimedia Foundation: https://commons.wikimedia.org/
+- Washington Secretary of State, 2026 general election precincts: https://www.sos.wa.gov/
 - Colorado Department of Local Affairs: https://storage.googleapis.com/
 - Arkansas GIS Office: https://gis.arkansas.gov/
 - California Department of Forestry and Fire Protection; California Governor's Office of Emergency Services: https://services1.arcgis.com/
@@ -108,6 +109,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Missouri Department of Natural Resources: https://gis.dnr.mo.gov/
 - North Dakota State Water Commission: https://services1.arcgis.com/
 - Nebraska Public Service Commission: https://gis.ne.gov/
+- Association of Arkansas Counties, 2026 County Government Salary Survey: https://www.arcounties.org/
 - Iowa State Association of Counties, Salary Survey: https://ss.iowacounties.org/
 - Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
 - City of Cambridge: https://data.cambridgema.gov/
@@ -128,4 +130,5 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
 - Multnomah County Elections: https://services5.arcgis.com/

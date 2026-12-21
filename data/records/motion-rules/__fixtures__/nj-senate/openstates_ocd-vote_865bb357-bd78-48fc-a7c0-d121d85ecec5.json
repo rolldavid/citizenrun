@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-29 17:28:47.898886+00",
+      "2025-01-08 17:41:59.41295+00",
+      "{}",
+      "ocd-vote/865bb357-bd78-48fc-a7c0-d121d85ecec5",
+      "",
+      "RESCIND VOTE",
+      "{passage}",
+      "2024-06-28T04:00:00+00:00",
+      "pass",
+      "ocd-bill/dc6f7690-aabc-4979-ab4c-b5ccf7435da6",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "A4708_upper_RESCIND_VOTE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3175383f-26b1-4139-910a-dd4bfe716eaa",
+        "yes",
+        "38",
+        "ocd-vote/865bb357-bd78-48fc-a7c0-d121d85ecec5"
+      ],
+      [
+        "62928cf9-ea93-4f92-a001-dfd769cf0410",
+        "no",
+        "0",
+        "ocd-vote/865bb357-bd78-48fc-a7c0-d121d85ecec5"
+      ],
+      [
+        "96eb56ce-fab3-4de5-83dd-b8c1354ace05",
+        "other",
+        "2",
+        "ocd-vote/865bb357-bd78-48fc-a7c0-d121d85ecec5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-06-27 00:50:41.106186+00",
+      "2024-10-08 08:57:38.364083+00",
+      "{}",
+      "ocd-bill/dc6f7690-aabc-4979-ab4c-b5ccf7435da6",
+      "A 4708",
+      "Appropriates $5 million to the Department of State for Cultural Projects.",
+      "{bill}",
+      "{\"ARTS AND CUL\",\"STATE GOVT\"}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-06-26T04:00:00+00:00",
+      "2024-06-28T04:00:00+00:00",
+      "Approved P.L.2024, c.28.",
+      "2024-06-28T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3dce508f-71af-44bd-8425-51bf8413ddd3",
+        "Introduced Version",
+        "",
+        "ocd-bill/dc6f7690-aabc-4979-ab4c-b5ccf7435da6",
+        "{}",
+        ""
+      ],
+      [
+        "c57bdd9c-e65b-493f-9024-d5e02aee1901",
+        "Reprint Conditional Veto 1R",
+        "",
+        "ocd-bill/dc6f7690-aabc-4979-ab4c-b5ccf7435da6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

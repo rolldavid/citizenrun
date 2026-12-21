@@ -300,6 +300,42 @@ const CONVENTION_DECLARATION = cite(
   'In odd-numbered years, a “small” town is presumed to nominate Democratic, Libertarian, and Republican candidates at a town convention, if there is a contest for a nomination within that party, unless the town council adopts an ordinance to move to a primary election model in the municipal election year. In this scenario, the Democratic, Libertarian, and Republican Party candidates for “small town” offices will file the CAN-16 declaration of candidacy and the CAN-12 statement of economic interests with the county clerk not later than noon, August 1.',
 );
 
+// Explicit dates only. The Election Division's 2027 Candidate Guide confirms
+// the January 6 calendar entries for cities (PDF pp. 60–61), towns with a
+// primary (72, 74), and small towns without a primary (84, 86–87).
+// The earlier manual names a different write-in form for this election.
+const MUNICIPAL_DAY_2027 = '2027-11-02';
+const OPENS_2027 = '2027-01-06';
+const CALENDAR_2027 =
+  'https://www.in.gov/sos/elections/files/2027%20Calendar%20Brochure%20(Revised%2011.26).pdf';
+
+function opening2027(section: string, url: string, quote: string): Computed<IsoDate> {
+  return computed(OPENS_2027, cite(section, url, quote, '2027-01-01', '2027-12-31'));
+}
+
+const CONVENTION_OPEN = opening2027(
+  'IC 3-8-5-10.5 (January 6, small town CAN-16, 2027 Candidate Guide, p. 84 of PDF)',
+  GUIDE_2027,
+  'The first day to file a declaration of candidacy (CAN-16)',
+);
+const WRITE_IN_OPEN = opening2027(
+  'IC 3-8-2-2.5 and 3-8-2-4 (2027 Election Calendar, January 6)',
+  CALENDAR_2027,
+  'First day to file a declaration of intent to be a write-in candidate for the municipal election.',
+);
+const WRITE_IN_BOARD_2027 = cite(
+  'IC 3-8-2-2.5 (2027 Candidate Guide, pp. 61, 74, 87 of PDF)',
+  GUIDE_2027,
+  'file the CAN-3 and the applicable statement of economic interests with the county election board',
+  '2027-01-01',
+  '2027-12-31',
+);
+const PETITION_TO_REGISTRATION_OPEN = opening2027(
+  'IC 3-8-6-10 (2027 Election Desktop Calendar, January 6)',
+  'https://www.in.gov/sos/elections/files/2027%20Election%20Desktop%20Calendar.FINAL.pdf',
+  'First day an independent or minor party candidate may file a petition of nomination with a county voter registration office',
+);
+
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
 }
@@ -416,10 +452,28 @@ function filingTracks(
     office.trackSet === IN_MUNI_TOWN_PARTISAN && isSmallTown(office) && year % 2 === 1
       ? [conventionTrack(year, holidays)]
       : [];
+  const independent = petitionTrack(contest.date, holidays);
+  const writeIn = writeInTrack(contest.date, holidays);
+  if (
+    contest.date !== MUNICIPAL_DAY_2027 ||
+    contest.party !== null ||
+    office.jurisdictionKind !== 'city' ||
+    !(
+      (office.schedule === IN_MUNI_TOWN && office.trackSet === IN_MUNI_TOWN_PARTISAN) ||
+      (office.schedule === IN_MUNI_MUNICIPAL && office.trackSet === IN_MUNI_PARTISAN)
+    )
+  )
+    return [...convention, independent, writeIn];
   return [
-    ...convention,
-    petitionTrack(contest.date, holidays),
-    writeInTrack(contest.date, holidays),
+    ...convention.map((item) => ({ ...item, opensOn: CONVENTION_OPEN })),
+    // Like the county track, this opens the submission for signature verification.
+    // The subsequent board filing has a separate deadline and no stated first day.
+    { ...independent, petitionOpens: PETITION_TO_REGISTRATION_OPEN },
+    {
+      ...writeIn,
+      opensOn: WRITE_IN_OPEN,
+      whereToFile: computed('the county election board', WRITE_IN_BOARD_2027),
+    },
   ];
 }
 

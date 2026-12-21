@@ -1193,8 +1193,24 @@ export function officerSources(entries: readonly SourceEntry[], sites: readonly 
     });
   });
 }
+
+// The registry is read by several stages in a single job. Read the file on
+// every call, but parse and validate an unchanged edition only once. Keep a
+// single immutable entry. A replacement with the same length or mtime, a
+// deletion and a malformed update are all visible on the very next call.
+let lastSourceEdition: { readonly text: string; readonly rows: readonly SourceEntry[] } | undefined;
+
+async function sourceRegister(dir: string): Promise<readonly SourceEntry[]> {
+  const path = join(dir, REGISTER_FILES.sources.file);
+  const text = await readFile(path, 'utf8');
+  if (lastSourceEdition?.text === text) return lastSourceEdition.rows;
+  const rows = deepFreeze(parseYamlWith(text, dataFileLabel(path), REGISTER_FILES.sources.schema));
+  lastSourceEdition = { text, rows };
+  return rows;
+}
+
 export async function loadSources(dir: string = dataDir()): Promise<readonly SourceEntry[]> {
-  const base = await load(dir, REGISTER_FILES.sources.file, REGISTER_FILES.sources.schema);
+  const base = await sourceRegister(dir);
   const sites = dir === dataDir() ? allSites : readOfficerSites(dir);
   return deepFreeze([...base, ...officerSources(base, sites)]);
 }

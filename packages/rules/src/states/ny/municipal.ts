@@ -35,7 +35,14 @@ import type {
   TrackOut,
 } from '../../types.ts';
 import { NY_VILLAGE_CENSUS } from './village-census.ts';
-import { petitionBoard, PRIMARY_PARTIES } from './local-petitions.ts';
+import {
+  OPPORTUNITY_DUE,
+  OPPORTUNITY_SIGNING,
+  REGULAR_FROM,
+  petitionBoard,
+  PRIMARY_PARTIES,
+} from './local-petitions.ts';
+import { opportunityPlan } from './opportunity-plan.ts';
 
 /** The Consolidated Laws as the New York State Senate publishes them. */
 const LAWS = 'https://www.nysenate.gov/legislation/laws';
@@ -684,13 +691,17 @@ function opportunityTrack(
     THURSDAY,
     'opportunity last day',
   );
-  const due = lastDay(unrolled, OTB_DUE, holidays);
+  const reviewed = whereToFile !== null && contest.date >= REGULAR_FROM;
+  const due = lastDay(unrolled, reviewed ? OPPORTUNITY_DUE : OTB_DUE, holidays);
   return {
     track: 'write_in',
     opensOn: null,
     closesOn: computed(due.date, due.citation),
     closesTime: null,
-    petitionOpens: computed(daysBefore(designatingDue, OTB_SIGNING_DAYS), OTB_SIGNING),
+    petitionOpens: computed(
+      daysBefore(designatingDue, OTB_SIGNING_DAYS),
+      reviewed ? OPPORTUNITY_SIGNING : OTB_SIGNING,
+    ),
     petitionDue: computed(due.date, due.citation),
     fee: null,
     signatures: null,
@@ -918,14 +929,11 @@ function runPlan(
   if (!(NY_MUNI_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) || on < IN_FORCE) {
     return null;
   }
-  // Only these two types unambiguously identify a town in a run plan.
-  // The council type spans towns and cities. The petition destination carries
-  // the primary condition for town councils on the individual track.
-  if (
-    on >= METHOD_REVIEW &&
-    (kind === 'party_primary' || kind === null) &&
-    (officeTypeId === 'township-board' || officeTypeId === 'township-officer')
-  )
+  // Villages never emit write_in. The mixed council type keeps the
+  // town-primary qualification on the individual track's filing board.
+  const town = officeTypeId === 'township-board' || officeTypeId === 'township-officer';
+  if (kind === 'write_in') return opportunityPlan(on, town ? TOWN_METHOD : undefined);
+  if (on >= METHOD_REVIEW && (kind === 'party_primary' || kind === null) && town)
     return runPlanTemplate(TOWN_METHOD);
   if (kind === null) {
     return runPlanTemplate(CAUCUS_NOTE);

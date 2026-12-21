@@ -116,6 +116,21 @@ describe('Washington precinct officers from a current term roster', () => {
         proof: { source_url: CLALLAM_PCOS.url },
       },
     ]);
+    const mapped = { ...rec, district_key: 'precinct:WA:53009:CM00000201', partisan: true };
+    const withMap = (record: typeof mapped) =>
+      placeDirectoryRows({ ...input, records: new Map([[office.slug, record]]) }).holdings;
+    expect(withMap(mapped)).toHaveLength(1);
+    expect(withMap({ ...mapped, partisan: false })).toEqual([]);
+    expect(
+      withMap({ ...mapped, district_key: 'precinct:WA:53009:CM00000201'.slice(0, -1) + '7' }),
+    ).toEqual([]);
+    expect(
+      withMap({
+        ...mapped,
+        district_key: 'precinct:WA:53009:CM00000201'.replace(/:53\d{3}:[A-Z]{2}/u, ':53033:KI'),
+      }),
+    ).toEqual([]);
+    expect(withMap({ ...mapped, title: mapped.title + ' WRONG' })).toEqual([]);
     for (const change of [
       { units: [unit, unit] },
       { units: [{ ...unit, source_key: 'party:WA:53009:republican' }] },

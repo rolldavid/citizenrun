@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:18:28.107577+00",
+      "2024-09-28 00:18:28.1076+00",
+      "{}",
+      "ocd-vote/d699555f-aaad-44d7-89e5-1f045c8df530",
+      "",
+      "(H) Motion Failed",
+      "{}",
+      "2023-02-17T21:13:00+00:00",
+      "fail",
+      "ocd-bill/acf30ef5-978a-4a5a-91a5-9c55cfc1ef8b",
+      "f984d43b-9b6e-48c6-a3ee-3ffc61aac0c5",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bffdaeb2-b577-4d39-b85a-2a714299da88",
+        "yes",
+        "45",
+        "ocd-vote/d699555f-aaad-44d7-89e5-1f045c8df530"
+      ],
+      [
+        "3df10fed-da48-4a22-99ee-72c1f88ba15b",
+        "no",
+        "52",
+        "ocd-vote/d699555f-aaad-44d7-89e5-1f045c8df530"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 02:28:34.149348+00",
+      "2024-09-27 22:57:46.302809+00",
+      "{\"bill_draft_number\": \"LC1354\"}",
+      "ocd-bill/acf30ef5-978a-4a5a-91a5-9c55cfc1ef8b",
+      "HB 233",
+      "Require the refund of residential lease application fees",
+      "{bill}",
+      "{\"Courts  (see also: Judges and Justices; Juries and Jurors)\",Housing,\"Landlord and Tenant\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-11-18T22:40:09+00:00",
+      "2023-05-03T03:30:00+00:00",
+      "(H) Died in Standing Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c5a67448-0da3-4ce0-8a3c-6e755df2e263",
+        "HB0233_1.pdf",
+        "",
+        "ocd-bill/acf30ef5-978a-4a5a-91a5-9c55cfc1ef8b",
+        "{}",
+        ""
+      ],
+      [
+        "8ef5ac31-38fe-4b0e-b8da-8e10c0bc5e93",
+        "HB0233.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/acf30ef5-978a-4a5a-91a5-9c55cfc1ef8b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

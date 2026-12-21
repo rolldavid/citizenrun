@@ -12,7 +12,13 @@ import {
   fiscalUrl,
 } from '../../sources/state-local-rosters/il-comptroller.ts';
 import type { IllinoisOfficer } from '../../sources/state-local-rosters/il-comptroller.ts';
-import { checkIllinois, illinoisHoldings, illinoisTargets } from './illinois.ts';
+import {
+  checkIllinois,
+  illinoisHoldings,
+  illinoisTargets,
+  pendingIllinois,
+  IllinoisState,
+} from './illinois.ts';
 
 const sample: IllinoisOfficer = {
   county: 'Fixture',
@@ -295,12 +301,65 @@ describe('Illinois local officers', () => {
     expect(expired?.leads.every((l) => l.evidence === null)).toBe(true);
     expect(await checkIllinois(context('2027-03-01'), lookup, resumed)).toBeNull();
   });
+  it('checkpoints by government and spends only the remaining daily allowance on resume', async () => {
+    const all = (r: IllinoisOfficer) => lookup(r) ?? 'illinois-unit-' + r.code.replaceAll('/', '-');
+    const saved: NonNullable<Awaited<ReturnType<typeof checkIllinois>>>[] = [];
+    const first = context();
+    const partial = await checkIllinois(first, all, null, 50, {
+      save: (state) => {
+        saved.push(state);
+        return Promise.resolve();
+      },
+    });
+    if (!partial) throw Error('missing register');
+    expect(saved.map((s) => s.progress?.requested)).toEqual([25, 50]);
+    expect(pendingIllinois(day, partial)).toBe(true);
+    expect(partial.leads.filter((l) => l.tried === day)).toHaveLength(51);
+    const legacy = IllinoisState.parse({
+      ...partial,
+      progress: undefined,
+      leads: partial.leads.map((lead, i) => ({ ...lead, tried: i < 101 ? day : null })),
+    });
+    expect(pendingIllinois(day, legacy)).toBe(true);
+    expect(pendingIllinois('2026-12-21', legacy)).toBe(false);
+    expect(
+      pendingIllinois(day, { ...legacy, progress: { day, status: 'failed', requested: 100 } }),
+    ).toBe(false);
+    const next = context();
+    const done = await checkIllinois(next, all, {
+      ...partial,
+      progress: { day, status: 'pending', requested: 598 },
+    });
+    expect(next.requested).toHaveLength(3);
+    expect(next.requested.slice(1).some((url) => first.requested.includes(url))).toBe(false);
+    expect(done?.progress).toEqual({ day, status: 'finished', requested: 600 });
+    expect(JSON.stringify(saved)).not.toContain('Private');
+  });
+  it('resumes a deadline checkpoint without rechecking fresh units', async () => {
+    const first = context();
+    let ticks = 0;
+    const partial = await checkIllinois(first, lookup, null, undefined, {
+      clock: () => ticks++ * 15 * 60_000,
+    });
+    if (!partial) throw Error('missing register');
+    expect(pendingIllinois(day, partial)).toBe(true);
+    expect(first.requested).toEqual([IL_UNITS, fiscalUrl(sample)]);
+    const next = context();
+    const done = await checkIllinois(next, lookup, partial);
+    expect(next.requested).toEqual([IL_UNITS, fiscalUrl(other)]);
+    expect(done?.progress).toEqual({ day, status: 'finished', requested: 2 });
+  });
   it('stops after an interrupted report without letting that unit block the queue', async () => {
     const fail = context(day, {}, true);
     const state = await checkIllinois(fail, lookup, null);
     expect(fail.requested).toHaveLength(2);
     expect(state?.leads.filter((l) => l.evidence)).toHaveLength(0);
-    const next = context('2026-12-21');
+    if (!state) throw Error('missing register');
+    expect(pendingIllinois(day, state)).toBe(false);
+    const retry = context();
+    await checkIllinois(retry, lookup, state);
+    expect(retry.requested).toEqual([]);
+    const next = context('2026-12-21', { first: 'Changed' });
     await checkIllinois(next, lookup, state);
     expect(next.requested).toEqual([IL_UNITS, fiscalUrl(other)]);
   });

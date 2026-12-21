@@ -33,6 +33,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { affidavitPlan } from './write-in-plan.ts';
 
 /** Judges elected on the party ballot: each party's August primary and the November general. */
 export const KS_COURT_PARTISAN = 'ks_court_partisan';
@@ -439,6 +440,7 @@ function runPlan(
     return null;
   }
   if (officeTypeId === 'trial-judge') {
+    if (track === 'write_in') return affidavitPlan(on, WRITE_IN);
     if (track === 'party_primary') {
       return plan(PARTY_PETITION, KS_COURT_DEADLINE, WHERE);
     }

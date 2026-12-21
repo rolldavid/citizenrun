@@ -13,11 +13,18 @@ export function classifyAccess(status: string) {
 
 // The PA export can be read through the official form after an earlier
 // failure. Morrison sometimes redirects a valid PDF request back to itself.
-// Revisions are explicit. A previously successful register stays on cadence.
+// Revisions are explicit. An older successful read normally stays on cadence.
+// A reader that discarded qualifying source rows can request one replay of a
+// known earlier parser, on a later UTC day, without revisiting other hosts.
 const recovery = new Map([
-  ['pa-dced-local-officials', { state: 'PA', revision: 1, local: true }],
+  ['pa-dced-local-officials', { state: 'PA', revision: 2, local: true }],
   ['mn-27097-townships', { state: 'MN', revision: 1, local: true }],
 ]);
+// The statewide workbook contains separately updated terms for each trustee.
+// Version one retained only boards for which every term was current. The
+// original workbook is transient, so the prior extract cannot be reparsed.
+const replayParsed = new Map([['pa-dced-local-officials', { from: 1, to: 2 }]]);
+
 export function directoryCheck(state: string, key: string, cloud: boolean) {
   const policy = recovery.get(key);
   return policy?.state === state ? { revision: policy.revision, cloud } : undefined;
@@ -48,6 +55,17 @@ export function directorySchedule(
     if (rosterDue(day, today, days)) continue;
     const check = directoryCheck(stored.state, key, cloud);
     const last = payload.reader_checks?.[key];
+    const migration = replayParsed.get(key);
+    if (
+      migration &&
+      check?.revision === migration.to &&
+      last?.revision === migration.from &&
+      status === 'ok' &&
+      day < today
+    ) {
+      retry.add(key);
+      continue;
+    }
     // Only a verified new revision or a different, reviewed fetch environment
     // can retry an unsuccessful read ahead of the usual cadence. A refusal,
     // failed terms check, or host deferral never qualifies.

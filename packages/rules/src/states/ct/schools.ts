@@ -28,6 +28,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { nominationForms, nominationOffices } from './nomination.ts';
 
 const STATE = 'CT';
 
@@ -141,11 +142,6 @@ const NOMINATING_PETITION_DAY = cite(
   CHAPTER_153,
   "Each page of a nominating petition proposing a candidate for an office to be filled at a regular election shall be submitted to the appropriate town clerk not later than four o'clock p.m. on the ninetieth day preceding the day of such regular election, or to the Secretary of the State not later than four o'clock p.m. on the ninety-seventh day preceding the day of such regular election.",
   PETITION_PLACES_FROM,
-);
-const NOMINATING_PETITION_FORMS = cite(
-  'Conn. Gen. Stat. § 9-453b',
-  CHAPTER_153,
-  'The Secretary of the State shall not issue any nominating petition forms for a candidate for an office to be filled at a regular election to be held in any year prior to the first business day of such year.',
 );
 const NOMINATING_PETITION_PLACE = cite(
   'Conn. Gen. Stat. § 9-453i(c)',
@@ -287,8 +283,6 @@ function track(
 }
 
 const REGISTRAR = 'The registrar of voters of the party in the town';
-const PETITION_PLACES =
-  'The town clerk of the town in which the signers reside, or the Secretary of the State';
 const SECRETARY = 'The Secretary of the State';
 
 /**
@@ -307,22 +301,19 @@ function primaryPetition(contest: ContestRef, holidays: StateHolidays): TrackOut
 
 /** The nominating petition of a candidate of no party, or of a party with no line (§§ 9-453a to 9-453u). */
 function nominatingPetition(contest: ContestRef, holidays: StateHolidays): TrackOut {
-  const year = yearOf(contest.date);
   const citation =
     contest.date < PETITION_PLACES_FROM
       ? NOMINATING_PETITION_DAY_BEFORE_2023
       : NOMINATING_PETITION_DAY;
   const closes = lastDay(daysBefore(contest.date, 90), holidays, citation);
-  // § 9-453b: the forms are issued from the first business day of the election's year.
-  const firstBusinessDay = roll(`${String(year)}-01-01`, 'next_business_day', holidays(year));
   return track('independent', closes, {
-    petitionOpens: computed(firstBusinessDay, NOMINATING_PETITION_FORMS),
+    petitionOpens: nominationForms(contest.date, holidays),
     petitionDue: closes,
     signatures: computed(
       { kind: 'percent_of_votes', percent: 1, base: 'last_same_office' },
       NOMINATING_SIGNATURES,
     ),
-    whereToFile: computed(PETITION_PLACES, NOMINATING_PETITION_PLACE),
+    whereToFile: nominationOffices(contest.date, NOMINATING_PETITION_PLACE),
   });
 }
 

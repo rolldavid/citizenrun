@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-03 00:38:37.574813+00",
+      "2024-03-21 01:57:09.675042+00",
+      "{}",
+      "ocd-vote/78894faa-c14c-4cd7-a4aa-24b8ca6e1f0f",
+      "",
+      "Floor Vote",
+      "{passage}",
+      "2024-01-08",
+      "pass",
+      "ocd-bill/6bde9cee-4011-45f5-b297-a695fff0c6b5",
+      null,
+      "71c1bb8a-6c23-4c37-baa3-9e0e8c8b76ef",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f8248478-7f19-4e59-880e-5a4c7fea972a",
+        "yes",
+        "41",
+        "ocd-vote/78894faa-c14c-4cd7-a4aa-24b8ca6e1f0f"
+      ],
+      [
+        "503c6716-9cd6-4020-a3be-60ea30977836",
+        "no",
+        "21",
+        "ocd-vote/78894faa-c14c-4cd7-a4aa-24b8ca6e1f0f"
+      ],
+      [
+        "ceb1e0bb-2c90-4d83-b1d4-037459091a79",
+        "excused",
+        "1",
+        "ocd-vote/78894faa-c14c-4cd7-a4aa-24b8ca6e1f0f"
+      ],
+      [
+        "7b60890f-61c7-42c3-a9db-53828ed4859a",
+        "absent",
+        "0",
+        "ocd-vote/78894faa-c14c-4cd7-a4aa-24b8ca6e1f0f"
+      ],
+      [
+        "38ca58a6-347c-4f92-9af3-14c7f44ab77b",
+        "other",
+        "0",
+        "ocd-vote/78894faa-c14c-4cd7-a4aa-24b8ca6e1f0f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-04 00:27:47.722323+00",
+      "2024-07-11 18:47:44.615466+00",
+      "{}",
+      "ocd-bill/6bde9cee-4011-45f5-b297-a695fff0c6b5",
+      "B 1460",
+      "Concerns the rescission of all previous requests by the New York State Legislature or either house thereof for a convention under Article V of the United States Constitution",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "71c1bb8a-6c23-4c37-baa3-9e0e8c8b76ef",
+      "2024-01-03",
+      "2024-07-11",
+      "DELIVERED TO SECRETARY OF STATE",
+      "2024-03-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "37e39a9a-32a7-4011-aafc-b1c8f7e7a032",
+        "B1460",
+        "",
+        "ocd-bill/6bde9cee-4011-45f5-b297-a695fff0c6b5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

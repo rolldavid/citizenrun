@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-21 17:24:27.478503+00",
+      "2025-01-08 17:44:00.395692+00",
+      "{}",
+      "ocd-vote/9d3fc4f6-9eb2-498a-988d-f194e7313c30",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2024-05-20T04:00:00+00:00",
+      "pass",
+      "ocd-bill/5d392539-fed4-40d3-94b8-7df2e7998894",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "A1669_upper_3RDG_FINAL_PASSAGE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "23a28b2f-4dff-430c-b99b-7fc0ab4d9a6d",
+        "yes",
+        "34",
+        "ocd-vote/9d3fc4f6-9eb2-498a-988d-f194e7313c30"
+      ],
+      [
+        "e43ac057-fbc4-4eb5-a460-2d42765660f0",
+        "no",
+        "2",
+        "ocd-vote/9d3fc4f6-9eb2-498a-988d-f194e7313c30"
+      ],
+      [
+        "48bcd322-4e54-410d-9b01-b6197f46ed43",
+        "other",
+        "4",
+        "ocd-vote/9d3fc4f6-9eb2-498a-988d-f194e7313c30"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 06:49:50.969296+00",
+      "2024-10-08 08:53:45.479879+00",
+      "{}",
+      "ocd-bill/5d392539-fed4-40d3-94b8-7df2e7998894",
+      "A 1669",
+      "Removes obstacles to teacher certification for certain teachers; repeals law establishing alternative certificate of eligibility.*",
+      "{bill}",
+      "{TEACHERS}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-01-09T05:00:00+00:00",
+      "2024-06-28T04:00:00+00:00",
+      "Approved P.L.2024, c.26.",
+      "2024-06-28T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0039a02f-6bb9-423f-aed9-beef5e3a114e",
+        "Introduced Version",
+        "",
+        "ocd-bill/5d392539-fed4-40d3-94b8-7df2e7998894",
+        "{}",
+        ""
+      ],
+      [
+        "9a3000c6-b477-4978-bb81-7ca4e50aa5bf",
+        "Reprint Senate 5/13/24 1R",
+        "",
+        "ocd-bill/5d392539-fed4-40d3-94b8-7df2e7998894",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

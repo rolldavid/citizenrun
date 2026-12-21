@@ -409,6 +409,24 @@ describe('Florida counties family rules', () => {
     }
   });
 
+  it('keeps the office-specific recipient and the separate write-in deadline evidence', () => {
+    const general = { date: '2028-11-07', kind: 'general', party: null } as const;
+    for (const [candidate, recipient, subsection] of [
+      [LIBERTY_SHERIFF, 'The supervisor of elections of the county', '(2)'],
+      [STATE_ATTORNEY_11, 'The Department of State', '(1)'],
+    ] as const) {
+      const t = trackOf(candidate, general, 'write_in');
+      expect(t.whereToFile?.value).toBe(recipient);
+      expect(t.whereToFile?.citation.citation).toContain('99.061' + subsection);
+      expect(t.whereToFile?.citation.quote).toContain(recipient.slice(4));
+      expect(t.closesOn.citation.citation).toBe('s. 99.061(4)(a), F.S.');
+      expect(t.fee?.value).toEqual({ kind: 'none' });
+    }
+    expect(
+      trackOf(COLLIER_COMMISSIONER_DISTRICT_2, GENERAL_2026, 'write_in').whereToFile?.value,
+    ).toBe('The qualifying officer');
+  });
+
   it('the 2028 cycle, worked by hand', () => {
     // s. 100.031: November 7, 2028; s. 100.061: eleven weeks before, August 22. s. 99.061: noon of
     // the 120th day (April 24) to noon of the 116th (April 28) for a state attorney, the 71st

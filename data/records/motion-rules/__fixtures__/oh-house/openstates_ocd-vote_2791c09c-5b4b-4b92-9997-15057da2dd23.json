@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-20 18:49:02.960132+00",
+      "2024-12-30 14:48:03.619673+00",
+      "{}",
+      "ocd-vote/2791c09c-5b4b-4b92-9997-15057da2dd23",
+      "",
+      "Failed",
+      "{passage}",
+      "2024-12-18",
+      "fail",
+      "ocd-bill/6297ead7-4f2d-41b9-9e7c-c906dafe66eb",
+      null,
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "0",
+      "SB75:1378667"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c4f0a335-acb4-4946-bf6c-96806920bf81",
+        "yes",
+        "40",
+        "ocd-vote/2791c09c-5b4b-4b92-9997-15057da2dd23"
+      ],
+      [
+        "ab415629-6e89-4233-9374-d8a651a60848",
+        "no",
+        "55",
+        "ocd-vote/2791c09c-5b4b-4b92-9997-15057da2dd23"
+      ],
+      [
+        "28f2e447-83d7-41b9-b528-37e4257a080a",
+        "absent",
+        "0",
+        "ocd-vote/2791c09c-5b4b-4b92-9997-15057da2dd23"
+      ],
+      [
+        "4ac147a6-74c8-4ece-8341-7a640a07480f",
+        "excused",
+        "0",
+        "ocd-vote/2791c09c-5b4b-4b92-9997-15057da2dd23"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-28 20:40:17.858284+00",
+      "2024-12-20 18:48:58.058945+00",
+      "{}",
+      "ocd-bill/6297ead7-4f2d-41b9-9e7c-c906dafe66eb",
+      "SB 75",
+      "Regards municipal creation of joint economic development district",
+      "{bill}",
+      "{Commerce,Commerce,\"Crimes, Corrections, and Law Enforcement\",\"Economic Development\",\"Health Care\",\"Health and Human Services\",\"Housing and Real Property\",Insurance,\"Law Enforcement\",\"Local Government\",\"State and Local Government\",Taxation}",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "2023-02-28",
+      "2024-12-18",
+      "Failed passage",
+      "2023-10-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "224d2a75-ef83-4f5f-b3f9-7629775b6b6b",
+        "As Reported by the House Economic and Workforce Development Committee",
+        "",
+        "ocd-bill/6297ead7-4f2d-41b9-9e7c-c906dafe66eb",
+        "{}",
+        ""
+      ],
+      [
+        "60b68b7e-3728-4369-b542-78f5bb18d4fc",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/6297ead7-4f2d-41b9-9e7c-c906dafe66eb",
+        "{}",
+        ""
+      ],
+      [
+        "0baa62ab-d373-4942-9258-4bede4b835eb",
+        "As Introduced",
+        "",
+        "ocd-bill/6297ead7-4f2d-41b9-9e7c-c906dafe66eb",
+        "{}",
+        ""
+      ],
+      [
+        "1d2bd82d-7bb4-4787-8a45-e6e69b8e6449",
+        "As Reported by the Senate Local Government Committee",
+        "",
+        "ocd-bill/6297ead7-4f2d-41b9-9e7c-c906dafe66eb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

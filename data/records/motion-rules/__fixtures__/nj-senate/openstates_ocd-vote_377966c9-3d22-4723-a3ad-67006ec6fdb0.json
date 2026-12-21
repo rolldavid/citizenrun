@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-25 15:55:37.827494+00",
+      "2026-01-13 16:17:04.495274+00",
+      "{}",
+      "ocd-vote/377966c9-3d22-4723-a3ad-67006ec6fdb0",
+      "",
+      "CONCUR ASMB AMEND",
+      "{passage}",
+      "2025-03-24T04:00:00+00:00",
+      "pass",
+      "ocd-bill/2d54a684-1992-467d-a7d1-84ef23095ec1",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "S3620_upper_CONCUR_ASMB_AMEND"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ee48c4fb-4013-4398-bf40-40d969c58de3",
+        "yes",
+        "25",
+        "ocd-vote/377966c9-3d22-4723-a3ad-67006ec6fdb0"
+      ],
+      [
+        "74fe420e-365b-4b5f-9061-ad152e349d58",
+        "no",
+        "13",
+        "ocd-vote/377966c9-3d22-4723-a3ad-67006ec6fdb0"
+      ],
+      [
+        "dab1760f-627c-41c6-864b-99e237c8ef75",
+        "other",
+        "2",
+        "ocd-vote/377966c9-3d22-4723-a3ad-67006ec6fdb0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-09-19 20:45:14.745249+00",
+      "2025-06-05 17:15:07.194479+00",
+      "{}",
+      "ocd-bill/2d54a684-1992-467d-a7d1-84ef23095ec1",
+      "S 3620",
+      "Requires electric and gas public utilities to establish \"Energy Bill Watch\" program and include certain information in bills and notices to customers.",
+      "{bill}",
+      "{\"PUBLIC UTIL\"}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-09-19T04:00:00+00:00",
+      "2025-04-22T04:00:00+00:00",
+      "Approved P.L.2025, c.47.",
+      "2025-03-24T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "800e12e6-50a5-4ba9-85a7-af6d44391d8f",
+        "Introduced Version",
+        "",
+        "ocd-bill/2d54a684-1992-467d-a7d1-84ef23095ec1",
+        "{}",
+        ""
+      ],
+      [
+        "9a257ec6-68d3-42dc-9d8d-4f93a89e7147",
+        "Reprint SEG 10/10/24 1R",
+        "",
+        "ocd-bill/2d54a684-1992-467d-a7d1-84ef23095ec1",
+        "{}",
+        ""
+      ],
+      [
+        "84983871-6f1b-415e-8ffa-8852b066ed3d",
+        "Reprint ATU 12/9/24 2R",
+        "",
+        "ocd-bill/2d54a684-1992-467d-a7d1-84ef23095ec1",
+        "{}",
+        ""
+      ],
+      [
+        "656162c5-a854-4afa-86ea-21007d2ae7c7",
+        "Reprint Assembly 1/30/25 3R",
+        "",
+        "ocd-bill/2d54a684-1992-467d-a7d1-84ef23095ec1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

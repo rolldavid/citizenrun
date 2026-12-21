@@ -1,10 +1,13 @@
+import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
+  FL_EDR_FY27,
   IA_ISAC_URL,
   IA_ISAC_FY27,
   countyCacheInForce,
   floridaFiscalPay,
 } from './county-period.ts';
+import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 export const HI_SALARY_REPORT =
@@ -52,6 +55,39 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
+  // IL P.A. 104-464 Art. 29 §§ 25 and 35 cover a fiscal year. Ohio LSC's
+  // member column is calendar 2026 and R.C. 101.27(B)(2)(h) changes it in 2027.
+  [
+    'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  [
+    'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf',
+    { from: '2026-01-01', through: '2026-12-31' },
+  ],
+  // The term changes for Maryland's executives and legislators happen a week apart.
+  // Item 1A(4) of the 2022 Assembly resolution covers the days before the 2027 term.
+  [
+    'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf',
+    { from: '2026-01-01', through: '2027-01-12', series: 'md-legislature' },
+  ],
+  [
+    'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/2026-Report-of-the-General-Assembly-Compensation-Commission.pdf',
+    { from: '2027-01-13', through: '2027-12-31', series: 'md-legislature' },
+  ],
+  [
+    'https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf',
+    { from: '2026-01-18', through: '2027-01-19', series: 'md-executives' },
+  ],
+  [
+    'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_1_sj0001f.pdf',
+    { from: '2027-01-20', through: '2028-01-19', series: 'md-executives' },
+  ],
+  // Maryland JR 2, page 2, has new judicial columns every July.
+  [
+    'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   // 2 M.R.S. § 1 changes the annual salary on the first Wednesday of January
   // 2027. The two editions of the statute supply distinct cached citations.
   [
@@ -74,11 +110,22 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
   [IA_ISAC_URL, IA_ISAC_FY27],
+  [AR_URL, AR_YEAR],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
   [
     'https://legislature.idaho.gov/resources/citizenlegislature/',
     { from: '2026-12-01', through: '2027-11-30' },
+  ],
+  // K.S.A. 75-3101a and 75-3120n reset on January 1. The December
+  // briefing book reports current dollars, including for its 2027 edition.
+  [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31' }],
+  [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31' }],
+  // The July LCC minutes identify the current base. Withhold the 2027
+  // adjustment pending confirmation of its effective date.
+  [
+    'https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf',
+    { from: '2026-07-30', through: '2026-12-31', series: 'ks-legislature' },
   ],
   // Kentucky Acts 2026, ch. 183, Part I, and the Court of Justice FY2027 column.
   [
@@ -222,7 +269,8 @@ export function followsPaySchedule(current: string, next: string): boolean {
 // A transition can be the first single rate applicable across a chamber.
 // It needs proof even when there was no uniform amount to put in pay before it.
 export function hasSalarySeries(source: string): boolean {
-  return SCHEDULES.get(source)?.series !== undefined;
+  // The Florida report is shared with counties, so it cannot have one URL-wide period.
+  return source === FL_EDR_FY27 || SCHEDULES.get(source)?.series !== undefined;
 }
 
 /** A daily recheck of a salary schedule cannot extend the period it covers. */
@@ -231,6 +279,7 @@ export function payInForce(
   today: string,
   officeType?: string,
 ): boolean {
+  if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
   if (source === GA_FY27) {
     if (officeType === 'district-attorney') {
       if (today < '2027-01-01') return false;

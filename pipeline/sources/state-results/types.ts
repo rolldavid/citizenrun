@@ -50,6 +50,8 @@ export type ResultsSourceId =
   | 'pa-dos-results'
   | 'clarity-enr'
   | 'ca-sos-results'
+  | 'ca-ceda-city-results'
+  | 'ca-ceda-school-results'
   | 'ny-nyc-boe-results'
   | 'ny-sboe-results'
   | 'ks-sos-results'
@@ -100,6 +102,8 @@ export interface StateResultsSource {
   readonly status: 'export' | 'robots' | 'terms';
   /** Absent: 'filing_map' (the four sources written before the contest inventory). */
   readonly resolver?: ResultsResolver;
+  /** Only contest headings were read. Never send any of these exports to vote resolution. */
+  readonly inventoryOnly?: true;
   /** The text that marks the certified canvass (data/sources.yaml `certified_label`); absent or null: none recorded. */
   readonly certifiedLabel?: string | null;
   /**

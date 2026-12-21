@@ -1,5 +1,6 @@
 // The Michigan Townships Association publishes current officials by the
 // township's five-digit Census code. The same name occurs in many counties.
+import { readWeeklyGroups } from './weekly.ts';
 import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
@@ -52,8 +53,8 @@ export function mtaFact(target: MtaTarget, heading: string, name: string, title:
 // Only the heading and bold name/role fields. Never read the siblings
 // containing mailing addresses, phone numbers, and other contact details.
 export function mtaRows(html: string, target: MtaTarget, day: string): DirectoryRow[] | null {
-  const directory = mtaDay(day);
-  if (!directory || mtaGroup(target.fips) !== directory) return null;
+  const directory = mtaGroup(target.fips);
+  if (!directory || !mtaDay(day)) return null;
   const $ = load(html);
   const main = $('div.main-holder'),
     header = main.children('h2'),
@@ -122,9 +123,11 @@ export function mtaRows(html: string, target: MtaTarget, day: string): Directory
 export async function readMta(
   ctx: RunContext,
   targets: readonly MtaTarget[],
+  directory = mtaDay(ctx.today),
+  expired: () => boolean = () => false,
 ): Promise<DirectoryRead> {
-  const directory = mtaDay(ctx.today);
-  if (!directory) return { kind: 'not_found', directory: mtaDays[0] ?? 'mi-mta-0', url: MTA };
+  if (!directory || !isMta(directory) || !mtaDay(ctx.today))
+    return { kind: 'not_found', directory: mtaDays[0] ?? 'mi-mta-0', url: MTA };
   const selected = targets.filter((t) => mtaGroup(t.fips) === directory);
   if (
     !selected.length ||
@@ -138,6 +141,7 @@ export async function readMta(
     unread = 0,
     consecutive = 0;
   for (const t of selected) {
+    if (expired()) return { kind: 'deferred', directory };
     const url = mtaProfile(t.fips),
       chunks: Uint8Array[] = [];
     const result = await ctx.fetcher.stream(
@@ -195,4 +199,20 @@ export async function readMta(
     refused: [],
     unreadLines: [],
   };
+}
+
+export async function readMtaGroups(
+  ctx: RunContext,
+  targets: readonly MtaTarget[],
+  skip: ReadonlySet<string>,
+  clock: () => number = Date.now,
+): Promise<DirectoryRead[]> {
+  return readWeeklyGroups(
+    mtaDays,
+    mtaDay(ctx.today),
+    75,
+    (directory, expired) => readMta(ctx, targets, directory, expired),
+    skip,
+    clock,
+  );
 }
