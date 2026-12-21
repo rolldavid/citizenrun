@@ -253,15 +253,7 @@ describe('New York local opportunity to ballot plans', () => {
     expect(nyRules.runPlan(type, 'write_in', '2026-12-19')).toBeNull();
   });
   it('does not project a primary petition onto caucuses, other tracks, or unrelated offices', () => {
-    for (const type of [
-      'state-house',
-      'state-senate',
-      'us-house',
-      'governor',
-      'party-precinct-committee',
-      'trial-judge',
-      'school-board',
-    ]) {
+    for (const type of ['governor', 'party-precinct-committee', 'trial-judge', 'school-board']) {
       expect(nyRules.runPlan(type, 'write_in', on), type).toBeNull();
     }
     for (const track of [null, 'nonpartisan', 'independent', 'party_primary'] as const) {

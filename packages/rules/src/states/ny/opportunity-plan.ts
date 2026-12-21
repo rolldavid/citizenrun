@@ -1,4 +1,4 @@
-// In the municipal and county families only an Article 6 primary petition
+// In the participating families only an Article 6 primary petition
 // generates write_in. The applicant's selected line does not identify which
 // party's voters petition. Keep voter eligibility and instructions visible
 // even without a numerical threshold (which hides collect_signatures).
@@ -26,7 +26,7 @@ const PAPERS: Note = {
 // The special 2026 designating window does not change subdivision (4).
 const REVIEWED_FROM = '2026-12-20';
 
-export function opportunityPlan(on: IsoDate, townMethod?: Note): RunPlanTemplate | null {
+export function opportunityPlan(on: IsoDate, lineNote?: Note): RunPlanTemplate | null {
   if (on < REVIEWED_FROM) return null;
   const notes: Partial<Record<RunPlanTemplateStep['id'], Note>> = {
     check_eligibility: REQUEST,
@@ -42,7 +42,7 @@ export function opportunityPlan(on: IsoDate, townMethod?: Note): RunPlanTemplate
       quote: OPPORTUNITY_DUE.quote,
     },
   };
-  if (townMethod) notes.choose_ballot_line = townMethod;
+  if (lineNote) notes.choose_ballot_line = lineNote;
   return {
     state: 'NY',
     validFrom: REVIEWED_FROM,

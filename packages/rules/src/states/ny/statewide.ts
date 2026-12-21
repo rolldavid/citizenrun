@@ -28,6 +28,7 @@ import type {
 } from '../../types.ts';
 import { districtPetitionBoard } from './district-petitions.ts';
 import { NY_COMPUTATION_OF_TIME } from './holidays.ts';
+import { opportunityPlan } from './opportunity-plan.ts';
 
 const STATE = 'NY';
 
@@ -48,6 +49,8 @@ export const NY_RUN_PLAN_OFFICE_TYPES: readonly string[] = [
   'state-treasurer',
   'state-senate',
   'state-house',
+  'us-house',
+  'us-senate',
 ];
 
 /** The office types elected by the voters of the whole state. */
@@ -241,8 +244,9 @@ const DESIGNATING_SIGNERS: ReadonlyMap<
   ).map(([key, count, citation]) => [key, { count, citation }]),
 );
 
-const INDEPENDENT_OPENING =
-  'An independent nominating petition for the nomination of candidates for an office to be filled by the voters of any other political unit must be signed by voters numbering five per centum of the total number of votes cast for governor at the last gubernatorial election in such unit, excluding blank and void votes, except that not more than';
+const INDEPENDENT_FORMULA =
+  'An independent nominating petition for the nomination of candidates for an office to be filled by the voters of any other political unit must be signed by voters numbering five per centum of the total number of votes cast for governor at the last gubernatorial election in such unit, excluding blank and void votes';
+const INDEPENDENT_OPENING = INDEPENDENT_FORMULA + ', except that not more than';
 /** Election Law § 6-142: the independent petition's signers, "whichever is less" (P6 item 5). */
 const INDEPENDENT_SIGNERS: ReadonlyMap<
   string,
@@ -576,25 +580,69 @@ function steps(officeTypeId: string): RunPlanTemplateStep[] {
   ];
 }
 
-const RUN_PLAN_TRACKS: readonly (TrackKind | null)[] = ['party_primary', 'independent'];
+const REVIEWED_FROM = '2026-12-20';
+
+// P6 represents a lesser-of formula by its ceiling and a citation. S05
+// withholds that ceiling as an exact count. The conditional signature step
+// is hidden in that case, so show the actual rule on a visible step.
+function petitionNote(type: string, independent: boolean): Note | null {
+  const statewide = STATEWIDE_TYPES.has(type);
+  const table = independent ? INDEPENDENT_SIGNERS : DESIGNATING_SIGNERS;
+  const row = table.get(statewide ? 'statewide' : type);
+  if (!row) return null;
+  const { citation, count } = row;
+  const district = independent
+    ? 'Compare it with 5% of the last gubernatorial vote in the district, excluding blank and void votes.'
+    : 'Compare it with 5% of the preceding active enrollment for the party in this district.';
+  const statewideRule = independent
+    ? 'Compare against 1% of the last gubernatorial vote, excluding blank and void ballots. In each of half the congressional districts the lower of 500 or 1% of enrolled voters also applies.'
+    : 'Compare against 5% of active statewide party enrollment. In each of half the congressional districts the lower of 100 or 5% of those enrolled party voters also applies.';
+  const quote = statewide
+    ? citation.quote
+    : independent
+      ? INDEPENDENT_FORMULA
+      : DESIGNATION_OPENING;
+  return {
+    sourceUrl: citation.sourceUrl,
+    ruleCitation: `${citation.citation}. The petition threshold is the lower number. The ceiling is ${String(count)} signatures. ${statewide ? statewideRule : district} Confirm the count with the board of elections.`,
+    quote,
+  };
+}
 
 function runPlan(
   officeTypeId: string,
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
-  if (
-    !NY_RUN_PLAN_OFFICE_TYPES.includes(officeTypeId) ||
-    !RUN_PLAN_TRACKS.includes(track) ||
-    on < SERVED_FROM
-  ) {
-    return null;
+  if (!NY_RUN_PLAN_OFFICE_TYPES.includes(officeTypeId) || on < SERVED_FROM) return null;
+  const federal = officeTypeId === 'us-house' || officeTypeId === 'us-senate';
+  const reviewed = on >= REVIEWED_FROM;
+  if (federal && !reviewed) return null;
+  if (track !== 'party_primary' && track !== 'independent' && track !== 'write_in') return null;
+  const threshold = reviewed ? petitionNote(officeTypeId, track === 'independent') : null;
+  if (track === 'write_in') {
+    // Do not extend the local opportunity instruction to state executive
+    // offices where the state committee may designate a candidate.
+    return threshold && !COMMITTEE_DESIGNATED_TYPES.has(officeTypeId)
+      ? opportunityPlan(on, threshold)
+      : null;
   }
+  const committee = track === 'party_primary' && COMMITTEE_DESIGNATED_TYPES.has(officeTypeId);
   return {
     state: STATE,
-    validFrom: SERVED_FROM,
-    steps: steps(officeTypeId),
-    // No section read states a notary's fee, a paid notice or a rule on campaign funds for child care.
+    validFrom: reviewed ? REVIEWED_FROM : SERVED_FROM,
+    // Federal candidates follow New York ballot law. The committee
+    // registration step here is for state candidates.
+    steps: steps(officeTypeId)
+      .filter((s) => !federal || s.id !== 'register_committee')
+      .map((s) => {
+        if (!threshold) return s;
+        if (s.id === 'check_eligibility') return { ...s, note: threshold };
+        if (s.id === 'prepare_declaration' && committee)
+          return { ...s, note: COMMITTEE_OR_PETITION };
+        if (s.id === 'collect_signatures' && !committee) return { ...s, note: null };
+        return s;
+      }),
     notarizationCents: null,
     requiredAdsCents: null,
     campaignFundsChildcare: null,

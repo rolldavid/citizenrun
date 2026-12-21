@@ -421,6 +421,10 @@ describe('NY statewide part', () => {
     for (const type of NY_RUN_PLAN_OFFICE_TYPES) {
       for (const t of ['party_primary', 'independent'] as const) {
         const plan = rules.runPlan(type, t, '2026-03-01');
+        if (type === 'us-house' || type === 'us-senate') {
+          expect(plan).toBeNull();
+          continue;
+        }
         expect(plan, `${type} ${t}`).not.toBeNull();
         if (plan !== null) {
           expect(() => {
@@ -574,5 +578,53 @@ describe('NY State Board of Elections, Where to File Petitions, legislative dist
       for (const track of rules.filingTracks({ office: ref, contest }))
         expect(track.whereToFile).toBeNull();
     }
+  });
+});
+
+describe('NY signature requirements without enrollment or vote inputs', () => {
+  it.each([
+    ['state-house', 500, 1500],
+    ['state-senate', 1000, 3000],
+    ['us-house', 1250, 3500],
+    ['us-senate', 15000, 45000],
+  ] as const)(
+    'shows the %s formulas without losing the petitioner distinction',
+    (type, cap, independentCap) => {
+      for (const kind of ['party_primary', 'independent', 'write_in'] as const) {
+        const plan = rules.runPlan(type, kind, '2026-12-20');
+        if (!plan) throw new Error('missing New York petition instructions');
+        assertRunPlanTemplate(plan, 'NY');
+        const independent = kind === 'independent';
+        const formula = plan.steps.find((step) =>
+          step.note?.sourceUrl.endsWith(independent ? '6-142' : '6-136'),
+        );
+        expect(formula?.when).not.toBe('signatures');
+        expect(formula?.note?.ruleCitation).toContain(
+          'ceiling is ' + String(independent ? independentCap : cap),
+        );
+        expect(formula?.note?.ruleCitation).toContain(independent ? 'gubernatorial vote' : 'party');
+        expect(formula?.note?.ruleCitation).toContain('lower');
+        if (type === 'us-senate')
+          expect(formula?.note?.ruleCitation).toContain('half the congressional districts');
+        if (kind === 'write_in')
+          expect(plan.steps[0]?.note?.quote).toContain('who need not be specified');
+        expect(plan.steps.some((s) => s.id === 'register_committee')).toBe(
+          !type.startsWith('us-') && kind !== 'write_in',
+        );
+      }
+    },
+  );
+  it('retains the statewide committee option only for the applicable state designation', () => {
+    const plan = rules.runPlan('governor', 'party_primary', '2027-01-01');
+    expect(
+      plan?.steps.find((step) => step.id === 'prepare_declaration')?.note?.ruleCitation,
+    ).toContain('6-104');
+    expect(
+      rules
+        .runPlan('governor', 'independent', '2027-01-01')
+        ?.steps.some((step) => step.note?.ruleCitation?.includes('6-104')),
+    ).toBe(false);
+    expect(rules.runPlan('governor', 'write_in', '2027-01-01')).toBeNull();
+    expect(rules.runPlan('us-house', 'independent', '2026-12-19')).toBeNull();
   });
 });
