@@ -13801,6 +13801,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: pa-common-pleas
+  kind: crawl_host
+  name: 'Common Pleas Judges'
+  publisher: 'Administrative Office of Pennsylvania Courts'
+  url: https://www.pacourts.us/courts/courts-of-common-pleas/common-pleas-judges/print-view
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'Public judicial office facts from the statewide printable directory. The only disclaimer linked on the print view concerns translation. No site terms prohibiting access or reuse found.'
+  licence_spdx: null
+  attribution: 'Unified Judicial System of Pennsylvania, Common Pleas Judges'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'Cross-check the printed county and judicial district with https://www.pacourts.us/courts/courts-of-common-pleas/judicial-districts and the statutory Pennsylvania courts template. Keep only sitting judges, excluding senior assignments, vacancies and unidentified districts. Read only the court and judge heading in memory. No contact fields or saved pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-courts
   kind: crawl_host
   name: 'Unified Judicial System of Pennsylvania court pages'
