@@ -74,3 +74,29 @@ describe('Florida chapter 99 qualifying instructions', () => {
     }
   });
 });
+
+describe('Florida fee basis when a dollar amount is unavailable', () => {
+  it.each([
+    ['us-house', 'party_primary', 'choose_ballot_line', '99.092'],
+    ['us-senate', 'independent', 'choose_ballot_line', '99.092'],
+    ['school-board', 'nonpartisan', 'prepare_declaration', '105.031'],
+  ] as const)('shows %s %s fee basis separately from payment', (office, line, step, section) => {
+    const day = '2026-12-21';
+    const plan = flRules.runPlan(office, line, day);
+    if (!plan) throw Error('Missing plan');
+    assertRunPlanTemplate(plan, 'FL');
+    const note = plan.steps.find((s) => s.id === step && s.when !== 'fee')?.note;
+    expect(note?.quote).toContain('July 1 immediately preceding');
+    expect(note?.sourceUrl).toContain(section + '.html');
+    expect(note?.ruleCitation).toContain('Unless qualifying by petition');
+    expect(note?.ruleCitation?.includes('2% party assessment')).toBe(line === 'party_primary');
+    expect(note?.quote.includes('excluding any special qualification pay')).toBe(
+      section === '99.092',
+    );
+    expect(
+      flRules
+        .runPlan(office, 'write_in', day)
+        ?.steps.some((s) => s.note?.quote.includes('July 1 immediately preceding')),
+    ).toBe(false);
+  });
+});

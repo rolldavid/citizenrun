@@ -73,7 +73,13 @@ const PETITION_FILING = cite(
   ELECTION_CODE,
   'All nomination petitions shall be filed on or before the tenth Tuesday prior to the primary.',
 );
-const PETITION_SIGNATURES = cite('25 P.S. § 2872.1(35)', ELECTION_CODE, 'School director: Ten.');
+// Keep both adjoining ten-signature paragraphs for a verifiable excerpt. The rule
+// for school directors is the specific one in paragraph (35).
+const PETITION_SIGNATURES = cite(
+  '25 P.S. § 2872.1(35)',
+  ELECTION_CODE,
+  '(35) School director: Ten. (36) All other public and party offices: Ten.',
+);
 const PETITION_NO_FEE = cite(
   '25 P.S. § 2873(b.2)',
   ELECTION_CODE,

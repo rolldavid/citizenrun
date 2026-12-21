@@ -40,8 +40,16 @@ export const createReportRoute = defineRoute({
       description: 'The request-forgery check failed, or the account is suspended.',
       content: ERROR_RESPONSE,
     },
-    404: { description: 'No target the reporter may see has that id.', content: ERROR_RESPONSE },
-    422: { description: "The target is the reporter's own.", content: ERROR_RESPONSE },
+    404: {
+      description:
+        'No target the reporter may see has that id, or the reporter is not a member of the conversation.',
+      content: ERROR_RESPONSE,
+    },
+    422: {
+      description:
+        "The target is the reporter's own, or the conversation has no message to report.",
+      content: ERROR_RESPONSE,
+    },
     429: {
       description: 'The daily report limit is reached, or too many requests.',
       content: ERROR_RESPONSE,
@@ -55,6 +63,7 @@ export const createReportRoute = defineRoute({
     'account_suspended',
     'not_found',
     'cannot_report_self',
+    'report_target_empty',
     'daily_limit_reached',
     'rate_limited',
   ],

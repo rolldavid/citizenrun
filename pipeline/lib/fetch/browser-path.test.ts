@@ -172,7 +172,8 @@ class FakeBrowser {
         return {
           kind: 'download',
           bytes: answer.download.byteLength > maxBytes ? null : answer.download,
-          url,
+          url: answer.finalUrl ?? url,
+          status: answer.status,
         };
       },
       pressForDownload: (text) => {
@@ -509,6 +510,62 @@ describe('download', () => {
       expect(result.via).toBe('browser');
     },
   );
+
+  const report = {
+    url: 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34',
+    state: 'AK',
+    class: 'crawl',
+  } as const;
+
+  it.each([true, false])(
+    'reads only the approved Alaska commission PDF (attachment %s)',
+    async (attachment) => {
+      const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+      const { path, bucket, browser } = await open({
+        site: () => ({
+          status: 200,
+          contentType: 'application/pdf',
+          dom: '<p>viewer</p>',
+          ...(attachment ? { download: pdf } : { body: pdf.toString() }),
+        }),
+      });
+      const accepted = await path.render(report);
+      if (accepted.kind !== 'ok') throw Error('PDF missing');
+      expect(accepted.contentType).toBe('application/pdf');
+      expect(accepted.cacheKey).toBe(bucketKeys.rawCache(accepted.sha256, 'pdf'));
+      expect(Buffer.from((await bucket.getBytes(accepted.cacheKey)) ?? [])).toEqual(pdf);
+      expect(browser.sent).toHaveLength(1);
+      for (const other of [
+        { ...report, state: 'AL' },
+        { ...report, url: report.url + '&other=1' },
+      ]) {
+        const result = await path.render(other);
+        if (result.kind === 'ok') expect(result.cacheKey).not.toEqual(accepted.cacheKey);
+      }
+    },
+  );
+
+  it('never substitutes a page, redirected PDF or error response for the Alaska report', async () => {
+    const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+    for (const response of [
+      { status: 403, body: 'Access denied' },
+      { status: 403, download: pdf },
+      { status: 200, download: pdf, finalUrl: 'https://example.test/other.pdf' },
+      { status: 200, body: '<p>Viewer</p>', contentType: 'text/html' },
+      { status: 200, download: Buffer.from('not a PDF') },
+      { status: 200, download: Buffer.from('%PDF-' + 'x'.repeat(300)) },
+    ]) {
+      const { path, browser } = await open({ site: () => response });
+      expect((await path.render({ ...report, maxBytes: 150 })).kind).not.toBe('ok');
+      expect(browser.sent).toHaveLength(1);
+    }
+    const { path, browser } = await open({
+      site: () => ({ status: 200, download: pdf }),
+      refusePath: () => true,
+    });
+    expect((await path.render(report)).kind).toBe('disallowed');
+    expect(browser.sent).toHaveLength(0);
+  });
 
   it('retains the browser size, voter file and challenge gates on candidate PDF requests', async () => {
     for (const [body, expected] of [

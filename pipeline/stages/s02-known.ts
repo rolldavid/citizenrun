@@ -49,7 +49,12 @@ import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/
 import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
-import { hasSalarySeries, payForRules, payInForce } from '../pay/appropriations.ts';
+import {
+  hasSalarySeries,
+  matchesLegislativePeriod,
+  payForRules,
+  payInForce,
+} from '../pay/appropriations.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
@@ -304,6 +309,7 @@ function districtLabel(geoid: string): string {
 
 /** Pay columns from a template pay entry (T-offices); none for a county pay rule or a local value. */
 function payColumns(
+  state: string,
   today: string,
   out: TemplateOutput,
   base: string,
@@ -313,14 +319,23 @@ function payColumns(
   const useNext = next !== undefined && payInForce(next.source_url, today, chamber.office_type);
   const pay = useNext ? next : chamber.pay;
   const path = base + (useNext ? '.next_pay' : '.pay');
-  if (pay === null || !('kind' in pay) || !payInForce(pay.source_url, today, chamber.office_type)) {
+  if (
+    pay === null ||
+    !('kind' in pay) ||
+    (pay.period === 'day' && out.state !== state) ||
+    !matchesLegislativePeriod(state, pay) ||
+    !payInForce(pay.source_url, today, chamber.office_type)
+  ) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
   // A new term needs independent proof. An unpaid chamber also requires an
   // explicit, verified statement: missing salary evidence cannot establish zero.
   const meta = citedMeta(out, path, pay);
   if (
-    (next !== undefined || hasSalarySeries(pay.source_url) || pay.kind === 'none') &&
+    (next !== undefined ||
+      hasSalarySeries(pay.source_url) ||
+      pay.kind === 'none' ||
+      pay.period === 'day') &&
     out.grounded[path]?.grounded !== true
   ) {
     return { columns: NO_PAY, fieldMeta: {} };
@@ -1025,7 +1040,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const partisan = citedValue(template, `${base}.partisan`, entry.partisan);
     const termYears = citedValue(template, `${base}.term_years`, entry.term_years);
     const termLimit = citedValue(template, `${base}.term_limit_terms`, entry.term_limit_terms);
-    const pay = payColumns(input.today, template, base, entry);
+    const pay = payColumns(input.state, input.today, template, base, entry);
     const fieldMeta: FieldMetaMap = { ...pay.fieldMeta };
     if (partisan.meta !== null) fieldMeta['partisan'] = partisan.meta;
     if (termYears.meta !== null) fieldMeta['term_years'] = termYears.meta;
@@ -1119,7 +1134,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const partisan = citedValue(template, `${base}.partisan`, house.partisan);
     const termYears = citedValue(template, `${base}.term_years`, house.term_years);
     const termLimit = citedValue(template, `${base}.term_limit_terms`, house.term_limit_terms);
-    const pay = payColumns(input.today, template, base, house);
+    const pay = payColumns(input.state, input.today, template, base, house);
     const powers = chamberPowers(template, base, house, input.relevanceDefaults);
     for (const { key, item, index, components } of floterials) {
       const countPath = `${base}.floterial_districts.${String(index)}.count`;

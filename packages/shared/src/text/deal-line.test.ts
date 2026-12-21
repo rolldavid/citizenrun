@@ -139,6 +139,15 @@ describe('dealLine pay', () => {
     );
   });
 
+  it('a day of service', () => {
+    expect(payOf(withPay({ amountCents: 12_050, period: 'day', kind: 'stipend' }))).toBe(
+      'Pays $120.50 per day of service.',
+    );
+    expect(
+      payOf(withPay({ amountCents: 12_050, period: 'day', kind: 'stipend', about: true })),
+    ).toBe('Pays about $120.50 per day of service.');
+  });
+
   it('a meeting', () => {
     expect(payOf(withPay({ amountCents: 10_000, period: 'meeting', kind: 'per_meeting' }))).toBe(
       'Pays $100 per meeting.',

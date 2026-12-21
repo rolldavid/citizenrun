@@ -945,7 +945,11 @@ describe('both pipeline workflows', () => {
       // The workflow's name is its file name without `.yml`, and check-workflows requires the
       // group to equal that name.
       expect(flow.name, file).toBe(file.replace(/\.yml$/, ''));
-      expect(flow.concurrency, file).toEqual({ group: flow.name, 'cancel-in-progress': false });
+      expect(flow.concurrency, file).toEqual({
+        group: flow.name,
+        'cancel-in-progress': false,
+        queue: 'max',
+      });
       for (const [id, entry] of Object.entries(flow.jobs)) {
         expect(entry.permissions, `${file} ${id}`).toBeUndefined();
       }
@@ -2755,7 +2759,11 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     expect(steps.slice(setup.length).map((step) => step['name'])).toEqual([
       'Contest inventory from the year',
       'Results from the year',
+      'Include newly stored California contest headings',
     ]);
+    const revisit = historyStep('Include newly stored California contest headings');
+    expect(revisit['if']).toBe("matrix.state == 'CA'");
+    expect(revisit.run).toBe('pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"');
     const inventory = historyStep('Contest inventory from the year');
     // The national run has no contest inventory (contests refuses US).
     expect(inventory['if']).toBe("matrix.state != 'US'");
@@ -2784,6 +2792,9 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
       const steps = [
         ...(state === 'US' ? [] : [historyStep('Contest inventory from the year')]),
         historyStep('Results from the year'),
+        ...(state === 'CA'
+          ? [historyStep('Include newly stored California contest headings')]
+          : []),
       ];
       for (const step of steps) {
         execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run ?? ''], {
@@ -2804,6 +2815,7 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     expect(run('CA', '2022')).toEqual([
       'run pipeline contests --state CA --from 2022',
       'run pipeline results --state CA --part all --from 2022',
+      'run pipeline contests --state CA --from 2022',
     ]);
     expect(run('US', '2018')).toEqual(['run pipeline results --state US --part all --from 2018']);
   });
@@ -3008,7 +3020,11 @@ describe('pipeline-ops.yml', () => {
     expect(ops.on.schedule).toEqual([{ cron: '43 10 * * *' }]);
     expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
     expect(ops.permissions).toEqual({ contents: 'read' });
-    expect(ops.concurrency).toEqual({ group: 'pipeline-ops', 'cancel-in-progress': false });
+    expect(ops.concurrency).toEqual({
+      group: 'pipeline-ops',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
     expect(Object.keys(ops.jobs)).toEqual([
       'ops',
       'coverage-diff',
@@ -4333,12 +4349,16 @@ describe('pipeline-local.yml', () => {
       states: { description: expect.any(String), type: 'string', default: 'all' },
     });
     expect(local.permissions).toEqual({ contents: 'read' });
-    expect(local.concurrency).toEqual({ group: 'pipeline-local', 'cancel-in-progress': false });
+    expect(local.concurrency).toEqual({
+      group: 'pipeline-local',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
     expect(text('pipeline-local.yml')).not.toMatch(/upload-artifact|pull_request_target/);
   });
 
   it('has a plan job and a per-state matrix, each on staging with its time limit', () => {
-    expect(Object.keys(local.jobs)).toEqual(['plan', 'local-bodies']);
+    expect(Object.keys(local.jobs)).toEqual(['plan', 'charters', 'local-bodies']);
     for (const [id, entry] of Object.entries(local.jobs)) {
       expect(entry['runs-on'], id).toBe('ubuntu-24.04');
       expect(entry.environment, id).toBe('staging');
@@ -4353,8 +4373,27 @@ describe('pipeline-local.yml', () => {
     expect(job(local, 'plan')['timeout-minutes']).toBe(15);
     expect(job(local, 'local-bodies')['timeout-minutes']).toBe(240);
     expect(job(local, 'plan').if).toBe(READY);
-    expect(job(local, 'local-bodies').if).toBe(`${READY} && needs.plan.outputs.states != '[]'`);
-    expect(job(local, 'local-bodies').needs).toBe('plan');
+    expect(job(local, 'local-bodies').if).toBe(
+      `${READY} && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.states != '[]'`,
+    );
+    expect(job(local, 'local-bodies').needs).toEqual(['plan', 'charters']);
+    const pass = job(local, 'charters');
+    expect(pass.if).toBe(
+      `${READY} && needs.plan.outputs.corpus == 'true' && needs.plan.outputs.states != '[]'`,
+    );
+    expect(pass.needs).toBe('plan');
+    expect(pass['timeout-minutes']).toBe(60);
+    expect(pass.env).toEqual(DATA_ENV);
+    expect(pass.strategy).toBeUndefined();
+    expect(pass.steps[2]?.env).toEqual({
+      STATES: "${{ join(fromJSON(needs.plan.outputs.states), ',') }}",
+      CORPUS_LAW_KEY: '${{ secrets.CORPUS_KEY }}',
+    });
+    expect(pass.steps[2]?.run).toBe(
+      'pnpm run pipeline local-bodies --state "$STATES" --charters-only',
+    );
+    expect(JSON.stringify(job(local, 'local-bodies'))).not.toContain('CORPUS');
+    expect(JSON.stringify(pass)).not.toContain('NYC_LEGISTAR_TOKEN');
     // The daily schedule reaches both jobs (the legistar source is scheduled on the matrix).
     expect(admits(job(local, 'local-bodies').if, '17 3 * * *')).toBe(true);
   });
@@ -4367,11 +4406,10 @@ describe('pipeline-local.yml', () => {
       'fail-fast': false,
     });
     expect(matrix.container).toBe(PLAYWRIGHT_IMAGE);
-    // The key reaches the matrix only when the plan made it serial (D-1025 item 3).
+    // The matrix never gets the charter key, including on a failed serial pass.
     expect(matrix.env).toEqual({
       ...DATA_ENV,
       PIPELINE_BROWSER: '1',
-      CORPUS_LAW_KEY: "${{ needs.plan.outputs.corpus == 'true' && secrets.CORPUS_KEY || '' }}",
     });
     expect(matrix.steps[2]?.run).toBe(BZIP2_INSTALL);
     expect(matrix.steps[3]?.env).toEqual({
@@ -4454,8 +4492,8 @@ describe('pipeline-local.yml', () => {
         .filter((line) => line.startsWith('corpus=') || line.startsWith('parallel='))
         .join(' ');
     };
-    expect(plan('schedule', 'true', '3')).toBe('corpus=true parallel=1');
-    expect(plan('workflow_dispatch', 'true', '7')).toBe('corpus=true parallel=1');
+    expect(plan('schedule', 'true', '3')).toBe('corpus=true parallel=4');
+    expect(plan('workflow_dispatch', 'true', '7')).toBe('corpus=true parallel=4');
     expect(plan('schedule', 'true', '7')).toBe('corpus=false parallel=4');
     expect(plan('schedule', 'false', '3')).toBe('corpus=false parallel=4');
     expect(plan('workflow_dispatch', '', '1')).toBe('corpus=false parallel=4');

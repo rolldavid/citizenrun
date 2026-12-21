@@ -15,6 +15,7 @@ import {
   deadlineReminderRow,
   followRow,
   likeRow,
+  repostRow,
   newFilingRow,
   newMoneyRow,
   newRegistrationRow,
@@ -385,6 +386,26 @@ describe('social notification builders', () => {
     } satisfies NotificationRowInput);
   });
 
+  it('a repost row', () => {
+    expect(
+      repostRow({ originalId: POST, repostId: COMMENT, actorId: ACTOR, utcDate: DAY }),
+    ).toEqual({
+      type: 'repost',
+      actorId: ACTOR,
+      target: { type: 'post', id: POST, repost_id: COMMENT },
+      groupKey: `repost:${POST}`,
+      dedupeKey: `repost:${POST}:${ACTOR}:2027-03-05`,
+      pinned: false,
+    } satisfies NotificationRowInput);
+    expect(
+      targetSchemaFor('repost').safeParse({ type: 'post', id: POST, repost_id: COMMENT }).success,
+    ).toBe(true);
+    expect(targetSchemaFor('repost').safeParse({ type: 'post', id: POST }).success).toBe(false);
+    expect(() =>
+      repostRow({ originalId: POST, repostId: 'r-1', actorId: ACTOR, utcDate: DAY }),
+    ).toThrow();
+  });
+
   it('a comment row and a reply row', () => {
     expect(commentRow({ commentId: COMMENT, postId: POST, actorId: ACTOR, utcDate: DAY })).toEqual({
       type: 'comment',
@@ -558,6 +579,7 @@ describe('social notification builders', () => {
         'public_declaration',
         'reply',
         'report_outcome',
+        'repost',
         'tag',
       ].sort(),
     );

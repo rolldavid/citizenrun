@@ -145,6 +145,9 @@ export const run = {
     mnSource: 'Minnesota Secretary of State',
     mnTownDates:
       'Some towns vote in November instead of March. Confirm election and filing dates with your town clerk.',
+    instructions: 'State election office guidance',
+    confirmEdition:
+      'Check the office and election year before using a form. Older forms may still be listed.',
     none: 'No official forms loaded for this office. Use the links in each step.',
     loadFailed: "We couldn't load the official forms.",
     make: 'Fill the form',

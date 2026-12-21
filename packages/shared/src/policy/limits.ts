@@ -22,6 +22,7 @@ export const LIMITS = {
   videoSeconds: 60, // L-limits
   tagsPerPost: 5, // L-limits
   captionChars: 2_200, // L-limits
+  repostNoteChars: 280, // L-limits
   commentChars: 1_000, // L-limits
   followListPage: 50, // L-limits
   followListMaxForOthers: 1_000, // L-limits

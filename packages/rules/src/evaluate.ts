@@ -7,10 +7,24 @@ export function evaluateFee(rule: FeeRule, office: OfficeRef): number | null {
   switch (rule.kind) {
     case 'fixed':
       return rule.cents;
-    case 'percent_of_annual_pay':
-      return office.payAnnualCents === null
-        ? null
-        : roundHalfAwayFromZero((rule.percent * office.payAnnualCents) / 100);
+    case 'percent_of_annual_pay': {
+      const pay = office.payAnnualCents;
+      if (pay === null) return null;
+      const scaled = rule.percent * pay;
+      if (rule.minimumCents === undefined) return roundHalfAwayFromZero(scaled / 100);
+      // A floor alone does not prove the amount. Require usable pay and a safe calculation.
+      if (
+        !Number.isSafeInteger(rule.minimumCents) ||
+        rule.minimumCents < 0 ||
+        !Number.isSafeInteger(pay) ||
+        pay < 0 ||
+        !Number.isFinite(rule.percent) ||
+        rule.percent <= 0 ||
+        scaled > Number.MAX_SAFE_INTEGER
+      )
+        return null;
+      return Math.max(rule.minimumCents, roundHalfAwayFromZero(scaled / 100));
+    }
     case 'none':
       // A real zero: the statute asks for no fee.
       return 0;

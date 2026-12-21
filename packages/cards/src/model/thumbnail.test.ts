@@ -192,6 +192,19 @@ describe('buildOfficeThumb', () => {
     expect(model.big).toMatchObject({ kind: 'figure', value: '$0', caption: 'unpaid' });
   });
 
+  it('a daily rate keeps its unit', () => {
+    const daily = thumbOf(
+      dataWith({
+        payKind: 'stipend',
+        payAnnualCents: null,
+        payAmountCents: 12000,
+        payPeriod: 'day',
+        fieldMeta: { payAmountCents: PROOF.high },
+      }),
+    );
+    expect(daily.big).toMatchObject({ value: '$120', caption: 'per day served' });
+  });
+
   it('per meeting and per month', () => {
     const perMeeting = thumbOf(
       dataWith({
@@ -411,6 +424,7 @@ describe('buildOfficeThumb', () => {
       'captionYear',
       'captionMonth',
       'captionMeeting',
+      'captionDay',
       'captionUnpaid',
       'captionVotes',
       'captionDays_one',
@@ -431,7 +445,7 @@ describe('buildOfficeThumb', () => {
       const bare = value.replace(/\{\{[^}]*\}\}/g, '');
       expect(canDraw(bare, 'medium'), key).toBe(true);
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(10);
+    expect(Object.keys(cards.thumb)).toHaveLength(11);
   });
 });
 

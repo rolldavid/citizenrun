@@ -529,7 +529,9 @@ jobs:
               'money-raw') p money-raw $one ;;
               'money-raw --backfill') p money-raw --backfill $one ;;
               'money-build') p money-build ;;
-              'money-bundle') p money-bundle ;;
+              # This standalone job has six hours for legacy form recovery.
+              # The chain and scheduled runs keep the smaller request budget.
+              'money-bundle') p money-bundle --form-recovery backfill ;;
               'money-state')
                 echo "$STATE" | grep -Eq '^[A-Z]{2}$' || { echo "state must be two capital letters"; exit 2; }
                 [ "$DRY_RUN" = true ] && { echo "money-state has no dry run"; exit 2; }

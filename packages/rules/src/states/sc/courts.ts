@@ -49,8 +49,8 @@ const JANUARY_2027_TEXT: IsoDate = '2027-01-01';
 const BEFORE_2027: IsoDate = '2026-12-31';
 
 const CODE = 'https://www.scstatehouse.gov/code';
-const NOMINATIONS = `${CODE}/t07c011.php`;
-const ELECTIONS = `${CODE}/t07c013.php`;
+const NOMINATIONS = `${CODE}/t07c011`;
+const ELECTIONS = `${CODE}/t07c013`;
 const CANVASS = `${CODE}/t07c017.php`;
 const PROBATE_COURTS = `${CODE}/t14c023.php`;
 
@@ -317,7 +317,10 @@ function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackO
     ),
     opensOn,
     closesTime: computed(NOON, period),
-    fee: computed({ kind: 'percent_of_annual_pay', percent: PROBATE_TERM_YEARS }, fee),
+    fee: computed(
+      { kind: 'percent_of_annual_pay', percent: PROBATE_TERM_YEARS, minimumCents: 10_000 },
+      fee,
+    ),
     whereToFile: computed(COUNTY_BOARD, PRIMARY_WHERE),
   };
 }

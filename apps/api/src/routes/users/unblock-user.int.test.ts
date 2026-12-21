@@ -1,7 +1,10 @@
 import { blocks, follows } from '@citizenrun/db';
 import {
+  captureOsEvents,
   insertBlock,
+  insertConversation,
   insertFollow,
+  insertMessage,
   insertPost,
   insertRateCounter,
   insertUser,
@@ -11,6 +14,7 @@ import {
   ErrorEnvelopeSchema,
   PostViewPageSchema,
   UnblockUserResponseSchema,
+  UnreadMessageCountsSchema,
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
@@ -243,6 +247,64 @@ describe('DELETE /v1/users/:id/block', () => {
   it('an unknown id is 404', async () => {
     const viewer = await member();
     await expectEnvelope(await unblock(UNKNOWN_ID, { auth: viewer.auth }), 'not_found');
+  });
+
+  it('unblock shows the kept conversation again and sends unread to both', async () => {
+    const { db } = testApp.deps;
+    const viewer = await member({ onboardingStep: 'done' });
+    const target = await member({ onboardingStep: 'done' });
+    const conversation = await insertConversation(db, { users: [viewer.id, target.id] });
+    await insertMessage(db, {
+      conversationId: conversation.id,
+      senderId: target.id,
+      createdAt: new Date(testApp.deps.clock.now().getTime() - MINUTE_MS),
+    });
+    const unreadOf = async (who: Signed) => {
+      const response = await testApp.request.get('/v1/messages/unread-count', { auth: who.auth });
+      expect(response.status).toBe(200);
+      return UnreadMessageCountsSchema.parse(await response.json());
+    };
+    const threadStatus = async (who: Signed) =>
+      (await testApp.request.get(`/v1/conversations/${conversation.id}`, { auth: who.auth }))
+        .status;
+    await blockByApi(viewer, target.id);
+    expect(await threadStatus(viewer)).toBe(404);
+    expect(await unreadOf(viewer)).toEqual({ messages: 0, requests: 0 });
+    const capture = await captureOsEvents(db);
+    try {
+      expect((await unblock(target.id, { auth: viewer.auth })).status).toBe(200);
+      await capture.flush();
+      expect(capture.events).toEqual([
+        { u: viewer.id, t: 'unread' },
+        { u: target.id, t: 'unread' },
+      ]);
+    } finally {
+      await capture.stop();
+    }
+    expect(await threadStatus(viewer)).toBe(200);
+    expect(await threadStatus(target)).toBe(200);
+    expect(await unreadOf(viewer)).toEqual({ messages: 1, requests: 0 });
+  });
+
+  it('a repeat unblock sends nothing', async () => {
+    const { db } = testApp.deps;
+    const viewer = await member();
+    const target = await member();
+    await insertBlock(db, { blockerId: viewer.id, blockedId: target.id });
+    expect((await unblock(target.id, { auth: viewer.auth })).status).toBe(200);
+    const capture = await captureOsEvents(db);
+    try {
+      for (let call = 0; call < 2; call += 1) {
+        expect((await unblock(target.id, { auth: viewer.auth })).status).toBe(200);
+      }
+      // A block by the other side is not the viewer's to remove: still nothing.
+      await insertBlock(db, { blockerId: target.id, blockedId: viewer.id });
+      expect((await unblock(target.id, { auth: viewer.auth })).status).toBe(200);
+      await capture.flush();
+      expect(capture.events).toEqual([]);
+    } finally {
+      await capture.stop();
+    }
   });
 
   it('unblocking a suspended or deleting user works', async () => {

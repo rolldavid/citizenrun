@@ -12,6 +12,7 @@ import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 
+import { filingInstructions } from './filing-instructions';
 import { presentFormRow } from './present-run-plan';
 import type { PresentCtx } from './present-run-plan';
 import { ROWS } from './run-plan-parts';
@@ -96,6 +97,7 @@ export function FormRow({ entry, t, ctx, form, idPrefix, onFill }: FormRowProps)
  */
 export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   const { forms } = data;
+  const instructions = filingInstructions(data);
   const source = officialFilingLink(data.declaration, data.plan);
   const showSource =
     source &&
@@ -123,11 +125,12 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
       />
     );
   } else if (forms.length === 0) {
-    body = showSource ? null : (
-      <GroupCard>
-        <Text role="body">{t('run:forms.none')}</Text>
-      </GroupCard>
-    );
+    body =
+      showSource || instructions ? null : (
+        <GroupCard>
+          <Text role="body">{t('run:forms.none')}</Text>
+        </GroupCard>
+      );
   } else {
     body = (
       <View style={ROWS}>
@@ -164,6 +167,18 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
           <GroupCard>
             <Text role="body">{t('run:forms.mnTownDates')}</Text>
           </GroupCard>
+        ) : null}
+        {instructions ? (
+          <ListRow
+            form="floating"
+            title={t('run:forms.instructions')}
+            subtitle={t('run:forms.confirmEdition')}
+            trailing={{ kind: 'chevron' }}
+            onPress={() => {
+              data.onOpenSource(instructions);
+            }}
+            testID="run.filing-instructions"
+          />
         ) : null}
         {body}
       </View>

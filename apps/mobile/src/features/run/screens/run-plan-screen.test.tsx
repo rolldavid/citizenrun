@@ -608,6 +608,68 @@ describe('RunPlanScreenView', () => {
     expect(onRetryForms).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['AK', 'www.elections.alaska.gov'],
+    ['CT', 'portal.ct.gov'],
+    ['NM', 'www.sos.nm.gov'],
+    ['UT', 'vote.utah.gov'],
+    ['VT', 'sos.vermont.gov'],
+    ['WV', 'sos.wv.gov'],
+  ] as const)(
+    'opens %s election instructions on request without offering an old blank',
+    (state, host) => {
+      const data = planOf(fixtures.runPlanOpen);
+      const { office } = data.declaration;
+      if (!data.plan.election) throw Error('Missing election');
+      const election = { ...data.plan.election, electionDate: '2028-11-07' };
+      const declaration = {
+        ...data.declaration,
+        office: {
+          ...office,
+          state,
+          officeTypeId: 'state-house',
+          jurisdiction: { ...office.jurisdiction, state, kind: 'state' as const },
+        },
+      };
+      const plan = { ...data.plan, state, election };
+      const onOpenSource = vi.fn();
+      const onOpenForm = vi.fn();
+      const show = (over: Partial<PlanData>) =>
+        draw(
+          planWith(fixtures.runPlanOpen, {
+            declaration,
+            plan,
+            onOpenSource,
+            onOpenForm,
+            forms: [],
+            ...over,
+          }),
+        );
+      show({});
+      expect(screen.getByText(english('run:forms.confirmEdition'))).toBeTruthy();
+      expect(screen.queryByText(english('run:forms.none'))).toBeNull();
+      expect(onOpenSource).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('run.filing-instructions'));
+      expect(onOpenSource).toHaveBeenCalledWith(
+        expect.stringMatching('^https://' + host.replaceAll('.', '[.]') + '/'),
+      );
+      expect(onOpenForm).not.toHaveBeenCalled();
+      show({ forms: data.forms });
+      expect(screen.getByTestId('run.filing-instructions')).toBeTruthy();
+      expect(screen.getByTestId(`run.form-${DECLARATION_FORM}-fill`)).toBeTruthy();
+      show({ plan: { ...plan, state: 'NC' } });
+      expect(screen.queryByTestId('run.filing-instructions')).toBeNull();
+      show({ plan: { ...plan, election: { ...election, electionDate: '2026-11-03' } } });
+      expect(screen.queryByTestId('run.filing-instructions')).toBeNull();
+      if (state !== 'NM') {
+        show({
+          declaration: { ...declaration, office: { ...declaration.office, officeTypeId: 'mayor' } },
+        });
+        expect(screen.queryByTestId('run.filing-instructions')).toBeNull();
+      }
+    },
+  );
+
   it('opens the Minnesota affidavit only on request, independently of any hosted forms', () => {
     const data = planOf(fixtures.runPlanOpen);
     const { office } = data.declaration;

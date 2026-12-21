@@ -252,6 +252,63 @@ export async function removeMessage(tx: Tx, messageId: string): Promise<{ change
   return { changed: true };
 }
 
+/** J-legal.hold (04 step 5, D-281) only: one message with its stored body, removed or not, and the facts the hold needs. */
+export async function readMessageForLegalHold(
+  tx: Tx,
+  messageId: string,
+): Promise<{
+  id: string;
+  conversationId: string;
+  senderId: string;
+  otherId: string;
+  body: string | null;
+  status: StoredMessageStatus;
+  deletedAt: Date | null;
+  mediaKey: string | null;
+  media: MessageMediaJson | null;
+  uploadId: string | null;
+} | null> {
+  // Unmasked, with the row locked: the hold removes the message and then snapshots this body.
+  // index: messages_pkey, conversations_pkey
+  const rows = await tx.execute<{
+    id: string;
+    conversation_id: string;
+    sender_id: string;
+    body: string | null;
+    status: StoredMessageStatus;
+    deleted_at: PgInstant | null;
+    media_key: string | null;
+    media: MessageMediaJson | null;
+    upload_id: string | null;
+    other_id: string;
+  }>(
+    sql`select m.id, m.conversation_id, m.sender_id, m.body, m.status, m.deleted_at, m.media_key,
+          m.media, m.upload_id,
+          case when c.user_a = m.sender_id then c.user_b else c.user_a end as other_id
+        from messages m
+        join conversations c on c.id = m.conversation_id
+        where m.id = ${messageId}::uuid
+        for update of m`,
+    'objects',
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    return null;
+  }
+  return {
+    id: row.id,
+    conversationId: row.conversation_id,
+    senderId: row.sender_id,
+    otherId: row.other_id,
+    body: row.body,
+    status: row.status,
+    deletedAt: toDateOrNull(row.deleted_at),
+    mediaKey: row.media_key,
+    media: row.media,
+    uploadId: row.upload_id,
+  };
+}
+
 /** The admin restore: clears deleted_at while body or media is still stored; recomputes last_preview when it is the conversation's last message. False when the content was already purged. */
 export async function restoreMessage(tx: Tx, messageId: string): Promise<{ changed: boolean }> {
   const rows = await tx.execute<{

@@ -224,7 +224,9 @@
   ballot_line: null
   source_url: https://sos.wv.gov/media/415/download?inline
   field_map: null
+# Form C-8 specifies the 2026 general election and an August 3 filing date.
 - id: wv-nomination-by-convention
+  past_sha256: 9a1fcc133fefccaa330eb8c9cfe52fbe15b5a1f28759b06b40db028b34148a93
   kind: other
   title: Nomination by Convention
   office_types: null

@@ -579,3 +579,58 @@ describe('result-derived cycles (D-942)', () => {
     });
   });
 });
+
+describe('Louisiana statutory qualifying fee evidence', () => {
+  it('uses the 2027 revised calendar and the fall holiday adjustment text', () => {
+    const rows = laRules.contests({ office: GOVERNOR, year: 2027 });
+    const primaryDay = rows.find((c) => c.kind === 'primary');
+    expect(primaryDay?.date).toBe('2027-10-09');
+    expect(primaryDay?.dateCitation.quote).toContain('the same day of the preceding week');
+    expect(primaryDay?.dateCitation.quote).toContain('Sukkot');
+    expect(primaryDay?.dateCitation.quote.length).toBeLessThanOrEqual(2000);
+  });
+
+  function primary(ref: OfficeRef, year: number) {
+    const contest = laRules.contests({ office: ref, year }).find((c) => c.kind === 'primary');
+    if (!contest) throw new Error('primary fixture missing');
+    return laRules.filingTracks({ office: ref, contest })[0];
+  }
+  it.each([
+    ['county', 'coroner', '22001'],
+    ['city', 'ebr-coroner', '22033'],
+    ['city', 'lafayette-coroner', '22055'],
+  ] as const)(
+    'limits the parochial rate to %s %s',
+    (jurisdictionKind, templateKey, countyGeoid) => {
+      const ref = office('county-row-other', 'la_gubernatorial', 'la_qualifying', {
+        templateKey,
+        countyGeoid,
+        jurisdictionKind,
+      });
+      const row = primary(ref, 2027);
+      expect(row?.fee?.value).toEqual({ kind: 'fixed', cents: 25000 });
+      expect(row?.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 400 });
+      expect(row?.signatures).toBeNull();
+      expect(row?.opensOn?.value).toBe('2027-08-03');
+      expect(row?.closesOn.value).toBe('2027-08-05');
+      expect(primary({ ...ref, templateKey: 'different' }, 2027)?.fee).toBeNull();
+      expect(primary({ ...ref, countyGeoid: null }, 2027)?.alternatives).toEqual([]);
+      expect(primary(ref, 2023)?.fee).toBeNull();
+    },
+  );
+
+  it.each([
+    [office('state-house', 'la_gubernatorial', 'la_qualifying'), 2027, 25000],
+    [office('state-senate', 'la_gubernatorial', 'la_qualifying'), 2027, 32500],
+    [US_SENATE, 2028, 352500],
+    [BESE, 2027, 62500],
+  ] as const)('keeps the intervening paragraphs with the sign fee', (ref, year, cents) => {
+    const fee = primary(ref, year)?.fee;
+    expect(fee?.value).toEqual({ kind: 'fixed', cents });
+    expect(fee?.citation.quote).toContain('(3) For municipal candidates');
+    expect(fee?.citation.quote).toContain('(4) For candidates for membership');
+    expect(fee?.citation.quote).toContain('(5) All candidates other than');
+    expect(fee?.citation.quote.length).toBeLessThanOrEqual(2000);
+    expect(fee?.citation.citation).toContain('party charges');
+  });
+});

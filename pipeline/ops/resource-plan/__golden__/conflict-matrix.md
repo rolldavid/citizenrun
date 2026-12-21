@@ -14,7 +14,7 @@ Schedule overlaps are counted over the 52 weeks from
 | Resource | Kind | Scope | Shared | Writers |
 | --- | --- | --- | --- | --- |
 | ai-ledger | budget_ledger | global | the AI budget ledger and queue | pipeline-ai-collect.yml#ai-collect<br>pipeline-ai-submit.yml#ai-calibrate<br>pipeline-ai-submit.yml#ai-submit<br>pipeline-ai-submit.yml#ai-submit-urgent<br>pipeline-ai-submit.yml#phrases-draft<br>pipeline-ai-submit.yml#spike-labels<br>pipeline-ai-submit.yml#summary-measure |
-| corpus-law-ledger | budget_ledger | global | the month's Corpus Law call ledger, read then written with no condition | pipeline-crawl.yml#collect<br>pipeline-local.yml#local-bodies |
+| corpus-law-ledger | budget_ledger | global | the month's Corpus Law call ledger, read then written with no condition | pipeline-crawl.yml#collect<br>pipeline-local.yml#charters |
 | fec-api-key | provider_budget | global | the FEC key's 1,000 requests an hour, paced in each process alone | pipeline-base.yml#finance-links<br>pipeline-base.yml#people<br>pipeline-filings.yml#national<br>pipeline-money.yml#daily<br>pipeline-money.yml#dispatch<br>pipeline-money.yml#weekly<br>pipeline-results.yml#money<br>pipeline-results.yml#spike-fec-selftest |
 | pipeline-crawl-state | state_store | state | a state's crawl pages and body discovery output | pipeline-crawl.yml#bodies<br>pipeline-crawl.yml#crawl |
 | pipeline-results-state | state_store | state | a state's stored results exports, contests and results output | pipeline-ops.yml#results-rekey<br>pipeline-results.yml#browser-exports<br>pipeline-results.yml#history<br>pipeline-results.yml#results |
@@ -56,8 +56,8 @@ Schedule overlaps are counted over the 52 weeks from
 | ai-ledger | pipeline-ai-submit.yml#spike-labels | pipeline-ai-submit.yml#summary-measure | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#summary-measure | (itself) | shared_job_group | serialized |  |  |
 | corpus-law-ledger | pipeline-crawl.yml#collect | (itself) | one_shard | serialized |  |  |
-| corpus-law-ledger | pipeline-crawl.yml#collect | pipeline-local.yml#local-bodies | separate_groups | dispatcher |  |  |
-| corpus-law-ledger | pipeline-local.yml#local-bodies | (itself) | planned_serial | serialized |  |  |
+| corpus-law-ledger | pipeline-crawl.yml#collect | pipeline-local.yml#charters | separate_groups | dispatcher |  |  |
+| corpus-law-ledger | pipeline-local.yml#charters | (itself) | run_group | serialized |  |  |
 | fec-api-key | pipeline-base.yml#finance-links | (itself) | matrix_parallel | unsafe |  |  |
 | fec-api-key | pipeline-base.yml#finance-links | pipeline-base.yml#people | run_group | serialized |  |  |
 | fec-api-key | pipeline-base.yml#finance-links | pipeline-filings.yml#national | schedule_overlap | unsafe | 2027-01-04T08:29:00.000Z | 364 |

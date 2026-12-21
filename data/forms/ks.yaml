@@ -5,6 +5,9 @@
 # office: the declaration is completed with the filing officer when the fee is paid (K.S.A.
 # 25-205), and city, school and special district candidates file with the county election officer.
 # Statewide candidates file the appointment of treasurer online (K.S.A. 25-4148), with no paper form.
+# PP, DAP and GP seek party nomination at a primary (K.S.A. 25-202,
+# 25-205). Match the primary lines in the Kansas calendar. Committee
+# declarations use a party-specific office with no party on the election.
 - id: ks-primary-nomination-petition
   kind: petition
   title: Kansas Primary Nomination Petition (PP)
@@ -27,7 +30,7 @@
     - township-board
     - township-officer
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://sos.ks.gov/forms/Elections/PP.pdf
   field_map: null
 - id: ks-primary-nomination-petition-district-attorney
@@ -36,7 +39,7 @@
   office_types:
     - district-attorney
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://sos.ks.gov/forms/Elections/DAP.pdf
   field_map: null
 - id: ks-primary-nomination-petition-governor
@@ -46,7 +49,7 @@
     - governor
     - statewide-executive-other
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://sos.ks.gov/forms/Elections/GP.pdf
   field_map: null
 - id: ks-independent-nomination-petition

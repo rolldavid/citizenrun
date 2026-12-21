@@ -27,6 +27,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { statutePage } from './statutes.ts';
 
 const STATE = 'WI';
 
@@ -70,7 +71,11 @@ function cite(citation: string, sourceUrl: string, quote: string): Citation {
 
 /** `Wis. Stat. 8.15 (6) (d)` from section `8.15` and the rest ` (6) (d)`. */
 function statute(section: string, rest: string, quote: string): Citation {
-  return cite(`Wis. Stat. ${section}${rest}`, `${STATUTE}/${section.replace('.', '/')}`, quote);
+  return cite(
+    `Wis. Stat. ${section}${rest}`,
+    statutePage(section, `${STATUTE}/${section.replace('.', '/')}`),
+    quote,
+  );
 }
 
 const PRIMARY_DAY = statute(
@@ -406,7 +411,7 @@ type Note = NonNullable<RunPlanTemplateStep['note']>;
 function note(section: string, rest: string, quote: string): Note {
   return {
     quote,
-    sourceUrl: `${STATUTE}/${section.replace('.', '/')}`,
+    sourceUrl: statutePage(section, `${STATUTE}/${section.replace('.', '/')}`),
     ruleCitation: `Wis. Stat. ${section}${rest}`,
   };
 }

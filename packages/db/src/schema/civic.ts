@@ -153,7 +153,10 @@ export const offices = pgTable(
       'offices_pay_kind_check',
       sql`${table.payKind} in ('salary', 'stipend', 'per_meeting', 'none')`,
     ),
-    check('offices_pay_period_check', sql`${table.payPeriod} in ('year', 'month', 'meeting')`),
+    check(
+      'offices_pay_period_check',
+      sql`${table.payPeriod} in ('year', 'month', 'meeting', 'day')`,
+    ),
     check(
       'offices_pay_max_period_check',
       sql`${table.payMaxPeriod} in ('meeting', 'day', 'month', 'year')`,

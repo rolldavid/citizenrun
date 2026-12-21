@@ -364,3 +364,24 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: school-board-attendance-limit
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: '^(?:(?:county|independent)-board-of-education|jefferson-county-board-of-education-division-[1-5])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 15000
+      period: day
+      annual_cap_cents: 600000
+      source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406
+      quote: 'Members of boards of education shall receive no salaries, but members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses. Members shall receive this same per diem for training required by KRS 160.180. In no case shall the expenses incurred within the district or per diem of any member exceed six thousand dollars ($6,000) in any calendar year.'
+      citation: 'KRS 160.280(1), effective July 1, 2019. Meeting-day per diem is optional. Required training pays the same daily rate. The calendar-year limit also covers in-district expenses.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'No salary. A meeting allowance depends on attendance and local payment. The required training rate does not establish how many days a member will serve.'

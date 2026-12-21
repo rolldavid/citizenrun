@@ -15,6 +15,7 @@ import {
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
+  repostRow,
   tagRow,
 } from '@citizenrun/db';
 import type { NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
@@ -40,6 +41,7 @@ type AdminAlertEvent = Extract<NotifyEventPayload, { event: 'admin_alert' }>;
 type LikeEvent = Extract<NotifyEventPayload, { event: 'like' }>;
 type CommentLiveEvent = Extract<NotifyEventPayload, { event: 'comment_live' }>;
 type FollowEvent = Extract<NotifyEventPayload, { event: 'follow' }>;
+type RepostEvent = Extract<NotifyEventPayload, { event: 'repost' }>;
 type PostLiveEvent = Extract<NotifyEventPayload, { event: 'post_live' }>;
 type ReportDecidedEvent = Extract<NotifyEventPayload, { event: 'report_decided' }>;
 type NewCandidacyEvent = Extract<NotifyEventPayload, { event: 'new_candidacy' }>;
@@ -542,6 +544,51 @@ async function follow(payload: FollowEvent, ctx: JobContext, now: Date): Promise
   const row = followRow({
     recipientId: payload.targetId,
     actorId: payload.followerId,
+    utcDate: utcDateOf(now),
+  });
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+type RepostSubject = {
+  author_id: string;
+  repost_of: string | null;
+  status: string;
+  original_status: string | null;
+  original_author: string | null;
+};
+
+// A live repost tells the original's author, in one grouped entry per original and day.
+async function repost(payload: RepostEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { event } = payload;
+  // index: posts_pkey (twice)
+  const [subject] = await ctx.db.execute<RepostSubject>(
+    sql`select r.author_id, r.repost_of, r.status,
+               o.status as original_status, o.author_id as original_author
+        from posts r left join posts o on o.id = r.repost_of
+        where r.id = ${payload.repostId}::uuid`,
+    'objects',
+  );
+  if (subject === undefined || subject.repost_of === null || subject.original_author === null) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (subject.status !== 'live' || subject.original_status !== 'live') {
+    drop(ctx, event, 'not_live');
+    return;
+  }
+  const recipient = await socialRecipient(ctx.db, {
+    actorId: subject.author_id,
+    recipientId: subject.original_author,
+  });
+  if (recipient === null) {
+    drop(ctx, event, 'no_recipient');
+    return;
+  }
+  const row = repostRow({
+    originalId: subject.repost_of,
+    repostId: payload.repostId,
+    actorId: subject.author_id,
     utcDate: utcDateOf(now),
   });
   const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
@@ -1121,9 +1168,7 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
       case 'new_money':
         return newMoney(payload, ctx);
       case 'repost':
-        // Reposts are not written yet.
-        ctx.log.warn('notify.event.unsupported', { notifyEvent: payload.event });
-        return;
+        return repost(payload, ctx, now);
       default:
         return assertNever(payload);
     }

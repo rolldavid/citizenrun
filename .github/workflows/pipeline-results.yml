@@ -238,6 +238,12 @@ jobs:
         run: pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"
       - name: Results from the year
         run: pnpm run pipeline results --state "$STATE" --part all --from "$FROM_YEAR"
+      # CA has reviewed archive headings with no candidate rows. The first
+      # inventory prepares the resolver. Read the newly stored reports before
+      # expansion, without rerunning the election or browser collectors.
+      - name: Include newly stored California contest headings
+        if: matrix.state == 'CA'
+        run: pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"
 
   # The states whose results readers press their exports in a browser session (North Dakota's
   # WebForms export, D-1005) read them here, in the Playwright container with the browser on: the

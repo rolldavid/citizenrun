@@ -208,6 +208,7 @@ export const GroupedPushTypeSchema = z.enum([
   'like',
   'comment',
   'reply',
+  'repost',
   'follow',
   'tag',
   'public_declaration',

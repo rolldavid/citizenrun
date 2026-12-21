@@ -1,8 +1,9 @@
-// The 2026 Florida Statutes, ss. 99.021 and 99.061. These reviewed instructions
+// The 2026 Florida Statutes, ss. 99.021, 99.061, 99.092 and 99.0955. These reviewed instructions
 // cover chapter 99 qualifying only. Judicial and school board filings use ch. 105.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type { Computed, IsoDate } from '../../types.ts';
+import { statute } from './statutes.ts';
 
 const REVIEWED: IsoDate = '2026-12-20';
 const SECTION = 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=';
@@ -81,6 +82,17 @@ export function chapter99Plan(
         'A write-in candidate is not entitled to have his or her name printed on any ballot; however, space for the write-in candidate’s name to be written in must be provided on the general election ballot.',
     };
   } else {
+    // The payment step is conditional on a known amount. Keep the fee basis
+    // visible when choosing a congressional ballot line without pricing it.
+    notes.choose_ballot_line = {
+      sourceUrl: statute('99.092'),
+      ruleCitation:
+        filing === 'party_primary'
+          ? 's. 99.092(1), F.S. Unless qualifying by petition, check the 3% filing fee, 1% election assessment and any 2% party assessment with the filing officer.'
+          : 'ss. 99.092(1), 99.0955(2), F.S. Unless qualifying by petition, check the 3% filing fee and 1% election assessment with the filing officer.',
+      quote:
+        'The annual salary of the office for purposes of computing the filing fee, election assessment, and party assessment shall be computed by multiplying 12 times the monthly salary, excluding any special qualification pay, authorized for such office as of July 1 immediately preceding the first day of qualifying.',
+    };
     notes.check_eligibility = {
       sourceUrl: QUALIFY,
       ruleCitation:

@@ -131,6 +131,7 @@ import { topicLabelChanges, topicLinesQueueOpen } from './topics.ts';
 import type { TopicQueueFile } from './topics.ts';
 import { CATEGORIES_STAGE, donorCategoryRows } from './categories/build.ts';
 import { StatusCacheSchema } from './types.ts';
+import { MANUAL_FORM_LIMIT, recoverFilingForms } from './filing-form-recovery.ts';
 import type { BMoneyPersonCycle, FilingFact, RawCheckLine } from './types.ts';
 import { personCyclesByKey, refreshWinBenchmark } from './win-benchmarks.ts';
 import { BMoneyWinBenchmarkSchema } from '@citizenrun/shared/kinds';
@@ -159,6 +160,8 @@ export const LastBundleSchema = z.strictObject({
 export type LastBundle = z.infer<typeof LastBundleSchema>;
 
 export type MoneyBundleOptions = {
+  /** Reserve a standalone manual run for missing form identities on old FEC headers. */
+  readonly backfillForms?: boolean;
   /** The workflow's `--exports-dir`: a folder laid out as `record-reports/` and `record-overrides/`; null reads the home only. */
   readonly exportsDir: string | null;
   /** The folder `--artifact-dir` names; null writes no promotion artifact. */
@@ -805,9 +808,17 @@ export async function runMoneyBundle(
   // over the federal rows (the federal scope with its category split) with each carried state's
   // rows after them.
   const built = withStateRows(withCategorySplit(funding.rows, categories?.split ?? null), states);
+  const recovered = await recoverFilingForms(
+    ctx,
+    funding.facts,
+    citedFileNumbers({ receipts: built.money_receipts, filers: built.money_filers }),
+    opts.backfillForms ? MANUAL_FORM_LIMIT : undefined,
+  );
+  if (!recovered.complete)
+    return refused(ctx, 'unresolved_filing_forms', JSON.stringify(recovered.counts));
   const prepared = await prepare(
     ctx,
-    { rows: built, facts: funding.facts },
+    { rows: built, facts: recovered.rows },
     topics,
     previous,
     raw.lines,

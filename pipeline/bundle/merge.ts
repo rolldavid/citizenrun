@@ -41,6 +41,7 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
+import { excludesBodyRate, excludesLocalRate } from '../pay/local-rate.ts';
 import { membershipOnly } from '../pay/board-service.ts';
 import { cachedPayInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
@@ -225,6 +226,28 @@ function dropPlaceholderValues(
   });
 }
 
+// The amount, period and kind share a proof on governing-body pages. Exclude
+// unsupported groups before they can displace an independent verified rate.
+function* currentFacts(facts: readonly Fact[], dropped?: Dropped): Generator<Fact> {
+  for (const fact of facts) {
+    if (
+      fact.table === 'offices' &&
+      (fact.origin === 's09-local' || fact.origin === 's06-extract') &&
+      (fact.field === 'pay_amount_cents' ||
+        fact.field === 'pay_annual_cents' ||
+        fact.field === 'pay_period' ||
+        fact.field === 'pay_kind') &&
+      (fact.evidence.kind === 'page' || fact.evidence.kind === 'scanned') &&
+      (excludesLocalRate(fact.evidence.quote) ||
+        (fact.origin === 's09-local' && excludesBodyRate(fact.evidence.quote)))
+    ) {
+      if (dropped) count(dropped, 'local_rate_unsupported');
+      continue;
+    }
+    yield fact;
+  }
+}
+
 /**
  * For each row and field with at least one fact: the facts' evidence plus the owning stage's
  * value as evidence (when not null), resolved by PIPE-confidence. `conflicts` counts the fields
@@ -240,7 +263,9 @@ export function mergeFacts(
   // A successful stage can be reused after its fiscal year has closed. Remove its
   // expired rates before resolving any independent evidence for those fields.
   const today = now.toISOString().slice(0, 10);
-  const grouped = groupFacts(facts);
+  const daily = new Map<string, BOffice>();
+  const dropped: Dropped = {};
+  const grouped = groupFacts(currentFacts(facts, dropped));
   const currentOffices = rows.offices.map((office) => {
     // A district-specific payment may be for additional duties. Withhold the
     // membership-only default as a group, even for a nonannual local payment.
@@ -263,7 +288,10 @@ export function mergeFacts(
           office.office_type_id,
         ),
     );
-    if (expired.length === 0) return office;
+    if (expired.length === 0) {
+      if (office.pay_period === 'day') daily.set(office.source_key, office);
+      return office;
+    }
     const current = { ...office, field_meta: withoutMeta(office.field_meta, expired) };
     for (const field of expired) current[field] = null;
     return current;
@@ -314,7 +342,30 @@ export function mergeFacts(
   const holders = mergeHolderFacts(rows.officeholders, grouped, now);
   out.officeholders = holders.rows;
   conflicts += holders.conflicts;
-  const dropped: Dropped = {};
+  // A local fact can win a single field. Never combine its amount with a register's
+  // daily period or its annual figure with a stipend. Retain the register history.
+  if (daily.size) {
+    out.offices = out.offices.map((office) => {
+      const prior = daily.get(office.source_key);
+      if (!prior) return office;
+      const fields = ['pay_period', 'pay_kind', 'pay_amount_cents', 'pay_annual_cents'] as const;
+      if (fields.every((field) => office[field] === prior[field])) return office;
+      const proof = prior.field_meta['pay_amount_cents'];
+      const mixed = fields.filter((field) => {
+        const merged = office.field_meta[field];
+        return (
+          office[field] !== null &&
+          merged?.source_url === proof?.source_url &&
+          merged?.quote === proof?.quote
+        );
+      });
+      if (!mixed.length) return office;
+      count(dropped, 'daily_pay_mixed_proofs');
+      const safe = { ...office, field_meta: withoutMeta(office.field_meta, mixed) };
+      for (const field of mixed) safe[field] = null;
+      return safe;
+    });
+  }
   out.offices = dropPlaceholderValues(out.offices, facts, origins, dropped);
   return { rows: out, conflicts, dropped };
 }
@@ -442,7 +493,8 @@ export function freshenRows(
   now: Date,
   settled: readonly string[] = [],
 ): AssembledRows {
-  const merged = new Set([...facts.map((fact) => factKey(fact)), ...settled]);
+  const merged = new Set(settled);
+  for (const fact of currentFacts(facts)) merged.add(factKey(fact));
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
     (out as Record<MetaTable, unknown[]>)[table] = rows[table].map((row) => ({
@@ -525,7 +577,11 @@ function dropOfficeValues(
     if (failure === null) break;
     drop(
       failure.check,
-      failure.check === 'pay_per_meeting' ? ['pay_amount_cents'] : ['pay_annual_cents'],
+      failure.check === 'pay_per_day'
+        ? ['pay_amount_cents', 'pay_period', 'pay_kind']
+        : failure.check === 'pay_per_meeting'
+          ? ['pay_amount_cents']
+          : ['pay_annual_cents'],
     );
   }
   if (row.filing_fee_cents !== null) {
