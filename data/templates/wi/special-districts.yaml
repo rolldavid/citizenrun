@@ -130,6 +130,8 @@ special_districts:
           quote: 'Three electors or owners of property within the district elected by secret ballot by the qualified electors and property owners within the district, for staggered 3-year terms.'
           citation: 'Wis. Stat. 33.28(2)(c)'
         term_limit_terms: null
+        # No section of subchapter IV says when an elected commissioner's term begins; the election
+        # is at an annual meeting each district schedules (33.30(1)): not known yet.
         term_start: null
         retention: null
         schedule: 'wi_district_annual_meeting'
@@ -137,7 +139,20 @@ special_districts:
         # Elected by secret ballot at the annual meeting, with no party on the ballot read: not
         # known yet.
         partisan: null
-        powers: []
+        # D-942: the board adopts the district's lake protection plans (33.29(1)(d)); it levies
+        # special assessments for projects the annual or a special meeting approved (33.32(1)), while
+        # the general tax is voted by the annual meeting itself (33.30(4)(a)).
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.29'
+            quote: 'Adopting and carrying out lake protection and rehabilitation plans and obtaining any necessary permits therefor;'
+            citation: 'Wis. Stat. 33.29(1)(d)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.32'
+            quote: 'Special assessments for the purpose of carrying out district protection and rehabilitation projects, or for other lake management or sanitary service activities undertaken by the district, may be levied by the commissioners as an exercise of the district’s police powers in the following manner:'
+            citation: 'Wis. Stat. 33.32(1)'
         # 33.28(5): expenses plus such compensation as the annual meeting establishes.
         pay:
           local: true
