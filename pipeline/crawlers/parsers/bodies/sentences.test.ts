@@ -349,5 +349,113 @@ describe('sentences', () => {
       'The Board meets at 9:00 a.m. on the first Tue. of each month.',
       'Agendas are posted online.',
     ]);
+    expect(
+      sentencesOf(
+        'Regular meetings are held at 7:00 p.m. Mondays at City Hall. The Planning Commission meets on Thursday.',
+      ),
+    ).toEqual([
+      'Regular meetings are held at 7:00 p.m. Mondays at City Hall.',
+      'The Planning Commission meets on Thursday.',
+    ]);
+  });
+
+  it('reads adjacent-line meeting times, Township/School Committee meetings, and expanded pay clauses safely', () => {
+    // Split line between schedule and time.
+    const splitHtml =
+      '<main><p>Regular meetings are held on the first and third Monday of each month<br>at 6:30 p.m. in the Council Chambers.</p></main>';
+    const splitRead = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: splitHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(splitRead.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(splitRead)).toBe(true);
+
+    // Adjacent time sentence after schedule sentence.
+    const followRead = page(
+      'The Board of Supervisors meets on the second Tuesday of each month. Meetings begin at 7:00 p.m.',
+      'meetings',
+    );
+    expect(only(followRead.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+
+    // Does NOT attach unrelated office hours or irregular/other-body sentences.
+    expect(
+      only(
+        page(
+          'Meetings are held monthly. Office hours are Monday through Friday, 8:00 a.m. to 5:00 p.m.',
+        ).findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+    expect(
+      only(
+        page(
+          'Regular meetings are held the 1st Tuesday of each month. A special meeting will be held at 5:00 p.m.',
+        ).findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+    expect(
+      only(
+        page(
+          'Regular meetings are held the 1st Tuesday of each month. The Planning Commission meets at 6:00 p.m.',
+        ).findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+
+    // Does not double-count meeting_no_time on a single regular meeting sentence.
+    expect(page('Regular meetings are held monthly.').counts['meeting_no_time']).toBe(1);
+
+    // Township Committee & School Committee meetings and pay are read; advisory committees stay blocked.
+    expect(
+      only(
+        page('The Township Committee meets on the 1st & 3rd Tuesday of each month at 7:00 p.m.')
+          .findings,
+        'meeting_times',
+      ),
+    ).toEqual([{ value: ['evenings'], target: 'members' }]);
+    expect(
+      only(
+        page('The Finance Committee meets on the 1st Tuesday of each month at 7:00 p.m.').findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+
+    // Expanded pay clauses: Councilmembers, Aldermen, Legislators, Township Committee members, comma-separated subjects.
+    const multiPay = page(
+      'The Mayor receives $12,000 per year and Councilmembers receive $4,800 per year.',
+    );
+    expect(
+      multiPay.findings
+        .filter((f) => f.field === 'pay_amount')
+        .map((f) => ({ target: f.target, value: f.value })),
+    ).toEqual([
+      { target: 'mayor', value: 1200000 },
+      { target: 'members', value: 480000 },
+    ]);
+
+    const commaPay = page('The Mayor receives $10,000 per year, Aldermen receive $3,600 per year.');
+    expect(
+      commaPay.findings
+        .filter((f) => f.field === 'pay_amount')
+        .map((f) => ({ target: f.target, value: f.value })),
+    ).toEqual([
+      { target: 'mayor', value: 1000000 },
+      { target: 'members', value: 360000 },
+    ]);
+
+    const njCommitteePay = page('Township Committee members receive $5,000 per year.');
+    expect(only(njCommitteePay.findings, 'pay_amount')).toEqual([
+      { target: 'members', value: 500000 },
+    ]);
+    expect(
+      only(page('Advisory committee members receive $500 per year.').findings, 'pay_amount'),
+    ).toEqual([]);
   });
 });

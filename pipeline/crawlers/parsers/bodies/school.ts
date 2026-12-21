@@ -27,7 +27,7 @@ const expiry = new RegExp(
 );
 const tableHeader =
   /^(?:(?:school |governing )?board members?|school committee members?|trustees?|directors?) \| (?:current )?term (?:expires?|ends?|expiration)$/i;
-const HONORIFIC = /^(?:Mr|Mrs|Ms|Dr)\. /u;
+const HONORIFIC = /^(?:Mr|Mrs|Ms|Mx|Dr|Rev|Hon|Prof)\.? /u;
 const end =
   /^(?:(?:school )?board (?:of education )?(?:meetings?|policies|agendas?|minutes|contact|documents?|resources|committees?|calendar|goals|schedule|information|members? contact|packets|links|news)|contact|meetings?|minutes|agendas?|policies|quick links|related links|find us|stay connected|useful links|district office|administration|back to top|copyright|our mission|regular meetings|the (?:school )?board (?:of education )?meets)\b/i;
 
@@ -37,9 +37,10 @@ function named(v: string) {
     v.length > 90 ||
     status.test(v) ||
     rejected.test(v) ||
-    !/^[\p{Lu}][\p{L}. ’'-]+$/u.test(v)
+    !/^[\p{Lu}][\p{L}. ’'"“”,-]+$/u.test(v)
   )
     return null;
+  if (v.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V|VI)$/u.test(v)) return null;
   const h = holderName(v);
   return h?.first && h.last && h.full === v ? h : null;
 }
