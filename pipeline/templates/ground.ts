@@ -16,6 +16,13 @@ import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { HI_SAVED_AT, isHawaiiReport, readHawaiiSalaryPages } from '../pay/hawaii-salaries.ts';
 import { MO_SALARY_ISSUE, savedSalaryText } from '../pay/saved-salary.ts';
+import {
+  MA_COMPTROLLER_HOST,
+  MA_SENATE_AGGREGATE,
+  MA_SENATE_QUOTE,
+  MA_SENATE_PERIOD,
+  verifiedSenateAggregate,
+} from '../pay/massachusetts-senate.ts';
 import type { CitedNode } from './cited.ts';
 
 export type QuoteReason =
@@ -196,7 +203,25 @@ export async function groundCited(
       }
       continue;
     }
-    if (transport?.retain(url, group, marks)) continue;
+    // The payroll portal is allowed here only for one aggregate. Never
+    // request raw rows, follow redirects or carry an old check on failure.
+    const senate = hostOf(url) === MA_COMPTROLLER_HOST;
+    const day = ctx.now.toISOString().slice(0, 10);
+    if (
+      senate &&
+      (opts.state !== 'MA' ||
+        url !== MA_SENATE_AGGREGATE ||
+        day < MA_SENATE_PERIOD.from ||
+        day > MA_SENATE_PERIOD.through ||
+        !group.every(
+          ({ path, node }) => path === 'legislature.0.pay' && node.quote === MA_SENATE_QUOTE,
+        ))
+    ) {
+      for (const { path } of group)
+        marks[path] = { grounded: false, checked_at: null, text_sha256: null, reason: 'refused' };
+      continue;
+    }
+    if (!senate && transport?.retain(url, group, marks)) continue;
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     let result: FetchResult;
     const request = { redirected: false };
@@ -204,7 +229,9 @@ export async function groundCited(
       result = await ctx.fetcher.fetch({
         url,
         // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
-        class: RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl',
+        class: senate
+          ? 'api'
+          : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
         method: 'GET',
         ...(transport ||
         rulesOnly ||
@@ -216,6 +243,7 @@ export async function groundCited(
               },
             }
           : {}),
+        ...(senate ? { followRedirect: () => false } : {}),
         ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
         ...(opts.state === null ? {} : { state: opts.state }),
       });
@@ -225,6 +253,29 @@ export async function groundCited(
         throw error;
       }
       result = { kind: 'disallowed', reason: 'blocked_host' };
+    }
+    if (senate) {
+      const raw =
+        result.kind === 'ok' &&
+        result.status === 200 &&
+        result.finalUrl === url &&
+        mediaType(result.contentType) === 'text/csv' &&
+        result.bytes <= 1024
+          ? await ctx.bucket.getBytes(result.cacheKey)
+          : null;
+      const text = raw && raw.byteLength <= 1024 ? new TextDecoder().decode(raw) : '';
+      if (verifiedSenateAggregate(text, day)) {
+        await markText(ctx, marks, group, text, ctx.now.toISOString());
+      } else {
+        for (const { path } of group)
+          marks[path] = {
+            grounded: false,
+            checked_at: null,
+            text_sha256: null,
+            reason: result.kind === 'ok' ? 'not_found' : refusalReason(result),
+          };
+      }
+      continue;
     }
     transport?.observe(url, result, request.redirected);
     if (

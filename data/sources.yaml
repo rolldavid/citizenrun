@@ -4715,6 +4715,23 @@
   state: IL
   notes: 'finance: none, reason: robots. robots.txt of www.elections.il.gov reads User-agent * Disallow / (2026-12-20); under D-982 it no longer limits a request, and the page answered 200 that day, listing the data files CampaignDisclosureDataDictionary, Candidates, CanElections, CmteCandidateLinks, CmteOfficerLinks, Committees, D2Totals, Expenditures, FiledDocs, Investments, Officers, PrevOfficers and Receipts. Their columns were not read. No finance adapter reads Illinois in this register; the Board host row is il-sbe.'
 
+- id: ma-cthru-senate-rate
+  kind: dataset
+  name: 'Commonwealth of Massachusetts Payroll v4, state Senate annual rate'
+  publisher: 'Massachusetts Office of the Comptroller'
+  url: 'https://cthru.data.socrata.com/resource/9ttk-7vz6.csv?%24select=year%2Cdepartment_code%2Cposition_title%2Cposition_type%2Ccount%28*%29+as+records%2Ccount%28distinct+id%29+as+ids%2Ccount%28annual_rate%29+as+rates%2Cmin%28annual_rate%29+as+low%2Cmax%28annual_rate%29+as+high%2Ccount%28service_end_date%29+as+periods%2Cmin%28service_end_date%29+as+first%2Cmax%28service_end_date%29+as+last&%24where=year%3D%272026%27+AND+department_code%3D%27SEN%27+AND+upper%28position_title%29%3D%27SENATOR%27&%24group=year%2Cdepartment_code%2Cposition_title%2Cposition_type&%24limit=2'
+  terms_url: https://www.macomptroller.org/cthru/
+  terms_read_on: 2026-12-21
+  basis: 'The Comptroller publishes this public payroll on CTHRU with an explanation of Annual Rate and earnings. No dataset licence or separate reuse restriction identified. Socrata documents grouped public API reads at https://dev.socrata.com/docs/queries/group.html and unauthenticated throttling at https://dev.socrata.com/docs/app-tokens.html. Use only the grouped rate and counts.'
+  licence_spdx: null
+  attribution: 'Massachusetts Office of the Comptroller, CTHRU Statewide Payroll'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  notes: 'The approved fetcher returned HTTP 200 and one CSV aggregate on December 21, 2026. Only department SEN, title Senator, all 40 full-time records in one service period, all annual rates present and identical. Exclude House, actual payments and additional pay. Query no personal details. Recheck for the new calendar year.'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: ma-ocpf
   kind: dataset
   name: 'OCPF report data by year (ocpf-<year>-reports.zip)'

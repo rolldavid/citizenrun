@@ -1,3 +1,10 @@
+import {
+  MA_COMPTROLLER_HOST,
+  MA_SENATE_AGGREGATE,
+  MA_SENATE_CENTS,
+  MA_SENATE_PERIOD,
+  MA_SENATE_QUOTE,
+} from './massachusetts-senate.ts';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { isWestVirginiaCourt, westVirginiaSalary } from './west-virginia-salary.ts';
 import { vermontPayInForce } from './vermont-salary.ts';
@@ -48,6 +55,7 @@ export const MD_CALVERT_BOARD =
   'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-303&enactments=false';
 
 const SCHEDULES = new Map<string, PayPeriod>([
+  [MA_SENATE_AGGREGATE, MA_SENATE_PERIOD],
   // Colorado Table 1 covers new county terms, not sitting officials' payroll.
   // SB 26-092 changed county assignments on August 12, 2026.
   // Enacted HB 26-1410, Judicial Department, footnote 53, reprinted
@@ -363,8 +371,16 @@ const DAILY_MEMBER_RATES = new Map<
 
 export function matchesLegislativePeriod(
   state: string,
-  pay: { period: string; amount_cents: number; source_url: string; quote: string },
+  pay: { kind?: string; period: string; amount_cents: number; source_url: string; quote: string },
 ): boolean {
+  if (pay.source_url === MA_SENATE_AGGREGATE)
+    return (
+      state === 'MA' &&
+      pay.kind === 'salary' &&
+      pay.period === 'year' &&
+      pay.amount_cents === MA_SENATE_CENTS &&
+      pay.quote === MA_SENATE_QUOTE
+    );
   const rate = DAILY_MEMBER_RATES.get(pay.source_url);
   if (!rate) return pay.period !== 'day';
   return (
@@ -401,6 +417,11 @@ export function payInForce(
   today: string,
   officeType?: string,
 ): boolean {
+  if (
+    source?.startsWith('https://' + MA_COMPTROLLER_HOST + '/') &&
+    (source !== MA_SENATE_AGGREGATE || officeType !== 'state-senate')
+  )
+    return false;
   // West Virginia county boards may vote a lower meeting rate. Older
   // templates and cached offices treated the conditional limit as pay.
   // Only the independently verified pay_max evidence can use this rule.
@@ -450,6 +471,12 @@ export function cachedPayInForce(
     !countyCacheInForce(meta.source_url, meta.rule_citation, officeType, today)
   )
     return false;
+  if (meta?.source_url === MA_SENATE_AGGREGATE)
+    return (
+      annual === MA_SENATE_CENTS &&
+      meta.quote === MA_SENATE_QUOTE &&
+      payInForce(meta.source_url, today, officeType)
+    );
   // Reject pre-correction rows that had no salary year as well as prior terms.
   if (meta?.source_url && OHIO_COUNTY_PAY.has(meta.source_url) && today >= '2026-01-01') {
     return (
