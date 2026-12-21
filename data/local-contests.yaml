@@ -962,15 +962,18 @@
   strip_words: [county]
   district_from: none
   title: 'Treasurer'
+# Arizona elects one Recorder per county (Ariz. Const. art. XII, § 3).
+# Require the Recorder title even if only the Superior Court Clerk is indexed.
 - state: AZ
   source: medsl
   office_pattern: '^(?<unit>.+) COUNTY RECORDER$'
-  office_type_id: county-clerk
+  office_type_id: county-row-other
   unit_kind: county
   unit_from: unit
   strip_words: [county]
   district_from: none
   title: 'Recorder'
+  match_title: true
 - state: AZ
   source: medsl
   office_pattern: '^(?!STATE )(?<unit>.+?)(?: COUNTY)? (?:SCHOOL SUPERINTENDENT|SUPERINTENDENT OF SCHOOLS)$'
