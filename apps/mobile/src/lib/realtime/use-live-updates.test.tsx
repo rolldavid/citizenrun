@@ -10,6 +10,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { resetSessionPresence, setSessionEnding } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import type { FakeWebSocket } from '@/test/platform/fake-web-socket';
@@ -159,6 +160,7 @@ beforeEach(() => {
 
 afterEach(() => {
   liveThread.set(null);
+  resetSessionPresence();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -300,6 +302,15 @@ describe('useLiveUpdates', () => {
     await advance(0);
     expect(callsOf('me')).toBe(1);
     expect(sessionFake.sockets).toHaveLength(2);
+  });
+
+  it('4401 checks nothing while this device ends its own session', async () => {
+    await renderConnected();
+    setSessionEnding(true);
+    await serverClose(socketAt(0), 4401);
+    await advance(TEN_MINUTES);
+    expect(callsOf('me')).toBe(0);
+    expect(sessionFake.sockets).toHaveLength(1);
   });
 
   it('4401 opens no socket when Me fails', async () => {

@@ -2,6 +2,7 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
+import { isSessionEnding } from '@/lib/session-state';
 import { push } from '@/platform/push';
 import { queryClient as queryClientModule } from '@/platform/query-client';
 import { session } from '@/platform/session';
@@ -25,8 +26,10 @@ function createRuntime(queryClient: QueryClient): Runtime {
   const poller = createPoller({ queryClient, liveThread, timers: systemTimers });
   // The session ended (WS_CLOSE.sessionEnded), but one may exist again: a sign-in that replaced the
   // cookie, a newly adopted token. A 401 here makes the mutator sign the person out, and the session
-  // effect stops the connection.
+  // effect stops the connection. A 4401 for an end this device asked for (an account deletion) is
+  // left to the flow that ends the session, so its Me check cannot race that flow's navigation.
   const onSessionEnded = (): void => {
+    if (isSessionEnding()) return;
     void queryClient.refetchQueries({ queryKey: liveKeys.me() }).then(() => {
       const state = queryClient.getQueryState(liveKeys.me());
       if (state?.status === 'success' && state.data !== undefined) connection.start();
