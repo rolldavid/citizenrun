@@ -486,6 +486,76 @@ describe('the funding tables', () => {
     });
   });
 
+  it('the totals check: a state figure needs its result, and a federal row has none', async () => {
+    const db = getTestDb();
+    const state = {
+      scope: 'ZZ',
+      cycle: 2025,
+      windowFirstCycle: 2025,
+      windowFrom: '2024-01-01',
+      windowTo: '2025-12-31',
+      totalReceiptsCents: 1_000_000,
+    } as const;
+    const summaryUrl = 'https://www.example.test/finance/report/1';
+    // The database refuses no_second_source with a figure, and a federal row with agrees.
+    await expectCheck(
+      insertMoneyPersonCycle(db, {
+        ...state,
+        totalsAgreement: 'no_second_source',
+        secondSourceCents: 1_000_000,
+      }),
+      'money_person_cycles_agreement_check',
+    );
+    await expectCheck(
+      insertMoneyPersonCycle(db, {
+        totalsAgreement: 'agrees',
+        secondSourceCents: 1_000_000,
+        secondSourceUrl: summaryUrl,
+      }),
+      'money_person_cycles_agreement_check',
+    );
+    await expectCheck(
+      insertMoneyPersonCycle(db, { totalsAgreement: 'no_second_source' }),
+      'money_person_cycles_agreement_check',
+    );
+    for (const refused of [
+      { totalsAgreement: 'conflict', secondSourceCents: null, secondSourceUrl: summaryUrl },
+      { totalsAgreement: 'conflict', secondSourceCents: 1_010_000, secondSourceUrl: null },
+      {
+        totalsAgreement: 'agrees',
+        secondSourceCents: 1_000_000,
+        secondSourceUrl: 'http://www.example.test/finance/report/1',
+      },
+      { totalsAgreement: 'adjusted', secondSourceCents: 1_000_000, secondSourceUrl: summaryUrl },
+      { totalsAgreement: null, secondSourceCents: 1_000_000, secondSourceUrl: null },
+    ]) {
+      await expectCheck(
+        insertMoneyPersonCycle(db, { ...state, ...refused }),
+        'money_person_cycles_agreement_check',
+      );
+    }
+    const conflict = await insertMoneyPersonCycle(db, {
+      ...state,
+      totalsAgreement: 'conflict',
+      secondSourceCents: 1_010_000,
+      secondSourceUrl: summaryUrl,
+    });
+    expect(conflict.totalsAgreement).toBe('conflict');
+    expect(conflict.secondSourceCents).toBe(1_010_000);
+    const none = await insertMoneyPersonCycle(db, {
+      ...state,
+      totalsAgreement: 'no_second_source',
+    });
+    expect(none.secondSourceCents).toBeNull();
+    // Every row from before the totals check passes with all three null.
+    const federal = await insertMoneyPersonCycle(db);
+    expect([federal.totalsAgreement, federal.secondSourceCents, federal.secondSourceUrl]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
   it('a campaign faces one to four elections in a period', async () => {
     const db = getTestDb();
     for (const electionsInCycle of [0, 5]) {

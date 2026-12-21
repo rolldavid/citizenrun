@@ -1,3 +1,5 @@
+import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import { vermontPayInForce } from './vermont-salary.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
@@ -8,6 +10,7 @@ import {
   floridaFiscalPay,
 } from './county-period.ts';
 import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
+import { MS_JUDICIAL, mississippiSalary } from './mississippi-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 export const HI_SALARY_REPORT =
@@ -31,7 +34,25 @@ type PayPeriod = { from: string; through: string | null; series?: string };
 export const KY_CLERKS_FY27 =
   'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf';
 
+export const CO_PREVIOUS_COUNTIES =
+  'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf';
+export const CO_COUNTIES =
+  'https://content.leg.colorado.gov/sites/default/files/r26-872-salaries-for-elected-county-offices-for-terms-beginning-in-2026-and-2027-accessible%20(1).pdf';
+
+export const MD_CALVERT_BOARD =
+  'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-303&enactments=false';
+
 const SCHEDULES = new Map<string, PayPeriod>([
+  // Colorado Table 1 covers new county terms, not sitting officials' payroll.
+  // SB 26-092 changed county assignments on August 12, 2026.
+  // Enacted HB 26-1410, Judicial Department, footnote 53, reprinted
+  // in the Dec 14 JBC briefing under the FY 2026-27 salary column.
+  [
+    'https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  [CO_PREVIOUS_COUNTIES, { from: '2026-01-01', through: '2026-08-11' }],
+  [CO_COUNTIES, { from: '2026-08-12', through: '2027-12-31' }],
   // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
   // SB 87 rejected the proposed automatic adjustments. The November
   // 2026 status report records no new recommendations (AS 39.23.540).
@@ -83,6 +104,14 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_1_sj0001f.pdf',
     { from: '2027-01-20', through: '2028-01-19', series: 'md-executives' },
   ],
+  // Calvert school board terms are staggered. Section 2 of chapter 574
+  // excludes prior terms from the higher 2027 amount except for replacements.
+  [MD_CALVERT_BOARD, { from: '2026-01-01', through: '2026-12-31' }],
+  // Calvert county commissioners take office on the third Tuesday of December.
+  [
+    'https://mgaleg.maryland.gov/2026rs/Chapters_noln/CH_574_hb1514t.pdf',
+    { from: '2026-12-15', through: '2030-12-16' },
+  ],
   // Maryland JR 2, page 2, has new judicial columns every July.
   [
     'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf',
@@ -110,6 +139,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
   [IA_ISAC_URL, IA_ISAC_FY27],
+  [MS_JUDICIAL, { from: '2026-07-01', through: '2027-12-31' }],
+  [VT_SALARIES, { from: '2026-07-12', through: '2027-12-31' }],
   [AR_URL, AR_YEAR],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
@@ -145,7 +176,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
-  // OK 20 O.S. § 92.1A, version 2(1), confirmed by OMES and 2026 SB 1174.
+  // OK 20 O.S. § 92.1A, version 2(1)-(2), confirmed by the Board on
+  // Judicial Compensation (September 2025, p. 15) and 2026 SB 1174.
   // Limit this check to the district judge citation, leaving other title 20
   // provisions with their own applicability.
   [
@@ -253,6 +285,49 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
 ]);
 
+// Daily salaries do not establish an annual amount or a fee basis. Match
+// the exact source and chamber state. Recheck the Wyoming statute next
+// cycle. Utah's report labels the higher 2027 amount as a recommendation.
+const DAILY_MEMBER_RATES = new Map<
+  string,
+  { state: string; cents: number; from: string; through: string; phrase: string }
+>([
+  [
+    'https://wyoleg.gov/statutes/compress/title28.pdf',
+    {
+      state: 'WY',
+      cents: 15_000,
+      phrase: '($150.00) per day as salary',
+      from: '2026-01-01',
+      through: '2027-12-31',
+    },
+  ],
+  [
+    'https://le.utah.gov/interim/2026/pdf/00000488.pdf',
+    {
+      state: 'UT',
+      cents: 30_100,
+      phrase: 'daily salary of $301 per day for all authorized legislative days',
+      from: '2026-01-01',
+      through: '2026-12-31',
+    },
+  ],
+]);
+
+export function matchesLegislativePeriod(
+  state: string,
+  pay: { period: string; amount_cents: number; source_url: string; quote: string },
+): boolean {
+  const rate = DAILY_MEMBER_RATES.get(pay.source_url);
+  if (!rate) return pay.period !== 'day';
+  return (
+    pay.period === 'day' &&
+    rate.state === state &&
+    pay.amount_cents === rate.cents &&
+    pay.quote.includes(rate.phrase)
+  );
+}
+
 /** A future salary needs a separately dated source that starts after the first ends. */
 export function followsPaySchedule(current: string, next: string): boolean {
   const a = SCHEDULES.get(current);
@@ -279,7 +354,19 @@ export function payInForce(
   today: string,
   officeType?: string,
 ): boolean {
+  // Older Kentucky templates assigned the optional meeting-day allowance to
+  // every meeting. Never restore that amount from cached S03 or S04 outputs.
+  // The statute-specific ceiling uses a separate pay_max proof.
+  if (source === 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406') return false;
   if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
+  const daily = source ? DAILY_MEMBER_RATES.get(source) : undefined;
+  if (daily) {
+    return (
+      (officeType === 'state-house' || officeType === 'state-senate') &&
+      daily.from <= today &&
+      today <= daily.through
+    );
+  }
   if (source === GA_FY27) {
     if (officeType === 'district-attorney') {
       if (today < '2027-01-01') return false;
@@ -318,6 +405,16 @@ export function cachedPayInForce(
       meta.rule_citation?.startsWith('Ohio county base ' + today.slice(0, 4) + ',') === true
     );
   }
+  if (
+    meta?.source_url === MD_CALVERT_BOARD &&
+    (officeType !== 'school-board' || annual !== 550_000)
+  )
+    return false;
+  if (meta?.source_url === MS_JUDICIAL)
+    return (
+      annual !== null && annual === mississippiSalary(meta.quote, today, officeType)?.min_cents
+    );
+  if (meta?.source_url === VT_SALARIES) return vermontPayInForce(meta, today, annual);
   if (meta?.source_url === ARIZONA_PAY) {
     return annual !== null && annual === arizonaSalary(meta.quote, today, officeType);
   }
@@ -337,7 +434,10 @@ export function payForRules(
   source: string | null | undefined,
 ): number | null {
   return source &&
-    (SCHEDULES.has(source) || OHIO_COUNTY_PAY.has(source) || floridaFiscalPay(source))
+    (DAILY_MEMBER_RATES.has(source) ||
+      SCHEDULES.has(source) ||
+      OHIO_COUNTY_PAY.has(source) ||
+      floridaFiscalPay(source))
     ? null
     : cents;
 }

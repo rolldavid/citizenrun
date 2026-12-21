@@ -2,6 +2,7 @@
 // scan of the same evidence cannot satisfy a request to check the source again.
 import { IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import type { CalendarField } from '../../templates/calendar-evidence.ts';
 import type { Receipt } from './feedback.ts';
 
 const clock = z.strictObject({ due: IsoDateSchema, verified: IsoDateSchema.optional() });
@@ -12,6 +13,14 @@ export type Evidence = {
   bodyPage?: string;
   /** One current source digest per distinct person on a complete, uncontested roster. */
   sourcedRoster?: string[];
+  calendar?: {
+    office: string;
+    unit: string;
+    type: string;
+    district: string | null;
+    seats: number;
+    fields: Partial<Record<CalendarField, string>>;
+  };
 };
 
 export function verifiedChecks(
@@ -23,6 +32,22 @@ export function verifiedChecks(
 ) {
   if (!evidence) return;
   const result = new Map<string, string>();
+  const calendar = evidence.calendar;
+  if (
+    calendar &&
+    calendar.office === office &&
+    calendar.unit === row.unit &&
+    calendar.type === row.type &&
+    calendar.district === row.district &&
+    calendar.seats === row.seats &&
+    calendar.fields.upcoming &&
+    calendar.fields.upcoming <= day
+  ) {
+    for (const field of ['upcoming', 'track', 'filingDestination', 'cutoffTime'] as const) {
+      const checked = calendar.fields[field];
+      if (checked && checked <= calendar.fields.upcoming) result.set(field, checked);
+    }
+  }
   for (const field of ['contact', 'bodyPage', 'sourcedRoster'] as const) {
     const value = evidence[field];
     if (!value) continue;

@@ -194,6 +194,10 @@ describe('IA special-district rules', () => {
     expect(hosp2028?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
     expect(hosp2028?.whereToFile?.value).toBe('the county commissioner of elections');
     expect(hosp2028?.closesOn.citation.citation).toBe('Iowa Code § 347.25(1)');
+    for (const track of [swcd2028, ext2030, hosp2028]) {
+      expect(track?.petitionDue).toEqual(track?.closesOn);
+      expect(track?.petitionOpens).toBeNull();
+    }
   });
 
   it('no track for a contest that is not the general election', () => {

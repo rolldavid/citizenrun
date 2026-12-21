@@ -469,6 +469,7 @@ describe('the raw export reader', () => {
     for (const record of records) {
       expect(Object.keys(record).sort()).toEqual(
         [
+          'annual_observed',
           'health_cents',
           'paid_cents',
           'position',
@@ -550,6 +551,25 @@ describe('the raw export registers', () => {
     for (const name of new Set(CA_GCC_RAW_REGISTERS.map((spec) => spec.titleMap))) {
       expect((await loadTitleMap(name))?.register).toBe(name);
     }
+  });
+
+  it('preserves a newer matched annual observation even when no one rate is supported', async () => {
+    const bucket = createMemoryBucket();
+    await seed(bucket, '2024', [
+      { name: 'ca-gcc-cities-2024.csv', body: exportCsv(2024, [COUNCIL, COUNCIL]) },
+    ]);
+    const changed = { ...COUNCIL, min: '7500', max: '7500' };
+    await seed(bucket, '2025', [
+      { name: 'ca-gcc-cities-2025.csv', body: exportCsv(2025, [COUNCIL, changed]) },
+    ]);
+    const { rows, counts } = await runPay(bucket);
+    expect(rows.map((r) => [r.year, r.pay?.amount_cents ?? null])).toEqual([
+      [2024, 720000],
+      [2025, null],
+    ]);
+    expect(counts['register_no_current_rate:ca-gcc-raw-export-city']).toBe(1);
+    expect(rows[1]?.quote).toContain('2025: no single annual pay rate established');
+    expect(rows[1]?.benefits).toBeNull();
   });
 
   it('joins the seeded files to the units and groups one pay per unit and office', async () => {

@@ -18,5 +18,15 @@
       "organisationName": "FIXTURE ZX GROUP"
     }
   ],
-  "spending": null
+  "spending": null,
+  "summaries": [
+    {
+      "filerId": "ZX-F-1",
+      "reportId": "ZX-R-1",
+      "periodFrom": "2026-01-01",
+      "periodTo": "2026-03-31",
+      "contributionsCents": 101000,
+      "unitemisedCents": null
+    }
+  ]
 }

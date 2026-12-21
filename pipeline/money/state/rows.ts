@@ -18,6 +18,7 @@ import type {
   StateContributionRow,
   StateScopeEntry,
   StateSpendingRow,
+  StateSummaryRow,
   StateWindow,
 } from './types.ts';
 
@@ -35,9 +36,9 @@ const NAMED_CATEGORIES: ReadonlySet<ContributorCategory> = new Set([
 
 /**
  * Each row's category from its filed class through the profile's `classes`. A class the map does
- * not hold is listed (the state's own category words, never a name); an individual's or a
- * candidate's own row that carries an organisation name breaks the adapter contract and is kept
- * without the name.
+ * not hold is listed (the state's own category words, never a name); an individual's, a
+ * candidate's own or an unclassified row that carries an organisation name breaks the adapter
+ * contract and is kept without the name.
  */
 export function classify(
   rows: readonly StateContributionRow[],
@@ -459,6 +460,8 @@ export type PersonTotals = {
   readonly organisationCents: number | null;
   readonly partyCaucusCents: number | null;
   readonly individualCents: number | null;
+  /** The rows of a source that files no class: in the total only; above zero, no share is stored. */
+  readonly unclassifiedCents: number | null;
   readonly firstDate: string | null;
   readonly lastDate: string | null;
   readonly rows: number;
@@ -466,8 +469,9 @@ export type PersonTotals = {
 
 /**
  * The totals by filed category over every classified row of the person's linked filers in the
- * window (`self` in the total only). With no rows every figure is null; with any of the four sums
- * below zero every figure is null too, while `rows` still counts the rows read.
+ * window (`self` and `unclassified` in the total only, `unclassified` also summed apart). With no
+ * rows every figure is null; with any of the five sums below zero every figure is null too, while
+ * `rows` still counts the rows read.
  */
 export function personTotals(
   filerIds: readonly string[],
@@ -479,6 +483,7 @@ export function personTotals(
   let organisation = 0;
   let partyCaucus = 0;
   let individual = 0;
+  let unclassified = 0;
   let first: string | null = null;
   let last: string | null = null;
   let count = 0;
@@ -491,6 +496,7 @@ export function personTotals(
     if (row.category === 'organisation') organisation += row.amountCents;
     if (row.category === 'party_caucus') partyCaucus += row.amountCents;
     if (row.category === 'individual') individual += row.amountCents;
+    if (row.category === 'unclassified') unclassified += row.amountCents;
     if (first === null || row.date < first) first = row.date;
     if (last === null || row.date > last) last = row.date;
   }
@@ -499,11 +505,19 @@ export function personTotals(
     organisationCents: null,
     partyCaucusCents: null,
     individualCents: null,
+    unclassifiedCents: null,
     firstDate: null,
     lastDate: null,
     rows: count,
   };
-  if (count === 0 || total < 0 || organisation < 0 || partyCaucus < 0 || individual < 0) {
+  if (
+    count === 0 ||
+    total < 0 ||
+    organisation < 0 ||
+    partyCaucus < 0 ||
+    individual < 0 ||
+    unclassified < 0
+  ) {
     return none;
   }
   return {
@@ -511,10 +525,68 @@ export function personTotals(
     organisationCents: organisation,
     partyCaucusCents: partyCaucus,
     individualCents: individual,
+    unclassifiedCents: unclassified,
     firstDate: first,
     lastDate: last,
     rows: count,
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The totals check (D-944)
+
+/**
+ * Each report's summary as the adapter yielded it last, by report id: an adapter yields only a
+ * report's latest amendment, so a later row of one report replaces an earlier one.
+ */
+export function latestSummaries(rows: Iterable<StateSummaryRow>): Map<string, StateSummaryRow> {
+  const out = new Map<string, StateSummaryRow>();
+  for (const row of rows) {
+    out.delete(row.reportId);
+    out.set(row.reportId, row);
+  }
+  return out;
+}
+
+export type SecondSource = {
+  /** The summaries' contributions less their unitemised lines, as filed. */
+  readonly cents: number;
+  /** The latest summed report (by `periodTo`; ties: the greater report id in byte order). */
+  readonly latest: StateSummaryRow;
+  /** Every summed report, ascending. */
+  readonly reportIds: readonly string[];
+};
+
+/**
+ * The second source of a person's window (PIPE-money-state step 4, Totals check): over the summary
+ * rows of `filerIds` whose `periodTo` lies in the window (as `inStateWindow` reads a row's date),
+ * `contributionsCents` minus `unitemisedCents` (0 when the summary states none; never estimated).
+ * Each report counts once, so two filers sharing a report add it once. Null with no such row.
+ */
+export function secondSourceSum(
+  filerIds: readonly string[],
+  window: StateWindow,
+  summaries: ReadonlyMap<string, StateSummaryRow>,
+): SecondSource | null {
+  const filers = new Set(filerIds);
+  let cents = 0;
+  let latest: StateSummaryRow | null = null;
+  const reportIds: string[] = [];
+  for (const [reportId, row] of summaries) {
+    if (!filers.has(row.filerId) || !inStateWindow(window, row.filerId, row.periodTo)) {
+      continue;
+    }
+    cents += row.contributionsCents - (row.unitemisedCents ?? 0);
+    reportIds.push(reportId);
+    if (
+      latest === null ||
+      row.periodTo > latest.periodTo ||
+      (row.periodTo === latest.periodTo && byteOrder(row.reportId, latest.reportId) > 0)
+    ) {
+      latest = row;
+    }
+  }
+  return latest === null ? null : { cents, latest, reportIds: reportIds.sort(byteOrder) };
 }
 
 /** One `state_donor` entity per reviewed donor, with one name row per filed spelling. */

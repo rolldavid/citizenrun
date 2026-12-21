@@ -162,6 +162,19 @@ describe('officeRowLine', () => {
       }),
     ).toBe('Fixture Wren County, ZZ · pays about $150 per meeting');
 
+    expect(line({ ...none, payKind: 'stipend', payAmountCents: 12000, payPeriod: 'day' })).toBe(
+      'Fixture Wren County, ZZ · pays $120 per day of service',
+    );
+    expect(
+      line({
+        ...none,
+        payKind: 'stipend',
+        payAmountCents: 12000,
+        payPeriod: 'day',
+        fieldMeta: { payAmountCents: proof('low') },
+      }),
+    ).toBe('Fixture Wren County, ZZ · pays about $120 per day of service');
+
     // Unpaid wins over any amount; nothing known is said plainly.
     expect(line({ payKind: 'none' })).toBe('Fixture Wren County, ZZ · unpaid');
     expect(line({ ...none, payKind: 'none' })).toBe('Fixture Wren County, ZZ · unpaid');

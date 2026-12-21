@@ -179,14 +179,16 @@ function tracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
     return [];
   }
   const rule = selectVersion(versions, contest.date);
+  const deadline = computed(daysBefore(contest.date, CLOSING_DAYS), rule.closes);
   return [
     {
       track: 'nonpartisan',
       opensOn: null,
-      closesOn: computed(daysBefore(contest.date, CLOSING_DAYS), rule.closes),
+      closesOn: deadline,
       closesTime: rule.closesTime,
       petitionOpens: null,
-      petitionDue: null,
+      // Each cited section in the 2027 Code dates receipt of the petition.
+      petitionDue: deadline.value >= '2027-01-01' ? deadline : null,
       fee: null,
       signatures: rule.signatures,
       alternatives: [],

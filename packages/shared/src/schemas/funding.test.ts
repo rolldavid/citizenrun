@@ -5,12 +5,14 @@ import * as funding from './funding.ts';
 import {
   CommitteeDetailSchema,
   CommitteeStateLobbyingSchema,
+  MoneyPeriodSchema,
   PersonMoneyQuerySchema,
   PersonMoneyRowsQuerySchema,
   PersonMoneySchema,
   StateLobbyingLineSchema,
   TopicMoneyListQuerySchema,
   TopicMoneyListSchema,
+  TotalsCheckSchema,
 } from './funding.ts';
 import type {
   CommitteeDetail,
@@ -148,6 +150,7 @@ const PERSON_MONEY: PersonMoney = {
         group('leadership', [row('leadership', 'direct', 'leadership_pac')]),
         group('jfc', [row('jfc', 'via_jfc', 'jfc')]),
       ],
+      totalsCheck: null,
       ieNone: null,
       noneItemUrls: { ie: null, committeeMoney: null },
       noneReportTargets: { ie: null, committeeMoney: null },
@@ -424,6 +427,7 @@ function period(
     platformTotals,
     sources: null,
     groups,
+    totalsCheck: null,
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
     noneReportTargets: { ie: null, committeeMoney: null },
@@ -594,6 +598,47 @@ describe('state scopes, Form 3L rows and platform totals', () => {
     };
     expect(PersonMoneySchema.parse(money)).toEqual(money);
     expect(PersonMoneySchema.parse(STATE_MONEY).periods[0]?.platformTotals).toEqual([]);
+  });
+
+  it('a state period carries its totals check, the conflict line with both figures', () => {
+    const check = {
+      agreement: 'conflict' as const,
+      rowsCents: 1_000_000,
+      secondSourceCents: 1_010_000,
+      secondSourceUrl: 'https://cf.example.test/report/1',
+      line: {
+        template: 'money.totals_conflict' as const,
+        values: {
+          name: 'Fixture Person',
+          agency: 'Fixture State Ethics Agency',
+          rowsCents: 1_000_000,
+          secondSourceCents: 1_010_000,
+          from: '2024-01-01',
+          to: '2025-12-31',
+        },
+      },
+    };
+    expect(TotalsCheckSchema.parse(check)).toEqual(check);
+    const [first] = STATE_MONEY.periods;
+    const withCheck = { ...first, totalsCheck: check };
+    expect(MoneyPeriodSchema.parse(withCheck)).toEqual(withCheck);
+    const noSecond = {
+      agreement: 'no_second_source' as const,
+      rowsCents: 1_000_000,
+      secondSourceCents: null,
+      secondSourceUrl: null,
+      line: null,
+    };
+    expect(TotalsCheckSchema.parse(noSecond)).toEqual(noSecond);
+    expect(TotalsCheckSchema.safeParse({ ...check, agreement: 'adjusted' }).success).toBe(false);
+    expect(
+      TotalsCheckSchema.safeParse({ ...check, secondSourceUrl: 'http://cf.example.test/r' })
+        .success,
+    ).toBe(false);
+    const withoutCheck = Object.fromEntries(
+      Object.entries(first ?? {}).filter(([key]) => key !== 'totalsCheck'),
+    );
+    expect(MoneyPeriodSchema.safeParse(withoutCheck).success).toBe(false);
   });
 
   it('a period without platform totals is refused', () => {

@@ -14,9 +14,10 @@ import type { RunContext } from '../../lib/runner.ts';
 import { arkansasOffice } from '../../pay/arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
 import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
+import { normalizePosition } from '../../pay/units.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
 import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
-import { payInForce } from '../../pay/appropriations.ts';
+import { CO_PREVIOUS_COUNTIES, payInForce } from '../../pay/appropriations.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
@@ -135,7 +136,7 @@ export type DraftOfficeForPay = {
 export type StatedPay = {
   readonly kind: 'salary' | 'stipend' | 'per_meeting' | 'none';
   readonly amount_cents: number;
-  readonly period: 'year' | 'month' | 'meeting';
+  readonly period: 'year' | 'month' | 'meeting' | 'day';
 };
 
 export type PayColumns = Pick<
@@ -188,7 +189,7 @@ const NO_CONFLICT_KINDS: ReadonlySet<Evidence['kind']> = new Set(['template_defa
 type Source = 'template' | 'county' | 'statute_file' | 'register';
 type Item<T> = { readonly evidence: Evidence; readonly stated: T; readonly source: Source };
 
-/** The yearly amount of a pay: the amount for `year`, twelve times it for `month`, none per meeting. */
+/** The yearly amount of a pay: the amount for `year`, twelve times it for `month`, none per day or meeting. */
 export function annualCents(amount: number, period: StatedPay['period']): number | null {
   switch (period) {
     case 'year':
@@ -196,18 +197,19 @@ export function annualCents(amount: number, period: StatedPay['period']): number
     case 'month':
       return amount * 12;
     case 'meeting':
+    case 'day':
       return null;
   }
 }
 
 /** How two pays are compared: by kind and yearly amount for `year` and `month`, else as stated. */
 function payKey(pay: StatedPay): unknown {
-  return pay.period === 'meeting'
+  return pay.period === 'meeting' || pay.period === 'day'
     ? { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period }
     : { kind: pay.kind, annual_cents: annualCents(pay.amount_cents, pay.period) };
 }
 
-/** A pay in cents of the period it is compared in: its yearly amount, or the per-meeting amount. */
+/** A pay in cents of the period it is compared in: its yearly amount, or the daily or per-meeting amount. */
 function payText(pay: StatedPay): string {
   return String(annualCents(pay.amount_cents, pay.period) ?? pay.amount_cents);
 }
@@ -347,10 +349,32 @@ function registerRowsFor(
 ): PayRegisterRow[] {
   const matched = matchedRegisterRows(rows, office).filter((row) => registerPayInForce(row, today));
   const newest = new Map<string, number>();
+  const observations: PayRegisterRow[] = [];
   for (const row of matched) {
+    if (row.pay === null && row.benefits === null) {
+      if (row.year <= Number(today.slice(0, 4))) observations.push(row);
+      continue;
+    }
     newest.set(row.register, Math.max(newest.get(row.register) ?? row.year, row.year));
   }
-  return matched.filter((row) => newest.get(row.register) === row.year);
+  const current = matched.filter((row) => newest.get(row.register) === row.year);
+  if (!observations.length) return current;
+  // Keep history and benefits intact. The newer group vetoes only the same
+  // register's earlier salary for this exact office definition.
+  return current.map((row) =>
+    row.pay?.kind === 'salary' &&
+    row.pay.period === 'year' &&
+    observations.some(
+      (newer) =>
+        newer.register === row.register &&
+        newer.title_contains === row.title_contains &&
+        normalizePosition(newer.position) === normalizePosition(row.position) &&
+        newer.rows_reported >= row.rows_reported &&
+        newer.year > row.year,
+    )
+      ? { ...row, pay: null }
+      : row,
+  );
 }
 
 /** One year of an office's pay as its source states it: a B-office_pay_years row without its keys. */
@@ -641,7 +665,8 @@ export function officePay(input: OfficePayInput): OfficePay {
     if (row.pay !== null) {
       // A new schedule can reach expansion before its first grounded pay-stage run.
       if (
-        row.applies_to.template_key_pattern !== undefined &&
+        (row.applies_to.template_key_pattern !== undefined ||
+          row.pay.source_url === CO_PREVIOUS_COUNTIES) &&
         (row.grounded.pay?.grounded !== true ||
           !payInForce(row.pay.source_url, now.toISOString().slice(0, 10), office.office_type_id))
       )
@@ -773,7 +798,10 @@ export function officePay(input: OfficePayInput): OfficePay {
         citation && resolved.meta.rule_citation === undefined
           ? { ...resolved.meta, rule_citation: citation }
           : resolved.meta;
-      for (const field of PAY_FIELDS) payMeta[field] = meta;
+      for (const field of PAY_FIELDS) {
+        if (field === 'pay_annual_cents' && resolved.stated.period === 'day') continue;
+        payMeta[field] = meta;
+      }
       payProof = meta;
       const sources = new Set(resolved.members.map((item) => item.source));
       if (sources.has('register')) counts['pay_from_register'] = 1;
@@ -954,7 +982,9 @@ export function officePay(input: OfficePayInput): OfficePay {
   const fullTime = resolveComposite(
     'full_time',
     statute.flatMap((row) =>
-      row.full_time === null
+      row.full_time === null ||
+      (row.applies_to.template_key_pattern !== undefined &&
+        row.grounded.full_time?.grounded !== true)
         ? []
         : [
             {

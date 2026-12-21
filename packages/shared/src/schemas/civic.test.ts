@@ -282,6 +282,18 @@ describe('civic shapes', () => {
 });
 
 describe('pay maximums', () => {
+  it('accepts the daily service period independently from a cap and the annual amount', () => {
+    const day = {
+      ...officeSummaryUpTo,
+      payKind: 'stipend',
+      payAmountCents: 12000,
+      payPeriod: 'day',
+      payAnnualCents: null,
+    };
+    expect(OfficeSummarySchema.parse(day)).toEqual(day);
+    expect(OfficeSummarySchema.safeParse({ ...day, payPeriod: 'per_diem' }).success).toBe(false);
+  });
+
   it('the up-to fixtures parse', () => {
     expect(OfficeSummarySchema.parse(officeSummaryUpTo)).toEqual(officeSummaryUpTo);
     expect(OfficeSummarySchema.parse(officeSummaryUpToConflict)).toEqual(officeSummaryUpToConflict);

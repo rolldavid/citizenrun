@@ -152,6 +152,8 @@ describe('IA school and education rules', () => {
         expect(weekdayOf(election)).toBe(TUESDAY);
         expect(track?.opensOn?.value).toBe(daysBefore(election, 71));
         expect(track?.closesOn.value).toBe(daysBefore(election, 47));
+        expect(track?.petitionDue).toEqual(election >= '2027-01-01' ? track?.closesOn : null);
+        expect(track?.petitionOpens).toBeNull();
         expect(weekdayOf(track?.opensOn?.value ?? ''), election).toBe(MONDAY);
         expect(weekdayOf(track?.closesOn.value ?? ''), election).toBe(THURSDAY);
         expect(track?.closesTime?.value).toBe('17:00');
@@ -159,7 +161,7 @@ describe('IA school and education rules', () => {
     }
   });
 
-  it('school and college directors file with their own board secretary', () => {
+  it('school and college directors filed with their own board secretary in 2025', () => {
     const [school] = tracks(SCHOOL_BOARD, general('2025-11-04'));
     const [college] = tracks(COLLEGE_BOARD, general('2025-11-04'));
     expect(school?.whereToFile?.value).toBe('the secretary of the school board');
@@ -172,6 +174,34 @@ describe('IA school and education rules', () => {
     expect(school?.fee).toBeNull();
     expect(college?.fee).toBeNull();
     expect(school?.alternatives).toEqual([]);
+  });
+
+  it('moves school filings and withdrawals to the commissioner without moving college filings', () => {
+    const [prior] = tracks(SCHOOL_BOARD, general('2025-11-04'));
+    expect(prior?.whereToFile?.citation.validTo).toBe('2026-06-30');
+    expect(prior?.withdrawalDeadline?.citation.validTo).toBe('2026-06-30');
+    const [school] = tracks(SCHOOL_BOARD, general('2027-11-02'));
+    expect(school?.whereToFile?.value).toBe('the county commissioner of elections');
+    expect(school?.whereToFile?.citation.quote).toContain(
+      'filed with the county commissioner of elections',
+    );
+    expect(school?.whereToFile?.citation.validFrom).toBe('2026-07-01');
+    expect(school?.closesOn.citation).toEqual(school?.whereToFile?.citation);
+    expect(school?.opensOn?.value).toBe('2027-08-23');
+    expect(school?.closesOn.value).toBe('2027-09-16');
+    expect(school?.withdrawalDeadline?.value).toBe('2027-09-21');
+    expect(school?.withdrawalDeadline?.citation.quote).toContain('appropriate commissioner');
+    const [college] = tracks(COLLEGE_BOARD, general('2027-11-02'));
+    expect(college?.whereToFile?.value).toBe('the secretary of the board');
+    expect(college?.closesOn.citation.sourceUrl).toBe(
+      'https://www.legis.iowa.gov/docs/code/260C.15.pdf',
+    );
+    expect(college?.withdrawalDeadline).toBeNull();
+    const recipient = (type: string, on: string) =>
+      rules.runPlan(type, 'nonpartisan', on)?.steps.find((s) => s.id === 'file_paperwork')?.note;
+    expect(recipient('school-board', '2026-06-30')).toBeNull();
+    expect(recipient('school-board', '2026-07-01')?.quote).toContain('greatest taxable base');
+    expect(recipient('community-college-board', '2027-01-01')).toBeNull();
   });
 
   it('keeps the nomination petition when the current fee is zero', () => {

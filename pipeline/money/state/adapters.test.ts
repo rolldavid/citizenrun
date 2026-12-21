@@ -1,7 +1,8 @@
 // The state funding registry (PIPE-money-state "Order") against the repository's data files: the
-// five adapters in order, their datasets' register entries, their profiles against the scope
-// entries of data/funding/scopes.yaml, and the refusals before any request. This is the one test
-// that reads the repository's scope entries; the adapters' own tests use a fixture scope.
+// five pilots and then every later state adapter by state code, their datasets' register entries,
+// their profiles against the scope entries of data/funding/scopes.yaml, and the refusals before
+// any request. This is the one test that reads the repository's scope entries; the adapters' own
+// tests use a fixture scope.
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,26 +14,42 @@ import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
+import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { laEthicsEntry, laReportUrl } from '../../sources/states/la-ethics.ts';
+import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
+import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncFilerPageUrl, ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
+import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
+import { paDosEntry } from '../../sources/states/pa-dos.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
 import { vaElectEntry, vaReportUrl } from '../../sources/states/va-elect.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { BUILD_ENV } from '../build-testing.ts';
-import { fakeRepo } from './__fixtures__/fake/zz-fake-adapter.ts';
-import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
+import { fakeAdapterData, fakeRepo, makeFakeEntry } from './__fixtures__/fake/zz-fake-adapter.ts';
+import {
+  BadStateAdapterIdError,
+  DuplicateStateAdapterError,
+  STATE_ADAPTERS,
+  assertAdapterRegistry,
+  stateAdapterFor,
+} from './adapters.ts';
 import { runMoneyStateDraft } from './draft.ts';
 import type { StatePerson } from './inputs.ts';
 import { runMoneyState } from './run.ts';
 import { buildStatePersonCycles, stateScopeRow } from './scope.ts';
-import type { StateScopeEntry, StateWindowRule } from './types.ts';
+import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
+import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './types.ts';
 
 // The registered states with no entry in data/funding/scopes.yaml, ascending; [] when none.
-const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA'];
+const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA', 'NY', 'PA'];
 
-const REGISTERED = ['WA', 'TX', 'VA', 'NC', 'LA'] as const;
+const PILOTS = ['WA', 'TX', 'VA', 'NC', 'LA'] as const;
+/** The later state adapters, in ascending order of state code. */
+const LANE = ['CA', 'IA', 'MA', 'MN', 'NY', 'PA'] as const;
+const REGISTERED = [...PILOTS, ...LANE] as const;
 
 /** The window rule each adapter's contributions accept. */
 const RULE_OF: Readonly<Record<(typeof REGISTERED)[number], StateWindowRule>> = {
@@ -41,9 +58,27 @@ const RULE_OF: Readonly<Record<(typeof REGISTERED)[number], StateWindowRule>> = 
   VA: 'election_cycle_by_chamber',
   NC: 'two_year_dated',
   LA: 'election_cycle_by_chamber',
+  CA: 'two_year_dated',
+  IA: 'two_year_dated',
+  MA: 'two_year_dated',
+  MN: 'two_year_dated',
+  NY: 'two_year_dated',
+  PA: 'two_year_dated',
 };
 
-const CATEGORIES = new Set(['organisation', 'party_caucus', 'individual', 'self']);
+/** The lane adapters by state. */
+const LANE_ENTRIES: readonly StateAdapterEntry[] = [
+  caCalaccessEntry,
+  iaEcdbEntry,
+  maOcpfEntry,
+  mnCfbEntry,
+  nyBoeEntry,
+  paDosEntry,
+];
+
+const CATEGORIES = new Set(['organisation', 'party_caucus', 'individual', 'self', 'unclassified']);
+/** A pilot adapter files a class for every row: none maps to unclassified until a later stage. */
+const PILOT_CATEGORIES = new Set(['organisation', 'party_caucus', 'individual', 'self']);
 const NOW = new Date('2026-12-14T12:00:00.000Z');
 
 function scopeEntries(): Map<string, StateScopeEntry> {
@@ -112,13 +147,14 @@ afterEach(() => {
 });
 
 describe('the state funding registry', () => {
-  it('the registry holds wa-pdc, tx-tec, va-elect, nc-sbe-cf and la-ethics in that order, with states WA, TX, VA, NC and LA', () => {
+  it('the registry holds wa-pdc, tx-tec, va-elect, nc-sbe-cf and la-ethics in that order, then ca-calaccess, ia-ecdb, ma-ocpf, mn-cfb, ny-boe and pa-dos by state code', () => {
     expect(STATE_ADAPTERS).toEqual([
       waPdcEntry,
       txTecEntry,
       vaElectEntry,
       ncSbeCfEntry,
       laEthicsEntry,
+      ...LANE_ENTRIES,
     ]);
     expect(STATE_ADAPTERS.map((entry) => entry.id)).toEqual([
       'wa-pdc',
@@ -126,8 +162,22 @@ describe('the state funding registry', () => {
       'va-elect',
       'nc-sbe-cf',
       'la-ethics',
+      'ca-calaccess',
+      'ia-ecdb',
+      'ma-ocpf',
+      'mn-cfb',
+      'ny-boe',
+      'pa-dos',
     ]);
     expect(STATE_ADAPTERS.map((entry) => entry.state)).toEqual([...REGISTERED]);
+    const later = STATE_ADAPTERS.slice(PILOTS.length).map((entry) => entry.state);
+    expect(later).toEqual([...later].sort());
+  });
+
+  it('a state whose source was refused has no adapter', () => {
+    for (const state of ['CO', 'FL', 'HI', 'IL', 'IN', 'MI', 'OH']) {
+      expect(stateAdapterFor(state), state).toBeNull();
+    }
   });
 
   it('stateAdapterFor returns each entry by its state and null for a state with no adapter', () => {
@@ -135,7 +185,42 @@ describe('the state funding registry', () => {
       expect(stateAdapterFor(entry.state)).toBe(entry);
     }
     expect(stateAdapterFor('ZZ')).toBeNull();
-    expect(stateAdapterFor('CA')).toBeNull();
+    expect(stateAdapterFor('OH')).toBeNull();
+  });
+
+  it('an adapter id that does not match its state fails at load', () => {
+    const withId = (state: string, id: string): StateAdapterEntry => ({
+      ...makeFakeEntry(state, fakeAdapterData('ZZ')),
+      id,
+    });
+    // The registry the module asserted at load holds only well-formed ids of their own states.
+    for (const entry of STATE_ADAPTERS) {
+      expect(STATE_ADAPTER_ID_PATTERN.test(entry.id), entry.id).toBe(true);
+      expect(entry.id.slice(0, 2), entry.id).toBe(entry.state.toLowerCase());
+    }
+    expect(() => {
+      assertAdapterRegistry([...STATE_ADAPTERS, withId('OH', 'oh-sos')]);
+    }).not.toThrow();
+    for (const [state, id] of [
+      ['OH', 'ny-boe'],
+      ['OH', 'oh'],
+      ['OH', 'OH-SOS'],
+      ['OH', 'oh_sos'],
+      ['OH', 'oh-sos-'],
+      ['IN', 'in--sos'],
+    ] as const) {
+      const run = () => {
+        assertAdapterRegistry([...STATE_ADAPTERS, withId(state, id)]);
+      };
+      expect(run, id).toThrow(BadStateAdapterIdError);
+      expect(run, id).toThrow(/^bad_adapter_id: /);
+    }
+    expect(() => {
+      assertAdapterRegistry([...STATE_ADAPTERS, withId('WA', 'wa-second')]);
+    }).toThrow(DuplicateStateAdapterError);
+    expect(() => {
+      assertAdapterRegistry([...STATE_ADAPTERS, withId('PA', 'pa-second')]);
+    }).toThrow(DuplicateStateAdapterError);
   });
 
   it("each profile's datasets have a data/sources.yaml entry, none link_only; an entry without `forbidden` has terms_url, terms_read_on and attribution; an entry with `forbidden: true` is accepted only when its notes begin `refused on `", async () => {
@@ -190,6 +275,9 @@ describe('the state funding registry', () => {
     expect(txTecEntry.profile.termYears).toBeNull();
     expect(ncSbeCfEntry.profile.termYears).toBeNull();
     expect(waPdcEntry.profile.termYears).toBeNull();
+    for (const entry of LANE_ENTRIES) {
+      expect(entry.profile.termYears, entry.id).toBeNull();
+    }
   });
 
   it('only la-ethics has the tier name_office_district_unique, and it has no other tier', () => {
@@ -224,9 +312,26 @@ describe('the state funding registry', () => {
     }
   });
 
+  it("each lane adapter's report link, or its scope's state_site_url when it gives none, is on a host of the scope's official_hosts", () => {
+    const entries = scopeEntries();
+    for (const entry of LANE_ENTRIES) {
+      const link = entry.profile.reportUrl('1', '1');
+      const scope = entries.get(entry.state);
+      if (scope === undefined) {
+        expect(STATES_AWAITING_SCOPE_ENTRY, entry.state).toContain(entry.state);
+        continue;
+      }
+      expect(scope.state_site_url, entry.state).toMatch(/^https:\/\//);
+      expect(hostAllowed(scope.state_site_url, scope.official_hosts), entry.state).toBe(true);
+      if (link !== null) {
+        expect(hostAllowed(link, scope.official_hosts), entry.state).toBe(true);
+      }
+    }
+  });
+
   it('the LA entry says totals are as filed and no other state entry does', () => {
     const entries = scopeEntries();
-    for (const state of ['TX', 'VA', 'NC']) {
+    for (const state of ['TX', 'VA', 'NC', ...LANE]) {
       const scope = entries.get(state);
       if (scope !== undefined) {
         expect(scope.totals_as_filed, state).toBe(false);
@@ -271,6 +376,7 @@ describe('the state funding registry', () => {
         organisationCents: 60_000,
         partyCaucusCents: 0,
         individualCents: 40_000,
+        unclassifiedCents: 0,
         firstDate: '2023-02-01',
         lastDate: '2023-06-01',
         rows: 3,
@@ -289,18 +395,19 @@ describe('the state funding registry', () => {
     expect(row?.totals_as_filed).toBe(true);
   });
 
-  it('every class of every profile maps to organisation, party_caucus, individual or self', () => {
+  it('every class of every profile maps to organisation, party_caucus, individual, self or unclassified, and no pilot class to unclassified', () => {
     for (const entry of STATE_ADAPTERS) {
       const categories = Object.values(entry.profile.classes);
       expect(categories.length, entry.id).toBeGreaterThan(0);
+      const allowed = LANE_ENTRIES.includes(entry) ? CATEGORIES : PILOT_CATEGORIES;
       for (const category of categories) {
-        expect(CATEGORIES.has(category), `${entry.id}: ${category}`).toBe(true);
+        expect(allowed.has(category), `${entry.id}: ${category}`).toBe(true);
       }
     }
   });
 
-  it('money-state refuses TX, VA, NC and LA before any request', async () => {
-    const states = [...new Set(['TX', 'VA', 'NC', 'LA', ...STATES_AWAITING_SCOPE_ENTRY])];
+  it('money-state refuses TX, VA, NC, LA and every lane state before any request', async () => {
+    const states = [...new Set(['TX', 'VA', 'NC', 'LA', ...LANE, ...STATES_AWAITING_SCOPE_ENTRY])];
     for (const state of states) {
       const { ctx, fetcher, bucketCalls, lines } = context();
       const reason = STATES_AWAITING_SCOPE_ENTRY.includes(state)

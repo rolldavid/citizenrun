@@ -1,0 +1,18 @@
+{
+  "2023": [
+    "2023/",
+    "2023/contrib_2023.txt",
+    "2023/debt_2023.txt",
+    "2023/expense_2023.txt",
+    "2023/filer_2023.txt",
+    "2023/receipt_2023.txt"
+  ],
+  "2024": [
+    "2024/",
+    "2024/contrib_2024.txt",
+    "2024/debt_2024.txt",
+    "2024/expense_2024.txt",
+    "2024/filer_2024.txt",
+    "2024/receipt_2024.txt"
+  ]
+}

@@ -11,4 +11,5 @@ export const PayPeriod = {
   year: 'year',
   month: 'month',
   meeting: 'meeting',
+  day: 'day',
 } as const;

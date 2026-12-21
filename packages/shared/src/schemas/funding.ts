@@ -146,6 +146,22 @@ export const MoneyGroupSchema = z
   .meta({ id: 'MoneyGroup' });
 export type MoneyGroup = z.infer<typeof MoneyGroupSchema>;
 
+/**
+ * The totals check of a state period (L-money-agreement, D-944): the sum of the period's itemised
+ * receipts, the agency's own summary figure for the same reports, whether they agree, and the
+ * `money.totals_conflict` line when they do not. Both figures are as stored; nothing is adjusted.
+ */
+export const TotalsCheckSchema = z
+  .object({
+    agreement: z.enum(['agrees', 'conflict', 'no_second_source']),
+    rowsCents: CentsSchema.nullable(),
+    secondSourceCents: CentsSchema.nullable(),
+    secondSourceUrl: z.url().startsWith('https://').nullable(),
+    line: RenderedLineSchema.nullable(),
+  })
+  .meta({ id: 'TotalsCheck' });
+export type TotalsCheck = z.infer<typeof TotalsCheckSchema>;
+
 /** One period of a person's window. */
 export const MoneyPeriodSchema = z
   .object({
@@ -167,6 +183,9 @@ export const MoneyPeriodSchema = z
     // D-946: where the money comes from in this period; null when neither giver row exists.
     sources: MoneySourcesSchema.nullable(),
     groups: z.array(MoneyGroupSchema),
+    // D-944: a state period's totals check; null for a federal period and for a state period whose
+    // person cycle carries none.
+    totalsCheck: TotalsCheckSchema.nullable(),
     ieNone: RenderedLineSchema.nullable(),
     noneItemUrls: z.object({
       ie: z.string().nullable(),

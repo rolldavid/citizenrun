@@ -1,10 +1,11 @@
-import { cleanup } from '@testing-library/react';
+import { cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_FIXTURES } from '@/features/dev';
 import { loadExploreMapParts } from '@/features/explore';
 import { loadOfficeFundingPointer } from '@/features/office';
-import { loadPersonFunding, loadPersonRecord } from '@/features/profile';
+import { loadPostReady } from '@/features/post';
+import { loadPersonFunding, loadPersonPage, loadPersonRecord } from '@/features/profile';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type { MapSheetProps } from '@/ui/components/map-sheet';
@@ -188,6 +189,9 @@ function idsOf(screen: string, fixture: string): string[] {
   );
 }
 
+/** How long the first load of the office page may take before the cases start. */
+const WARM_UP_MS = 8_000;
+
 beforeAll(async () => {
   // The map and the parts drawn with the gesture library are chunks of their own: loaded before the
   // first screen asks for them, so no load is still running when the file ends.
@@ -198,6 +202,19 @@ beforeAll(async () => {
   await loadPersonFunding();
   await loadPersonRecord();
   await loadOfficeFundingPointer();
+  // What draws a loaded post and a loaded person loads on demand as well.
+  await loadPostReady();
+  await loadPersonPage();
+  // What draws a loaded office loads on demand as well. Its loader is not in the office feature's
+  // index, which other routes import, so the page is drawn once here and every case draws it at once.
+  renderWithProviders(<>{SCREEN_FIXTURES['office-slug']?.render('officeReady')}</>);
+  await waitFor(
+    () => {
+      expect(document.querySelector('[data-testid="office.hero"]')).not.toBeNull();
+    },
+    { timeout: WARM_UP_MS },
+  );
+  cleanup();
 });
 
 afterEach(() => {

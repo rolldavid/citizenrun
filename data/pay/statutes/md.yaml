@@ -110,3 +110,29 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  # Commissioners qualify on the third Tuesday of December after the election.
+  # https://www.calvertcountymd.gov/137/Board-of-County-Commissioners-BOCC
+  # The president is selected internally each December. The amount below
+  # applies to the ordinary elected office, before any leadership adjustment.
+  - key: calvert-associate-commissioners
+    office_types: ['county-commission']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^calvert-commissioners(-at-large)?$'
+      special_district_functions: null
+      name_pattern: '^Calvert County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 5300000
+      period: year
+      source_url: https://mgaleg.maryland.gov/2026rs/Chapters_noln/CH_574_hb1514t.pdf
+      quote: 'The annual salary of each of the associate members of the Board is[: (I) $42,000 for calendar year 2018; (II) $43,500 for calendar year 2019; (III) $45,000 for calendar year 2020; (IV) $46,500 for calendar year 2021; and (V) $48,000 for calendar year 2022 and each subsequent calendar year] $53,000.'
+      citation: '2026 Md. Laws ch. 574 §§ 1–3, Calvert County 2-101(b)(2), p. 2. Annual associate rate for the term beginning December 15, 2026. Excludes the president and expenses.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The text in brackets was repealed. Section 2 holds prior terms at their existing rate except for members selected after the effective date to fill a vacancy.'

@@ -6,6 +6,8 @@ calendar_pages:
     scope: 'school_district'
     notes: 'State Board of Elections calendars and schedule: the board of education petition deadline (the first Tuesday after the first Monday in June), the write-in declaration deadline and the November regular election of each even year.'
 government_types:
+  # KRS 160.280(1) concerns days of attendance. The meeting per diem is
+  # optional. Its daily and yearly limits are in data/pay/statutes/ky.yaml.
   # Every county and independent school district: one board of education of five members
   # (160.160). County districts elect from five divisions, independent districts at large (160.210).
   - key: 'school-district'
@@ -68,13 +70,7 @@ government_types:
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
         powers: []
-        pay:
-          kind: 'per_meeting'
-          amount_cents: 15000
-          period: 'meeting'
-          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
-          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
-          citation: 'KRS 160.280(1)'
+        pay: null
         pay_range: null
         benefits: null
         eligibility:
@@ -161,13 +157,7 @@ government_types:
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
         powers: []
-        pay:
-          kind: 'per_meeting'
-          amount_cents: 15000
-          period: 'meeting'
-          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
-          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
-          citation: 'KRS 160.280(1)'
+        pay: null
         pay_range: null
         benefits: null
         eligibility:
@@ -260,13 +250,7 @@ government_types:
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
         powers: []
-        pay:
-          kind: 'per_meeting'
-          amount_cents: 15000
-          period: 'meeting'
-          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
-          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
-          citation: 'KRS 160.280(1)'
+        pay: null
         pay_range: null
         benefits: null
         eligibility:
@@ -361,13 +345,7 @@ government_types:
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
         powers: []
-        pay:
-          kind: 'per_meeting'
-          amount_cents: 15000
-          period: 'meeting'
-          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
-          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
-          citation: 'KRS 160.280(1)'
+        pay: null
         pay_range: null
         benefits: null
         eligibility:
@@ -462,13 +440,7 @@ government_types:
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
         powers: []
-        pay:
-          kind: 'per_meeting'
-          amount_cents: 15000
-          period: 'meeting'
-          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
-          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
-          citation: 'KRS 160.280(1)'
+        pay: null
         pay_range: null
         benefits: null
         eligibility:
@@ -563,13 +535,7 @@ government_types:
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
         powers: []
-        pay:
-          kind: 'per_meeting'
-          amount_cents: 15000
-          period: 'meeting'
-          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
-          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
-          citation: 'KRS 160.280(1)'
+        pay: null
         pay_range: null
         benefits: null
         eligibility:
@@ -664,13 +630,7 @@ government_types:
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
         powers: []
-        pay:
-          kind: 'per_meeting'
-          amount_cents: 15000
-          period: 'meeting'
-          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
-          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
-          citation: 'KRS 160.280(1)'
+        pay: null
         pay_range: null
         benefits: null
         eligibility:

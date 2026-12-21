@@ -1250,3 +1250,62 @@ describe('the stage', () => {
     ]);
   });
 });
+
+describe('supplemental same-site navigation', () => {
+  const route = C + '/government/commissioners';
+  const unit = {
+    ...only(unitsOf([COUNTY])),
+    candidates: [{ url: C + '/', found_via: 'unit_website' as const, directory: route }],
+  };
+  const home = page('Fixture County', '<h1>Fixture County</h1>');
+  it('requires the live title or heading to establish the role', async () => {
+    const { ctx, urls, fetcher } = harness(
+      { [C + '/']: home, [route]: page('Fixture County', '<h1>County Commissioners Members</h1>') },
+      NOW,
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(urls()).toEqual([C + '/', route]);
+    expect(fetcher.requests.at(-1)?.followRedirect?.(C + '/another')).toBe(false);
+    expect(result.body?.pages).toContainEqual(
+      expect.objectContaining({ url: route, role: 'members' }),
+    );
+  });
+  it('never promotes a path on its own or when a stale directory redirects', async () => {
+    for (const title of [
+      'Fixture County',
+      'Former Council Members',
+      'Planning Board Members',
+      'Not Found',
+      'Sign In',
+    ]) {
+      const { ctx } = harness({ [C + '/']: home, [route]: page(title) }, NOW);
+      expect(
+        (await discoverUnit(ctx, 'ZZ', unit, REGISTERS)).body?.pages.some((v) => v.url === route),
+      ).not.toBe(true);
+    }
+  });
+  it('cannot visit another host or override exclusions, site identity or existing membership', async () => {
+    const denied = harness({ [C + '/']: home }, NOW);
+    await discoverUnit(denied.ctx, 'ZZ', unit, {
+      ...REGISTERS,
+      excludedHosts: new Set([new URL(C).hostname]),
+    });
+    expect(denied.urls()).toEqual([]);
+    const different = harness({ [C + '/']: page('Other County') }, NOW);
+    await discoverUnit(different.ctx, 'ZZ', unit, REGISTERS);
+    expect(different.urls()).toEqual([C + '/']);
+    const known = harness(COUNTY_SITE, NOW);
+    await discoverUnit(known.ctx, 'ZZ', unit, REGISTERS);
+    expect(known.urls()).not.toContain(route);
+    for (const directory of ['https://other.example.gov/commissioners', C + '/council/contacts']) {
+      const { ctx, urls } = harness({ [C + '/']: home }, NOW);
+      await discoverUnit(
+        ctx,
+        'ZZ',
+        { ...unit, candidates: [{ url: C + '/', found_via: 'unit_website', directory }] },
+        REGISTERS,
+      );
+      expect(urls()).toEqual([C + '/']);
+    }
+  });
+});

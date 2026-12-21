@@ -26,6 +26,24 @@ function record(extra: Partial<MatchedRecord> = {}): MatchedRecord {
 }
 
 describe('groupRegister', () => {
+  it('records annual coverage only for a complete matched group within this read', () => {
+    const rate = { kind: 'salary', amount_cents: 720000, period: 'year' } as const;
+    const old = record({ year: 2024, annual_observed: true, rate });
+    const observed = record({ year: 2025, annual_observed: true });
+    const run = (current: MatchedRecord[], prior = [old, old]) =>
+      groupRegister([...current, ...prior], MAP, new Map(), OPTS).rows;
+    expect(run([observed, observed]).map((row) => row.pay)).toEqual([rate, null]);
+    expect(run([observed])).toHaveLength(1);
+    expect(run([observed, { ...observed, annual_observed: false }])).toHaveLength(1);
+    expect(run([{ ...observed, year: 2027 }], [old])).toHaveLength(1);
+    expect(run([{ ...observed, position: 'Mayor' }], [old])).toHaveLength(1);
+    expect(run([{ ...observed, jurisdiction_key: 'census:990003' }], [old])).toHaveLength(1);
+    expect(run([observed], [{ ...old, rate: { ...rate, period: 'month' } }])).toHaveLength(1);
+    expect(run([observed], [{ ...old, annual_observed: false }])).toHaveLength(1);
+    expect(run([observed], [])).toEqual([]);
+    expect(run([observed, { ...observed, rate }])).toEqual(run([{ ...observed, rate }, observed]));
+  });
+
   it('a stated rate is the pay', () => {
     const rate = { kind: 'salary', amount_cents: 60_000, period: 'month' } as const;
     const { rows, counts } = groupRegister(

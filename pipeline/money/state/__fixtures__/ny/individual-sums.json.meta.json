@@ -1,0 +1,10 @@
+{
+  "url": "https://data.ny.gov/resource/e9ss-239a.json?%24select=filer_id%2Celection_year%2Cfiling_abbrev%2Cr_amend%2Cfiling_sched_abbrev%2Ccntrbr_type_desc%2Csum%28org_amt%29+AS+amount_sum%2Ccount%28filer_id%29+AS+row_count%2Cmax%28sched_date%29+AS+last_date&%24where=filer_id+in%2820710%2C361008%2C414462%2C445891%29+AND+filing_sched_abbrev+in%28%27A%27%2C%27B%27%2C%27C%27%2C%27D%27%29+AND+sched_date+between+%272023-01-01T00%3A00%3A00.000%27+and+%272024-12-31T23%3A59%3A59.999%27+AND+%28%28filing_sched_abbrev+in%28%27A%27%2C%27D%27%29+AND+%28cntrbr_type_desc+IS+NULL+OR+cntrbr_type_desc%3D%27Unitemized%27%29%29+OR+%28cntrbr_type_desc+IS+NOT+NULL+AND+cntrbr_type_desc+not+in%28%27Partnership+including+LLPs%27%2C%27Corporation%27%2C%27Committee%27%2C%27Political+Action+Committee+%28PAC%29%27%2C%27Political+Committee%27%2C%27Union%27%2C%27Association%27%2C%27Professional%2FLimited+Liability+Company+%28PLLC%2FLLC%29%27%2C%27Other%27%2C%27Unitemized%27%29%29%29&%24group=filer_id%2Celection_year%2Cfiling_abbrev%2Cr_amend%2Cfiling_sched_abbrev%2Ccntrbr_type_desc&%24order=filer_id%2Celection_year%2Cfiling_abbrev%2Cr_amend%2Cfiling_sched_abbrev%2Ccntrbr_type_desc&%24limit=50000",
+  "fetchedAt": "2026-12-20T22:14:11.184Z",
+  "sha256": "f105bada599c42978ff8bd636aea2682e8355719d4ba46c099ce76066594a26e",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "14fac4c5d12c1ca8d8c28150b874ee601e512fb9e45e2527124f578a30eef4c0",
+  "transformations": [
+    "cut to the first 20 of 28 rows in the query's order"
+  ]
+}

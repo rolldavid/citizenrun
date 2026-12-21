@@ -408,7 +408,7 @@ export async function mainText(
     PDF_TYPE.test(type) || (type === '' && new URL(url).pathname.toLowerCase().endsWith('.pdf'));
   if (pdf) {
     try {
-      const read = await extractPdfText(body);
+      const read = await extractPdfText(body, url);
       return read.hasTextLayer ? read.text : null;
     } catch (error) {
       if (error instanceof PdfUnreadable) return null;

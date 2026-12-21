@@ -38,7 +38,7 @@ const STATE = 'AR';
 // Sources.
 
 const ACT_405_2025 =
-  'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=405.pdf&ddBienniumSession=2025%2F2025R';
+  'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2FACT405.pdf';
 const CALENDAR_2026 =
   'https://www.sos.arkansas.gov/uploads/elections/2026_Election_Calendar_Rev._11-2026_.pdf';
 const HANDBOOK_2022 =

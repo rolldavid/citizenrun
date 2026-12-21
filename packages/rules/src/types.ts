@@ -71,7 +71,11 @@ export type ContestOut = ContestRef & {
 
 export type FeeRule =
   | { readonly kind: 'fixed'; readonly cents: number }
-  | { readonly kind: 'percent_of_annual_pay'; readonly percent: number }
+  | {
+      readonly kind: 'percent_of_annual_pay';
+      readonly percent: number;
+      readonly minimumCents?: number;
+    }
   | { readonly kind: 'none' };
 
 export type SignatureRule =
@@ -121,6 +125,8 @@ export interface StateRules {
   }): Computed<IsoDate> | null;
   /** Statutory county officer pay where the template says county_pay is statute or mixed (D-317). */
   countyPay(input: {
+    /** Current pay uses the actual day for schedules with multiple rates in a year. */
+    readonly asOf?: IsoDate;
     readonly office: OfficeRef;
     readonly year: number;
   }): Computed<{ amountCents: number; period: 'year' | 'month' }> | null;

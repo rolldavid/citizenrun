@@ -59,6 +59,8 @@ const DENVER_PACKET =
 const DENVER_FIRST_YEAR = 2027;
 /** The packet's revision date, the day from which its statement of the charter is cited. */
 const DENVER_PACKET_FROM: IsoDate = '2025-11-21';
+const CURRENT_SALARY_MEMO =
+  'https://content.leg.colorado.gov/sites/default/files/r26-872-salaries-for-elected-county-offices-for-terms-beginning-in-2026-and-2027-accessible%20(1).pdf';
 const SALARY_MEMO =
   'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf';
 
@@ -591,6 +593,14 @@ export const CO_COUNTY_CATEGORY: Readonly<Record<string, Category>> = {
   '08061': 'VI-D', // Kiowa
 };
 
+// SB 26-092 changed these statutory counties on August 12, 2026. Pitkin
+// also moved but sets its own salaries. Keep the older assignments above.
+const MOVED_IN_2026: Readonly<Partial<Record<string, Category>>> = {
+  '08065': 'IV-A', // Lake
+  '08017': 'V-C', // Cheyenne
+  '08033': 'V-D', // Dolores
+};
+
 /** The four counties S.B. 24-138 moved for terms commencing on or after August 7, 2024. */
 const MOVED_IN_2024: ReadonlySet<string> = new Set(['08039', '08043', '08053', '08105']);
 
@@ -633,8 +643,8 @@ const SALARY_TABLES: readonly SalaryTable[] = [
     table: 'Table 1',
     rows: {
       'I-A': row(158_669, 201_926, 158_669, 158_669, 9_996, [
-        'I-A $158,669 $201,926 $158,669',
-        'I-A Not applicable $158,669 $9,996',
+        'I-A $158,669 $201,926 $158,669 Adams, Arapahoe, Boulder, Douglas, Eagle, El Paso, Jefferson, Larimer, Pueblo, Routt, Summit, Pitkin and Weld',
+        'I-A Not applicable $158,669 $9,996 Adams, Arapahoe, Boulder, Douglas, Eagle, El Paso, Jefferson, Larimer, Pueblo, Routt, Summit, Pitkin and Weld',
       ]),
       'I-D': row(122_053, 155_327, 122_053, 122_053, 7_689, [
         'I-D $122,053 $155,327 $122,053 Mesa',
@@ -645,12 +655,12 @@ const SALARY_TABLES: readonly SalaryTable[] = [
         'II-A $80,334 $131,770 $7,997 Garfield, Grand, and La Plata',
       ]),
       'II-B': row(121_634, 147_135, 121_634, null, 7_382, [
-        'II-B $121,634 $147,135 $121,634 Fremont and Pitkin**',
-        'II-B $74,155 $121,634 $7,382 Fremont and Pitkin*',
+        'II-B $121,634 $147,135 $121,634 Fremont',
+        'II-B $74,155 $121,634 $7,382 Fremont',
       ]),
       'III-A': row(106_325, 138_131, 106_325, null, 5_998, [
-        'III-A $106,325 $138,131 $106,325',
-        'III-A $60,160 $106,325 $5,998',
+        'III-A $106,325 $138,131 $106,325 Archuleta, Chaffee, Clear Creek, Delta, Elbert, Gunnison, Moffat, Montezuma, Montrose, Morgan, Ouray, Park, Rio Blanco, San Miguel, and Teller',
+        'III-A $60,160 $106,325 $5,998 Archuleta, Chaffee, Clear Creek, Delta, Elbert, Gunnison, Moffat, Montezuma, Montrose, Morgan, Ouray, Park, Rio Blanco, San Miguel, and Teller',
       ]),
       'III-B': row(98_146, 127_506, 98_146, null, 5_536, [
         'III-B $98,146 $127,506 $98,146 Alamosa, Gilpin, and Logan',
@@ -661,32 +671,32 @@ const SALARY_TABLES: readonly SalaryTable[] = [
         'III-C $50,904 $89,967 $5,075 Las Animas, Rio Grande, and Otero',
       ]),
       'IV-A': row(90_330, 121_046, 90_330, null, 3_999, [
-        'IV-A $90,330 $121,046 $90,330 Custer and Prowers',
-        'IV-A $40,167 $90,330 $3,999 Custer and Prowers',
+        'IV-A $90,330 $121,046 $90,330 Custer, Lake, and Prowers',
+        'IV-A $40,167 $90,330 $3,999 Custer, Lake, and Prowers',
       ]),
       'IV-B': row(83_382, 111_735, 83_382, null, 3_691, [
-        'IV-B $83,382 $111,735 $83,382 Kit Carson, Lake, and Washington',
-        'IV-B $37,077 $83,382 $3,691 Kit Carson, Lake, and Washington',
+        'IV-B $83,382 $111,735 $83,382 Kit Carson and Washington',
+        'IV-B $37,077 $83,382 $3,691 Kit Carson and Washington',
       ]),
       'IV-C': row(76_433, 102_424, 76_433, null, 3_383, [
         'IV-C $76,433 $102,424 $76,433 Huerfano and Yuma',
         'IV-C $33,988 $76,433 $3,383 Huerfano and Yuma',
       ]),
       'V-A': row(79_607, 89_240, 79_607, 17_993, 1_999, [
-        'V-A $79,607 $89,240 $79,607',
-        'V-A $17,993 Not applicable $1,999',
+        'V-A $79,607 $89,240 $79,607 Baca, Conejos, Costilla, Hinsdale, Lincoln, Mineral, Phillips, Saguache, and San Juan',
+        'V-A $17,993 Not applicable $1,999 Baca, Conejos, Costilla, Hinsdale, Lincoln, Mineral, Phillips, Saguache, and San Juan',
       ]),
       'V-B': row(73_483, 82_375, 73_483, 16_609, 1_845, [
         'V-B $73,483 $82,375 $73,483 Crowley',
         'V-B $16,609 Not applicable $1,845 Crowley',
       ]),
       'V-C': row(67_360, 75_511, 67_360, 15_225, 1_692, [
-        'V-C $67,360 $75,511 $67,360 Bent and Dolores',
-        'V-C $15,225 Not applicable $1,692 Bent and Dolores',
+        'V-C $67,360 $75,511 $67,360 Bent and Cheyenne',
+        'V-C $15,225 Not applicable $1,692 Bent and Cheyenne',
       ]),
       'V-D': row(61_236, 68_646, 61_236, 13_841, 1_538, [
-        'V-D $61,236 $68,646 $61,236 Cheyenne',
-        'V-D $13,841 Not applicable $1,538 Cheyenne',
+        'V-D $61,236 $68,646 $61,236 Dolores',
+        'V-D $13,841 Not applicable $1,538 Dolores',
       ]),
       'VI-C': row(61_054, 71_512, 61_054, 13_841, 1_538, [
         'VI-C $61,054 $71,512 $61,054 Jackson and Sedgwick',
@@ -804,7 +814,10 @@ function countyPay(
   if (geoid === null || column === null) {
     return null;
   }
-  const category = CO_COUNTY_CATEGORY[geoid];
+  const moved = MOVED_IN_2026[geoid];
+  // A year alone cannot distinguish the rates on either side of August 12.
+  if (year === 2026 && moved !== undefined) return null;
+  const category = year >= 2027 && moved !== undefined ? moved : CO_COUNTY_CATEGORY[geoid];
   const table = SALARY_TABLES.find((t) => year >= t.firstYear && year <= t.lastYear);
   // A term beginning in 2024 before August 7 takes the four moved counties' earlier category.
   if (
@@ -820,11 +833,14 @@ function countyPay(
     return null;
   }
   const quote = column === 'coroner' || column === 'surveyor' ? entry.quotes[1] : entry.quotes[0];
+  const current = table.firstYear === 2026;
+  const firstDay =
+    current && moved !== undefined ? '2026-08-12' : `${String(table.firstYear)}-01-01`;
   const citation = law(
-    `C.R.S. 30-2-102(1.5)(a) and (2.3); Legislative Council Staff, ${table.table}`,
-    SALARY_MEMO,
+    `C.R.S. 30-2-102(1.5)(a) and (2.3), Legislative Council Staff, ${table.table} category ${category}, ${column} base for terms beginning ${firstDay} through ${String(table.lastYear)}-12-31`,
+    current ? CURRENT_SALARY_MEMO : SALARY_MEMO,
     quote,
-    `${String(table.firstYear)}-01-01`,
+    firstDay,
     `${String(table.lastYear)}-12-31`,
   );
   return computed({ amountCents: dollars * 100, period: 'year' as const }, citation);

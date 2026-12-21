@@ -211,16 +211,27 @@ export function checkAgainstTemplate(
 
 /**
  * With the template's `pay_range`, the annual pay lies within it; without one, annual pay is at
- * most $500,000 and a per-meeting amount at most $5,000.
+ * most $500,000 and a daily or per-meeting amount at most $5,000.
  */
 export function checkPay(
   p: {
     pay_annual_cents: number | null;
     pay_amount_cents: number | null;
-    pay_period: 'year' | 'month' | 'meeting' | null;
+    pay_period: 'year' | 'month' | 'meeting' | 'day' | null;
   },
   payRange: { min_cents: number; max_cents: number } | null,
 ): PlausibilityFailure | null {
+  if (p.pay_period === 'day') {
+    if (p.pay_annual_cents !== null) {
+      return fail('pay_daily_annualized', 'An amount per day of service has no annual equivalent');
+    }
+    if (p.pay_amount_cents !== null && outside(p.pay_amount_cents, 0, PAY_PER_MEETING_MAX_CENTS)) {
+      return fail(
+        'pay_per_day',
+        `pay_amount_cents ${String(p.pay_amount_cents)} per day is outside 0 to ${String(PAY_PER_MEETING_MAX_CENTS)}`,
+      );
+    }
+  }
   if (payRange !== null) {
     if (
       p.pay_annual_cents !== null &&
@@ -255,7 +266,7 @@ export function checkPay(
 /** An office's pay as stage 4 resolved it, with its proof. */
 export type PayForMaximum = {
   readonly pay_amount_cents: number;
-  readonly pay_period: 'year' | 'month' | 'meeting';
+  readonly pay_period: 'year' | 'month' | 'meeting' | 'day';
   readonly pay_annual_cents: number | null;
   readonly source_url: string | null;
   readonly quote: string | null;
@@ -274,7 +285,7 @@ export type MaximumForPay = {
 /**
  * PIPE-plausibility, "Pay within statutory limits": a pay above the office's maximum, compared only
  * like with like (the annual pay with `pay_max_annual_cents`, a per-meeting pay with a per-meeting
- * maximum, a monthly pay with a monthly maximum), is dropped. The drop comes back as a conflict
+ * maximum, a daily pay with a daily maximum, a monthly pay with a monthly maximum), is dropped. The drop comes back as a conflict
  * row of the office (`rowKey`): the field `pay_max_cents`, the maximum as the chosen value and the
  * dropped pay as the other, both in cents of the compared period. Null when the pay is within the
  * maximum or no like period is known.
@@ -286,7 +297,7 @@ export function checkPayAgainstMaximum(
 ): { readonly failure: PlausibilityFailure; readonly conflict: ConflictRow } | null {
   let compared: { check: string; pay: number; limit: number } | null = null;
   if (
-    pay.pay_period !== 'meeting' &&
+    (pay.pay_period === 'month' || pay.pay_period === 'year') &&
     pay.pay_annual_cents !== null &&
     maximum.pay_max_annual_cents !== null
   ) {
@@ -301,6 +312,8 @@ export function checkPayAgainstMaximum(
       pay: pay.pay_amount_cents,
       limit: maximum.pay_max_cents,
     };
+  } else if (pay.pay_period === 'day' && maximum.pay_max_period === 'day') {
+    compared = { check: 'pay_max_day', pay: pay.pay_amount_cents, limit: maximum.pay_max_cents };
   } else if (pay.pay_period === 'month' && maximum.pay_max_period === 'month') {
     compared = { check: 'pay_max_month', pay: pay.pay_amount_cents, limit: maximum.pay_max_cents };
   }

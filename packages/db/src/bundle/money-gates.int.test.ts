@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ISSUE_IDS, newId } from '@citizenrun/shared';
+import { ISSUE_IDS, TOTALS_CHECK_REVISION, newId } from '@citizenrun/shared';
 import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import {
   comparisonKey,
@@ -26,6 +26,9 @@ import {
   MONEY_FIRST_REVISION,
   MONEY_GATE_CASES,
   STATE_BREAKING_VARIANTS,
+  TOTALS_AGREE,
+  TOTALS_CONFLICT,
+  TOTALS_NO_SECOND_SOURCE,
   baseMoneyRows,
   buildMoneyFixture,
   campaignLink,
@@ -46,6 +49,7 @@ import {
   topicBundle,
   topicChecks,
   topicLink,
+  totalsCheckRows,
   withChange,
   writeMoneyFixture,
 } from './__fixtures__/money/build.ts';
@@ -1172,5 +1176,88 @@ describe('gate rules the row schemas also enforce, on rows staged directly', () 
       filerRow(FIXTURE_GIVER, 2026, { receipts_individual_contributors: 4 }),
       filerRow(FIXTURE_GIVER, 2026, { receipts_individual_contributors: 5 }),
     );
+  });
+});
+
+describe('the totals check (D-944)', () => {
+  const atRevision = (revision: number = TOTALS_CHECK_REVISION) => ({
+    ...stateOptions(),
+    schemaRevision: revision,
+  });
+
+  async function storedCheck(): Promise<
+    { second: number | null; url: string | null; agreement: string | null }[]
+  > {
+    return db.execute(
+      sql`select second_source_cents::float8 as second, second_source_url as url,
+                 totals_agreement as agreement
+          from money_person_cycles where scope = ${FIXTURE_STATE}`,
+      'objects',
+    );
+  }
+
+  it('a state person cycle stored as agrees whose figures conflict fails money_gate_03', async () => {
+    const rows = totalsCheckRows(world, { ...TOTALS_CONFLICT, totals_agreement: 'agrees' });
+    const detail = await expectRejected({ rows, options: atRevision() }, 'money_gate_03');
+    const key = String(rows.money_person_cycles.find((r) => r.scope === FIXTURE_STATE)?.source_key);
+    expect(detail).toContain(`money_person_cycles:`);
+    expect(detail).toContain(key);
+    // Never an amount.
+    expect(detail).not.toContain('1010000');
+    expect(detail).not.toContain('1000000');
+  });
+
+  it('a conflict stored as computed loads as filed, and so do agrees and no second source', async () => {
+    for (const check of [TOTALS_CONFLICT, TOTALS_AGREE, TOTALS_NO_SECOND_SOURCE]) {
+      const { result } = await load({ rows: totalsCheckRows(world, check), options: atRevision() });
+      expect(firstFailedGate(result)).toBeNull();
+      expect(result.status).toBe('loaded');
+      expect(await storedCheck()).toEqual([
+        {
+          second: check.second_source_cents,
+          url: check.second_source_url,
+          agreement: check.totals_agreement,
+        },
+      ]);
+    }
+  });
+
+  it('a conflict stored as agrees, or a missing check, fails at the totals-check revision', async () => {
+    await expectRejected(
+      {
+        rows: totalsCheckRows(world, { ...TOTALS_AGREE, totals_agreement: 'conflict' }),
+        options: atRevision(),
+      },
+      'money_gate_03',
+    );
+    await expectRejected({ rows: stateMoneyRows(world), options: atRevision() }, 'money_gate_03');
+  });
+
+  it('a state person cycle with no total receipts and a summary is no second source', async () => {
+    const rows = totalsCheckRows(world, TOTALS_NO_SECOND_SOURCE);
+    replaceRow(
+      rows,
+      'money_person_cycles',
+      String(rows.money_person_cycles.find((r) => r.scope === FIXTURE_STATE)?.source_key),
+      (row) => ({
+        ...row,
+        total_receipts_cents: null,
+        committee_money_cents: null,
+        individual_itemised_cents: null,
+      }),
+    );
+    const { result } = await load({ rows, options: atRevision() });
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.status).toBe('loaded');
+  });
+
+  it('a bundle of the previous revision loads with the columns null', async () => {
+    const { result } = await load({
+      rows: stateMoneyRows(world),
+      options: atRevision(TOTALS_CHECK_REVISION - 1),
+    });
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.status).toBe('loaded');
+    expect(await storedCheck()).toEqual([{ second: null, url: null, agreement: null }]);
   });
 });

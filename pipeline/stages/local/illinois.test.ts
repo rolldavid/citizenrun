@@ -256,6 +256,194 @@ describe('Illinois local officers', () => {
       expect(fiscalEvidence(detail(row), row)?.year).toBe('2026');
     }
   });
+  it('maps a village mayor only to the statutory president and retains the reported title', () => {
+    const m = model(),
+      unit = jurisdiction('census:990006', {
+        kind: 'city',
+        name: 'Example village',
+        state: 'IL',
+        census_active: true,
+      });
+    const seat = office('il-village-president', {
+      title: 'Example village President',
+      jurisdiction_key: unit.source_key,
+      district_key: 'tiger:place:1700001',
+      seats: 1,
+      term_years: 4,
+      office_type_id: 'mayor',
+    });
+    const ref = officeRef(seat.slug, {
+      jurisdiction_key: unit.source_key,
+      jurisdiction_kind: 'city',
+      county_geoid: '17001',
+      district_key: seat.district_key,
+      seats: 1,
+      template_seats: 1,
+      term_years: 4,
+      office_type_id: 'mayor',
+      template_key: 'village-president',
+      track_set: 'il_consolidated_nonpartisan',
+      schedule: 'il_consolidated',
+    });
+    const lookup = (item: typeof ref) =>
+      illinoisTargets({
+        units: [...m.units, unit],
+        refs: [...m.refs, item],
+        records: new Map([[seat.slug, seat]]),
+      });
+    const mayor: IllinoisOfficer = {
+      ...sample,
+      kind: 'Village',
+      code: '001/002/32',
+      title: 'Mayor',
+    };
+    expect(illinoisOfficials(csv(fields(mayor)))).toEqual([mayor]);
+    expect(lookup(ref)(mayor)).toBe(seat.slug);
+    expect(lookup(ref)({ ...mayor, title: 'President' })).toBe(seat.slug);
+    expect(lookup({ ...ref, template_key: 'mayor' })(mayor)).toBeNull();
+    expect(lookup(ref)({ ...mayor, kind: 'City', code: '001/002/30' })).toBeNull();
+    expect(lookup(ref)({ ...mayor, role: 'CFO' })).toBeNull();
+    expect(
+      illinoisOfficials(
+        csv(fields(mayor, { Title: 'President', FirstName: 'Other', LastName: 'Fixture' })),
+      ),
+    ).toEqual([]);
+    expect(
+      illinoisOfficials(
+        csv(
+          fields(
+            { ...mayor, title: 'President' },
+            { Title: 'Mayor', FirstName: 'Other', LastName: 'Fixture' },
+          ),
+        ),
+      ),
+    ).toEqual([]);
+    const proof = fiscalEvidence(detail(mayor), mayor);
+    if (!proof) throw Error('fixture');
+    const state = IllinoisState.parse({
+      source: IL_UNITS,
+      provenance: 'self_reported_registration_and_annual_reports',
+      leads: [
+        {
+          office: seat.slug,
+          row: mayor,
+          tried: day,
+          verify: 'match_fy2026_officer',
+          evidence: { ...proof, url: fiscalUrl(mayor), checked: at },
+        },
+      ],
+    });
+    expect(illinoisHoldings(state, lookup(ref), at, at, new Set())[0]?.proof.quote).toContain(
+      'Mayor',
+    );
+    expect(illinoisHoldings(state, lookup(ref), at, at, new Set([seat.slug]))).toEqual([]);
+  });
+  it('keeps a city treasurer separate from a clerk and requires a fiscal match as CFO', () => {
+    const m = model(),
+      unit = jurisdiction('census:990007', {
+        kind: 'city',
+        name: 'Example city',
+        state: 'IL',
+        census_active: true,
+      });
+    const seat = office('il-city-treasurer', {
+      title: 'Example city Treasurer',
+      jurisdiction_key: unit.source_key,
+      district_key: 'tiger:place:1700002',
+      seats: 1,
+      office_type_id: 'city-officer',
+    });
+    const ref = officeRef(seat.slug, {
+      jurisdiction_key: unit.source_key,
+      jurisdiction_kind: 'city',
+      county_geoid: '17001',
+      district_key: seat.district_key,
+      seats: 1,
+      template_seats: 1,
+      office_type_id: 'city-officer',
+      template_key: 'city-treasurer',
+      track_set: 'il_consolidated_nonpartisan',
+      schedule: 'il_consolidated',
+    });
+    const find = illinoisTargets({
+      units: [...m.units, unit],
+      refs: [...m.refs, ref],
+      records: new Map([[seat.slug, seat]]),
+    });
+    const city: IllinoisOfficer = { ...sample, kind: 'City', code: '001/002/30', title: 'Mayor' };
+    const row: IllinoisOfficer = {
+      ...city,
+      role: 'CFO',
+      title: 'Treasurer',
+      first: clerk.first,
+      last: clerk.last,
+    };
+    expect(illinoisOfficials(csv(fields(city, { ...paired, CFOTitle: 'Treasurer' })))).toEqual([
+      city,
+      row,
+    ]);
+    expect(find(row)).toBe(seat.slug);
+    expect(find({ ...row, title: 'Clerk' })).toBeNull();
+    expect(find({ ...row, role: 'CEO' })).toBeNull();
+    expect(fiscalEvidence(detail(city), row)?.year).toBe('2026');
+    expect(fiscalEvidence(detail(city).replace('River', 'Other'), row)).toBeNull();
+  });
+  it('admits only a library district president on an exact seven-trustee board', () => {
+    const m = model(),
+      unit = jurisdiction('census:990008', {
+        kind: 'special_district',
+        name: 'Example Public Library District',
+        state: 'IL',
+        census_active: true,
+        parent_key: null,
+      });
+    const seat = office('il-library-trustees', {
+      title: unit.name + ' Board of Trustees',
+      jurisdiction_key: unit.source_key,
+      district_key: 'county_approx:' + unit.source_key,
+      seats: 7,
+      body_size: 7,
+      term_years: 6,
+      office_type_id: 'special-district-other',
+    });
+    const ref = officeRef(seat.slug, {
+      jurisdiction_key: unit.source_key,
+      jurisdiction_kind: 'special_district',
+      county_geoid: '17001',
+      district_key: seat.district_key,
+      seats: 7,
+      template_seats: 7,
+      body_size: 7,
+      term_years: 6,
+      office_type_id: 'special-district-other',
+      template_key: 'library-trustees',
+      track_set: 'il_consolidated_nonpartisan',
+      schedule: 'il_consolidated',
+    });
+    const lookup = (item: typeof ref) =>
+      illinoisTargets({
+        units: [...m.units, unit],
+        refs: [...m.refs, item],
+        records: new Map([[seat.slug, seat]]),
+      });
+    const library: IllinoisOfficer = {
+      ...sample,
+      kind: 'Public Library District',
+      code: '001/002/10',
+      title: 'President',
+    };
+    expect(illinoisOfficials(csv(fields(library, { ...paired, CFOTitle: 'Treasurer' })))).toEqual([
+      library,
+    ]);
+    expect(lookup(ref)(library)).toBe(seat.slug);
+    expect(lookup(ref)({ ...library, unit: unit.name })).toBe(seat.slug);
+    expect(lookup(ref)({ ...library, role: 'CFO', title: 'Treasurer' })).toBeNull();
+    expect(lookup(ref)({ ...library, county: 'Different' })).toBeNull();
+    expect(lookup({ ...ref, template_key: 'park-commissioners' })(library)).toBeNull();
+    expect(lookup({ ...ref, body_size: 5 })(library)).toBeNull();
+    expect(illinoisOfficials(csv(fields({ ...library, code: '001/002/12' })))).toEqual([]);
+    expect(fiscalEvidence(detail(library), library)?.year).toBe('2026');
+  });
   it('paces and resumes, binding receipts to the officer, year, office and evidence time', async () => {
     const first = context();
     const state = await checkIllinois(first, lookup, null, 1);

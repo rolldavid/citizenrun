@@ -8,7 +8,7 @@ import {
   LOADER_SCHEMA_REVISION,
 } from '@citizenrun/shared';
 import type { BundleManifest } from '@citizenrun/shared';
-import { civicFormKey, civicPhotoKey } from '@citizenrun/shared/storage';
+import { assetPresence } from './asset-presence.ts';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
@@ -602,10 +602,7 @@ export async function assetsGate(
     used.set(asset.sha256, asset);
   }
   const assets: AssetRef[] = [];
-  for (const asset of used.values()) {
-    const mediaKey =
-      asset.kind === 'photo' ? civicPhotoKey(asset.sha256) : civicFormKey(asset.sha256);
-    const present = await media.store.exists(mediaKey);
+  for await (const { asset, mediaKey, present } of assetPresence(used.values(), media.store)) {
     assets.push({
       kind: asset.kind,
       sha256: asset.sha256,

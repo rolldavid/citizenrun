@@ -308,6 +308,7 @@ describe('the command line', () => {
         'money-bundle',
         'money-lobbying',
         'money-window',
+        'money-state-due',
         'money-exports pull',
         'money-state',
         'money-categories',
@@ -2214,10 +2215,27 @@ describe('local-bodies', () => {
       ['local-bodies', '--state', 'WA', '--legistar-budget', '0'],
       ['local-bodies', '--state', 'WA', '--legistar-budget', '701'],
       ['local-bodies', '--state', 'WA', '--budget', '10'],
+      ['local-bodies', '--state', 'WA', '--charters-only', 'yes'],
+      ['local-bodies', '--state', 'WA', '--charters-only', '--plan-out', 'x.json'],
+      ['local-bodies', '--state', 'WA', '--charters-only', '--legistar-budget', '1'],
     ]) {
       expect(await main(argv, deps)).toBe(2);
     }
     expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('keeps the charter-only run separate from all six roster outputs', async () => {
+    bucketCalls.memory = true;
+    const recording = recordingFetcher();
+    const { deps } = fixtureDeps({
+      ...quick,
+      makeFetcher: () => Promise.resolve(recording.fetcher),
+    });
+    expect(
+      await main(['local-bodies', '--state', 'WA', '--charters-only', '--dry-run'], deps),
+    ).toBe(0);
+    expect(recording.requests).toEqual([]);
+    expect(bucketCalls.calls.filter((call) => call.startsWith('put'))).toEqual([]);
   });
 
   it('a dry run of one state prints the counts and keeps no state', async () => {

@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
+import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadPersonRecord } from '@/features/profile/components/record-parts';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
@@ -152,6 +153,11 @@ function controls(): HTMLElement[] {
     ...screen.queryAllByRole('textbox'),
   ];
 }
+
+// What draws a loaded person arrives on demand: loaded first, every case draws the page at once.
+beforeAll(async () => {
+  await loadPersonPage();
+});
 
 describe('PersonScreenView', () => {
   /** Draws every fixture at one window size and checks what holds for each of them. */

@@ -1,3 +1,7 @@
+# HB 1752, approved April 9, 2026, effective July 1, 2026.
+# https://billstatus.lbo.ms.gov/sessions/2026/measures/HB/1752
+# Annual figures and appellate ranges are the 2026 column. Expansion reads
+# the January 2027 column only from a grounded two-period quote.
 schema_version: 1
 state: MS
 statewide:
@@ -60,16 +64,16 @@ statewide:
         citation: Miss. Code Ann. § 9-3-9
     pay:
       kind: salary
-      amount_cents: 18762500
+      amount_cents: 17380000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
+      quote: 'through December 31, 2026: Chief Justice of the Supreme Court............... $181,491.00 Presiding Justices of the Supreme Court, each.... 176,737.00 Associate Justices of the Supreme Court, each.... 173,800.00 From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
       citation: Miss. Code Ann. § 25-3-35(1)
     pay_range:
-      min_cents: 18762500
-      max_cents: 19417100
+      min_cents: 17380000
+      max_cents: 18149100
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
+      quote: 'through December 31, 2026: Chief Justice of the Supreme Court............... $181,491.00 Presiding Justices of the Supreme Court, each.... 176,737.00 Associate Justices of the Supreme Court, each.... 173,800.00 From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
       citation: Miss. Code Ann. § 25-3-35(1)
     benefits: null
     eligibility:
@@ -151,16 +155,16 @@ statewide:
         citation: Miss. Code Ann. § 9-3-9
     pay:
       kind: salary
-      amount_cents: 18762500
+      amount_cents: 17380000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
+      quote: 'through December 31, 2026: Chief Justice of the Supreme Court............... $181,491.00 Presiding Justices of the Supreme Court, each.... 176,737.00 Associate Justices of the Supreme Court, each.... 173,800.00 From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
       citation: Miss. Code Ann. § 25-3-35(1)
     pay_range:
-      min_cents: 18762500
-      max_cents: 19417100
+      min_cents: 17380000
+      max_cents: 18149100
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
+      quote: 'through December 31, 2026: Chief Justice of the Supreme Court............... $181,491.00 Presiding Justices of the Supreme Court, each.... 176,737.00 Associate Justices of the Supreme Court, each.... 173,800.00 From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
       citation: Miss. Code Ann. § 25-3-35(1)
     benefits: null
     eligibility:
@@ -238,16 +242,16 @@ statewide:
         citation: Miss. Code Ann. § 9-3-9
     pay:
       kind: salary
-      amount_cents: 18762500
+      amount_cents: 17380000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
+      quote: 'through December 31, 2026: Chief Justice of the Supreme Court............... $181,491.00 Presiding Justices of the Supreme Court, each.... 176,737.00 Associate Justices of the Supreme Court, each.... 173,800.00 From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
       citation: Miss. Code Ann. § 25-3-35(1)
     pay_range:
-      min_cents: 18762500
-      max_cents: 19417100
+      min_cents: 17380000
+      max_cents: 18149100
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
+      quote: 'through December 31, 2026: Chief Justice of the Supreme Court............... $181,491.00 Presiding Justices of the Supreme Court, each.... 176,737.00 Associate Justices of the Supreme Court, each.... 173,800.00 From and after January 1, 2027: Chief Justice of the Supreme Court............... $194,171.00 Presiding Justices of the Supreme Court, each.... $190,614.00 Associate Justices of the Supreme Court, each.... $187,625.00'
       citation: Miss. Code Ann. § 25-3-35(1)
     benefits: null
     eligibility:
@@ -321,16 +325,16 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17987100
+      amount_cents: 16846700
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     pay_range:
-      min_cents: 17987100
-      max_cents: 18262400
+      min_cents: 16846700
+      max_cents: 16934900
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     benefits: null
     eligibility:
@@ -404,16 +408,16 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17987100
+      amount_cents: 16846700
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     pay_range:
-      min_cents: 17987100
-      max_cents: 18262400
+      min_cents: 16846700
+      max_cents: 16934900
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     benefits: null
     eligibility:
@@ -487,16 +491,16 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17987100
+      amount_cents: 16846700
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     pay_range:
-      min_cents: 17987100
-      max_cents: 18262400
+      min_cents: 16846700
+      max_cents: 16934900
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     benefits: null
     eligibility:
@@ -570,16 +574,16 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17987100
+      amount_cents: 16846700
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     pay_range:
-      min_cents: 17987100
-      max_cents: 18262400
+      min_cents: 16846700
+      max_cents: 16934900
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     benefits: null
     eligibility:
@@ -653,16 +657,16 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17987100
+      amount_cents: 16846700
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     pay_range:
-      min_cents: 17987100
-      max_cents: 18262400
+      min_cents: 16846700
+      max_cents: 16934900
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
+      quote: 'through December 31, 2026: Chief Judge of the Court of Appeals.............. $169,349.00 Associate Judges of the Court of Appeals, each... 168,467.00 From and after January 1, 2027: Chief Judge of the Court of Appeals.............. $182,624.00 Associate Judges of the Court of Appeals, each... $179,871.00'
       citation: Miss. Code Ann. § 25-3-35(2)
     benefits: null
     eligibility:
@@ -735,10 +739,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -817,10 +821,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -899,10 +903,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -981,10 +985,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1063,10 +1067,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1145,10 +1149,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1227,10 +1231,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1309,10 +1313,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1391,10 +1395,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1473,10 +1477,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1555,10 +1559,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1637,10 +1641,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1719,10 +1723,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1801,10 +1805,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1883,10 +1887,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -1965,10 +1969,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2047,10 +2051,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2129,10 +2133,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2211,10 +2215,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2293,10 +2297,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2375,10 +2379,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2457,10 +2461,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2539,10 +2543,10 @@ statewide:
         citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2611,10 +2615,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2683,10 +2687,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2755,10 +2759,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2827,10 +2831,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2899,10 +2903,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -2971,10 +2975,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3043,10 +3047,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3115,10 +3119,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3187,10 +3191,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3259,10 +3263,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3331,10 +3335,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3403,10 +3407,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3475,10 +3479,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3547,10 +3551,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3619,10 +3623,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3691,10 +3695,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3763,10 +3767,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3835,10 +3839,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3907,10 +3911,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -3979,10 +3983,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -4051,10 +4055,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -4123,10 +4127,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -4195,10 +4199,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -4267,10 +4271,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null
@@ -4339,10 +4343,10 @@ statewide:
     powers: []
     pay:
       kind: salary
-      amount_cents: 17106300
+      amount_cents: 15800000
       period: year
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
-      quote: 'From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
+      quote: 'through December 31, 2026: Chancery Judges, each........................... $158,000.00 Circuit Judges, each............................ 158,000.00 From and after January 1, 2027: Chancery Judges, each........................... $171,063.00 Circuit Judges, each............................ $171,063.00'
       citation: Miss. Code Ann. § 25-3-35(3)
     pay_range: null
     benefits: null

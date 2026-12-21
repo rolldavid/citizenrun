@@ -35,6 +35,8 @@ import {
 } from './inputs.ts';
 import type { FederalFiling } from './inputs.ts';
 import { cycleOfDate } from './period.ts';
+import { continueCampaigns } from './window-links.ts';
+import { loadPublishedPeopleKeys } from '../records/inputs.ts';
 import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
 import {
   CclRowSchema,
@@ -1337,10 +1339,39 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
   const previous =
     (await completeStageRows(ctx, MONEY_LINKS_STAGE, 'links', BFinanceFilerLinkSchema)) ?? [];
 
-  const build = buildLinks(
-    { legislators, filedCandidates, cn, ccl, cm, links: files.links, loadedCycles, previous },
-    ctx.now.toISOString(),
-  );
+  const inputs = {
+    legislators,
+    filedCandidates,
+    cn,
+    ccl,
+    cm,
+    links: files.links,
+    loadedCycles,
+    previous,
+  };
+  const build = buildLinks(inputs, ctx.now.toISOString());
+  const continuing = await continueCampaigns(inputs, build, ctx.today, async () => {
+    const checked = await completeStageRows(
+      ctx,
+      MONEY_LINKS_STAGE,
+      'checked',
+      LinkCheckedRowSchema,
+    );
+    if (checked === null) return null;
+    const published = await loadPublishedPeopleKeys(ctx);
+    return published === null ? null : { people: published.keys, checked };
+  });
+  if (continuing === null)
+    return failed(
+      'input:campaign_continuation',
+      'prior identity checks or published people unavailable',
+    );
+  if (continuing.rows.length) {
+    appendAll(build.rows, continuing.rows);
+    appendAll(build.checked, continuing.checked);
+    build.rows.sort((a, b) => byText(a.source_key, b.source_key));
+    build.checked.sort((a, b) => byText(a.personKey, b.personKey) || a.cycle - b.cycle);
+  }
 
   // Step 7: leadership PAC sponsors, proposed and queued, never written as rows.
   const covered = sponsorCoveredPersons(legislators, filedCandidates, build.rows);
@@ -1442,6 +1473,7 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
   }
   ctx.log.info('money.links_built', {
     links: report.links,
+    continuedCampaigns: continuing.checked.length,
     queue: queue.length,
     uLinks: report.u_links,
     proposals: report.proposals,

@@ -4,7 +4,8 @@ import { nyLawRequest } from '../lib/fetch/ny-openleg.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext, quietLog } from './__fixtures__/zz-fake-fetcher.ts';
 import type { GroundedMark } from './ground.ts';
-import { calendarSource, crossCheckNyLaws } from './ny-law.ts';
+import { calendarSource } from './calendar-source.ts';
+import { crossCheckNyLaws } from './ny-law.ts';
 
 const now = new Date('2026-12-20T10:00:00.000Z');
 const quote = 'The filing fee is $10.50 for a regular election.';

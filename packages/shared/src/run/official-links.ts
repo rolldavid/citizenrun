@@ -11,7 +11,7 @@ type Office = Pick<OfficeSummary, 'id' | 'officeTypeId' | 'state' | 'partisan' |
   jurisdiction: Pick<JurisdictionRef, 'kind' | 'state'>;
 };
 type OfficialLink = {
-  id: 'mn-affidavit' | 'ny-independent' | 'mi-affidavit' | 'mi-write-in';
+  id: 'mn-affidavit' | 'ny-independent' | 'mi-affidavit' | 'mi-write-in' | 'mo-primary-example';
   url: string;
   confirmTownCalendar: boolean;
 };
@@ -141,9 +141,65 @@ function michiganLink(
   return null;
 }
 
+// Reviewed December 2026. RSMo 115.349.3 prints a model declaration in the
+// statute itself. The office's actual papers and signature procedure still
+// come from the appropriate filing officer (115.353, 115.355).
+const missouriExample = 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349';
+function missouriPrimary(
+  office: Office,
+  election: ElectionView,
+  track: FilingTrack,
+  line: string | null,
+): boolean {
+  const party = election.party;
+  if (
+    office.partisan !== true ||
+    election.kind !== 'primary' ||
+    election.electionDate !== '2028-08-08' ||
+    (party !== 'democratic' && party !== 'libertarian' && party !== 'republican') ||
+    line !== 'party:' + party ||
+    track.track !== 'party_primary' ||
+    track.ruleCitation !== 'RSMo 115.349.1' ||
+    track.sourceUrl !== missouriExample ||
+    track.opensOn !== '2028-02-29' ||
+    track.closesOn !== '2028-03-28' ||
+    track.closesTime !== '17:00'
+  )
+    return false;
+  const type = office.officeTypeId;
+  if (office.jurisdiction.kind === 'county') {
+    return (
+      track.whereToFile === 'County election authority' &&
+      [
+        'county-row-other',
+        'county-commission',
+        'sheriff',
+        'county-assessor',
+        'county-treasurer',
+        'district-attorney',
+      ].includes(type)
+    );
+  }
+  return (
+    office.jurisdiction.kind === 'state' &&
+    track.whereToFile === 'the Secretary of State' &&
+    [
+      'state-house',
+      'state-senate',
+      'us-house',
+      'us-senate',
+      'governor',
+      'statewide-executive-other',
+      'attorney-general',
+      'secretary-of-state',
+      'state-treasurer',
+    ].includes(type)
+  );
+}
+
 // Only direct publisher references. Never prefetch, cache or turn these into
-// hosted form rows. Coverage checks the same route as the active plan below.
-export function officialLinkForRoute(
+// hosted form rows.
+function resourceForRoute(
   office: Office,
   election: ElectionView,
   track: FilingTrack,
@@ -165,6 +221,11 @@ export function officialLinkForRoute(
   )
     return null;
   switch (office.state) {
+    case 'MO':
+      return missouriPrimary(office, election, track, line) &&
+        missouriPrimary(office, election, selected, line)
+        ? { id: 'mo-primary-example', url: missouriExample, confirmTownCalendar: false }
+        : null;
     case 'MI':
       return michiganLink(office, election, track, line);
     case 'MN':
@@ -195,6 +256,17 @@ export function officialLinkForRoute(
   }
 }
 
+// Only usable publisher blanks contribute to the official-link coverage metric.
+export function officialLinkForRoute(
+  office: Office,
+  election: ElectionView,
+  track: FilingTrack,
+  line: string | null,
+): OfficialLink | null {
+  const resource = resourceForRoute(office, election, track, line);
+  return resource?.id === 'mo-primary-example' ? null : resource;
+}
+
 export function officialFilingLink(
   declaration: DeclarationView,
   plan: RunPlan,
@@ -216,7 +288,14 @@ export function officialFilingLink(
   const options = plan.ballotLineOptions.filter((option) => option.line === ballotLine);
   if (options.length !== 1 || !options[0]?.available || options[0].electionId !== election.id)
     return null;
-  return officialLinkForRoute(office, election, track, ballotLine);
+  const resource = resourceForRoute(office, election, track, ballotLine);
+  if (
+    resource?.id === 'mo-primary-example' &&
+    plan.phase !== 'open' &&
+    plan.phase !== 'not_open_yet'
+  )
+    return null;
+  return resource;
 }
 
 export function minnesotaLocalAffidavit(

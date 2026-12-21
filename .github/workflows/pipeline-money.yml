@@ -7,6 +7,8 @@ on:
     - cron: '37 11 * * *' # daily: the spending files while a federal election is within 60 days
     - cron: '41 12 2 1,4,7,10 *' # quarterly: money-conduits, then the weekly steps
     - cron: '07 13 * * *' # daily: new electronic filings, the indiv stream when rebuilt, the category breakdowns, then money-bundle (D-945, D-946)
+    - cron: '17 12 * * *' # daily: money-state for every reviewed state, new electronic filings, then money-bundle (D-945)
+    - cron: '47 */6 * * *' # every six hours: money-state for each reviewed state with a report due in the last two days, then money-bundle (D-945)
   workflow_dispatch:
     inputs:
       command:
@@ -335,6 +337,137 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # Every reviewed state daily, for new electronic filings (D-945): each source is asked with a
+  # conditional request, so an unchanged file costs one request. The Playwright image as the weekly
+  # job's, since one adapter drives a browser. A state that fails keeps its last output and fails
+  # the step; the states that ran are still bundled.
+  state-daily:
+    needs: reports-pull
+    # A skipped reports-pull (no production yet) must not skip this job.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '17 12 * * *' && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - id: state
+        name: money-state
+        run: pnpm run pipeline money-state --state all
+      - if: ${{ !cancelled() }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: money-exports
+          path: ${{ runner.temp }}/money-exports
+      - id: bundle
+        if: ${{ !cancelled() }}
+        run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
+      # Writes version= (empty) when nothing was published.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/money-artifact/promote.json"
+          if [ -f "$f" ]; then
+            echo "version=$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version)' "$f")" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+      - if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: money-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/money-artifact
+          retention-days: 1
+          if-no-files-found: error
+
+  # The filing deadlines (D-945): four runs a day on a reviewed state's report due date and the two
+  # days after it. money-state-due prints states= and the due states; the job ends at states=[].
+  # Each due state runs on its own, one failure never stopping another, then one money-bundle.
+  state-due:
+    needs: reports-pull
+    # A skipped reports-pull (no production yet) must not skip this job.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '47 */6 * * *' && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Standard output also carries the logger's lines; only the states= line reaches the output.
+      - id: due
+        run: |
+          set -o pipefail
+          pnpm -s run pipeline money-state-due --days 2 | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^states=\[("[A-Z]{2}"(,"[A-Z]{2}")*)?\]$' >> "$GITHUB_OUTPUT"
+      # Each printed state through the shell checks; one state's failure fails the step once every
+      # state has run.
+      - id: state
+        name: money-state
+        if: ${{ steps.due.outcome == 'success' && steps.due.outputs.states != '[]' }}
+        env:
+          STATES: ${{ steps.due.outputs.states }}
+        run: |
+          failed=0
+          for st in $(printf '%s' "$STATES" | tr -d '[]"' | tr ',' ' '); do
+            echo "$st" | grep -Eq '^[A-Z]{2}$' || { echo "not a state code"; exit 2; }
+            pnpm run pipeline money-state --state "$st" || failed=1
+          done
+          exit "$failed"
+      - if: ${{ !cancelled() && steps.due.outcome == 'success' && steps.due.outputs.states != '[]' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: money-exports
+          path: ${{ runner.temp }}/money-exports
+      - id: bundle
+        if: ${{ !cancelled() && steps.due.outcome == 'success' && steps.due.outputs.states != '[]' }}
+        run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
+      # Writes version= (empty) when nothing was published, states=[] included.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/money-artifact/promote.json"
+          if [ -f "$f" ]; then
+            echo "version=$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version)' "$f")" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+      - if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: money-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/money-artifact
+          retention-days: 1
+          if-no-files-found: error
+
   dispatch:
     if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'money-notice-list' }}
     runs-on: ubuntu-24.04
@@ -396,7 +529,9 @@ jobs:
               'money-raw') p money-raw $one ;;
               'money-raw --backfill') p money-raw --backfill $one ;;
               'money-build') p money-build ;;
-              'money-bundle') p money-bundle ;;
+              # This standalone job has six hours for legacy form recovery.
+              # The chain and scheduled runs keep the smaller request budget.
+              'money-bundle') p money-bundle --form-recovery backfill ;;
               'money-state')
                 echo "$STATE" | grep -Eq '^[A-Z]{2}$' || { echo "state must be two capital letters"; exit 2; }
                 [ "$DRY_RUN" = true ] && { echo "money-state has no dry run"; exit 2; }
@@ -472,8 +607,8 @@ jobs:
       - run: pnpm run pipeline money-notice-list
 
   promote:
-    needs: [weekly, lobbying, daily, categories]
-    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '' || needs.categories.outputs.version != '') }}
+    needs: [weekly, lobbying, daily, categories, state-daily, state-due]
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '' || needs.categories.outputs.version != '' || needs.state-daily.outputs.version != '' || needs.state-due.outputs.version != '') }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
@@ -485,12 +620,12 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
-      VERSION: ${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version }}
+      VERSION: ${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version || needs.state-daily.outputs.version || needs.state-due.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: money-${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version }}
+          name: money-${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version || needs.state-daily.outputs.version || needs.state-due.outputs.version }}
           path: ${{ runner.temp }}/money-artifact
       - run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/money-artifact"

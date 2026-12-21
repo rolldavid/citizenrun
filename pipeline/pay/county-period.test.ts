@@ -15,7 +15,8 @@ function rate(state: string, type: string, date: string) {
     templateKey: state === 'VA' ? 'county-commissioner-of-revenue' : type,
     officeTypeId: type,
     jurisdictionKind: type === 'school-superintendent' ? 'school_district' : 'county',
-    countyGeoid: state === 'FL' ? '12003' : state === 'NV' ? '32003' : '51001',
+    countyGeoid:
+      state === 'CO' ? '08065' : state === 'FL' ? '12003' : state === 'NV' ? '32003' : '51001',
     partisan: null,
     schedule: 'fixture',
     trackSet: 'fixture',
@@ -37,6 +38,19 @@ function rate(state: string, type: string, date: string) {
 }
 
 describe('county salary periods', () => {
+  it('uses the post-amendment schedule only on or after August 12 in Lake County', () => {
+    const sheriff = (date: string) => rate('CO', 'sheriff', date);
+    expect(sheriff('2026-08-11')).toBeNull();
+    for (const day of ['2026-08-12', '2026-12-31', '2027-01-01', '2027-12-31']) {
+      const answer = sheriff(day);
+      expect(answer?.annual).toBe(12_104_600);
+      expect(answer?.filingBasis).toBeNull();
+      expect(answer?.current(day)).toBe(true);
+      expect(answer?.current('2028-01-01')).toBe(false);
+    }
+    expect(sheriff('2028-01-01')).toBeNull();
+  });
+
   it('keeps Florida county and school salaries through their separate year ends', () => {
     for (const [type, from, through, after] of [
       ['sheriff', '2026-10-01', '2027-09-30', '2027-10-01'],

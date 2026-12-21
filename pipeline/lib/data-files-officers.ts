@@ -52,7 +52,7 @@ export function rosterPath(raw: string) {
       .split(/[./_-]+/gu)
       .filter(Boolean)
       .every((w) =>
-        /^(?:about|and|body|governing|council|councilmembers|mayor|mayors|borough|boards?|boardoftrustees|boardmembers|commissions?|commissioners?|committees?|contacts?|departments?|directory|elected|government|home|html?|index|info|leadership|members?|officials?|of|office|officers?|pages?|php|staff|the|town|township|townshipboard|your|trustees?|us|aspx|administration|supervisor|treasurer|clerk|biographies|hall|twp|our|dept|meet|information|city|community|\d{1,4})$/iu.test(
+        /^(?:about|and|body|governing|council|councilmembers|mayor|mayors|borough|boards?|boardoftrustees|boardmembers|commissions?|commissioners?|committees?|contacts?|departments?|directory|elected|government|home|html?|index|info|leadership|members?|officials?|of|office|officers?|pages?|php|staff|the|town|township|townshipboard|your|trustees?|us|aspx|administration|supervisor|treasurer|clerk|biographies|hall|twp|our|dept|meet|information|city|community|aldermen|alderpersons|asp|citycouncil|county|department|electedofficials|local|select|selectboard|selectmen|supervisors|towncouncil|village|\d{1,4})$/iu.test(
           w,
         ),
       )

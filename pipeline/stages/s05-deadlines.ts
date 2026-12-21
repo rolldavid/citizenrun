@@ -5,10 +5,13 @@ import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import { z } from 'zod';
 import { readRuleChecks } from '../templates/rule-checks.ts';
+import { calendarReceipts, CALENDAR_EVIDENCE_FILE } from '../templates/calendar-evidence.ts';
+import { EXTENDED_CHECKS_FILE } from '../templates/rule-extension.ts';
+import type { ExtendedCheck } from '../templates/rule-extension.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { CERTIFICATION_FILE } from './deadlines/certification.ts';
-import { RULES_PLAUSIBLE, deadlinesState, placeholderSlugs } from './deadlines/deadlines-state.ts';
+import { RULES_PLAUSIBLE, draftDeadlines, placeholderSlugs } from './deadlines/deadlines-state.ts';
 import { calendarInput } from './shared/calendar-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import { repoRoot } from './shared/repo.ts';
@@ -82,7 +85,7 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         ...(await stagePlaceholders(ctx, 's02-known', state)),
       ]);
       const { newestRetrievedOn } = await rulesFixtureInfo(repoRoot(), state);
-      const output = deadlinesState({
+      const draft = draftDeadlines({
         state,
         today: ctx.today,
         now: ctx.now,
@@ -91,12 +94,27 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         placeholders,
         rules: deps.rulesFor(state),
         newestRetrievedOn,
-        ruleChecks: await readRuleChecks(ctx, state),
+      });
+      const receipts: ExtendedCheck[] = [];
+      const input: { sha256?: string } = {};
+      const checks = await readRuleChecks(ctx, state, { tracks: draft.tracks, receipts, input });
+      const output = draft.finish(checks);
+      const calendar = calendarReceipts({
+        state,
+        checks,
+        day: ctx.today,
+        now: ctx.now,
+        ...input,
+        refs: [...expandRefs, ...knownRefs],
+        elections,
+        tracks: output.tracks,
       });
       const files = [
         await opts.out.writeRows(S05_FILES.filingTracks, output.tracks),
         await opts.out.writeRows(S05_FILES.facts, output.facts),
         await opts.out.writeRows(S05_FILES.certification, output.certification),
+        ...(calendar.length ? [await opts.out.writeRows(CALENDAR_EVIDENCE_FILE, calendar)] : []),
+        ...(receipts.length ? [await opts.out.writeRows(EXTENDED_CHECKS_FILE, receipts)] : []),
       ];
       return {
         files,

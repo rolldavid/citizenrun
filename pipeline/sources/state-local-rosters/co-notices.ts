@@ -26,6 +26,7 @@ export const NoticeLink = z.strictObject({
 });
 export type NoticeLink = z.infer<typeof NoticeLink>;
 
+// Expand only terminal district designations before an optional integer.
 // Preserve decimals, suffixes and number order. A consolidated district
 // listing is never split into a set of separately modeled districts.
 export function noticeName(s: string) {
@@ -33,6 +34,8 @@ export function noticeName(s: string) {
     .toLowerCase()
     .replace(/(?:\b(?:no\.?|number)\s*|#\s*)(?=\d)/gu, '')
     .replace(/ & /gu, ' and ')
+    .replace(/ metro\.? dist(?:rict|\.)?(?=(?: \d+)?$)/u, ' metropolitan district')
+    .replace(/ dist\.?(?=(?: \d+)?$)/u, ' district')
     .replace(/[\u2018\u2019]/gu, "'");
 }
 

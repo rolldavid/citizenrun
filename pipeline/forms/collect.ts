@@ -42,6 +42,9 @@ export const FormEntrySchema = z.strictObject({
     .max(40)
     .refine((types) => new Set(types).size === types.length, 'duplicate office type')
     .nullable(),
+  // A petition or declaration can serve independent candidates and offices filed
+  // through one common route. A null ballot line is valid only for the named subset.
+  nonpartisan_office_types: z.array(RefIdSchema).min(1).max(39).optional(),
   jurisdiction_key: z
     .string()
     .regex(/^census:\d{6}$/)
@@ -90,6 +93,22 @@ export const FormsFileSchema = z
           code: 'custom',
           path: [index],
           message: 'a held edition cannot be active or have two holds',
+        });
+      }
+      const nonpartisan = entry.nonpartisan_office_types;
+      if (
+        nonpartisan &&
+        ((entry.kind !== 'petition' && entry.kind !== 'declaration') ||
+          entry.ballot_line !== 'independent' ||
+          entry.office_types === null ||
+          nonpartisan.length >= entry.office_types.length ||
+          new Set(nonpartisan).size !== nonpartisan.length ||
+          !nonpartisan.every((type) => entry.office_types?.includes(type)))
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index, 'nonpartisan_office_types'],
+          message: 'expected a distinct proper subset of the independent filing’s office types',
         });
       }
       if (ids.has(entry.id)) {
@@ -159,6 +178,25 @@ export function entryRows(
   const lines = entry.ballot_line;
   return types.flatMap((officeTypeId) => {
     const scope = officeTypeId !== null && types.length > 1 ? `office-type=${officeTypeId}` : '';
+    if (entry.nonpartisan_office_types) {
+      if (
+        !officeTypeId ||
+        !scope ||
+        lines !== 'independent' ||
+        (entry.kind !== 'petition' && entry.kind !== 'declaration')
+      ) {
+        throw new Error('Invalid mixed filing scope');
+      }
+      const ballotLine = entry.nonpartisan_office_types.includes(officeTypeId) ? null : lines;
+      return [
+        {
+          officeTypeId,
+          ballotLine,
+          sourceUrl: entry.source_url,
+          sourceKey: `${state}|${entry.source_url}#${scope}${ballotLine ? '&ballot-line=' + ballotLine : ''}`,
+        },
+      ];
+    }
     if (Array.isArray(lines)) {
       return lines.map((ballotLine) => ({
         officeTypeId,

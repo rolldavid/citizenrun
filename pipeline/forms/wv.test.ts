@@ -4,7 +4,7 @@ import { entryRows } from './collect.ts';
 
 describe('West Virginia certificate editions', async () => {
   const { entries, maps } = await loadFormsLibrary('WV');
-  it('holds the two 2026 originals and monitors their stable URLs for replacements', () => {
+  it('holds the 2026 certificates and convention form and monitors their stable URLs for replacements', () => {
     const held = entries.filter((e) => e.past_sha256);
     expect(held.map((e) => [e.source_url, e.past_sha256])).toEqual([
       [
@@ -15,9 +15,13 @@ describe('West Virginia certificate editions', async () => {
         'https://sos.wv.gov/media/408/download?inline',
         'b99236c0a34faa6d5ecdae1d95c0a655a03a637af0084a11bda14714dba0e672',
       ],
+      [
+        'https://sos.wv.gov/media/411/download?inline',
+        '9a1fcc133fefccaa330eb8c9cfe52fbe15b5a1f28759b06b40db028b34148a93',
+      ],
     ]);
     expect(held.every((e) => !e.distribution && e.field_map === null)).toBe(true);
-    expect(held.flatMap((e) => entryRows('WV', e))).toHaveLength(42);
+    expect(held.flatMap((e) => entryRows('WV', e))).toHaveLength(43);
   });
 
   it('preserves the separate municipal originals, reviewed field map and independent petition', () => {
