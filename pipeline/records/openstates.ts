@@ -98,6 +98,7 @@ import type {
   RawMembership,
   RawVote,
 } from './openstates-build.ts';
+import { coloradoVersionDates } from './openstates-colorado.ts';
 import { latestExecutiveOutput } from './executive-io.ts';
 import {
   DEFAULT_WINDOW_FROM,
@@ -1055,10 +1056,18 @@ function phaseTwo(
 
   // Measures: every bill a written roll call names, and every bill rules 6 and 7 selected.
   const named = new Set<string>();
+  const colorado = state.state === 'CO' && ctx.cursor.lastModified !== 'daily';
+  const rollDates = new Map<string, string[]>();
   for (const rows of one.votes.rollCalls.values()) {
     for (const row of rows) {
       const parsed = row.measure_key === null ? null : parseMeasureKey(row.measure_key);
-      if (parsed?.source === 'openstates') named.add(parsed.billId);
+      if (parsed?.source !== 'openstates') continue;
+      named.add(parsed.billId);
+      if (colorado) {
+        const dates = rollDates.get(parsed.billId) ?? [];
+        dates.push(row.vote_date);
+        rollDates.set(parsed.billId, dates);
+      }
     }
   }
   for (const id of one.ruleBills) named.add(id);
@@ -1132,12 +1141,34 @@ function phaseTwo(
       return sha;
     });
     const first = label.units[0];
+    // Keep raw dump completeness counters and the original abstract hash.
+    const recovered =
+      colorado && !dated.versions.length && abstract !== null && unitShas.length === 1
+        ? coloradoVersionDates({
+            session,
+            identifier,
+            bodyKey,
+            sourceUrl,
+            sources: bill.sources,
+            versions: bill.versions,
+            votes: rollDates.get(billId) ?? [],
+            today: ctx.today,
+            basis: label.basis,
+            summarySha,
+            textSha: unitShas[0] ?? null,
+          })
+        : null;
+    if (recovered) {
+      bump(counts, 'co_bills_with_note_dates');
+      bump(counts, 'co_versions_with_note_dates', recovered.length);
+    }
+    const chronology = recovered ?? dated.versions;
     const version: VersionRow = {
       source_key: measureVersionKey(measureKey, code),
       measure_key: measureKey,
       version_code: code,
-      version_date: dated.versions.at(-1)?.date ?? null,
-      dated_versions: dated.versions,
+      version_date: chronology.at(-1)?.date ?? null,
+      dated_versions: chronology,
       source_url: null,
       raw_sha256: null,
       full_text_sha256: null,
