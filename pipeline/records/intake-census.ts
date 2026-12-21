@@ -33,7 +33,12 @@ import {
   membershipContains,
   startDay,
 } from './openstates-build.ts';
-import { DEFAULT_WINDOW_FROM, stateJurisdictionId } from './openstates-extract.ts';
+import { DEFAULT_WINDOW_FROM } from './openstates-extract.ts';
+import {
+  chamberBodyKey,
+  jurisdictionState,
+  stateJurisdictionId,
+} from './openstates-jurisdictions.ts';
 import { ingestStateVotes, normaliseVoterName, readStateDumpRows } from './openstates.ts';
 import type { StateDumpRows, StateVotes } from './openstates.ts';
 import type { ClassifiedRollCall, RecordsMethod } from './types.ts';
@@ -123,19 +128,9 @@ const voteIdOf = (rollCallKey: string): string =>
 const byDateThenKey = (a: ClassifiedRollCall, b: ClassifiedRollCall): number =>
   byteOrder(a.vote_date, b.vote_date) || byteOrder(a.source_key, b.source_key);
 
-function chamberKey(state: string, classification: string): string | null {
-  const st = state.toLowerCase();
-  switch (classification) {
-    case 'lower':
-      return `${st}-house`;
-    case 'upper':
-      return `${st}-senate`;
-    case 'legislature':
-      return `${st}-legislature`;
-    default:
-      return null;
-  }
-}
+/** A chamber of the state by its classification; every `legislature` organization is one (D-730). */
+const chamberKey = (state: string, classification: string): string | null =>
+  chamberBodyKey(state, classification, { registered: 'any' });
 
 /** An entry used only for this census, for a chamber `bodies.yaml` does not register; never written. */
 function unregisteredEntry(
@@ -485,7 +480,7 @@ export async function censusState(input: {
   const orgKey = new Map<string, string>();
   const found = new Map<string, { name: string; classification: string }>();
   for (const org of tables.opencivicdata_organization) {
-    if (text(org, 'jurisdiction_id') !== jurisdiction) continue;
+    if (jurisdictionState(text(org, 'jurisdiction_id')) !== state) continue;
     const classification = text(org, 'classification');
     const key = chamberKey(state, classification);
     if (key === null) continue;
