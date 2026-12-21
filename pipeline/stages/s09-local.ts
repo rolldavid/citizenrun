@@ -67,6 +67,7 @@ import {
   pensionTargets,
   readElectionTargets,
 } from '../sources/coop-elections.ts';
+import { COOP_SITES_FILE, CoopSiteLeadSchema, withCoopSites } from '../sources/coop-sites.ts';
 import type { CoopElectionRow, CoopSite, PensionEntry } from '../sources/coop-elections.ts';
 import {
   CharterRecordSchema,
@@ -3672,7 +3673,7 @@ async function runRosters(
   // Co-op and pension board calendars, and the pension systems' member counts.
   const template = await readTemplateOutput(ctx, state);
   const pensions = pensionEntries(template, state);
-  const coops: CoopSite[] = (
+  const listedCoops: CoopSite[] = (
     await rowsOf(ctx, 's02-coops', state, 'jurisdictions', BJurisdictionSchema)
   )
     .filter((unit) => unit.kind === 'coop')
@@ -3682,6 +3683,11 @@ async function runRosters(
       state,
       website: unit.website,
     }));
+  const coops = withCoopSites(
+    listedCoops,
+    await rowsOf(ctx, 's02-coops', state, COOP_SITES_FILE, CoopSiteLeadSchema),
+    ctx.today,
+  );
   const elections = await refreshed(
     ctx,
     state,

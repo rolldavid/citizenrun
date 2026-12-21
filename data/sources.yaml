@@ -29108,7 +29108,7 @@
 - id: coop-elections
   kind: crawl_host
   name: 'Electric co-op annual meeting and director election pages'
-  publisher: 'Each electric cooperative EIA-861 lists with a website'
+  publisher: 'Each electric cooperative listed by EIA-861'
   url: https://www.eia.gov/electricity/data/eia861/
   terms_url: null
   terms_read_on: null
@@ -29117,7 +29117,7 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: "At most 8 requests a co-op a week on its own site, after its home page names it and its terms are screened (D-331 rule 6). Only dates the page states with their year are kept, each with its sentence as the quote; no person's name, contact detail or photo is read."
+  notes: "EIA website or a recent Form 990 home page verified against the co-op's identity, state and filing index. At most 8 requests a co-op a week on its own site, after its home page names it and its terms are screened (D-331 rule 6). Only dates the page states with their year are kept, each with its sentence as the quote; no person's name, contact detail or photo is read."
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

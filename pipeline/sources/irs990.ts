@@ -484,6 +484,8 @@ export type CoopDirector = {
 export type CoopBoard = {
   /** The reporting period in the return header. The index year can be later. */
   readonly period?: { readonly begin: string; readonly end: string; readonly ein: string };
+  /** Only enough of the filing organisation's header to check a website lead. */
+  readonly filer?: { readonly name: string; readonly state: string };
   readonly is501c12: boolean;
   readonly boardSize: number | null;
   readonly boardSizeQuote: string | null;
@@ -558,6 +560,23 @@ function indicator(text: string | null): boolean | null {
   return null;
 }
 
+function filerOf(header: unknown): CoopBoard['filer'] {
+  const filer = child(header, 'Filer');
+  const name = child(filer, 'BusinessName');
+  const first = child(name, 'BusinessNameLine1Txt');
+  const second = child(name, 'BusinessNameLine2Txt');
+  const state = child(child(filer, 'USAddress'), 'StateAbbreviationCd');
+  if (
+    typeof first !== 'string' ||
+    !first.trim() ||
+    (second !== undefined && typeof second !== 'string') ||
+    typeof state !== 'string' ||
+    !/^[A-Z]{2}$/.test(state)
+  )
+    return undefined;
+  return { name: [first, second].join(' ').trim(), state };
+}
+
 function periodOf(header: unknown): CoopBoard['period'] {
   const value = (node: unknown, key: string) => {
     const raw = child(node, key);
@@ -591,7 +610,14 @@ export function parseCoopReturn(xml: string): CoopBoard | 'not_990' {
   const doc = stripPrefixes(parseXml(xml.replace(/^\uFEFF/u, '')));
   const form = child(child(child(doc, 'Return'), 'ReturnData'), 'IRS990');
   if (!isNode(form)) return 'not_990';
-  const period = periodOf(child(child(doc, 'Return'), 'ReturnHeader'));
+  const header = child(child(doc, 'Return'), 'ReturnHeader');
+  const period = periodOf(header);
+  const filer =
+    period &&
+    !Array.isArray(form['WebsiteAddressTxt']) &&
+    !Array.isArray(form['Organization501cInd'])
+      ? filerOf(header)
+      : undefined;
   const c501 = list(form['Organization501cInd'])[0];
   const is501c12 = isNode(c501) && c501['@_organization501cTypeTxt'] === '12';
   const sizeText = textOf(form['VotingMembersGoverningBodyCnt']);
@@ -626,6 +652,7 @@ export function parseCoopReturn(xml: string): CoopBoard | 'not_990' {
   }
   return {
     ...(period ? { period } : {}),
+    ...(filer ? { filer } : {}),
     is501c12,
     boardSize,
     boardSizeQuote: boardSize === null ? null : quoteOf('VotingMembersGoverningBodyCnt', sizeText),
