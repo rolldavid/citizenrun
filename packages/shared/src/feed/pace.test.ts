@@ -4,6 +4,7 @@ import { reasonLabelKey } from '../text/reason-label.ts';
 import { FX2, fxCandidate, fxId } from './__fixtures__/feed-fixtures.ts';
 import type { FeedCandidate } from './candidate.ts';
 import type { CardType } from './card-types.ts';
+import { buildFeed } from './build.ts';
 import { isGenerated } from './card-kinds.ts';
 import { FEED_CONSTANTS } from './constants.ts';
 import { greedyOrder, orderCarousels } from './greedy.ts';
@@ -486,3 +487,41 @@ function carouselsAndSuggestions(): PacedItem[] {
   ]);
   return paceFeed(greedyOrder(posts, user), carousels, suggestionsModule, null, zero);
 }
+
+describe('collapse reposts', () => {
+  it('three reposts of one post by three reposters are one repost item, newest first', () => {
+    const original = fxId(700);
+    // Repost ids are version 7: a later id is a newer repost.
+    const repost = (n: number, ageHours: number): FeedCandidate =>
+      fxCandidate({
+        key: postItemKey(original),
+        cardType: 'repost',
+        source: 'follow_posts',
+        r: R.followedAccount,
+        ageHours,
+        postId: original,
+        repostIds: [fxId(n)],
+        fromFollow: true,
+        authorFollowed: false,
+      });
+    const items = buildFeed({
+      candidates: [repost(701, 5), repost(703, 1), repost(702, 3), post(704)],
+      drop: { hiddenKeys: new Set(), recentlySeenKeys: new Set(), servedKeys: new Set() },
+      user,
+      arm: 'rules',
+      ranker: null,
+      logFeatures: false,
+      platform: 'web',
+      rng: () => 0.5,
+    });
+    const reposts = items.filter((item) => item.key === postItemKey(original));
+    expect(reposts).toHaveLength(1);
+    const [item] = reposts;
+    if (item?.type !== 'repost') {
+      throw new Error('the reposts were not one repost item');
+    }
+    expect(item.ref.post_id).toBe(original);
+    expect(item.ref.repost_ids).toEqual([fxId(703), fxId(702), fxId(701)]);
+    expect(items).toHaveLength(2);
+  });
+});

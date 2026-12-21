@@ -59,11 +59,13 @@ import {
   RecordReportInputSchema,
   RegisterPushTokenBodySchema,
   ReportInputSchema,
+  RepostPostBodySchema,
   RunForOfficeBodySchema,
   SearchQuerySchema,
   SendMessageBodySchema,
   SetHandleBodySchema,
   SetLocationBodySchema,
+  ShareOfficeBodySchema,
   SignInWithAppleBodySchema,
   SignInWithGoogleBodySchema,
   StartConversationBodySchema,
@@ -1946,6 +1948,91 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       expect(
         await getTestDb().select().from(comments).where(eq(comments.authorId, userId)),
       ).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
+  repostPost: {
+    path: `/v1/posts/${UNKNOWN_ID}/repost`,
+    fields: ['note'],
+    validBody: () => ({ note: 'Fixture note.' }),
+    isValid: (body) => RepostPostBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked note reaches posts, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const original = await insertPost(testApp.deps.db, { caption: 'Fixture post.' });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/posts/${original.id}/repost`,
+        { note: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().select().from(posts).where(eq(posts.authorId, userId));
+      expect(row?.caption).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // One's own post beside the marked note: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const own = await insertPost(testApp.deps.db, { authorId: userId, caption: 'Fixture post.' });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/posts/${own.id}/repost`,
+        { note: markedNote() },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'repost_not_allowed');
+      const rows = await getTestDb().select().from(posts).where(eq(posts.authorId, userId));
+      expect(rows.map((row) => row.id)).toEqual([own.id]);
+      return { testApp, response, secrets: [] };
+    },
+  },
+  shareOffice: {
+    path: `/v1/offices/${UNKNOWN_ID}/share`,
+    fields: ['note'],
+    validBody: () => ({ note: 'Fixture note.' }),
+    isValid: (body) => ShareOfficeBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked note reaches posts, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const office = await insertOffice(testApp.deps.db);
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/offices/${office.id}/share`,
+        { note: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().select().from(posts).where(eq(posts.authorId, userId));
+      expect(row?.caption).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // A retired office beside the marked note: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const office = await insertOffice(testApp.deps.db, {
+        retiredAt: testApp.deps.clock.now(),
+      });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/offices/${office.id}/share`,
+        { note: markedNote() },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'not_found');
+      expect(await getTestDb().select().from(posts).where(eq(posts.authorId, userId))).toEqual([]);
       return { testApp, response, secrets: [] };
     },
   },

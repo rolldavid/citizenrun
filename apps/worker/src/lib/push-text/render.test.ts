@@ -295,7 +295,7 @@ const POST_B = '0190a000-0000-7000-8000-0000000000f2';
 const RECIPIENT = '0190a000-0000-7000-8000-0000000000d1';
 const SUPPORT = 'support@example.test';
 
-type SocialType = 'like' | 'comment' | 'reply' | 'tag';
+type SocialType = 'like' | 'comment' | 'reply' | 'repost' | 'tag';
 
 function social(
   type: SocialType,
@@ -307,6 +307,7 @@ function social(
     like: `like:${postId}`,
     comment: `comment:${postId}`,
     reply: `reply:${postId}`,
+    repost: `repost:${postId}`,
     tag: 'tag',
   };
   return {
@@ -369,9 +370,16 @@ describe('renderPush, social types', () => {
       manyOne: '@test_c and 1 other person replied to your comments.',
       manyOther: '@test_c and 2 other people replied to your comments.',
     },
+    repost: {
+      single: '@test_c reposted your post.',
+      one: '@test_c and 1 other person reposted your post.',
+      other: '@test_c and 2 other people reposted your post.',
+      manyOne: '@test_c and 1 other person reposted your posts.',
+      manyOther: '@test_c and 2 other people reposted your posts.',
+    },
   } as const;
 
-  for (const type of ['like', 'comment', 'reply'] as const) {
+  for (const type of ['like', 'comment', 'reply', 'repost'] as const) {
     it(`${type}: one row, one group and several groups`, () => {
       const single = social(type, 'c');
       const push = renderPush([single], ctx);

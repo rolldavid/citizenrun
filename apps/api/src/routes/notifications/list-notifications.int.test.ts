@@ -16,6 +16,7 @@ import {
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
+  repostRow,
   tagRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
@@ -1053,5 +1054,68 @@ describe('GET /v1/notifications, social rows', () => {
     const body = await page(viewer.auth);
     expect(body.items).toEqual([]);
     expect(body.pinned).toEqual([]);
+  });
+});
+
+describe('GET /v1/notifications, repost rows', () => {
+  /** One repost row for each actor on `original`, an hour apart on the day `daysAgo`, as J-notify.event writes them. */
+  async function reposts(viewerId: string, originalId: string, actors: string[], daysAgo = 1) {
+    const ids: string[] = [];
+    for (const [index, actorId] of actors.entries()) {
+      const repost = await insertRepost(db(), { original: originalId, authorId: actorId });
+      const at = dayAt(daysAgo, 9 + index);
+      const row = repostRow({ originalId, repostId: repost.id, actorId, utcDate: utcDate(at) });
+      ids.push(await write(viewerId, row, at));
+    }
+    return ids;
+  }
+
+  it('repost rows group per original and day with the original as post', async () => {
+    const viewer = await user();
+    const original = await insertPost(db(), { authorId: viewer.id });
+    await insertPostMedia(db(), { postId: original.id });
+    const other = await insertPost(db(), { authorId: viewer.id });
+    const [a, b, c] = [
+      await user({ handle: 'fixture_a' }),
+      await user({ handle: 'fixture_b' }),
+      await user({ handle: 'fixture_c' }),
+    ];
+    const ids = await reposts(viewer.id, original.id, [c.id, b.id, a.id]);
+    // Another day, and another original, are groups of their own.
+    const d = await user();
+    await reposts(viewer.id, original.id, [d.id], 3);
+    await reposts(viewer.id, other.id, [a.id], 2);
+    const body = await page(viewer.auth);
+    const groups = ofType(body.items, 'repost');
+    expect(groups.map((item) => [item.post.id, item.count, item.actorCount])).toEqual([
+      [original.id, 3, 3],
+      [other.id, 1, 1],
+      [original.id, 1, 1],
+    ]);
+    const [newest] = groups;
+    expect(newest?.id).toBe(ids[2]);
+    expect(newest?.actors.map((actor) => actor.handle)).toEqual([
+      'fixture_a',
+      'fixture_b',
+      'fixture_c',
+    ]);
+    // The original's ref with its first finished photo, never the repost's.
+    expect(newest?.post.kind).toBe('post');
+    expect(newest?.post.thumb).not.toBeNull();
+    expect(groups[1]?.post).toEqual({ id: other.id, kind: 'post', thumb: null });
+  });
+
+  it('a reposter the viewer then blocked is left out', async () => {
+    const viewer = await user();
+    const original = await insertPost(db(), { authorId: viewer.id });
+    const lonely = await insertPost(db(), { authorId: viewer.id });
+    const [kept, blocked] = [await user({ handle: 'fixture_kept' }), await user()];
+    await reposts(viewer.id, original.id, [kept.id, blocked.id]);
+    await reposts(viewer.id, lonely.id, [blocked.id], 2);
+    await insertBlock(db(), { blockerId: viewer.id, blockedId: blocked.id });
+    const groups = ofType((await page(viewer.auth)).items, 'repost');
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ count: 1, actorCount: 1, post: { id: original.id } });
+    expect(groups[0]?.actors.map((actor) => actor.handle)).toEqual(['fixture_kept']);
   });
 });
