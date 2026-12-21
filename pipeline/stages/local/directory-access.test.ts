@@ -63,7 +63,7 @@ it('applies a changed Pennsylvania reader once and never reopens a refusal', () 
   });
   for (const status of ['fetch_error', 'format', 'failed', 'not_found']) {
     expect(directorySchedule(prior(status), now, 7).retry).toEqual(new Set([key]));
-    const read = prior(status, { reader_checks: { [key]: { revision: 2, cloud: true } } });
+    const read = prior(status, { reader_checks: { [key]: { revision: 3, cloud: true } } });
     expect(directorySchedule(read, now, 7).due).toBe(false);
   }
   for (const status of ['ok', 'ok_partly_refused', 'refused', 'terms_refused', 'deferred']) {
@@ -133,14 +133,18 @@ it('replays only the earlier successful statewide extract whose reader omitted c
     state,
   });
   const now = new Date('2026-12-21T04:00:00Z');
-  expect(directoryCheck(state, key, true)).toEqual({ revision: 2, cloud: true });
-  const next = directorySchedule(stored('ok', 1), now, 7);
-  expect(next).toEqual({ due: true, retry: new Set([key]), skip: new Set(['other']) });
-  for (const revision of [0, 2, 3])
+  expect(directoryCheck(state, key, true)).toEqual({ revision: 3, cloud: true });
+  for (const revision of [1, 2]) {
+    const next = directorySchedule(stored('ok', revision), now, 7);
+    expect(next).toEqual({ due: true, retry: new Set([key]), skip: new Set(['other']) });
+    expect(directorySchedule(stored('ok', revision), new Date('2026-12-20T22:00:00Z'), 7).due).toBe(
+      false,
+    );
+    for (const status of ['refused', 'terms_refused', 'ok_partly_refused'])
+      expect(directorySchedule(stored(status, revision), now, 7).due).toBe(false);
+  }
+  for (const revision of [0, 3, 4])
     expect(directorySchedule(stored('ok', revision), now, 7).due).toBe(false);
-  expect(directorySchedule(stored('ok', 1), new Date('2026-12-20T22:00:00Z'), 7).due).toBe(false);
   expect(directorySchedule({ ...stored('ok', 1), state: 'NJ' }, now, 7).due).toBe(false);
-  for (const status of ['refused', 'terms_refused', 'ok_partly_refused'])
-    expect(directorySchedule(stored(status, 1), now, 7).due).toBe(false);
   expect(directorySchedule(stored('ok', 2), new Date('2026-12-28T04:00:00Z'), 7).due).toBe(true);
 });
