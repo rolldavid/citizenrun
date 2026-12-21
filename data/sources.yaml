@@ -38705,7 +38705,6 @@
     {
       none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - ELECTION
     - OFFICECD
@@ -38790,7 +38789,6 @@
     {
       none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - el_cycle
     - from_stmt
@@ -38852,7 +38850,6 @@
     {
       none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - con_date
     - con_name
@@ -38913,7 +38910,6 @@
     {
       none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - cand_name
     - cmt_type_desc
@@ -38955,7 +38951,6 @@
     {
       none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - filing_id_number
     - filing_date
@@ -39088,7 +39083,6 @@
     {
       none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - form_type
     - filing_id_number
@@ -39197,7 +39191,6 @@
     {
       none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - filer_nid
     - fppc_id
@@ -39246,7 +39239,6 @@
     {
       none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - COMMITTEENAME
     - CANDIDATENAME
