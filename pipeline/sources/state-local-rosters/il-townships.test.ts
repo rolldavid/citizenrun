@@ -141,6 +141,40 @@ describe('Illinois township registers', () => {
   });
 });
 
+it('keeps both Wade townships separate and never treats a Jasper election year as a term start', () => {
+  const sources = [illinoisTownships[2], illinoisTownships[3]];
+  const stored = sources.flatMap((s, i) => {
+    const row = illinoisTownOfficer(
+      s,
+      'Wade',
+      'Clerk',
+      i === 0 ? 'Terry Fixture' : 'Alex Example',
+      today,
+    );
+    const holder = row && directoryHolderOf(row);
+    if (!holder) throw Error('missing fixture');
+    expect(holder.term_start).toBeNull();
+    return [holder];
+  });
+  for (const [i, s] of sources.entries()) {
+    const f = fixture(s.fips);
+    const units = f.units.map((u) => ({ ...u, name: 'Wade township' }));
+    const records = new Map(
+      [...f.records].map(([k, r]) => [
+        k,
+        { ...r, title: r.title.replace('Fixture township', 'Wade township') },
+      ]),
+    );
+    const placed = placeDirectoryRows({ ...f, rows: stored, units, records });
+    expect(placed.holdings.map((h) => h.proof.source_url)).toEqual([s.url]);
+    const changed = stored.map((r) => ({ ...r, directory: s.key }));
+    expect(placeDirectoryRows({ ...f, rows: changed, units, records }).holdings).toHaveLength(0);
+    expect(
+      placeDirectoryRows({ ...f, rows: stored.filter((_, j) => i !== j), units, records }).holdings,
+    ).toHaveLength(0);
+  }
+});
+
 const sangamon = illinoisTownships[1];
 function clerkTable() {
   const line = (y: number, columns: Record<number, string>) =>

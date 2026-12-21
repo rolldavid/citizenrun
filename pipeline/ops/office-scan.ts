@@ -630,6 +630,16 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   const incomplete: string[] = [];
   const unavailable: string[] = [];
   const missing: string[] = [];
+  let noReaderDue = 0;
+  let noReaderOverdue = 0;
+  let oldestMissed: string | null = null;
+  let verifiedReceipts = 0;
+  let rejectedReceipts = 0;
+  let zeroYieldReceipts = 0;
+  const starvedByRoute = new Map<
+    string,
+    { lane: string; method: string; field: string; overdue: number; oldest: string; scopes: number }
+  >();
   for (const { code } of [...PIPELINE_STATES, { code: 'US' }]) {
     const counts = states.get(code);
     if (!counts) {
@@ -690,11 +700,42 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         }
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        for (const r of feedback.plan.receipts) {
+          if (r.rejected) rejectedReceipts++;
+          else if (r.outcome === 'zero_yield') zeroYieldReceipts++;
+          else verifiedReceipts++;
+        }
         if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
           const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
+          noReaderDue += ledger.health.noReaderDue;
+          noReaderOverdue += ledger.health.noReaderOverdue;
+          if (
+            ledger.health.oldestMissed !== null &&
+            (oldestMissed === null || ledger.health.oldestMissed < oldestMissed)
+          ) {
+            oldestMissed = ledger.health.oldestMissed;
+          }
+          for (const route of ledger.health.starvedRoutes) {
+            const k = `${route.lane}|${route.method}|${route.field}`;
+            const cur = starvedByRoute.get(k);
+            if (!cur) {
+              starvedByRoute.set(k, {
+                lane: route.lane,
+                method: route.method,
+                field: route.field,
+                overdue: route.overdue,
+                oldest: route.oldest,
+                scopes: 1,
+              });
+            } else {
+              cur.overdue += route.overdue;
+              cur.scopes++;
+              if (route.oldest < cur.oldest) cur.oldest = route.oldest;
+            }
+          }
           reviewOffices += feedback.capacity.size;
           for (const check of feedback.capacity.values()) reviewNames += check.listed;
           combineRefresh(refresh, ledger.refresh);
@@ -815,6 +856,53 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       'Office plans unavailable for ' + [...incomplete, ...unavailable].join(', ') + '.',
     );
   lines.push('', await reachReport(ctx, gaps, places));
+  const topStarved = [...starvedByRoute.values()]
+    .sort(
+      (a, b) =>
+        a.oldest.localeCompare(b.oldest) ||
+        b.overdue - a.overdue ||
+        a.method.localeCompare(b.method),
+    )
+    .slice(0, 10);
+  ctx.log.info('collection.engine_health', {
+    version,
+    day,
+    noReaderDue,
+    noReaderOverdue,
+    oldestMissed,
+    verifiedReceipts,
+    rejectedReceipts,
+    zeroYieldReceipts,
+    starvedRoutes: starvedByRoute.size,
+  });
+  lines.push(
+    '',
+    '### Engine health and starvation',
+    '',
+    'Learning receipts across measured scopes: ' +
+      String(verifiedReceipts) +
+      ' verified, ' +
+      String(rejectedReceipts) +
+      ' rejected, ' +
+      String(zeroYieldReceipts) +
+      ' zero-yield. Due checks without an automated reader (`source-review`): ' +
+      String(noReaderDue) +
+      ' (' +
+      String(noReaderOverdue) +
+      ' overdue).' +
+      (oldestMissed === null ? '' : ' Oldest missed check: ' + oldestMissed + '.'),
+  );
+  if (topStarved.length) {
+    lines.push(
+      '',
+      '| Lane | Method | Field | Scopes | Overdue | Oldest missed |',
+      '|---|---|---|---:|---:|---|',
+      ...topStarved.map(
+        (r) =>
+          `| ${r.lane} | ${r.method} | ${r.field} | ${String(r.scopes)} | ${String(r.overdue)} | ${r.oldest} |`,
+      ),
+    );
+  }
   lines.push(
     '',
     '### Collection decisions',

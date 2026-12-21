@@ -6314,6 +6314,40 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ri-hr-schedule-500-2026
+  kind: crawl_host
+  name: 'Schedule 500, Unclassified Flat Annual Salaries, July 1, 2026'
+  publisher: 'Rhode Island Division of Human Resources'
+  url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-21
+  basis: 'RI.gov permits copying and distribution of compiled public information with attribution requested. Cite the official salary table and the specific grade.'
+  licence_spdx: null
+  attribution: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: RI
+  notes: 'One-page PDF for elected and appointed officials. Pay proofs require the dates, grades and maximum clause. Use only grade 531, grade 535 and the governor ceiling.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ri-hr-schedule-500-2027
+  kind: crawl_host
+  name: 'Schedule 500, Unclassified Flat Annual Salaries, January 1, 2027'
+  publisher: 'Rhode Island Division of Human Resources'
+  url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-21
+  basis: 'RI.gov permits copying and distribution of compiled public information with attribution requested. Cite the official salary table and the specific grade.'
+  licence_spdx: null
+  attribution: 'Rhode Island Division of Human Resources, Schedule 500, January 1, 2027'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: RI
+  notes: 'One-page PDF for elected and appointed officials. Pay proofs require the dates, grades and maximum clause. Use only grade 531, grade 535 and the governor ceiling.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: ri-boe-results
   kind: adapter
   name: Rhode Island election results
@@ -34466,7 +34500,7 @@
   robots_checked_on: 2026-12-14
   ci_status: unknown
   state: US
-  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Both district labels may use a lowercase second word. Weekly body discovery can reuse a verified monthly edition to check an untried government site for a unit without a validated website. Exact organization and state required. The registry supplies no officer or office claims. Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
   fields:
     [
       Domain name,
@@ -35881,6 +35915,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-bexar-democratic-precinct-chairs
+  kind: crawl_host
+  name: '2026–28 Precinct Chairs'
+  publisher: 'Bexar County Democratic Party'
+  url: https://www.bexardemocrat.org/become-precinct-chair.html
+  terms_url: https://policies.google.com/terms
+  terms_read_on: 2026-12-21
+  basis: 'No separate terms found on the public party directory. Google terms at https://policies.google.com/terms require honoring machine-readable restrictions. The public preview and spreadsheet query were both allowed by robots.txt.'
+  licence_spdx: null
+  attribution: 'Bexar County Democratic Party'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'Read the dated Chairs tab, columns A, B and F only. Exclude resigned, disputed, repeated and unknown status rows. Expire 120 days after the printed date. Verify the public party link and preview against the documented interface at https://developers.google.com/chart/interactive/docs/spreadsheets. Transient reads only. Match only the 2026 primary precinct and party. Require weekly confirmation and recheck changes before February 2027 under Texas Election Code §171.023.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-harris-republican-precinct-chairs
+  kind: crawl_host
+  name: '2026–28 Precinct Chairs'
+  publisher: 'Harris County Republican Party'
+  url: https://www.harriscountygop.com/hcrp-precinct-chairs/
+  terms_url: https://www.harriscountygop.com/terms-of-use/
+  terms_read_on: 2026-12-21
+  basis: 'The linked terms cover MudShare subscriptions, not the public party directory. Google terms at https://policies.google.com/terms require honoring machine-readable restrictions. The public preview and spreadsheet query were both allowed by robots.txt.'
+  licence_spdx: null
+  attribution: 'Harris County Republican Party'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'Read only the current Precinct Chairs tab, columns A through C. Never include precinct leads. Omit ambiguous codes and names. Verify the public party link and preview against the documented interface at https://developers.google.com/chart/interactive/docs/spreadsheets. Transient reads only. Match only the 2026 primary precinct and party. Require weekly confirmation and recheck changes before February 2027 under Texas Election Code §171.023.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-democratic-county-chairs
   kind: crawl_host
   name: 'County Parties'
@@ -35963,6 +36031,40 @@
   ci_status: unknown
   state: IL
   notes: 'Read only township, name, office and term year from the four official tables. Never retain contact fields. Require all four distinct trustees. Recheck before 2029.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17027-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Clinton County, Illinois'
+  url: https://clintonco.illinois.gov/community/townships/
+  terms_url: null
+  terms_read_on: 2026-12-21
+  basis: 'No site terms linked from the county home page or township register or located in a public terms search. Only public service facts are used.'
+  licence_spdx: null
+  attribution: 'Clinton County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Bind each named township tab to the reviewed table. Require the 2029 term on a separate line. Never retain contact fields or partial trustee boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17079-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Jasper County, Illinois'
+  url: https://jaspercountyillinois.gov/county-clerk-recorder/government-bodies/
+  terms_url: https://jaspercountyillinois.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'The privacy policy concerns visitor data. No restriction on reading public office facts found. No copying of the directory or contact fields.'
+  licence_spdx: null
+  attribution: 'Jasper County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Use the Township section only, with a matching heading and reviewed table. Require election year 2025, four years and expiration in 2029. Hold appointed rows and incomplete trustee boards.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
