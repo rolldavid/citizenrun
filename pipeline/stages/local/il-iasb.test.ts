@@ -345,7 +345,7 @@ describe('IASB membership directory', () => {
       page: () => Promise.resolve({ kind: 'removed' }),
     });
     expect(first.attempted).toBe(149);
-    const legacy = { ...first.state, entries: first.state.entries.slice(0, 140) };
+    const legacy: State = { ...first.state, entries: first.state.entries.slice(0, 140) };
     delete legacy.sweep;
     expect(pendingIasb(today, IasbState.parse(legacy))).toBe(true);
     expect(pendingIasb(today, { ...legacy, sweep: true })).toBe(false);
