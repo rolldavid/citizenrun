@@ -750,9 +750,12 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           for (const [unit, score] of ledger.scores)
             ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
           scores = ranked;
-        } catch {
+        } catch (error) {
           incomplete.push(code);
-          ctx.log.warn('collection.office_ledger_unavailable', { state: code });
+          ctx.log.warn('collection.office_ledger_unavailable', {
+            state: code,
+            errorClass: error instanceof Error ? error.name.slice(0, 100) : 'UnknownError',
+          });
         }
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
       } catch {
