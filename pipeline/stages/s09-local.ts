@@ -123,7 +123,7 @@ import {
   leagueRotation,
   retainLeague,
 } from './local/municipal-mayors.ts';
-import { leagueDay, readIaLeague } from '../sources/state-local-rosters/ia-league.ts';
+import { leagueDays, readIaGroups } from '../sources/state-local-rosters/ia-league.ts';
 import type { LeagueTarget } from '../sources/state-local-rosters/municipal-profiles.ts';
 import { mascDay, readMasc } from '../sources/state-local-rosters/sc-masc.ts';
 import { iowaDirectories, readIowaOfficials } from '../sources/state-local-rosters/ia.ts';
@@ -3032,7 +3032,13 @@ async function runRosters(
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
         ((state === 'IA' || state === 'SC') &&
-          leagueRotation(ctx.today, stored?.payload.outcomes, state).missing) ||
+          leagueRotation(
+            ctx.today,
+            stored?.payload.outcomes,
+            state,
+            stored?.payload.attempted_at,
+            stored?.read_at,
+          ).missing) ||
         (state === 'MI' &&
           mtaRotation(
             ctx.today,
@@ -3086,7 +3092,13 @@ async function runRosters(
         }
       }
       if (state === 'IA' || state === 'SC') {
-        for (const key of leagueRotation(ctx.today, stored?.payload.outcomes, state).skip) {
+        for (const key of leagueRotation(
+          ctx.today,
+          stored?.payload.outcomes,
+          state,
+          stored?.payload.attempted_at,
+          stored?.read_at,
+        ).skip) {
           skip.add(key);
           retry.delete(key);
         }
@@ -3121,8 +3133,8 @@ async function runRosters(
       );
       // A host stop may leave some groups unread. Keep their old receipts,
       // including the original dates, without marking them attempted today.
-      if (state === 'MI') {
-        for (const key of mtaDays) {
+      if (state === 'MI' || state === 'IA') {
+        for (const key of state === 'MI' ? mtaDays : leagueDays) {
           if (reads.some((r) => r.directory === key)) continue;
           skip.add(key);
           retry.delete(key);
@@ -3887,11 +3899,11 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
         reads.push({ kind: 'failed', directory });
       }
     }
-    const municipal =
-      state === 'IA' ? leagueDay(ctx.today) : state === 'SC' ? mascDay(ctx.today) : undefined;
+    if (state === 'IA' && league.length) appendAll(reads, await readIaGroups(ctx, league, skip));
+    const municipal = state === 'SC' ? mascDay(ctx.today) : undefined;
     if (municipal && !skip.has(municipal) && league.length) {
       try {
-        reads.push(await (state === 'SC' ? readMasc : readIaLeague)(ctx, league));
+        reads.push(await readMasc(ctx, league));
       } catch {
         reads.push({ kind: 'failed', directory: municipal });
       }

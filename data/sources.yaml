@@ -26883,7 +26883,7 @@
 
 - id: ia-league-0
   kind: crawl_host
-  name: 'Iowa municipal mayors, Thursday group'
+  name: 'Iowa municipal mayors, place group 0'
   publisher: Iowa League of Cities
   url: https://iowaleague.org/cities-in-iowa/
   terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
@@ -26900,7 +26900,7 @@
 
 - id: ia-league-1
   kind: crawl_host
-  name: 'Iowa municipal mayors, Friday group'
+  name: 'Iowa municipal mayors, place group 1'
   publisher: Iowa League of Cities
   url: https://iowaleague.org/cities-in-iowa/
   terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
@@ -26917,7 +26917,7 @@
 
 - id: ia-league-2
   kind: crawl_host
-  name: 'Iowa municipal mayors, Saturday group'
+  name: 'Iowa municipal mayors, place group 2'
   publisher: Iowa League of Cities
   url: https://iowaleague.org/cities-in-iowa/
   terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
@@ -26934,7 +26934,7 @@
 
 - id: ia-league-3
   kind: crawl_host
-  name: 'Iowa municipal mayors, Sunday group'
+  name: 'Iowa municipal mayors, place group 3'
   publisher: Iowa League of Cities
   url: https://iowaleague.org/cities-in-iowa/
   terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
@@ -26951,7 +26951,7 @@
 
 - id: ia-league-4
   kind: crawl_host
-  name: 'Iowa municipal mayors, Monday group'
+  name: 'Iowa municipal mayors, place group 4'
   publisher: Iowa League of Cities
   url: https://iowaleague.org/cities-in-iowa/
   terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
@@ -26968,7 +26968,7 @@
 
 - id: ia-league-5
   kind: crawl_host
-  name: 'Iowa municipal mayors, Tuesday group'
+  name: 'Iowa municipal mayors, place group 5'
   publisher: Iowa League of Cities
   url: https://iowaleague.org/cities-in-iowa/
   terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
@@ -26985,7 +26985,7 @@
 
 - id: ia-league-6
   kind: crawl_host
-  name: 'Iowa municipal mayors, Wednesday group'
+  name: 'Iowa municipal mayors, place group 6'
   publisher: Iowa League of Cities
   url: https://iowaleague.org/cities-in-iowa/
   terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf

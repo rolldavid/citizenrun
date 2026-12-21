@@ -1,5 +1,6 @@
 // The Michigan Townships Association publishes current officials by the
 // township's five-digit Census code. The same name occurs in many counties.
+import { readWeeklyGroups } from './weekly.ts';
 import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
@@ -200,32 +201,18 @@ export async function readMta(
   };
 }
 
-// Start with today's group. The directory scheduler has already excluded
-// groups with a fresh receipt. Read each remaining group once, serially,
-// under the same host limiter. A stop applies to the entire host.
 export async function readMtaGroups(
   ctx: RunContext,
   targets: readonly MtaTarget[],
   skip: ReadonlySet<string>,
   clock: () => number = Date.now,
 ): Promise<DirectoryRead[]> {
-  const first = mtaDay(ctx.today);
-  const reads: DirectoryRead[] = [];
-  if (!first) return reads;
-  const end = clock() + 75 * 60 * 1000;
-  const expired = () => clock() >= end;
-  const at = mtaDays.indexOf(first);
-  for (const directory of [...mtaDays.slice(at), ...mtaDays.slice(0, at)]) {
-    if (skip.has(directory)) continue;
-    if (expired()) break;
-    try {
-      const read = await readMta(ctx, targets, directory, expired);
-      reads.push(read);
-      if (read.kind !== 'ok' || read.refused.length) break;
-    } catch {
-      reads.push({ kind: 'failed', directory });
-      break;
-    }
-  }
-  return reads;
+  return readWeeklyGroups(
+    mtaDays,
+    mtaDay(ctx.today),
+    75,
+    (directory, expired) => readMta(ctx, targets, directory, expired),
+    skip,
+    clock,
+  );
 }

@@ -1,3 +1,4 @@
+import { weeklyRotation } from '../../sources/state-local-rosters/weekly.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { iowaDirectories } from '../../sources/state-local-rosters/ia.ts';
 import {
@@ -17,9 +18,13 @@ export function leagueRotation(
   today: string,
   outcomes: Readonly<Record<string, string>> = {},
   state: State = 'IA',
+  attempted: Readonly<Record<string, string>> = {},
+  fallback?: string,
 ) {
-  const days = state === 'SC' ? mascDays : leagueDays;
-  const day = state === 'SC' ? mascDay : leagueDay;
+  if (state === 'IA')
+    return weeklyRotation(leagueDays, leagueDay(today), today, outcomes, attempted, fallback);
+  const days = mascDays;
+  const day = mascDay;
   const held = days.some((k) =>
     ['refused', 'terms_refused', 'ok_partly_refused'].includes(outcomes[k] ?? ''),
   );
@@ -33,7 +38,7 @@ export function retainLeague(today: string, row: Pick<DirectoryHolder, 'read_on'
   const day = isMasc(row.directory) ? mascDay : leagueDay;
   return (
     day(today) !== undefined &&
-    day(row.read_on) === row.directory &&
+    (isIaLeague(row.directory) ? !!leagueDay(row.read_on) : day(row.read_on) === row.directory) &&
     row.read_on <= today &&
     Date.parse(today) - Date.parse(row.read_on) <= 7 * 86400000
   );

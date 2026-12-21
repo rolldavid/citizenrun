@@ -1,3 +1,4 @@
+import { weeklyRotation } from '../../sources/state-local-rosters/weekly.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import {
   isMta,
@@ -14,27 +15,13 @@ import { officerReference } from '../../sources/state-local-rosters/officer-site
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
-// Each group keeps its own weekly receipt. A refusal holds the host
-// for review. After a transient interruption, resume no sooner than tomorrow.
 export function mtaRotation(
   today: string,
   outcomes: Readonly<Record<string, string>> = {},
   attempted: Readonly<Record<string, string>> = {},
   fallback?: string,
 ) {
-  const held =
-    !mtaDay(today) ||
-    mtaDays.some((k) => {
-      const status = outcomes[k];
-      if (!status) return false;
-      if (['refused', 'terms_refused', 'ok_partly_refused'].includes(status)) return true;
-      const day = (attempted[k] ?? fallback)?.slice(0, 10);
-      return status !== 'ok' && day !== undefined && day >= today;
-    });
-  return {
-    missing: !held && mtaDays.some((k) => outcomes[k] === undefined),
-    skip: held ? mtaDays : [],
-  };
+  return weeklyRotation(mtaDays, mtaDay(today), today, outcomes, attempted, fallback);
 }
 export function retainMta(today: string, row: Pick<DirectoryHolder, 'read_on' | 'directory'>) {
   return (

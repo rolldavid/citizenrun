@@ -73,12 +73,14 @@ export async function municipalProfiles(
   parse: (html: string, t: LeagueTarget, url: string, day: string) => DirectoryRow | null,
   pages: number,
   index: string,
+  expired: () => boolean = () => false,
 ): Promise<DirectoryRead> {
   const format = { kind: 'format', directory, url: index } as const;
   const rows: DirectoryRow[] = [],
     failed: string[] = [];
   let consecutive = 0;
   for (const { target, url } of profiles) {
+    if (expired()) return { kind: 'deferred', directory };
     const body = await municipalPage(state, true, ctx, directory, url);
     if (typeof body !== 'string') {
       if (body) return body;
