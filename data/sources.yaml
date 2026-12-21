@@ -4204,7 +4204,7 @@
   attribution: 'U.S. Government Publishing Office, GovInfo'
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: "Verified on 2026-11-30 against three bill texts of the 119th Congress: one XML file per text version, in the folder of the session of the version's date. The text read is the element text of the whole document but its metadata block, with a line break before each structural element. robots.txt of www.govinfo.gov allows /bulkdata/."
+  notes: "Verified on 2026-11-30 against three bill texts of the 119th Congress: one XML file per text version, in the folder of the session of the version's date. On 2026-12-21, twelve XML members in four public BILLS-<congress>-<session>-<type>.zip archives from the same folders matched individual downloads byte for byte (115th, 118th and 119th Congresses). Nightly records use those archives for larger groups, with exact version filenames, integrity checks and bounded individual lookups for missing entries. The text read is the element text of the whole document but its metadata block, with a line break before each structural element. robots.txt of www.govinfo.gov allows /bulkdata/."
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
   cadence: daily
