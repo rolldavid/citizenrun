@@ -1,0 +1,48 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-21 from the Ethics and Campaign Disclosure Board's page of campaign reports and
+# due dates, section "Statewide & Legislative Candidates". The page gives each report's month and
+# day for an election year (the year the candidate's name is on the ballot) and for a non-election
+# year; each date below is that month and day in the year it falls, for the 2026 and 2028 cycles.
+# Each quote is the page's line for the report. The supplementary reports due on the Friday before
+# a primary or general election are left out: the page ties them to an election date it does not
+# print and requires them only above a contribution threshold.
+state: IA
+source_url: https://ethics.iowa.gov/campaigns/campaign-reports-and-due-dates
+checked_on: 2026-12-21
+dates:
+  - date: 2026-01-19
+    report: Non-election year report
+    quote: 'Report Due January 19 for period January 1 - December 31'
+  - date: 2026-05-19
+    report: Election year report, January 1 to May 14
+    quote: 'Report due May 19 for period January 1 - May 14'
+  - date: 2026-07-19
+    report: Election year report, May 15 to July 14
+    quote: 'Report due July 19 for period May 15 or Wednesday preceding primary - July 14'
+  - date: 2026-10-19
+    report: Election year report, July 15 to October 14
+    quote: 'Report due October 19 for period July 15 - October 14'
+  - date: 2027-01-19
+    report: Election year report, October 15 to December 31
+    quote: 'Report due January 19 for period October 15 or Wednesday preceding general - December 31'
+  - date: 2027-01-19
+    report: Non-election year report
+    quote: 'Report Due January 19 for period January 1 - December 31'
+  - date: 2028-01-19
+    report: Non-election year report
+    quote: 'Report Due January 19 for period January 1 - December 31'
+  - date: 2028-05-19
+    report: Election year report, January 1 to May 14
+    quote: 'Report due May 19 for period January 1 - May 14'
+  - date: 2028-07-19
+    report: Election year report, May 15 to July 14
+    quote: 'Report due July 19 for period May 15 or Wednesday preceding primary - July 14'
+  - date: 2028-10-19
+    report: Election year report, July 15 to October 14
+    quote: 'Report due October 19 for period July 15 - October 14'
+  - date: 2029-01-19
+    report: Election year report, October 15 to December 31
+    quote: 'Report due January 19 for period October 15 or Wednesday preceding general - December 31'
+  - date: 2029-01-19
+    report: Non-election year report
+    quote: 'Report Due January 19 for period January 1 - December 31'
