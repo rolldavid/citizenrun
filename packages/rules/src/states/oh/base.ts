@@ -35,6 +35,7 @@ import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
+import { regularFilings } from './regular-filings.ts';
 import { OHIO_COUNTY_CENSUS } from './county-census.ts';
 
 const STATE = 'OH';
@@ -1129,17 +1130,30 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | nu
 function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly TrackOut[] {
   switch (office.trackSet) {
     case 'oh_partisan':
-    case 'oh_judicial':
-      if (contestRef.kind === 'primary') {
-        return [
-          partyPrimaryTrack(office, contestRef, false),
-          writeInTrack(office, contestRef.date),
-        ];
-      }
-      if (contestRef.kind === 'general') {
-        return [independentTrack(office, contestRef), writeInTrack(office, contestRef.date)];
-      }
-      return [];
+    case 'oh_judicial': {
+      if (contestRef.kind !== 'primary' && contestRef.kind !== 'general') return [];
+      const tracks = [
+        contestRef.kind === 'primary'
+          ? partyPrimaryTrack(office, contestRef, false)
+          : independentTrack(office, contestRef),
+        writeInTrack(office, contestRef.date),
+      ];
+      const year = yearOf(contestRef.date);
+      if (
+        year < 2028 ||
+        year % 2 !== 0 ||
+        office.trackSet !== 'oh_partisan' ||
+        office.schedule !== 'oh_general'
+      )
+        return tracks;
+      const regular =
+        contestRef.kind === 'primary'
+          ? contestRef.date === primaryDay(year).date &&
+            contestRef.party !== null &&
+            primaryParties(year).includes(contestRef.party)
+          : contestRef.date === novemberElectionDay(year) && contestRef.party === null;
+      return regular ? regularFilings(office, tracks) : tracks;
+    }
     case 'oh_precinct_committee': {
       if (contestRef.kind !== 'primary') return [];
       const primary = partyPrimaryTrack(office, contestRef, true);

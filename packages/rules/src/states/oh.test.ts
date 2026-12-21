@@ -264,6 +264,104 @@ function allCited(track: TrackOut): void {
   }
 }
 
+describe('Ohio regular county and district filings', () => {
+  const county = { ...COMMISSIONER, countyGeoid: '39049' };
+  const legislative = (type: string) =>
+    office({
+      jurisdictionKind: 'state',
+      templateKey: type,
+      officeTypeId: type,
+      schedule: 'oh_general',
+      trackSet: 'oh_partisan',
+    });
+  const all = (ref: OfficeRef) =>
+    ohRules
+      .contests({ office: ref, year: 2028 })
+      .flatMap((contest) => ohRules.filingTracks({ office: ref, contest }));
+  it('combines both fees on declarations, independent petitions and write-ins for each regular office', () => {
+    for (const [ref, cents] of [
+      [county, 8000],
+      [{ ...county, templateKey: 'clerk-of-courts', officeTypeId: 'county-row-other' }, 8000],
+      [legislative('us-house'), 8500],
+      [legislative('state-senate'), 8500],
+      [legislative('state-house'), 8500],
+      [legislative('us-senate'), 15000],
+    ] as const) {
+      const tracks = all(ref);
+      expect(tracks.map((t) => t.track)).toEqual([
+        'party_primary',
+        'write_in',
+        'party_primary',
+        'write_in',
+        'independent',
+        'write_in',
+      ]);
+      for (const t of tracks) {
+        expect(t.fee?.value).toEqual({ kind: 'fixed', cents });
+        expect(t.fee?.citation.sourceUrl).toBe(
+          'https://codes.ohio.gov/ohio-revised-code/section-3513.10',
+        );
+        expect(t.fee?.citation.quote).toContain('additional fee');
+        if (t.track === 'independent') expect(t.fee?.citation.citation).toContain('3513.261');
+        if (ref.jurisdictionKind === 'county') expect(t.whereToFile?.value).toContain('county');
+        if (ref.officeTypeId === 'us-senate')
+          expect(t.whereToFile?.value).toBe('the Ohio Secretary of State');
+      }
+    }
+  });
+  it('keeps district filing authorities conditional on each route’s statutory county test', () => {
+    for (const t of all(legislative('state-house'))) {
+      const section =
+        t.track === 'independent'
+          ? '3513.257'
+          : t.track === 'party_primary'
+            ? '3513.05'
+            : '3513.041';
+      expect(t.whereToFile?.citation.sourceUrl).toBe(
+        'https://codes.ohio.gov/ohio-revised-code/section-' + section,
+      );
+      expect(t.whereToFile?.value).toContain('county board of elections');
+      expect(t.whereToFile?.value).toContain(
+        t.track === 'independent'
+          ? 'portions inside the district'
+          : t.track === 'party_primary'
+            ? 'district population'
+            : 'most populous county',
+      );
+      expect(t.whereToFile?.citation.quote.length).toBeLessThanOrEqual(500);
+    }
+  });
+  it('holds mismatched offices, charter counties, joint tickets, other elections and wrong parties', () => {
+    const ref = legislative('state-house');
+    for (const o of [
+      { ...ref, state: 'IL' },
+      { ...ref, partisan: null },
+      { ...ref, templateKey: 'other' },
+      legislative('governor'),
+      legislative('statewide-executive-other'),
+      { ...county, countyGeoid: null },
+      { ...county, countyGeoid: '39035' },
+      { ...county, countyGeoid: '39153' },
+      { ...county, countyGeoid: '99999' },
+      { ...county, officeTypeId: 'county-executive' },
+    ])
+      for (const t of all(o)) expect(t.fee).toBeNull();
+    for (const contest of [
+      { date: '2028-03-21', kind: 'primary', party: null },
+      { date: '2028-03-21', kind: 'primary', party: 'other' },
+      { date: '2028-03-22', kind: 'primary', party: 'democratic' },
+      { date: '2028-11-07', kind: 'general', party: 'republican' },
+      { date: '2028-11-06', kind: 'general', party: null },
+      { date: '2024-11-05', kind: 'general', party: null },
+      { date: '2027-11-02', kind: 'general', party: null },
+    ] as const)
+      for (const track of ohRules.filingTracks({ office: ref, contest })) {
+        expect(track.fee).toBeNull();
+        expect(track.whereToFile).toBeNull();
+      }
+  });
+});
+
 describe('Ohio municipal council party petitions', () => {
   const ward = office({
     officeTypeId: 'city-council',
