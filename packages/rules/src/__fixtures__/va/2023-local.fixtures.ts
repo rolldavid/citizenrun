@@ -204,6 +204,7 @@ export const fixture: RulesFixture = {
       office: {
         templateKey: 'county-row-other',
         officeTypeId: 'county-row-other',
+        jurisdictionKind: 'county',
         schedule: 'va_june_primary',
         trackSet: 'va_partisan',
         partisan: true,
@@ -229,6 +230,7 @@ export const fixture: RulesFixture = {
       office: {
         templateKey: 'soil-water-conservation-board',
         officeTypeId: 'soil-water-conservation-board',
+        jurisdictionKind: 'special_district',
         schedule: 'va_november_general',
         trackSet: 'va_nonpartisan',
       },
