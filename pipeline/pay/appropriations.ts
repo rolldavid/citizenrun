@@ -1,3 +1,5 @@
+import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import { vermontPayInForce } from './vermont-salary.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
@@ -125,6 +127,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
   [IA_ISAC_URL, IA_ISAC_FY27],
+  [VT_SALARIES, { from: '2026-07-12', through: '2027-12-31' }],
   [AR_URL, AR_YEAR],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
@@ -389,6 +392,7 @@ export function cachedPayInForce(
       meta.rule_citation?.startsWith('Ohio county base ' + today.slice(0, 4) + ',') === true
     );
   }
+  if (meta?.source_url === VT_SALARIES) return vermontPayInForce(meta, today, annual);
   if (meta?.source_url === ARIZONA_PAY) {
     return annual !== null && annual === arizonaSalary(meta.quote, today, officeType);
   }

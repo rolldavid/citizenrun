@@ -48,7 +48,11 @@ export function countyPayOn(
   // Its citation must include today before we can accept the amount.
   const requestedYear =
     office.state === 'CO' && year === 2026 && today >= '2026-08-12' ? 2027 : year;
-  const answer = rules.countyPay({ office, year: requestedYear });
+  const answer = rules.countyPay({
+    office,
+    year: requestedYear,
+    ...(office.state === 'VT' ? { asOf: today } : {}),
+  });
   if (!answer) return null;
   const { validFrom, validTo, citation } = answer.citation;
   if (today < validFrom || (validTo !== null && today > validTo)) return null;
