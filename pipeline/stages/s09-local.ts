@@ -2621,6 +2621,20 @@ function pensionEntries(template: TemplateOutput | null, state: string): Pension
   }));
 }
 
+// Party jurisdictions live in S04. Select them using the actual inventory instead of
+// another state allowlist that can miss newly activated county readers. Preserve
+// duplicates so ambiguous references are still refused by the placement checks.
+export async function directoryParties(
+  ctx: RunContext,
+  state: string,
+  refs: readonly OfficeRefRow[],
+): Promise<readonly BJurisdiction[]> {
+  if (!refs.some((ref) => ref.jurisdiction_kind === 'party')) return [];
+  return (await rowsOf(ctx, 's04-expand', state, 'jurisdictions', BJurisdictionSchema)).filter(
+    (unit) => unit.state === state && unit.kind === 'party',
+  );
+}
+
 /**
  * The roster sources of one state on its offices (PIPE-known-bodies step 3, B4): judges, special
  * districts, state directories, the governing bodies' pages and stage 6's roster pages merged with
@@ -2677,8 +2691,8 @@ async function runRosters(
       }
     }
   }
+  const parties = await directoryParties(ctx, state, input.refs);
   if (state === 'WA' && inventory.precinct_vtd > 0) {
-    const parties = await rowsOf(ctx, 's04-expand', state, 'jurisdictions', BJurisdictionSchema);
     add('party_schedule_', await waSchedule(ctx.bucket, ctx.now, input.officeRows, parties));
   }
   const duplicateKeys = new Set<string>();
@@ -3128,22 +3142,8 @@ async function runRosters(
     dryRun,
   );
   if (directories.read !== null) {
-    // Party jurisdictions belong to expansion. Keep them out of government discovery.
-    const directoryUnits =
-      state === 'PA' ||
-      state === 'TX' ||
-      state === 'SC' ||
-      state === 'OH' ||
-      state === 'IL' ||
-      state === 'LA' ||
-      state === 'WA'
-        ? [
-            ...units,
-            ...(
-              await rowsOf(ctx, 's04-expand', state, 'jurisdictions', BJurisdictionSchema)
-            ).filter((u) => u.state === state && u.kind === 'party'),
-          ]
-        : units;
+    // Only roster placement gets the extra party units. Civic discovery keeps the base units.
+    const directoryUnits = [...units, ...parties];
     const placed = placeDirectoryRows({
       refs: input.refs,
       records: titles,
