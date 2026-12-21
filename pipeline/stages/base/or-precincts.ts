@@ -4,6 +4,8 @@ import { ensureDatasetFile, openDatasetFile } from '../../sources/dataset.ts';
 import {
   MULTNOMAH,
   LANE,
+  MARION,
+  marionTitle,
   completeOregonCounty,
   laneTitle,
   completeMultnomah,
@@ -100,50 +102,79 @@ export const LANE_QUERY =
   LANE.layer +
   '/query?where=1%3D1&outFields=OBJECTID%2Cprecntnum&orderByFields=OBJECTID&returnGeometry=true&outSR=4326&f=geojson';
 
-// Lane publishes one polygon or multipolygon per precinct. OBJECTID identifies
+export const MARION_QUERY =
+  MARION.layer +
+  '/query?where=1%3D1&outFields=OBJECTID%2CPrecinct&orderByFields=OBJECTID&returnGeometry=true&outSR=4326&f=geojson';
+
+const lane = {
+  map: LANE,
+  url: LANE_QUERY,
+  title: laneTitle,
+  field: 'precntnum',
+  label: 'Lane',
+  file: 'lane-precincts.geojson',
+} as const;
+const marion = {
+  map: MARION,
+  url: MARION_QUERY,
+  title: marionTitle,
+  field: 'Precinct',
+  label: 'Marion',
+  file: 'marion-precincts.geojson',
+} as const;
+type County = typeof lane | typeof marion;
+
+export const laneLayer = (bytes: Buffer, mask: MultiPolygonCoords) =>
+  countyLayer(lane, bytes, mask);
+export const marionLayer = (bytes: Buffer, mask: MultiPolygonCoords) =>
+  countyLayer(marion, bytes, mask);
+
+// One polygon or multipolygon per precinct. OBJECTID identifies
 // the feature within this layer alone. The ballot code is the persistent key.
-export async function laneLayer(
+async function countyLayer(
+  { map, title, field, label }: County,
   bytes: Buffer,
   mask: MultiPolygonCoords,
 ): Promise<VotingDistrictLayer> {
-  if (createHash('sha256').update(bytes).digest('hex') !== LANE.sha256)
-    throw Error('Lane precinct map requires review');
+  if (createHash('sha256').update(bytes).digest('hex') !== map.sha256)
+    throw Error(label + ' precinct map requires review');
   const raw = featuresFromGeoJson(JSON.parse(bytes.toString('utf8')), {
-    layer: 'Lane',
-    fields: { id: 'precntnum', name: 'precntnum' },
+    layer: label,
+    fields: { id: field, name: field },
   });
-  if (raw.invalid.length) throw Error('Invalid Lane district');
+  if (raw.invalid.length) throw Error('Invalid ' + label + ' district');
   const inputs = [],
     districts = [];
   for (const f of raw.features.sort((a, b) =>
     a.geoid < b.geoid ? -1 : a.geoid > b.geoid ? 1 : 0,
   )) {
-    const key = LANE.prefix + f.geoid;
+    const key = map.prefix + f.geoid;
     const { lookup_wkb, geom_hash } = lookupProducts(f);
     districts.push(
       exactDistrictRow(
-        { key, name: laneTitle(f.geoid), jurisdictionKey: 'state:OR', level: 'special' },
+        { key, name: title(f.geoid), jurisdictionKey: 'state:OR', level: 'special' },
         geom_hash,
         null,
       ),
     );
     inputs.push({ key, lookupWkbHex: lookup_wkb });
   }
-  if (!completeOregonCounty(LANE.county, districts)) throw Error('Incomplete Lane precinct map');
+  if (!completeOregonCounty(map.county, districts))
+    throw Error('Incomplete ' + label + ' precinct map');
   const shaped = await vtdGeometryRows(inputs, { stateFips: '41', mask });
   const check = shaped.checks[0];
   if (
     !check?.passed ||
     districts.some((d) => shaped.rows.get(d.source_key)?.geom_hash !== d.geom_hash)
   )
-    throw Error('Lane geometry failed validation');
+    throw Error(label + ' geometry failed validation');
   return {
     districts,
     geometry: [...shaped.rows.values()],
-    counties: [{ county_geoid: LANE.county, actual: districts.length, pseudo: 0 }],
+    counties: [{ county_geoid: map.county, actual: districts.length, pseudo: 0 }],
     counters: { 'precinct:county': districts.length },
     check,
-    used: [[LANE.dataset, LANE.edition]],
+    used: [[map.dataset, map.edition]],
   };
 }
 
@@ -152,26 +183,32 @@ export async function readOregonLayers(
   mask: MultiPolygonCoords,
 ): Promise<VotingDistrictLayer> {
   const first = await readMultnomahLayer(ctx, mask);
+  const both = combineOregonLayers(first, await readCounty(ctx, mask, lane));
+  return combineOregonLayers(both, await readCounty(ctx, mask, marion), 'Marion');
+}
+
+async function readCounty(ctx: RunContext, mask: MultiPolygonCoords, county: County) {
+  const { map } = county;
   const file = await ensureDatasetFile(ctx, {
-    dataset: LANE.dataset,
-    edition: LANE.edition,
-    url: LANE_QUERY,
-    sourceUrl: LANE.mapPage,
-    file: 'lane-precincts.geojson',
+    dataset: map.dataset,
+    edition: map.edition,
+    url: county.url,
+    sourceUrl: map.mapPage,
+    file: county.file,
     maxBytes: 8_000_000,
     class: 'api',
     expectContentType: GEOJSON,
   });
-  if (!('key' in file)) throw Error('Lane precinct map unavailable');
+  if (!('key' in file)) throw Error(county.label + ' precinct map unavailable');
   const chunks: Buffer[] = [];
   for await (const chunk of await openDatasetFile(ctx, file.key))
     chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
-  const second = await laneLayer(Buffer.concat(chunks), mask);
-  return combineOregonLayers(first, second);
+  return countyLayer(county, Buffer.concat(chunks), mask);
 }
 export function combineOregonLayers(
   first: VotingDistrictLayer,
   second: VotingDistrictLayer,
+  label: 'Lane' | 'Marion' = 'Lane',
 ): VotingDistrictLayer {
   const counters = { ...first.counters };
   for (const [key, value] of Object.entries(second.counters))
@@ -186,7 +223,13 @@ export function combineOregonLayers(
     counters,
     check: {
       passed: first.check.passed && second.check.passed,
-      detail: 'Multnomah ' + first.check.detail + ', Lane ' + second.check.detail,
+      detail:
+        (label === 'Lane' ? 'Multnomah ' : '') +
+        first.check.detail +
+        ', ' +
+        label +
+        ' ' +
+        second.check.detail,
     },
   };
 }
