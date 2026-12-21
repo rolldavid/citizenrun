@@ -11,17 +11,21 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { flRules } from '@citizenrun/rules/states/fl';
 import { flHolidays } from '@citizenrun/rules/states/fl/holidays';
 import { flStatewidePart } from '@citizenrun/rules/states/fl/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -235,8 +239,9 @@ describe('FL statewide family', () => {
     ];
     expect(restrictions).toHaveLength(7);
     for (const [key, list] of restrictions) {
+      // The chambers also carry the constitution's incompatible-office rows (the statute pass).
       expect(
-        list.map((r) => [r.kind, r.citation]),
+        list.filter((r) => r.kind === 'resign_to_run').map((r) => [r.kind, r.citation]),
         key,
       ).toEqual([
         ['resign_to_run', 's. 99.012(3), F.S.'],
@@ -372,5 +377,260 @@ describe('FL statewide family', () => {
       ['tiger:sldu:12001', 'tiger:sldu:12002', 'tiger:sldu:12039', 'tiger:sldu:12040'].map(groupOf),
     ).toEqual(['A', 'B', 'A', 'B']);
     expect(groupOf('tiger:sldl:12002')).toBe('A');
+  });
+});
+
+describe('Florida statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'fl');
+  const CONSTITUTION = 'https://www.flsenate.gov/Laws/Constitution';
+  const STATUTES = 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=';
+  /** A section's page on Online Sunshine, as `<range>/<chapter>/Sections/<section>.html`. */
+  const STATUTE = (range: string, section: string) =>
+    `${STATUTES}${range}/${section.split('.')[0] ?? ''}/Sections/${section}.html`;
+  const SBA = STATUTE('0200-0299', '0215.44');
+  const TRUSTEES = STATUTE('0200-0299', '0253.51');
+  const REVENUE = STATUTE('0100-0199', '0195.002');
+  const COMMISSION = STATUTE('0000-0099', '0020.121');
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder over the family's saved units, with the refs the family's own run uses.
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: flRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor signs or vetoes every bill (Art. III, s. 8(a)); chairs the State Board of
+    // Administration, which invests the retirement system's trust fund and other public money
+    // (s. 215.44(1); Art. IV, s. 4(e)); sits with the Cabinet as the land trustees, who lease state
+    // land for oil and gas (s. 253.51; s. 253.02(1)), as the head of the Department of Revenue,
+    // which supervises every assessment (s. 195.002(1); s. 20.21(1)), and on the Financial
+    // Services Commission, which appoints the insurance regulator who decides rates
+    // (s. 20.121(3)); certifies state returns on the Elections Canvassing Commission
+    // (s. 102.111); and appoints the Elections Commission's members (s. 106.24(1)(b)) and the
+    // Public Service Commission's (s. 350.031(7)).
+    expect(summary('governor')).toEqual([
+      ['election-administration', 2, STATUTE('0100-0199', '0102.111')],
+      ['election-rules-enforcement', 1, STATUTE('0100-0199', '0106.24')],
+      ['insurance-rate-review', 1, COMMISSION],
+      ['pension-investment', 2, SBA],
+      ['property-assessment', 2, REVENUE],
+      ['public-fund-investment', 2, SBA],
+      ['state-land-leasing', 2, TRUSTEES],
+      ['state-legislation', 2, CONSTITUTION],
+      ['utility-rates', 1, STATUTE('0300-0399', '0350.031')],
+    ]);
+    expect(powerRows('governor')[7]).toEqual([
+      'state-legislation',
+      2,
+      CONSTITUTION,
+      'Every bill passed by the legislature shall be presented to the governor for approval and shall become a law if the governor approves and signs it, or fails to veto it within seven consecutive days after presentation.',
+    ]);
+    // The Lieutenant Governor performs only the duties the Governor assigns or the law prescribes
+    // (Art. IV, s. 2): no power an id names, and the type has no default.
+    expect(powerRows('lieutenant-governor')).toEqual([]);
+    // The Attorney General may sue to enforce the minimum wage (Art. X, s. 24(e)) and appoints the
+    // statewide prosecutor (Art. IV, s. 4(b)).
+    expect(summary('attorney-general')).toEqual([
+      ['charging-decisions', 1, CONSTITUTION],
+      ['insurance-rate-review', 1, COMMISSION],
+      ['labor-law-enforcement', 2, CONSTITUTION],
+      ['pension-investment', 2, SBA],
+      ['property-assessment', 2, REVENUE],
+      ['public-fund-investment', 2, SBA],
+      ['state-land-leasing', 2, TRUSTEES],
+    ]);
+    // The Chief Financial Officer alone keeps the State Treasury's money invested (s. 17.57(1)(b)).
+    expect(summary('chief-financial-officer')).toEqual([
+      ['insurance-rate-review', 1, COMMISSION],
+      ['pension-investment', 2, SBA],
+      ['property-assessment', 2, REVENUE],
+      ['public-fund-investment', 3, STATUTE('0000-0099', '0017.57')],
+      ['state-land-leasing', 2, TRUSTEES],
+    ]);
+    expect(summary('commissioner-of-agriculture')).toEqual([
+      ['insurance-rate-review', 1, COMMISSION],
+      ['property-assessment', 2, REVENUE],
+      ['state-land-leasing', 2, TRUSTEES],
+    ]);
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    expect(withPowers.map((e) => e.key)).toEqual([
+      'governor',
+      'attorney-general',
+      'chief-financial-officer',
+      'commissioner-of-agriculture',
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Attorney General's wage-law default is carried, now quoted from Art. X, s. 24(e).
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    // The Chief Financial Officer's two defaults are carried at their own relevance.
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    // The Governor's default is carried, now quoted from Art. III, s. 8(a).
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    // The chambers write no powers, so they keep their type's national defaults: the
+    // Constitution grants them no power an id names beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    expect([...(defaults.get('state-house') ?? [])]).toEqual([
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+    ]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, s. 15(c): twenty-one, an elector and resident of the district, two years in the
+    // state; Art. II, s. 5(a): no second office; Art. II, s. 8(e) and (f): no paid representation
+    // before a state agency and no paid lobbying during the term; s. 99.012: resign to run; and
+    // the state's common rows (Art. VI, s. 4(a); s. 99.021) for the kinds the chamber does not set.
+    const chapter99 = `${STATUTES}0000-0099/0099/0099.html`;
+    const resign = STATUTE('0000-0099', '0099.012');
+    const expected = [
+      ['min_age', '21', CONSTITUTION],
+      ['residency', 'an elector and resident of the district', CONSTITUTION],
+      ['residency', 'resided in Florida for the two years before the election', CONSTITUTION],
+      ['registered_voter', 'an elector of the district from which elected', CONSTITUTION],
+      [
+        'party_member',
+        "for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins",
+        chapter99,
+      ],
+      [
+        'outside_employment_ban',
+        'may not hold at the same time another office under the state, a county or a municipality (a notary public or military officer excepted), nor a civil office of emolument under the United States, another state or a foreign government',
+        CONSTITUTION,
+      ],
+      [
+        'outside_employment_ban',
+        'during the term may not personally represent another person or entity for compensation before any state agency other than a court',
+        CONSTITUTION,
+      ],
+      [
+        'outside_employment_ban',
+        'during the term may not lobby for compensation on policy, appropriations or procurement before the federal government, the legislature, any state body or agency, or any political subdivision of Florida',
+        CONSTITUTION,
+      ],
+      [
+        'resign_to_run',
+        'an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins',
+        resign,
+      ],
+      [
+        'resign_to_run',
+        'an officer must resign to qualify for a federal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins (not when the office held is itself up at the same election, s. 99.012(8))',
+        resign,
+      ],
+      [
+        'other',
+        'not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed',
+        CONSTITUTION,
+      ],
+      [
+        'other',
+        'a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office',
+        chapter99,
+      ],
+      [
+        'other',
+        'with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins',
+        chapter99,
+      ],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      const rows = chamberEligibility(merged.template, type, `${STATE}|${type}`);
+      expect(
+        rows?.map((e) => [e.kind, e.value, e.source_url]),
+        type,
+      ).toEqual(expected);
+    }
+    // The incompatible-office rows follow the wave's resign-to-run rows, each with its section.
+    const [senate] = merged.template.template.legislature;
+    expect(senate?.job_restrictions.map((r) => r.citation)).toEqual([
+      's. 99.012(3), F.S.',
+      's. 99.012(4), F.S.',
+      'Art. II, s. 5(a), Fla. Const.',
+      'Art. II, s. 8(e), Fla. Const.',
+      'Art. II, s. 8(f)(1), (2), Fla. Const.',
+    ]);
+    expect(senate?.job_restrictions[2]?.quote).toContain(
+      'No person shall hold at the same time more than one office under the government of the state and the counties and municipalities therein',
+    );
+  });
+
+  it('terms start as the law says', () => {
+    // Art. III, s. 15(d): "Members of the legislature shall take office upon election", a day the
+    // term-start rule (a fixed day or the nth weekday of a month) cannot state: none written.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // Art. IV, s. 5(a): the Governor's and Cabinet's terms begin "on the first Tuesday after the
+    // first Monday in January of the succeeding year". The nearest rule the schema allows, the
+    // first Tuesday of January, gives that day after the 2026 election (5 January 2027, the
+    // Tuesday after Monday the 4th) but not after the 2046 election: 1 January 2047 is a Tuesday,
+    // and the term begins on the 8th, the Tuesday after Monday the 7th. So none is written.
+    const firstTuesday = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' as const },
+      year_offset: 1,
+    };
+    expect(termStartDate(firstTuesday, 2026)).toBe('2027-01-05');
+    expect(termStartDate(firstTuesday, 2046)).toBe('2047-01-01');
+    for (const own of fragment.template.statewide) {
+      const entry = mergedEntry(own.key);
+      expect(entry.term_start, own.key).toBeNull();
+      expect(entry.term_years?.quote, own.key).toContain(
+        'beginning on the first Tuesday after the first Monday in January of the succeeding year',
+      );
+    }
   });
 });
