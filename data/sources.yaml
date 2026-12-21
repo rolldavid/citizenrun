@@ -12270,6 +12270,40 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: mi-county-election-offices
+  kind: crawl_host
+  name: Michigan county and local clerk election offices
+  publisher: Michigan Secretary of State, Bureau of Elections
+  url: https://mvic.sos.state.mi.us/Clerk
+  terms_url: null
+  terms_read_on: null
+  basis: A public directory of county and local election clerks published by the Michigan Secretary of State; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Michigan Secretary of State
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The Secretary of State's Michigan Voter Information Center clerk directory (also cited by mi-notices). An office enters the crawl registry only with its verified official website."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: mo-county-election-offices
+  kind: crawl_host
+  name: Missouri local election authorities
+  publisher: Missouri Secretary of State
+  url: https://www.sos.mo.gov/elections/govotemissouri/lealist
+  terms_url: https://www.sos.mo.gov/ipolicy
+  terms_read_on: 2026-12-05
+  basis: A public directory of Missouri local election authorities published by the Missouri Secretary of State; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Missouri Secretary of State
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The Secretary of State's Local Election Authorities directory. An office enters the crawl registry only with its verified official website."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
 - id: nj-county-election-offices
   kind: crawl_host
   name: New Jersey county election offices
@@ -12283,6 +12317,23 @@
   robots_checked_on: 2026-12-05
   ci_status: unknown
   notes: "The state election office's own list of county and local election offices, read on 2026-12-05 through the fetcher; robots.txt allowed it. An office enters the crawl registry only with a website the list gives. The site links https://nj.gov/nj/legal.html, whose text the HTML reader could not extract on 2026-12-05; a person should read it."
+  cadence: weekly
+  schedule:
+    by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: pa-county-election-offices
+  kind: crawl_host
+  name: Pennsylvania county election offices
+  publisher: Pennsylvania Department of State
+  url: https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-12-05
+  basis: A public directory of Pennsylvania county election offices published by the Department of State; only office names, jurisdictions and website addresses are taken.
+  licence_spdx: null
+  attribution: Pennsylvania Department of State
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The Department of State's directory of county election offices (also cited by pa-notices). An office enters the crawl registry only with its verified official website."
   cadence: weekly
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'

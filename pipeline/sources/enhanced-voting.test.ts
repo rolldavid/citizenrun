@@ -11,6 +11,7 @@ import {
   dataApiUrl,
   electionApiUrl,
   enhancedVotingSite,
+  parseEnhancedVotingClient,
   parseEnhancedVotingData,
   parseEnhancedVotingElection,
   readEnhancedVotingData,
@@ -54,6 +55,69 @@ describe('Enhanced Voting sites', () => {
     expect(
       enhancedVotingSite('https://app.enhancedvoting.com/results/public/id/elections/nov2026'),
     ).toMatchObject({ client: 'id', state: 'ID', place: null });
+    // Statewide full state-name slugs (capitalized, lower-case, multi-word) and county slugs.
+    expect(
+      enhancedVotingSite(
+        'https://app.enhancedvoting.com/results/public/Arizona/elections/2024General',
+      ),
+    ).toEqual({
+      siteUrl: 'https://app.enhancedvoting.com/results/public/Arizona/elections/2024General',
+      key: 'arizona/2024General',
+      origin: 'https://app.enhancedvoting.com',
+      client: 'Arizona',
+      election: '2024General',
+      state: 'AZ',
+      place: null,
+    });
+    expect(
+      enhancedVotingSite('https://results.arizona.vote/results/public/arizona/2024General'),
+    ).toEqual({
+      siteUrl: 'https://results.arizona.vote/results/public/arizona/elections/2024General',
+      key: 'arizona/2024General',
+      origin: 'https://results.arizona.vote',
+      client: 'arizona',
+      election: '2024General',
+      state: 'AZ',
+      place: null,
+    });
+    expect(
+      enhancedVotingSite(
+        'https://app.enhancedvoting.com/results/public/new-mexico/elections/2024General',
+      ),
+    ).toMatchObject({ client: 'new-mexico', state: 'NM', place: null });
+    expect(
+      enhancedVotingSite(
+        'https://app.enhancedvoting.com/results/public/NorthDakota/elections/2024General',
+      ),
+    ).toMatchObject({ client: 'NorthDakota', state: 'ND', place: null });
+    expect(
+      enhancedVotingSite(
+        'https://app.enhancedvoting.com/results/public/district-of-columbia/elections/2024General',
+      ),
+    ).toMatchObject({ client: 'district-of-columbia', state: 'DC', place: null });
+    expect(
+      enhancedVotingSite(
+        'https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/2024General',
+      ),
+    ).toEqual({
+      siteUrl:
+        'https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/2024General',
+      key: 'cuyahoga-county-oh/2024General',
+      origin: 'https://app.enhancedvoting.com',
+      client: 'cuyahoga-county-oh',
+      election: '2024General',
+      state: 'OH',
+      place: 'cuyahoga-county',
+    });
+    expect(parseEnhancedVotingClient('Cuyahoga-County-OH')).toEqual({
+      state: 'OH',
+      place: 'cuyahoga-county',
+    });
+    expect(parseEnhancedVotingClient('washington-county-pa')).toEqual({
+      state: 'PA',
+      place: 'washington-county',
+    });
+    expect(parseEnhancedVotingClient('notastate')).toBeNull();
   });
 
   it('refuses paths that are not an election site', () => {
@@ -61,6 +125,10 @@ describe('Enhanced Voting sites', () => {
       'https://results.saccounty.gov/results/public/api/elections/sacramento-county-ca/2022-General',
       'https://results.saccounty.gov/results/public/main-4UDKLPLS.js',
       'https://results.saccounty.gov/results/public/sacramento-county-ca',
+      'https://app.enhancedvoting.com/results/public/Arizona',
+      'https://app.enhancedvoting.com/results/public/Arizona/elections',
+      'https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/',
+      'https://app.enhancedvoting.com/results/public/notastate/elections/x',
       'https://results.saccounty.gov/results/public/sacramento-county-zz/elections/x',
       'https://results.saccounty.gov/results/public/sacramento-county-ca/elections/a/b',
       'ftp://results.saccounty.gov/results/public/sacramento-county-ca/elections/x',

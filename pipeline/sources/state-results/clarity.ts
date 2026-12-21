@@ -17,6 +17,7 @@ import {
   SOURCE_ID as ENHANCED_VOTING_ID,
   dataApiUrl,
   enhancedVotingSite,
+  parseEnhancedVotingClient,
   parseEnhancedVotingData,
 } from '../enhanced-voting.ts';
 import type { EnhancedVotingSite } from '../enhanced-voting.ts';
@@ -437,7 +438,7 @@ export function claritySource(
 
 /** `<origin>/results/public/api/elections/<client>/<election>/data`: the client of a stored answer. */
 const DATA_URL_CLIENT =
-  /^\/results\/public\/api\/elections\/([a-z0-9-]{2,80})\/([A-Za-z0-9_-]{1,121})\/data$/u;
+  /^\/results\/public\/api\/elections\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/([A-Za-z0-9_-]{1,121})\/data$/u;
 
 /**
  * The stored file of a site's answer: its county (`state` for a statewide site), client and
@@ -451,8 +452,8 @@ export function enhancedVotingFileName(
 }
 
 /**
- * The client, election and state of a stored answer's URL (the state its client's name ends in,
- * or a statewide client's own code); null for any other URL.
+ * The client, election and state of a stored answer's URL (a state code, a state-name slug, or a
+ * county client ending in `-<state code>`); null for any other URL.
  */
 export function enhancedVotingAnswerSite(
   url: string,
@@ -467,21 +468,24 @@ export function enhancedVotingAnswerSite(
   const client = match?.[1];
   const election = match?.[2];
   if (client === undefined || election === undefined) return null;
-  const state = stateOfCode(client.slice(-2));
-  if (state === null || (client.length !== 2 && client.at(-3) !== '-')) return null;
+  const parsedClient = parseEnhancedVotingClient(client);
+  if (parsedClient === null) return null;
+  const state = stateOfCode(parsedClient.state);
+  if (state === null) return null;
   return { client, election, state };
 }
 
-/** A stored answer's scope from its URL: a two-letter client is a state's own site. */
+/** A stored answer's scope from its URL: a statewide client (state code or state name) is statewide. */
 export function enhancedVotingScope(dataUrl: string): 'county' | 'statewide' {
   const client = DATA_URL_CLIENT.exec(new URL(dataUrl).pathname)?.[1];
-  if (client === undefined) {
+  const parsedClient = client === undefined ? null : parseEnhancedVotingClient(client);
+  if (parsedClient === null) {
     throw new ResultsFormatError(
       ENHANCED_VOTING_ID,
       'the stored answer is not an election data URL',
     );
   }
-  return client.length === 2 ? 'statewide' : 'county';
+  return parsedClient.place === null ? 'statewide' : 'county';
 }
 
 /**
