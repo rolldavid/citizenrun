@@ -89,8 +89,8 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: 'https://www.revisor.mn.gov/statutes/cite/118A.02'
-            quote: 'The governing body of each government entity shall designate, as a depository of its funds, one or more financial institutions.'
-            citation: 'Minn. Stat. 118A.02, subd. 1(a), school district depositories under 118A.01, subd. 2 and 123B.02, subd. 1'
+            quote: 'The governing body may authorize the treasurer or chief financial officer to: (1) designate depositories of the funds; (2) make investments of funds under sections 118A.01 to 118A.06 or other applicable law; or (3) both designate depositories and make investments as provided in this subdivision.'
+            citation: 'Minn. Stat. 118A.02, subd. 1(b), authority to delegate investments under 118A.01, subd. 2 and 123B.02, subd. 1'
           - power: election-administration
             relevance: 2
             source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.10'

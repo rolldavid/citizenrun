@@ -303,6 +303,9 @@ describe('Minnesota statute pass, school', () => {
       `${REVISOR}123B.02`,
       `${REVISOR}469.1813`,
     ]);
+    expect(listed('school-board').find((p) => p[0] === 'public-fund-investment')?.[2]).toContain(
+      'make investments of funds under sections 118A.01 to 118A.06',
+    );
     expect(listed('school-board').find((p) => p[0] === 'poll-worker-appointments')?.[2]).toContain(
       'not held in conjunction with a statewide election',
     );
