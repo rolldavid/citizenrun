@@ -6,6 +6,11 @@ import {
   countyRule,
   countyQuote,
 } from '../../sources/state-local-rosters/ia-county.ts';
+import {
+  extensionDay,
+  extensionQuote,
+  extensionSource,
+} from '../../sources/state-local-rosters/ia-extension.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
@@ -71,7 +76,7 @@ export function iowaSeats(input: {
   const refs = unique(input.refs, (r) => r.jurisdiction_key + '|' + r.office_type_id);
   const groups = new Map<string, { unit: string; size: number; rows: DirectoryHolder[] }>();
   for (const row of input.rows) {
-    const source = bySource.get(row.directory);
+    const source = bySource.get(row.directory) ?? extensionSource(row.directory, row.source_url);
     if (
       !source ||
       source.url !== row.source_url ||
@@ -84,13 +89,13 @@ export function iowaSeats(input: {
     )
       continue;
     const county =
-      source.kind === 'county'
+      source.kind === 'county' || source.kind === 'university'
         ? countyRule(source, row.office_title, row.term_end, input.today)
         : null;
     const target = county ?? officeOf(row.office_title);
     if (!target) continue;
     let expected: string;
-    if (source.kind === 'county') {
+    if (source.kind === 'county' || source.kind === 'university') {
       expected = source.county + ' County';
       if (
         !county ||
@@ -99,9 +104,14 @@ export function iowaSeats(input: {
         row.seat !== null ||
         row.body_name !== null ||
         row.role !== null ||
-        row.term_years !== 4 ||
         !countyRule(source, row.office_title, row.term_end, row.read_on) ||
-        row.quote !== countyQuote(source, row.office_title, row.name, row.term_end)
+        (source.kind === 'university'
+          ? !extensionDay(input.today) ||
+            !extensionDay(row.read_on) ||
+            row.term_years !== null ||
+            row.quote !== extensionQuote(source, row.name, row.term_end)
+          : row.term_years !== 4 ||
+            row.quote !== countyQuote(source, row.office_title, row.name, row.term_end))
       )
         continue;
     } else {

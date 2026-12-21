@@ -3,7 +3,14 @@ import { nameKey } from '@citizenrun/shared';
 import { directoryRow, holderName, rowCarriesContact, words } from './types.ts';
 import type { DirectoryRow } from './types.ts';
 
-type CountySource = { key: string; county: string; fips: string; title: string; url: string };
+type CountySource = {
+  kind?: string;
+  key: string;
+  county: string;
+  fips: string;
+  title: string;
+  url: string;
+};
 
 // Iowa Code §§39.8 and 39.17. The directories label the election year as the
 // ending year. Do not make it a date or promote an incoming official in November.
@@ -19,6 +26,7 @@ const countywide = 'Countywide Elected Officials';
 
 function extension(s: CountySource, role: string) {
   // §§176A.4–5. Pottawattamie's two districts do not match a single county.
+  if (s.kind === 'university') return s.fips !== '19155' && role === 'Extension Council';
   return (
     s.fips !== '19155' &&
     ['', ' Co.', ' County'].some((label) => role === s.county + label + ' Agricultural Extension')
@@ -39,7 +47,8 @@ export function countyRule(s: CountySource, role: string, year: string, day: str
   if (end !== cycle && (end !== cycle + 2 || (now % 2 === 1 && day.slice(5) < '01-08')))
     return null;
   const single = officers.get(role);
-  if (single && (end - single.first) % 4 === 0) return { ...single, title: role, seats: 1 };
+  if (s.kind !== 'university' && single && (end - single.first) % 4 === 0)
+    return { ...single, title: role, seats: 1 };
   if (!extension(s, role)) return null;
   return {
     template: 'county-agricultural-extension-council',

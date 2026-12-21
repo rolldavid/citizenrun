@@ -174,6 +174,11 @@ import {
   leagueRotation,
   retainLeague,
 } from './local/municipal-mayors.ts';
+import {
+  extensionDays,
+  extensionDay,
+  readExtensionGroups,
+} from '../sources/state-local-rosters/ia-extension.ts';
 import { leagueDays, readIaGroups } from '../sources/state-local-rosters/ia-league.ts';
 import type { LeagueTarget } from '../sources/state-local-rosters/municipal-profiles.ts';
 import { mascDays, readMascGroups } from '../sources/state-local-rosters/sc-masc.ts';
@@ -3259,8 +3264,22 @@ async function runRosters(
     const outcomes = stored?.payload.outcomes,
       attempted = stored?.payload.attempted_at,
       last = stored?.read_at;
-    if (state === 'IA' || state === 'SC')
-      return leagueRotation(ctx.today, outcomes, state, attempted, last);
+    if (state === 'IA') {
+      const cities = leagueRotation(ctx.today, outcomes, state, attempted, last);
+      const councils = weeklyRotation(
+        extensionDays,
+        extensionDay(ctx.today),
+        ctx.today,
+        outcomes,
+        attempted,
+        last,
+      );
+      return {
+        missing: cities.missing || councils.missing,
+        skip: [...cities.skip, ...councils.skip],
+      };
+    }
+    if (state === 'SC') return leagueRotation(ctx.today, outcomes, state, attempted, last);
     if (state === 'KY')
       return weeklyRotation(
         conservationGroups,
@@ -3280,7 +3299,7 @@ async function runRosters(
       : state === 'MI'
         ? mtaDays
         : state === 'IA'
-          ? leagueDays
+          ? [...leagueDays, ...extensionDays]
           : state === 'SC'
             ? mascDays
             : state === 'TX'
@@ -4484,6 +4503,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       appendAll(reads, await readConservation(ctx, skip));
     if (state === 'WV') appendAll(reads, await readWvOfficers(ctx, skip));
     if (state === 'IA' && league.length) appendAll(reads, await readIaGroups(ctx, league, skip));
+    if (state === 'IA') appendAll(reads, await readExtensionGroups(ctx, skip));
     if (state === 'SC' && league.length) appendAll(reads, await readMascGroups(ctx, league, skip));
     if (state === 'MI' && michigan.length)
       appendAll(reads, await readMtaGroups(ctx, michigan, skip));

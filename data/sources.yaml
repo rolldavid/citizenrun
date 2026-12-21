@@ -27512,6 +27512,125 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ia-extension-0
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 0'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 0 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-1
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 1'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 1 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-2
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 2'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 2 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-3
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 3'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 3 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-4
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 4'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 4 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-5
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 5'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 5 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-6
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 6'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 6 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-19001-county-officials
   kind: crawl_host
   name: 'County Elected Officials in Adair County, Iowa'
