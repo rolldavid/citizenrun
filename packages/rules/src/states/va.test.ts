@@ -306,6 +306,13 @@ describe('VA rules module', () => {
         year: 2027,
       });
       expect(contests.map((c) => c.date)).toEqual(['2027-06-15', '2027-06-15', '2027-11-02']);
+      expect(contests[0]?.dateCitation).toMatchObject({
+        citation: 'Va. Code § 24.2-515',
+        sourceUrl: 'https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-515/',
+        validFrom: '2027-01-01',
+      });
+      expect(contests[0]?.dateCitation.quote).toContain('presidential candidates');
+      expect(contests[1]?.dateCitation).toEqual(contests[0]?.dateCitation);
       const senate = vaRules.contests({
         office: office({ officeTypeId: 'us-senate', jurisdictionKind: 'state' }),
         year: 2026,

@@ -132,7 +132,14 @@ const PRIMARY_DATES: readonly Versioned<PrimaryDate>[] = [
   {
     validFrom: '2027-01-01',
     validTo: null,
-    rule: { date: thirdTuesdayInJune, citation: PRIMARY_THIRD_TUESDAY },
+    rule: {
+      date: thirdTuesdayInJune,
+      citation: chapterFive(
+        515,
+        '',
+        'Primaries for the nomination of candidates for offices to be voted on at the general election date in November shall be held on the third Tuesday in June next preceding such election, except that beginning with the year 2012 and in presidential election years thereafter, primaries to choose among presidential candidates may be held as provided in Article 7 (§ 24.2-544 et seq.).',
+      ),
+    },
   },
 ];
 
