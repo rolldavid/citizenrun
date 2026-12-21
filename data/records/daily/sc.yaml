@@ -1,0 +1,23 @@
+# DATA-records-daily (South Carolina). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025-2026 and 2027-2028 Regular Sessions, read
+# 2026-12-20. Own source: the General Assembly's vote history listing, linked from each chamber's
+# page as its roll call votes, one listing per chamber and session, read 2026-12-20.
+state: SC
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:sc/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-14
+      end: 2026-11-08
+    - id: '2027-2028'
+      name: '2027-2028 Regular Session'
+      start: 2027-01-12
+      end: 2027-05-13
+own_source:
+  host: www.scstatehouse.gov
+  listing_url: 'https://www.scstatehouse.gov/votehistory.php?chamber=H'
+  format: html
+  parser: null
+  reason: "no parser yet: the House listing and the Senate's (chamber=S) list each roll call of the session with its measure, question, time and counts, and link its roll call record, a PDF that gives each member's vote"
+chambers: [sc-house, sc-senate]
