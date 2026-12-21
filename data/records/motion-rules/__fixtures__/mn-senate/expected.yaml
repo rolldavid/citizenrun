@@ -40,8 +40,8 @@ openstates_ocd-vote_72ee02ef-2b99-450f-9623-6ff55a8f43bf.json:
   yes_relation: for_measure
   not_counted_reason: null
 openstates_ocd-vote_76252f73-cd03-4458-8181-27445d13f420.json:
-  kind: killing
-  yes_relation: stopped_measure
+  kind: procedure
+  yes_relation: none
   not_counted_reason: motion_kind
 openstates_ocd-vote_7fbdd410-9691-4dbd-b8db-3bbe3ec294c4.json:
   kind: procedure

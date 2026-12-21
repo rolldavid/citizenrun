@@ -9,11 +9,11 @@ openstates_ocd-vote_5019a360-9d6d-4877-abad-cc955c87187c.json:
 openstates_ocd-vote_5e61fcbf-374d-4fb8-8cfd-f7d4ac7373f1.json:
   kind: passage
   yes_relation: for_measure
-  not_counted_reason: not_deciding
-openstates_ocd-vote_29e46e96-951f-48f3-a87b-d61be920d494.json:
-  kind: passage
-  yes_relation: for_measure
   not_counted_reason: no_version
+openstates_ocd-vote_29e46e96-951f-48f3-a87b-d61be920d494.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
 openstates_ocd-vote_2c0b2802-ad77-40fb-92d1-b41ff4a5311a.json:
   kind: passage
   yes_relation: for_measure
