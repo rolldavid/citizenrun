@@ -9,17 +9,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wiRules } from '@citizenrun/rules/states/wi';
 import { wiHolidays } from '@citizenrun/rules/states/wi/holidays';
 import { wiStatewidePart } from '@citizenrun/rules/states/wi/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { GROUNDED, UNGROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -355,5 +359,221 @@ describe('WI statewide family', () => {
     expect(shape(senatePrimary?.source_key)).toEqual([
       ['party_primary', null, '2028-06-01', '17:00', '2028-04-15', '2028-06-01', null],
     ]);
+  });
+});
+
+describe('Wisconsin statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'wi');
+  const CONST = 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf';
+  const ART_IV_6 = 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/IV,6';
+  const STAT = 'https://docs.legis.wisconsin.gov/document/statutes/';
+  const CONSTITUTIONAL_KEYS = [
+    'governor',
+    'lieutenant-governor',
+    'secretary-of-state',
+    'state-treasurer',
+    'attorney-general',
+  ] as const;
+  const TRB_KEYS = [
+    'trb-public-school-teacher-members',
+    'trb-technical-college-teacher-member',
+    'trb-annuitant-member',
+    'trb-milwaukee-teacher-member',
+  ] as const;
+  const ETF_KEYS = ['etf-board-annuitant-member', 'etf-board-educational-support-member'] as const;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder over the family's saved units, with the refs the family's own run uses.
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: wiRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor signs or returns every bill (Wis. Const. art. V, sec. 10), and nominates the
+    // bodies that decide: two of the Elections Commission's members (Wis. Stat. 15.61 (1) (a) 5.),
+    // the commissioner of insurance, who disapproves rates (15.06 (1) (b); 625.22), and the Public
+    // Service Commission, which orders reasonable rates (15.06 (1) (c) 1.; 196.37).
+    expect(summary('governor')).toEqual([
+      ['election-administration', 1, `${STAT}15.61`],
+      ['insurance-rate-review', 1, `${STAT}15.06`],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, `${STAT}15.06`],
+    ]);
+    // The Attorney General decides whether an obscenity case a district attorney submits may be
+    // prosecuted (Wis. Stat. 165.25 (3m)).
+    expect(powerRows('attorney-general')[0]).toEqual([
+      'charging-decisions',
+      2,
+      `${STAT}165.25`,
+      'Review obscenity cases submitted to the department by district attorneys under s. 944.21 (7). The attorney general shall determine whether a prosecution may be commenced.',
+    ]);
+    // The Secretary of State, the Treasurer and the Attorney General are the three commissioners of
+    // public lands, who invest the trust funds (Wis. Const. art. X, sec. 7).
+    for (const key of ['secretary-of-state', 'state-treasurer', 'attorney-general']) {
+      expect(
+        summary(key).filter((r) => r[0] === 'public-fund-investment'),
+        key,
+      ).toEqual([['public-fund-investment', 2, CONST]]);
+    }
+    expect(summary('attorney-general').map((r) => r[0])).toEqual([
+      'charging-decisions',
+      'public-fund-investment',
+    ]);
+    // The Teachers Retirement Board appoints one of the investment board's trustees (15.76 (3)).
+    for (const key of TRB_KEYS) {
+      expect(summary(key), key).toEqual([['pension-investment', 1, `${STAT}15.76`]]);
+    }
+    // Every row of every entry with powers carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    expect(withPowers).toHaveLength(8);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Secretary of State's election defaults are not carried: the Elections Commission
+    // administers the election laws (Wis. Stat. 5.05 (1)), and 14.38 gives the Secretary none.
+    expect([...(defaults.get('secretary-of-state') ?? [])]).toEqual([
+      ['election-administration', 3],
+      ['election-rules-enforcement', 3],
+    ]);
+    expect(summary('secretary-of-state')).toEqual([['public-fund-investment', 2, CONST]]);
+    // The Treasurer's investment default of 3 is 2 (one of three commissioners), and its pension
+    // default is dropped: the Treasurer sits on neither the investment board (15.76) nor the
+    // retirement boards (15.16, 15.165).
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    expect(summary('state-treasurer')).toEqual([['public-fund-investment', 2, CONST]]);
+    // The Attorney General's wage-law default is not carried: 165.25 grants no such power.
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(summary('attorney-general').map((r) => r[0])).not.toContain('labor-law-enforcement');
+    // The Lieutenant Governor has no power an id names (14.34), and the type has no default.
+    expect(defaults.has('statewide-executive-other')).toBe(false);
+    expect(mergedEntry('lieutenant-governor').powers).toEqual([]);
+    expect(powerRows('lieutenant-governor')).toEqual([]);
+    // The Employee Trust Funds Board does not invest (40.03 (1); the investment board does, 25.17),
+    // and no other id covers its powers, so its members keep the type's default, with no quote.
+    for (const key of ETF_KEYS) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+      expect(powerRows(key), key).toEqual([['pension-investment', 3, null, null]]);
+    }
+    // The chambers keep their national defaults: the Constitution grants them no power an id names
+    // beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. IV, sec. 6 (a year's residence in the state; a qualified elector of the district),
+    // art. IV, sec. 13 (no member of Congress or federal officer), and art. XIII, sec. 3 (no federal
+    // or foreign office of profit or trust; no unpardoned felony or public-trust misdemeanor).
+    const expected = [
+      ['residency', 'resided one year in Wisconsin', ART_IV_6],
+      [
+        'outside_employment_ban',
+        'may not be a member of Congress or hold a military or civil office under the United States',
+        CONST,
+      ],
+      [
+        'outside_employment_ban',
+        'may not be a member of Congress or hold an office of profit or trust under the United States, other than postmaster, or under a foreign power',
+        CONST,
+      ],
+      ['other', 'a qualified elector of the district', ART_IV_6],
+      [
+        'other',
+        'not convicted of a felony, or of a misdemeanor involving a violation of public trust, unless pardoned',
+        CONST,
+      ],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        type,
+      ).toEqual(expected);
+    }
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        chamber.job_restrictions.map((e) => e.citation),
+        chamber.office_type,
+      ).toEqual(['Wis. Const. art. IV, sec. 13', 'Wis. Const. art. XIII, sec. 3 (1)']);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Wis. Stat. 8.25 (4) (b) 2.: the term of each officer 8.25 (4) (a) names (the Governor, the
+    // Lieutenant Governor, the Secretary of State, the Treasurer and the Attorney General) commences
+    // "on the first Monday of January, next succeeding the officer's election".
+    for (const key of CONSTITUTIONAL_KEYS) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.citation, rule?.source_url], key).toEqual([
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        'Wis. Stat. 8.25 (4) (b) 2.',
+        `${STAT}8.25`,
+      ]);
+    }
+    // A Governor elected on 3 November 2026 takes office on Monday 4 January 2027; one elected on
+    // 5 November 2030 on Monday 6 January 2031.
+    const governor = mergedEntry('governor').term_start?.value;
+    expect(governor === undefined ? null : termStartDate(governor, 2026)).toBe('2027-01-04');
+    expect(governor === undefined ? null : termStartDate(governor, 2030)).toBe('2031-01-06');
+    // No section read states when a legislator's term begins: 13.02 (1) fixes the day the
+    // legislature convenes, not a term. The retirement boards' terms expire on May 1 (15.07 (1)
+    // (c)), but no statute sets their election dates, so no start is written.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    for (const key of [...ETF_KEYS, ...TRB_KEYS]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });
