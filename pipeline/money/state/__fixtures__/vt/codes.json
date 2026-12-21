@@ -1,0 +1,95 @@
+{
+  "years": {
+    "2017": {
+      "rows": 1271,
+      "bytes": 278081,
+      "malformedLines": 1,
+      "csvErrors": 0
+    },
+    "2018": {
+      "rows": 63556,
+      "bytes": 16159083,
+      "malformedLines": 2,
+      "csvErrors": 0
+    },
+    "2019": {
+      "rows": 897,
+      "bytes": 190605,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2020": {
+      "rows": 73910,
+      "bytes": 18447029,
+      "malformedLines": 1,
+      "csvErrors": 0
+    },
+    "2021": {
+      "rows": 4304,
+      "bytes": 932121,
+      "malformedLines": 1,
+      "csvErrors": 0
+    },
+    "2022": {
+      "rows": 64925,
+      "bytes": 16399557,
+      "malformedLines": 1,
+      "csvErrors": 0
+    },
+    "2023": {
+      "rows": 1399,
+      "bytes": 308867,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2024": {
+      "rows": 64361,
+      "bytes": 16640276,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2025": {
+      "rows": 1668,
+      "bytes": 383568,
+      "malformedLines": 0,
+      "csvErrors": 0
+    }
+  },
+  "Registration Type": {
+    "Candidate": 128966,
+    "IE-Only PAC": 2159,
+    "Legislative Leadership PAC": 265,
+    "Political Action Committee": 109501,
+    "Political Party Committee": 35382,
+    "Public Question Committee": 18
+  },
+  "Transaction Type": {
+    "Contribution": 276288,
+    "Refund Contribution": 3
+  },
+  "Transaction Subtype": {
+    "In-Kind (Non-Money) Contribution": 3461,
+    "Loan Forgiven": 3,
+    "Loan Received": 1170,
+    "Monetary Contribution": 271657
+  },
+  "Contributor Type": {
+    "": 197179,
+    "Business/Group/Organization": 4627,
+    "Candidate": 1198,
+    "Family": 141,
+    "IE-Only PAC": 16,
+    "Individual": 66890,
+    "Legislative Leadership PAC": 41,
+    "PAC": 1894,
+    "Political Party": 1429,
+    "Public Question": 1,
+    "Self": 2875
+  },
+  "Election Type": {
+    "": 276291
+  },
+  "Amended": {
+    "Y": 276291
+  }
+}
