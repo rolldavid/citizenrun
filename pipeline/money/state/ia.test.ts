@@ -705,7 +705,7 @@ describe('the ia-ecdb filers', () => {
     expect(iaEcdbProfile.chamberOf(null)).toBeNull();
   });
 
-  it('a filer takes its candidate, office, district and election year from the committees file', async () => {
+  it("a filer takes its candidate, office and district from the committees file's latest registration, and no election year", async () => {
     const { filers } = await run();
     expect(filers.map((filer) => filer.filerId)).toEqual([...new Set(CHAMBER_CODES)].sort());
     for (const filer of filers) {
@@ -718,7 +718,7 @@ describe('the ia-ecdb filers', () => {
         officeText: latest['committee_type'],
         district: latest['district'] === '' ? null : latest['district'],
         candidateName: latest['candidate_name'],
-        electionYear: latest['election_year'] === '' ? null : Number(latest['election_year']),
+        electionYear: null,
       });
       expect(iaEcdbProfile.chamberOf(filer.officeText)).not.toBeNull();
     }
@@ -1070,15 +1070,19 @@ describe('the ia-ecdb join and links', () => {
       today: TODAY,
     });
     expect(noFiler).toEqual([]);
-    expect(proposals.length).toBeGreaterThan(0);
-    for (const proposal of proposals) {
-      expect(proposal).toMatchObject({
-        personKey: someone.personKey,
-        filerId: filer.filerId,
-        tier: 'chamber_district_family',
-        outcome: 'given_name_disagrees',
-      });
-    }
+    // A registration's election year links no single period: the filer is proposed for each
+    // two-year period since 2018 of the seat held.
+    expect(proposals).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          personKey: someone.personKey,
+          filerId: filer.filerId,
+          cycle,
+          tier: 'chamber_district_family',
+          outcome: 'given_name_disagrees',
+        }),
+      ),
+    );
     const used = usedLinks({
       state: iaEcdbEntry.state,
       rule: 'two_year_dated',

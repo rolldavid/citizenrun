@@ -518,10 +518,13 @@ function mostRows(counts: ReadonlyMap<string, number>): string | null {
 
 /**
  * The chamber filers: every committee the committees file registers with a chamber's type, with
- * its candidate, district and election year, and every recipient of the contributions file filed
- * with a chamber's type that the committees file does not hold, named by the committee name with
- * most rows (it is filed under that name; no district or year). A committee the committees file
- * registers for another office is not a filer, whatever its older rows say. Ascending code.
+ * its candidate and district, and every recipient of the contributions file filed with a chamber's
+ * type that the committees file does not hold, named by the committee name with most rows (it is
+ * filed under that name; no district). No filer carries an election year: an Iowa committee files
+ * through every two-year period it stays open, so its registration's year (which only picks the
+ * latest registration, `latestCommittees`) would link it to one period alone (PIPE-money-state step
+ * 3, `two_year_dated`). A committee the committees file registers for another office is not a
+ * filer, whatever its older rows say. Ascending code.
  */
 export function iaFilersOf(
   committees: ReadonlyMap<string, IaCommittee>,
@@ -551,7 +554,7 @@ export function iaFilersOf(
         officeText: registered.type,
         district: registered.district,
         candidateName,
-        electionYear: registered.electionYear,
+        electionYear: null,
       });
       continue;
     }
