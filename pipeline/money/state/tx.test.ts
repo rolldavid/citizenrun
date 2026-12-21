@@ -8,6 +8,7 @@ import { Readable } from 'node:stream';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { parse } from 'csv-parse/sync';
 import { createLogger, looksPersonal } from '@citizenrun/shared';
+import { BMoneySpendingLineSchema, BMoneySpendingPayeeSchema } from '@citizenrun/shared/kinds';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
 import { SourceEntrySchema } from '../../lib/data-files.ts';
@@ -22,8 +23,13 @@ import type {
 import type { RunContext } from '../../lib/runner.ts';
 import {
   TX_CONTRIB_COLUMNS,
+  TX_COVER_COLUMNS,
   TX_DATASET_ID,
+  TX_EXPEND_COLUMNS,
+  TX_EXPEND_SCHEDULES,
   TX_FILER_COLUMNS,
+  TX_PAYEE_ENTITY_CLASSES,
+  TX_PURPOSE_CLASSES,
   TX_TEC_ZIP,
   TxFieldsChanged,
   TxSourceRefused,
@@ -32,6 +38,8 @@ import {
   makeTxTecAdapter,
   parseSourceDate,
   parseTxContribution,
+  parseTxCoverTotal,
+  parseTxExpenditure,
   parseTxFilerRows,
   txCandidateName,
   txTecEntry,
@@ -47,8 +55,16 @@ import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines, statePurposeOf } from './spending.ts';
+import type { StateSpendingOutput, WindowExpenditures } from './spending.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
-import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
+import type {
+  StateContributionRow,
+  StateExpenditureRow,
+  StateFiler,
+  StateScopeEntry,
+  StateWindow,
+} from './types.ts';
 
 const testScope: StateScopeEntry = {
   scope: 'TX',
@@ -790,7 +806,12 @@ describe('the tx-tec header checks and the source', () => {
     const { rows } = await run({ deps: unrecorded, lines });
     expect(rows.length).toBeGreaterThan(0);
     const logged = lines.filter((line) => line.event === 'tx_tec.fields_unrecorded');
-    expect(logged.map((line) => line['file'])).toEqual(['filers.csv', 'contribs_01.csv']);
+    expect(logged.map((line) => line['file'])).toEqual([
+      'filers.csv',
+      'contribs_01.csv',
+      'expend_01.csv',
+      'cover.csv',
+    ]);
     expect(logged.every((line) => line['dataset'] === TX_DATASET_ID)).toBe(true);
     // The fixture headers hold every column the adapter reads.
     expect(TX_FILER_COLUMNS.filter((column) => !FILERS.header.includes(column))).toEqual([]);
@@ -1134,11 +1155,19 @@ describe('the tx-tec entry and the saved files', () => {
     expect(txTecProfile.datasets).toEqual([TX_DATASET_ID]);
   });
 
-  it('every committed fixture under __fixtures__/tx is either named zz- with no sidecar, or has a sidecar holding only url, fetchedAt, sha256, contentType and, together or not at all, originalSha256 and transformations; the sidecars of contribs.csv and filers.csv hold an originalSha256 of 64 lower-case hex characters different from their sha256 and transformations entries beginning `cut to ` and `redacted: `', async () => {
+  it('every committed fixture under __fixtures__/tx is either named zz- with no sidecar, or has a sidecar holding only url, fetchedAt, sha256, contentType and, together or not at all, originalSha256 and transformations; the sidecars of contribs.csv, cover.csv, expend.csv and filers.csv hold an originalSha256 of 64 lower-case hex characters different from their sha256 and transformations entries beginning `cut to ` and `redacted: `', async () => {
     const names = readdirSync(FIXTURE_DIR).sort();
     const sidecars = names.filter((name) => name.endsWith('.meta.json'));
     const files = names.filter((name) => !name.endsWith('.meta.json'));
-    expect(files).toEqual(['codes.json', 'contribs.csv', 'filers.csv', 'zip-entries.json']);
+    expect(files).toEqual([
+      'codes.json',
+      'contribs.csv',
+      'cover.csv',
+      'expend-codes.json',
+      'expend.csv',
+      'filers.csv',
+      'zip-entries.json',
+    ]);
     const allowed = new Set([
       'url',
       'fetchedAt',
@@ -1161,7 +1190,7 @@ describe('the tx-tec entry and the saved files', () => {
       expect(meta.url).toBe(TX_TEC_ZIP);
       expect(meta.originalSha256 === undefined).toBe(meta.transformations === undefined);
       const entries = meta.transformations ?? [];
-      if (name === 'contribs.csv' || name === 'filers.csv') {
+      if (['contribs.csv', 'cover.csv', 'expend.csv', 'filers.csv'].includes(name)) {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.originalSha256).not.toBe(meta.sha256);
         expect(entries.some((entry) => entry.startsWith('cut to '))).toBe(true);
@@ -1261,5 +1290,544 @@ describe('the tx-tec contributor classifier', () => {
     });
     expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
     expect(out.map((row) => row.industryKey)).toEqual([null]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Expenditures and the cover sheets' totals (PIPE-money-state step 4b)
+
+const EXPEND = csvRecords(fixtureBytes('expend.csv'));
+const COVER = csvRecords(fixtureBytes('cover.csv'));
+const SPEND_FILER_IDS = [...new Set(EXPEND.rows.map((row) => row['filerIdent'] ?? ''))].sort();
+
+function isoOf(raw: string): string {
+  return `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`;
+}
+
+function inSpendPeriod(raw: string): boolean {
+  const date = isoOf(raw);
+  return date >= PERIOD.from && date <= PERIOD.to;
+}
+
+/**
+ * The test archive in the export's order: receipts and expenditures among each other, then the
+ * cover sheets, with the re-reported expenditures (`expn_t.csv`) and the totals-free cover sheets
+ * (`cover_t.csv`) holding the same rows, which must never be read, and the filers last.
+ */
+function spendingZip(opts: { expend?: Buffer; cover?: Buffer | null } = {}): Buffer {
+  const expend = opts.expend ?? fixtureBytes('expend.csv');
+  const cover = opts.cover === undefined ? fixtureBytes('cover.csv') : opts.cover;
+  return storedZip([
+    { name: 'contribs_01.csv', bytes: fixtureBytes('contribs.csv') },
+    { name: 'expend_01.csv', bytes: expend },
+    { name: 'expn_t.csv', bytes: expend },
+    { name: 'cover_t.csv', bytes: fixtureBytes('cover.csv') },
+    ...(cover === null ? [] : [{ name: 'cover.csv', bytes: cover }]),
+    { name: 'expend_02.csv', bytes: encodeCsv(EXPEND.header, []) },
+    { name: 'filers.csv', bytes: fixtureBytes('filers.csv') },
+  ]);
+}
+
+const RECORDED_SPENDING: TxAdapterDeps = {
+  sources: () =>
+    Promise.resolve([
+      sourceEntry([
+        { name: 'filers.csv', columns: FILERS.header },
+        { name: 'contribs_01.csv', columns: CONTRIBS.header },
+        { name: 'expend_01.csv', columns: EXPEND.header },
+        { name: 'cover.csv', columns: COVER.header },
+      ]),
+    ]),
+};
+
+async function spendRun(
+  opts: {
+    zip?: Buffer;
+    deps?: TxAdapterDeps;
+    contributionsFirst?: boolean;
+    lines?: LogLine[];
+  } = {},
+) {
+  const fetcher = fakeFetcher(opts.zip ?? spendingZip());
+  const adapter = makeTxTecAdapter(opts.deps ?? RECORDED_SPENDING);
+  const ctx = context(fetcher, opts.lines);
+  const read = window(SPEND_FILER_IDS);
+  if (opts.contributionsFirst ?? true) {
+    await collect(adapter.contributions(ctx, read));
+  }
+  const rows = await collect(adapter.expenditures(ctx, read));
+  const totals = await collect(adapter.expenditureTotals(ctx, read));
+  return { fetcher, window: read, rows, totals, report: adapter.report() };
+}
+
+/** The run's build over one window's read, with the Texas profile. */
+function built(read: WindowExpenditures): StateSpendingOutput {
+  return buildStateSpendingLines({
+    scope: 'TX',
+    profile: txTecProfile,
+    stateSiteUrl: testScope.state_site_url,
+    reads: [read],
+    purposeMap: NO_PURPOSE_MAP,
+    now: NOW.toISOString(),
+  });
+}
+
+/** The fixture rows the adapter must yield: in the window, not superseded, of a counted schedule. */
+function expectedRows(): Record_[] {
+  return EXPEND.rows.filter(
+    (row) =>
+      inSpendPeriod(row['expendDt'] ?? '') &&
+      row['infoOnlyFlag'] !== 'Y' &&
+      TX_EXPEND_SCHEDULES.includes(row['schedFormTypeCd'] ?? ''),
+  );
+}
+
+function centsByFiler(entries: readonly { filerId: string; cents: number }[]): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const { filerId, cents } of entries) {
+    out.set(filerId, (out.get(filerId) ?? 0) + cents);
+  }
+  return out;
+}
+
+/** The cover sheets' totals of each filer in the window, as filed (the second source). */
+function expectedTotals(cover: readonly Record_[] = COVER.rows): Map<string, number> {
+  return centsByFiler(
+    cover
+      .filter(
+        (row) =>
+          inSpendPeriod(row['periodEndDt'] ?? '') &&
+          row['infoOnlyFlag'] !== 'Y' &&
+          (row['totalExpendAmount'] ?? '') !== '',
+      )
+      .map((row) => ({
+        filerId: row['filerIdent'] ?? '',
+        cents: parseCents(row['totalExpendAmount'] ?? ''),
+      })),
+  );
+}
+
+function replaceRow(rows: readonly Record_[], index: number, change: Record_): Record_[] {
+  return rows.map((row, i) => (i === index ? { ...row, ...change } : row));
+}
+
+function agreementsOf(out: StateSpendingOutput, filerId: string): string[] {
+  return [
+    ...new Set(
+      out.lines
+        .filter((line) => line.state_filer_id === filerId)
+        .map((line) => line.totals_agreement),
+    ),
+  ];
+}
+
+describe('the tx-tec expenditures', () => {
+  it('one pass reads the receipts, the expenditures and the cover totals; the re-reported and totals-free files are never read', async () => {
+    const { fetcher, rows, totals, report } = await spendRun();
+    expect(fetcher.urls).toEqual([TX_TEC_ZIP]);
+    expect(report.requests).toBe(1);
+    const expected = expectedRows();
+    expect(rows).toHaveLength(expected.length);
+    expect(
+      centsByFiler(rows.map((row) => ({ filerId: row.filerId, cents: row.amountCents }))),
+    ).toEqual(
+      centsByFiler(
+        expected.map((row) => ({
+          filerId: row['filerIdent'] ?? '',
+          cents: parseCents(row['expendAmount'] ?? ''),
+        })),
+      ),
+    );
+    expect(rows.every((row) => row.date >= PERIOD.from && row.date <= PERIOD.to)).toBe(true);
+    expect(
+      centsByFiler(totals.map((total) => ({ filerId: total.filerId, cents: total.totalCents }))),
+    ).toEqual(expectedTotals());
+    expect(
+      totals.every((total) => total.periodTo >= PERIOD.from && total.periodTo <= PERIOD.to),
+    ).toBe(true);
+    expect(TX_EXPEND_SCHEDULES).toEqual(['F1', 'F2', 'F4', 'FL', 'G', 'H']);
+  });
+
+  it('expenditures asked for without a contributions pass take one more pass, counted in requests', async () => {
+    const lines: LogLine[] = [];
+    const { fetcher, rows, totals, report } = await spendRun({ contributionsFirst: false, lines });
+    expect(fetcher.urls).toEqual([TX_TEC_ZIP]);
+    expect(report.requests).toBe(1);
+    expect(rows).toHaveLength(expectedRows().length);
+    expect(totals.length).toBeGreaterThan(0);
+    const passes = lines.filter((line) => line.event === 'tx_tec.pass');
+    expect(passes.map((line) => line['contribution_entries'])).toEqual([0]);
+    const logged = lines.filter((line) => line.event === 'tx_tec.expenditures');
+    expect(logged).toHaveLength(1);
+    expect(logged[0]).toMatchObject({ expenditure_entries: 2, cover_entries: 1 });
+  });
+
+  it('the expenditure read takes no payee address, city or state column and no category text; no individual payee or description reaches the built lines', async () => {
+    expect(TX_EXPEND_COLUMNS.filter((column) => column.startsWith('payee'))).toEqual([
+      'payeePersentTypeCd',
+      'payeeNameOrganization',
+      'payeeNameFirst',
+      'payeeNameLast',
+      'payeeStreetPostalCode',
+    ]);
+    expect(TX_COVER_COLUMNS).toEqual([
+      'filerIdent',
+      'reportInfoIdent',
+      'receivedDt',
+      'infoOnlyFlag',
+      'periodEndDt',
+      'totalExpendAmount',
+    ]);
+    // Every column the adapter does not read holds a marker; no yielded value carries it.
+    const mark = (header: readonly string[], read: readonly string[], rows: readonly Record_[]) =>
+      rows.map((row) =>
+        Object.fromEntries(
+          header.map((column) => [
+            column,
+            read.includes(column) ? (row[column] ?? '') : 'ZZMARKER 1 Fixture Way',
+          ]),
+        ),
+      );
+    const {
+      rows,
+      totals,
+      window: read,
+    } = await spendRun({
+      zip: spendingZip({
+        expend: encodeCsv(EXPEND.header, mark(EXPEND.header, TX_EXPEND_COLUMNS, EXPEND.rows)),
+        cover: encodeCsv(COVER.header, mark(COVER.header, TX_COVER_COLUMNS, COVER.rows)),
+      }),
+    });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(stringsOf([rows, totals]).some((text) => text.includes('ZZMARKER'))).toBe(false);
+    const keys: (keyof StateExpenditureRow)[] = [
+      'amountCents',
+      'date',
+      'filerId',
+      'payeeEntityCode',
+      'payeeName',
+      'payeeZip',
+      'purposeCode',
+      'purposeText',
+      'reportId',
+    ];
+    for (const row of rows) expect(Object.keys(row).sort()).toEqual(keys);
+    const out = built({ window: read, rows, totals });
+    expect(out.lines.length).toBeGreaterThan(0);
+    const written = stringsOf([out.lines, out.payees, out.queue, out.report]);
+    for (const row of rows) {
+      if (row.payeeEntityCode !== 'ENTITY' && row.payeeName !== null) {
+        expect(written).not.toContain(row.payeeName);
+      }
+      if (row.purposeText !== null) expect(written).not.toContain(row.purposeText);
+    }
+    expect(written.some((text) => text.includes('Person'))).toBe(false);
+    expect(out.payees.length).toBeGreaterThan(0);
+    for (const line of out.lines) {
+      expect(BMoneySpendingLineSchema.safeParse(line).success).toBe(true);
+    }
+    for (const payee of out.payees) {
+      expect(BMoneySpendingPayeeSchema.safeParse(payee).success).toBe(true);
+      expect(payee.payee_entity).toBe('ENTITY');
+      expect(payee.payee_name.startsWith('Fixture Organisation')).toBe(true);
+    }
+  });
+
+  it("the commission's category codes map to purposes by code only, and an unknown code is not_categorised and counted", async () => {
+    const codes = JSON.parse(fixtureBytes('expend-codes.json').toString('utf8')) as Record<
+      string,
+      Record<string, number>
+    >;
+    const filed = Object.keys(codes['expendCatCd'] ?? {}).filter((code) => code !== '');
+    expect(filed.length).toBeGreaterThan(0);
+    expect(filed.filter((code) => !Object.hasOwn(TX_PURPOSE_CLASSES, code))).toEqual([]);
+    const entities = Object.keys(codes['payeePersentTypeCd'] ?? {}).filter((code) => code !== '');
+    expect(entities.filter((code) => !Object.hasOwn(TX_PAYEE_ENTITY_CLASSES, code))).toEqual([]);
+    expect(txTecProfile.purposeClasses).toBe(TX_PURPOSE_CLASSES);
+    expect(txTecProfile.payeeEntityClasses).toBe(TX_PAYEE_ENTITY_CLASSES);
+    // The code decides; the text the campaign wrote never does while the map is empty.
+    const decide = (purposeCode: string, purposeText: string) =>
+      statePurposeOf({ purposeCode, purposeText }, txTecProfile.purposeClasses, NO_PURPOSE_MAP);
+    expect(decide('ADVERTISE', 'POLLING')).toEqual({
+      purpose: 'advertising',
+      basis: 'filed_code',
+      unknownCode: false,
+    });
+    expect(decide('UNKNOWN', 'ADVERTISING')).toEqual({
+      purpose: 'not_categorised',
+      basis: 'none',
+      unknownCode: false,
+    });
+    expect(decide('ZZNEWCODE', 'ADVERTISING')).toEqual({
+      purpose: 'not_categorised',
+      basis: 'none',
+      unknownCode: true,
+    });
+    // Through the adapter and the build: one row's code replaced by a code the profile lacks.
+    const expected = expectedRows();
+    const index = EXPEND.rows.findIndex(
+      (row) =>
+        expected.includes(row) && TX_PURPOSE_CLASSES[row['expendCatCd'] ?? ''] === 'advertising',
+    );
+    expect(index).toBeGreaterThanOrEqual(0);
+    const changed = replaceRow(EXPEND.rows, index, { expendCatCd: 'ZZNEWCODE' });
+    const plain = await spendRun();
+    const {
+      rows,
+      totals,
+      window: read,
+    } = await spendRun({
+      zip: spendingZip({ expend: encodeCsv(EXPEND.header, changed) }),
+    });
+    const out = built({ window: read, rows, totals });
+    expect(out.report.rows.unknown_code).toBe(1);
+    const filerId = EXPEND.rows[index]?.['filerIdent'] ?? '';
+    const amountOf = (result: StateSpendingOutput, purpose: string): number =>
+      result.lines.find((line) => line.state_filer_id === filerId && line.purpose === purpose)
+        ?.amount_cents ?? 0;
+    const before = built({ window: read, rows: plain.rows, totals: plain.totals });
+    const cents = parseCents(EXPEND.rows[index]?.['expendAmount'] ?? '');
+    expect(amountOf(out, 'not_categorised')).toBe(amountOf(before, 'not_categorised') + cents);
+    expect(amountOf(out, 'advertising')).toBe(amountOf(before, 'advertising') - cents);
+    for (const line of out.lines) {
+      expect(line.basis).toBe(line.purpose === 'not_categorised' ? 'none' : 'filed_code');
+    }
+  });
+
+  it('the cover totals give agreement: itemised below them agrees, above them is a conflict, and with no cover sheet there is no second source', async () => {
+    const { rows, totals, window: read } = await spendRun();
+    const out = built({ window: read, rows, totals });
+    const expected = expectedTotals();
+    expect(out.lines.length).toBeGreaterThan(0);
+    for (const line of out.lines) {
+      const filerId = line.state_filer_id ?? '';
+      expect(line.second_source_cents).toBe(expected.get(filerId) ?? null);
+      expect(line.totals_agreement).toBe(expected.has(filerId) ? 'agrees' : 'no_second_source');
+      expect(line.second_source_url).toBe(expected.has(filerId) ? testScope.state_site_url : null);
+      expect(line.source_url).toBe(testScope.state_site_url);
+    }
+    expect(out.queue).toEqual([]);
+    expect(out.report.filers_by_agreement.agrees).toBeGreaterThan(0);
+
+    // One filer's reports state far less than it itemised: a conflict, stored and queued.
+    const filerId = SPEND_FILER_IDS[0] ?? '';
+    const low = COVER.rows.map((row) =>
+      row['filerIdent'] === filerId && (row['totalExpendAmount'] ?? '') !== ''
+        ? { ...row, totalExpendAmount: '1.00' }
+        : row,
+    );
+    const conflicted = await spendRun({
+      zip: spendingZip({ cover: encodeCsv(COVER.header, low) }),
+    });
+    const conflict = built({
+      window: conflicted.window,
+      rows: conflicted.rows,
+      totals: conflicted.totals,
+    });
+    expect(agreementsOf(conflict, filerId)).toEqual(['conflict']);
+    expect(
+      conflict.lines.find((line) => line.state_filer_id === filerId)?.second_source_cents,
+    ).toBe(expectedTotals(low).get(filerId));
+    expect(conflict.queue.map((item) => [item.filerId, item.cycle])).toEqual([
+      [filerId, PERIOD.cycle],
+    ]);
+    for (const other of SPEND_FILER_IDS.filter((id) => id !== filerId)) {
+      expect(agreementsOf(conflict, other)).toEqual(['agrees']);
+    }
+
+    // No cover sheet in the archive: every line has no second source, never a zero.
+    const bare = await spendRun({ zip: spendingZip({ cover: null }) });
+    expect(bare.totals).toEqual([]);
+    const none = built({ window: bare.window, rows: bare.rows, totals: bare.totals });
+    expect(none.lines.length).toBeGreaterThan(0);
+    for (const line of none.lines) {
+      expect(line.totals_agreement).toBe('no_second_source');
+      expect(line.second_source_cents).toBeNull();
+    }
+  });
+
+  it('information-only rows and rows of a schedule the totals leave out are dropped and counted', async () => {
+    const expected = expectedRows();
+    const index = EXPEND.rows.findIndex((row) => expected.includes(row));
+    const changed = replaceRow(EXPEND.rows, index, { schedFormTypeCd: 'I' });
+    const { rows, report } = await spendRun({
+      zip: spendingZip({ expend: encodeCsv(EXPEND.header, changed) }),
+    });
+    expect(rows).toHaveLength(expected.length - 1);
+    const dropped = Object.fromEntries(report.rowsDropped.map((item) => [item.reason, item.count]));
+    expect(dropped['expend_schedule_other']).toBe(1);
+    const infoOnly = EXPEND.rows.filter(
+      (row) => row['infoOnlyFlag'] === 'Y' && inSpendPeriod(row['expendDt'] ?? ''),
+    ).length;
+    expect(infoOnly).toBeGreaterThan(0);
+    expect(dropped['expend_info_only']).toBe(infoOnly);
+    const coverInfoOnly = COVER.rows.filter(
+      (row) => row['infoOnlyFlag'] === 'Y' && inSpendPeriod(row['periodEndDt'] ?? ''),
+    ).length;
+    expect(coverInfoOnly).toBeGreaterThan(0);
+    expect(dropped['cover_info_only']).toBe(coverInfoOnly);
+  });
+
+  it("an unreadable date or amount keeps the row and withholds its filer's second source", async () => {
+    const expected = expectedRows();
+    const index = EXPEND.rows.findIndex((row) => expected.includes(row));
+    const filerId = EXPEND.rows[index]?.['filerIdent'] ?? '';
+    for (const change of [{ expendDt: '20231399' }, { expendAmount: '12..00' }, { expendDt: '' }]) {
+      const changed = replaceRow(EXPEND.rows, index, change);
+      const {
+        rows,
+        totals,
+        window: read,
+      } = await spendRun({
+        zip: spendingZip({ expend: encodeCsv(EXPEND.header, changed) }),
+      });
+      // An unreadable date is placed in the window by the date its report was received.
+      expect(rows).toHaveLength(expected.length);
+      const out = built({ window: read, rows, totals });
+      expect(out.report.rows.unreadable).toBe(1);
+      expect(agreementsOf(out, filerId)).toEqual(['no_second_source']);
+      for (const other of SPEND_FILER_IDS.filter((id) => id !== filerId)) {
+        expect(agreementsOf(out, other)).toEqual(['agrees']);
+      }
+    }
+    // Neither date can be read (both after the run's day): in every window, unreadable.
+    const parsed = parseTxExpenditure(
+      { ...(EXPEND.rows[index] ?? {}), expendDt: '20991231', receivedDt: '20991231' },
+      window(SPEND_FILER_IDS),
+      new Set(SPEND_FILER_IDS),
+      TODAY,
+    );
+    expect(parsed).toMatchObject({ kind: 'row', unreadable: true, row: { date: '' } });
+    const cover = parseTxCoverTotal(
+      { ...(COVER.rows[0] ?? {}), periodEndDt: '00041231', receivedDt: '20240115' },
+      window(SPEND_FILER_IDS),
+      new Set(SPEND_FILER_IDS),
+      TODAY,
+    );
+    expect(cover).toMatchObject({ kind: 'total', unreadable: true, total: { periodTo: '' } });
+  });
+
+  it('a cover sheet that states no total withholds the second source only when its report holds an expenditure row', async () => {
+    const expected = expectedRows();
+    const itemisedReport = expected[0];
+    const filerId = itemisedReport?.['filerIdent'] ?? '';
+    const reportId = itemisedReport?.['reportInfoIdent'] ?? '';
+    const coverIndex = COVER.rows.findIndex(
+      (row) => row['reportInfoIdent'] === reportId && row['infoOnlyFlag'] !== 'Y',
+    );
+    expect(coverIndex).toBeGreaterThanOrEqual(0);
+    const blank = replaceRow(COVER.rows, coverIndex, { totalExpendAmount: '' });
+    const withRows = await spendRun({
+      zip: spendingZip({ cover: encodeCsv(COVER.header, blank) }),
+    });
+    const out = built({ window: withRows.window, rows: withRows.rows, totals: withRows.totals });
+    expect(agreementsOf(out, filerId)).toEqual(['no_second_source']);
+
+    // A report in the window with no expenditure row read: its empty total is dropped and counted.
+    const itemised = new Set(expected.map((row) => row['reportInfoIdent']));
+    const emptyIndex = COVER.rows.findIndex(
+      (row) =>
+        !itemised.has(row['reportInfoIdent']) &&
+        row['infoOnlyFlag'] !== 'Y' &&
+        (row['totalExpendAmount'] ?? '') !== '' &&
+        inSpendPeriod(row['periodEndDt'] ?? '') &&
+        SPEND_FILER_IDS.includes(row['filerIdent'] ?? ''),
+    );
+    expect(emptyIndex).toBeGreaterThanOrEqual(0);
+    const otherFiler = COVER.rows[emptyIndex]?.['filerIdent'] ?? '';
+    const other = replaceRow(COVER.rows, emptyIndex, { totalExpendAmount: '' });
+    const without = await spendRun({
+      zip: spendingZip({ cover: encodeCsv(COVER.header, other) }),
+    });
+    const dropped = Object.fromEntries(
+      without.report.rowsDropped.map((item) => [item.reason, item.count]),
+    );
+    expect(dropped['cover_total_blank']).toBe(1);
+    const kept = built({ window: without.window, rows: without.rows, totals: without.totals });
+    expect(agreementsOf(kept, otherFiler)).toEqual(['agrees']);
+    expect(kept.lines.find((line) => line.state_filer_id === otherFiler)?.second_source_cents).toBe(
+      expectedTotals(other).get(otherFiler),
+    );
+  });
+
+  it('an ENTITY payee is named by its organisation name; one filed with a first name, or of another code, is not', () => {
+    const read = window(SPEND_FILER_IDS);
+    const wanted = new Set(SPEND_FILER_IDS);
+    const entity = expectedRows().find((row) => row['payeePersentTypeCd'] === 'ENTITY') ?? {};
+    const person = expectedRows().find((row) => row['payeePersentTypeCd'] === 'INDIVIDUAL') ?? {};
+    expect(parseTxExpenditure(entity, read, wanted, TODAY)).toMatchObject({
+      kind: 'row',
+      row: {
+        payeeName: entity['payeeNameOrganization'],
+        payeeEntityCode: 'ENTITY',
+        payeeZip: '00000',
+      },
+    });
+    expect(
+      parseTxExpenditure(
+        { ...entity, payeeNameFirst: 'Fixture', payeeNameLast: 'Person 9' },
+        read,
+        wanted,
+        TODAY,
+      ),
+    ).toMatchObject({ kind: 'row', row: { payeeName: 'Fixture Person 9', payeeEntityCode: null } });
+    expect(parseTxExpenditure(person, read, wanted, TODAY)).toMatchObject({
+      kind: 'row',
+      row: {
+        payeeName: `Fixture ${person['payeeNameLast'] ?? ''}`,
+        payeeEntityCode: 'INDIVIDUAL',
+      },
+    });
+    expect(parseTxExpenditure(entity, read, new Set(['1']), TODAY)).toEqual({ kind: 'skip' });
+    expect(
+      parseTxCoverTotal({ ...(COVER.rows[0] ?? {}), filerIdent: '1' }, read, wanted, TODAY),
+    ).toEqual({ kind: 'skip' });
+  });
+
+  it('a missing expenditure or cover column fails with TxFieldsChanged naming it, and a recorded header lacking one fails before any request', async () => {
+    const expendHeader = EXPEND.header.filter((column) => column !== 'expendCatCd');
+    await expect(
+      spendRun({ zip: spendingZip({ expend: encodeCsv(expendHeader, EXPEND.rows) }) }),
+    ).rejects.toMatchObject({ name: 'TxFieldsChanged', column: 'expendCatCd' });
+    const coverHeader = COVER.header.filter((column) => column !== 'totalExpendAmount');
+    await expect(
+      spendRun({ zip: spendingZip({ cover: encodeCsv(coverHeader, COVER.rows) }) }),
+    ).rejects.toMatchObject({ name: 'TxFieldsChanged', column: 'totalExpendAmount' });
+    const fetcher = fakeFetcher(spendingZip());
+    const lacking = makeTxTecAdapter({
+      sources: () =>
+        Promise.resolve([
+          sourceEntry([
+            { name: 'expend_01.csv', columns: EXPEND.header },
+            {
+              name: 'cover.csv',
+              columns: COVER.header.filter((column) => column !== 'periodEndDt'),
+            },
+          ]),
+        ]),
+    });
+    await expect(
+      collect(lacking.expenditures(context(fetcher), window(SPEND_FILER_IDS))),
+    ).rejects.toMatchObject({ name: 'TxFieldsChanged', column: 'periodEndDt' });
+    expect(fetcher.urls).toEqual([]);
+    // The fixture headers hold every column the adapter reads.
+    expect(TX_EXPEND_COLUMNS.filter((column) => !EXPEND.header.includes(column))).toEqual([]);
+    expect(TX_COVER_COLUMNS.filter((column) => !COVER.header.includes(column))).toEqual([]);
+  });
+
+  it('a window whose rule is not two_year_dated is refused for expenditures and totals', async () => {
+    const fetcher = fakeFetcher(spendingZip());
+    const adapter = makeTxTecAdapter(RECORDED_SPENDING);
+    for (const rule of ['latest_campaign', 'election_cycle_by_chamber'] as const) {
+      const read = window(SPEND_FILER_IDS, rule);
+      await expect(collect(adapter.expenditures(context(fetcher), read))).rejects.toMatchObject({
+        name: 'TxTecError',
+        reason: 'window_rule_unsupported',
+      });
+      await expect(
+        collect(adapter.expenditureTotals(context(fetcher), read)),
+      ).rejects.toMatchObject({ name: 'TxTecError', reason: 'window_rule_unsupported' });
+    }
+    expect(fetcher.urls).toEqual([]);
   });
 });
