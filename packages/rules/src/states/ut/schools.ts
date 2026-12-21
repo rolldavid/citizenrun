@@ -31,6 +31,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withUtahFilingOfficer } from './filing-officer.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 
 /** The local boards of education: each regular primary and general (Utah Code 20A-14-202(1)(h)). */
@@ -681,7 +682,8 @@ export const utSchoolsPart: StateRulesPart = {
   trackSets: [UT_SCHOOL_NONPARTISAN, UT_SCHOOL_STATE_BOARD],
   runPlanOfficeTypes: OFFICE_TYPES,
   contests,
-  filingTracks,
+  filingTracks: (input, holidays) =>
+    withUtahFilingOfficer(input.office, filingTracks(input, holidays)),
   // A local board is canvassed by its county and a State Board of Education district by its county
   // or, when it spans counties, by the state board of canvassers (Utah Code 20A-4-301, 20A-4-306):
   // which one is not in the office reference, so no day is given.

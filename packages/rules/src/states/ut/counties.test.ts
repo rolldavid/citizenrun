@@ -379,3 +379,25 @@ describe('Utah counties family rules', () => {
     }
   });
 });
+
+it('binds the current county clerk definition only to the next full regular filing cycles', () => {
+  const primary: ContestRef = { date: '2028-06-27', kind: 'primary', party: 'democratic' };
+  const general: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+  for (const t of [
+    trackOf(primary, 'party_primary'),
+    trackOf(general, 'independent'),
+    trackOf(general, 'write_in'),
+  ]) {
+    expect(t.whereToFile).toMatchObject({
+      value: 'the county clerk',
+      citation: { citation: 'Utah Code 20A-9-101(6)(c)', validFrom: '2026-05-06' },
+    });
+  }
+  expect(trackOf(PRIMARY_2026, 'party_primary').whereToFile).toBeNull();
+  const candidate = office(PIUTE_COUNTY_CLERK, 'tracks');
+  for (const other of [
+    { ...candidate, officeTypeId: 'district-attorney' },
+    { ...candidate, jurisdictionKind: 'city' as const },
+  ])
+    expect(rules.filingTracks({ office: other, contest: primary })[0]?.whereToFile).toBeNull();
+});
