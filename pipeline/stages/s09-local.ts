@@ -114,6 +114,12 @@ import {
   paPleasPeriod,
   readPaPleas,
 } from '../sources/state-local-rosters/pa-common-pleas.ts';
+import {
+  OH_COURTS,
+  ohCourtPeriod,
+  readOhCourts,
+} from '../sources/state-local-rosters/oh-courts.ts';
+import { ohSeats } from './local/oh-courts.ts';
 import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
 import { coSeats } from './local/co-courts.ts';
 import { WV_COURTS, wvPeriod, readWvCourts } from '../sources/state-local-rosters/wv-courts.ts';
@@ -1554,6 +1560,7 @@ export function placeDirectoryRows(input: {
       vtBook(row.directory) ||
       row.directory === VT_JP ||
       row.directory === PA_PLEAS.key ||
+      row.directory === OH_COURTS.key ||
       row.directory === CO_COURTS.key ||
       row.directory === WV_COURTS.key ||
       conservationGroups.includes(row.directory)
@@ -3212,6 +3219,9 @@ async function runRosters(
             stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
         (state === 'OH' &&
+          ohCourtPeriod(ctx.today) &&
+          stored?.payload.outcomes[OH_COURTS.key] === undefined) ||
+        (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'ID' &&
           twinFallsPeriod(ctx.today) &&
@@ -3625,12 +3635,12 @@ async function runRosters(
 
   const template = await readTemplateOutput(ctx, state);
   if (
-    (state === 'WV' || state === 'CO') &&
+    (state === 'WV' || state === 'CO' || state === 'OH') &&
     directories.read &&
     template?.state === state &&
     template.template.state === state
   ) {
-    const found = (state === 'WV' ? wvSeats : coSeats)({
+    const found = { WV: wvSeats, CO: coSeats, OH: ohSeats }[state]({
       read: directories.read,
       now: ctx.now,
       units,
@@ -3646,7 +3656,7 @@ async function runRosters(
         ...holdings.map((h) => h.officeKey),
       ]),
     });
-    counts[state === 'WV' ? 'wv_courts_supplemental' : 'co_courts_supplemental'] = found.length;
+    counts[state.toLowerCase() + '_courts_supplemental'] = found.length;
     appendAll(holdings, found);
   }
 
@@ -3968,6 +3978,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   AR: arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
   OK: okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
   OH: [
+    [OH_COURTS.key, readOhCourts],
     [OH_SOS_BOARDS.key, (ctx) => readOhioBoards(ctx)],
     ...ohioCommitteeSources.map((s): DirectoryReader => [
       s.key,

@@ -29491,6 +29491,24 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: oh-judicial-conference
+  kind: crawl_host
+  name: Ohio Judges Directory
+  publisher: Ohio Judicial Conference
+  url: https://www.ohiojudges.org/directory/ojc-directory/
+  terms_url: https://www.ohiojudges.org/legal-disclaimer-and-privacy-statement/
+  terms_read_on: 2026-12-21
+  basis: 'Official public judicial roster. The legal disclaimer bars unlawful activity and disclaims liability. No restriction found on reading public judge and court facts with attribution.'
+  licence_spdx: null
+  attribution: Ohio Judicial Conference
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohiojudges.org]
+  notes: 'The 2026 bulletin at https://www.ohiojudges.org/directory/2026-directory-updates/ confirms changes are reflected in the online directory. Two transient reads. Only names, court and jurisdiction fields with source evidence. No contact details. Review changes to either projection and stop before January 2027. No judicial term dates are inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-sos-county-boards-of-elections
   kind: crawl_host
   name: 'County Boards of Elections Directory'
