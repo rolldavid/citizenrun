@@ -7,7 +7,8 @@
 # state central committee's chair recognizes one. No section says how a committee's members are
 # chosen, how many there are or how long they serve, and no section names a precinct committee. The
 # selection is the party's own (D-318): the county executive committee member is the office, with no
-# election and no filing.
+# election and no filing. Neither chapter states a qualification for a committee member or the day a
+# member's term begins, so the entry carries no eligibility row and no term start.
 schema_version: 1
 state: KY
 party_committee:
@@ -45,6 +46,9 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no section of KRS chapters 117 and 118 fixes when a committee member's term begins;
+      # KRS 118.015(1) leaves the party's government to its own constituted authority.
+      term_start: null
       schedule: ky_party_county_executive
       track_set: ky_party_no_filing
       partisan:
