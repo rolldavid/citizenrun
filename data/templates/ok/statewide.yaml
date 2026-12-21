@@ -20,14 +20,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
         quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
         citation: 'Okla. Const. art. VI, § 1(A)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
       quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
       citation: 'Okla. Const. art. VI, § 1(A)'
     stagger:
@@ -59,7 +59,37 @@ statewide:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 1
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+        quote: 'The State Election Board shall be composed of three (3) members and two (2) alternate members, each of whom shall be appointed by the Governor upon advice and consent of the Senate.'
+        citation: '26 O.S. § 2-101'
+      - power: 'election-rules-enforcement'
+        relevance: 1
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc29.pdf'
+        quote: 'There is hereby created the Ethics Commission which shall consist of five members. The Governor, Attorney General, President Pro Tempore of the Senate, Speaker of the House of Representatives, and Chief Justice of the Supreme Court shall each appoint a person who is a registered voter of this State to the Commission.'
+        citation: 'Okla. Const. art. XXIX, § 1(A)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os47.pdf'
+        quote: 'There shall be an "Oklahoma Law Enforcement Retirement Board" to administer the fund of the System. The Board shall be composed of the Commissioner of Public Safety or his designee, the Director of the Office of Management and Enterprise Services or his designee, three members to be appointed by the Governor one of whom shall be a retired member of the System,'
+        citation: '47 O.S. § 2-303(A)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
+        quote: 'The Commissioners of the Land Office shall be responsible for the investment of the permanent school funds, other educational funds, and public building funds solely in the best interests of the current and future beneficiaries.'
+        citation: '64 O.S. § 1013(A)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
+        quote: 'The Governor, Lieutenant Governor, State Auditor and Inspector, Superintendent of Public Instruction, and the President of the State Board of Agriculture shall constitute the Commissioners of the Land Office. The Commissioners of the Land Office shall have charge of the sale, exchange, rental, disposal, and management of the school lands and other public lands of the state and of the funds and proceeds derived from the lands.'
+        citation: '64 O.S. § 1001(A)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
+        quote: 'Every bill which shall have passed the Senate and House of Representatives, and every resolution requiring the assent of both branches of the Legislature, shall, before it becomes a law, be presented to the Governor; if he approve, he shall sign it; if not, he shall return it with his objections to the house in which it shall have originated, who shall enter the objections at large in the Journal and proceed to reconsider it.'
+        citation: 'Okla. Const. art. VI, § 11'
     pay:
       kind: 'salary'
       amount_cents: 14700000
@@ -92,14 +122,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
         quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
         citation: 'Okla. Const. art. VI, § 1(A)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
       quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
       citation: 'Okla. Const. art. VI, § 1(A)'
     stagger:
@@ -131,7 +161,22 @@ statewide:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
+        quote: 'The Commissioners of the Land Office shall be responsible for the investment of the permanent school funds, other educational funds, and public building funds solely in the best interests of the current and future beneficiaries.'
+        citation: '64 O.S. § 1013(A)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
+        quote: 'The Governor, Lieutenant Governor, State Auditor and Inspector, Superintendent of Public Instruction, and the President of the State Board of Agriculture shall constitute the Commissioners of the Land Office. The Commissioners of the Land Office shall have charge of the sale, exchange, rental, disposal, and management of the school lands and other public lands of the state and of the funds and proceeds derived from the lands.'
+        citation: '64 O.S. § 1001(A)'
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
+        quote: 'He shall be president of the Senate, but shall have only a casting vote therein, and also in joint vote of both houses.'
+        citation: 'Okla. Const. art. VI, § 15'
     pay:
       kind: 'salary'
       amount_cents: 11471300
@@ -164,14 +209,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
         quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
         citation: 'Okla. Const. art. VI, § 1(A)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
       quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
       citation: 'Okla. Const. art. VI, § 1(A)'
     stagger:
@@ -203,7 +248,17 @@ statewide:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+        quote: 'To investigate and prosecute any criminal action relating to insurance fraud, if in the opinion of the Attorney General a criminal prosecution is warranted, or to refer such matters to the appropriate district attorney;'
+        citation: '74 O.S. § 18b(A)(23)'
+      - power: 'election-rules-enforcement'
+        relevance: 1
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc29.pdf'
+        quote: 'There is hereby created the Ethics Commission which shall consist of five members. The Governor, Attorney General, President Pro Tempore of the Senate, Speaker of the House of Representatives, and Chief Justice of the Supreme Court shall each appoint a person who is a registered voter of this State to the Commission.'
+        citation: 'Okla. Const. art. XXIX, § 1(A)'
     pay:
       kind: 'salary'
       amount_cents: 13282500
@@ -236,14 +291,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
         quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
         citation: 'Okla. Const. art. VI, § 1(A)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
       quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
       citation: 'Okla. Const. art. VI, § 1(A)'
     stagger:
@@ -275,7 +330,17 @@ statewide:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+        quote: "the State Insurance Commissioner or the Commissioner's designee, the Director of Human Capital Management of the Office of Management and Enterprise Services, a member of the Oklahoma Tax Commission selected by the Tax Commission, the State Treasurer or the Treasurer's designee, three members appointed by the Governor, one member appointed by the Supreme Court,"
+        citation: '74 O.S. § 905(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os62.pdf'
+        quote: 'The State Treasurer is directed to invest the maximum amount of funds under control of the State Treasurer consistent with good business practices.'
+        citation: '62 O.S. § 89.2(A)'
     pay:
       kind: 'salary'
       amount_cents: 11471300
@@ -308,14 +373,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
         quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
         citation: 'Okla. Const. art. VI, § 1(A)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
       quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
       citation: 'Okla. Const. art. VI, § 1(A)'
     stagger:
@@ -347,7 +412,17 @@ statewide:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
+        quote: 'The Commissioners of the Land Office shall be responsible for the investment of the permanent school funds, other educational funds, and public building funds solely in the best interests of the current and future beneficiaries.'
+        citation: '64 O.S. § 1013(A)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
+        quote: 'The Governor, Lieutenant Governor, State Auditor and Inspector, Superintendent of Public Instruction, and the President of the State Board of Agriculture shall constitute the Commissioners of the Land Office. The Commissioners of the Land Office shall have charge of the sale, exchange, rental, disposal, and management of the school lands and other public lands of the state and of the funds and proceeds derived from the lands.'
+        citation: '64 O.S. § 1001(A)'
     pay:
       kind: 'salary'
       amount_cents: 11471300
@@ -380,14 +455,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
         quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
         citation: 'Okla. Const. art. VI, § 1(A)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
       quote: 'The Executive authority of the state shall be vested in a Governor, Lieutenant Governor, Secretary of State, State Auditor and Inspector, Attorney General, State Treasurer, Superintendent of Public Instruction, Commissioner of Labor, Commissioner of Insurance and other officers provided by law and this Constitution,'
       citation: 'Okla. Const. art. VI, § 1(A)'
     stagger:
@@ -419,7 +494,12 @@ statewide:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf'
+        quote: 'The Commissioner of Labor shall enforce and administer the provisions of this act and in any case where a civil action may be brought for the collection of a wage claim, the Commissioner of Labor may provide for an administrative proceeding to determine the validity and enforce collection of the claim.'
+        citation: '40 O.S. § 165.7(A)'
     pay:
       kind: 'salary'
       amount_cents: 10505300
@@ -442,14 +522,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
         quote: 'There shall be elected by the qualified electors of the State, at the first general election, a chief officer of the Insurance Department, who shall be styled the "Insurance Commissioner", whose term of office shall be four years:'
         citation: 'Okla. Const. art. VI, § 23(A)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
       quote: 'There shall be elected by the qualified electors of the State, at the first general election, a chief officer of the Insurance Department, who shall be styled the "Insurance Commissioner", whose term of office shall be four years:'
       citation: 'Okla. Const. art. VI, § 23(A)'
     stagger:
@@ -459,10 +539,21 @@ statewide:
         first: 2022
     term_years:
       value: 4
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc6.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
       quote: 'There shall be elected by the qualified electors of the State, at the first general election, a chief officer of the Insurance Department, who shall be styled the "Insurance Commissioner", whose term of office shall be four years:'
       citation: 'Okla. Const. art. VI, § 23(A)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os51.pdf'
+      quote: 'Except when otherwise specially provided, the regular term of all officers elected under the laws of the state, when elected to a full term, shall commence on the second Monday of January next succeeding their election,'
+      citation: '51 O.S. § 1'
     schedule: 'ok_quadrennial'
     track_set: 'ok_partisan'
     partisan:
@@ -470,7 +561,17 @@ statewide:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os36.pdf'
+        quote: 'The Insurance Commissioner shall not approve rates for insurance which are excessive, inadequate, or unfairly discriminatory.'
+        citation: '36 O.S. § 902(A)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+        quote: "the State Insurance Commissioner or the Commissioner's designee, the Director of Human Capital Management of the Office of Management and Enterprise Services, a member of the Oklahoma Tax Commission selected by the Tax Commission, the State Treasurer or the Treasurer's designee, three members appointed by the Governor, one member appointed by the Supreme Court,"
+        citation: '74 O.S. § 905(1)'
     pay:
       kind: 'salary'
       amount_cents: 11471300
@@ -513,14 +614,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 3
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc9.pdf'
         quote: 'A Corporation Commission is hereby created, to be composed of three persons, who shall be elected by the people at a general election for State officers, and their terms of office shall be six (6) years.'
         citation: 'Okla. Const. art. IX, § 15(A)'
       district_count: null
       label_pattern: null
     body_size:
       value: 3
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc9.pdf'
       quote: 'A Corporation Commission is hereby created, to be composed of three persons, who shall be elected by the people at a general election for State officers, and their terms of office shall be six (6) years.'
       citation: 'Okla. Const. art. IX, § 15(A)'
     stagger:
@@ -538,10 +639,21 @@ statewide:
         first: 2026
     term_years:
       value: 6
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc9.pdf'
       quote: 'A Corporation Commission is hereby created, to be composed of three persons, who shall be elected by the people at a general election for State officers, and their terms of office shall be six (6) years.'
       citation: 'Okla. Const. art. IX, § 15(A)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os51.pdf'
+      quote: 'Except when otherwise specially provided, the regular term of all officers elected under the laws of the state, when elected to a full term, shall commence on the second Monday of January next succeeding their election,'
+      citation: '51 O.S. § 1'
     schedule: 'ok_corporation_commission'
     track_set: 'ok_partisan'
     partisan:
@@ -549,7 +661,27 @@ statewide:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'large-load-contracts'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os17.pdf'
+        quote: 'For electric suppliers subject to the jurisdiction of the Oklahoma Corporation Commission for regulation of their electric rates, the Oklahoma Corporation Commission shall have exclusive jurisdiction to enforce the provisions of this act within its authority.'
+        citation: '17 O.S. § 905'
+      - power: 'oil-gas-permits'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os17.pdf'
+        quote: 'Except as otherwise provided by this section, the Corporation Commission is hereby vested with exclusive jurisdiction, power and authority with reference to: a. the conservation of oil and gas, b. field operations for geologic and geophysical exploration for oil, gas and brine, including seismic survey wells, stratigraphic test wells and core test wells, c. the exploration, drilling, development, producing or processing for oil and gas on the lease site,'
+        citation: '17 O.S. § 52(A)(1)'
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os17.pdf'
+        quote: 'The Commission shall have general supervision over all public utilities, with power to fix and establish rates and to prescribe and promulgate rules, requirements and regulations, affecting their services, operation, and the management and conduct of their business;'
+        citation: '17 O.S. § 152(A)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os17.pdf'
+        quote: 'An electric utility subject to rate regulation by the Corporation Commission may elect to file an application seeking approval by the Commission to construct a new electric generating facility, to purchase an existing electric generation facility or enter into a long-term contract for purchased power, capacity and energy, subject to the provisions of this subsection. If, and to the extent that, the Commission determines there is a need for construction or purchase of the electric generating facility or long-term purchase power contract, the generating facility or contract shall be considered used and useful and its costs shall be subject to cost recovery rules promulgated by the Commission.'
+        citation: '17 O.S. § 286(C)(1)'
     pay:
       kind: 'salary'
       amount_cents: 11471300
@@ -562,18 +694,18 @@ statewide:
     eligibility:
       - kind: 'min_age'
         value: '30'
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc9.pdf'
         quote: 'To be resident citizens of this State for over two years next preceding the election, and qualified voters under the Constitution and laws, and not less than thirty years of age;'
         citation: 'Okla. Const. art. IX, § 16'
       - kind: 'residency'
         value: 'a resident citizen of Oklahoma for over two years before the election'
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc9.pdf'
         quote: 'To be resident citizens of this State for over two years next preceding the election, and qualified voters under the Constitution and laws, and not less than thirty years of age;'
         citation: 'Okla. Const. art. IX, § 16'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may hold no other federal or state office and no occupation or business inconsistent with the duties of a commissioner'
-        source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc9.rtf'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc9.pdf'
         quote: 'Nor shall any such commissioner hold any other office under the government of the United States, or of this State, or any other state government, and shall not, while such Commissioner, engage in any occupation or business inconsistent with his duties as such commissioner.'
         citation: 'Okla. Const. art. IX, § 16'
     district: null
@@ -607,7 +739,12 @@ statewide:
     schedule: 'ok_pension_board'
     track_set: 'ok_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf'
+        quote: 'The State Board shall retain qualified investment managers to provide for the investment of the monies of the System.'
+        citation: '11 O.S. § 50-105.4(D)'
     pay: null
     pay_range: null
     benefits: null
@@ -645,7 +782,12 @@ statewide:
     schedule: 'ok_pension_board'
     track_set: 'ok_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os47.pdf'
+        quote: 'The Board shall retain qualified investment managers to provide for the investment of the monies of the System.'
+        citation: '47 O.S. § 2-303.1(D)'
     pay: null
     pay_range: null
     benefits: null
@@ -674,7 +816,7 @@ legislature:
         first: 2024
     term_years:
       value: 4
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc5.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
       quote: 'Each senatorial district, whether single county or multi-county, shall be entitled to one senator, who shall hold office for four years;'
       citation: 'Okla. Const. art. V, § 9A'
     term_limit_terms: null
@@ -698,12 +840,47 @@ legislature:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
         quote: 'They shall be qualified electors in their respective counties or districts and shall reside in their respective counties or districts during their term of office.'
         citation: 'Okla. Const. art. V, § 17'
+      - kind: 'residency'
+        value: 'resided in the district for the six months before the filing period opens'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os14.pdf'
+        quote: 'To file as a candidate for the State Senate in any senatorial district, a person must have been a registered voter in the district and a resident residing within such district for the six-month period immediately preceding the first day of the filing period as provided by law.'
+        citation: '14 O.S. § 80.8'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district for the six months before the filing period opens'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os14.pdf'
+        quote: 'To file as a candidate for the State Senate in any senatorial district, a person must have been a registered voter in the district and a resident residing within such district for the six-month period immediately preceding the first day of the filing period as provided by law.'
+        citation: '14 O.S. § 80.8'
+      - kind: 'registered_voter'
+        value: 'an independent candidate: registered as an independent for the six months before the filing period opens'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+        quote: 'To file as an independent candidate for any state or county office, a person must have been registered to vote as an independent for the six-month period immediately preceding the first day of the filing period prescribed by law and, under oath, so state.'
+        citation: '26 O.S. § 5-105(B)'
+      - kind: 'other'
+        value: 'never adjudged guilty of a felony'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'nor shall any person be eligible to election to the Legislature, who has been adjudged guilty of a felony.'
+        citation: 'Okla. Const. art. V, § 18'
+      - kind: 'other'
+        value: 'not a former member expelled from the Legislature for corruption'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'A member of the Legislature expelled for corruption shall not thereafter be eligible to membership in either House.'
+        citation: 'Okla. Const. art. V, § 19'
+      - kind: 'other'
+        value: 'not a candidate for fifteen years after completing a sentence for a felony or a misdemeanor involving embezzlement, unless pardoned'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+        quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence or during the pendency of an appeal of such conviction or plea.'
+        citation: '26 O.S. § 5-105a(A)'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not be an officer of the United States or state government, or receive compensation as one, while serving'
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
         quote: 'No person shall serve as a member of the Legislature who is, at the time of such service, an officer of the United States or State government, or is receiving compensation as such;'
         citation: 'Okla. Const. art. V, § 18'
+      - kind: 'outside_employment_ban'
+        value: 'during the term may not be appointed or elected to a state office created, or whose pay was raised, during that term, nor take an appointment from the Governor or the Legislature'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'No member of the Legislature shall, during the term for which he was elected, be appointed or elected to any office or commission in the State, which shall have been created, or the emoluments of which shall have been increased, during his term of office, nor shall any member receive any appointment from the Governor, the Governor and Senate, or from the Legislature, during the term for which he shall have been elected,'
+        citation: 'Okla. Const. art. V, § 23'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -714,7 +891,7 @@ legislature:
         first: 2022
     term_years:
       value: 2
-      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc5.rtf'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
       quote: 'Each Representative nominated and elected shall hold office for two years.'
       citation: 'Okla. Const. art. V, § 10A'
     term_limit_terms: null
@@ -738,12 +915,47 @@ legislature:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
         quote: 'They shall be qualified electors in their respective counties or districts and shall reside in their respective counties or districts during their term of office.'
         citation: 'Okla. Const. art. V, § 17'
+      - kind: 'residency'
+        value: 'resided in the district for the six months before the filing period opens'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os14.pdf'
+        quote: 'To file as a candidate for the House of Representatives in any House district, a person must have been a registered voter in such district and a resident residing within such district for the six-month period immediately preceding the first day of the filing period prescribed by law.'
+        citation: '14 O.S. § 108'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district for the six months before the filing period opens'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os14.pdf'
+        quote: 'To file as a candidate for the House of Representatives in any House district, a person must have been a registered voter in such district and a resident residing within such district for the six-month period immediately preceding the first day of the filing period prescribed by law.'
+        citation: '14 O.S. § 108'
+      - kind: 'registered_voter'
+        value: 'an independent candidate: registered as an independent for the six months before the filing period opens'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+        quote: 'To file as an independent candidate for any state or county office, a person must have been registered to vote as an independent for the six-month period immediately preceding the first day of the filing period prescribed by law and, under oath, so state.'
+        citation: '26 O.S. § 5-105(B)'
+      - kind: 'other'
+        value: 'never adjudged guilty of a felony'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'nor shall any person be eligible to election to the Legislature, who has been adjudged guilty of a felony.'
+        citation: 'Okla. Const. art. V, § 18'
+      - kind: 'other'
+        value: 'not a former member expelled from the Legislature for corruption'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'A member of the Legislature expelled for corruption shall not thereafter be eligible to membership in either House.'
+        citation: 'Okla. Const. art. V, § 19'
+      - kind: 'other'
+        value: 'not a candidate for fifteen years after completing a sentence for a felony or a misdemeanor involving embezzlement, unless pardoned'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+        quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence or during the pendency of an appeal of such conviction or plea.'
+        citation: '26 O.S. § 5-105a(A)'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not be an officer of the United States or state government, or receive compensation as one, while serving'
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf'
         quote: 'No person shall serve as a member of the Legislature who is, at the time of such service, an officer of the United States or State government, or is receiving compensation as such;'
         citation: 'Okla. Const. art. V, § 18'
+      - kind: 'outside_employment_ban'
+        value: 'during the term may not be appointed or elected to a state office created, or whose pay was raised, during that term, nor take an appointment from the Governor or the Legislature'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'No member of the Legislature shall, during the term for which he was elected, be appointed or elected to any office or commission in the State, which shall have been created, or the emoluments of which shall have been increased, during his term of office, nor shall any member receive any appointment from the Governor, the Governor and Senate, or from the Legislature, during the term for which he shall have been elected,'
+        citation: 'Okla. Const. art. V, § 23'
 federal:
   us_house:
     partisan:

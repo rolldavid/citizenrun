@@ -11,17 +11,21 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { okRules } from '@citizenrun/rules/states/ok';
 import { okHolidays } from '@citizenrun/rules/states/ok/holidays';
 import { okStatewidePart } from '@citizenrun/rules/states/ok/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -394,5 +398,255 @@ describe('OK statewide family', () => {
       ['tiger:sldu:40001', 1, 'ok_legislature', odd, 'B', 4],
       ['tiger:sldu:40048', 1, 'ok_legislature', even, 'A', 4],
     ]);
+  });
+});
+
+describe('Oklahoma statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ok');
+  const TITLE = (n: number) =>
+    `https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os${String(n)}.pdf`;
+  const ARTICLE = (n: number) =>
+    `https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc${String(n)}.pdf`;
+  const PACKET =
+    'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/state-representative-filing-packet.pdf';
+  const TRUSTEE_KEYS = [
+    'police-pension-board-elected-trustees',
+    'law-enforcement-retirement-board-elected-trustees',
+  ] as const;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder over the family's saved units, with the refs the family's own run uses.
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: okRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor signs or returns every bill (Okla. Const. art. VI, sec. 11); sits with the
+    // Lieutenant Governor and the State Auditor and Inspector among the five Commissioners of the
+    // Land Office, who lease the public lands and invest their funds (64 O.S. secs. 1001(A),
+    // 1013(A)); and appoints the State Election Board (26 O.S. sec. 2-101), one of the five members
+    // of the Ethics Commission (art. XXIX, sec. 1(A)) and three of the Law Enforcement Retirement
+    // Board (47 O.S. sec. 2-303(A)).
+    expect(summary('governor')).toEqual([
+      ['election-administration', 1, TITLE(26)],
+      ['election-rules-enforcement', 1, ARTICLE(29)],
+      ['pension-investment', 1, TITLE(47)],
+      ['public-fund-investment', 2, TITLE(64)],
+      ['state-land-leasing', 2, TITLE(64)],
+      ['state-legislation', 2, ARTICLE(6)],
+    ]);
+    for (const key of ['lieutenant-governor', 'state-auditor-and-inspector']) {
+      expect(
+        summary(key).filter((r) => r[0] !== 'state-legislation'),
+        key,
+      ).toEqual([
+        ['public-fund-investment', 2, TITLE(64)],
+        ['state-land-leasing', 2, TITLE(64)],
+      ]);
+    }
+    // The Lieutenant Governor presides over the Senate with only a casting vote (art. VI, sec. 15).
+    expect(powerRows('lieutenant-governor').find((r) => r[0] === 'state-legislation')).toEqual([
+      'state-legislation',
+      1,
+      ARTICLE(6),
+      'He shall be president of the Senate, but shall have only a casting vote therein, and also in joint vote of both houses.',
+    ]);
+    // The Corporation Commission fixes utility rates (17 O.S. sec. 152(A)), approves new
+    // generation (sec. 286(C)(1)), enforces the large-load rules for the utilities it regulates
+    // (sec. 905) and holds the oil and gas jurisdiction (sec. 52(A)(1)).
+    expect(summary('corporation-commission')).toEqual([
+      ['large-load-contracts', 3, TITLE(17)],
+      ['oil-gas-permits', 3, TITLE(17)],
+      ['utility-rates', 3, TITLE(17)],
+      ['utility-resource-plans', 3, TITLE(17)],
+    ]);
+    expect(summary('state-treasurer')).toEqual([
+      ['pension-investment', 2, TITLE(74)],
+      ['public-fund-investment', 3, TITLE(62)],
+    ]);
+    expect(summary('attorney-general')).toEqual([
+      ['charging-decisions', 2, TITLE(74)],
+      ['election-rules-enforcement', 1, ARTICLE(29)],
+    ]);
+    expect(summary('commissioner-of-labor')).toEqual([['labor-law-enforcement', 3, TITLE(40)]]);
+    expect(summary('insurance-commissioner')).toEqual([
+      ['insurance-rate-review', 3, TITLE(36)],
+      ['pension-investment', 2, TITLE(74)],
+    ]);
+    expect(summary(TRUSTEE_KEYS[0])).toEqual([['pension-investment', 3, TITLE(11)]]);
+    expect(summary(TRUSTEE_KEYS[1])).toEqual([['pension-investment', 3, TITLE(47)]]);
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    expect(withPowers).toHaveLength(fragment.template.statewide.length);
+    expect(withPowers).toHaveLength(10);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Attorney General's wage-law default is not carried: 74 O.S. sec. 18b grants no such
+    // power, and Title 40 gives the Commissioner of Labor the enforcement (sec. 165.7(A)).
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(summary('attorney-general').map((r) => r[0])).not.toContain('labor-law-enforcement');
+    // The Commissioner of Labor's and the Insurance Commissioner's defaults of 2 are 3: each decides.
+    expect([...(defaults.get('labor-commissioner') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect([...(defaults.get('insurance-commissioner') ?? [])]).toEqual([
+      ['insurance-rate-review', 2],
+    ]);
+    // The chambers write no powers, so they keep their type's national defaults: the Constitution
+    // grants them no power an id names beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    expect([...(defaults.get('state-senate') ?? [])]).toEqual([
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+    ]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. V, sec. 17 (age; a qualified elector residing in the district); the code's six months'
+    // residence and registration in the district before filing (14 O.S. secs. 80.8 and 108); art.
+    // V, sec. 18 (no federal or state officer; no one adjudged guilty of a felony), sec. 19 (no
+    // member expelled for corruption) and sec. 23 (no office created or raised in pay during the
+    // term); and the state's common rows of 26 O.S. secs. 5-105 and 5-105a.
+    const expected = (age: string, filing: string) => [
+      ['min_age', age, PACKET],
+      ['residency', 'a qualified elector of the district, residing in it during the term', PACKET],
+      [
+        'residency',
+        'resided in the district for the six months before the filing period opens',
+        TITLE(14),
+        filing,
+      ],
+      [
+        'registered_voter',
+        'registered to vote in the district for the six months before the filing period opens',
+        TITLE(14),
+        filing,
+      ],
+      [
+        'registered_voter',
+        'an independent candidate: registered as an independent for the six months before the filing period opens',
+        TITLE(26),
+      ],
+      [
+        'party_member',
+        'a party candidate: registered in that party for the six months before the filing period opens',
+        TITLE(26),
+      ],
+      [
+        'outside_employment_ban',
+        'may not be an officer of the United States or state government, or receive compensation as one, while serving',
+        PACKET,
+      ],
+      [
+        'outside_employment_ban',
+        'during the term may not be appointed or elected to a state office created, or whose pay was raised, during that term, nor take an appointment from the Governor or the Legislature',
+        ARTICLE(5),
+      ],
+      ['other', 'never adjudged guilty of a felony', ARTICLE(5)],
+      ['other', 'not a former member expelled from the Legislature for corruption', ARTICLE(5)],
+      [
+        'other',
+        'not a candidate for fifteen years after completing a sentence for a felony or a misdemeanor involving embezzlement, unless pardoned',
+        TITLE(26),
+      ],
+    ];
+    const shape = (type: string) =>
+      chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) =>
+        e.source_url === TITLE(14)
+          ? [e.kind, e.value, e.source_url, e.quote]
+          : [e.kind, e.value, e.source_url],
+      );
+    expect(shape('state-senate')).toEqual(
+      expected(
+        '25',
+        'To file as a candidate for the State Senate in any senatorial district, a person must have been a registered voter in the district and a resident residing within such district for the six-month period immediately preceding the first day of the filing period as provided by law.',
+      ),
+    );
+    expect(shape('state-house')).toEqual(
+      expected(
+        '21',
+        'To file as a candidate for the House of Representatives in any House district, a person must have been a registered voter in such district and a resident residing within such district for the six-month period immediately preceding the first day of the filing period prescribed by law.',
+      ),
+    );
+  });
+
+  it('terms start as the law says', () => {
+    // 51 O.S. sec. 1: the term of an officer elected under the laws of the state commences "on the
+    // second Monday of January next succeeding their election", unless specially provided; neither
+    // art. VI, sec. 23 nor art. IX, sec. 15 provides otherwise for the Insurance Commissioner or
+    // the Corporation Commission.
+    for (const key of ['insurance-commissioner', 'corporation-commission']) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.citation, rule?.source_url], key).toEqual([
+        { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+        '51 O.S. § 1',
+        TITLE(51),
+      ]);
+    }
+    // An Insurance Commissioner elected on 3 November 2026 takes office on Monday 11 January 2027;
+    // the Corporation Commissioner elected on 7 November 2028 on Monday 8 January 2029 (the State
+    // Election Board's Terms of Office gives the same two days).
+    const insurance = mergedEntry('insurance-commissioner').term_start?.value;
+    const commission = mergedEntry('corporation-commission').term_start?.value;
+    expect(insurance === undefined ? null : termStartDate(insurance, 2026)).toBe('2027-01-11');
+    expect(commission === undefined ? null : termStartDate(commission, 2028)).toBe('2029-01-08');
+    // The Governor's term start of art. VI, sec. 4(A) is the wave's, unchanged.
+    const governor = mergedEntry('governor').term_start?.value;
+    expect(governor === undefined ? null : termStartDate(governor, 2026)).toBe('2027-01-11');
+    // A legislator's term runs from the fifteenth day after the general election (14 O.S. secs.
+    // 80.35.14 and 145), a day no month-and-weekday rule names in every year (18 November 2026,
+    // 22 November 2028), so the chambers carry none. The retirement boards' members serve
+    // three-year terms whose election dates each board sets, so no start is written.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    for (const key of TRUSTEE_KEYS) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });
