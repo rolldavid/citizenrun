@@ -15,7 +15,8 @@
 // candidate, a committee or PAC, a federal PAC, a business or organisation, a party committee), the
 // contributor's name and address, the employer, the date, the amount and the day the report was
 // filed. Reimbursements of an expenditure are dropped by reason; the unitemised totals count in the
-// total only (`unclassified`). An organisation's or party's row keeps its name as filed; an
+// total only (`unclassified`). An organisation's or party's row keeps its name as filed, unless
+// the name reads as a person's; another candidate's row is never named (D-1060 item 2); an
 // individual's name and the ZIP code at the end of the address are hashed inside the reading
 // function to count contributors, the employer goes to the contributor classifier there when the
 // register records that column, and all of them are dropped (12b invariant 6; D-946). The file
@@ -26,7 +27,7 @@
 import { pipeline } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
-import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -138,12 +139,14 @@ export const ND_COUNT_COLUMNS = {
 export const ND_UNCLASSIFIED = 'UNCLASSIFIED';
 /** The transaction type of every contribution row. */
 export const ND_CONTRIBUTION_TYPE = 'Contributions';
+/** The contributor type of another candidate: its rows count by class and are never named. */
+export const ND_CANDIDATE_TYPE = 'Candidate';
 
 /** The contributor types the file lists, each the contributor's class as filed (INV-76). */
 const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   Individual: 'individual',
   Self: 'self',
-  Candidate: 'organisation',
+  [ND_CANDIDATE_TYPE]: 'organisation',
   'Committee/PAC': 'organisation',
   'Federal PAC': 'organisation',
   'Business or Organization': 'organisation',
@@ -525,12 +528,13 @@ export type NdRowOutcome =
  * One row of a covered registrant: a row that is not a contribution, a reimbursement of an
  * expenditure and a category the profile does not list are dropped by reason, and so is a row
  * whose date or amount is unreadable and a return (an amount not above zero). An organisation's or
- * party's row is named with the classifier's proposal, unless its filed name is empty or reads as
- * an address, a phone number or an email, when it is kept unnamed and unclassified. An individual's
- * or the candidate's own row is a total's part with no name: the name and ZIP code are hashed here,
- * the individual's employer classified here, and all dropped. An unclassified row is a total's part
- * with no category. A type the profile does not hold leaves with no name or category, and fails
- * the run.
+ * party's row is named with the classifier's proposal, unless its filed name is empty or fails
+ * `ndOrganisationNamed` (another candidate, an address, a phone number, an email or a person's
+ * name), when it is kept unnamed and unclassified and its repeats are keyed by the name's hash. An
+ * individual's or the candidate's own row is a total's part with no name: the name and ZIP code
+ * are hashed here, the individual's employer classified here, and all dropped. An unclassified row
+ * is a total's part with no category. A type the profile does not hold leaves with no name or
+ * category, and fails the run.
  */
 export function parseNdRow(
   record: readonly string[],
@@ -625,14 +629,31 @@ export function parseNdRow(
   }
   const filedName = optional(record, cols.at(ND_COUNT_COLUMNS.name));
   const organisationName =
-    filedName === null || looksPersonal(filedName) ? null : oneSpace(filedName);
+    filedName === null || !ndOrganisationNamed(type, filedName) ? null : oneSpace(filedName);
+  // A withheld name keys its repeats by the contributor's hash, as an individual's does.
+  const withheld =
+    organisationName === null && filedName !== null && reader.count
+      ? reader.classifier.hash(
+          oneSpace(filedName),
+          zipOf(optional(record, cols.at(ND_COUNT_COLUMNS.address))),
+        )
+      : null;
   return {
     kind: 'named',
     ...base,
-    repeatKey: repeatOf(organisationName ?? ''),
+    repeatKey: repeatOf(organisationName ?? withheld ?? ''),
     organisationName,
     industryKey: organisationProposal(reader.classifier, organisationName, amountCents),
   };
+}
+
+/**
+ * Whether a non-individual's filed name may be named and classified: never another candidate's
+ * (its class is kept), nor a name that reads as an address, a phone number or an email, nor one
+ * with a person's `LAST, FIRST` shape and no organisation word (D-1060 item 2).
+ */
+export function ndOrganisationNamed(type: string, filedName: string): boolean {
+  return type !== ND_CANDIDATE_TYPE && !looksPersonal(filedName) && !looksLikePersonName(filedName);
 }
 
 // ---------------------------------------------------------------------------------------------
