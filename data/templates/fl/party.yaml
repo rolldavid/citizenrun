@@ -9,7 +9,8 @@
 # The Republican Party also elects each county's state committeeman and committeewoman countywide at
 # that primary, as the Miami-Dade Elections Department's qualifying information states; the number each
 # county elects is set by party rule, so that entry carries no count either. Political party offices are
-# exempt from the resign-to-run law (s. 99.012(7)(a)).
+# exempt from the resign-to-run law (s. 99.012(7)(a)). A candidate for either office takes the candidate
+# oath of s. 99.021(1), which s. 99.021(2) makes the oath of a party executive committee candidate.
 schema_version: 1
 state: 'FL'
 party_committee:
@@ -83,6 +84,24 @@ party_committee:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
           quote: 'Each county committeeman or committeewoman shall be a resident of the precinct from which he or she is elected.'
           citation: 's. 103.091(1), F.S.'
+        # The candidate oath of s. 99.021(1), which s. 99.021(2) makes the oath of a party executive
+        # committee candidate (the forms DS-DE 305A to 305C of Rule 1S-2.0001, F.A.C., state the same): a qualified
+        # elector of the county, 365 days a registered member of the party, qualified to hold the office.
+        - kind: 'registered_voter'
+          value: 'a qualified elector of the county'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.021'
+          quote: 'that he or she is a qualified elector of County, Florida;'
+          citation: 's. 99.021(1)(a)1., (2), F.S.'
+        - kind: 'party_member'
+          value: 'a registered member of the party for at least the 365 consecutive days before qualifying begins'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.021'
+          quote: '2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+          citation: 's. 99.021(1)(b)2., (2), F.S.'
+        - kind: 'other'
+          value: 'takes the candidate oath of s. 99.021(1): qualified under the Constitution and laws of Florida to hold the office'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.021'
+          quote: 'The provisions of subsection (1) relating to the oath required of candidates, and the form of oath prescribed, shall apply with equal force and effect to, and shall be the oath required of, a candidate for election to a political party executive committee office, as provided by law.'
+          citation: 's. 99.021(2), F.S.'
       job_restrictions: []
       district: null
       wikidata_position: null
@@ -138,6 +157,24 @@ party_committee:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
           quote: 'Each state committeeman or committeewoman must be a member in good standing of the county executive committee for the county in which the state committeeman or committeewoman is a registered voter.'
           citation: 's. 103.091(1), F.S.'
+        # The candidate oath of s. 99.021(1), which s. 99.021(2) makes the oath of a party executive
+        # committee candidate (the forms DS-DE 305A to 305C of Rule 1S-2.0001, F.A.C., state the same): a qualified
+        # elector of the county, 365 days a registered member of the party, qualified to hold the office.
+        - kind: 'registered_voter'
+          value: 'a qualified elector of the county'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.021'
+          quote: 'that he or she is a qualified elector of County, Florida;'
+          citation: 's. 99.021(1)(a)1., (2), F.S.'
+        - kind: 'party_member'
+          value: 'a registered member of the party for at least the 365 consecutive days before qualifying begins'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.021'
+          quote: '2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+          citation: 's. 99.021(1)(b)2., (2), F.S.'
+        - kind: 'other'
+          value: 'takes the candidate oath of s. 99.021(1): qualified under the Constitution and laws of Florida to hold the office'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.021'
+          quote: 'The provisions of subsection (1) relating to the oath required of candidates, and the form of oath prescribed, shall apply with equal force and effect to, and shall be the oath required of, a candidate for election to a political party executive committee office, as provided by law.'
+          citation: 's. 99.021(2), F.S.'
       job_restrictions: []
       district: null
       wikidata_position: null
