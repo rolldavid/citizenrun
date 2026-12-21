@@ -8,6 +8,7 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
 type Target = { unit: string; slug: string; size: number };
+type Candidate = Target & { district: string; county: string };
 export function pennsylvaniaSeats(input: {
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -42,7 +43,7 @@ export function pennsylvaniaSeats(input: {
     const name = u.name.slice(0, -7).toUpperCase();
     counties.set(fips, counties.has(fips) && counties.get(fips) !== name ? null : name);
   }
-  const targets = new Map<string, Target | null>();
+  const targets = new Map<string, Candidate | null>();
   for (const ref of input.refs) {
     const u = units.get(ref.jurisdiction_key),
       fips = ref.county_geoid,
@@ -76,14 +77,28 @@ export function pennsylvaniaSeats(input: {
           : 'city-officer'
         : expected === 'Mayor' && borough
           ? 'mayor'
-          : expected === 'Board of Supervisors' && town
-            ? 'township-board'
-            : null;
+          : expected === 'Council' &&
+              borough &&
+              ref.template_key === 'borough-council' &&
+              ref.body_size === 7 &&
+              ref.term_years === 4
+            ? 'city-council'
+            : expected === 'Board of Supervisors' && town
+              ? 'township-board'
+              : null;
     if (record.title !== u.name + ' ' + expected || ref.office_type_id !== type) continue;
     const key = county + '|' + record.title.toUpperCase();
     targets.set(
       key,
-      targets.has(key) ? null : { unit: u.source_key, slug: ref.slug, size: ref.seats },
+      targets.has(key)
+        ? null
+        : {
+            unit: u.source_key,
+            slug: ref.slug,
+            size: ref.seats,
+            county: fips,
+            district: ref.district_key,
+          },
     );
   }
   const groups = new Map<
@@ -122,6 +137,14 @@ export function pennsylvaniaSeats(input: {
       e.county + '|' + [row.unit_name, row.unit_kind, e.role].join(' ').toUpperCase(),
     );
     if (!target || target.size !== e.seats) continue;
+    if (
+      e.role === 'Council' &&
+      (!e.council ||
+        e.council.unit !== target.unit ||
+        e.council.district !== target.district ||
+        e.council.county !== target.county)
+    )
+      continue;
     const group = groups.get(target) ?? [];
     group.push({ row, e });
     groups.set(target, group);
@@ -133,7 +156,9 @@ export function pennsylvaniaSeats(input: {
       !completePaGroup(group.map((g) => g.e))
     )
       continue;
-    for (const { row, e } of group) if (e.current) placed.set(row, target);
+    const { unit, slug, size } = target;
+    const office = { unit, slug, size };
+    for (const { row, e } of group) if (e.current) placed.set(row, office);
   }
   return placed;
 }

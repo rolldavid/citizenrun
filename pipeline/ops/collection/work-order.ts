@@ -62,6 +62,7 @@ export async function orderFor(
   { bucket, today }: Context,
   lane: Lane,
   states: readonly string[],
+  changedRosters?: ReadonlySet<string>,
 ): Promise<readonly string[]> {
   if (states.length < 2) return states;
   try {
@@ -84,6 +85,11 @@ export async function orderFor(
         day(x).localeCompare(day(y)) ||
         y.loss - x.loss ||
         oldest(x).localeCompare(oldest(y)) ||
+        // An actual change to offices outranks an estimated gap, after deadlines,
+        // observed losses and overdue field work. Never skip the other states.
+        (lane === 'local' && changedRosters
+          ? Number(changedRosters.has(b)) - Number(changedRosters.has(a))
+          : 0) ||
         y.gap - x.gap
       );
     });

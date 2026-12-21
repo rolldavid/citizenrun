@@ -6088,6 +6088,25 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ny-nyc-green-book
+  kind: adapter
+  name: New York City Green Book mayor directory
+  publisher: City of New York
+  url: https://a856-gbol.nyc.gov/GBOLWebsite/GreenBook/Details?orgId=3079
+  terms_url: https://www.nyc.gov/main/terms-of-use
+  terms_read_on: 2026-12-21
+  basis: 'Public city directory. Use only factual office and term information with source attribution. No republication of the page or extraction of contacts.'
+  licence_spdx: null
+  attribution: City of New York, Green Book
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  hosts: [a856-gbol.nyc.gov]
+  state: NY
+  notes: 'Public GET returned 200 and robots.txt returned 404. Match the citywide current mayor against the certified recap and an existing serving role. The original directory lists the election year as 2029. Use only the expiration with independent charter confirmation. No party inference.'
+  cadence: daily
+  fetch_class: adapter
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
+
 - id: ny-nyc-boe-results
   kind: adapter
   name: New York City certified contest recaps
@@ -8953,7 +8972,7 @@
   attribution: The Florida Senate
   robots_checked_on: 2026-12-16
   ci_status: unknown
-  notes: "Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
+  notes: "Monthly records ingest also checks the Senate /Session/Bill/<yyyy>/<n>/ByVersion view for current enrolled text, explicit posting dates and exact BillText links. Checked 2026-12-21 for regular 2025 and 2026 bills. Keeps the original version notes, document date and receipt hash. Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
   hosts: [www.flsenate.gov]
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
@@ -11198,6 +11217,23 @@
   mode_checked_on: 2026-12-09
   mirror: wayback
 
+- id: ok-house-legislative-pay
+  kind: crawl_host
+  name: 'Oklahoma House of Representatives legislative compensation notice'
+  publisher: 'Oklahoma House of Representatives'
+  url: https://www.okhouse.gov/posts/news-20251210_1
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'Public Oklahoma House news release. Quote the approved base amount and link the official legislative compensation order. No separate terms located.'
+  licence_spdx: null
+  attribution: 'Oklahoma House of Representatives'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'The December 10, 2025 release gives the approved legislative base separately from leadership stipends. The order at https://oklahoma.gov/content/dam/ok/en/omes/documents/lcb-2025-compensation-order.pdf states the annual compensation starts on the fifteenth day after the succeeding general election. Its amount is not machine-readable. Use the House text for the amount. The official election calendar lists November 3, 2026. Both texts checked through PIPE.'
+  hosts: [www.okhouse.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: ok-sbe
   kind: adapter
   name: 'Candidate List Book'
@@ -11647,6 +11683,27 @@
   cadence: weekly
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
+
+- id: fl-miami-dade-cdd
+  kind: crawl_host
+  name: Miami-Dade County community development district general election seats
+  publisher: Miami-Dade County Supervisor of Elections
+  url: https://www.miamidade.gov/elections/library/qualifying-handbook/community-development-districts.pdf
+  terms_url: https://www.miamidade.gov/global/disclaimer/disclaimer.page
+  terms_read_on: 2026-12-21
+  basis: 'The county user agreement permits the public to review and retrieve public government information. Retain only district names, seat numbers and legal office evidence with attribution.'
+  licence_spdx: null
+  attribution: Miami-Dade County Supervisor of Elections and the county-published Florida general election notices
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: FL
+  hosts: [www.miamidade.gov]
+  notes: 'The county handbook of May 18, 2026 and county-published general election notices of November 5, 2024 and November 3, 2026 support numbered offices only. See pipeline/sources/fl-cdd.ts for exact locations and checksums. No results, personal data, direct Florida Department of State requests or automatic placeholder replacements.'
+  cadence: on_publication
+  publication:
+    { name: 'Biennial general election notices and county qualifying handbook', every_days: 731 }
+  schedule:
+    by_hand: 'Review both general election notices, county qualifying handbook, active Census unit, county and Auditor General district index before enabling any transition. Recheck affected placeholders for dependencies.'
 
 - id: hi-county-election-offices
   kind: crawl_host
@@ -12486,6 +12543,23 @@
   ci_status: unknown
   notes: 'Serves the codified laws, constitution sections and administrative rules that the South Dakota template and rules module cite, read from the statute service under /api/Statutes/ (the /Statutes/ pages need scripts): the statewide offices and the chambers (the Constitution; Titles 1, 2, 3, 4, 5, 12 and 49), the county offices (Titles 4, 7, 10, 11, 12, 23, 28 and 31), the municipalities and townships (Titles 3, 8, 9, 10, 11 and 31), the school boards (Titles 3, 10 and 13), the special districts (Titles 31, 34A, 38, 40, 46A and 49) and the statute pay file data/pay/statutes/sd.yaml (Title 34), the courts (Titles 16 and 21; the rules module also cites the Constitution, art. V) and the precinct committee members and state convention delegates (Title 12: SDCL 12-5-2, 12-5-4, 12-5-13, 12-6-3.2 and 12-6-6). robots.txt of sdlegislature.gov (200) disallows only /pdfviewer, /PDFViewer and four browser files for every user agent; robots.txt of mylrc.sdlegislature.gov (200) disallows nothing. Terms page not read.'
   hosts: [sdlegislature.gov, mylrc.sdlegislature.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: sd-board-of-finance
+  kind: crawl_host
+  name: 'South Dakota State Board of Finance legislative salary vote'
+  publisher: 'South Dakota State Board of Finance'
+  url: https://boardsandcommissions.sd.gov/bcuploads/20261020m_draft.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public state board minutes. The quoted action item sets the regular session salary under SDCL 2-4-2. Link to the source for informational use.'
+  licence_spdx: null
+  attribution: 'South Dakota State Board of Finance'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'The official listing at https://boardsandcommissions.sd.gov/Meetings.aspx?BoardID=121 links the October 20, 2026 text draft and the signed scan at https://boardsandcommissions.sd.gov/bcuploads/Final%20Minutes%20(23).pdf. The action carried unanimously. Reviewed page 2 of the signed minutes for the same $16,492 for 2027. Use the text draft for quote checks. Exclude travel, expenses and interim service. Both PDFs accessible through PIPE. No separate board terms link found.'
+  hosts: [boardsandcommissions.sd.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -15396,7 +15470,7 @@
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: AR
-  notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read only single whole annual position rates for 2026. Exclude combined, split or repeated positions and all justices of the peace, whose per diem is per calendar day under § 14-14-1205(a)(2). No staff or personal data in register rows.'
+  notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read single whole annual position rates and separately identified 2026 Justice of Peace per diems only. Under Ark. Code § 14-14-1205(a)(2), the payment is by calendar day of quorum court attendance, separate from expenses. See https://www.arcounties.org/faq/justice-of-the-peace-faqs/. Require an exact whole-board count and exclude combined, split or repeated positions or separate meeting rates. No staff or personal data in register rows.'
   cadence: monthly
   fetch_class: adapter
   fields:
@@ -29491,6 +29565,24 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: in-aim-municipal
+  kind: crawl_host
+  name: Indiana Municipal Directory
+  publisher: Accelerate Indiana Municipalities
+  url: https://aimindiana.org/directory/municipal/
+  terms_url: https://aimindiana.org/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'Public municipal association directory. The published privacy policy covers the use of visitor data. No restriction found on reading and attributing public office facts.'
+  licence_spdx: null
+  attribution: Accelerate Indiana Municipalities
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IN
+  hosts: [aimindiana.org]
+  notes: 'Two transient reads of the directory and its published table at https://aimindiana.org/wp-content/uploads/e3_aim_helper/directory.json. Only public mayor, clerk and clerk-treasurer names with municipal role and jurisdiction evidence. No contacts or membership records retained. Active municipal membership and a recent export are required. Neither establishes service dates. Supplemental only. Recheck before January 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-judicial-conference
   kind: crawl_host
   name: Ohio Judges Directory
@@ -29643,6 +29735,40 @@
   ci_status: unknown
   state: WA
   notes: "Each county's elections office with the link to its own page; the page names no officeholder."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-county-constitutional-officers
+  kind: crawl_host
+  name: Wisconsin County Constitutional Officers Association member directory
+  publisher: Wisconsin County Constitutional Officers Association
+  url: https://www.wiconstitutionalofficers.org/all-counties/
+  terms_url: https://www.wiconstitutionalofficers.org/
+  terms_read_on: 2026-12-21
+  basis: 'Public statewide member contacts. No separate terms linked. Use only the office, county and public officer name. Do not retain contact information.'
+  licence_spdx: null
+  attribution: Wisconsin County Constitutional Officers Association
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WI
+  notes: 'The membership index returned 200 with every county. Require a complete name and exact position also listed in the Legislative Reference Bureau 2025–2026 Blue Book, county officers tables, PDF pages 17–21 at https://legis.wisconsin.gov/lrb/media/ew3pg5v4/2025210-officials-and-employees.pdf. Stop for review before July 2027. Treasurer names require an additional direct match to the treasurers association.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-county-treasurers
+  kind: crawl_host
+  name: Current Treasurers
+  publisher: Wisconsin County Treasurers Association
+  url: https://wicountytreasurers.com/index.php/meet-the-treasurers/
+  terms_url: https://wicountytreasurers.com/index.php/meet-the-treasurers/
+  terms_read_on: 2026-12-21
+  basis: 'Public county treasurer names only. No separate terms linked. Use to check the independent county officers list, with no collection of contact information.'
+  licence_spdx: null
+  attribution: Wisconsin County Treasurers Association
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WI
+  notes: 'Current Treasurers returned 200 with one card per county. Used only as corroboration within the 2024 election cycle.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -32641,15 +32767,15 @@
   name: 'Kentucky Court of Justice court pages'
   publisher: 'Kentucky Court of Justice'
   url: https://www.kycourts.gov/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-21
   basis: 'Public government records: court organisation pages, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Kentucky Court of Justice'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-21
   ci_status: unknown
   state: KY
-  notes: 'Serves the circuit and district court pages the courts family cites.'
+  notes: 'Serves the circuit and district court pages the courts family cites. S09 checks the county selector and judicial cards on the Kentucky Court of Justice county pages weekly, starting with https://www.kycourts.gov/Courts/County-Information/Pages/Adair.aspx. Current clerk and judicial roles only. Each judicial bench must agree across its counties. Family Court is a division of Circuit Court under https://www.kycourts.gov/Courts/Family-Court/Pages/default.aspx. No contacts, service dates or party affiliation extracted. Recheck before January 4, 2027.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -33407,6 +33533,24 @@
   hosts: [courts.alaska.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ak-dcra-city-councils
+  kind: crawl_host
+  name: Alaska elected officials, city councils
+  publisher: Alaska Division of Community and Regional Affairs
+  url: https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/0
+  terms_url: https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/info/iteminfo
+  terms_read_on: 2026-12-21
+  basis: 'The public mapping service provides municipal information for research. The item disclaimer makes no endorsement or recommendation. Credit the league and state division and quote only the public office facts.'
+  licence_spdx: null
+  attribution: Alaska Municipal League and Alaska Division of Community and Regional Affairs
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: AK
+  hosts: [maps.commerce.alaska.gov]
+  notes: 'The division attributes this directory to the Alaska Municipal League. Read the public layer in memory without geometry or contacts. Only complete at-large general-law councils from the December 9, 2026 update qualify. Require the current city, seat count, title and staggered years. No assembly, mayoral, school or historic assignments. Require review within 90 days of that update.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ak-apoc
   kind: crawl_host
@@ -34273,6 +34417,40 @@
   ci_status: unknown
   state: IL
   notes: 'Check the current-term reports and precinct map index weekly. Omit contacts and temporary download links. Withhold changed townships and never infer a start date from an election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17001-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Adams County, Illinois'
+  url: https://www.adamscountyil.gov/government/townships/
+  terms_url: https://www.adamscountyil.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'The county publishes public township service registers. The privacy page provided no additional conditions and no restriction on reading these public office facts was found.'
+  licence_spdx: null
+  attribution: 'Adams County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Read only township, name, office and term year from the four official tables. Never retain contact fields. Require all four distinct trustees. Recheck before 2029.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17167-townships
+  kind: crawl_host
+  name: 'Township Officials'
+  publisher: 'Sangamon County Clerk'
+  url: https://sangamonil.gov/departments/a-c/county-clerk/elected-officials/local-officials/township
+  terms_url: https://sangamonil.gov/terms
+  terms_read_on: 2026-12-21
+  basis: 'The clerk expressly links the public township service reports. Terms require intended routes without overburdening the site. Communication services restrictions concern interactive services. Read only official role and service facts.'
+  licence_spdx: null
+  attribution: 'Sangamon County Clerk'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Require each report heading to match its township link. Keep only 2025 to 2029 terms on supported township offices. Omit contacts, temporary links, party labels, appointments and partial boards.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

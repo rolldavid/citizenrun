@@ -110,6 +110,7 @@ import { contestsInWindow, nextElecting } from './shared/contests.ts';
 import type { WindowContest } from './shared/contests.ts';
 import { computedEvidence } from './shared/evidence.ts';
 import { GeometryInputMissing, unionRow } from './shared/geometry-rows.ts';
+import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
@@ -609,6 +610,7 @@ export function holderDates(
   source: HolderDateSource | null,
   rule: HolderDateRule | null,
   now: Date,
+  reviewed?: { readonly since: Evidence; readonly termEnd: readonly Evidence[] },
 ): HolderDates {
   const datasetOf = (value: string, quote: string): Evidence => ({
     kind: 'dataset',
@@ -621,6 +623,7 @@ export function holderDates(
   const fieldMeta: FieldMetaMap = {};
   const sinceEvidence =
     source === null || source.since === null ? [] : [datasetOf(source.since, source.sinceQuote)];
+  if (reviewed) sinceEvidence.push(reviewed.since);
   const since = resolve('since', sinceEvidence, now, { keepSources: true });
   if (since.meta !== null) {
     fieldMeta['since'] = since.meta;
@@ -631,6 +634,7 @@ export function holderDates(
       ? []
       : [datasetOf(source.termEnd, source.termEndQuote)]),
     ...(computed === null ? [] : [computed]),
+    ...(reviewed?.termEnd ?? []),
   ];
   const termEnd = resolve('term_end', termEndEvidence, now, { keepSources: true });
   const termEndValue = typeof termEnd.value === 'string' ? termEnd.value : null;
@@ -1945,6 +1949,7 @@ export function makeS02Known(deps: {
       return {
         files,
         checks: [
+          rosterInput('s02-known', output.officeRefs, output.offices),
           { name: 'openstates_header', passed: true, detail: 'missing=' },
           { name: 'congress_header', passed: true, detail: 'missing=' },
           { name: 'slug_unique', passed: true, detail: 'failures=0' },

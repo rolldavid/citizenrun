@@ -326,6 +326,7 @@ import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
 import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
+import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
@@ -3168,8 +3169,11 @@ function localBodiesCommand(module: StageModule): Command {
         const wanted = args.states;
         const states =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
-        const ordered =
-          wanted === null || wanted === 'all' ? await orderFor(ctx, 'local', states) : states;
+        const national = wanted === null || wanted === 'all';
+        const inventory = await rosterOrder(ctx, states);
+        const ordered = national
+          ? await orderFor(ctx, 'local', inventory.ordered, new Set(inventory.changed))
+          : states;
         // No key in the planner. A missing or unreadable hint keeps normal scheduling.
         let paused = false;
         try {
@@ -3183,7 +3187,7 @@ function localBodiesCommand(module: StageModule): Command {
         }
         writeFileSync(
           planOut,
-          `${JSON.stringify({ states: ordered, ...(paused ? { corpusPaused: true } : {}) })}\n`,
+          `${JSON.stringify({ states: ordered, ...(inventory.changed.length ? { inventoryChanged: inventory.changed } : {}), ...(paused ? { corpusPaused: true } : {}) })}\n`,
         );
         return 0;
       }
@@ -3477,7 +3481,7 @@ const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 const TODAY = 'today';
 const DAILY = 'daily';
 const RECORDS_OPENSTATES_USAGE =
-  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|GA|IA|MA|MD|MS|NH|NM|OK|VT> [--dry-run]';
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|CO|FL|GA|IA|MA|MD|MS|NH|NM|OK|VA|VT> [--dry-run]';
 const RECORDS_OPENSTATES = 'records-openstates';
 const FROM_RESTORE = 'from-restore';
 const MONTH = 'month';

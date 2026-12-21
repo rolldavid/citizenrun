@@ -3,6 +3,10 @@ import { isValidElement } from 'react';
 import type { ReactElement } from 'react';
 
 import { SCREEN_FIXTURES } from '@/features/dev';
+import { loadOfficePage } from '@/features/office/components/office-page-loader';
+import { loadPostReady } from '@/features/post/components/post-ready-loader';
+import { loadPersonPage } from '@/features/profile/components/person-page-loader';
+import { loadUserPage } from '@/features/profile/components/user-page-loader';
 import { renderWithProviders, setViewport } from '@/test/render';
 
 /** The phone-sized window every registered fixture is drawn in. */
@@ -59,6 +63,16 @@ export function registeredFixtures(screenIds: readonly string[]): readonly Regis
       };
     });
   });
+}
+
+/**
+ * Loads the code of every page that loads on demand: a post, a person, an office and an account.
+ * A test that draws registered fixtures waits for this first, so each case draws the page itself
+ * and not its loading blocks. The loaders stay out of the features' indexes, which other routes
+ * import, so a test outside a page's feature reaches them here.
+ */
+export async function loadOnDemandPages(): Promise<void> {
+  await Promise.all([loadPostReady(), loadPersonPage(), loadOfficePage(), loadUserPage()]);
 }
 
 /** Elements whose data-testid matches, in document order. */

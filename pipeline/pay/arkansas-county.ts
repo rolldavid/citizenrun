@@ -18,7 +18,17 @@ export const arkansasRoles = [
   ['Coroner', 'county-row-other', 'coroner', 'Coroner'],
 ] as const;
 
+// Keep the survey's headcount in the grouped position. A JP rate can apply
+// across districts only if it covers the complete elected quorum court.
+export const arkansasJusticeRoles = [9, 11, 13, 15].map((members) => ({
+  members,
+  position: `Justice of Peace per diem (${String(members)} members)`,
+  office_type_id: 'county-commission',
+  title_contains: 'Justice of the Peace, District',
+}));
+
 type Office = {
+  body_size?: number | null;
   unit_name: string;
   template_key?: string;
   jurisdiction_kind: string;
@@ -31,16 +41,39 @@ type Office = {
 // an inventory office nor an unrelated county-row-other seat may take it.
 export function arkansasOffice(row: PayRegisterRow, office: Office): boolean {
   if (row.register !== AR_REGISTER && row.source_url !== AR_URL) return true;
+  if (
+    row.register !== AR_REGISTER ||
+    row.source_url !== AR_URL ||
+    row.year !== 2026 ||
+    row.rows_reported !== 1 ||
+    !row.pay ||
+    row.pay.amount_cents <= 0 ||
+    office.jurisdiction_kind !== 'county' ||
+    office.placeholder
+  )
+    return false;
+  if (row.pay.period === 'day') {
+    const role = arkansasJusticeRoles.find((r) => r.position === row.position);
+    if (
+      !role ||
+      row.pay.kind !== 'stipend' ||
+      role.members !== office.body_size ||
+      row.title_contains !== role.title_contains ||
+      row.office_type_id !== role.office_type_id ||
+      office.office_type_id !== role.office_type_id
+    )
+      return false;
+    const hempstead = office.unit_name === 'Hempstead County';
+    if (hempstead && role.members !== 11) return false;
+    const key = 'justices-of-the-peace-' + (hempstead ? 'hempstead' : String(role.members));
+    const prefix = office.unit_name + ' ' + role.title_contains + ' ';
+    if (office.template_key !== key || !office.title.startsWith(prefix)) return false;
+    const district = office.title.slice(prefix.length);
+    return /^(?:[1-9]|1[0-5])$/.test(district) && Number(district) <= role.members;
+  }
   return (
-    row.register === AR_REGISTER &&
-    row.source_url === AR_URL &&
-    row.year === 2026 &&
-    row.rows_reported === 1 &&
-    row.pay?.kind === 'salary' &&
+    row.pay.kind === 'salary' &&
     row.pay.period === 'year' &&
-    row.pay.amount_cents > 0 &&
-    office.jurisdiction_kind === 'county' &&
-    !office.placeholder &&
     arkansasRoles.some(
       ([role, type, key, title]) =>
         row.position === role &&

@@ -24,6 +24,12 @@ import {
   payDir,
 } from '../pay/data-files.ts';
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import {
+  NE_BASE,
+  NE_COURTS,
+  NE_DISTRICT_ROLES,
+  requiresDistrictRoles,
+} from '../pay/nebraska-salary.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
@@ -36,11 +42,13 @@ import { schoolRegisterEvidence, schoolRegisterQuote } from '../pay/school-regis
 import type { RegisterEdition } from '../pay/register.ts';
 import {
   PAY_FILES,
+  citedParts,
   PayRegisterRowSchema,
   StatutePageRowSchema,
   StatutePayRowSchema,
 } from '../pay/schema.ts';
 import type {
+  CitedPart,
   PayRegisterRow,
   StatuteMark,
   StatutePageRow,
@@ -283,23 +291,6 @@ async function cachedText(ctx: RunContext, sha: string | null): Promise<string |
   return textSha256(text) === sha ? text : null;
 }
 
-type CitedPart = { readonly source_url: string; readonly quote: string };
-
-/** The cited parts of an entry, each with its page and quote. */
-function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
-  const parts: [StatutePart, CitedPart | null][] = [
-    ['pay', entry.pay],
-    ['pay_max', entry.pay_max],
-    ['benefits.health', entry.benefits?.health ?? null],
-    ['benefits.retirement', entry.benefits?.retirement ?? null],
-    ['full_time', entry.full_time],
-    ['hours_per_week', entry.hours_per_week],
-  ];
-  return parts.flatMap(([part, node]) =>
-    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
-  );
-}
-
 function priorMark(rows: readonly StatutePayRow[]) {
   const previousRows = new Map(rows.map((row) => [row.key, row]));
   /** The earlier mark of a part when the earlier entry cited the same page and quote. */
@@ -492,6 +483,12 @@ export async function groundStatutes(
           return false;
         keys = textKeys(source);
       }
+      if (
+        url === NE_COURTS &&
+        (!isQuoteGrounded(NE_BASE, keys) ||
+          (requiresDistrictRoles(quote) && !isQuoteGrounded(NE_DISTRICT_ROLES, keys)))
+      )
+        return false;
       if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;
       return isQuoteGrounded(quote, keys);
     };

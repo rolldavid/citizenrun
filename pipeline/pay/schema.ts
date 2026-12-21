@@ -2,7 +2,7 @@
 // statute pay file entry with the grounding of each cited part. Neither names a person (D-084).
 import { InstantSchema, RefIdSchema, SafeUrlSchema, text } from '@citizenrun/shared';
 import { z } from 'zod';
-import { StatutePayEntrySchema } from './data-files.ts';
+import { StatutePayEntrySchema, type StatutePayEntry } from './data-files.ts';
 
 /** The pay of one register, year, unit and mapped office (PIPE-pay step 4). */
 export const PayRegisterRowSchema = z.strictObject({
@@ -32,12 +32,31 @@ export type PayRegisterRow = z.infer<typeof PayRegisterRowSchema>;
 export const STATUTE_PARTS = [
   'pay',
   'pay_max',
+  'service_basis',
   'benefits.health',
   'benefits.retirement',
   'full_time',
   'hours_per_week',
 ] as const;
 export type StatutePart = (typeof STATUTE_PARTS)[number];
+
+export type CitedPart = { readonly source_url: string; readonly quote: string };
+
+/** The cited parts of an entry, each with its page and quote. */
+export function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
+  const parts: [StatutePart, CitedPart | null][] = [
+    ['pay', entry.pay],
+    ['service_basis', entry.service_basis ?? null],
+    ['pay_max', entry.pay_max],
+    ['benefits.health', entry.benefits?.health ?? null],
+    ['benefits.retirement', entry.benefits?.retirement ?? null],
+    ['full_time', entry.full_time],
+    ['hours_per_week', entry.hours_per_week],
+  ];
+  return parts.flatMap(([part, node]) =>
+    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
+  );
+}
 
 export const StatuteMarkSchema = z.strictObject({
   grounded: z.boolean(),
