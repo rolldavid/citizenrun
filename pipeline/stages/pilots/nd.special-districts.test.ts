@@ -8,9 +8,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ndRules } from '@citizenrun/rules/states/nd';
 import { ndSpecialDistrictsPart } from '@citizenrun/rules/states/nd/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -300,5 +302,191 @@ describe('North Dakota special districts', () => {
       director('City of Mandan', '2026-06-09', 'general'),
     ].sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1));
     expect(elections(SOUTHWEST_WATER)).toEqual(expected);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/nd), expanded with the
+// registered North Dakota module over this family's saved units. Every expected value is written by
+// hand from the fragment's cited chapters.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'nd');
+const CENCODE = 'https://ndlegis.gov/cencode/';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+function byPower(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+// 61-24.5-09 and 61-24.5-10. The state water commission fixes what water users pay for the
+// project's water (61-24.3-11), so the authority's contracts to furnish water are one of two
+// bodies' say: water-supply-rates at 2, below its type's default of 3.
+const SWA_POWERS: readonly PowerRow[] = (
+  [
+    [
+      'water-supply-rates',
+      2,
+      'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.',
+      `${CENCODE}t61c24-5.pdf`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority',
+      `${CENCODE}t61c24-5.pdf`,
+    ],
+    [
+      'public-fund-investment',
+      3,
+      'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.',
+      `${CENCODE}t61c24-5.pdf`,
+    ],
+  ] as PowerRow[]
+).sort(byPower);
+
+// 4.1-20-24(1)(c), 4.1-20-24(1)(q)(1) and 4.1-20-20: the type's default (soil-water-conservation,
+// 3) is carried with its quote, and two more powers are added.
+const SOIL_POWERS: readonly PowerRow[] = (
+  [
+    [
+      'soil-water-conservation',
+      3,
+      'To carry out preventive and control measures within the district, including engineering operations, methods of cultivation, the growing of vegetation, and changes in use of land, on lands owned or controlled by this state or any of its agencies, with the cooperation of the agency administering and having jurisdiction of the land, and on any other lands within the district upon obtaining the consent of the occupier of those lands or the necessary rights or interest in those lands.',
+      `${CENCODE}t04-1c20.pdf`,
+    ],
+    [
+      'property-tax-levy',
+      3,
+      'The supervisors may make a general fund tax levy, not exceeding two and one-half mills, for the payment of the expenses of the district',
+      `${CENCODE}t04-1c20.pdf`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'The supervisors may employ necessary permanent and temporary officers, agents, or employees, and shall determine their qualifications, duties, and compensation.',
+      `${CENCODE}t04-1c20.pdf`,
+    ],
+  ] as PowerRow[]
+).sort(byPower);
+
+// 40-49-12(7) and (5): special-district-other has no default, so these rows are the commissioners'
+// only powers.
+const PARK_POWERS: readonly PowerRow[] = (
+  [
+    [
+      'property-tax-levy',
+      3,
+      'Levy taxes upon all the property within the district for the purpose of maintaining and improving parks, boulevards, and ways, and to defray the expenses of the district.',
+      `${CENCODE}t40c49.pdf`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'Employ such engineers, surveyors, clerks, and other employees, including a police force, as may be necessary, define and prescribe their respective duties, and fix and pay their compensation.',
+      `${CENCODE}t40c49.pdf`,
+    ],
+  ] as PowerRow[]
+).sort(byPower);
+
+describe('North Dakota statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: ndRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    return officesOf(merged, jurisdictionKey).map((office) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort(byPower),
+    );
+  }
+
+  function entriesOf(blockKey: string) {
+    const block = merged.template.template.special_districts.find((b) => b.key === blockKey);
+    return block?.offices ?? [];
+  }
+
+  it('statute powers carry their quotes', () => {
+    // All fourteen Southwest Water Authority offices (twelve counties, Dickinson, Mandan).
+    expect(powersOf(SOUTHWEST_WATER)).toEqual(Array.from({ length: 14 }, () => SWA_POWERS));
+    expect(powersOf(CASS_SOIL)).toEqual([SOIL_POWERS]);
+    expect(powersOf(FARGO_PARK)).toEqual([PARK_POWERS]);
+    // A placeholder of a type with no default gets no power row.
+    expect(powersOf(WEST_FARGO_PARK)).toEqual([[]]);
+    expect(powersOf(DIVIDE_AMBULANCE)).toEqual([[]]);
+  });
+
+  it('terms start as the law says', () => {
+    // 61-24.5-08: county and city directors "assume office on the first Monday in July following
+    // their election", which is in June.
+    const directors = entriesOf('southwest-water-authority');
+    expect(directors).toHaveLength(14);
+    for (const entry of directors) {
+      expect(entry.term_start?.value, entry.key).toEqual({
+        month: 7,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 0,
+      });
+      expect(entry.term_start?.citation, entry.key).toBe('N.D.C.C. § 61-24.5-08');
+    }
+    const adams = directors.find((e) => e.key === 'southwest-water-authority-adams-director');
+    expect(adams?.term_start?.quote).toBe(
+      'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.',
+    );
+    if (adams?.term_start) {
+      expect(termStartDate(adams.term_start.value, 2026)).toBe('2026-07-06');
+      expect(termStartDate(adams.term_start.value, 2028)).toBe('2028-07-03');
+    }
+    // 40-49-05(1): "The term of office of a commissioner begins on the first day of July."
+    const [fargo] = entriesOf('park-district');
+    expect(fargo?.term_start?.source_url).toBe(`${CENCODE}t40c49.pdf`);
+    if (fargo?.term_start) {
+      expect(termStartDate(fargo.term_start.value, 2026)).toBe('2026-07-01');
+    }
+    // 4.1-20-18 fixes six-year terms but no day a term begins.
+    const [supervisors] = entriesOf('soil-conservation-district');
+    expect(supervisors?.term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 61-24.5-04 (an amount the board sets, "not to exceed the amount per day provided members of
+    // the legislative management"), 4.1-20-18(5) (at least seventy-five dollars a day, at most the
+    // legislators' rate) and 40-49-10 (the amount the board approves in its budget): each board
+    // sets its pay, and each ceiling is a daily rate set by another statute, not a figure. Every
+    // office's pay is not known yet and writes no maximum.
+    for (const key of [SOUTHWEST_WATER, CASS_SOIL, FARGO_PARK]) {
+      for (const office of officesOf(merged, key)) {
+        expect(
+          [
+            office.pay_kind,
+            office.pay_amount_cents,
+            office.pay_period,
+            office.pay_max_cents,
+            office.pay_max_period,
+          ],
+          office.title,
+        ).toEqual([null, null, null, null, null]);
+      }
+    }
+    for (const blockKey of [
+      'southwest-water-authority',
+      'soil-conservation-district',
+      'park-district',
+    ]) {
+      for (const entry of entriesOf(blockKey)) {
+        expect(entry.pay, entry.key).toEqual({ local: true });
+        expect(entry.pay_range, entry.key).toBeNull();
+      }
+    }
   });
 });
