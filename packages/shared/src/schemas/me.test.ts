@@ -125,6 +125,7 @@ const NEW_USER_ME = {
     dmsOpen: { enabled: true, message: null },
   },
   personalize: true,
+  dmPolicy: 'everyone',
 };
 
 function picks(count: number, starred = 0) {
@@ -168,7 +169,20 @@ describe('Me', () => {
       'bioHeld',
       'flags',
       'personalize',
+      'dmPolicy',
     ]);
+  });
+
+  it('Me holds dmPolicy', () => {
+    for (const dmPolicy of ['everyone', 'following', 'none'] as const) {
+      expect(MeSchema.parse({ ...NEW_USER_ME, dmPolicy }).dmPolicy).toBe(dmPolicy);
+    }
+    const without = Object.fromEntries(
+      Object.entries(NEW_USER_ME).filter(([key]) => key !== 'dmPolicy'),
+    );
+    expect(MeSchema.safeParse(without).success).toBe(false);
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, dmPolicy: 'friends' }).success).toBe(false);
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, dmPolicy: null }).success).toBe(false);
   });
 
   it('Me holds personalize', () => {
@@ -619,6 +633,18 @@ describe('UpdateMeBody', () => {
       { path: 'tagPolicy', code: 'invalid_value', params: undefined },
     ]);
     expect(UpdateMeBodySchema.safeParse({ tagPolicy: null }).success).toBe(false);
+  });
+
+  it('dmPolicy parses and an unknown policy is refused', () => {
+    for (const dmPolicy of ['everyone', 'following', 'none']) {
+      expect(UpdateMeBodySchema.parse({ dmPolicy })).toEqual({ dmPolicy });
+    }
+    // An omitted key leaves the policy unchanged.
+    expect(UpdateMeBodySchema.parse({})).toEqual({});
+    expect(fieldIssues(UpdateMeBodySchema.safeParse({ dmPolicy: 'friends' }))).toEqual([
+      { path: 'dmPolicy', code: 'invalid_value', params: undefined },
+    ]);
+    expect(UpdateMeBodySchema.safeParse({ dmPolicy: null }).success).toBe(false);
   });
 
   it('only the English locale is accepted', () => {

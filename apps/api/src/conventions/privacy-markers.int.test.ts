@@ -693,4 +693,79 @@ describe('the private columns', () => {
       expect(called).toContain(operationId);
     }
   });
+
+  it('dm_policy stays private', async () => {
+    const testApp = await createTestApp();
+    const issueRows = await testApp.deps.db
+      .select({ id: issues.id })
+      .from(issues)
+      .orderBy(asc(issues.sort));
+    const issueIds = issueRows.map((row) => row.id);
+    const target = await insertTarget(testApp, issueIds);
+    const viewer = await insertViewer(testApp, issueIds);
+    // users_dm_policy_check admits three values only, so A's policy is one no other row holds here.
+    await testApp.deps.db
+      .update(users)
+      .set({ dmPolicy: 'following' })
+      .where(eq(users.id, target.userId));
+    const money = await insertMoneySurfaceFixture(testApp.deps.db);
+    const record = await insertRecordSurfaceFixture(testApp.deps.db);
+    resetRecordContextCache();
+    testApp.deps.clock.advance(30_000);
+    const explicit = explicitParameters(target, money, record);
+
+    // A's own account answers carry the policy.
+    const own = await signIn(testApp.deps.db, { id: target.userId }, 'bearer');
+    const ownMe = await testApp.request.get('/v1/me', { auth: own, client: IOS });
+    expect(ownMe.status).toBe(200);
+    expect(await ownMe.json()).toMatchObject({ dmPolicy: 'following' });
+    const patched = await testApp.request.patch('/v1/me', {
+      auth: own,
+      client: IOS,
+      body: { dmPolicy: 'following' },
+    });
+    expect(patched.status).toBe(200);
+    expect(await patched.json()).toMatchObject({ dmPolicy: 'following' });
+
+    let checked = 0;
+    for (const operation of getOperations()) {
+      for (const parameters of explicit[operation.operationId] ?? [{ query: {} }]) {
+        const path = filledPath(operation.path, parameters.path);
+        for (const auth of [null, viewer]) {
+          const response = await testApp.request.get(path, {
+            auth,
+            client: IOS,
+            query: parameters.query,
+          });
+          const body = (await response.text()).toLowerCase();
+          const label = `${operation.operationId} as ${auth === null ? 'logged out' : 'B'}`;
+          checked += 1;
+          if (operation.operationId === DOCUMENT_OPERATION) {
+            // The API document describes the key; it holds no one's value.
+            continue;
+          }
+          if (operation.operationId === 'getMe' && auth === viewer) {
+            // B's own account answer carries B's own policy, never A's.
+            expect(JSON.parse(body), label).toMatchObject({ dmpolicy: 'everyone' });
+            continue;
+          }
+          expect(body, label).not.toContain('"dmpolicy"');
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+
+    // A's profile, read by B, carries canMessage and no other key derived from the policy.
+    const profile = await testApp.request.get(`/v1/users/${target.handle}`, {
+      auth: viewer,
+      client: IOS,
+    });
+    expect(profile.status).toBe(200);
+    const read: Record<string, unknown> = await profile.json();
+    // A follows no one, so the `following` policy refuses B.
+    expect(read['canMessage']).toBe(false);
+    expect(Object.keys(read).filter((key) => /dm|policy|message/i.test(key))).toEqual([
+      'canMessage',
+    ]);
+  });
 });

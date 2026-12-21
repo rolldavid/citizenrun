@@ -2388,6 +2388,14 @@
           "geometryQuality"
         ]
       },
+      "DmPolicy": {
+        "type": "string",
+        "enum": [
+          "everyone",
+          "following",
+          "none"
+        ]
+      },
       "DocumentConsent": {
         "type": "object",
         "properties": {
@@ -6332,6 +6340,9 @@
           },
           "personalize": {
             "type": "boolean"
+          },
+          "dmPolicy": {
+            "$ref": "#/components/schemas/DmPolicy"
           }
         },
         "required": [
@@ -6365,7 +6376,8 @@
           "tagPolicy",
           "bioHeld",
           "flags",
-          "personalize"
+          "personalize",
+          "dmPolicy"
         ]
       },
       "MeasureDetail": {
@@ -15339,6 +15351,8 @@
               "post",
               "comment",
               "user",
+              "message",
+              "conversation",
               "person",
               "declaration"
             ]
@@ -17942,6 +17956,9 @@
           },
           "personalize": {
             "type": "boolean"
+          },
+          "dmPolicy": {
+            "$ref": "#/components/schemas/DmPolicy"
           }
         }
       },
@@ -18138,6 +18155,9 @@
           },
           "isSelf": {
             "type": "boolean"
+          },
+          "canMessage": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -18152,7 +18172,8 @@
           "linkDomain",
           "counts",
           "running",
-          "isSelf"
+          "isSelf",
+          "canMessage"
         ]
       },
       "UserSummary": {
@@ -31074,6 +31095,7 @@
           "account_suspended",
           "not_found",
           "cannot_report_self",
+          "report_target_empty",
           "daily_limit_reached",
           "rate_limited"
         ],
@@ -31147,7 +31169,7 @@
             }
           },
           "404": {
-            "description": "No target the reporter may see has that id.",
+            "description": "No target the reporter may see has that id, or the reporter is not a member of the conversation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31157,7 +31179,7 @@
             }
           },
           "422": {
-            "description": "The target is the reporter's own.",
+            "description": "The target is the reporter's own, or the conversation has no message to report.",
             "content": {
               "application/json": {
                 "schema": {

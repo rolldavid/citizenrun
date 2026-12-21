@@ -3,6 +3,7 @@ import { ISSUES_MAX, ISSUES_MIN, STARRED_MAX } from '../constants/accounts.ts';
 import { isValidTimeZone } from '../time/zone.ts';
 import { DistrictRefSchema } from './civic.ts';
 import { InstantSchema, MediaSchema } from './common.ts';
+import { DmPolicySchema } from './messages.ts';
 
 // Response schemas send every key, with null for a value not known (L-wire-format); request schemas drop
 // unknown keys.
@@ -223,6 +224,7 @@ export const MeSchema = z
     calendarFeedEnabled: z.boolean(),
     ...MeSocialFieldsSchema.shape,
     personalize: z.boolean(),
+    dmPolicy: DmPolicySchema,
   })
   .meta({ id: 'Me' });
 
@@ -527,6 +529,7 @@ export const UpdateMeBodySchema = z
     locale: z.literal('en').optional(),
     tagPolicy: TagPolicySchema.optional(),
     personalize: z.boolean().optional(),
+    dmPolicy: DmPolicySchema.optional(),
   })
   .meta({ id: 'UpdateMeBody' });
 

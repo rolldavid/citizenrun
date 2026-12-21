@@ -77,6 +77,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
       dmsOpen: { enabled: true, message: null },
     },
     personalize: true,
+    dmPolicy: 'everyone',
     ...overrides,
   };
 }

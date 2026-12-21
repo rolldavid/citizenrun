@@ -24,11 +24,13 @@ export const ReportReasonSchema = z.enum(REPORT_REASONS).meta({ id: 'ReportReaso
 
 export type ReportReason = z.infer<typeof ReportReasonSchema>;
 
-/** The target types a report accepts now; each later type is an added enum value. */
+/** The target types a report accepts now; each later type is an added enum value. For `conversation` the id is the conversation's. */
 export const REPORT_INPUT_TARGET_TYPES = [
   'post',
   'comment',
   'user',
+  'message',
+  'conversation',
   'person',
   'declaration',
 ] as const;

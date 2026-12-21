@@ -112,6 +112,7 @@ export * from './declarationViewPage.ts';
 export * from './declarationViewPetition.ts';
 export * from './districtRef.ts';
 export * from './districtRefGeometryQuality.ts';
+export * from './dmPolicy.ts';
 export * from './documentConsent.ts';
 export * from './electionCode.ts';
 export * from './electionKind.ts';
