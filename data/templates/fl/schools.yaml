@@ -66,6 +66,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -138,6 +148,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -210,6 +230,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -282,6 +312,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -354,6 +394,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -426,6 +476,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -498,6 +558,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -570,6 +640,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -642,6 +722,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay:
           kind: 'salary'
           amount_cents: 5501400
@@ -719,6 +809,16 @@ government_types:
             source_url: 'https://www.flsenate.gov/Laws/Constitution'
             quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
             citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay: null
         pay_range: null
         benefits: null
@@ -776,7 +876,27 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Constitution'
           quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
           citation: 'Art. IX, s. 4(a), Fla. Const.'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
         pay: null
         pay_range: null
         benefits: null
@@ -845,7 +965,22 @@ government_types:
           source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.061.html'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.32'
+            quote: 'Responsibility for the administration and management of the schools and for the supervision of instruction in the district shall be vested in the district school superintendent as the secretary and executive officer of the district school board, as provided by law.'
+            citation: 's. 1001.32(3), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.51'
+            quote: 'Recommend to the district school board, on the basis of the needs shown by the budget, the amount of district school tax levy necessary to provide the district school funds needed for the maintenance of the public schools'
+            citation: 's. 1001.51(11)(c), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1012.27'
+            quote: 'Prepare and recommend to the district school board for adoption a salary schedule or salary schedules'
+            citation: 's. 1012.27(2), F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -915,7 +1050,22 @@ government_types:
           source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.061.html'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.32'
+            quote: 'Responsibility for the administration and management of the schools and for the supervision of instruction in the district shall be vested in the district school superintendent as the secretary and executive officer of the district school board, as provided by law.'
+            citation: 's. 1001.32(3), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.51'
+            quote: 'Recommend to the district school board, on the basis of the needs shown by the budget, the amount of district school tax levy necessary to provide the district school funds needed for the maintenance of the public schools'
+            citation: 's. 1001.51(11)(c), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1012.27'
+            quote: 'Prepare and recommend to the district school board for adoption a salary schedule or salary schedules'
+            citation: 's. 1012.27(2), F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
