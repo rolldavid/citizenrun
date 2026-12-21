@@ -1013,11 +1013,7 @@ export async function runRecordsBundle(
   if (!phrases.passed) {
     const copied = await copyScopeReports(ctx, version, loaded.outputs);
     ctx.log.info('records.reports_copied', { version, files: copied });
-    ctx.log.warn('records.bundle_refused', {
-      reason: 'gates',
-      gates: [phrases.name],
-      details: { [phrases.name]: phrases.detail },
-    });
+    ctx.log.warn('records.bundle_refused', { reason: 'gates', gates: [phrases.name] });
     return outcome([phrases], null);
   }
 
@@ -1060,6 +1056,7 @@ export async function runRecordsBundle(
     });
   }
   const serviceFailures = new Map<string, number>();
+  const documentFailures = new Map<string, number>();
   const checks: GateResult[] = [
     ...checkRecordsGates(rows, { families: assembled.families, previous: loaded.previous }),
     ...perBodyChecks(
@@ -1070,6 +1067,9 @@ export async function runRecordsBundle(
       publishers: publishers.block,
       texts: documents.texts,
       knownPerson: (key) => loaded.people.known.has(key),
+      onFailure: (reason) => {
+        documentFailures.set(reason, (documentFailures.get(reason) ?? 0) + 1);
+      },
     }),
     serviceGate(service, {
       onFailure: (scope, reason) => {
@@ -1090,6 +1090,9 @@ export async function runRecordsBundle(
           executiveLabelsGate(executive.parts, rows.issue_families),
         ]),
   ];
+  if (documentFailures.size > 0) {
+    ctx.log.warn('records.documents_gate_failed', { counts: Object.fromEntries(documentFailures) });
+  }
   if (serviceFailures.size > 0) {
     ctx.log.warn('records.service_gate_failed', { counts: Object.fromEntries(serviceFailures) });
   }
@@ -1105,7 +1108,6 @@ export async function runRecordsBundle(
     ctx.log.warn('records.bundle_refused', {
       reason: 'gates',
       gates: failed.map((check) => check.name),
-      details: Object.fromEntries(failed.map((check) => [check.name, check.detail])),
     });
     return outcome([...preliminary.filter((check) => !check.passed), ...checks], null);
   }
