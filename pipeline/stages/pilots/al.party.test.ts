@@ -8,10 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { alRules } from '@citizenrun/rules/states/al';
 import { alPartyPart } from '@citizenrun/rules/states/al/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -299,5 +301,97 @@ describe('Alabama party family', () => {
         t.fee_cents,
       ]),
     ).toEqual([['party_primary', null, '2026-01-23', '17:00', null]]);
+  });
+});
+
+describe('Alabama statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, Elmore and Madison.
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'al');
+  const HANDBOOK =
+    'https://alaleg.gov/files/pdf/lsa/ALI/election_handbook/Elect_Hndbk_20th_edition/chapters/law-institute-final-chapter-2.pdf';
+  const QUALIFICATIONS =
+    'The state committee of each political party may fix the political or other qualifications of its own members and may determine who is qualified to be a candidate or to vote in the primary.';
+  const ROW = 'qualifications fixed by the party’s state executive committee';
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'AL',
+      officeTypeIds,
+      powerIds,
+      rules: alRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: alRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(merged.party_committee).toEqual(fragment.template.party_committee);
+    // Title 17, chapter 13 fixes no term and no day a committee member's term begins (§§ 17-13-42
+    // to 17-13-50), and its only qualification of a committee member is the party's own
+    // (§ 17-13-7(a)): one `other` row on each entry and no `term_start`.
+    expect(
+      merged.party_committee.offices.map((o) => [
+        o.key,
+        o.term_start,
+        o.term_years,
+        o.eligibility.map((row) => [row.kind, row.value, row.source_url, row.quote, row.citation]),
+        o.job_restrictions,
+      ]),
+    ).toEqual(
+      PARTY_KEYS.map((key) => [
+        key,
+        null,
+        null,
+        [['other', ROW, HANDBOOK, QUALIFICATIONS, 'Ala. Code § 17-13-7(a)']],
+        [],
+      ]),
+    );
+    expect(
+      mergedRun.template.template.party_committee.offices.map((o) => [o.key, o.term_start]),
+    ).toEqual(PARTY_KEYS.map((key) => [key, null]));
+
+    // Each saved county's party offices carry the entry's row, which replaces every common row of
+    // its kind (the Constitution's § 60 row among them). The harness grounds nothing, so the row is
+    // low.
+    expect(merged.eligibility_common.some((row) => row.kind === 'other')).toBe(true);
+    for (const key of PARTY_JURISDICTIONS) {
+      const offices = officesOf(mergedRun, key);
+      expect(
+        offices.map((o) => [o.office_type_id, o.term_years]),
+        key,
+      ).toEqual([
+        ['party-committee', null],
+        ['party-committee', null],
+      ]);
+      for (const office of offices) {
+        expect(
+          (office.eligibility ?? []).filter((row) => row.kind === 'other'),
+          office.title,
+        ).toEqual([
+          {
+            kind: 'other',
+            value: ROW,
+            quote: QUALIFICATIONS,
+            source_url: HANDBOOK,
+            confidence: 'low',
+          },
+        ]);
+      }
+    }
   });
 });
