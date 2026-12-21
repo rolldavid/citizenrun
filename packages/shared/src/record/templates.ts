@@ -134,6 +134,7 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.link_form3l',
   'money.link_state_report',
   'money.platform_total',
+  'money.totals_conflict',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -333,6 +334,7 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.link_state_report': ['agency'],
   // `platform` is data: the platform's display name.
   'money.platform_total': ['platform', 'amountCents', 'cycle'],
+  'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
 };
 
 /** A rendered line; throws `RangeError` when the value keys are not exactly the template's. */

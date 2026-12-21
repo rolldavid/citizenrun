@@ -96,6 +96,7 @@ import {
   stateDonorDecisions,
   stateInputHashes,
   stateReportPaths,
+  withStateTotalsCheck,
   withStateRows,
 } from './bundle-state.ts';
 import type { StateInput } from './bundle-state.ts';
@@ -390,7 +391,10 @@ async function copyReports(
   return written;
 }
 
-/** Each carried state's link queue and run report, as the run wrote them (PIPE-money-reports). */
+/**
+ * Each carried state's link queue, run report and totals-check queue, as the run wrote them
+ * (PIPE-money-reports; D-944).
+ */
 async function copyStateReports(
   ctx: RunContext,
   version: string,
@@ -399,10 +403,14 @@ async function copyStateReports(
   let written = 0;
   for (const state of states) {
     const paths = stateReportPaths(state.state);
-    for (const [path, bytes] of [
+    const files: [string, Uint8Array][] = [
       [paths.queue, state.queue],
       [paths.report, state.report],
-    ] as const) {
+    ];
+    if (state.agreement !== null) {
+      files.push([paths.agreement, state.agreement]);
+    }
+    for (const [path, bytes] of files) {
       await ctx.bucket.putBytes(
         bucketKeys.fundingReportKey(version, path),
         bytes,
@@ -652,13 +660,16 @@ async function prepare(
       rows.issue_money_lists,
       topicFiles.issueIds,
     ),
-    ...checkMoneyGates(rows, {
-      currentOfficeholders: holders,
-      previous,
-      files,
-      identityTerms: topicFiles.identityTerms,
-      issueIds: topicFiles.issueIds,
-    }),
+    ...withStateTotalsCheck(
+      checkMoneyGates(rows, {
+        currentOfficeholders: holders,
+        previous,
+        files,
+        identityTerms: topicFiles.identityTerms,
+        issueIds: topicFiles.issueIds,
+      }),
+      rows.money_person_cycles,
+    ),
     gate15(lobbying, rows.donor_entities),
     readerSelftestCheck(rawChecks),
     personalDataCheck(rows),

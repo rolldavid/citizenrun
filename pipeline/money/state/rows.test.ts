@@ -12,6 +12,7 @@ import {
   fakeProfile,
 } from './__fixtures__/fake/zz-fake-adapter.ts';
 import { loadStateDonorTable } from './inputs.ts';
+import { buildStatePersonCycles, totalsCheckFields } from './scope.ts';
 import type { StateDonorTable } from './inputs.ts';
 import type { UsedLink } from './join.ts';
 import {
@@ -21,7 +22,9 @@ import {
   donorCategoryIndex,
   donorIndex,
   dropRepeatsAcrossReports,
+  latestSummaries,
   personTotals,
+  secondSourceSum,
   spellingKey,
   stateDonorEntities,
   withReviewedCategories,
@@ -34,6 +37,7 @@ import type {
   StateContributionRow,
   StateScopeEntry,
   StateSpendingRow,
+  StateSummaryRow,
   StateWindow,
 } from './types.ts';
 
@@ -455,6 +459,7 @@ describe('state rows', () => {
       organisationCents: 100_000,
       partyCaucusCents: 20_000,
       individualCents: 7_000,
+      unclassifiedCents: 0,
       firstDate: '2025-01-15',
       lastDate: '2025-06-30',
       rows: 4,
@@ -464,6 +469,7 @@ describe('state rows', () => {
       organisationCents: null,
       partyCaucusCents: null,
       individualCents: null,
+      unclassifiedCents: null,
       firstDate: null,
       lastDate: null,
       rows: 0,
@@ -478,6 +484,7 @@ describe('state rows', () => {
       organisationCents: null,
       partyCaucusCents: null,
       individualCents: null,
+      unclassifiedCents: null,
       firstDate: null,
       lastDate: null,
       rows: 2,
@@ -693,5 +700,165 @@ describe("the individuals' totals by category (D-946)", () => {
       'naics-52',
       null,
     ]);
+  });
+});
+
+describe('rows of a source that files no contributor class', () => {
+  const UNCLASSIFIED: StateAdapterProfile = {
+    ...PROFILE,
+    classes: { UNCLASSIFIED: 'unclassified' },
+  };
+  const PERSON = 'openstates:ocd-person/zz-fixture-a';
+
+  it('unclassified rows count in the total only and blank the shares', () => {
+    const rows = classify(
+      [
+        row(60_000, 'UNCLASSIFIED', null, { date: '2025-03-01' }),
+        row(40_000, 'UNCLASSIFIED', null, { date: '2025-04-01', reportId: 'R2' }),
+      ],
+      UNCLASSIFIED,
+    );
+    expect(rows.contractBreaches).toBe(0);
+    expect(rows.unknownClasses).toEqual([]);
+    const totals = personTotals(['F1'], WINDOW, rows.rows);
+    expect(totals).toEqual({
+      totalCents: 100_000,
+      organisationCents: 0,
+      partyCaucusCents: 0,
+      individualCents: 0,
+      unclassifiedCents: 100_000,
+      firstDate: '2025-03-01',
+      lastDate: '2025-04-01',
+      rows: 2,
+    });
+    const { personCycles } = buildStatePersonCycles({
+      state: 'ZZ',
+      rule: 'latest_campaign',
+      persons: [
+        {
+          personKey: PERSON,
+          role: 'officeholder',
+          name: 'Fixture Person',
+          firstName: 'Fixture',
+          lastName: 'Person',
+          officeKey: 'zz-house-district-1',
+          chamber: 'house',
+          district: 1,
+          raceKey: null,
+          electionKey: null,
+          electionYear: null,
+        },
+      ],
+      links: [link({ personKey: PERSON })],
+      termYears: null,
+      totalsOf: () => totals,
+      partyClassFiled: true,
+      now: NOW,
+    });
+    expect(personCycles).toHaveLength(1);
+    expect(personCycles[0]).toMatchObject({
+      total_receipts_cents: 100_000,
+      committee_money_cents: null,
+      individual_itemised_cents: null,
+      type_breakdown: null,
+      coverage: 'covered',
+    });
+    // No row is named: an unclassified organisation's spelling never becomes a receipt.
+    const built = build({
+      profile: UNCLASSIFIED,
+      rows: [row(500_000, 'UNCLASSIFIED')],
+    });
+    expect(built.receipts).toEqual([]);
+    // A filed class beside unclassified money still blanks every share.
+    const mixed = classify([row(10_000, 'ORG', 'FIXTURE BUILDERS'), row(5_000, 'UNCLASSIFIED')], {
+      ...PROFILE,
+      classes: { ...PROFILE.classes, UNCLASSIFIED: 'unclassified' },
+    });
+    const mixedTotals = personTotals(['F1'], WINDOW, mixed.rows);
+    expect(mixedTotals).toMatchObject({
+      totalCents: 15_000,
+      organisationCents: 10_000,
+      unclassifiedCents: 5_000,
+    });
+  });
+
+  it('an unclassified row with a name breaks the contract', () => {
+    const result = classify(
+      [row(5_000, 'UNCLASSIFIED', 'FIXTURE SOME GROUP'), row(5_000, 'UNCLASSIFIED')],
+      UNCLASSIFIED,
+    );
+    expect(result.contractBreaches).toBe(1);
+    expect(result.rows.every((r) => r.organisationName === null)).toBe(true);
+  });
+});
+
+describe('the totals check sums (D-944)', () => {
+  function summary(
+    reportId: string,
+    contributionsCents: number,
+    extra: Partial<StateSummaryRow> = {},
+  ): StateSummaryRow {
+    return {
+      filerId: 'F1',
+      reportId,
+      periodFrom: '2025-01-01',
+      periodTo: '2025-06-30',
+      contributionsCents,
+      unitemisedCents: null,
+      ...extra,
+    };
+  }
+  const DATED: StateWindow = { ...WINDOW, rule: 'two_year_dated', filerIds: ['F1', 'F2'] };
+
+  it("keeps each report's last row, counts a report shared by two filers once and subtracts only a stated unitemised line", () => {
+    const summaries = latestSummaries([
+      summary('S1', 99_999),
+      summary('S2', 50_000, { unitemisedCents: 10_000, periodTo: '2025-09-30' }),
+      summary('S1', 100_000),
+      // The same report filed under the person's second filer counts once.
+      summary('S2', 50_000, { filerId: 'F2', unitemisedCents: 10_000, periodTo: '2025-09-30' }),
+      summary('S3', 7_000, { periodTo: '2027-01-31' }),
+    ]);
+    expect([...summaries.keys()].sort()).toEqual(['S1', 'S2', 'S3']);
+    const second = secondSourceSum(['F1', 'F2'], DATED, summaries);
+    expect(second?.cents).toBe(140_000);
+    expect(second?.reportIds).toEqual(['S1', 'S2']);
+    expect(second?.latest.reportId).toBe('S2');
+    expect(secondSourceSum(['F9'], DATED, summaries)).toBeNull();
+  });
+
+  it('a summary 1% above the rows is a conflict and both figures are kept as filed; no summary is no_second_source', () => {
+    // ZX's fixture: one organisation's gift and its report's summary, 1% higher.
+    const zx = fakeAdapterData('ZX');
+    const zxWindow: StateWindow = {
+      rule: 'two_year_dated',
+      cycle: 2026,
+      from: '2025-01-01',
+      to: '2026-12-31',
+      chamber: null,
+      filerIds: ['ZX-F-1'],
+    };
+    const rows = classify(
+      asContributionRows(zx.contributions).filter((r) => r.reportId === 'ZX-R-1'),
+      PROFILE,
+    ).rows;
+    const totals = personTotals(['ZX-F-1'], zxWindow, rows);
+    const second = secondSourceSum(['ZX-F-1'], zxWindow, latestSummaries(zx.summaries ?? []));
+    expect(second).not.toBeNull();
+    const url = 'https://fixture.example/report/ZX-R-1';
+    const fields = totalsCheckFields(totals.totalCents, { cents: second?.cents ?? 0, url });
+    expect(totals.totalCents).toBe(100_000);
+    expect(fields).toEqual({
+      second_source_cents: 101_000,
+      second_source_url: url,
+      totals_agreement: 'conflict',
+    });
+    expect(totalsCheckFields(100_000, { cents: 100_050, url }).totals_agreement).toBe('agrees');
+    expect(totalsCheckFields(totals.totalCents, null)).toEqual({
+      second_source_cents: null,
+      second_source_url: null,
+      totals_agreement: 'no_second_source',
+    });
+    expect(totalsCheckFields(null, { cents: 1, url }).totals_agreement).toBe('no_second_source');
   });
 });

@@ -1,0 +1,13 @@
+{
+  "url": "https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/?download=-2026985457",
+  "fetchedAt": "2026-12-20T23:04:15.728Z",
+  "sha256": "6240396b29dda46fa9a3b2144e65e2d5a20e7c03b319550f64f8b425852a5d86",
+  "contentType": "text/csv",
+  "originalSha256": "1277484a863aac1a799fc993d4ac834a85f75571bb0fcd1892da567cda52afb4",
+  "transformations": [
+    "cut to 17 rows of filers 18327, 18834 (rows dated to 2024-12-31)",
+    "redacted: replaced by fixture values: Contrib Employer name, Contrib zip, Contributor",
+    "redacted: emptied: Contrib Reg Num",
+    "recipient names, contributor types, codes, dates and amounts are as filed; entities keep their names; lines end in LF"
+  ]
+}

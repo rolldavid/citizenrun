@@ -1,0 +1,14 @@
+{
+  "url": "https://data.iowa.gov/api/dataset-download?path=datasets%2F704%2Frows.csv",
+  "fetchedAt": "2026-12-21T01:37:23.551Z",
+  "sha256": "efe50d5ba59a37da069b22ae716bb88ff57c918e4d252b5d9e41eb52498264a3",
+  "contentType": "text/csv",
+  "originalSha256": "7bb1f28fa1960149baeafdb0505bb9c527ceff0ff0e5fcd3218de948cbeee094",
+  "transformations": [
+    "cut to 4 registrations: committees 1964 and 2224, a party committee and one of another office",
+    "redacted: replaced by fixture values: candidate_address, candidate_city_state_zip, candidate_email, candidate_phone, chair_address, chair_city_state_zip, chair_email, chair_name, chair_phone",
+    "redacted: replaced by fixture values: contact_address, contact_city_state_zip, contact_name, contact_phone, treasurer_address, treasurer_city_state_zip, treasurer_email, treasurer_name",
+    "redacted: replaced by fixture values: treasurer_phone",
+    "committees, offices, districts, elections and candidates are as filed"
+  ]
+}

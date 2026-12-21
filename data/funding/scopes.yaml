@@ -31,3 +31,31 @@
   official_hosts: [cf.ncsbe.gov]
   totals_as_filed: false
   state_site_url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch
+- scope: CA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [campaignfinance.cdn.sos.ca.gov, powersearch.sos.ca.gov]
+  totals_as_filed: false
+  state_site_url: https://powersearch.sos.ca.gov/
+- scope: IA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [data.iowa.gov, webapp.iecdb.iowa.gov]
+  totals_as_filed: false
+  state_site_url: https://webapp.iecdb.iowa.gov/publicReports/searchable-database
+- scope: MA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [ocpf2.blob.core.windows.net, www.ocpf.us]
+  totals_as_filed: false
+  state_site_url: https://www.ocpf.us/Reports/SearchItems
+- scope: MN
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [cfb.mn.gov]
+  totals_as_filed: false
+  state_site_url: https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/

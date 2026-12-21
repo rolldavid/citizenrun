@@ -744,6 +744,9 @@ describe('key sets equal the columns', () => {
         'form3l_lobbyist_count',
         'form3l_lobbyist_cents',
         'platform_totals',
+        'second_source_cents',
+        'second_source_url',
+        'totals_agreement',
         'coverage',
         'through',
         'checked_at',
@@ -1930,5 +1933,98 @@ describe('the win benchmark row (D-943)', () => {
     expect(
       messages(BMoneyPersonCycleSchema, { ...STATE_PERSON_CYCLE, candidate_loans_cents: 1 }),
     ).toContain('a state scope has no candidate contributions or loans');
+  });
+});
+
+describe('the totals check of a person cycle (D-944)', () => {
+  const AGREES = {
+    ...STATE_PERSON_CYCLE,
+    second_source_cents: 1_000_500,
+    second_source_url: 'https://fixture.example/report/1',
+    totals_agreement: 'agrees',
+  };
+
+  it('a state person cycle with agrees, a figure and an https URL parses', () => {
+    expect(messages(BMoneyPersonCycleSchema, AGREES)).toEqual([]);
+    expect(messages(BMoneyPersonCycleSchema, { ...AGREES, totals_agreement: 'conflict' })).toEqual(
+      [],
+    );
+    expect(
+      messages(BMoneyPersonCycleSchema, {
+        ...STATE_PERSON_CYCLE,
+        totals_agreement: 'no_second_source',
+      }),
+    ).toEqual([]);
+  });
+
+  it('a row with none of the three fields parses with all three null', () => {
+    const parsed = BMoneyPersonCycleSchema.parse(STATE_PERSON_CYCLE);
+    expect(parsed.second_source_cents).toBeNull();
+    expect(parsed.second_source_url).toBeNull();
+    expect(parsed.totals_agreement).toBeNull();
+    expect(BMoneyPersonCycleSchema.parse(PERSON_CYCLE).totals_agreement).toBeNull();
+  });
+
+  failsWith([
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...STATE_PERSON_CYCLE, totals_agreement: 'conflict' },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...AGREES, second_source_url: null },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...AGREES, totals_agreement: 'no_second_source' },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...STATE_PERSON_CYCLE, second_source_cents: 1 },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, totals_agreement: 'no_second_source' },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, second_source_cents: 1_000_000 },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, second_source_url: 'https://fixture.example/report/1' },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      {
+        ...PERSON_CYCLE,
+        second_source_cents: 1_000_500,
+        second_source_url: 'https://fixture.example/report/1',
+        totals_agreement: 'agrees',
+      },
+    ],
+  ]);
+
+  it('a figure that is not whole, a URL that is not https and an unknown value are refused', () => {
+    expect(BMoneyPersonCycleSchema.safeParse({ ...AGREES, second_source_cents: 1.5 }).success).toBe(
+      false,
+    );
+    expect(
+      BMoneyPersonCycleSchema.safeParse({
+        ...AGREES,
+        second_source_url: 'http://fixture.example/report/1',
+      }).success,
+    ).toBe(false);
+    expect(
+      BMoneyPersonCycleSchema.safeParse({ ...AGREES, totals_agreement: 'unknown' }).success,
+    ).toBe(false);
   });
 });

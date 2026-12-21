@@ -1,0 +1,14 @@
+{
+  "url": "https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2023_ContributionData.csv.zip",
+  "fetchedAt": "2026-12-06T17:58:39.356Z",
+  "sha256": "5b3c2b6942855991bcf44d5bc8ffe407c7f99ebc3b2cc36e370253ca6955cbb4",
+  "contentType": "text/csv",
+  "originalSha256": "54c65ae91f582eb91b212521271cdc2c413e58817fb95a3f5e402bb283d1aa0c",
+  "transformations": [
+    "cut to 9 rows of committees 20225041891, 20225044097 (the one CSV of the owner's saved 2023_ContributionData.csv.zip)",
+    "redacted: replaced by fixture values: Address1, City, Employer, FirstName, LastName, Occupation, State, Zip",
+    "redacted: emptied: Address2, OccupationComments",
+    "RecordID and AmendedRecordID replaced by FIXTURE-<n>; organisation names, codes, dates and amounts are as filed",
+    "CRLF line ends converted to LF"
+  ]
+}

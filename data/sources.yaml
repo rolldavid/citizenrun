@@ -34411,6 +34411,736 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ca-calaccess-cf
+  kind: dataset
+  name: 'CAL-ACCESS raw data: contributions received, campaign statement covers and summaries'
+  publisher: 'California Secretary of State'
+  url: https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public records of the Secretary of State. The raw data page offers the export to everyone so that people can create their own databases and states no restriction on reuse; the privacy policy it links places no limit on automated reading.'
+  licence_spdx: null
+  attribution: 'California Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
+  hosts: [campaignfinance.cdn.sos.ca.gov]
+  notes: 'Read through the fetcher host lock on 2026-12-20: HEAD 200, 1,612,168,355 bytes, ETag and Last-Modified (Sun, 20 Dec 2026 10:05:24 GMT); 130 members. The three headers were read by range requests (the central directory, then the first bytes of each member; nothing past the first line kept). RCPT_CD.TSV is 3,893,911,761 bytes inflated, CVR_CAMPAIGN_DISCLOSURE_CD.TSV 227,545,883, SMRY_CD.TSV 476,610,073. The raw data page https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity (200) says the raw data extracts are updated once per day. Receipts: RCPT_CD, one row per schedule line, keyed by FILING_ID and AMEND_ID (an amendment is a new AMEND_ID of the same filing), with the schedule in FORM_TYPE, the contributor class as filed in ENTITY_CD, employer CTRIB_EMP and occupation CTRIB_OCC. Filers: the cover rows of CVR_CAMPAIGN_DISCLOSURE_CD (FILER_ID, CAND_NAML, CAND_NAMF, OFFICE_CD, DIST_NO, FROM_DATE, THRU_DATE). Summary (second source): SMRY_CD with FORM_TYPE F460 and LINE_ITEM 1, AMOUNT_A, the Form 460 summary line "Monetary Contributions" (Schedule A, Line 3) as the Form 460 in the Secretary of State''s documentation zip prints it; the unitemised line is a Schedule A line whose SMRY code was not read here. The per-filing page host cal-access.sos.ca.gov answered a challenge on 2026-12-20 (ca-calaccess), so no report link. robots.txt of the file host answered a storage 403 (no rules). search_page: https://powersearch.sos.ca.gov/ (200 on 2026-12-20); hosts: campaignfinance.cdn.sos.ca.gov, powersearch.sos.ca.gov. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  files:
+    - name: CalAccess/DATA/RCPT_CD.TSV
+      columns:
+        - FILING_ID
+        - AMEND_ID
+        - LINE_ITEM
+        - REC_TYPE
+        - FORM_TYPE
+        - TRAN_ID
+        - ENTITY_CD
+        - CTRIB_NAML
+        - CTRIB_NAMF
+        - CTRIB_NAMT
+        - CTRIB_NAMS
+        - CTRIB_CITY
+        - CTRIB_ST
+        - CTRIB_ZIP4
+        - CTRIB_EMP
+        - CTRIB_OCC
+        - CTRIB_SELF
+        - TRAN_TYPE
+        - RCPT_DATE
+        - DATE_THRU
+        - AMOUNT
+        - CUM_YTD
+        - CUM_OTH
+        - CTRIB_DSCR
+        - CMTE_ID
+        - TRES_NAML
+        - TRES_NAMF
+        - TRES_NAMT
+        - TRES_NAMS
+        - TRES_CITY
+        - TRES_ST
+        - TRES_ZIP4
+        - INTR_NAML
+        - INTR_NAMF
+        - INTR_NAMT
+        - INTR_NAMS
+        - INTR_CITY
+        - INTR_ST
+        - INTR_ZIP4
+        - INTR_EMP
+        - INTR_OCC
+        - INTR_SELF
+        - CAND_NAML
+        - CAND_NAMF
+        - CAND_NAMT
+        - CAND_NAMS
+        - OFFICE_CD
+        - OFFIC_DSCR
+        - JURIS_CD
+        - JURIS_DSCR
+        - DIST_NO
+        - OFF_S_H_CD
+        - BAL_NAME
+        - BAL_NUM
+        - BAL_JURIS
+        - SUP_OPP_CD
+        - MEMO_CODE
+        - MEMO_REFNO
+        - BAKREF_TID
+        - XREF_SCHNM
+        - XREF_MATCH
+        - INT_RATE
+        - INTR_CMTEID
+    - name: CalAccess/DATA/CVR_CAMPAIGN_DISCLOSURE_CD.TSV
+      columns:
+        - FILING_ID
+        - AMEND_ID
+        - REC_TYPE
+        - FORM_TYPE
+        - FILER_ID
+        - ENTITY_CD
+        - FILER_NAML
+        - FILER_NAMF
+        - FILER_NAMT
+        - FILER_NAMS
+        - REPORT_NUM
+        - RPT_DATE
+        - STMT_TYPE
+        - LATE_RPTNO
+        - FROM_DATE
+        - THRU_DATE
+        - ELECT_DATE
+        - FILER_CITY
+        - FILER_ST
+        - FILER_ZIP4
+        - FILER_PHON
+        - FILER_FAX
+        - FILE_EMAIL
+        - MAIL_CITY
+        - MAIL_ST
+        - MAIL_ZIP4
+        - TRES_NAML
+        - TRES_NAMF
+        - TRES_NAMT
+        - TRES_NAMS
+        - TRES_CITY
+        - TRES_ST
+        - TRES_ZIP4
+        - TRES_PHON
+        - TRES_FAX
+        - TRES_EMAIL
+        - CMTTE_TYPE
+        - CONTROL_YN
+        - SPONSOR_YN
+        - PRIMFRM_YN
+        - BRDBASE_YN
+        - AMENDEXP_1
+        - AMENDEXP_2
+        - AMENDEXP_3
+        - RPT_ATT_CB
+        - CMTTE_ID
+        - REPORTNAME
+        - RPTFROMDT
+        - RPTTHRUDT
+        - EMPLBUS_CB
+        - BUS_NAME
+        - BUS_CITY
+        - BUS_ST
+        - BUS_ZIP4
+        - BUS_INTER
+        - BUSACT_CB
+        - BUSACTVITY
+        - ASSOC_CB
+        - ASSOC_INT
+        - OTHER_CB
+        - OTHER_INT
+        - CAND_NAML
+        - CAND_NAMF
+        - CAND_NAMT
+        - CAND_NAMS
+        - CAND_CITY
+        - CAND_ST
+        - CAND_ZIP4
+        - CAND_PHON
+        - CAND_FAX
+        - CAND_EMAIL
+        - BAL_NAME
+        - BAL_NUM
+        - BAL_JURIS
+        - OFFICE_CD
+        - OFFIC_DSCR
+        - JURIS_CD
+        - JURIS_DSCR
+        - DIST_NO
+        - OFF_S_H_CD
+        - SUP_OPP_CD
+        - EMPLOYER
+        - OCCUPATION
+        - SELFEMP_CB
+        - BAL_ID
+        - CAND_ID
+    - name: CalAccess/DATA/SMRY_CD.TSV
+      columns:
+        - FILING_ID
+        - AMEND_ID
+        - LINE_ITEM
+        - REC_TYPE
+        - FORM_TYPE
+        - AMOUNT_A
+        - AMOUNT_B
+        - AMOUNT_C
+        - ELEC_DT
+
+- id: ny-boe-cf
+  kind: dataset
+  name: 'New York campaign finance disclosure reports data (e9ss-239a)'
+  publisher: 'New York State Board of Elections'
+  url: https://data.ny.gov/resource/e9ss-239a.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-20
+  basis: 'OPEN-NY Terms of Use (the PDF the terms page holds, read 2026-12-20): reuse is free, must be lawful and needs no attribution. Their acceptable-use list forbids reaching the site "through unauthorized means, including ... by using an automated device, script, bot, spider, crawler or scraper"; the SODA API the portal publishes for programs is the means used.'
+  licence_spdx: null
+  attribution: 'New York State Board of Elections'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NY
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/e9ss-239a.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [data.ny.gov]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-20: the metadata https://data.ny.gov/api/views/e9ss-239a.json names it "Campaign Finance Disclosure Reports Data: Beginning 1999" ("All Campaign Finance Disclosure Reports Filed with the New York Board of Elections since July 1999"), posting frequency Daily, rows updated 2026-12-19, 64 columns in the order of fields. Grouped counts (no rows read): 18.8 million rows; schedule A (monetary contributions from individuals and partnerships) 11.2 million, B (from corporations) 0.86 million, C (from all other) 0.94 million, D (in-kind) 0.10 million, E (other receipts), I (loans received) and the payment schedules. Contributor class cntrbr_type_desc on schedule A rows: Individual, Partnership including LLPs, Candidate/Candidate Spouse, Candidate Family Member, Sole Proprietorship, Unitemized, Corporation, Committee, Political Action Committee (PAC), Political Committee, Union, Association, Other and blank. Employer employer and emp_occupation. Amendments: r_amend Y on 7.6 million rows; report_type Periodic, Primary, General, Special, Off-Cycle, August Primary; office_desc (State Senator, Member of Assembly) and district are on the row. No report summary dataset was found on data.ny.gov (no second source). The Board bulk download on publicreporting.elections.ny.gov answered a Cloudflare challenge (ny-boe). Filers: ny-boe-cf-filers. robots.txt of data.ny.gov disallows only browse search paths. search_page: none opened (publicreporting.elections.ny.gov and elections.ny.gov answer a challenge); hosts: data.ny.gov. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - filer_id
+    - cand_comm_name
+    - election_year
+    - election_type
+    - report_type
+    - county_desc
+    - filing_abbrev
+    - filing_desc
+    - r_amend
+    - filing_cat_desc
+    - filing_sched_abbrev
+    - filing_sched_desc
+    - loan_lib_number
+    - trans_number
+    - trans_mapping
+    - sched_date
+    - org_date
+    - cntrbr_type_desc
+    - cntrbn_type_desc
+    - transfer_type_desc
+    - receipt_type_desc
+    - receipt_code_desc
+    - purpose_code_desc
+    - r_subcontractor
+    - flng_ent_name
+    - flng_ent_first_name
+    - flng_ent_middle_name
+    - flng_ent_last_name
+    - flng_ent_add1
+    - flng_ent_city
+    - flng_ent_state
+    - flng_ent_zip
+    - flng_ent_country
+    - payment_type_desc
+    - pay_number
+    - owed_amt
+    - org_amt
+    - loan_other_desc
+    - trans_explntn
+    - r_itemized
+    - r_liability
+    - election_year_r
+    - office_desc
+    - district
+    - dist_off_cand_bal_prop
+    - ie_cntrbr_occ
+    - ie_cntrbr_emp
+    - r_ie_supported
+    - r_claim
+    - r_in_district
+    - r_minor
+    - r_vendor
+    - r_lobbyist
+    - r_support_oppose
+    - r_contributions
+    - employer
+    - emp_occupation
+    - emp_addr_addr1
+    - emp_addr_city
+    - emp_addr_state
+    - emp_addr_zip
+    - emp_country
+    - r_is_qualified_expense
+    - filing_trans_id
+
+- id: ny-boe-cf-filers
+  kind: dataset
+  name: 'New York campaign finance filer data (7x2g-h32p)'
+  publisher: 'New York State Board of Elections'
+  url: https://data.ny.gov/resource/7x2g-h32p.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-20
+  basis: 'OPEN-NY Terms of Use (read 2026-12-20): reuse is free, must be lawful and needs no attribution; the SODA API the portal publishes for programs is the means used, not an unauthorized automated means.'
+  licence_spdx: null
+  attribution: 'New York State Board of Elections'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NY
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/7x2g-h32p.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [data.ny.gov]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-20: the metadata https://data.ny.gov/api/views/7x2g-h32p.json names it "Campaign Finance Filer Data: Beginning 1974", 17 columns in the order of fields, rows updated 2026-12-20. One row per filer: filer_id (the key of ny-boe-cf), filer_name, filer_type_desc, committee_type_desc, filer_status, office_desc, district and county; the treasurer name and address columns are never read. search_page: none opened; hosts: data.ny.gov. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - filer_id
+    - filer_name
+    - compliance_type_desc
+    - filer_type_desc
+    - filer_status
+    - committee_type_desc
+    - office_desc
+    - district
+    - county_desc
+    - municipality_desc_subdivision
+    - treasurer_first_name
+    - treasurer_middle_name
+    - treasurer_last_name
+    - address
+    - city
+    - state
+    - zipcode
+
+- id: fl-dos-cf
+  kind: adapter
+  name: 'Florida Division of Elections campaign finance database (contributions)'
+  publisher: 'Florida Department of State, Division of Elections'
+  url: https://dos.elections.myflorida.com/campaign-finance/
+  adapter: none
+  reason: terms
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-20
+  basis: "Terms forbid it: the Department of State's terms say no material from its sites may be copied, reproduced, republished or distributed, except a download on a single computer for personal, non-commercial use."
+  licence_spdx: null
+  attribution: 'Florida Department of State, Division of Elections'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: FL
+  notes: 'refused on 2026-12-20: the Department of State''s terms of use (https://dos.fl.gov/copyright/, read 2026-12-20) say "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only". The same day the campaign finance folder of dos.elections.myflorida.com answered 403 and its robots.txt 404 (fl-dos). No request was made to the database. The Division''s database is the only statewide source of candidates'' contributions; Florida waits for the agency''s permission or an owner save (OI-local-fetches).'
+
+- id: co-tracer-cf
+  kind: adapter
+  name: 'Colorado TRACER yearly contribution files'
+  publisher: 'Colorado Secretary of State'
+  url: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/
+  adapter: none
+  reason: terms
+  terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
+  terms_read_on: 2026-12-06
+  basis: 'Terms forbid automated collection: "Use of computerized robots or data mining of the information and images presented here is prohibited."'
+  licence_spdx: null
+  attribution: 'Colorado Secretary of State'
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: CO
+  notes: 'refused on 2026-12-06: the Secretary of State''s terms (https://www.coloradosos.gov/pubs/info_center/terms.html) say "Use of computerized robots or data mining of the information and images presented here is prohibited." No request was made to TRACER on 2026-12-20. The yearly <year>_ContributionData.csv.zip files are recorded as co-tracer-bulk and co-tracer-contribution (link only, read only from copies the owner saves). Colorado waits for the Secretary of State''s permission or the owner saves (OI-local-fetches).'
+
+- id: mn-cfb-cf
+  kind: dataset
+  name: 'Minnesota candidates itemized contributions received of over $200'
+  publisher: 'Minnesota Campaign Finance and Public Disclosure Board'
+  url: https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/?download=-2026985457
+  terms_url: https://cfb.mn.gov/publications/legal/laws-rules-policy/data-access-policy-and-procedure
+  terms_read_on: 2026-12-20
+  basis: 'Public data of the Board, offered for download to everyone; the Board publishes no terms of use, and its data access policy page lists its data practices policies and places no limit on reuse.'
+  licence_spdx: null
+  attribution: 'Minnesota Campaign Finance and Public Disclosure Board'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  robots_decisions:
+    - {
+        url: 'https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-20,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-20 }
+  hosts: [cfb.mn.gov]
+  notes: 'Read through the fetcher host lock on 2026-12-20: the data downloads page https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/ (200) links "Candidates: Contributions received by all candidates - 2015 to present" under the itemized contributions received of over $200; the link answered 200, application/octet-stream, Content-Disposition "Candidates - Itemized Contributions Received Of Over $200 - Campaign Finance.csv", chunked, with no ETag or Last-Modified; the first line was read and the stream closed. The download number in the query is the page''s own and may change, so the adapter takes the link from the page each run. Only contributions over $200 are itemized; the Board publishes no report summary file (no second source). Columns: the recipient Recipient reg num, Recipient, Recipient type and subtype; Amount, Receipt date, Year; the contributor class Contrib type, Receipt type, In kind?; employer Contrib Employer name (no occupation column). The recipient''s office and district are not in the file: the candidates viewer https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/ (200) and its view by office and district list them. robots.txt''s first group disallows every path for every agent; recorded only (D-982). search_page: https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/; hosts: cfb.mn.gov. Calendar: https://cfb.mn.gov/pdf/calendars/2026_senate_house_district_court.pdf. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  fields:
+    - Recipient reg num
+    - Recipient
+    - Recipient type
+    - Recipient subtype
+    - Amount
+    - Receipt date
+    - Year
+    - Contributor
+    - Contrib Reg Num
+    - Contrib type
+    - Receipt type
+    - 'In kind?'
+    - In-kind descr
+    - Contrib zip
+    - Contrib Employer name
+
+- id: mi-sos-cf
+  kind: adapter
+  name: 'Michigan Bureau of Elections campaign finance contribution files'
+  publisher: 'Michigan Department of State'
+  url: https://miboecfr.nictusa.com/cfr/dumpall/cfrdetail/
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: www.michigan.gov refused the fetcher.'
+  licence_spdx: null
+  attribution: 'Michigan Department of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: "refused on 2026-12-20: www.michigan.gov answered robots.txt with an Akamai Access Denied page (403) on 2026-12-20, as on 2026-11-29 and 2026-12-06 (mi-sos-finance), so the Department's pages and their downloads are not read. The former yearly contribution files folder https://miboecfr.nictusa.com/cfr/dumpall/cfrdetail/ answered 301 to the vendor home page https://nictusa.com/ on 2026-12-20 (its robots.txt answered 200), so the files are no longer published there. Michigan waits for a hand download of the current files (OI-local-fetches)."
+
+- id: pa-dos-cf
+  kind: dataset
+  name: 'Pennsylvania full campaign finance report export by year'
+  publisher: 'Pennsylvania Department of State'
+  url: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/campaign-finance-data/2026.zip
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-12-20
+  basis: 'Public records of the Department of State; the Commonwealth privacy and disclaimers page (updated November 2026) places no limit on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  url_template: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/campaign-finance-data/{yyyy}.zip
+  robots_decisions:
+    - {
+        url: 'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/campaign-finance-data/2026.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
+  hosts: [www.pa.gov]
+  notes: 'Read through the fetcher host lock on 2026-12-20: https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/campaign-finance-data (200) links one "Full Campaign Finance Report Export" zip a year (2000 to 2026, 2002 missing) and the read-me readme-cf-data.txt (869 bytes, the five files'' headers). 2026.zip answered HEAD 200, 24,056,029 bytes, ETag and Last-Modified (Mon, 14 Dec 2026 14:01:53 GMT, so the Department rebuilds it about weekly); its members are contrib_2026.txt (170,008,059 bytes inflated), filer_2026.txt, expense_2026.txt, debt_2026.txt and receipt_2026.txt, comma-separated with a header line; the member names carry the year. Receipts: contrib (CampaignFinanceID, the report; FilerID; EYEAR; CYCLE; Section, the schedule section; CONTRIBUTOR; OCCUPATION; ENAME, the employer; up to three dates and amounts per line). Filers and summary (second source): filer, one row per report, with FILERTYPE, OFFICE, DISTRICT, PARTY, AMMEND (the amendment flag), BEGINNING and MONETARY and INKIND (the report period''s monetary and in-kind contributions, by their names; the read-me gives no definitions, so the adapter checks them with check-sum); no unitemised line. receipt_2026.txt holds other receipts and is not read. robots.txt of www.pa.gov does not disallow the path. search_page: none opened (https://www.campaignfinanceonline.pa.gov/Pages/CFReportSearch.aspx answered an Incapsula block on 2026-12-20); hosts: www.pa.gov. Calendar: pa-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  files:
+    - name: contrib_2026.txt
+      columns:
+        - CampaignFinanceID
+        - FilerID
+        - EYEAR
+        - SubmittedDate
+        - CYCLE
+        - Section
+        - CONTRIBUTOR
+        - ADDRESS1
+        - ADDRESS2
+        - CITY
+        - STATE
+        - ZIPCODE
+        - OCCUPATION
+        - ENAME
+        - EADDRESS1
+        - EADDRESS2
+        - ECITY
+        - ESTATE
+        - EZIPCODE
+        - CONTDATE1
+        - CONTAMT1
+        - CONTDATE2
+        - CONTAMT2
+        - CONTDATE3
+        - CONTAMT3
+        - CONTDESC
+    - name: filer_2026.txt
+      columns:
+        - CampaignfinanceID
+        - FILERID
+        - EYEAR
+        - SubmittedDate
+        - CYCLE
+        - AMMEND
+        - TERMINATE
+        - FILERTYPE
+        - FILERNAME
+        - OFFICE
+        - DISTRICT
+        - PARTY
+        - ADDRESS1
+        - ADDRESS2
+        - CITY
+        - STATE
+        - ZIPCODE
+        - COUNTY
+        - PHONE
+        - BEGINNING
+        - MONETARY
+        - INKIND
+
+- id: ma-ocpf-cf
+  kind: dataset
+  name: 'OCPF report data by year: report items and report summaries'
+  publisher: 'Massachusetts Office of Campaign and Political Finance'
+  url: https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2026-reports.zip
+  terms_url: https://www.ocpf.us/Data/Downloads
+  terms_read_on: 2026-12-20
+  basis: 'Public records of the Office of Campaign and Political Finance, offered for download to everyone on its Data Downloads page; the office publishes no terms of use and the zip readme states no restriction on reuse.'
+  licence_spdx: null
+  attribution: 'Massachusetts Office of Campaign and Political Finance'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MA
+  url_template: https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-{yyyy}-reports.zip
+  robots_decisions:
+    - {
+        url: 'https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2026-reports.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+    - {
+        url: 'https://www.ocpf.us/Data/Downloads',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
+  hosts: [ocpf2.blob.core.windows.net]
+  notes: "Read through the fetcher host lock on 2026-12-20: HEAD 200, 20,629,461 bytes, ETag and Last-Modified (Sun, 20 Dec 2026 08:31:27 GMT: rebuilt nightly). The headers were read by range requests and readme.txt (11,952 bytes) whole. The readme says the files hold the latest version of every report, amended versions excluded, tab-delimited, every line ending with a tab. report-items.txt (89,327,422 bytes inflated): one row per item, Record_Type_ID the class as filed: 201 Individual Contribution, 202 Committee Contribution, 203 Union/Association Contribution, 211 Business/Corporation Contribution, 220 Aggregated Un-itemized Receipts, 401 to 405 in-kind, 204 Non-contribution receipt, 205 Bank Interest, 206 Candidate Loan, and the expenditure types from 301; Occupation and Employer for individuals. reports.txt (14,099,885 bytes): one row per report (the summary, second source) with Report_Type_ID, Start_Date, End_Date, Receipts_Total, Receipts_Itemized_Total, Receipts_Unitemized_Total, Inkinds_Total, OCPF_Office, OCPF_District and the candidate's CPF_ID. Whether Receipts_Total counts non-contribution receipts is for the adapter to check with check-sum. ma-ocpf reads reports.txt of the same zip for ending balances. robots.txt of the blob host answered 404. www.ocpf.us is a script-rendered app (its shell answered 200). search_page: https://www.ocpf.us/Reports/SearchItems; hosts: ocpf2.blob.core.windows.net, www.ocpf.us. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators."
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  files:
+    - name: report-items.txt
+      columns:
+        - Item_ID
+        - Report_ID
+        - Record_Type_ID
+        - Date
+        - Amount
+        - Name
+        - First_Name
+        - Street_Address
+        - City
+        - State
+        - Zip
+        - Description
+        - Related_CPF_ID
+        - Occupation
+        - Employer
+        - Principal_Officer
+        - Tender_Type_ID
+        - Clarified_Name
+        - Clarified_Purpose
+        - Is_Supported
+        - Is_Previous_Year_Receipt
+    - name: reports.txt
+      columns:
+        - Report_ID
+        - GUID
+        - CPF_ID
+        - Filer_CPF_ID
+        - Report_Type_ID
+        - Report_Type_Description
+        - Is_Amendment
+        - Amendment_To_Report_ID
+        - Filing_Date
+        - Reporting_Period
+        - Report_Year
+        - Start_Date
+        - End_Date
+        - Start_Balance
+        - Receipts_Total
+        - Subtotal
+        - Expenditures_Total
+        - End_Balance
+        - Inkinds_Total
+        - Receipts_Unitemized_Total
+        - Receipts_Itemized_Total
+        - Expenditures_Unitemized_Total
+        - Expenditures_Itemized_Total
+        - Inkinds_Unitemized_Total
+        - Inkinds_Itemized_Total
+        - Liabilities_Itemized_Total
+        - Savings_Total
+        - Out_Of_Pocket_Itemized_Total
+        - Out_Of_Pocket_Unitemized_Total
+        - Deposit_Sequence
+        - Reimbursee
+        - Payments_Made
+        - Interest
+        - Account_Name
+        - Check_Number
+        - OCPF_Candidate_First_Name
+        - OCPF_Candidate_Last_Name
+        - OCPF_Full_Name
+        - OCPF_Depository_Bank_Name
+        - OCPF_District_Code
+        - OCPF_Office
+        - OCPF_District
+        - OCPF_Comm_Name
+        - Payment_Date
+        - In_Transit_Adjustment
+        - Vendor_Name
+
+- id: oh-sos-cf
+  kind: adapter
+  name: 'Ohio Secretary of State campaign finance data files'
+  publisher: 'Ohio Secretary of State'
+  url: https://www6.ohiosos.gov/
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host refused the fetcher.'
+  licence_spdx: null
+  attribution: 'Ohio Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OH
+  notes: 'refused on 2026-12-20: robots.txt of www6.ohiosos.gov answered 403 with a Cloudflare challenge-platform page titled "Ohio Secretary of State''s Office Website Maintenance", the first request to the host that day; nothing more was requested. The current campaign finance application campaignfinance.ohiosos.gov is a browser-local source whose public browse module is switched off (oh-cfs). Ohio waits for a hand download (OI-local-fetches).'
+
+- id: in-sos-cf
+  kind: adapter
+  name: 'Indiana campaign finance bulk data downloads'
+  publisher: 'Indiana Election Division'
+  url: https://campaignfinance.in.gov/
+  adapter: none
+  reason: terms
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-11-29
+  basis: 'Terms forbid automated collection or reuse (the in.gov terms of use, as in-sos records them); the campaign finance host also answers a Cloudflare challenge.'
+  licence_spdx: null
+  attribution: 'Indiana Election Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IN
+  notes: 'refused on 2026-12-20: robots.txt of campaignfinance.in.gov answered 403 with a Cloudflare "Attention Required!" captcha page, the first request to the host that day; nothing more was requested. The in.gov policies the register records for the Secretary of State (in-sos, terms_forbid) apply as well. Indiana waits for the agency''s permission or a hand download (OI-local-fetches).'
+
+- id: ia-ecdb-cf
+  kind: dataset
+  name: 'Iowa Campaign Contributions Received (Iowa Data Hub dataset 917)'
+  publisher: 'Iowa Ethics and Campaign Disclosure Board'
+  url: https://data.iowa.gov/catalog/dataset/917
+  terms_url: https://www.iowa.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'CC BY-NC 4.0 (the dataset licence) and Iowa Code 68B.32A(7), quoted in the dataset description: the information "shall not be copied or otherwise used for any commercial purpose"; the service is non-commercial. The State policies page places no limit on automated reading.'
+  licence_spdx: CC-BY-NC-4.0
+  attribution: 'Iowa Ethics and Campaign Disclosure Board'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  robots_decisions:
+    - {
+        url: 'https://data.iowa.gov/catalog/dataset/917',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [data.iowa.gov]
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  notes: 'Read through the fetcher host lock on 2026-12-20. data.iowa.gov is now the Iowa Data Hub, not a Socrata portal (the old catalog and views paths answer 404). Its catalog search for campaign lists dataset 917 "Iowa Campaign Contributions Received" (modified 2026-12-19, organisation Ethics & Campaign Disclosure Commission), 918 expenditures, 703 out-of-state committees and 704 "Registered Political Candidates, Committees and Entities in Iowa" (the filers, office and district). The dataset page (200) carries the column list read here (fields; one more column, order 120, is not shown) and a Download button drawn by script, with no documented API, so the file is read only by pressing that control in a browser session (form export). Data from 2003 for electronically filed reports. Columns: committee_cd and committee_type of the recipient; transaction_type CON (contributions) or INK (in-kind); contr_committee_cd for a committee contributor and organization_nm for an organisation; no employer, occupation or report id, so no individual is classified and no amendment is told apart; no report summary (no second source). robots.txt allows every path for every agent. search_page: https://webapp.iecdb.iowa.gov/publicReports/searchable-database (200, a script app); hosts: data.iowa.gov, webapp.iecdb.iowa.gov. Calendar: ia-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  fields:
+    - contribution_received_date
+    - committee_cd
+    - committee_type
+    - committee_nm
+    - transaction_type
+    - first_nm
+    - last_nm
+    - address_line_1
+    - address_line_2
+    - city
+    - state
+    - zip_code
+    - check_number
+    - contr_committee_cd
+    - organization_nm
+
+- id: hi-csc-cf
+  kind: adapter
+  name: 'Hawaii Campaign Spending Commission contributions data'
+  publisher: 'State of Hawaii Campaign Spending Commission'
+  url: https://hicscdata.hawaii.gov/
+  adapter: none
+  reason: terms
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2026-12-07
+  basis: 'Terms forbid automated access: the State of Hawaii Terms of Use cover pages whose addresses contain hawaii.gov and forbid access through any automated means.'
+  licence_spdx: null
+  attribution: 'State of Hawaii Campaign Spending Commission'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: HI
+  notes: 'refused on 2026-12-07: the State of Hawaii Terms of Use (https://portal.ehawaii.gov/page/terms-of-use/, read 2026-12-07 and 2026-12-14) cover every page whose address contains hawaii.gov and say "You specifically agree not to access, or attempt to access ... any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)"; the Commission data host is link only (hi-csc). The Commission publishes its contributions, expenditures, other receipts, loans and statements of intent as datasets on hicscdata.hawaii.gov, the state and county candidates together, with no report summary or ending balance (hi-csc). Hawaii waits for the Commission''s written permission or an owner save (OI-local-fetches).'
+
 - id: vt-brattleboro-elections
   kind: crawl_host
   name: Brattleboro March election notices

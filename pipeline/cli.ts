@@ -363,6 +363,7 @@ import { pullMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
 import { runMoneyStateDraft } from './money/state/draft.ts';
 import { moneyStateCommand } from './money/state/run.ts';
+import { moneyStateDueCommand } from './money/state/due.ts';
 import {
   CATEGORY_SWITCHES,
   MONEY_CATEGORIES,
@@ -6189,6 +6190,7 @@ const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
 const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
+const MONEY_STATE_DUE_USAGE = 'money-state-due --days <n>';
 /**
  * The switch of `money-state` (the draft donor table and link proposals) and of `money-lobbying`
  * (the draft employer table); it takes no value.
@@ -6422,6 +6424,24 @@ function moneyCommands(): Command[] {
         moneyUsage(args, MONEY_WINDOW_USAGE, ['days'], () => moneyWindowDays(args) !== undefined),
       // One line, `near=true` or `near=false`, on standard output; never through the logger.
       run: (ctx, args) => moneyWindowCommand(ctx, moneyWindowDays(args) ?? 0),
+    },
+    {
+      name: 'money-state-due',
+      usage: MONEY_STATE_DUE_USAGE,
+      description:
+        'print states= and the reviewed states with a campaign report due in the last n days (the deadline runs)',
+      // Reads local data files only and writes nothing (PIPE-wf-money).
+      needsFetcher: () => false,
+      dryOnly: true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_STATE_DUE_USAGE,
+          ['days'],
+          () => moneyWindowDays(args) !== undefined,
+        ),
+      // One line, `states=[...]`, on standard output; never through the logger.
+      run: (ctx, args) => moneyStateDueCommand(ctx, { days: moneyWindowDays(args) ?? 0 }),
     },
     {
       name: 'money-state',

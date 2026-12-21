@@ -1,0 +1,54 @@
+{
+  "contributorTypes": {
+    "": 58656,
+    "527 Political Organization": 244,
+    "Business": 12754,
+    "Candidate": 4814,
+    "Candidate Committee": 701,
+    "Corporation": 6387,
+    "Federal PAC": 93,
+    "Government": 2,
+    "Independent Expenditure Committee": 159,
+    "Individual": 703724,
+    "Individual (Member of LLC)": 1946,
+    "Issue Committee": 31,
+    "LLC": 2,
+    "Labor Union": 314,
+    "Other": 7659,
+    "Partnership": 158,
+    "Political Committee": 9918,
+    "Political Party": 1,
+    "Political Party Committee": 1439,
+    "Small Donor Committee": 5055,
+    "Unknown": 360
+  },
+  "contributionTypes": {
+    "": 9,
+    "Monetary (Itemized)": 733349,
+    "Monetary (Non-Itemized)": 62111,
+    "NSF": 29,
+    "Non-Aggregated Receipts": 251,
+    "Non-Monetary (Coordinated)": 83,
+    "Non-Monetary (Itemized)": 11695,
+    "Non-Monetary (Non-Itemized)": 766,
+    "Other Receipts": 745,
+    "Returned Contributions": 5379
+  },
+  "committeeTypes": {
+    "527 Political Organization": 4104,
+    "Candidate Committee": 431475,
+    "Federal PAC": 1701,
+    "Independent Expenditure Committee": 5642,
+    "Issue Committee": 24621,
+    "Political Committee": 111325,
+    "Political Party Committee": 145152,
+    "Small Donor Committee": 90356,
+    "Small Scale Issue Committee": 41
+  },
+  "amended": {
+    "N|N": 790352,
+    "N|Y": 10614,
+    "Y|N": 9128,
+    "Y|Y": 4323
+  }
+}

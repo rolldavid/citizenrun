@@ -7667,6 +7667,9 @@
               "$ref": "#/components/schemas/MoneyGroup"
             }
           },
+          "totalsCheck": {
+            "$ref": "#/components/schemas/TotalsCheck"
+          },
           "ieNone": {
             "allOf": [
               {
@@ -7754,6 +7757,7 @@
           "platformTotals",
           "sources",
           "groups",
+          "totalsCheck",
           "ieNone",
           "noneItemUrls",
           "noneReportTargets"
@@ -15271,6 +15275,7 @@
               "money.link_form3l",
               "money.link_state_report",
               "money.platform_total",
+              "money.totals_conflict",
               "record.direction_line",
               "record.all_for",
               "record.all_against",
@@ -17752,6 +17757,60 @@
           "live",
           "items",
           "nextCursor"
+        ]
+      },
+      "TotalsCheck": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "agreement": {
+            "type": "string",
+            "enum": [
+              "agrees",
+              "conflict",
+              "no_second_source"
+            ]
+          },
+          "rowsCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "secondSourceCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "secondSourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "agreement",
+          "rowsCents",
+          "secondSourceCents",
+          "secondSourceUrl",
+          "line"
         ]
       },
       "TrackKind": {

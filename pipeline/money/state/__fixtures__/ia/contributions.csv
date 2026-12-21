@@ -1,0 +1,17 @@
+contribution_received_date,committee_cd,committee_type,committee_nm,transaction_type,first_nm,last_nm,address_line_1,address_line_2,city,state,zip_code,amount,check_number,contr_committee_cd,organization_nm
+2024-01-07,1964,State House,Jones for Iowa,CON,,,123 Fixture St,,Testville,ZZ,00000,150,,,J&S Deahr Farms LLC
+2024-01-07,2224,State Senate,Team Lofgren,CON,,,123 Fixture St,,Testville,ZZ,00000,100,,,"J & S Deahr Farms, LLC"
+2023-06-07,1964,State House,Jones for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,100,,,
+2023-06-08,1964,State House,Jones for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,100,,,
+2023-06-08,1964,State House,Jones for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,25,,,
+2023-06-08,1964,State House,Jones for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,50,,,
+2023-01-06,1964,State House,Jones for Iowa,CON,,,123 Fixture St,,Testville,ZZ,00000,2.39,,,Northwest Bank
+2023-05-10,2224,State Senate,Team Lofgren,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,500,,,
+2023-05-13,2224,State Senate,Team Lofgren,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,250,,,
+2023-05-25,2224,State Senate,Team Lofgren,CON,,,123 Fixture St,,Testville,ZZ,00000,200,,,"Real Estate Resource Associates, LLC"
+2023-01-06,1964,State House,Jones for Iowa,CON,,,123 Fixture St,,Testville,ZZ,00000,500,FIXTURE-1,8836,Principal S PAC
+2023-08-07,2224,State Senate,Team Lofgren,CON,,,123 Fixture St,,Testville,ZZ,00000,400,FIXTURE-2,9059,Des Moines County Republican Central Committee
+2023-10-23,1964,State House,Jones for Iowa,CON,,,,,,ZZ,,5,,,
+2023-08-16,1964,State House,Jones for Iowa,INK,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,20.21,,,
+2016-11-12,2224,,Team Lofgren,LOANREC,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,600,,,
+2011-05-21,1964,State House,Jones for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,100,,,
