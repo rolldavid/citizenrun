@@ -106,6 +106,8 @@ export type ListedMemberRow = z.infer<typeof ListedMemberRowSchema>;
 export type BodyOffice = {
   /** The single district named by an eligible metropolitan board template. */
   readonly districtBoard?: string;
+  /** Active, district-wide office with its published capacity cross-checked. */
+  readonly schoolBoard?: true;
   readonly slug: string;
   readonly jurisdictionKey: string;
   readonly officeTypeId: string;
@@ -493,7 +495,34 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         age <= 30 * 86400000
           ? only.districtBoard
           : undefined;
+      // Recheck the supported templates before the next spring turnover.
+      const schoolBoard =
+        bodyOffices.length === 1 &&
+        only?.schoolBoard &&
+        only.officeTypeId === 'school-board' &&
+        body.office_type_ids.length === 1 &&
+        ['unit_website', 'census_listing', 'registry', 'nces', 'state_directory'].includes(
+          body.found_via,
+        ) &&
+        (page.role === 'members' || page.role === 'home') &&
+        stored.checkedUnit === body.unit_key &&
+        stored.url === page.url &&
+        age >= 0 &&
+        age <= 7 * 86400000 &&
+        input.today >= '2026-12-20' &&
+        input.today < '2027-04-01' &&
+        new URL(page.url).host.replace(/^www\./, '') ===
+          new URL(body.site).host.replace(/^www\./, '') &&
+        !/(?:archive|minutes|agenda|candidate|former|election|past|histor|foundation|alumni|pta|pto|booster|student|committee|\b20\d{2}\b)/i.test(
+          new URL(page.url).pathname + new URL(page.url).search,
+        )
+          ? {
+              seats: only.seats,
+              districtNumber: only.label !== null && /^district \d+$/i.test(only.label),
+            }
+          : undefined;
       const read = readBodyPage({
+        ...(schoolBoard ? { schoolBoard } : {}),
         ...(districtBoard
           ? { districtBoard: { district: districtBoard, recent: age <= 7 * 86400000 } }
           : {}),
@@ -512,9 +541,25 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       reads.push({ read, stored });
     }
 
+    // A second board list must agree before it can supplement an empty
+    // office. Never merge fragments across pages into a new school board.
+    const schoolLists = reads.filter((r) => r.read.family === 'school_board');
+    const skipSchool =
+      schoolLists.length > 0 &&
+      (reads.some((r) => r.read.family !== 'school_board' && r.read.members.length > 0) ||
+        new Set(
+          schoolLists.map((r) =>
+            JSON.stringify(
+              r.read.members
+                .map((m) => JSON.stringify([m.name.full, m.title, m.termEnd]))
+                .sort(byString),
+            ),
+          ),
+        ).size > 1);
     // Members, one reading per person.
     const chosen = new Map<string, { member: BodyMember; stored: StoredBodyPage }>();
     for (const { read, stored } of reads) {
+      if (skipSchool && read.family === 'school_board') continue;
       for (const member of read.members) {
         bump('members_read');
         const key = memberKey(member);
@@ -533,7 +578,10 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         bump('members_not_current');
         continue;
       }
-      const placement = placeMember(member, bodyOffices, unitOffices);
+      const placement =
+        member.family === 'school_board' && bodyOffices.length === 1 && bodyOffices[0]?.schoolBoard
+          ? { slug: bodyOffices[0].slug, seat: null }
+          : placeMember(member, bodyOffices, unitOffices);
       if ('listed' in placement) {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
         continue;
@@ -758,9 +806,13 @@ export async function readBodyPages(
 ): Promise<ReadonlyMap<string, StoredBodyPage>> {
   const index = await readPageIndex(ctx.bucket, state);
   const urls = new Set<string>();
+  const schoolPages = new Set<string>();
   for (const body of bodies) {
     urls.add(body.site);
-    for (const page of body.pages) urls.add(page.url);
+    for (const page of body.pages) {
+      urls.add(page.url);
+      if (body.office_type_ids.includes('school-board')) schoolPages.add(page.url);
+    }
   }
   const pages = [...urls].sort(byString).flatMap((url) => {
     const row = index.get(url);
@@ -773,7 +825,7 @@ export async function readBodyPages(
       return [];
     }
     const checkedUnit =
-      state === 'CO' && (row.status === 200 || row.status === 304)
+      (state === 'CO' || schoolPages.has(url)) && (row.status === 200 || row.status === 304)
         ? row.jurisdiction_key
         : undefined;
     return [{ url, sha: row.raw_sha256, checkedAt: row.checked_at, checkedUnit }];

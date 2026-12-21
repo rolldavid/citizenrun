@@ -83,13 +83,21 @@ function computedMeta(
   return meta;
 }
 
-// The VT rules encode these lesser-of provisions as the fixed upper bound with the
-// complete clause in its citation. Without the applicable municipal legal-voter count,
-// the upper bound cannot be published as an exact signature requirement.
-function vermontLimit(state: string, out: TrackOut): Citation | null {
+// These lesser-of provisions encode a fixed ceiling with the full clause in
+// its citation. Without the VT municipal legal-voter count or MO's prior
+// office-specific voter count, the ceiling is not an exact requirement.
+function petitionLimit(state: string, out: TrackOut): Citation | null {
   const rule = out.signatures;
-  if (state !== 'VT' || rule?.value.kind !== 'fixed' || rule.value.count !== 30) return null;
+  if (rule?.value.kind !== 'fixed') return null;
   const section = rule.citation.citation;
+  if (
+    state === 'MO' &&
+    out.track === 'independent' &&
+    rule.value.count === 10_000 &&
+    section === 'RSMo 115.321.4'
+  )
+    return rule.citation;
+  if (state !== 'VT' || rule.value.count !== 30) return null;
   if (
     (out.track === 'nonpartisan' && section === '17 V.S.A. § 2681(b)') ||
     (out.track === 'independent' && section === '17 V.S.A. § 2402(b)(1)(E)')
@@ -130,7 +138,7 @@ export function tracksFor(input: TrackInput): TrackResult {
     }
     // A fee of `none` is a real 0; a percent of unknown pay is null (00 section 4.5).
     const feeCents = out.fee === null ? null : evaluateFee(out.fee.value, office);
-    const limit = vermontLimit(state, out);
+    const limit = petitionLimit(state, out);
     const signatures =
       out.signatures === null || limit !== null
         ? null
@@ -139,12 +147,22 @@ export function tracksFor(input: TrackInput): TrackResult {
     // Null counts cannot carry field_meta. Keep the deadline quote verbatim and
     // separately identify the petition's signature clause only on the same source.
     const petitionCitation =
-      limit && due && limit.sourceUrl === due.sourceUrl
+      state === 'VT' && limit && due && limit.sourceUrl === due.sourceUrl
         ? {
             ...due,
             citation: `${due.citation} (deadline). ${limit.citation} (signatures) — ${limit.quote}`,
           }
         : due;
+    // Missouri's filing authority and lesser-of clause share §115.321.
+    // §115.329 supplies only the window. Keep each field's quote intact.
+    const filing = out.whereToFile?.citation ?? null;
+    const filingCitation =
+      state === 'MO' && limit && filing && limit.sourceUrl === filing.sourceUrl
+        ? {
+            ...filing,
+            citation: `${filing.citation} (filing). ${limit.citation} (signatures) — lesser of 10,000 or 2% of voters who voted at the last election for candidates for this office.`,
+          }
+        : filing;
     const closing = out.closesOn.citation;
     const proof = computedMeta('closes_on', out.closesOn.value, closing, input);
     const columns: readonly {
@@ -173,7 +191,7 @@ export function tracksFor(input: TrackInput): TrackResult {
       {
         field: 'where_to_file',
         value: out.whereToFile?.value ?? null,
-        citation: out.whereToFile?.citation ?? null,
+        citation: filingCitation,
       },
     ];
     const fieldMeta: Record<string, FieldMetaRow> = {};

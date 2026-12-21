@@ -58,6 +58,7 @@ describe('data/templates', () => {
       'NJ county-committee-member',
       'NY county-committee-member',
       'OH county-central-committee-member ^(?!Franklin County ).*$',
+      'OR precinct-committeeperson',
       'PA county-committee-member',
       'SD precinct-committee-member',
       'TX precinct-chair',

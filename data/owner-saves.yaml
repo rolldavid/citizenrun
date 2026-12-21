@@ -331,6 +331,18 @@
     kind: none
   consumer: null
   closed: true
+- id: nc-sl2026-41-salaries
+  state: NC
+  title: 'North Carolina General Assembly, Session Law 2026-41, FY2027 court salaries'
+  url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf
+  folder: nc
+  save_as: 'sl2026-41.pdf'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-base.yml, job: pay }
+  closed: false
 - id: ne-candidate-list
   state: NE
   title: 'Nebraska Secretary of State: the statewide candidate filing list'

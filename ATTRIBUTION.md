@@ -108,6 +108,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Missouri Department of Natural Resources: https://gis.dnr.mo.gov/
 - North Dakota State Water Commission: https://services1.arcgis.com/
 - Nebraska Public Service Commission: https://gis.ne.gov/
+- Iowa State Association of Counties, Salary Survey: https://ss.iowacounties.org/
 - Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
 - City of Cambridge: https://data.cambridgema.gov/
 - Macoupin County: https://data.macoupincountyil.gov/
@@ -127,3 +128,4 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Multnomah County Elections: https://services5.arcgis.com/

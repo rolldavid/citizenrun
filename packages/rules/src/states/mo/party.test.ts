@@ -174,6 +174,7 @@ describe('Missouri party part', () => {
       ).toEqual([
         ['check_eligibility', RESIDENCY.citation],
         ['prepare_declaration', ELECTION_AUTHORITY.citation],
+        ['pay_filing_fee', expect.stringContaining('RSMo 115.611.3 and 115.357.3')],
         ['file_paperwork', DECLARATION_CLOSES.citation],
       ]);
     }

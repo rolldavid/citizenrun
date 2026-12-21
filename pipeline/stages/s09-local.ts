@@ -132,6 +132,8 @@ import {
   readTownships,
   townshipYear,
 } from '../sources/state-local-rosters/mn-townships.ts';
+import { IASB_INDEX } from '../sources/state-local-rosters/il-iasb.ts';
+import { checkIasb } from './local/il-iasb.ts';
 import { IL_UNITS } from '../sources/state-local-rosters/il-comptroller.ts';
 import {
   IllinoisState,
@@ -190,8 +192,13 @@ import {
   readGaSheriffs,
   gaCurrent,
 } from '../sources/state-local-rosters/ga-sheriffs.ts';
-import { GA_CLERKS, readGaClerks, gaClerkParty } from '../sources/state-local-rosters/ga-clerks.ts';
-import { georgiaSeats } from './local/georgia.ts';
+import { GA_CLERKS, readGaClerks } from '../sources/state-local-rosters/ga-clerks.ts';
+import { singleCountySeats, singleCountySource, singleCountyParty } from './local/single-county.ts';
+import {
+  caCountySources,
+  readCaCounty,
+  caCountyPeriod,
+} from '../sources/state-local-rosters/ca-county.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
@@ -203,6 +210,11 @@ import {
   inIllinoisClerkScope,
   illinoisClerkOfficeTitle,
 } from '../sources/state-local-rosters/il-clerks.ts';
+import {
+  SC_DIRECTORY,
+  scPeriod,
+  readScDirectory,
+} from '../sources/state-local-rosters/sc-county.ts';
 import {
   SC_DEMOCRATIC_CHAIRS,
   readSouthCarolinaDemocraticChairs,
@@ -262,6 +274,27 @@ import {
   PHILADELPHIA_COMMITTEE,
   readPhiladelphiaCommittee,
 } from '../sources/state-local-rosters/pa-committee.ts';
+import {
+  ALLEGHENY_COMMITTEE,
+  readAlleghenyCommittee,
+} from '../sources/state-local-rosters/pa-allegheny.ts';
+import {
+  MULTNOMAH_PCP,
+  multnomahPeriod,
+  readMultnomah,
+} from '../sources/state-local-rosters/or-multnomah.ts';
+import {
+  TWIN_FALLS,
+  readTwinFalls,
+  twinFallsTitle,
+  twinFallsDistrict,
+  twinFallsUnit,
+  twinFallsPeriod,
+  twinFallsOffice,
+} from '../sources/state-local-rosters/id-twin-falls.ts';
+import { multnomahSeats } from './local/or-multnomah.ts';
+import { alleghenySeats } from './local/pa-allegheny.ts';
+import { alleghenyReviewActive } from './expand/pa-allegheny.ts';
 import { philadelphiaSeats } from './local/pa-committee.ts';
 import { philadelphiaReviewActive } from './expand/pa-divisions.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-local-rosters/pa.ts';
@@ -294,6 +327,16 @@ import {
   texasChairUnit,
   texasChairOfficeTitle,
 } from '../sources/state-local-rosters/tx-party.ts';
+import {
+  VA_CIRCUIT,
+  vaCircuitPeriod,
+  readVaCircuit,
+} from '../sources/state-local-rosters/va-circuit.ts';
+import {
+  VA_SHERIFFS,
+  readVaSheriffs,
+  vaSheriffPeriod,
+} from '../sources/state-local-rosters/va-sheriffs.ts';
 import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
   CLARK_PCOS,
@@ -331,6 +374,8 @@ import {
   wiTownPeriod,
   readWiTownBoards,
 } from '../sources/state-local-rosters/wi-towns.ts';
+import { vtBook, vtBooks, vtPeriod, readVtTown } from '../sources/state-local-rosters/vt-towns.ts';
+import { vtHoldings } from './local/vt-towns.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -344,6 +389,10 @@ import {
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
+import { coloradoNotices } from './local/co-notices.ts';
+import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
+import { marylandSchoolHoldings } from './local/md-schools.ts';
+import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
@@ -1021,7 +1070,9 @@ export type ElectionInputs = {
  * Legistar and Wikidata only.
  */
 export type LocalRosterDeps = {
+  readonly colorado?: typeof coloradoNotices;
   readonly illinois?: typeof checkIllinois;
+  readonly iasb?: typeof checkIasb;
   readonly judges: (ctx: RunContext, state: string) => Promise<StoredJudges>;
   readonly directories: (
     ctx: RunContext,
@@ -1062,6 +1113,8 @@ export type ListedHolderRow = z.infer<typeof ListedHolderRowSchema>;
 
 /** A holder a roster names for one office, before the merge (B4). */
 export type RosterHolding = {
+  /** Explicit statement about this member's seat in the cited roster. */
+  readonly seatUpNext?: boolean;
   readonly carried?: true;
   readonly rosterParty?: 'democratic' | 'republican';
   readonly kind: RosterKind;
@@ -1245,6 +1298,7 @@ const exactTitles = new Map<
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
+  [TWIN_FALLS.key, twinFallsTitle],
   [CLALLAM_PCOS.key, clallamTitle],
   [CLARK_PCOS.key, clarkTitle],
   [CLARK_DEMOCRATIC_PCOS.key, clarkTitle],
@@ -1256,6 +1310,7 @@ const exactTitles = new Map<
 // Numbered rosters have an independent VTD key as well as a printed name.
 // Uniqueness is per party since the precincts are shared across parties.
 const numberedPrecincts = new Map([
+  [TWIN_FALLS.key, { fips: '16083', district: twinFallsDistrict, unit: twinFallsUnit }],
   [CLALLAM_PCOS.key, { fips: '53009', district: clallamDistrict, unit: clallamUnit }],
   [CLARK_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
   [CLARK_DEMOCRATIC_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
@@ -1365,6 +1420,12 @@ export function placeDirectoryRows(input: {
   const ms = input.rows.some((row) => row.directory === MS_DIRECTORY.key)
     ? mississippiSeats(input)
     : null;
+  const multnomah = input.rows.some((row) => row.directory === MULTNOMAH_PCP.key)
+    ? multnomahSeats(input)
+    : null;
+  const allegheny = input.rows.some((row) => row.directory === ALLEGHENY_COMMITTEE.key)
+    ? alleghenySeats(input)
+    : null;
   const divisions = input.rows.some((row) => row.directory === PHILADELPHIA_COMMITTEE.key)
     ? philadelphiaSeats(input)
     : null;
@@ -1378,10 +1439,8 @@ export function placeDirectoryRows(input: {
   const kentucky = input.rows.some((r) => r.directory.startsWith('ky-'))
     ? kentuckySeats(input)
     : null;
-  const georgia = input.rows.some(
-    (row) => row.directory === GA_SHERIFFS.key || row.directory === GA_CLERKS.key,
-  )
-    ? georgiaSeats(input)
+  const singleCounty = input.rows.some((row) => singleCountySource(row.directory))
+    ? singleCountySeats(input)
     : null;
   const arkansas = input.rows.some((row) => row.directory.startsWith('ar-'))
     ? arkansasSeats(input)
@@ -1410,6 +1469,8 @@ export function placeDirectoryRows(input: {
     }
   }
   for (const row of input.rows) {
+    // Vermont's registers are supplemental only after all current sources.
+    if (vtBook(row.directory)) continue;
     const status = input.outcomes?.[row.directory];
     const carried = status !== undefined && interrupted.has(status);
     const original = input.retainedChecks?.[row.directory];
@@ -1424,8 +1485,7 @@ export function placeDirectoryRows(input: {
         isMta(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
-        row.directory === GA_SHERIFFS.key ||
-        row.directory === GA_CLERKS.key ||
+        singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         row.directory.startsWith('ky-')) &&
@@ -1461,9 +1521,11 @@ export function placeDirectoryRows(input: {
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const countySeat =
+      multnomah?.get(row) ??
+      allegheny?.get(row) ??
       divisions?.get(row) ??
       kentucky?.get(row) ??
-      georgia?.get(row) ??
+      singleCounty?.get(row) ??
       arkansas?.get(row) ??
       oklahoma?.get(row) ??
       iowa?.get(row) ??
@@ -1485,12 +1547,13 @@ export function placeDirectoryRows(input: {
         row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
-        row.directory === GA_SHERIFFS.key ||
-        row.directory === GA_CLERKS.key ||
+        singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
+        row.directory === MULTNOMAH_PCP.key ||
+        row.directory === ALLEGHENY_COMMITTEE.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
         row.directory.startsWith('ky-') ||
@@ -1510,6 +1573,13 @@ export function placeDirectoryRows(input: {
     const numbered = numberedPrecincts.get(row.directory);
     const precinctCounty = numbered?.fips ?? (sangamon ? '17167' : committee?.fips);
     const districtKey = numbered?.district(row);
+    if (
+      row.directory === TWIN_FALLS.key &&
+      (status !== 'ok' || checkedAt.slice(0, 10) !== row.read_on)
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
     if (numbered && (!districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1)) {
       bump('directory_out_of_scope');
       continue;
@@ -1640,7 +1710,7 @@ export function placeDirectoryRows(input: {
     const exact =
       titleFor !== undefined ||
       kentucky?.has(row) === true ||
-      georgia?.has(row) === true ||
+      singleCounty?.has(row) === true ||
       arkansas?.has(row) === true ||
       njMayors?.has(row) === true ||
       directSites?.has(row) === true ||
@@ -1650,6 +1720,8 @@ export function placeDirectoryRows(input: {
       townships?.has(row) === true ||
       wiTowns?.has(row) === true ||
       pa?.has(row) === true ||
+      multnomah?.has(row) === true ||
+      allegheny?.has(row) === true ||
       divisions?.has(row) === true ||
       ms?.has(row) === true ||
       texasDistricts?.has(row) === true ||
@@ -1741,6 +1813,8 @@ export function placeDirectoryRows(input: {
                 ? unitOffices.filter(
                     (o) =>
                       o.officeTypeId === 'party-precinct-committee' &&
+                      (row.directory !== TWIN_FALLS.key ||
+                        input.records?.get(o.slug)?.partisan === true) &&
                       (!numbered || input.records?.get(o.slug)?.district_key === districtKey) &&
                       input.records
                         ?.get(o.slug)
@@ -1767,6 +1841,13 @@ export function placeDirectoryRows(input: {
       });
       continue;
     }
+    if (
+      row.directory === TWIN_FALLS.key &&
+      twinFallsOffice(input.refs, districtKey) !== placement.slug
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
     bump('placed');
     const proof = medium(
       row.source_url,
@@ -1786,12 +1867,19 @@ export function placeDirectoryRows(input: {
         ? cityTerm
         : null;
     const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
-    let rosterParty = nyc || divisions?.has(row) ? row.roster_party : null;
+    let rosterParty =
+      nyc ||
+      row.directory === TWIN_FALLS.key ||
+      divisions?.has(row) ||
+      allegheny?.has(row) ||
+      multnomah?.has(row)
+        ? row.roster_party
+        : null;
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party;
     if (status === 'ok' && parishParty) rosterParty = parishParty;
-    const clerkParty = georgia?.get(row)?.party;
-    if (status === 'ok' && clerkParty) rosterParty = clerkParty;
+    const countyParty = singleCounty?.get(row)?.party;
+    if (status === 'ok' && countyParty) rosterParty = countyParty;
     if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
       const office = input.records?.get(placement.slug);
       const key = holderNameKey(row.first, row.last, row.name);
@@ -1849,11 +1937,13 @@ export function placeDirectoryRows(input: {
 /** A directory row as the stored read keeps it: only the fields matching reads. */
 export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
-    row.directory === NYC_COUNCIL.key || row.directory === PHILADELPHIA_COMMITTEE.key
+    row.directory === NYC_COUNCIL.key ||
+    row.directory === PHILADELPHIA_COMMITTEE.key ||
+    row.directory === ALLEGHENY_COMMITTEE.key ||
+    row.directory === TWIN_FALLS.key ||
+    row.directory === MULTNOMAH_PCP.key
       ? row.party
-      : row.directory === GA_CLERKS.key
-        ? gaClerkParty(row.party)
-        : officialPartyLabel(row);
+      : (singleCountyParty(row) ?? officialPartyLabel(row));
   const parsed = DirectoryHolderSchema.safeParse({
     ...(party !== null ? { roster_party: party } : {}),
     directory: row.directory,
@@ -2057,6 +2147,13 @@ export function withoutContactData(holding: RosterHolding): RosterHolding | null
   if (names.some((value) => value !== null && looksPersonal(value))) return null;
   const proof = contactFreeProof(holding.proof, holding.name);
   if (proof === null) return null;
+  // The person citation also carries the exact ballot statement. Field metadata
+  // does not admit a separate key for this flag. Never keep a trimmed citation.
+  if (
+    holding.seatUpNext !== undefined &&
+    (proof !== holding.proof || !proof.quote || !proof.source_url)
+  )
+    return null;
   const sinceProof =
     holding.sinceProof === null ? null : contactFreeProof(holding.sinceProof, holding.name);
   const termEndProof =
@@ -2234,7 +2331,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         since: holding.since,
         until: null,
         term_end: holding.termEnd,
-        seat_up_next: null,
+        seat_up_next: holding.seatUpNext ?? null,
         term_limited: null,
         not_running: null,
         cash_on_hand_cents: null,
@@ -2581,6 +2678,10 @@ async function runRosters(
     if (refBySlug.has(ref.slug)) duplicateKeys.add(ref.slug);
     else refBySlug.set(ref.slug, ref);
   }
+  const schoolUnits = new Map<string, BJurisdiction | undefined>();
+  for (const u of units)
+    if (u.kind === 'school_district')
+      schoolUnits.set(u.source_key, schoolUnits.has(u.source_key) ? undefined : u);
   const bodyOffices: BodyOffice[] = [...refBySlug.values()].map((ref) => {
     const row = titles.get(ref.slug);
     const title = row?.title ?? null;
@@ -2589,6 +2690,10 @@ async function runRosters(
       : undefined;
     return {
       ...(districtBoard ? { districtBoard } : {}),
+      ...(!duplicateKeys.has(ref.slug) &&
+      schoolBoardOffice(state, ref, row, schoolUnits.get(ref.jurisdiction_key))
+        ? { schoolBoard: true as const }
+        : {}),
       slug: ref.slug,
       jurisdictionKey: ref.jurisdiction_key,
       officeTypeId: ref.office_type_id,
@@ -2759,6 +2864,9 @@ async function runRosters(
         (state === 'DC' &&
           inAncPeriod(ctx.today) &&
           stored?.payload.outcomes[DC_ANC.key] === undefined) ||
+        (state === 'VT' &&
+          vtPeriod(ctx.today) &&
+          vtBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'WI' &&
           wiTownPeriod(ctx.today) &&
           wiTownBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -2775,6 +2883,16 @@ async function runRosters(
         (state === 'ND' &&
           ndPeriod(ctx.today) &&
           ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'VA' &&
+          vaSheriffPeriod(ctx.today) &&
+          stored?.payload.outcomes[VA_SHERIFFS.key] === undefined) ||
+        (state === 'VA' &&
+          vaCircuitPeriod(ctx.today) &&
+          stored?.payload.outcomes[VA_CIRCUIT.key] === undefined) ||
+        (state === 'CA' &&
+          caCountySources.some(
+            (s) => caCountyPeriod(s, ctx.today) && stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'GA' &&
           gaCurrent(ctx.today) &&
           (stored?.payload.outcomes[GA_SHERIFFS.key] === undefined ||
@@ -2799,9 +2917,21 @@ async function runRosters(
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'ID' &&
+          twinFallsPeriod(ctx.today) &&
+          stored?.payload.outcomes[TWIN_FALLS.key] === undefined) ||
+        (state === 'OR' &&
+          multnomahPeriod(ctx.today) &&
+          stored?.payload.outcomes[MULTNOMAH_PCP.key] === undefined) ||
+        (state === 'PA' &&
+          alleghenyReviewActive(ctx.today, ctx.now) &&
+          stored?.payload.outcomes[ALLEGHENY_COMMITTEE.key] === undefined) ||
         (state === 'PA' &&
           philadelphiaReviewActive(ctx.today, ctx.now) &&
           stored?.payload.outcomes[PHILADELPHIA_COMMITTEE.key] === undefined) ||
+        (state === 'SC' &&
+          scPeriod(ctx.today) &&
+          stored?.payload.outcomes[SC_DIRECTORY.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
         ((state === 'IA' || state === 'SC') &&
@@ -3082,6 +3212,7 @@ async function runRosters(
   }
 
   // The governing bodies' own pages (stored by the daily crawl; no request here).
+  const schoolMembers: BodyMemberRow[] = [];
   const bodies = await deps.bodies(ctx, state);
   if (bodies.bodies.length > 0) {
     const read = bodyFacts({
@@ -3093,7 +3224,14 @@ async function runRosters(
     add('body_', read.counts);
     appendAll(facts, read.facts);
     for (const fact of read.facts) observeLink(linkAttempts, fact, 'body-page');
-    appendAll(holdings, bodyMemberHoldings(read.members));
+    appendAll(
+      schoolMembers,
+      read.members.filter((m) => m.family === 'school_board'),
+    );
+    appendAll(
+      holdings,
+      bodyMemberHoldings(read.members.filter((m) => m.family !== 'school_board')),
+    );
     for (const member of read.listed) {
       listed.push({
         source: 'body_page',
@@ -3146,6 +3284,108 @@ async function runRosters(
       counts['il_comptroller_placed'] = found.length;
       counts['il_comptroller_unconfirmed'] = payload.leads.filter((l) => !l.evidence).length;
       record('il-comptroller-local-officers', register.read, IL_UNITS);
+    }
+  }
+
+  if (state === 'CO' && deps.colorado) {
+    const notices = await deps.colorado(
+      ctx,
+      {
+        units,
+        refs: input.refs,
+        offices: input.officeRows,
+        blocked: new Set([
+          ...duplicateKeys,
+          ...input.vacancies.map((v) => v.office_key),
+          ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+          ...holdings.map((h) => h.officeKey),
+        ]),
+      },
+      dryRun,
+    );
+    add('co_notices_', notices.counts);
+    appendAll(holdings, notices.holdings);
+    if (notices.counts.checked > 0)
+      record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
+  }
+
+  if (state === 'VT' && directories.read) {
+    const found = vtHoldings({
+      read: directories.read,
+      today: ctx.today,
+      units,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['vt_town_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
+  if (state === 'MD' && directories.read) {
+    const schools = marylandSchoolHoldings({
+      read: directories.read,
+      today: ctx.today,
+      units,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['md_school_board_supplemental'] = schools.length;
+    appendAll(holdings, schools);
+  }
+
+  if (schoolMembers.length) {
+    const supplemental = unoccupiedSchoolBoards(
+      schoolMembers,
+      seats,
+      officeholders,
+      input.vacancies,
+      holdings,
+    );
+    counts['body_school_board_supplemental'] = supplemental.length;
+    appendAll(holdings, bodyMemberHoldings(supplemental));
+  }
+
+  // The district's own member page and any vacancy take precedence over
+  // the Illinois association directory. No retiming of stored member proof.
+  if (state === 'IL' && deps.iasb) {
+    const found = await deps
+      .iasb(
+        ctx,
+        {
+          units: schoolUnits,
+          refs: input.refs,
+          records: titles,
+          blocked: new Set([
+            ...duplicateKeys,
+            ...input.vacancies.map((v) => v.office_key),
+            ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+            ...holdings.map((h) => h.officeKey),
+            ...schoolMembers.map((m) => m.office_key),
+          ]),
+        },
+        dryRun,
+      )
+      .catch((error: unknown) => {
+        ctx.log.warn('local.iasb_unavailable', { state, errorClass: errorClassOf(error) });
+        counts['il_iasb_unavailable'] = 1;
+        return null;
+      });
+    if (found) {
+      appendAll(holdings, found.holdings);
+      add('il_iasb_', found.counts);
+      if (found.index) record('il-iasb-school-boards', { read_on: found.index }, IASB_INDEX);
     }
   }
 
@@ -3298,13 +3538,17 @@ type DirectoryReader = readonly [
 
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
-  CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
+  CA: [
+    [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
+    ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
+  ],
   DC: [[DC_ANC.key, readAncDirectory]],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
     [GA_CLERKS.key, readGaClerks],
   ],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
+  ID: [[TWIN_FALLS.key, readTwinFalls]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
@@ -3332,7 +3576,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readOhioCommittee(ctx, s),
     ]),
   ],
+  OR: [[MULTNOMAH_PCP.key, readMultnomah]],
   PA: [
+    [ALLEGHENY_COMMITTEE.key, readAlleghenyCommittee],
     [
       PHILADELPHIA_COMMITTEE.key,
       (ctx) =>
@@ -3357,7 +3603,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SANGAMON_COMMITTEE.key, readSangamon],
     [KANE_COMMITTEE.key, readKane],
   ],
-  SC: [[SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs]],
+  SC: [
+    [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
+    [SC_DIRECTORY.key, readScDirectory],
+  ],
   SD: [[SD_MANUAL.key, readSouthDakotaManual]],
   TN: [
     [TN_COMPTROLLER.key, readTennesseeComptroller],
@@ -3369,7 +3618,12 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_DISTRICT, readTexasDistrictJudges],
     [TX_STATUTORY, readTexasStatutoryJudges],
   ],
-  VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
+  VA: [
+    [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
+    [VA_CIRCUIT.key, readVaCircuit],
+    [VA_SHERIFFS.key, readVaSheriffs],
+  ],
+  VT: vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
@@ -3422,7 +3676,9 @@ export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void
 
 /** The roster readers of the command line, each scoped to one state. */
 export const LOCAL_ROSTERS: LocalRosterDeps = {
+  colorado: coloradoNotices,
   illinois: checkIllinois,
+  iasb: checkIasb,
   async judges(ctx, state) {
     const states = new Set([state]);
     let courtListener: readonly JudgeRecord[] = [];

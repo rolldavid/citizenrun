@@ -16,6 +16,7 @@ import { classifyChallenge, isRateLimitAnswer, isStrikeMarker } from './challeng
 import type { ChallengeMarker } from './challenge.ts';
 import type { Clock } from './clock.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
+import { SCHOOL_ASSETS, schoolPageUrl } from './school-page.ts';
 import { HostLock } from './host-lock.ts';
 import { FALLBACK_ZONE, electionNightAllowed, isElectionNight } from './hours.ts';
 import {
@@ -1444,10 +1445,43 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       deps.modeRules ?? NO_MODE_RULES,
       registerOnly ? {} : await hostModes(),
     );
-    if (effective.mode === 'http') {
-      return null;
-    }
+    if (effective.mode === 'http' && !req.schoolShell) return null;
     const host = target.url.hostname.toLowerCase();
+    if (req.schoolShell) {
+      // An application shell gets no exception to a registered mode, hold,
+      // path restriction or challenge, including on the publisher's CDNs.
+      if (
+        mode.kind !== 'fetch' ||
+        req.class !== 'crawl' ||
+        (req.method ?? 'GET') !== 'GET' ||
+        req.body ||
+        req.headers ||
+        req.conditional ||
+        req.followRedirect ||
+        req.purpose ||
+        req.transientStream ||
+        req.formPdf ||
+        !schoolPageUrl(req.url) ||
+        effective.sourceId !== null ||
+        effective.mode !== 'http' ||
+        keyValues.some((k) => req.url.includes(k))
+      )
+        return { kind: 'disallowed', reason: 'blocked_host' };
+      if (!deps.browser) return { kind: 'disallowed', reason: 'needs_browser' };
+      const modes = await hostModes();
+      for (const source of [host, ...SCHOOL_ASSETS]) {
+        if (
+          isForbidden(source) ||
+          stopped.has(source) ||
+          Object.hasOwn(modes, source) ||
+          (deps.modeRules?.byHost.has(source) ?? false) ||
+          (deps.isCi && (await registry()).isBlocked(source, clock.now()))
+        )
+          return { kind: 'disallowed', reason: 'blocked_host' };
+        if ((deferred.get(source) ?? 0) > clock.now())
+          return { kind: 'disallowed', reason: 'retry_later' };
+      }
+    }
     trace.host = host;
     assertHostClass(host, req.class);
     assertPathAllowed(host, target.url.pathname);

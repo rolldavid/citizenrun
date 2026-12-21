@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { ZipStreamError, readZipSequential } from './zip-stream.ts';
+import { ZipStreamError, readStoredZip, readZipSequential } from './zip-stream.ts';
 import type { ZipEntryAction } from './zip-stream.ts';
 
 type Entry = {
@@ -251,5 +251,43 @@ describe('readZipSequential', () => {
     await expect(readEntries(stream(Buffer.from('not a zip at all')))).rejects.toMatchObject({
       code: 'zip_bad_signature',
     });
+  });
+});
+
+describe('storage-backed ZIP reads', () => {
+  const archive = zip([{ name: 'report.xml', data: TEXT }]);
+  // Leave a substantial unread directory in the stream so automatic EOF
+  // cleanup cannot hide a leaked response in a memory bucket.
+  const source = () =>
+    Readable.from([archive, ...Array<Buffer>(40).fill(NOISE)], { highWaterMark: 1 });
+  it('releases every response across more archives than the connection pool holds', async () => {
+    for (let i = 0; i < 56; i++) {
+      const body = source();
+      expect(
+        await readStoredZip(body, async (_, open) => {
+          expect((await readAll(open())).equals(TEXT)).toBe(true);
+          return 'consume';
+        }),
+      ).toEqual({ entries: 1, stopped: false });
+      expect(body.destroyed).toBe(true);
+    }
+  });
+  it('releases the response on early match, parse errors and corrupt archives', async () => {
+    const stopped = source();
+    expect(await readStoredZip(stopped, () => Promise.resolve('stop'))).toEqual({
+      entries: 1,
+      stopped: true,
+    });
+    expect(stopped.destroyed).toBe(true);
+    const failed = source();
+    await expect(
+      readStoredZip(failed, () => Promise.reject(new Error('malformed entry'))),
+    ).rejects.toThrow('malformed entry');
+    expect(failed.destroyed).toBe(true);
+    const corrupt = Readable.from([Buffer.from('not a zip'), NOISE, NOISE]);
+    await expect(readStoredZip(corrupt, () => Promise.resolve('skip'))).rejects.toBeInstanceOf(
+      ZipStreamError,
+    );
+    expect(corrupt.destroyed).toBe(true);
   });
 });

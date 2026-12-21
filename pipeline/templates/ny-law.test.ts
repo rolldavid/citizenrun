@@ -85,6 +85,28 @@ describe('NY Senate comparison', () => {
     expect(marks.missing).toBeUndefined();
     expect(JSON.stringify(checks)).not.toContain(quote);
   });
+  it.each(['\\n', '\\r\\n', '\n', '\r\n'])(
+    'compares a printed line across a Senate line break %j and keeps public proof',
+    async (wrap) => {
+      const text = quote.replaceAll(' ', wrap);
+      const { ctx, marks } = setup({ ...page, result: { ...result, text } });
+      const [entry] = await crossCheckNyLaws(ctx, 'NY', [item], marks);
+      expect(entry?.result).toBe('agrees');
+      expect(marks.a).toEqual(control);
+    },
+  );
+  it.each([
+    quote.replace(' fee', '\\\\nfee'),
+    quote.replace(' fee', '\\tfee'),
+    quote.replace('10.50', '10\\n50'),
+    quote.replace('10.50', '1050'),
+    quote.replace('regular', 'regular or special'),
+  ])('keeps a real difference or unsupported escape on hold (%s)', async (text) => {
+    const { ctx, marks } = setup({ ...page, result: { ...result, text } });
+    const [entry] = await crossCheckNyLaws(ctx, 'NY', [item], marks);
+    expect(entry?.result).toBe('differs');
+    expect(marks.a?.grounded).toBe(false);
+  });
   it('uses no API without a configured key and never contacts it for another state', async () => {
     for (const enabled of [false, true]) {
       const { ctx, fetcher, marks } = setup(page, enabled);

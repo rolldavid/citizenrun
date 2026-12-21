@@ -11,6 +11,8 @@ import { CAPACITY_FILE, CapacitySchema } from './roster-capacity.ts';
 import type { CapacityCheck } from './roster-capacity.ts';
 
 export type Observation = {
+  /** Missing direct proof on unambiguous seats, for ordering only. */
+  missingEvidence?: number;
   seats?: number;
   unit: string;
   district: string | null;

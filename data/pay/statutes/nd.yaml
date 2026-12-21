@@ -1,0 +1,70 @@
+# The electors set the actual rate at the annual township meeting. These
+# are limits on services only, excluding expense and mileage reimbursement.
+# A combined clerk-treasurer receives clerk compensation only (§ 58-07-01).
+# The assessor is governed separately by § 58-09-02.
+schema_version: 1
+state: ND
+entries:
+  - key: township-supervisor-maximum
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-supervisors$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: day
+      annual_cap_cents: 400000
+      source_url: https://ndlegis.gov/cencode/t58c06.pdf
+      quote: "A township supervisor may receive as compensation for services up to one hundred dollars a day for each day necessarily devoted to the work of a supervisor's office not exceeding four thousand dollars in a calendar year. The electors of the township shall establish the daily compensation rate for township supervisors at each annual township meeting."
+      citation: 'N.D.C.C. § 58-06-02, township supervisor service limits.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Electors set the rate for days of necessary service at the annual township meeting. The calendar-year cap excludes expenses and mileage.'
+  - key: township-clerk-maximum
+    office_types: ['township-officer']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-clerk$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: day
+      annual_cap_cents: 400000
+      source_url: https://ndlegis.gov/cencode/t58c07.pdf
+      quote: "The township clerk may receive as compensation for services up to one hundred dollars a day for each day necessarily devoted to the work of the clerk's office not exceeding four thousand dollars in a calendar year. The electors of the township shall establish the daily compensation rate for the township clerk at each annual township meeting."
+      citation: 'N.D.C.C. § 58-07-01, township clerk service limits. Merged clerk-treasurers receive clerk compensation only under § 58-07-01.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Electors set the rate for days of necessary service at the annual township meeting. The calendar-year cap excludes expenses and mileage. Merged clerk-treasurers receive clerk compensation only under § 58-07-01.'
+  - key: township-treasurer-maximum
+    office_types: ['township-officer']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: day
+      annual_cap_cents: 400000
+      source_url: https://ndlegis.gov/cencode/t58c08.pdf
+      quote: "The township treasurer may receive as compensation for services up to one hundred dollars a day for each day necessarily devoted to the work of the treasurer's office not exceeding four thousand dollars in a calendar year. The electors of the township shall establish the daily compensation rate for the township treasurer at each annual township meeting."
+      citation: 'N.D.C.C. § 58-08-01, township treasurer service limits. Merged clerk-treasurers receive clerk compensation only under § 58-07-01.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Electors set the rate for days of necessary service at the annual township meeting. The calendar-year cap excludes expenses and mileage. Merged clerk-treasurers receive clerk compensation only under § 58-07-01.'

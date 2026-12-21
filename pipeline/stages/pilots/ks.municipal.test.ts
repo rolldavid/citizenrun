@@ -234,6 +234,26 @@ describe('Kansas municipal family', () => {
     }
   });
 
+  it('the board designates the depository and only the trustee participates in the levy', () => {
+    for (const role of ['Clerk', 'Treasurer', 'Trustee']) {
+      const { slug } = officeTitled(WAKARUSA, 'Wakarusa township ' + role);
+      const powers = run.expand.officePowers.filter((p) => p.office_key === slug);
+      expect(powers.map((p) => p.power_id).sort()).toEqual(
+        role === 'Trustee'
+          ? ['property-tax-levy', 'public-fund-investment']
+          : ['public-fund-investment'],
+      );
+      expect(powers.find((p) => p.power_id === 'public-fund-investment')?.quote).toContain(
+        'designated by the township board',
+      );
+      if (role === 'Trustee') {
+        expect(powers.find((p) => p.power_id === 'property-tax-levy')?.quote).toContain(
+          'with the advice and concurrence of the board of county commissioners',
+        );
+      }
+    }
+  });
+
   it('township officers are elected every fourth year by office', () => {
     // K.S.A. 25-1601: the trustee and treasurer in 1992 and every fourth year (2028), the clerk in
     // 1994 and every fourth year (2026); the primaries of the first Tuesday in August (25-203).

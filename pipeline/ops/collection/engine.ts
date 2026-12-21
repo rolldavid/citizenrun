@@ -147,6 +147,14 @@ export function prepare(input: Input) {
   const cohorts = new Map<string, Cohort>();
   const holderGaps = new Map<string, string>();
   const flatByKey = new Map<string, number>();
+  // With the same filing date, prefer the roster that can settle more seats.
+  // Leave other fields, lost links, mandatory reviews and unit rotation alone.
+  const preferRoster = (next: Observation, prior: string) => {
+    const current = offices.get(prior);
+    const a = deadline(next.due),
+      b = deadline(current?.due ?? null);
+    return a < b || (a === b && (next.missingEvidence ?? 0) > (current?.missingEvidence ?? 0));
+  };
   const sorted = [...offices.keys()].sort();
   for (const slug of sorted) {
     const o = offices.get(slug);
@@ -163,10 +171,7 @@ export function prepare(input: Input) {
       identities.set(key, members);
     }
     const chosen = holderGaps.get(unit);
-    if (
-      !(hits & bit('sourcedRoster')) &&
-      (!chosen || deadline(due) < deadline(offices.get(chosen)?.due ?? null))
-    )
+    if (!(hits & bit('sourcedRoster')) && (!chosen || preferRoster(o, chosen)))
       holderGaps.set(unit, slug);
     for (const field of fields) {
       if (!due && field.startsWith('near')) continue;
@@ -184,7 +189,12 @@ export function prepare(input: Input) {
       if (hits & bit(field)) {
         c.observed++;
         c.present.push(c.n - 1);
-      } else if (!c.first || deadline(due) < deadline(offices.get(c.first)?.due ?? null))
+      } else if (
+        !c.first ||
+        (field === 'sourcedRoster'
+          ? preferRoster(o, c.first)
+          : deadline(due) < deadline(offices.get(c.first)?.due ?? null))
+      )
         c.first = slug;
       cohorts.set(key, c);
     }

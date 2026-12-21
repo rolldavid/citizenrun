@@ -102,6 +102,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Missouri Department of Natural Resources', url: 'https://gis.dnr.mo.gov/' },
   { name: 'North Dakota State Water Commission', url: 'https://services1.arcgis.com/' },
   { name: 'Nebraska Public Service Commission', url: 'https://gis.ne.gov/' },
+  { name: 'Iowa State Association of Counties, Salary Survey', url: 'https://ss.iowacounties.org/' },
   { name: 'Florida Legislature, Office of Economic and Demographic Research', url: 'https://edr.state.fl.us/' },
   { name: 'City of Cambridge', url: 'https://data.cambridgema.gov/' },
   { name: 'Macoupin County', url: 'https://data.macoupincountyil.gov/' },
@@ -121,4 +122,5 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'NYS Joint Commission on Public Ethics', url: 'https://data.ny.gov/' },
   { name: 'Texas Ethics Commission', url: 'https://prd.tecprd.ethicsefile.com/' },
   { name: 'California Secretary of State', url: 'https://campaignfinance.cdn.sos.ca.gov/' },
+  { name: 'Multnomah County Elections', url: 'https://services5.arcgis.com/' },
 ] as const;

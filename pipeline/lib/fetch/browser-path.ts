@@ -61,10 +61,11 @@ export type FileAnswer =
 /** The page operations the path uses: a Playwright page, or a test's fake. */
 export interface PathPage {
   /** Navigates and waits for `load`; null when there was no answer. Throws when the load failed. */
-  goto(url: string): Promise<PathResponse | null>;
+  goto(url: string, schoolShell?: boolean): Promise<PathResponse | null>;
   /** Waits at most SETTLE_TIMEOUT_MS for the network to go quiet; never throws. */
   settle(): Promise<void>;
   content(): Promise<string>;
+  visibleText?(): Promise<string>;
   url(): string;
   /** Navigates to a file and reads its download into memory, refusing more than `maxBytes`. */
   navigateForFile(url: string, maxBytes: number, blankForm?: boolean): Promise<FileAnswer>;
@@ -114,13 +115,18 @@ function playwrightPage(
   statuses: ReadonlyMap<string, number>,
 ): PathPage {
   return {
-    goto: (url) => page.goto(url, { waitUntil: 'load', timeout: PAGE_LOAD_TIMEOUT_MS }),
+    async goto(url, schoolShell) {
+      // Socket traffic is not intercepted by the HTTP route handler.
+      if (schoolShell) await page.routeWebSocket('**/*', (socket) => socket.close());
+      return page.goto(url, { waitUntil: 'load', timeout: PAGE_LOAD_TIMEOUT_MS });
+    },
     async settle() {
       await page
         .waitForLoadState('networkidle', { timeout: SETTLE_TIMEOUT_MS })
         .catch(() => undefined);
     },
     content: () => page.content(),
+    visibleText: () => page.locator('body:visible').innerText({ timeout: SETTLE_TIMEOUT_MS }),
     url: () => page.url(),
     async navigateForFile(url, maxBytes, blankForm) {
       const release = blankForm ? await saveInlineForm(page) : undefined;
@@ -375,12 +381,12 @@ export async function openBrowserPath(
       return { kind: 'disallowed', reason: 'host_cap' };
     }
     await closeCurrent();
-    gate.begin();
+    gate.begin(req.schoolShell ? url : undefined);
     const page = await driver.newPage();
     current = page;
     let response: PathResponse | null = null;
     try {
-      response = await page.goto(url);
+      response = await page.goto(url, req.schoolShell);
     } catch {
       return refused(req, url, gate.mainAbort() ?? 'failed');
     }
@@ -478,7 +484,6 @@ export async function openBrowserPath(
         reason: 'network',
       });
     }
-    const finalUrl = loaded.page.url();
     // The rendered document is scanned too: Incapsula serves its interstitial with a 200.
     const marker = classifyChallenge({
       status: loaded.status,
@@ -491,6 +496,29 @@ export async function openBrowserPath(
         started,
         await challenged(req, url, loaded.status, marker),
       );
+    }
+    if (req.schoolShell) {
+      // Store the unchanged rendered document only when the text used for
+      // grounding is also visible to a reader on this exact public page.
+      const visible = await loaded.page.visibleText?.().catch(() => '');
+      const { visibleSchoolPage } = await import('../../crawlers/school-shell.ts');
+      if (!visible || !visibleSchoolPage(dom, visible)) {
+        await closeCurrent();
+        return record('browser.page', url, started, {
+          kind: 'error',
+          status: loaded.status,
+          reason: 'network',
+        });
+      }
+    }
+    const finalUrl = loaded.page.url();
+    if (req.schoolShell && (finalUrl !== url || gate.mainAbort() !== null)) {
+      await closeCurrent();
+      return record('browser.page', url, started, {
+        kind: 'error',
+        status: loaded.status,
+        reason: 'redirect_refused',
+      });
     }
     const bytes = new Uint8Array(Buffer.from(dom, 'utf8'));
     if (bytes.byteLength > (req.maxBytes ?? UNTRUSTED_PAGE_MAX_BYTES)) {

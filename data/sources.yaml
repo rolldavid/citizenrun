@@ -6060,7 +6060,7 @@
   results_host: true
   state: NY
   certified_label: 'We certify this statement to be correct'
-  notes: 'The 2025 general election CSV recaps cover three city offices, five borough presidents, two district attorneys and 51 council seats. Use only complete contests, reconcile borough or assembly district totals, and aggregate write-ins without names. The reviewed file paths under /sites/default/files/ are allowed. No election-night reading.'
+  notes: 'The 2025 general election CSV recaps cover three city offices, five borough presidents, two district attorneys and 51 council seats. Use only complete contests, reconcile borough or assembly district totals, and aggregate write-ins without names. The reviewed file paths under /sites/default/files/ are allowed. No election-night reading. An explicit district review also reads the November 2025 New York County mayoral public counter markers, without totals or names.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7939,6 +7939,24 @@
   notes: 'Serves the Supreme Court and Appellate Court pages that the Illinois template cites as roster pages. robots.txt allows every path the template names. Terms page not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-iasb-school-boards
+  kind: crawl_host
+  name: 'IASB Membership Directory'
+  publisher: 'Illinois Association of School Boards'
+  url: 'https://iasb.netforument.com/eweb/dynamicpage.aspx?site=iasb2&webcode=districtonlysearch'
+  hosts: [iasb.netforument.com]
+  terms_url: https://www.iasb.com/privacy-policy-statement
+  terms_read_on: 2026-12-20
+  basis: 'The public district search publishes school board names and positions. The linked privacy statement addresses visitor information and gives no restriction on reading the public lists. Use only the public office facts and credit the publisher.'
+  licence_spdx: null
+  attribution: 'Illinois Association of School Boards, IASB Membership Directory'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'The association identifies elected or appointed member roles in its Roster Management Instructions linked from https://www.iasb.com/memberships-and-divisions/membership/member-database-instructions. Require an exact district match, exclusive agency website and complete seven-member roster. Read public pages in weekly rotation. Never enter the member database or store contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: il-comptroller-local-officers
   kind: crawl_host
@@ -13752,6 +13770,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: id-twin-falls-committee
+  kind: crawl_host
+  name: Precinct Committeemen
+  publisher: Twin Falls County
+  url: https://twinfallscounty.org/election/committeemen/
+  terms_url: https://twinfallscounty.org/terms-of-use/
+  terms_read_on: 2026-12-20
+  basis: 'County terms allow review and retrieval of public government information. Use only public office, name, party, precinct and dated source evidence.'
+  licence_spdx: null
+  attribution: Twin Falls County
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ID
+  notes: 'Weekly check of the committee listing and linked October 9 Republican register. Read only the reviewed document in memory. All 44 precinct labels match the May county contest labels. The October roster establishes service. Withhold after 90 days or any changed document. Do not use the separate precinct captains file.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: id-county-notices
   kind: crawl_host
   name: 'Idaho county election calendars and notices'
@@ -13828,6 +13863,24 @@
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
+- id: nc-sl2026-41-salaries
+  kind: crawl_host
+  name: 'North Carolina Session Law 2026-41, FY2027 judicial and clerk salary schedules'
+  publisher: 'North Carolina General Assembly'
+  url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf
+  terms_url: https://www.ncleg.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public session law, sections 41.6 and 41.7, quoted with a link to the General Assembly.'
+  licence_spdx: null
+  attribution: 'North Carolina General Assembly'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NC
+  owner_item: nc-sl2026-41-salaries
+  notes: 'The automated run had a network error without an HTTP status on December 20, 2026. The local fetcher received HTTP 200 for the same PDF and verified the three salary quotes against its text layer. Only this exact indexed edition is eligible.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: mo-register-elected-salaries
   owner_item: mo-register-elected-salaries
   kind: crawl_host
@@ -13877,6 +13930,23 @@
   ci_status: unknown
   notes: 'Serves the circuit and appellate district county list (file.jsp?id=281), the Supreme Court and Court of Appeals roster pages (page.jsp?id=2032, page.jsp?id=1753) and the other court pages the Missouri template cites (page.jsp, file.jsp). robots.txt (200, read 2026-12-07 and 2026-12-10): the * group disallows Case.net and a few pages, none of them cited; its comment block reads "Access to any Missouri judicial website, including but not limited to Case.net, by a site data scraper or any similar software intended to discover and extract data from a website through automated, repetitive querying for the purpose of collecting such data is expressly prohibited." The pipeline makes one conditional request of each cited page a day. Terms page not read.'
   hosts: [www.courts.mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-dor-candidate-affidavit
+  kind: crawl_host
+  name: 'Missouri Department of Revenue candidate affidavit'
+  publisher: 'Missouri Department of Revenue'
+  url: https://dor.mo.gov/forms/5120.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, official blank Form 5120 for candidates under RSMo 115.306.2(2), linked to the publisher.'
+  licence_spdx: null
+  attribution: 'Missouri Department of Revenue'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Public blank only. The direct PDF returned 200 without a redirect on 2026-12-20. The candidate information page challenged a separate request. No field map, candidate submission, account or electronic filing portal. Terms page not read.'
+  hosts: [dor.mo.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -14094,7 +14164,7 @@
   url: https://data.cityofnewyork.us/resource/wwxk-38u4.json
   terms_url: https://www.nyc.gov/opendata/get-started/FAQs
   terms_read_on: 2026-12-20
-  basis: 'NYC Open Data permits unrestricted use. Read only the public election district codes, which combine Assembly and Election District numbers.'
+  basis: 'NYC Open Data permits unrestricted use. Read the public election district codes, which combine Assembly and Election District numbers. An explicit district review also reads the corresponding public polygons.'
   licence_spdx: null
   attribution: 'New York City Department of City Planning'
   robots_checked_on: 2026-12-20
@@ -14363,6 +14433,29 @@
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
   owner_item: in-gateway-compensation
+
+- id: ia-isac-elected-salaries
+  kind: dataset
+  name: 'ISAC Salary Survey, All Elected Officials, FY2027'
+  publisher: 'Iowa State Association of Counties'
+  url: https://ss.iowacounties.org/
+  terms_url: https://www.iowacounties.org/member-resources/salary-survey/
+  terms_read_on: 2026-12-20
+  basis: 'The public survey page and its export page state no terms restricting access or use. Cite only county-reported position rates with attribution and a link to the report selector.'
+  licence_spdx: null
+  attribution: 'Iowa State Association of Counties, Salary Survey'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  notes: 'All Counties, FY2027, Elected Officials, All Elected Officials, Download report to Excel. Read December 20, 2026 through the public form, 99 county rows plus Total, Average and Median. Iowa Code 331.907(1)–(2) identifies annual salaries and July 1 effective dates (https://www.legis.iowa.gov/docs/code/331.907.pdf). The ISAC Salary Survey Tool description identifies voluntary county submissions (https://www.iowacounties.org/wp-content/uploads/2016/05/65812_IACty-May2016_SP-OPT.pdf#page=14). Only single full-time offices, no separately reported stipends, supervisor groups, officer names or summary rows. No assumptions for merged offices (Iowa Code 331.610).'
+  cadence: monthly
+  fetch_class: adapter
+  fields:
+    [County, County Attorney, County Auditor, County Recorder, County Sheriff, County Treasurer]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: fl-edr-county-salaries
   kind: dataset
@@ -17103,6 +17196,57 @@
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
   fetch_class: crawl
+
+- id: vt-sos-selectboard
+  kind: crawl_host
+  name: 'Vermont Selectboard Members'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/town_meeting_local_elections/selectboardinformation.pdf
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The state portal policies do not restrict automated reading or reuse of these office facts. Retain no contact details.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  notes: 'The June 5, 2026 list linked by https://sos.vermont.gov/elections/election-info-resources/town-meeting-local-elections. Withhold larger boards, cities, incomplete groups and uncertain roles. Review changed files before reuse and stop before the 2027 annual meetings. No mode of selection or personal term dates inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-sos-town-clerks
+  kind: crawl_host
+  name: 'Vermont Town Clerks'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_clerk_contact_information.xlsx
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The state portal policies do not restrict automated reading or reuse of these office facts. Retain no contact details.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  notes: 'The June 12, 2026 register linked by https://sos.vermont.gov/elections/town-clerks. Accept explicit Town Clerk titles only. Review changed files before reuse and stop before the 2027 annual meetings. No mode of selection or personal term dates inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-sos-town-treasurers
+  kind: crawl_host
+  name: 'Vermont Town Treasurers'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_treasurer_contact_information.xlsx
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The state portal policies do not restrict automated reading or reuse of these office facts. Retain no contact details.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  notes: 'The June 12, 2026 register linked by https://sos.vermont.gov/elections/town-clerks. Require explicit Treasurer title and confirm the town and county in the clerk register. Review changed files before reuse and stop before the 2027 annual meetings. No mode of selection or personal term dates inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: vt-finance-calendar
   kind: crawl_host
@@ -28253,6 +28397,40 @@
   hosts: [municodemeetings.com, meetings.municode.com]
   forbidden: true
 
+- id: ca-cssa-sheriffs
+  kind: crawl_host
+  name: 'California Sheriffs Directory'
+  publisher: 'California State Sheriffs’ Association'
+  url: https://www.calsheriffs.org/sheriffs-directory/
+  terms_url: https://www.calsheriffs.org/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the statewide association. No restriction on reading these facts found on the directory or in its privacy policy.'
+  licence_spdx: null
+  attribution: 'California State Sheriffs’ Association'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  notes: 'The county map and visible cards are one source. Use exact ID and name agreement on the dated page. No office address, contact information, photo, or term inference. Hold counties with unresolved transitions.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-boe-assessors
+  kind: crawl_host
+  name: 'County Contacts, Assessors'
+  publisher: 'California State Board of Equalization'
+  url: https://www.boe.ca.gov/proptaxes/countycontacts.htm
+  terms_url: https://www.boe.ca.gov/info/conditofuse.htm
+  terms_read_on: 2026-12-20
+  basis: 'The Board describes its website information as generally public domain. Only current office and name facts from the Board’s county table.'
+  licence_spdx: null
+  attribution: 'California State Board of Equalization'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  notes: 'Observe only the dated Assessor column. Exclude combined titles marked by footnotes. Do not retain contacts or infer term dates. Stop before the January 2027 transition.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ca-roster
   kind: crawl_host
   name: 'California Roster'
@@ -28323,6 +28501,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: pa-allegheny-democratic-committee
+  kind: crawl_host
+  name: 'Committee Directory'
+  publisher: 'Allegheny County Democratic Committee'
+  url: https://www.alleghenydems.com/committee-directory
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'Public committee directory linked from the party website. No terms restricting collection of public office facts found. Read the public listing in memory and attribute membership to the committee. Never use the member portal or retain contact data.'
+  licence_spdx: null
+  attribution: 'Allegheny County Democratic Committee'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'Use only dated precinct member entries, excluding officer groups and ambiguous names. Rule III §1 linked at https://www.alleghenydems.com/committee-members and the county 2026 primary export establish seat counts. The page and bylaws disagree on election frequency. No individual term, election method or gender inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-philadelphia-current-committee
   kind: crawl_host
   name: 'Current Committee People'
@@ -28354,6 +28549,40 @@
   ci_status: unknown
   state: PA
   notes: 'On 2026-12-20 the visible statewide report link offered a same-origin WebForms download (ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel). The browser submits the displayed action and reads the XLS in memory only. A job without a browser defers this read. DCED reports nightly updates of annual filings. Keep only dated second-class township and borough office evidence. Withhold tax collectors in Indiana County and Lycoming County and Lycoming supervisor and auditor groups pending review of county report conflicts. No contact or sex fields are retained (D-084). A county-only review can still request the CSV.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-vsa-sheriffs
+  kind: crawl_host
+  name: 'Virginia Sheriffs’ Directory'
+  publisher: 'Virginia Sheriffs’ Association'
+  url: https://vasheriff.org/va-sheriffs-directory/
+  terms_url: https://vasheriff.org/about-vsa/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the statewide association. Its directory and privacy statement contain no restriction on reading these facts.'
+  licence_spdx: null
+  attribution: 'Virginia Sheriffs’ Association'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VA
+  notes: 'Require agreement between the current public directory and its dated PDF, counted as one source. Only exact localities, with the party marker printed beside a serving sheriff. Took office is retained as evidence only and does not establish the present term. No contacts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-circuit-directory
+  kind: crawl_host
+  name: 'Circuit Courts Directory'
+  publisher: 'Virginia Judicial System, Office of the Executive Secretary'
+  url: https://www.vacourts.gov/static/directories/circ.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Current public office facts in the official court directory. No terms link found on the directory or homepage.'
+  licence_spdx: null
+  attribution: 'Virginia Judicial System, Office of the Executive Secretary'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VA
+  notes: 'Read the explicit clerk only in the same row as a separately established circuit court. Exclude shared and ambiguous jurisdictions under Virginia Code sections 17.1-500 and 24.2-217. Preserve the report date across pages. Omit contacts and never infer a term.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -29178,6 +29407,41 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: or-multnomah-precincts
+  kind: dataset
+  name: Multnomah County Elections precinct splits, October 2026
+  publisher: Multnomah County
+  url: https://services5.arcgis.com/x7DNZL1YqNQVNykA/arcgis/rest/services/Elections_PrecinctSplits_2024/FeatureServer/0
+  terms_url: https://multco.us/services/gis-services-developers-and-arcgis-software-users
+  terms_read_on: 2026-12-20
+  basis: 'Public election boundaries published by the county in its interactive precinct map. The county GIS disclaimer limits accuracy assurances. The public layer has no additional license terms or copyright notice. Attribute the county and the map vintage.'
+  licence_spdx: null
+  attribution: Multnomah County Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OR
+  notes: 'Follow the October 2026 interactive map at https://multco.us/info/maps-and-data-multnomah-county-elections to the Precincts layer. Reviewed edition dated October 27, 2026. Dissolve all 300 component polygons by Precinct, including disconnected split parts. Reject changes until reviewed. The older 2022 map service omits three current precincts.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-multnomah-pcp
+  kind: crawl_host
+  name: Precinct Committeeperson List
+  publisher: Multnomah County Elections
+  url: https://multco.us/info/political-parties-and-precinct-committee-information
+  terms_url: https://multco.us/info/privacy-policy
+  terms_read_on: 2026-12-20
+  basis: 'The Elections Division publishes these appointed and elected party officeholders for the public. The county privacy policy addresses personal information. No restriction found on using the public office facts. Extract only names, roles and supporting precinct and date evidence. Never retain voter identifiers, addresses or contact fields.'
+  licence_spdx: null
+  attribution: Multnomah County Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OR
+  notes: 'Read the live 2026-2028 elected and appointed section weekly. Require both dated November 17 reports unchanged and consistent with the May allocations. Process the public reports only in memory. No registration data, filing lists or election results used.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: or-multco
   kind: crawl_host
   name: 'Multnomah County elections pages'
@@ -29279,6 +29543,22 @@
   ci_status: unknown
   state: OR
   notes: 'Serves the copy of the County, City, and District Candidate Manual (Rev. 11/2025) a special-district fixture cites. robots.txt of www.staytonoregon.gov answered 404 on 2026-12-14. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-lbb-judiciary
+  kind: crawl_host
+  name: 'Financing the Judiciary in Texas'
+  publisher: 'Texas Legislative Budget Board'
+  url: https://www.lbb.texas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, short extracts of official state compensation schedules with a link to the source.'
+  licence_spdx: null
+  attribution: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, September 2026'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Figure 34 of the September 2026 primer (ID 9394) lists the 2026–27 prosecutor salary tiers. The official publication index links the PDF. No terms link found there on 2026-12-20. Robots allowed the report path.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -31912,18 +32192,18 @@
 
 - id: ak-akleg
   kind: crawl_host
-  name: 'Alaska Statutes'
+  name: 'Alaska Statutes and legislative documents'
   publisher: 'Alaska State Legislature'
   url: https://www.akleg.gov/basis/statutes.asp
   terms_url: null
   terms_read_on: null
-  basis: 'Public statute text, quoted with a link to the page.'
+  basis: 'Public Alaska statutes and compensation commission reports, quoted with attribution and a direct link.'
   licence_spdx: null
   attribution: 'Alaska State Legislature'
   robots_checked_on: 2026-11-29
   ci_status: unknown
   state: AK
-  notes: "Serves the Alaska Statutes (/basis/statutes.asp?media=print&secStart=<section>&secEnd=<section>) that the Alaska template, rules module and fixtures cite. robots.txt: User-agent: * with Allow: / (and Content-Signal: search=yes,ai-train=no,use=reference). The research tool was answered 403 on 2026-11-29; the owner's machine was answered 200. Terms page not read."
+  notes: "Includes the January 2025 State Officers Compensation Commission report at /basis/get_documents.asp?docid=2002&session=34. The annual salary is confirmed in item 9 of https://www.legfin.akleg.gov/CCBooks/LY2023/LEG-Book.pdf. Both PDFs were read on 2026-12-20. The proposed automatic adjustments were disapproved (SB 87), as reported at https://doa.alaska.gov/dop/fileadmin/socc/pdf/2026/2026SOCCStatusReportNovember15.pdf. Serves the Alaska Statutes (/basis/statutes.asp?media=print&secStart=<section>&secEnd=<section>) that the Alaska template, rules module and fixtures cite. robots.txt: User-agent: * with Allow: / (and Content-Signal: search=yes,ai-train=no,use=reference). The research tool was answered 403 on 2026-11-29; the owner's machine was answered 200. Terms page not read."
   hosts: [www.akleg.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -33645,3 +33925,38 @@
   hosts: [maps.laramiecounty.com]
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: sc-ac-counties
+  kind: crawl_host
+  name: '2026 Directory of County Officials and current county directories'
+  publisher: 'South Carolina Association of Counties'
+  url: https://www.sccounties.org/publications/directory-county-officials
+  terms_url: https://www.sccounties.org/privacy-policy
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only, linked to the county page and the dated association directory. No restriction on reading these facts found in the privacy policy. The association retains copyright in the directory.'
+  licence_spdx: null
+  attribution: 'South Carolina Association of Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Require exact office and name agreement between the March 26 print edition and the live county page. Treat as one source and stop before 2027. No contact data or inferred service dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-sda-transparency
+  kind: crawl_host
+  name: 'Colorado special district public transparency notices'
+  publisher: 'Special District Association of Colorado, for the filing districts'
+  url: https://www.sdaco.org/find-your-district
+  terms_url: https://www.sdaco.org/privacy-policy
+  terms_read_on: 2026-12-20
+  basis: 'Districts publish these reports for public inspection under C.R.S. 32-1-809. The public notices and posted privacy policy disclose no restriction on reporting public office facts. Only the dated government facts are used.'
+  licence_spdx: null
+  attribution: 'Individual special district, through the Special District Association of Colorado'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CO
+  notes: 'Public notices only. Require a named active district with one matching elected board, county, notice date, regular election date and board size. Never save contact, tax, payment or meeting details. A page heading or list position is not a seat number. Weekly rotation with per-notice timestamps and incremental checkpoints.'
+  hosts: [www.sdaco.org]
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

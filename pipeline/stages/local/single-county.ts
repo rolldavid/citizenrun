@@ -1,0 +1,197 @@
+import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import {
+  GA_SHERIFFS,
+  gaCurrent,
+  gaSheriff,
+} from '../../sources/state-local-rosters/ga-sheriffs.ts';
+import { GA_CLERKS, gaClerk, gaClerkParty } from '../../sources/state-local-rosters/ga-clerks.ts';
+import {
+  caCountySources,
+  caCountyFact,
+  caCountyPeriod,
+} from '../../sources/state-local-rosters/ca-county.ts';
+import {
+  VA_CIRCUIT,
+  vaCircuitFact,
+  vaCircuitPeriod,
+} from '../../sources/state-local-rosters/va-circuit.ts';
+import {
+  VA_SHERIFFS,
+  vaSheriffFact,
+  vaSheriffPeriod,
+} from '../../sources/state-local-rosters/va-sheriffs.ts';
+import { SC_DIRECTORY, scRule } from '../../sources/state-local-rosters/sc-county.ts';
+import type { DirectoryRow } from '../../sources/state-local-rosters/types.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import type { DirectoryHolder } from './state.ts';
+
+// Single-seat county offices where the public directory states the current
+// holder but does not establish individual term dates. Rebuild each observation from
+// its source-specific quote before joining on county name, GEOID and office.
+const rules = [
+  {
+    key: GA_SHERIFFS.key,
+    template: 'sheriff',
+    type: 'sheriff',
+    period: gaCurrent,
+    fact: gaSheriff,
+  },
+  {
+    key: GA_CLERKS.key,
+    template: 'clerk-of-superior-court',
+    type: 'county-row-other',
+    period: gaCurrent,
+    fact: gaClerk,
+  },
+  {
+    key: VA_CIRCUIT.key,
+    template: 'county-clerk-of-circuit-court',
+    type: 'county-row-other',
+    period: vaCircuitPeriod,
+    fact: vaCircuitFact,
+  },
+  {
+    key: VA_SHERIFFS.key,
+    template: 'county-sheriff',
+    type: 'sheriff',
+    period: vaSheriffPeriod,
+    fact: vaSheriffFact,
+  },
+  ...caCountySources.map((s) => ({
+    ...s,
+    period: (day: string) => caCountyPeriod(s, day),
+    fact: (parts: readonly string[], day: string) => caCountyFact(s, parts, day),
+  })),
+];
+const known = new Map(rules.map((s) => [s.key, s]));
+export const singleCountySource = (key: string) => key === SC_DIRECTORY.key || known.has(key);
+
+export function singleCountyParty(row: DirectoryRow): 'democratic' | 'republican' | null {
+  if (row.directory === GA_CLERKS.key) return gaClerkParty(row.party);
+  if (row.directory === VA_SHERIFFS.key)
+    return row.party === 'D' ? 'democratic' : row.party === 'R' ? 'republican' : null;
+  return null;
+}
+
+export function singleCountySeats(input: {
+  readonly today: string;
+  readonly rows: readonly DirectoryHolder[];
+  readonly units: readonly BJurisdiction[];
+  readonly refs?: readonly OfficeRefRow[];
+  readonly records?: ReadonlyMap<
+    string,
+    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
+  >;
+}) {
+  const result = new Map<
+    DirectoryHolder,
+    { unit: string; slug: string; party?: 'democratic' | 'republican' }
+  >();
+  if (!input.refs || !input.records) return result;
+  const units = new Map<string, string | null>();
+  for (const unit of input.units) {
+    if ((unit.kind !== 'county' && unit.kind !== 'city') || unit.census_active !== true) continue;
+    const key = unit.state + '|' + unit.kind + '|' + unit.name;
+    units.set(key, units.has(key) ? null : unit.source_key);
+  }
+  const refs = new Map<string, OfficeRefRow | null>();
+  for (const ref of input.refs) {
+    if (
+      !ref.template_key ||
+      (ref.jurisdiction_kind !== 'county' && ref.jurisdiction_kind !== 'city')
+    )
+      continue;
+    const id = ref.jurisdiction_key + '|' + ref.template_key;
+    refs.set(id, refs.has(id) ? null : ref);
+  }
+  const unique = new Map<string, DirectoryHolder | null>();
+  for (const r of input.rows) {
+    if (!singleCountySource(r.directory)) continue;
+    const id =
+      r.directory +
+      '|' +
+      r.unit_name +
+      (r.directory === SC_DIRECTORY.key ? '|' + (r.office_title ?? '') : '');
+    unique.set(id, unique.has(id) ? null : r);
+  }
+  for (const row of unique.values()) {
+    if (!row?.name || !row.office_title) continue;
+    const rule =
+      row.directory === SC_DIRECTORY.key ? scRule(row.office_title) : known.get(row.directory);
+    if (!rule || !rule.period(input.today)) continue;
+    const fact = rule.fact(row.quote.split(' … '), row.read_on);
+    if (
+      !fact ||
+      row.unit_kind !== fact.row.unit.kind ||
+      (row.directory === VA_CIRCUIT.key &&
+        (!row.as_of || Date.parse(input.today) - Date.parse(row.as_of) > 7 * 86400000)) ||
+      (row.directory === VA_SHERIFFS.key &&
+        (!row.as_of || Date.parse(input.today) - Date.parse(row.as_of) > 60 * 86400000)) ||
+      row.unit_name !== fact.row.unit.name ||
+      row.office_title !== fact.row.officeTitle ||
+      row.source_url !== fact.row.sourceUrl ||
+      row.body_size !== null ||
+      row.meeting_schedule !== null ||
+      row.unit_site !== null ||
+      row.body_page !== null ||
+      row.term_years !== null ||
+      row.council_term !== undefined ||
+      row.roster_party !== (singleCountyParty(fact.row) ?? undefined) ||
+      row.as_of !== (fact.row.asOf ?? undefined) ||
+      row.role !== null ||
+      row.body_name !== null ||
+      row.term_start !== null ||
+      row.term_end !== null ||
+      row.saved_at !== undefined ||
+      row.seat !== null ||
+      !rule.period(row.read_on) ||
+      row.read_on > input.today ||
+      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+    )
+      continue;
+    const h = fact.holder;
+    if (
+      h.full !== row.name ||
+      h.first !== row.first ||
+      h.last !== row.last ||
+      h.middle !== row.middle ||
+      h.suffix !== row.suffix
+    )
+      continue;
+    // Only the Virginia directories also identify independent
+    // cities by both county-equivalent code and place boundary.
+    const place = 'place' in fact && typeof fact.place === 'string' ? fact.place : undefined;
+    const kind = place ? 'city' : 'county';
+    if (
+      row.unit_kind !== kind ||
+      (place && row.directory !== VA_CIRCUIT.key && row.directory !== VA_SHERIFFS.key)
+    )
+      continue;
+    const unit = units.get(fact.row.unit.state + '|' + kind + '|' + fact.row.unit.name);
+    if (!unit) continue;
+    const template = place ? rule.template.replace(/^county-/u, 'city-') : rule.template;
+    const ref = refs.get(unit + '|' + template);
+    const boundary = place ? 'tiger:place:' + place : 'tiger:county:' + fact.fips;
+    if (
+      !ref ||
+      ref.origin !== 's04-expand' ||
+      ref.jurisdiction_kind !== kind ||
+      ref.office_type_id !== rule.type ||
+      ref.county_geoid !== fact.fips ||
+      ref.district_key !== boundary ||
+      ref.seats !== 1
+    )
+      continue;
+    const office = input.records.get(ref.slug);
+    if (
+      office &&
+      !office.placeholder &&
+      office.title === fact.row.unit.name + ' ' + row.office_title &&
+      office.district_key === boundary
+    ) {
+      const party = office.partisan === true ? row.roster_party : null;
+      result.set(row, { unit, slug: ref.slug, ...(party ? { party } : {}) });
+    }
+  }
+  return result;
+}

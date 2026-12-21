@@ -138,6 +138,8 @@ export const BodyTrySchema = z.strictObject({
   found_via: z.enum(BODY_FOUND_VIA),
   url: SafeUrlSchema,
   result: z.enum(TRY_RESULTS),
+  // A rejected page already checked with the reconciled district names.
+  school_names: z.literal('district-v1').optional(),
 });
 export type BodyTry = z.infer<typeof BodyTrySchema>;
 
@@ -513,6 +515,54 @@ function namingTexts(html: string) {
   return { texts, ownerCount };
 }
 
+// A directory's abbreviation is usable only when spelling it out gives
+// the independently joined Census name. Keep every qualifier and number.
+// No city, elementary school or subsidiary name is a district alias.
+function schoolAliases(unitName: string, agencyName: string): ReadonlySet<string> {
+  const census = normalise(unitName).trim(),
+    agency = normalise(agencyName).trim();
+  const expanded = agency
+    .replace(/\btwp\b/g, 'township')
+    .replace(/\bco\b/g, 'county')
+    .replace(/\bcomm school district\b/, 'community school district')
+    .replace(/\bs d\b/, 'school district')
+    .replace(/\bccsd\b/, 'community consolidated school district')
+    .replace(/\bcusd\b/, 'community unit school district')
+    .replace(/\bchsd\b/, 'community high school district')
+    .replace(/\bhsd\b/, 'high school district')
+    .replace(/\besd\b/, 'elementary school district')
+    .replace(/\bisd\b/, 'independent school district')
+    .replace(/\bsd\b/, 'school district')
+    .replace(/\bsch dist\b/, 'school district');
+  const names = new Set<string>();
+  if (
+    (expanded !== census && expanded + ' school district' !== census) ||
+    !/^[a-z0-9 ].+ school district(?: \d+[a-z]?)?$/.test(census)
+  )
+    return names;
+  names.add(census);
+  if (/\b(?:ccsd|cusd|chsd|hsd|esd|sd)\b/.test(agency)) names.add(agency);
+  // "Local Schools" and "Local School District" retain the local
+  // qualifier. Do not turn a specific district into "Town Schools".
+  if (
+    / (?:local|city|exempted village|central|area|union free|community|public|[rc] [ivx0-9]+) school district$/.test(
+      census,
+    )
+  ) {
+    names.add(census.replace(/ school district$/, ' schools'));
+  }
+  if (/ school district \d+[a-z]?$/.test(census)) {
+    names.add(census.replace(' school district ', ' school district no '));
+  }
+  // An exact agency title and its customary suffixes already passed
+  // the old owner check. Do not retry when there is no new evidence.
+  if (/\b(?:school|schools|district|isd|usd|education|academy|board)\b/.test(agency))
+    names.delete(agency);
+  names.delete(agency + ' school district');
+  names.delete(agency + ' public schools');
+  return names;
+}
+
 const HOST_NAME = /\b[a-z0-9][a-z0-9.-]*\.(?:com|org|net|gov|us|info|biz|edu|io|co)\b/gi;
 
 /** True when the page's title, site name, headings, logo, header or footer name the unit. */
@@ -528,18 +578,29 @@ export function namesUnit(
   if (rule.core.length < 3 && !agency) return false;
   const core = ` ${rule.core} `;
   const { texts, ownerCount } = namingTexts(html);
+  const aliases = requireSchoolName && agency ? schoolAliases(unit.name, agency) : null;
+  if (aliases?.size) {
+    // A conflicting number in any ownership field defeats that exact join.
+    const number = / school district (\d+[a-z]?)$/.exec(normalise(unit.name).trim())?.[1];
+    const numbered = /\b(?:district|[a-z]{0,3}sd) (?:no |number )?(\d+[a-z]?)\b/g;
+    for (const field of texts.slice(0, ownerCount)) {
+      for (const match of normalise(field).matchAll(numbered))
+        if (match[1] !== number) return false;
+    }
+  }
   return texts.some((text, index) => {
     // A host name is not a name: a parked domain's page repeats the domain it sits on.
     const value = normalise(text.replace(HOST_NAME, ' '));
+    const title = value
+      .trim()
+      .replace(/^(?:home|welcome to) /, '')
+      .replace(/ home$/, '');
+    if (index < ownerCount && aliases?.has(title)) return true;
     if (rule.needs !== null && !rule.needs.test(value)) return false;
     if (!requireSchoolName && rule.core.length >= 3 && value.includes(core)) return true;
     // Match the full agency name, including every district number. An
     // incidental mention, a different district or a single school isn't enough.
     if (!agency || index >= ownerCount) return false;
-    const title = value
-      .trim()
-      .replace(/^(?:home|welcome to) /, '')
-      .replace(/ home$/, '');
     return (
       title === agency ||
       title === agency + ' school district' ||
@@ -1080,7 +1141,14 @@ export async function discoverUnit(
   const tried: BodyTry[] = [];
   const note = (candidate: SiteCandidate, result: TryResult) => {
     if (tried.length < TRIES_MAX)
-      tried.push({ found_via: candidate.found_via, url: candidate.url, result });
+      tried.push({
+        found_via: candidate.found_via,
+        url: candidate.url,
+        result,
+        ...(candidate.found_via === 'nces' && result === 'not_unit'
+          ? { school_names: 'district-v1' as const }
+          : {}),
+      });
   };
   let forbiddenSeen: BodyPlatform | null = null;
   for (const candidate of unit.candidates) {
@@ -1278,12 +1346,11 @@ function ageDays(today: string, day: string): number {
 }
 
 /**
- * A recent failure at another address is not an attempt at a newly
- * identified district site. Never refresh that prior address here. Keep
- * refused/held sites, challenges, ambiguous histories and domain aliases
- * on the normal cycle. A saturated try log cannot establish a first visit.
+ * A district site can receive a first visit or a single identity recheck
+ * after the name rule changes. Keep refusals, challenges, conflicting
+ * addresses and saturated try logs on the normal cycle.
  */
-function newSchoolSite(unit: BodyUnit, before: BodyUnitRow): BodyUnit | null {
+function newSchoolSite(unit: BodyUnit, before: BodyUnitRow, retry: boolean): BodyUnit | null {
   const site = unit.school;
   if (
     !site ||
@@ -1297,7 +1364,20 @@ function newSchoolSite(unit: BodyUnit, before: BodyUnitRow): BodyUnit | null {
     return null;
   const candidate = unit.candidates.find((c) => c.found_via === 'nces' && c.url === site.url);
   if (!candidate) return null;
+  const previous = before.tried.filter((t) => t.found_via === 'nces');
+  const rejected = previous[0];
+  if (
+    retry &&
+    (!rejected ||
+      previous.length !== 1 ||
+      rejected.result !== 'not_unit' ||
+      rejected.school_names !== undefined ||
+      rejected.url !== site.url ||
+      !schoolAliases(unit.name, site.name).size)
+  )
+    return null;
   for (const attempt of before.tried) {
+    if (retry && attempt === rejected) continue;
     if (
       attempt.found_via === 'nces' ||
       !['not_unit', 'not_html', 'unreachable'].includes(attempt.result)
@@ -1311,14 +1391,14 @@ function newSchoolSite(unit: BodyUnit, before: BodyUnitRow): BodyUnit | null {
     )
       return null;
   }
-  // Neither a previous candidate nor its ancillary pages can be revisited.
+  // Never revisit another source or follow one of its ancillary links.
   return { ...unit, candidates: [{ url: site.url, found_via: 'nces' }], legistarPages: [] };
 }
 
 /**
  * The state's bodies and unit rows. A unit with a verified entry is not read. A unit read within
  * `refreshDays` with a lasting outcome keeps its previous rows except that a missing school
- * site can gain a single first visit to a distinct CCD host. The others are read, those never
+ * site can gain a first visit or qualify for a one-time name recheck. The others are read, those never
  * read first. Each tier alternates evidence gaps with population order. Deferred units and units
  * left unread by the time budget keep their previous rows when available.
  */
@@ -1359,16 +1439,22 @@ export async function discoverBodies(
   const supplement = new Map<string, BodyUnitRow>();
   // A district site may have been tried for a different unit, especially
   // on a shared county site. Never schedule that host as a new visit.
-  const recentHosts = new Set<string>();
+  const recentHosts = new Map<string, string | null>();
+  const markHost = (url: string, owner: string) => {
+    const host = schoolHost(url);
+    if (!recentHosts.has(host)) recentHosts.set(host, owner);
+    else if (recentHosts.get(host) !== owner) recentHosts.set(host, null);
+  };
+  const rechecked = new Set<string>();
   for (const row of opts.previous.units) {
     if (row.read_on !== null && ageDays(ctx.today, row.read_on) > opts.refreshDays) continue;
-    for (const attempt of row.tried) recentHosts.add(schoolHost(attempt.url));
+    for (const attempt of row.tried) markHost(attempt.url, row.unit_key);
   }
   for (const body of opts.previous.bodies) {
     if (ageDays(ctx.today, body.read_on) > opts.refreshDays) continue;
-    recentHosts.add(schoolHost(body.site));
-    if (body.terms.url) recentHosts.add(schoolHost(body.terms.url));
-    for (const page of body.pages) recentHosts.add(schoolHost(page.url));
+    markHost(body.site, body.unit_key);
+    if (body.terms.url) markHost(body.terms.url, body.unit_key);
+    for (const page of body.pages) markHost(page.url, body.unit_key);
   }
   for (const unit of units) {
     if (opts.registers.verifiedUnits.has(unit.key)) {
@@ -1397,15 +1483,17 @@ export async function discoverBodies(
       !(before.outcome === 'no_site' && before.tried.length === 0 && unit.candidates.length > 0) &&
       ageDays(ctx.today, before.read_on) <= opts.refreshDays;
     if (lasting) {
+      const owner = unit.school ? recentHosts.get(unit.school.host) : undefined;
       const firstSite =
         unit.school &&
-        !recentHosts.has(unit.school.host) &&
+        (owner === undefined || owner === unit.key) &&
         !previousBody.has(unit.key) &&
         before.read_on !== null &&
         before.read_on <= ctx.today
-          ? newSchoolSite(unit, before)
+          ? newSchoolSite(unit, before, owner === unit.key)
           : null;
       if (firstSite) {
+        if (owner === unit.key) rechecked.add(unit.key);
         supplement.set(unit.key, before);
         due.push(firstSite);
       } else keep(unit, 'not_reached');
@@ -1432,7 +1520,8 @@ export async function discoverBodies(
       });
   let read = 0;
   let priorityRead = 0;
-  let schoolSitesRead = 0;
+  let schoolSitesRead = 0,
+    schoolNameRechecks = 0;
   await pool(scheduled, opts.unitsInFlight, async (unit) => {
     if (stopAt !== null && opts.clock() >= stopAt) {
       keep(unit, 'not_reached');
@@ -1451,7 +1540,8 @@ export async function discoverBodies(
       return;
     }
     if (earlier) {
-      schoolSitesRead++;
+      if (rechecked.has(unit.key)) schoolNameRechecks++;
+      else schoolSitesRead++;
       // read_on is the day the unit was last checked. The older attempts
       // remain in the history so even a negative result is not re-requested.
       results.set(unit.key, {
@@ -1465,7 +1555,9 @@ export async function discoverBodies(
     } else results.set(unit.key, result);
   });
   ctx.log.info('bodies.priority', {
-    new_school_sites_due: supplement.size,
+    school_name_rechecks_due: rechecked.size,
+    school_name_rechecks: schoolNameRechecks,
+    new_school_sites_due: supplement.size - rechecked.size,
     new_school_sites_checked: schoolSitesRead,
     state,
     requested: ranks.size,

@@ -1,0 +1,196 @@
+import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { vtBooks, vtMember, vtPeriod } from '../../sources/state-local-rosters/vt-towns.ts';
+import type { RosterHolding } from '../s09-local.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
+
+const counties = [
+  'Addison',
+  'Bennington',
+  'Caledonia',
+  'Chittenden',
+  'Essex',
+  'Franklin',
+  'Grand Isle',
+  'Lamoille',
+  'Orange',
+  'Orleans',
+  'Rutland',
+  'Washington',
+  'Windham',
+  'Windsor',
+];
+// Vermont's town lists use the town alone (selectboard) or county and
+// town (officers). Cities, villages and ambiguous town names never join.
+export function vtHoldings(input: {
+  read: RosterRead<StoredDirectories>;
+  today: string;
+  units: readonly BJurisdiction[];
+  refs: readonly OfficeRefRow[];
+  records: ReadonlyMap<string, BOffice>;
+  blocked: ReadonlySet<string>;
+}): RosterHolding[] {
+  const { read, today } = input;
+  if (
+    read.state !== 'VT' ||
+    read.source !== 'directories' ||
+    !vtPeriod(today) ||
+    read.read_at.slice(0, 10) > today
+  )
+    return [];
+  const towns = new Map<string, BJurisdiction | null>();
+  for (const u of input.units)
+    if (u.state === 'VT' && u.kind === 'township') towns.set(u.name, towns.has(u.name) ? null : u);
+  const out: RosterHolding[] = [];
+  for (const book of vtBooks) {
+    const at = read.payload.attempted_at?.[book.key] ?? read.read_at;
+    const day = at.slice(0, 10);
+    if (
+      read.payload.outcomes[book.key] !== 'ok' ||
+      !vtPeriod(day) ||
+      day > today ||
+      !(Date.parse(at) <= Date.parse(read.read_at)) ||
+      !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)
+    )
+      continue;
+    const groups = new Map<string, DirectoryHolder[]>();
+    for (const row of read.payload.rows) {
+      if (row.directory !== book.key) continue;
+      const group = groups.get(row.unit_name) ?? [];
+      group.push(row);
+      groups.set(row.unit_name, group);
+    }
+    const board = book.role === 'Selectboard';
+    const size = board ? 3 : 1;
+    const officeType = board ? 'township-board' : 'township-officer';
+    for (const [town, rows] of groups) {
+      const u = towns.get(town + ' town');
+      if (
+        !u?.census_active ||
+        rows.length !== size ||
+        input.units.filter((x) => x.source_key === u.source_key).length !== 1
+      )
+        continue;
+      const refs = input.refs.filter(
+        (r) =>
+          r.jurisdiction_key === u.source_key &&
+          r.office_type_id === officeType &&
+          r.template_key?.startsWith('town-' + book.template + '-'),
+      );
+      const ref = refs[0];
+      if (
+        refs.length !== 1 ||
+        !ref ||
+        ref.origin !== 's04-expand' ||
+        ref.jurisdiction_kind !== 'township' ||
+        ref.party !== null ||
+        ref.stagger_group !== null ||
+        ref.schedule !== 'vt_muni_town_meeting' ||
+        !ref.county_geoid ||
+        !/^tiger:cousub:50\d{8}$/.test(ref.district_key) ||
+        !ref.district_key.startsWith('tiger:cousub:' + ref.county_geoid) ||
+        ref.seats !== size ||
+        ref.template_seats !== size ||
+        ref.body_size !== (board ? 3 : null) ||
+        input.blocked.has(ref.slug)
+      )
+        continue;
+      const method =
+        ref.track_set === 'vt_muni_floor'
+          ? 'floor'
+          : ref.track_set === 'vt_muni_australian'
+            ? 'australian'
+            : null;
+      if (!method || !ref.template_key?.startsWith('town-' + book.template + '-' + method + '-'))
+        continue;
+      const o = input.records.get(ref.slug);
+      if (
+        !o ||
+        o.placeholder ||
+        o.slug !== ref.slug ||
+        o.source_key !== ref.slug ||
+        o.office_type_id !== officeType ||
+        o.district_key !== ref.district_key ||
+        o.jurisdiction_key !== u.source_key ||
+        o.seats !== size ||
+        o.body_size !== ref.body_size ||
+        o.title !== book.title + ', ' + u.name
+      )
+        continue;
+      const county = counties[(Number(ref.county_geoid.slice(2)) - 1) / 2];
+      if (!county) continue;
+      // The treasurer sheet does not always distinguish city and town.
+      // Confirm its county and town label in the companion clerk register.
+      if (book.role === 'Treasurer') {
+        const clerk = vtBooks[1];
+        const checked = read.payload.attempted_at?.[clerk.key] ?? read.read_at;
+        const source = read.payload.rows.filter(
+          (r) => r.directory === clerk.key && r.unit_name === town,
+        );
+        const row = source[0];
+        if (
+          source.length !== 1 ||
+          !row ||
+          read.payload.outcomes[clerk.key] !== 'ok' ||
+          checked.slice(0, 10) !== day ||
+          row.read_on !== day ||
+          row.as_of !== clerk.date ||
+          row.source_url !== clerk.url ||
+          row.office_title !== clerk.role ||
+          row.quote !== vtMember(clerk, town, county, row.name ?? '', day)?.quote
+        )
+          continue;
+      }
+      const names = new Set(rows.map((r) => nameKey(r.first, r.last)));
+      if (names.has(null) || names.size !== size) continue;
+      const group: RosterHolding[] = [];
+      for (const r of rows) {
+        const proof = vtMember(book, town, board ? null : county, r.name ?? '', day);
+        const p = proof?.holder;
+        if (
+          !proof ||
+          !p ||
+          proof.quote !== r.quote ||
+          proof.sourceUrl !== r.source_url ||
+          r.office_title !== book.role ||
+          r.unit_kind !== 'township' ||
+          p.first !== r.first ||
+          p.last !== r.last ||
+          p.middle !== r.middle ||
+          p.suffix !== r.suffix ||
+          r.read_on !== day ||
+          r.as_of !== book.date ||
+          r.saved_at ||
+          r.term_start ||
+          r.term_end ||
+          r.term_years ||
+          r.role ||
+          r.seat ||
+          r.roster_party ||
+          r.council_term ||
+          r.body_name ||
+          r.body_size
+        )
+          break;
+        group.push({
+          kind: 'directory',
+          officeKey: ref.slug,
+          name: p.full,
+          first: p.first,
+          last: p.last,
+          middle: p.middle,
+          suffix: p.suffix,
+          seatLabel: null,
+          since: null,
+          termEnd: null,
+          website: null,
+          sinceProof: null,
+          termEndProof: null,
+          proof: { source_url: book.url, quote: r.quote, confidence: 'medium', checked_at: at },
+        });
+      }
+      if (group.length === size) out.push(...group);
+    }
+  }
+  return out;
+}

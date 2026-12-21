@@ -39,6 +39,8 @@ type Scripted = {
   readonly reload?: boolean;
   /** The rendered document; the body when absent. */
   readonly dom?: string;
+  readonly visible?: string;
+  readonly finalUrl?: string;
   /** A navigation to it starts a download of these bytes. */
   readonly download?: Uint8Array;
 };
@@ -92,6 +94,16 @@ class FakeBrowser {
         outcome.value = 'abort';
         return Promise.resolve();
       },
+      fetch: () =>
+        Promise.resolve({
+          status: () => this.site(url).status,
+          dispose: () => Promise.resolve(),
+        } as Awaited<ReturnType<NonNullable<GateRoute['fetch']>>>),
+      fulfill: () => {
+        outcome.value = 'continue';
+        this.sent.push({ url, type, at: this.clock.now() });
+        return Promise.resolve();
+      },
       continue: () => {
         outcome.value = 'continue';
         this.sent.push({ url, type, at: this.clock.now() });
@@ -140,7 +152,8 @@ class FakeBrowser {
       goto: (url) => loadDocument(url),
       settle: () => Promise.resolve(),
       content: () => Promise.resolve(shown?.dom ?? shown?.body ?? ''),
-      url: () => at ?? 'about:blank',
+      visibleText: () => Promise.resolve(shown?.visible ?? ''),
+      url: () => shown?.finalUrl ?? at ?? 'about:blank',
       navigateForFile: async (url, maxBytes): Promise<FileAnswer> => {
         const answer = this.site(url);
         if (answer.download === undefined) {
@@ -601,4 +614,21 @@ describe('close', () => {
     ]);
     expect(manifest.rows()[0]?.sha256).toMatch(/^[0-9a-f]{64}$/);
   });
+});
+
+it('accepts only an unchanged board URL whose rendered main text is visible', async () => {
+  const url = 'https://district.example.test/page/board-members';
+  const dom = '<main><h1>Board Members</h1><p>Board President</p></main>',
+    visible = 'Board Members Board President';
+  for (const check of [
+    { visible, finalUrl: url },
+    { visible, finalUrl: PAGE },
+    { visible: 'Board Members', finalUrl: url },
+  ]) {
+    const { path } = await open({ site: () => ({ status: 200, body: '<html/>', dom, ...check }) });
+    const answer = await path.render({ url, class: 'crawl', schoolShell: true });
+    if (check.finalUrl !== url)
+      expect(answer).toMatchObject({ kind: 'error', reason: 'redirect_refused' });
+    else expect(answer.kind).toBe(check.visible === visible ? 'ok' : 'error');
+  }
 });

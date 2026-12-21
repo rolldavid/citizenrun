@@ -7,6 +7,9 @@
 // falls on a weekend or holiday, and every date this part computes is fixed on a weekday no Missouri
 // or federal holiday can reach. The statutory salary schedules key on assessed valuation, which an
 // office reference does not carry, so countyPay gives no amount (D-317).
+import { OTHER_WAIVER, waiverNotice } from './fee-waiver.ts';
+import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
+import { LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -78,11 +81,6 @@ const COUNTY_FEE = cite(
   revisor('115.357'),
   'To the treasurer of the county central committee, one hundred dollars if he or she is a candidate for county office.',
 );
-const INABILITY_TO_PAY = cite(
-  'RSMo 115.357.3',
-  revisor('115.357'),
-  'If the person filing a declaration of indigence is to be a candidate for any other office, the petition shall be signed by the number of registered voters in the district or political subdivision which is equal to at least one percent of the total number of votes cast for the office at the last election in which a candidate ran for the office.',
-);
 const COUNTY_ELECTION_AUTHORITY = cite(
   'RSMo 115.353(3)',
   revisor('115.353'),
@@ -92,11 +90,6 @@ const PETITION_WINDOW = cite(
   'RSMo 115.329.1',
   revisor('115.329'),
   'The secretary of state or any election authority shall not accept for filing any petition for the formation of a new party or for the nomination of an independent candidate which is submitted prior to 8:00 a.m. on the day immediately following the general election next preceding the general election for which the petition is submitted or which is submitted after 5:00 p.m. on the fifteenth Monday immediately preceding the general election for which the petition is submitted.',
-);
-const INDEPENDENT_SIGNATURES = cite(
-  'RSMo 115.321.4',
-  revisor('115.321'),
-  'If the independent candidate is to be nominated for a district or county office, the petition shall be signed by the number of registered voters in the district or county which is equal to at least two percent of the total number of voters who voted at the last election for candidates for the office being sought or is equal to ten thousand voters, whichever is less.',
 );
 const INDEPENDENT_WHERE = cite(
   'RSMo 115.321.1',
@@ -191,15 +184,7 @@ function partyPrimaryTrack(year: number): TrackOut {
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: COUNTY_FEE_CENTS } as const, COUNTY_FEE),
     signatures: null,
-    alternatives: [
-      {
-        kind: 'petition_in_lieu_of_fee',
-        signatures: computed(
-          { kind: 'percent_of_votes', percent: 1, base: 'last_same_office' } as const,
-          INABILITY_TO_PAY,
-        ),
-      },
-    ],
+    alternatives: [OTHER_WAIVER],
     whereToFile: computed('County election authority', COUNTY_ELECTION_AUTHORITY),
     withdrawalDeadline: null,
   };
@@ -219,7 +204,7 @@ function independentTrack(general: IsoDate, year: number): TrackOut {
     fee: computed({ kind: 'none' } as const, NO_INDEPENDENT_FEE),
     signatures: computed(
       { kind: 'fixed', count: INDEPENDENT_SIGNATURE_CAP } as const,
-      INDEPENDENT_SIGNATURES,
+      DISTRICT_SIGNATURES,
     ),
     alternatives: [],
     whereToFile: computed('County election authority', INDEPENDENT_WHERE),
@@ -291,9 +276,15 @@ function runPlanFor(filer: TrackKind): RunPlanTemplate {
         'signatures',
         'petition_due',
         ['petition'],
-        independent ? note(INDEPENDENT_SIGNATURES) : note(INABILITY_TO_PAY),
+        independent ? note(DISTRICT_SIGNATURES) : note(OTHER_WAIVER.signatures.citation),
       ),
-      step('prepare_declaration', 'always', 'closes_on', ['declaration'], null),
+      step(
+        'prepare_declaration',
+        'always',
+        'closes_on',
+        ['declaration'],
+        independent ? null : note(waiverNotice('other')),
+      ),
       step('pay_filing_fee', 'fee', 'closes_on', [], independent ? null : note(COUNTY_FEE)),
       step(
         'file_paperwork',
@@ -331,13 +322,14 @@ function runPlan(
 ): RunPlanTemplate | null {
   if (
     filer === null ||
-    !FILER_TRACKS.has(filer) ||
     !(MO_COUNTY_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) ||
     on < SERVED_FROM
   ) {
     return null;
   }
-  return runPlanFor(filer);
+  if (filer === 'write_in' && on >= LOCAL_FILING_FROM) return localWriteInPlan(WRITE_IN_DEADLINE);
+  if (filer === 'independent') return independentPlan(runPlanFor(filer), DISTRICT_SIGNATURES);
+  return FILER_TRACKS.has(filer) ? runPlanFor(filer) : null;
 }
 
 /**

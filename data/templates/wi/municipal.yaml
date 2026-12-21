@@ -404,7 +404,12 @@ government_types:
         schedule: wi_muni_town
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/34
+            quote: 'the funds of the town in the name of the town in the public depository designated by the town board.'
+            citation: 'Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.'
         pay:
           local: true
         pay_range: null
@@ -438,7 +443,12 @@ government_types:
         schedule: wi_muni_town
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/33
+            quote: 'Perform the duties required by chs. 5 to 12 relating to elections.'
+            citation: 'Wis. Stat. 60.33(4)(a). Election duties of the town clerk.'
         pay:
           local: true
         pay_range: null
@@ -472,7 +482,12 @@ government_types:
         schedule: wi_muni_town
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/34
+            quote: 'the funds of the town in the name of the town in the public depository designated by the town board.'
+            citation: 'Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.'
         pay:
           local: true
         pay_range: null

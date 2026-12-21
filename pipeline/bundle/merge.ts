@@ -14,6 +14,8 @@ import {
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
+import { precinctDistrictKey } from '../sources/or-precincts.ts';
+import { checkMultnomahRamp } from './or-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import {
@@ -678,7 +680,6 @@ export function applyPlausibility(
 export const PRECINCT_RAMP_PER_BUNDLE = 60_000;
 
 const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
-const VTD_PREFIX = 'tiger:vtd:';
 const PARTY_STATE = /^party:([A-Z]{2}):/;
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
@@ -708,9 +709,7 @@ export class PreviousBundleUnreadable extends Error {
 export function isPrecinctOffice(
   office: Pick<BOffice, 'office_type_id' | 'district_key'>,
 ): boolean {
-  return (
-    office.office_type_id === PRECINCT_OFFICE_TYPE && office.district_key.startsWith(VTD_PREFIX)
-  );
+  return office.office_type_id === PRECINCT_OFFICE_TYPE && precinctDistrictKey(office.district_key);
 }
 
 const PublishedOfficeSchema = z.looseObject({
@@ -771,7 +770,7 @@ function withoutForm(
   const { rows } = state;
   const districts = new Set(
     dropDistricts
-      ? rows.districts.filter((d) => d.source_key.startsWith(VTD_PREFIX)).map((d) => d.source_key)
+      ? rows.districts.filter((d) => precinctDistrictKey(d.source_key)).map((d) => d.source_key)
       : [],
   );
   if (offices.size === 0 && districts.size === 0) return state;
@@ -828,6 +827,7 @@ export function applyPrecinctRamp(
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
 ): { assembled: Assembled; ramp: PrecinctRamp } {
+  const multnomahReady = checkMultnomahRamp(assembled, previous.states.has('OR'));
   const formOf = (office: BOffice) => assembled.officeRefs.get(office.slug)?.ramp;
   const precinctCount = new Map(
     assembled.states.map((s) => [
@@ -845,7 +845,8 @@ export function applyPrecinctRamp(
   const limit = previous.offices + perBundle;
   const held: string[] = [];
   for (const state of rollout) {
-    if (admitted.has(state) || !precinctCount.has(state)) continue;
+    if (admitted.has(state) || !precinctCount.has(state) || (state === 'OR' && !multnomahReady))
+      continue;
     const n = precinctCount.get(state) ?? 0;
     if (held.length === 0 && total + n <= limit) {
       admitted.add(state);
@@ -866,7 +867,7 @@ export function applyPrecinctRamp(
       if (rows !== undefined) {
         geometry.set(
           state.state,
-          rows.filter((row) => !row.source_key.startsWith(VTD_PREFIX)),
+          rows.filter((row) => !precinctDistrictKey(row.source_key)),
         );
       }
     }

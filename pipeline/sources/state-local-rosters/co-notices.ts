@@ -1,0 +1,273 @@
+// Colorado special districts file public transparency notices with SDA. The
+// directory is only a lead. The dated notice must identify the same district
+// and county, give a complete board and point to the coming regular election.
+import { regularSpecialDistrictElection } from '@citizenrun/rules/states/co/special-districts';
+import { looksPersonal, nameKey } from '@citizenrun/shared';
+import { load } from 'cheerio';
+import { z } from 'zod';
+import type { RunContext } from '../../lib/runner.ts';
+import { holderName, words } from './types.ts';
+
+const root = 'https://www.sdaco.org';
+export const CO_NOTICE_INDEX = root + '/find-your-district';
+export const CO_NOTICE_SOURCE = 'co-sda-transparency';
+const detail = '/transparency-notice?notice=';
+const id = z.string().regex(/^[a-zA-Z0-9]{18}$/u);
+export function noticeUrl(notice: string) {
+  return root + detail + id.parse(notice);
+}
+export const NoticeLink = z.strictObject({
+  id,
+  name: z
+    .string()
+    .min(3)
+    .max(200)
+    .refine((v) => !looksPersonal(v)),
+});
+export type NoticeLink = z.infer<typeof NoticeLink>;
+
+// Preserve decimals, suffixes and number order. A consolidated district
+// listing is never split into a set of separately modeled districts.
+export function noticeName(s: string) {
+  return words(s.normalize('NFKC'))
+    .toLowerCase()
+    .replace(/(?:\b(?:no\.?|number)\s*|#\s*)(?=\d)/gu, '')
+    .replace(/ & /gu, ' and ')
+    .replace(/[\u2018\u2019]/gu, "'");
+}
+
+export function parseCoNoticeLinks(html: string): NoticeLink[] {
+  const $ = load(html);
+  if ($('h1').length !== 1 || words($('h1').text()) !== 'Find Your District') return [];
+  const rows: NoticeLink[] = [];
+  const names = new Set<string>(),
+    ids = new Map<string, string>(),
+    repeated = new Set<string>();
+  for (const row of $('.SDACO-Directory_row').toArray()) {
+    const links = $(row).find('a[href]');
+    const name = words(links.first().text());
+    const path = links.first().attr('href');
+    if (!path?.startsWith(detail)) continue;
+    const parsed = NoticeLink.safeParse({ id: path.slice(detail.length), name });
+    if (!parsed.success) continue;
+    const key = noticeName(name);
+    if (
+      ids.has(parsed.data.id) ||
+      names.has(key) ||
+      links.length !== 1 ||
+      name !== words($(row).text())
+    )
+      repeated.add(key);
+    const prior = ids.get(parsed.data.id);
+    if (prior !== undefined) repeated.add(prior);
+    ids.set(parsed.data.id, key);
+    names.add(key);
+    rows.push(parsed.data);
+  }
+  return rows.filter((r) => !repeated.has(noticeName(r.name)));
+}
+
+function dateOf(s: string) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(20\d\d)$/u.exec(s);
+  if (!m?.[1] || !m[2] || !m[3]) return null;
+  return (
+    z.iso.date().safeParse(m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0')).data ??
+    null
+  );
+}
+
+export function nextRegular(day: string) {
+  const year = Number(day.slice(0, 4));
+  const odd = year + (year % 2 === 0 ? 1 : 0);
+  const at = regularSpecialDistrictElection(odd);
+  return at < day ? regularSpecialDistrictElection(odd + 2) : at;
+}
+const elected = 'Yes, this office will be on the next regular election ballot';
+const continuing = 'No, this office will not be on the next regular election ballot';
+const line = z.strictObject({
+  name: z
+    .string()
+    .min(3)
+    .max(140)
+    .refine((v) => personOf(v) !== null),
+  up: z.boolean().nullable(),
+});
+export const NoticeEvidence = z
+  .strictObject({
+    district: NoticeLink.shape.name,
+    county: z
+      .string()
+      .min(2)
+      .max(240)
+      .regex(/^[A-Za-z ,.&/-]+$/u),
+    dated: z
+      .string()
+      .max(10)
+      .refine((v) => dateOf(v) !== null),
+    election: z
+      .string()
+      .max(10)
+      .refine((v) => dateOf(v) !== null),
+    members: z.array(line).min(1).max(5),
+    vacancies: z.int().min(0).max(4),
+  })
+  .refine(
+    (n) =>
+      n.members.length + n.vacancies === 5 &&
+      new Set(n.members.map((r) => personOf(r.name)?.key)).size === n.members.length,
+  );
+export type NoticeEvidence = z.infer<typeof NoticeEvidence>;
+
+export function personOf(name: string) {
+  if (
+    name.includes(',') ||
+    /\b(?:vacan\w*|no|officer|board|position|not|seat|unoccupied|unassigned|unavailable|interim|unopposed|will|director|chair\w*|appointment|to be|member|pending|resigned|office|expired|unknown|none|open|unfilled|applicable|secretary|president|treasurer|district|candidate|tbd)\b/iu.test(
+      name,
+    )
+  )
+    return null;
+  const p = holderName(name);
+  if (!p?.first || !p.last || p.full !== name) return null;
+  const key = nameKey(p.first, p.last);
+  return key ? { ...p, key } : null;
+}
+
+export function isCurrentNotice(n: NoticeEvidence, link: NoticeLink, county: string, day: string) {
+  const written = dateOf(n.dated),
+    date = dateOf(n.election);
+  if (
+    !written ||
+    !date ||
+    written > day ||
+    date <= day ||
+    date !== nextRegular(day) ||
+    nextRegular(written) !== date ||
+    Date.parse(day) - Date.parse(written) > 366 * 86400000
+  )
+    return false;
+  const named = n.county
+    .replace(/\bCity and County of /giu, '')
+    .split(/\s*(?:,|&|\/|\band\b)\s*/iu)
+    .map((c) =>
+      c
+        .replace(/ (Counties|County)$/giu, '')
+        .trim()
+        .toLowerCase(),
+    );
+  return noticeName(n.district) === noticeName(link.name) && named.includes(county.toLowerCase());
+}
+
+export type NoticeResult =
+  | { kind: 'ok'; data: NoticeEvidence }
+  | { kind: 'layout' | 'scope' | 'board' | 'dates' | 'identity' };
+export function parseCoNotice(
+  html: string,
+  link: NoticeLink,
+  county: string,
+  day: string,
+): NoticeResult {
+  const $ = load(html);
+  const title = $('h1.SDACO-Notice_title');
+  if (title.length !== 1) return { kind: 'layout' };
+  const district = words(title.text());
+  if (noticeName(district) !== noticeName(link.name)) return { kind: 'scope' };
+  const card = (name: string) =>
+    $('.SDACO-Notice_card').filter((_, e) => words($(e).children('h2').text()) === name);
+  const value = (section: ReturnType<typeof card>, label: string) => {
+    const matches = section
+      .find('.SDACO-Notice_row')
+      .filter((_, e) => words($(e).children('.SDACO-Notice_label').text()) === label);
+    const cell = matches.children('.SDACO-Notice_value');
+    return section.length === 1 && matches.length === 1 && cell.length === 1
+      ? words(cell.text())
+      : null;
+  };
+  const location = value(card("District's Physical Location"), 'Counties');
+  const dated = value(card('Notice Completed By'), 'Dated');
+  const election = value(card('Date of Next Regular Election'), 'Date');
+  if (!location || !dated || !election) return { kind: 'layout' };
+  const roster = card('Names of District Board Members');
+  const seats = roster.find('.SDACO-Notice_seat');
+  if (
+    roster.length !== 1 ||
+    seats.length < 5 ||
+    seats.length > 20 ||
+    seats.length !== $('.SDACO-Notice_seat').length
+  )
+    return { kind: 'board' };
+  const members: NoticeEvidence['members'] = [];
+  let vacancies = 0;
+  for (const [i, seat] of seats.toArray().entries()) {
+    const heading = words($(seat).children('h3').text());
+    const name = value($(seat), 'Name'),
+      choice = value($(seat), 'Election');
+    if (
+      name === null ||
+      heading !== (i === 0 ? 'Board President' : 'Board Member ' + String(i + 1))
+    )
+      return { kind: 'board' };
+    // Empty trailing fields are common in the public form. Never truncate a
+    // larger board, infer that a blank is vacant or publish a numeric seat label.
+    if (i >= 5) {
+      if (!/^(?:n\/?a|not applicable|none|-+)?$/iu.test(name)) return { kind: 'board' };
+      continue;
+    }
+    if (/^(vacant|vacancy)$/iu.test(name)) {
+      vacancies++;
+      continue;
+    }
+    if (!personOf(name)) return { kind: 'identity' };
+    members.push({ name, up: choice === elected ? true : choice === continuing ? false : null });
+  }
+  const row = NoticeEvidence.safeParse({
+    district,
+    county: location,
+    dated,
+    election,
+    members,
+    vacancies,
+  });
+  if (!row.success) return { kind: 'identity' };
+  if (!isCurrentNotice(row.data, link, county, day)) return { kind: 'dates' };
+  return { kind: 'ok', data: row.data };
+}
+
+export function noticeQuote(n: NoticeEvidence, member: NoticeEvidence['members'][number]) {
+  return [
+    n.district,
+    n.county,
+    n.election,
+    member.name,
+    ...(member.up === null ? [] : [member.up ? elected : continuing]),
+    n.dated,
+  ].join(' … ');
+}
+
+// No raw cache, backup, local retry queue or contact fields. A challenge,
+// host stop or transport failure ends this pass. The next pass resumes.
+export async function readCoPage(ctx: RunContext, notice?: string) {
+  const url = notice === undefined ? CO_NOTICE_INDEX : noticeUrl(notice);
+  const chunks: Uint8Array[] = [];
+  const r = await ctx.fetcher.stream(
+    {
+      url,
+      state: 'CO',
+      class: 'crawl',
+      transientStream: true,
+      maxBytes: notice === undefined ? 2_000_000 : 350_000,
+      followRedirect: () => false,
+    },
+    async (body, meta) => {
+      if (meta.contentType?.split(';')[0]?.trim().toLowerCase() !== 'text/html') return 'abort';
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (r.kind === 'error' && r.status === 404) return { kind: 'missing' } as const;
+  if (r.kind !== 'streamed' || r.status !== 200 || r.finalUrl !== url || r.aborted)
+    return { kind: 'stop' } as const;
+  return { kind: 'ok', html: Buffer.concat(chunks).toString('utf8') } as const;
+}

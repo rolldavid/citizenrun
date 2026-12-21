@@ -1,5 +1,10 @@
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
-import { countyCacheInForce, floridaFiscalPay } from './county-period.ts';
+import {
+  IA_ISAC_URL,
+  IA_ISAC_FY27,
+  countyCacheInForce,
+  floridaFiscalPay,
+} from './county-period.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 export const HI_SALARY_REPORT =
@@ -13,11 +18,24 @@ const GA_FY27 = 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974
 export const MI_SALARY_ISSUE =
   'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf';
 
+export const NC_SALARY_ISSUE =
+  'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf';
+
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
 type PayPeriod = { from: string; through: string | null; series?: string };
+export const KY_CLERKS_FY27 =
+  'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf';
+
 const SCHEDULES = new Map<string, PayPeriod>([
+  // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
+  // SB 87 rejected the proposed automatic adjustments. The November
+  // 2026 status report records no new recommendations (AS 39.23.540).
+  [
+    'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34',
+    { from: '2025-01-21', through: '2027-12-31', series: 'ak-legislature' },
+  ],
   // JLBC reports the January rates, not fiscal-year averages. The series
   // flag also requires current quote proof for the two legislative chambers.
   [ARIZONA_PAY, { from: '2026-01-01', through: '2027-12-31', series: 'az-jlbc' }],
@@ -54,6 +72,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf',
     { from: '2027-01-01', through: '2027-12-31', series: 'co-elected' },
   ],
+  // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
+  [IA_ISAC_URL, IA_ISAC_FY27],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
   [
@@ -65,6 +85,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
+  [KY_CLERKS_FY27, { from: '2026-07-01', through: '2027-06-30' }],
   // Michigan House Fiscal Agency, November 2026 Fiscal Snapshot.
   [MI_SALARY_ISSUE, { from: '2026-10-01', through: '2027-09-30' }],
   // The Michigan Manual states a rate for the 2025–2026 session only.
@@ -75,6 +96,13 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // Missouri Register, December 1, 2026, Appendices D and E, FY27.
   [
     'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  // OK 20 O.S. § 92.1A, version 2(1), confirmed by OMES and 2026 SB 1174.
+  // Limit this check to the district judge citation, leaving other title 20
+  // provisions with their own applicability.
+  [
+    'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
   // New Mexico Judicial Branch, FY2027 Judicial Officer Compensation.
@@ -90,10 +118,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // NC S.L. 2026-41 §§ 41.6–41.7. Recheck at the next fiscal year.
   // The executive schedule in § 41.4 uses the HTML edition separately.
-  [
-    'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf',
-    { from: '2026-07-01', through: '2027-06-30' },
-  ],
+  [NC_SALARY_ISSUE, { from: '2026-07-01', through: '2027-06-30' }],
   // N.H. Const. pt. II, art. 15. The two-year term begins on Organization Day.
   // Require the salary clause, and recheck before the next general election.
   [
@@ -150,6 +175,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     { from: '2026-07-01', through: '2027-06-30' },
   ],
   [OHIO_JUDICIAL_CHART, { from: '2026-01-01', through: '2029-12-31' }],
+  // Texas LBB, Financing the Judiciary in Texas, figure 34, first tier.
+  [
+    'https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf',
+    { from: '2025-09-01', through: '2027-08-31' },
+  ],
   // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
   [
     'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',

@@ -16,6 +16,8 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { retainEvidence, seatCoverage, seatSummary } from './collection/seat-coverage.ts';
+import type { HolderEvidence } from './collection/seat-coverage.ts';
 import { publishFormReport } from './collection/form-feedback.ts';
 import { publishAssignments } from './collection/holder-ledger.ts';
 import { holderSignals } from './collection/holder-signals.ts';
@@ -271,11 +273,12 @@ export async function scanOffices(
     });
   }
   if (!offices.size) throw new Error('No published offices');
-  // Retain only distinct person keys and an evidence bit. Feed overlap is a reason to
+  // Retain only distinct person keys and their evidence level. Feed overlap is a reason to
   // check the office again. It cannot justify dropping a holder or increasing capacity.
   const certified = new Set<string>();
   const observations = new Map<string, Map<string, Observation>>();
-  const holders = new Map<string, Map<string, boolean>>(),
+  const capacity = seatCoverage();
+  const holders = new Map<string, Map<string, HolderEvidence>>(),
     independent = new Set<string>(),
     powers = new Set<string>(),
     margins = new Set<string>();
@@ -286,18 +289,18 @@ export async function scanOffices(
     const state = places.get(office.unit)?.state;
     if (!state) throw new Error('Unresolved holding jurisdiction');
     assignments?.holder(h, office.type.startsWith('us-') ? 'federal' : state);
-    const roster = holders.get(h.office_key) ?? new Map<string, boolean>();
+    const roster = holders.get(h.office_key) ?? new Map<string, HolderEvidence>();
     holders.set(h.office_key, roster);
     const person = h.field_meta?.person;
     const sourced =
       Boolean(person?.source_url?.trim()) &&
       !person?.derived &&
-      !h.person_key.startsWith('irs990:') &&
-      (h.term_end == null || h.term_end >= today);
-    if (sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
+      !h.person_key.startsWith('irs990:');
+    const expired = h.term_end != null && h.term_end < today;
+    if (!expired && sourced && person?.source_url?.startsWith('https://') && person.checked_at) {
       proofs.add(evidenceDigest(h.office_key, h.person_key, person.source_url, person.checked_at));
     }
-    roster.set(h.person_key, sourced || roster.get(h.person_key) === true);
+    retainEvidence(roster, h.person_key, expired, sourced);
     if (h.field_meta?.person?.derived?.rule !== 'result_winner') independent.add(h.office_key);
   }
   for await (const p of rows('office_powers', powerSchema)) {
@@ -371,11 +374,7 @@ export async function scanOffices(
     types.set(o.type, byType);
     const people = holders.get(slug);
     const headcount = people?.size ?? 0;
-    const supported =
-      !o.placeholder &&
-      people !== undefined &&
-      headcount === o.seats &&
-      [...people.values()].every(Boolean);
+    const { complete: supported, missingEvidence } = capacity.add(state, o, people);
     const roster = !supported;
     const groups = observations.get(state) ?? new Map<string, Observation>();
     observations.set(state, groups);
@@ -403,6 +402,7 @@ export async function scanOffices(
       district: o.district,
       type: o.type,
       due: o.closing,
+      missingEvidence,
       seats: o.seats,
       hits,
       page: o.page,
@@ -448,6 +448,7 @@ export async function scanOffices(
     version,
     asOf: today,
     fullDigest: pin.sha256,
+    capacity,
     states,
     types,
     gaps,
@@ -526,12 +527,16 @@ export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
 export async function publishPriorities(ctx: RunContext, version: string, day: string) {
   const { bucket } = ctx;
   const assignments = holderSignals(day);
-  const { states, types, gaps, places, proofs, observations, fullDigest } = await scanOffices(
-    bucket,
-    version,
-    day,
-    assignments,
-  );
+  const {
+    states,
+    types,
+    gaps,
+    places,
+    proofs,
+    observations,
+    fullDigest,
+    capacity: seats,
+  } = await scanOffices(bucket, version, day, assignments);
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
   const lines = [
@@ -627,7 +632,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   const federal = states.get('US');
   if (federal) lines.push('| ' + ['US', ...Object.values(federal), 0].join(' | ') + ' |');
   if (missing.length) lines.push('', 'No inventory measured for ' + missing.join(', ') + '.');
-  lines.push('', typeBreakdown(types));
+  lines.push('', ...seatSummary(seats), '', typeBreakdown(types));
   lines.push(
     '',
     '### Office-level collection',

@@ -366,6 +366,8 @@ const PARK_COMMISSIONER = office({
 });
 const TOWNSHIP_SUPERVISOR = office({
   templateKey: 'township-supervisor',
+  countyGeoid: '17037',
+  population: 5000,
   officeTypeId: 'township-board',
   jurisdictionKind: 'township',
   schedule: 'il_township',
@@ -451,10 +453,84 @@ describe('IL deadline rules: the cases of the state', () => {
       // 113 and 106 days before 1 April 2025: Monday 9 December and Monday 16 December 2024.
       expect(caucus.opensOn?.value).toBe('2024-12-09');
       expect(caucus.closesOn.value).toBe('2024-12-16');
-      expect(caucus.whereToFile?.value).toBe('the township clerk');
+      expect(caucus.whereToFile?.value).toContain('committee chair files with the township clerk');
+      expect(caucus.whereToFile?.value).toContain('board of election commissioners');
+      expect(caucus.whereToFile?.citation.quote).toContain('instead of the township clerk');
       expect(trackOf(tracks, 'independent').closesOn.value).toBe('2024-11-18');
       expect(trackOf(tracks, 'write_in').closesOn.value).toBe('2025-01-30');
     });
+  });
+
+  it('dates only the named township offices on the four-year consolidated cycle', () => {
+    for (const [templateKey, officeTypeId] of [
+      ['township-supervisor', 'township-board'],
+      ['township-trustees', 'township-board'],
+      ['township-clerk', 'township-officer'],
+    ] as const) {
+      const ref = { ...TOWNSHIP_SUPERVISOR, templateKey, officeTypeId };
+      const years = [2023, 2025, 2027, 2028, 2029, 2031, 2033, 2037, 2041, 2045];
+      const contests = contestsByYear(ilRules, ref, years);
+      expect(generalYears(ilRules, ref, years)).toEqual([2025, 2029, 2033, 2037, 2041]);
+      expect(
+        contestsByYear(ilRules, withDerivedCycle(ref, fixtureDerivedCycle(2027, 4)), years),
+      ).toEqual(contests);
+      expect(ilRules.contests({ office: ref, year: 2029 })).toMatchObject([
+        {
+          date: '2029-04-03',
+          kind: 'general',
+          party: null,
+          dateCitation: { citation: '10 ILCS 5/2A-33' },
+        },
+      ]);
+      expect(ilRules.contests({ office: ref, year: 2037 })).toMatchObject([
+        { date: '2037-04-14', dateCitation: { citation: '10 ILCS 5/2A-1.1a' } },
+      ]);
+    }
+    for (const [templateKey, officeTypeId] of [
+      ['highway-commissioner', 'township-officer'],
+      ['township-assessor', 'county-assessor'],
+      ['township-clerk', 'township-board'],
+    ] as const) {
+      const ref = { ...TOWNSHIP_SUPERVISOR, templateKey, officeTypeId };
+      expect(only(ilRules.contests({ office: ref, year: 2029 })).dateCitation.citation).toBe(
+        '10 ILCS 5/2A-1.1',
+      );
+    }
+  });
+
+  it('keeps independent and write-in filings separate from conditional caucus certificates', () => {
+    const contest = only(ilRules.contests({ office: TOWNSHIP_SUPERVISOR, year: 2029 }));
+    const routes = (change: Partial<OfficeRef>) =>
+      ilRules.filingTracks({ office: { ...TOWNSHIP_SUPERVISOR, ...change }, contest });
+    const all = routes({});
+    expect(all.map((t) => [t.track, t.opensOn?.value, t.closesOn.value])).toEqual([
+      ['party_primary', '2028-12-11', '2028-12-18'],
+      ['independent', '2028-11-13', '2028-11-20'],
+      ['write_in', undefined, '2029-02-01'],
+    ]);
+    const independent = trackOf(all, 'independent');
+    expect(independent.closesOn.citation.quote).toContain('filed with the local election official');
+    expect(independent.whereToFile?.value).toContain('municipal board of election commissioners');
+    expect(independent.whereToFile?.citation.quote).toContain('co-extensive');
+    for (const change of [
+      { population: 5001 },
+      { population: 15001 },
+      { population: null },
+      { population: 0 },
+      { countyGeoid: '17031' },
+      { countyGeoid: null },
+      { countyGeoid: '18001' },
+      { partisan: null },
+    ]) {
+      expect(routes(change)).toEqual(all.slice(1));
+    }
+    for (const wrong of [
+      { ...contest, date: '2027-04-06' },
+      { ...contest, date: '2029-04-10' },
+      { ...contest, party: 'democratic' },
+      { ...contest, kind: 'primary' as const },
+    ])
+      expect(ilRules.filingTracks({ office: TOWNSHIP_SUPERVISOR, contest: wrong })).toEqual([]);
   });
 
   it('write-in declarations are a track', async () => {

@@ -2364,3 +2364,36 @@ describe('the GitHub token (GITHUB_TOKEN) goes to GitHub only', () => {
     expect(keyed.transport.requests).toHaveLength(0);
   });
 });
+
+describe('registered district board rendering', () => {
+  const url = PAGE + '/board-of-education',
+    request: FetchRequest = { url, class: 'crawl', schoolShell: true };
+  it('uses the browser only for the explicit public GET, with no HTTP fallback', async () => {
+    const { path, calls } = fakePath();
+    const { fetcher, transport } = await modeFetcher({ browser: true, path });
+    expect((await fetcher.fetch(request)).kind).toBe('ok');
+    for (const invalid of [
+      { url: PAGE },
+      { class: 'dataset' as const },
+      { headers: {} },
+      { conditional: { etag: 'abc', lastModified: null } },
+      { formPdf: true as const },
+      { method: 'HEAD' as const },
+    ]) {
+      expect((await fetcher.fetch({ ...request, ...invalid })).kind).toBe('disallowed');
+    }
+    expect(calls.render).toEqual([url]);
+    expect(transport.requests).toEqual([]);
+  });
+  it('neither overrides reviewed collection modes nor requests a page when the browser is disabled', async () => {
+    for (const mode of ['http', 'manual', 'browser-local', 'browser', null] as const) {
+      const { fetcher, transport, opened } = await modeFetcher({
+        browser: !!mode,
+        rules: mode ? [modeRule(mode, url)] : [],
+      });
+      expect((await fetcher.fetch(request)).kind).toBe('disallowed');
+      expect(transport.requests).toEqual([]);
+      expect(opened).toEqual([]);
+    }
+  });
+});

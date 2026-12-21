@@ -36,12 +36,29 @@ export const FormEntrySchema = z.strictObject({
   id: z.string().max(80).regex(FORM_ID),
   kind: z.enum(['declaration', 'petition', 'finance_registration', 'other']),
   title: text(300),
-  office_types: z.array(RefIdSchema).min(1).max(40).nullable(),
+  office_types: z
+    .array(RefIdSchema)
+    .min(1)
+    .max(40)
+    .refine((types) => new Set(types).size === types.length, 'duplicate office type')
+    .nullable(),
   jurisdiction_key: z
     .string()
     .regex(/^census:\d{6}$/)
     .nullable(),
-  ballot_line: BallotLineSchema.nullable(),
+  // Several explicitly named ballot lines may use the same blank. A declaration of
+  // intent to be a write-in is a separate instrument, never an ordinary filing.
+  ballot_line: z.union([
+    BallotLineSchema.nullable(),
+    z
+      .array(BallotLineSchema)
+      .min(2)
+      .max(20)
+      .refine(
+        (lines) => !lines.includes('write_in') && new Set(lines).size === lines.length,
+        'use distinct ordinary ballot lines, or one separate write-in declaration',
+      ),
+  ]),
   source_url: SafeUrlSchema.refine((url) => !url.includes('#'), 'a form URL holds no #'),
   // Optional for reviewed statewide blanks without a fill map. A changed file returns to review.
   reviewed_sha256: Hex64Schema.optional(),
@@ -127,22 +144,32 @@ export function formsFileSchemaFor(
   });
 }
 
-/** The rows one entry gives: one per office type, the URL marked when there are several. */
+/** One download per entry. Retain legacy row identities on single lines. On multi-line
+ * entries the scope fragment belongs only to the key, never to the cited document. */
 export function entryRows(
   state: string,
   entry: FormEntry,
-): readonly { officeTypeId: string | null; sourceUrl: string; sourceKey: string }[] {
-  const types = entry.office_types;
-  const rows =
-    types === null
-      ? [{ officeTypeId: null, sourceUrl: entry.source_url }]
-      : types.length === 1
-        ? [{ officeTypeId: types[0] ?? null, sourceUrl: entry.source_url }]
-        : types.map((type) => ({
-            officeTypeId: type,
-            sourceUrl: `${entry.source_url}#office-type=${type}`,
-          }));
-  return rows.map((row) => ({ ...row, sourceKey: `${state}|${row.sourceUrl}` }));
+): readonly {
+  officeTypeId: string | null;
+  ballotLine: string | null;
+  sourceUrl: string;
+  sourceKey: string;
+}[] {
+  const types = entry.office_types ?? [null];
+  const lines = entry.ballot_line;
+  return types.flatMap((officeTypeId) => {
+    const scope = officeTypeId !== null && types.length > 1 ? `office-type=${officeTypeId}` : '';
+    if (Array.isArray(lines)) {
+      return lines.map((ballotLine) => ({
+        officeTypeId,
+        ballotLine,
+        sourceUrl: entry.source_url,
+        sourceKey: `${state}|${entry.source_url}#${scope ? scope + '&' : ''}ballot-line=${ballotLine}`,
+      }));
+    }
+    const sourceUrl = scope ? `${entry.source_url}#${scope}` : entry.source_url;
+    return [{ officeTypeId, ballotLine: lines, sourceUrl, sourceKey: `${state}|${sourceUrl}` }];
+  });
 }
 
 const FormStateRecordSchema = z.strictObject({

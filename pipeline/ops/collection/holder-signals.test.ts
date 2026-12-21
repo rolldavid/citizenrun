@@ -195,3 +195,65 @@ describe('current assignment evidence', () => {
     expect(has(data, 'financingMix')).toBe(false);
   });
 });
+
+describe('upstream chamber reconciliation', () => {
+  it('reports the wider list separately from a complete but short publication', () => {
+    const data = holderSignals(day);
+    data.holder(current, 'KY');
+    data.person(person);
+    data.member({
+      ...chamber,
+      first_day: '2026-01-02',
+      roll_calls_in_service: 1000,
+      roll_calls_linked: 810,
+    });
+    data.label(issue);
+    data.label({ ...issue, measure_key: 'audited', status: 'audited', audited_on: '2026-04-01' });
+    for (const [i, r] of [
+      { version_key: null },
+      { measure_key: 'unmatched' },
+      {},
+      { measure_key: 'audited' },
+      { measure_key: 'excused' },
+    ].entries()) {
+      const source_key = 'm' + String(i);
+      data.call({ ...motion, ...r, source_key });
+      data.vote({ ...yes, roll_call_key: source_key, option: i === 4 ? 'excused' : 'yes' });
+    }
+    const r = data.rows()[0];
+    expect(r).toMatchObject({
+      expected: 5,
+      linked: 5,
+      votes: [
+        {
+          body: 'ky-house',
+          window: 'aligned',
+          source: { expected: 1000, linked: 810 },
+          publicCalls: 5,
+          linked: 5,
+          choices: 4,
+          missingVersion: 1,
+          missingTopic: 1,
+          needsReview: 1,
+          reviewed: 1,
+        },
+      ],
+    });
+    expect(has(data, 'publishedCalls95')).toBe(true);
+    expect(data.rows()).toEqual([r]);
+    expect(JSON.stringify(r)).not.toContain(person.source_key);
+  });
+  it('withholds comparisons for an earlier or uncertain assignment', () => {
+    for (const since of [seat.since, null]) {
+      const data = holderSignals(day);
+      data.holder({ ...current, since }, 'KY');
+      data.person(person);
+      data.member({ ...chamber, roll_calls_in_service: 100, roll_calls_linked: 77 });
+      data.call(motion);
+      data.vote(yes);
+      expect(data.rows()[0]?.votes).toMatchObject([
+        { source: null, window: since ? 'prior-service' : 'unknown-start' },
+      ]);
+    }
+  });
+});

@@ -24,6 +24,8 @@ export type FetchRequest = {
   readonly transientStream?: true;
   /** Read the original candidate-form file in a browser, never the HTML PDF viewer. */
   readonly formPdf?: true;
+  /** Render an approved registered district page whose HTTP document was an empty application shell. */
+  readonly schoolShell?: true;
 };
 
 export type FetchResult =

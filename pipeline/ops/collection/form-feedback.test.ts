@@ -47,12 +47,12 @@ const entry: FormStateRecord = {
   validators: false,
   last_result: 'ok',
 };
-function fixture() {
-  const links = entryRows(state, form).map((row): BForm => ({
+function fixture(formEntry: FormEntry = form) {
+  const links = entryRows(state, formEntry).map((row): BForm => ({
     state,
     title: form.title,
     kind: form.kind,
-    ballot_line: null,
+    ballot_line: row.ballotLine,
     jurisdiction_key: null,
     office_type_id: row.officeTypeId,
     source_url: row.sourceUrl,
@@ -66,7 +66,7 @@ function fixture() {
   }));
   const check = formAccess({
     state,
-    entry: form,
+    entry: formEntry,
     record: entry,
     access: { method: 'browser-local', reason: 'ok', status: 200 },
     refusal: null,
@@ -91,7 +91,7 @@ function fixture() {
   const staged = new Map(links.map((row) => [row.source_key, row]));
   return {
     state,
-    entry: form,
+    entry: formEntry,
     record: entry,
     check,
     refusal: null,
@@ -105,6 +105,16 @@ function fixture() {
   };
 }
 describe('official form reconciliation', () => {
+  it('requires each intended office and ballot line on both staged and published copies', () => {
+    const f = fixture({ ...form, ballot_line: ['party:alpha', 'party:beta'] });
+    expect(assessForm(f)).toMatchObject({ staged: 4, published: 4, links: 4, offices: 2 });
+    const row = [...f.staged.values()][0];
+    if (!row) throw Error('missing scoped form');
+    f.published.set(row.source_key, { ...row, ballot_line: null });
+    expect(assessForm(f)).toMatchObject({ published: 3, next: 'publish' });
+    f.staged.set(row.source_key, { ...row, ballot_line: 'write_in' });
+    expect(assessForm(f)).toMatchObject({ staged: 3, next: 'inspect-stage' });
+  });
   it('distinguishes a refresh from a missing owner copy and flags an obsolete publication', () => {
     const f = fixture();
     const check = { ...f.check, retained: true, route: 'owner' as const };

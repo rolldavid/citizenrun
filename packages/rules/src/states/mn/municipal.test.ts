@@ -240,7 +240,7 @@ describe('Minnesota municipal family', () => {
     ).toEqual([]);
   });
 
-  it('cities elect in November of even years and towns every March', () => {
+  it('the default schedules use November of even years for cities and March for towns', () => {
     expect(contestsOf(MAYOR, 2026)).toEqual([['2026-11-03', 'general', null]]);
     expect(contestsOf(MAYOR, 2027)).toEqual([]);
     expect(contestsOf(NEW_HOPE, 2026)).toEqual([
@@ -253,6 +253,47 @@ describe('Minnesota municipal family', () => {
     // A charter city's years are its charter's, which this family does not read.
     expect(contestsOf(MINNEAPOLIS, 2025)).toEqual([]);
     expect(contestsOf(MINNEAPOLIS, 2026)).toEqual([]);
+  });
+
+  it('shows the March default and alternative November calendar where the filing dates are sourced', () => {
+    const [general] = rules.contests({ office: TOWN, year: 2027 });
+    expect(general?.dateCitation.quote).toContain('except as provided in subdivision 2');
+    const current = trackOf(TOWN, { date: '2027-03-09', kind: 'general', party: null });
+    expect([current.opensOn?.value, current.closesOn.value]).toEqual(['2026-12-29', '2027-01-12']);
+    expect(current.closesOn.citation.quote).toContain('held in March in any year');
+    expect(current.closesOn.citation.quote).toContain(
+      '112 days nor less than 98 days before the municipal general election held in November',
+    );
+    expect(current.opensOn?.citation).toEqual(current.closesOn.citation);
+    const earlier = trackOf(TOWN, { date: '2025-03-11', kind: 'general', party: null });
+    expect(earlier.closesOn.citation.sourceUrl).toBe(
+      'https://www.revisor.mn.gov/statutes/2024/cite/205.13',
+    );
+    expect(earlier.closesOn.citation.quote).toContain(
+      '98 days nor less than 84 days before the municipal general election held in November',
+    );
+    expect(earlier.closesOn.citation.validTo).toBe('2025-12-31');
+  });
+
+  it('flags the local calendar check on the first visible township step only', () => {
+    for (const type of ['township-board', 'township-officer']) {
+      expect(rules.runPlan(type, 'nonpartisan', '2026-12-20')?.steps[0]).toMatchObject({
+        id: 'check_eligibility',
+        when: 'always',
+        anchor: null,
+        note: {
+          sourceUrl: 'https://www.revisor.mn.gov/statutes/cite/205.075',
+          quote: expect.stringContaining(
+            'November of either the even-numbered or the odd-numbered year',
+          ),
+          ruleCitation: expect.stringContaining(
+            'March is the default. Check the town clerk’s filing notice',
+          ),
+        },
+      });
+    }
+    for (const type of ['mayor', 'city-council'])
+      expect(rules.runPlan(type, 'nonpartisan', '2026-12-20')?.steps[0]?.note).toBeNull();
   });
 
   it('a town pays two dollars and files with the clerk', () => {

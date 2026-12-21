@@ -5,6 +5,7 @@
 import { join } from 'node:path';
 import { waRules } from '@citizenrun/rules/states/wa';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { parseYaml } from '../lib/yaml.ts';
 import { defaultTemplatesDir, readTemplateFile } from '../templates/load.ts';
 import { StateTemplateSchema } from '../templates/schema.ts';
@@ -120,6 +121,20 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
     },
   },
   TX: {
+    'district-attorney-1-97': {
+      office_types: ['district-attorney'],
+      pay: { kind: 'salary', amount_cents: 17_500_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.',
+    },
+    'district-attorney-100-506-and-kleberg-kenedy': {
+      office_types: ['district-attorney'],
+      pay: { kind: 'salary', amount_cents: 17_500_000, period: 'year' },
+      pay_max: null,
+      citation:
+        'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.',
+    },
     'appeals-1-14-state-base': {
       office_types: ['state-appellate-judge'],
       pay: { kind: 'salary', amount_cents: 19_250_000, period: 'year' },
@@ -185,7 +200,7 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
 const HOSTS: Readonly<Record<(typeof STATES)[number], readonly string[]>> = {
   WA: ['app.leg.wa.gov', 'lawfilesext.leg.wa.gov'],
   NC: ['www.ncleg.gov'],
-  TX: ['tcss.legis.texas.gov', 'www.txcourts.gov'],
+  TX: ['tcss.legis.texas.gov', 'www.txcourts.gov', 'www.lbb.texas.gov'],
   LA: ['legis.la.gov'],
   VA: ['law.lis.virginia.gov'],
   IN: ['iga.in.gov'],
@@ -373,6 +388,80 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
     const governor = template.statewide.find((e) => e.key === 'governor')?.pay;
     if (!governor || !('amount_cents' in governor)) throw new Error('missing NC governor salary');
     expect(payForRules(governor.amount_cents, governor.source_url)).toBe(governor.amount_cents);
+  });
+
+  it('limits the Texas state prosecutor base to § 46.002(1) during the 2026–27 biennium', async () => {
+    const path = join(defaultTemplatesDir(), 'tx', 'counties.yaml');
+    const { statewide } = z
+      .object({ statewide: StateTemplateSchema.shape.statewide })
+      .parse(parseYaml(await readTemplateFile(path), path));
+    const file = (await files()).get('TX');
+    if (!file) throw new Error('missing Texas schedules');
+    const statute = groundedRows(file, '2026-12-20T00:00:00.000Z');
+    const draft: DraftOfficeForPay = {
+      source_key: 'fixture',
+      jurisdiction_key: 'state:TX',
+      jurisdiction_kind: 'state',
+      office_type_id: 'district-attorney',
+      title: 'District attorney',
+      special_district_function: null,
+      unit_name: 'Texas',
+      population: null,
+      placeholder: false,
+    };
+    const rate = (template_key: string, date = '2026-12-20', rows = statute) =>
+      officePay({
+        office: { ...draft, template_key },
+        template: [],
+        county: null,
+        inputs: { register: [], statute: rows },
+        now: new Date(date),
+      });
+    const numberedAndJoint = statewide.filter((e) => e.office_type === 'district-attorney');
+    expect(numberedAndJoint).toHaveLength(82);
+    const unpaidByThisSchedule = [];
+    for (const { key } of numberedAndJoint) {
+      const joined = rate(key);
+      const amount = joined.columns.pay_annual_cents;
+      if (amount === null) {
+        unpaidByThisSchedule.push(key);
+        continue;
+      }
+      expect(amount, key).toBe(17_500_000);
+      const proof = joined.meta['pay_annual_cents'];
+      expect(proof?.quote).toContain('State prosecutors (1)');
+      expect(proof?.rule_citation).toContain('state base only');
+      expect(payForRules(amount, proof?.source_url)).toBeNull();
+      expect(cachedPayInForce(proof, '2027-09-01', amount)).toBe(false);
+    }
+    expect(unpaidByThisSchedule.sort()).toEqual([
+      'district-attorney-293',
+      'district-attorney-harris-county',
+    ]);
+    for (const key of [
+      'district-attorney-1',
+      'district-attorney-506',
+      'district-attorney-kleberg-kenedy',
+    ]) {
+      expect(rate(key, '2025-09-01').columns.pay_annual_cents).toBe(17_500_000);
+      expect(rate(key, '2027-08-31').columns.pay_annual_cents).toBe(17_500_000);
+      expect(rate(key, '2025-08-31').columns.pay_annual_cents).toBeNull();
+      expect(rate(key, '2027-09-01').columns.pay_annual_cents).toBeNull();
+      expect(
+        rate(
+          key,
+          '2026-12-20',
+          statute.map((row) => ({ ...row, grounded: {} })),
+        ).columns.pay_annual_cents,
+      ).toBeNull();
+    }
+    for (const other of [
+      'district-attorney-3',
+      'district-attorney-1-extra',
+      'criminal-district-attorney-1',
+      'district-judge-1',
+    ])
+      expect(rate(other).columns.pay_annual_cents).toBeNull();
   });
 
   it('requires a verified in-period schedule and a matching state and office template', async () => {
