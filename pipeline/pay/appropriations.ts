@@ -279,6 +279,10 @@ export function payInForce(
   today: string,
   officeType?: string,
 ): boolean {
+  // Older Kentucky templates assigned the optional meeting-day allowance to
+  // every meeting. Never restore that amount from cached S03 or S04 outputs.
+  // The statute-specific ceiling uses a separate pay_max proof.
+  if (source === 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406') return false;
   if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
   if (source === GA_FY27) {
     if (officeType === 'district-attorney') {
