@@ -439,20 +439,72 @@ describe('Minnesota statute pass, statewide', () => {
     expect(entry('secretary-of-state').powers[0]?.citation).toBe('Minn. Stat. 201.022, subd. 1');
   });
 
-  it('defaults are replaced only where the statute speaks', () => {
-    // The pension boards are not among the pass's core types and keep the national default,
-    // unquoted (pension-board: pension-investment 3).
-    const trustees = mergedOffice(PENSION_SEATS[0]?.[1] ?? '');
-    expect(entry('pera-member-trustees').powers).toEqual([]);
-    expect(
-      merged.expand.officePowers
-        .filter((p) => p.office_key === trustees.slug)
-        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
-    ).toEqual([['pension-investment', 3, null, null]]);
-    // The chambers keep theirs too: the constitution grants no power beyond lawmaking that a
-    // power id names.
+  it('pension boards and legislative chambers carry their statutory powers', () => {
+    // PERA (Minn. Stat. 353.06), MSRS (352.061) and TRA (354.07, subd. 4) certify funds to the
+    // State Board of Investment for investment (relevance 2).
+    const pensionCitations: Readonly<Record<string, [string, string]>> = {
+      'pera-member-trustees': [
+        'https://www.revisor.mn.gov/statutes/cite/353.06',
+        'Minn. Stat. 353.06',
+      ],
+      'msrs-state-employee-directors': [
+        'https://www.revisor.mn.gov/statutes/cite/352.061',
+        'Minn. Stat. 352.061',
+      ],
+      'msrs-state-patrol-director': [
+        'https://www.revisor.mn.gov/statutes/cite/352.061',
+        'Minn. Stat. 352.061',
+      ],
+      'msrs-correctional-director': [
+        'https://www.revisor.mn.gov/statutes/cite/352.061',
+        'Minn. Stat. 352.061',
+      ],
+      'msrs-retired-director': [
+        'https://www.revisor.mn.gov/statutes/cite/352.061',
+        'Minn. Stat. 352.061',
+      ],
+      'tra-member-trustees': [
+        'https://www.revisor.mn.gov/statutes/cite/354.07',
+        'Minn. Stat. 354.07, subd. 4',
+      ],
+      'tra-retiree-trustee': [
+        'https://www.revisor.mn.gov/statutes/cite/354.07',
+        'Minn. Stat. 354.07, subd. 4',
+      ],
+    };
+    for (const [key, title] of PENSION_SEATS) {
+      const [url, citation] = pensionCitations[key] ?? ['', ''];
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual([['pension-investment', 2, url, citation]]);
+      const office = mergedOffice(title);
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => [p.power_id, p.relevance, p.source_url]),
+        key,
+      ).toEqual([['pension-investment', 2, url]]);
+    }
+    // Minn. Const. art. IV, sec. 1: both chambers hold Minnesota's legislative power.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.powers, chamber.office_type).toEqual([]);
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        chamber.office_type,
+      ).toEqual([
+        [
+          'state-legislation',
+          2,
+          'https://www.revisor.mn.gov/constitution/',
+          'Minn. Const. art. IV, sec. 1',
+        ],
+        [
+          'state-health-law',
+          2,
+          'https://www.revisor.mn.gov/constitution/',
+          'Minn. Const. art. IV, sec. 1',
+        ],
+      ]);
     }
   });
 

@@ -220,7 +220,12 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: "Within sixty days of the effective date of this section, a tax collector shall open an account which includes the name of an office, title or position and may include the name of the municipality for which the tax collector was elected or appointed. No payment of taxes shall be deposited into an account bearing only an individual's name."
+            citation: '72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)'
         pay: null
         pay_range: null
         benefits: null
@@ -543,7 +548,12 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'The city treasurer shall keep public funds in banks or financial depositories as directed by council and under the restrictions and safeguards as provided by council.'
+            citation: '11 Pa.C.S. § 11406(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -989,7 +999,12 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
+            quote: "Within sixty days of the effective date of this section, a tax collector shall open an account which includes the name of an office, title or position and may include the name of the municipality for which the tax collector was elected or appointed. No payment of taxes shall be deposited into an account bearing only an individual's name."
+            citation: '72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)'
         pay: { local: true }
         pay_range: null
         benefits: null

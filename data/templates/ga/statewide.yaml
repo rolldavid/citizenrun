@@ -1061,7 +1061,17 @@ legislature:
       citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
     schedule: 'ga_biennial'
     track_set: 'ga_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The legislative power of the state shall be vested in a General Assembly which shall consist of a Senate and a House of Representatives.'
+        citation: 'Ga. Const. art. III, § I, ¶ I'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The legislative power of the state shall be vested in a General Assembly which shall consist of a Senate and a House of Representatives.'
+        citation: 'Ga. Const. art. III, § I, ¶ I'
     eligibility:
       - kind: 'min_age'
         value: '21'
