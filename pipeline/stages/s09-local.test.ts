@@ -61,6 +61,7 @@ import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
   ROSTER_REFRESH_DAYS,
+  directoryRole,
   directoryUnit,
   discoveryCandidates,
   LOCAL_REQUEST_BUDGET,
@@ -2013,6 +2014,50 @@ describe('stage 9 beside stage 9b (B4)', () => {
         { source_key: 'census:991003', kind: 'city' as const, name: 'Ithaca city' },
       ]),
     ).toBeNull();
+  });
+
+  it('normalizes Mt./Mount, Ste./Sainte, CDP/plantation, and village/borough collisions in directoryUnit', () => {
+    const units = [
+      { source_key: 'census:992001', kind: 'city' as const, name: 'Mount Sample town' },
+      { source_key: 'census:992002', kind: 'township' as const, name: 'Sainte Example township' },
+      { source_key: 'census:992003', kind: 'city' as const, name: 'Fixture village' },
+      { source_key: 'census:992004', kind: 'township' as const, name: 'Fixture town' },
+      { source_key: 'census:992005', kind: 'city' as const, name: 'Harbor borough' },
+      { source_key: 'census:992006', kind: 'township' as const, name: 'Harbor township' },
+      { source_key: 'census:992007', kind: 'city' as const, name: 'Meadow CDP' },
+    ];
+    expect(directoryUnit({ unit_name: 'Mt. Sample', unit_kind: 'town' }, units)).toBe(
+      'census:992001',
+    );
+    expect(directoryUnit({ unit_name: 'Ste. Example', unit_kind: 'township' }, units)).toBe(
+      'census:992002',
+    );
+    expect(directoryUnit({ unit_name: 'Fixture', unit_kind: 'village' }, units)).toBe(
+      'census:992003',
+    );
+    expect(directoryUnit({ unit_name: 'Harbor', unit_kind: 'borough' }, units)).toBe(
+      'census:992005',
+    );
+    expect(directoryUnit({ unit_name: 'Meadow', unit_kind: 'municipality' }, units)).toBe(
+      'census:992007',
+    );
+  });
+
+  it('classifies County Mayor as executive and single-word council/alderman/selectperson titles as member', () => {
+    expect(directoryRole({ office_title: 'County Mayor', body_name: null, role: null })).toBe(
+      'executive',
+    );
+    for (const title of [
+      'Councilmember',
+      'Councilwoman',
+      'Councilor',
+      'Alderman',
+      'Alderwoman',
+      'Selectwoman',
+      'Selectperson',
+    ]) {
+      expect(directoryRole({ office_title: title, body_name: null, role: null })).toBe('member');
+    }
   });
 });
 

@@ -81,8 +81,7 @@ export function illinoisTownOfficer(
     hasUnsafeComma(name, holder)
   )
     return null;
-  if (clerk && (!holder.first || !holder.last || name !== holder.first + ' ' + holder.last))
-    return null;
+  if (clerk && (!holder.first || !holder.last)) return null;
   const row = directoryRow({
     directory: s.key,
     unit: { state: 'IL', kind: 'township', county: s.county, name: town },
@@ -195,7 +194,12 @@ async function readSangamonTownships(ctx: RunContext): Promise<DirectoryRead> {
     const accepted = [];
     for (const { role, first, last } of entries) {
       const row = illinoisTownOfficer(sangamon, town, role, first + ' ' + last, ctx.today);
-      if (row?.holder?.first === first && row.holder.last === last) accepted.push(row);
+      if (
+        row?.holder &&
+        words([row.holder.first, row.holder.middle].filter(Boolean).join(' ')) === first &&
+        row.holder.last === last.replace(/,?\s+(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu, '')
+      )
+        accepted.push(row);
     }
     const trustees = accepted.filter((r) => r.officeTitle === 'Trustee').length;
     rows.push(...accepted.filter((r) => r.officeTitle !== 'Trustee' || trustees === 4));

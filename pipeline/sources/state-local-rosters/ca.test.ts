@@ -149,6 +149,27 @@ describe('parseCountiesText', () => {
       unread: [],
     });
   });
+
+  it('handles V suffixes, J.D./CPA credentials, em-dashes, and Honorable prefixes', () => {
+    const sample = [
+      'Fixture',
+      'Address: 100 Main St',
+      'Board of Supervisors',
+      'District 1 — Honorable Avery Sample, V',
+      'District 2: Casey Example, J.D., CPA',
+      'Superior Court Judges',
+      'Judge Morgan Fixture, V, Jordan Sample, PhD',
+    ].join('\n');
+    const { rows } = parseCountiesText(sample, SOURCE);
+    expect(holders(rows, 'Fixture', 'Board of Supervisors')).toEqual([
+      ['District 1', 'Avery Sample V', null],
+      ['District 2', 'Casey Example', null],
+    ]);
+    expect(holders(rows, 'Fixture', 'Superior Court Judges')).toEqual([
+      [null, 'Morgan Fixture V', null],
+      [null, 'Jordan Sample', null],
+    ]);
+  });
 });
 
 describe('splitCouncil', () => {
@@ -183,6 +204,15 @@ describe('splitCouncil', () => {
     ).toEqual([
       ['Faye Maloney', 'District 1', null],
       ["Pa'tanisha Pierson", 'District 2', 'Vice Mayor'],
+    ]);
+    expect(
+      splitCouncil([
+        'District 1 - Vice Mayor Avery Sample',
+        'District 2 - Mayor Pro Tem Casey Test',
+      ]).map((m) => [m.name, m.seat, m.role]),
+    ).toEqual([
+      ['Avery Sample', 'District 1', 'Vice Mayor'],
+      ['Casey Test', 'District 2', 'Mayor Pro Tem'],
     ]);
   });
 });

@@ -32,6 +32,9 @@ export type NoticeLink = z.infer<typeof NoticeLink>;
 export function noticeName(s: string) {
   return words(s.normalize('NFKC'))
     .toLowerCase()
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/\bft\.?\s+/gu, 'fort ')
     .replace(/(?:\b(?:no\.?|number)\s*|#\s*)(?=\d)/gu, '')
     .replace(/ & /gu, ' and ')
     .replace(/ metro\.? dist(?:rict|\.)?(?=(?: \d+)?$)/u, ' metropolitan district')
@@ -132,9 +135,9 @@ export function personOf(raw: string) {
     ending && boardTitle.test(ending[1] ?? ending[2] ?? '') ? raw.slice(0, ending.index) : raw;
   const comma = name.includes(',');
   if (
-    (comma && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV)$/u.test(name)) ||
+    (comma && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
     ((name !== raw || comma) &&
-      (!/^[\p{L} .’',-]+$/u.test(name) ||
+      (!/^[\p{L} .’'"“”,-]+$/u.test(name) ||
         /\b(?:deceased|acting|retired|temporary|assistant|elect|former|deputy|vice|also|and|or|appointed|alternate|representative)\b/iu.test(
           name,
         ))) ||

@@ -1351,19 +1351,31 @@ function unitKinds(kind: DirectoryHolder['unit_kind']): readonly BJurisdiction['
   }
 }
 
+/** Place key with additional Mount/Mt, Sainte/Ste, and plantation/CDP folding for directory matching. */
+function directoryPlaceKey(name: string): string {
+  const normalized = name
+    .replace(/\bmt\.?\s+/giu, 'mount ')
+    .replace(/\bste\.?\s+/giu, 'sainte ')
+    .replace(/\s+(?:plantation|cdp)$/iu, '');
+  return placeKey(normalized);
+}
+
 /** The one unit of the state with the row's name and a kind it can be; null when none or several. */
 export function directoryUnit(
   row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
   units: readonly Pick<BJurisdiction, 'source_key' | 'kind' | 'name'>[],
 ): string | null {
-  const key = placeKey(row.unit_name);
+  const key = directoryPlaceKey(row.unit_name);
   if (key === '') return null;
   const kinds = unitKinds(row.unit_kind);
-  const found = units.filter((unit) => kinds.includes(unit.kind) && placeKey(unit.name) === key);
+  const found = units.filter(
+    (unit) => kinds.includes(unit.kind) && directoryPlaceKey(unit.name) === key,
+  );
   if (found.length === 1) return found[0]?.source_key ?? null;
-  // When a directory explicitly names a city (e.g., NY cities that share a name with a
-  // neighboring Census township/town), prefer the unique `city` unit over a `township`.
-  if (row.unit_kind === 'city') {
+  // When a directory explicitly names a city, village, or borough (e.g., NY/WI municipalities
+  // that share a name with a neighboring Census township/town), prefer the unique `city` unit
+  // over a `township`.
+  if (row.unit_kind === 'city' || row.unit_kind === 'village' || row.unit_kind === 'borough') {
     const cities = found.filter((unit) => unit.kind === 'city');
     if (cities.length === 1) return cities[0]?.source_key ?? null;
   }
@@ -1372,7 +1384,7 @@ export function directoryUnit(
 
 /** A body's name or a member's title: the words of a governing body. */
 const BODY_WORDS =
-  /\b(?:council|supervisors?|commissioners?|county\s+commission|city\s+commission|aldermen|alderpersons?|selectmen|select\s?board|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|board\s+of\s+directors|governing\s+board|freeholders|township\s+committee|town\s+board|village\s+board)\b/i;
+  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|board\s+of\s+directors|governing\s+board|freeholders|township\s+committee|town\s+board|village\s+board)\b/i;
 /** Bodies that are not the unit's governing body. */
 const OTHER_BODY_WORDS =
   /\b(?:elections?|canvass|zoning|planning|appeals|library|health|assessment|equalization|review|ethics|personnel|civil\s+service)\b/i;
@@ -1384,8 +1396,8 @@ export function directoryRole(
 ): 'mayor' | 'executive' | 'member' | null {
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
-  if (/\bmayor\b/i.test(title) && !VICE.test(title)) return 'mayor';
   if (/\bcounty\s+(?:executive|mayor)\b/i.test(title)) return 'executive';
+  if (/\bmayor\b/i.test(title) && !VICE.test(title)) return 'mayor';
   const named = `${title} ${body}`;
   if (OTHER_BODY_WORDS.test(named)) return null;
   if (BODY_WORDS.test(named) || VICE.test(title)) return 'member';

@@ -91,6 +91,15 @@ it('validates two independently evidenced boards without issuing or listing a pe
     const { people, sites, model, ref } = fixture(b);
     const leads = parseAskTed(people, sites, day) ?? [];
     expect(leads[0]?.pending).toHaveLength(7);
+    const suffixed = parseAskTed(
+      people.replace(
+        ',Taylor,Sample,Taylor Sample,',
+        ',Taylor,"Sample, Jr.","Taylor Sample, Jr.",',
+      ),
+      sites,
+      day,
+    );
+    expect(suffixed?.[0]?.pending).toHaveLength(7);
     expect(leads[0]?.pending[0]).toMatchObject({
       start: '2026-05',
       end: '2027-05',

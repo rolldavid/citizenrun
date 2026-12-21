@@ -114,6 +114,15 @@ describe('Colorado transparency notices', () => {
     expect(() => noticeUrl(link.id + '&next=1')).toThrow();
     expect(noticeName('District #4.2')).not.toBe(noticeName('District No. 42'));
     expect(noticeName('District 4 & 5')).not.toBe(noticeName('District 4'));
+    expect(noticeName('St. Sample Metro Dist 1')).toBe(
+      noticeName('Saint Sample Metropolitan District 1'),
+    );
+    expect(noticeName('Mt. Example Water District')).toBe(
+      noticeName('Mount Example Water District'),
+    );
+    expect(noticeName('Ft. Fixture Fire Protection District')).toBe(
+      noticeName('Fort Fixture Fire Protection District'),
+    );
   });
   it('checks a terminal short form against the unique inventory, directory and dated notice', async () => {
     const short = 'Example Metro. Dist. #4';
@@ -178,6 +187,13 @@ describe('Colorado transparency notices', () => {
     const result = parseCoNotice(notice, link, 'Adams', today);
     if (result.kind !== 'ok') throw new Error(result.kind);
     expect(result.data.vacancies).toBe(1);
+    const suffixed = parseCoNotice(
+      notice.replace('Avery Example', 'Avery "Ace" Example, V'),
+      link,
+      'Adams',
+      today,
+    );
+    expect(suffixed.kind).toBe('ok');
     expect(result.data.members.map((m) => m.up)).toEqual([true, false, null, true]);
     expect(JSON.stringify(result.data)).not.toMatch(/Staff|omit|example.test/u);
     expect(parseCoNotice(notice, link, 'Weld', today).kind).toBe('ok');
