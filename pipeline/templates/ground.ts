@@ -1,6 +1,7 @@
 // PIPE-templates step 3: every cited quote checked against the text of its page, fetched once per
 // URL through the fetcher. Grounding never throws for a fetch outcome and never fails the stage
 // (P8-18).
+import { citationText } from '../collect/citation-pages.ts';
 import { templateTransport } from './transport.ts';
 import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
@@ -212,6 +213,7 @@ export async function groundCited(
               },
             }
           : {}),
+        ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
         ...(opts.state === null ? {} : { state: opts.state }),
       });
     } catch (error) {
@@ -234,6 +236,7 @@ export async function groundCited(
     }
     let page: PageText;
     let checkedAt = ctx.now.toISOString();
+    let localDirect = false;
     if (result.kind === 'ok') {
       page = await pageText(ctx, result);
     } else {
@@ -241,7 +244,7 @@ export async function groundCited(
       if (
         result.kind === 'disallowed' &&
         result.reason === 'local_only' &&
-        url === MO_SALARY_ISSUE
+        (url === MO_SALARY_ISSUE || result.localBrowser)
       ) {
         const earlier = Object.values(opts.previous ?? {}).filter(
           (mark) => mark.source_url === url,
@@ -256,10 +259,13 @@ export async function groundCited(
         );
         const saved = unreadable
           ? null
-          : await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
+          : result.localBrowser && opts.state === 'NV'
+            ? await citationText(ctx, opts.state, url, lastRead ?? null)
+            : await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
         if (saved) {
           page = { kind: 'text', text: saved.text };
           checkedAt = saved.savedAt;
+          localDirect = opts.state === 'NV' && result.localBrowser === true;
         }
       }
     }
@@ -268,7 +274,15 @@ export async function groundCited(
         result.kind === 'ok' &&
         result.status === 200 &&
         result.finalUrl.split('#')[0] === url.split('#')[0];
-      await markText(ctx, marks, group, page.text, checkedAt, opts.rulePaths, direct);
+      await markText(
+        ctx,
+        marks,
+        group,
+        page.text,
+        checkedAt,
+        opts.rulePaths,
+        direct || localDirect,
+      );
     } else if (result.kind === 'ok') {
       // The page was read but holds no text to check the quote against.
       for (const { path } of group) {

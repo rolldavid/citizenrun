@@ -20,6 +20,10 @@ import type {
 import { TestClock, makeFetcher, removeStateDirs, robotsAnswer } from '../lib/fetch/test-fakes.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { createRunContext } from '../lib/runner.ts';
+import { citationText, indexCitationPages } from './citation-pages.ts';
+import { groundCited } from '../templates/ground.ts';
+import { groundStatutes } from '../stages/s03-pay.ts';
+import { loadStatutePayFile } from '../pay/data-files.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { HostModes } from '../lib/fetch/modes.ts';
 import { HostRegistry, queueForLocalFetch, readQueue } from '../lib/fetch/hosts.ts';
@@ -811,5 +815,227 @@ describe('collect-local, a source with a recipe', () => {
       ]);
       await rm(join(folder, 'nc'), { recursive: true, force: true });
     }
+  });
+});
+
+class QueueWindow extends FakeWindow {
+  override page(): PathPage {
+    let at = 'about:blank';
+    return {
+      ...super.page(),
+      url: () => at,
+      goto: (url) => {
+        this.navigations.push(url);
+        at = url;
+        if (this.first.kind !== 'document') throw new Error('unexpected file request');
+        return Promise.resolve(this.response(url, this.first));
+      },
+    };
+  }
+}
+
+describe('queued public pages on a browser-local host', () => {
+  const host = 'www.example.gov';
+  const site = sourceRow({
+    id: 'zz-local-laws',
+    kind: 'crawl_host',
+    hosts: [host],
+    state: 'NC',
+    url: 'https://' + host + '/',
+  });
+  const modes: HostModes = {
+    [host]: {
+      mode: 'browser-local',
+      consecutive_challenges: 2,
+      last_result: 'challenge',
+      last_checked_at: START,
+      since: START,
+    },
+  };
+  const urls = [ITEM_URL, ITEM_URL + '/other', ITEM_URL + '?form=test', ITEM_URL + '.pdf'];
+  async function prepare(bucket: DataBucket) {
+    for (const url of urls)
+      await queueForLocalFetch(bucket, host, {
+        url,
+        class: 'crawl',
+        state: url.endsWith('/other') ? 'SC' : 'NC',
+        purpose: 'cache',
+        queued_at: START,
+      });
+  }
+  it('a named site takes only its own queued public pages and no other state or blocked hosts', async () => {
+    const window = new QueueWindow({ kind: 'document', status: 200, body: COUNCIL });
+    const result = await run(window, {
+      items: [],
+      dir: null,
+      sources: [site],
+      source: site.id,
+      hostModes: modes,
+      prepare: async (bucket) => {
+        await prepare(bucket);
+        const registry = new HostRegistry(bucket);
+        await registry.load();
+        registry.markBlocked('other.example.gov', 403, 'challenge', START);
+        await registry.save();
+        await queueForLocalFetch(bucket, 'other.example.gov', {
+          url: 'https://other.example.gov/page',
+          class: 'crawl',
+          state: 'NC',
+          purpose: 'cache',
+          queued_at: START,
+        });
+      },
+    });
+    expect(result.errors).toEqual([]);
+    expect(result.queue).toEqual({ fetched: 1, left: 0 });
+    expect(window.navigations).toEqual([ITEM_URL]);
+    expect((await readQueue(result.ctx.bucket, host)).map((e) => e.url)).toEqual(urls.slice(1));
+    expect(await readQueue(result.ctx.bucket, 'other.example.gov')).toHaveLength(1);
+  });
+  it('a normal state pass includes unflagged hosts with an active local mode', async () => {
+    const window = new QueueWindow({ kind: 'document', status: 200, body: COUNCIL });
+    const result = await run(window, {
+      items: [],
+      sources: [site],
+      state: 'NC',
+      hostModes: modes,
+      prepare,
+    });
+    expect(result.queue).toEqual({ fetched: 1, left: 0 });
+    expect(window.navigations).toEqual([ITEM_URL]);
+  });
+  it('retains pending pages on a terms hold or a no-longer-local site without opening a window', async () => {
+    for (const hostModes of [modes, {}]) {
+      const window = new QueueWindow({ kind: 'document', status: 200, body: COUNCIL });
+      const result = await run(window, {
+        items: [],
+        sources: [site],
+        state: 'NC',
+        hostModes,
+        termsRefusedHosts: hostModes === modes ? [host] : [],
+        prepare,
+      });
+      expect(result.queue.fetched).toEqual(0);
+      expect(window.built).toBe(false);
+      expect(await readQueue(result.ctx.bucket, host)).toHaveLength(urls.length);
+    }
+  });
+});
+
+describe('the cloud handoff from the public legal queue', () => {
+  const host = 'www.leg.state.nv.us';
+  const site = sourceRow({
+    id: 'nv-leg',
+    kind: 'crawl_host',
+    hosts: [host],
+    state: 'NV',
+    url: 'https://' + host + '/',
+    mode: 'browser-local',
+    mode_reason: 'challenge_honest_browser',
+    mode_checked_on: '2026-12-08',
+  });
+  const url = site.url + 'NRS/NRS-003.html';
+  const quote =
+    'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.';
+  async function fixture(chapter = '3') {
+    const html =
+      '<html><body><h1>CHAPTER ' +
+      chapter +
+      ' - DISTRICT COURTS</h1><p>' +
+      quote +
+      '</p></body></html>';
+    const ran = await run(
+      new QueueWindow({ kind: 'document', status: 200, body: html }, () => html),
+      {
+        items: [],
+        dir: null,
+        sources: [site],
+        source: site.id,
+        prepare: (bucket) =>
+          queueForLocalFetch(bucket, host, {
+            url,
+            class: 'crawl',
+            state: 'NV',
+            purpose: 'cache',
+            queued_at: START,
+          }),
+      },
+    );
+    expect(ran.queue).toEqual({ fetched: 1, left: 0 });
+    const [row] = await readManifest(ran.ctx.bucket, ran.ctx.runId);
+    if (!row?.key) throw new Error('missing collected page');
+    return { row, ctx: { ...ran.ctx, now: new Date(Date.parse(START) + 86400000) }, html };
+  }
+  it('uses one hash-checked capture in the template and salary reader with the original date', async () => {
+    const { ctx, row } = await fixture();
+    const page = await citationText(ctx, 'NV', url, null);
+    expect(page?.text).toContain(quote);
+    expect(page?.savedAt).toBe(row.fetched_at);
+    const local = {
+      ...ctx,
+      fetcher: {
+        ...ctx.fetcher,
+        fetch: () =>
+          Promise.resolve({
+            kind: 'disallowed',
+            reason: 'local_only',
+            localBrowser: true,
+          } as const),
+      },
+    };
+    const state = 'NV';
+    const marks = await groundCited(
+      local,
+      [{ path: 'seat', node: { quote, source_url: url, citation: 'NRS 3' } }],
+      { state, previous: null },
+    );
+    expect(marks['seat']).toMatchObject({ grounded: true, checked_at: row.fetched_at });
+    const file = await loadStatutePayFile(state);
+    if (!file) throw new Error('missing bases');
+    const grounded = await groundStatutes(local, state, file.entries, { rows: [], pages: [] });
+    expect(grounded.rows.find((x) => x.key === 'district-court-base')?.grounded.pay).toMatchObject({
+      grounded: true,
+      checked_at: row.fetched_at,
+    });
+    expect(grounded.rows.find((x) => x.key === 'appeals-court-base')?.grounded.pay?.grounded).toBe(
+      false,
+    );
+    const held = await groundCited(
+      {
+        ...local,
+        fetcher: {
+          ...local.fetcher,
+          fetch: () => Promise.resolve({ kind: 'disallowed', reason: 'local_only' } as const),
+        },
+      },
+      [{ path: 'seat', node: { quote, source_url: url, citation: 'NRS 3' } }],
+      { state, previous: null },
+    );
+    expect(held['seat']?.grounded).toBe(false);
+  });
+  it('does not reuse a later failure, redirect, stale, future, superseded or incorrect chapter', async () => {
+    const { ctx, row } = await fixture();
+    expect(await citationText(ctx, 'WA', url, null)).toBeNull();
+    expect(await citationText(ctx, 'NV', url, ctx.now.toISOString())).toBeNull();
+    for (const delta of [-1, 7 * 86400000])
+      expect(
+        await citationText(
+          { ...ctx, now: new Date(Date.parse(row.fetched_at) + delta) },
+          'NV',
+          url,
+          null,
+        ),
+      ).toBeNull();
+    for (const extra of [
+      { status: 404 },
+      { final_url: url + '?other' },
+      { bytes: 42 },
+      { sha256: 'f'.repeat(64) },
+    ]) {
+      await indexCitationPages(ctx.bucket, [{ ...row, ...extra }]);
+      expect(await citationText(ctx, 'NV', url, null)).toBeNull();
+    }
+    const wrong = await fixture('2');
+    expect(await citationText(wrong.ctx, 'NV', url, null)).toBeNull();
   });
 });

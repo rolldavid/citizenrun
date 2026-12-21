@@ -9,6 +9,8 @@ export type FetchClass =
   | 'api'; // Wikimedia, Wikidata, Congress.gov, ArcGIS and Socrata catalogs
 
 export type FetchRequest = {
+  /** Request a browser-local receipt signal. Does not change the permitted transport. */
+  readonly checkCitation?: true;
   readonly url: string; // https only; an http URL is upgraded to https first
   readonly class: FetchClass;
   readonly method?: 'GET' | 'HEAD' | 'POST';
@@ -47,6 +49,8 @@ export type FetchResult =
       readonly kind: 'disallowed';
       /** Manual-only form sources go to the owner, never a local browser. */
       readonly manualForm?: true;
+      /** Only a browser-local page may supply evidence to a citation reader. */
+      readonly localBrowser?: true;
       /**
        * `retry_later`: crawl only, the host asked for a wait over a minute (D-884).
        * `election_night_pace`: a results host read on election night was asked less than 30
