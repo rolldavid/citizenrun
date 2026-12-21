@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { akRules } from '@citizenrun/rules/states/ak';
 import {
   AK_MUNI_CHARTER,
   AK_MUNI_KETCHIKAN,
@@ -19,10 +20,10 @@ import {
 } from '@citizenrun/rules/states/ak/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -305,6 +306,283 @@ describe('Alaska municipal fragment', () => {
         officesOf(run, key).map((o) => o.pay_annual_cents),
         key,
       ).toEqual(officesOf(run, key).map(() => null));
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units. Every power is quoted from the Alaska Statutes as the Legislature prints them, or
+// from the City of Ketchikan's charter on the city's own host. Every expected value is written by
+// hand from those texts.
+describe('Alaska statute pass, municipal', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ak');
+  const AS = (start: string, end: string) =>
+    `https://www.akleg.gov/basis/statutes.asp?media=print&secStart=${start}&secEnd=${end}`;
+  const TAXATION = AS('29.45.010', '29.45.710');
+  const POWERS = AS('29.35.010', '29.35.490');
+  const PLANNING = AS('29.40.010', '29.40.200');
+  const OFFICERS = AS('29.20.010', '29.20.640');
+  const BARGAINING = AS('23.40.070', '23.40.260');
+  const CAMPAIGNS = AS('15.13.010', '15.13.012');
+  const CHARTER = 'https://www.ketchikan.gov/media/CMO/Ketchikan%20CHARTER%20January%202025.pdf';
+
+  type PowerRow = readonly [power: string, relevance: number, citation: string, url: string];
+
+  // Rows every council the statutes reach shares: economic development exemptions (AS
+  // 29.45.050(m)), residential sprinkler ordinances (29.35.144(b)), the rates of a utility the
+  // Regulatory Commission does not regulate (29.35.070(a)), the public employment relations act the
+  // legislative body may reject (23.40.255(a)) and local campaign ordinances (15.13.010(c)).
+  const ABATE: PowerRow = ['tax-abatements', 2, 'AS 29.45.050(m)', TAXATION];
+  const BUILDING: PowerRow = ['building-energy-codes', 2, 'AS 29.35.144(b)', POWERS];
+  const UTILITY: PowerRow = ['utility-rates', 2, 'AS 29.35.070(a)', POWERS];
+  const BARGAIN: PowerRow = ['public-employee-bargaining', 2, 'AS 23.40.255(a)', BARGAINING];
+  const CAMPAIGN: PowerRow = ['local-campaign-finance', 2, 'AS 15.13.010(c)', CAMPAIGNS];
+  // A city in a borough plans only by the assembly's delegation (29.40.010(b)); a general law
+  // council adopts the budget (29.35.100(a)).
+  const ZONING: PowerRow = ['zoning-land-use', 2, 'AS 29.40.010(b)', PLANNING];
+  const BUDGET: PowerRow = ['police-jail-budget', 2, 'AS 29.35.100(a)', POWERS];
+  const LEVY_FIRST: PowerRow = ['property-tax-levy', 2, 'AS 29.45.010(b)', TAXATION];
+  // A second class city levies a property tax only by referendum (29.45.590).
+  const LEVY_SECOND: PowerRow = ['property-tax-levy', 2, 'AS 29.45.590', TAXATION];
+  const GENERAL_LAW: readonly PowerRow[] = [
+    ZONING,
+    LEVY_FIRST,
+    ABATE,
+    BUILDING,
+    BUDGET,
+    UTILITY,
+    BARGAIN,
+    CAMPAIGN,
+  ];
+  const SECOND_CLASS: readonly PowerRow[] = GENERAL_LAW.map((row) =>
+    row === LEVY_FIRST ? LEVY_SECOND : row,
+  );
+
+  const EXPECTED: Readonly<Record<string, readonly PowerRow[]>> = {
+    // A home rule city whose charter was not read: the statutes 29.10.200 applies to it.
+    'fairbanks-city-council': [LEVY_FIRST, ABATE, BUILDING, UTILITY, BARGAIN, CAMPAIGN],
+    // A unified municipality has the powers of a home rule borough (29.06.410), which plans for
+    // itself (29.35.180(b)) and levies its own property tax (29.45.010(a)).
+    'sitka-assembly': [
+      ['zoning-land-use', 3, 'AS 29.35.180(b)', POWERS],
+      ['property-tax-levy', 2, 'AS 29.45.010(a)', TAXATION],
+      ABATE,
+      BUILDING,
+      UTILITY,
+      BARGAIN,
+      CAMPAIGN,
+    ],
+    // The mayor's veto of ordinances and resolutions, which five council votes override (§ 2-13).
+    'ketchikan-mayor': [
+      ['property-tax-levy', 2, 'Ketchikan City Charter § 2-13', CHARTER],
+      ['police-jail-budget', 2, 'Ketchikan City Charter § 2-13', CHARTER],
+    ],
+    // The council levies (§ 5-8), adopts the budget (§ 2-4(3)) and fixes the rates of the city's
+    // water and electric systems (§ 8-1).
+    'ketchikan-city-council': [
+      ['property-tax-levy', 2, 'Ketchikan City Charter § 5-8', CHARTER],
+      ABATE,
+      BUILDING,
+      ['police-jail-budget', 2, 'Ketchikan City Charter § 2-4(3)', CHARTER],
+      UTILITY,
+      BARGAIN,
+      CAMPAIGN,
+      ['public-power-governance', 2, 'Ketchikan City Charter § 8-1', CHARTER],
+      ['water-supply-rates', 2, 'Ketchikan City Charter § 8-1', CHARTER],
+    ],
+    // A first class mayor vetoes and strikes or reduces appropriation items (29.20.270(a)).
+    'first-class-mayor': [
+      ['property-tax-levy', 2, 'AS 29.20.270(a)', OFFICERS],
+      ['police-jail-budget', 2, 'AS 29.20.270(a)', OFFICERS],
+    ],
+    'first-class-city-council': GENERAL_LAW,
+    'second-class-city-council-a-k': SECOND_CLASS,
+    'second-class-city-council-l-z': SECOND_CLASS,
+    // Each home rule charter grants its mayor's powers, and none was read; a placeholder body takes
+    // no power row (PIPE-expand step 2).
+    'fairbanks-mayor': [],
+    'sitka-mayor': [],
+    'home-rule-mayor': [],
+    'city-governing-body': [],
+  };
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: akRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's municipal entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => MUNICIPAL_KINDS.has(t.kind))
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    const [one] = found;
+    if (one === undefined || found.length !== 1) {
+      throw new Error(`expected one municipal entry ${key}, got ${String(found.length)}`);
+    }
+    return one;
+  }
+
+  /** The power rows of the merged run's office of this unit with this title, by power. */
+  function powerRows(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** An entry's powers as the same rows, by power. */
+  function entryRows(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of municipalOffices()) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, rows] of Object.entries(EXPECTED)) {
+      const powers = mergedEntry(key).powers;
+      expect(
+        powers.map((p): PowerRow => [p.power, p.relevance, p.citation, p.source_url]),
+        key,
+      ).toEqual(rows);
+      for (const power of powers) {
+        expect(power.quote.trim(), `${key} ${power.power}`).not.toBe('');
+      }
+    }
+    // Each office of the saved units carries its entry's rows, quote and page.
+    for (const [unit, title, key] of [
+      [FAIRBANKS, 'Fairbanks city City Council', 'fairbanks-city-council'],
+      [SITKA, 'Sitka city and borough Assembly', 'sitka-assembly'],
+      [KETCHIKAN, 'Ketchikan city City Council', 'ketchikan-city-council'],
+      [KETCHIKAN, 'Ketchikan city Mayor', 'ketchikan-mayor'],
+      [NOME, 'Nome city City Council', 'first-class-city-council'],
+      [NOME, 'Nome city Mayor', 'first-class-mayor'],
+      [SAVOONGA, 'Savoonga city City Council', 'second-class-city-council-l-z'],
+      [BREVIG_MISSION, 'Brevig Mission city City Council', 'second-class-city-council-a-k'],
+      [SAXMAN, 'Saxman city City Council', 'second-class-city-council-l-z'],
+    ] as const) {
+      const rows = powerRows(unit, title);
+      expect(rows, title).toEqual(entryRows(key));
+      expect(rows.length, title).toBe(EXPECTED[key]?.length);
+    }
+    expect(
+      powerRows(SAVOONGA, 'Savoonga city City Council').find((r) => r[0] === 'property-tax-levy'),
+    ).toEqual([
+      'property-tax-levy',
+      2,
+      'A second class city may by referendum levy property taxes as provided for first class cities.',
+      TAXATION,
+    ]);
+    expect(powerRows(NOME, 'Nome city Mayor').find((r) => r[0] === 'police-jail-budget')).toEqual([
+      'police-jail-budget',
+      2,
+      'the mayor may veto an ordinance, resolution, motion, or other action of the governing body and may strike or reduce appropriation items.',
+      OFFICERS,
+    ]);
+    expect(
+      powerRows(KETCHIKAN, 'Ketchikan city City Council').find(
+        (r) => r[0] === 'public-power-governance',
+      ),
+    ).toEqual([
+      'public-power-governance',
+      2,
+      'The council by ordinance, after opportunity for a public hearing, shall fix, and may change, rates to be charged for public-utility services.',
+      CHARTER,
+    ]);
+    expect(
+      powerRows(SITKA, 'Sitka city and borough Assembly').find((r) => r[0] === 'zoning-land-use'),
+    ).toEqual([
+      'zoning-land-use',
+      3,
+      'A home rule borough shall provide for planning, platting, and land use regulation.',
+      POWERS,
+    ]);
+    // The home rule city no entry sizes keeps its placeholder body, with no power row.
+    expect(powerRows(NORTH_POLE, 'North Pole city Governing Body')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    const ids = (unit: string, title: string) => powerRows(unit, title).map((r) => r[0]);
+    // Not carried for the councils: rent rules, local wage standards, health programs and street
+    // money, which no section read grants a city.
+    for (const [unit, title] of [
+      [NOME, 'Nome city City Council'],
+      [SAXMAN, 'Saxman city City Council'],
+      [FAIRBANKS, 'Fairbanks city City Council'],
+      [KETCHIKAN, 'Ketchikan city City Council'],
+      [SITKA, 'Sitka city and borough Assembly'],
+    ] as const) {
+      for (const dropped of [
+        'rent-tenant-rules',
+        'local-wage-labor-standards',
+        'public-health-programs',
+        'local-transport-funding',
+      ]) {
+        expect(defaults.get('city-council')?.has(dropped), dropped).toBe(true);
+        expect(ids(unit, title), `${title} ${dropped}`).not.toContain(dropped);
+      }
+    }
+    // Inside a borough a home rule city plans only by delegation, which was not read for
+    // Fairbanks or Ketchikan; a home rule charter's budget (Fairbanks, Sitka) was not read.
+    expect(ids(FAIRBANKS, 'Fairbanks city City Council')).not.toContain('zoning-land-use');
+    expect(ids(KETCHIKAN, 'Ketchikan city City Council')).not.toContain('zoning-land-use');
+    expect(ids(FAIRBANKS, 'Fairbanks city City Council')).not.toContain('police-jail-budget');
+    expect(ids(SITKA, 'Sitka city and borough Assembly')).not.toContain('police-jail-budget');
+    // Carried below the default: zoning in a borough is the assembly's to delegate.
+    expect(defaults.get('city-council')?.get('zoning-land-use')).toBe(3);
+    expect(
+      powerRows(NOME, 'Nome city City Council').find((r) => r[0] === 'zoning-land-use')?.[1],
+    ).toBe(2);
+    // The general law and Ketchikan mayors lose the type's defaults (zoning, rent rules,
+    // bargaining): their statute and charter give them the veto over the levy and the budget.
+    for (const [unit, title] of [
+      [NOME, 'Nome city Mayor'],
+      [KETCHIKAN, 'Ketchikan city Mayor'],
+    ] as const) {
+      expect(ids(unit, title), title).toEqual(['police-jail-budget', 'property-tax-levy']);
+    }
+    // The home rule mayors whose charters were not read keep the type's defaults, unquoted.
+    const mayorDefaults = [...(defaults.get('mayor') ?? new Map<string, number>())]
+      .map(([power, relevance]) => [power, relevance, null, null] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+    expect(mayorDefaults.length).toBeGreaterThan(0);
+    for (const [unit, title] of [
+      [FAIRBANKS, 'Fairbanks city Mayor'],
+      [SITKA, 'Sitka city and borough Mayor'],
+      [NORTH_POLE, 'North Pole city Mayor'],
+    ] as const) {
+      expect(powerRows(unit, title), title).toEqual(mayorDefaults);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // A municipal term begins "on the first Monday following certification of the election"
+    // unless a charter or ordinance says otherwise (AS 29.20.150(c), 29.20.230(a)), and Ketchikan's
+    // "no later than the second Monday after their election" (Charter § 10-2): a day counted from
+    // the canvass or the election, which a fixed month with a day or a weekday cannot state, so no
+    // municipal entry has a term start and each term end reads "not known yet".
+    for (const entry of municipalOffices()) {
+      expect(mergedEntry(entry.key).term_start, entry.key).toBeNull();
     }
   });
 });
