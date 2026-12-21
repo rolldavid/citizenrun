@@ -310,6 +310,25 @@ export function buildSpendingRows(inputs: SpendingInputs): SpendingBuild {
   // Step 3: notices after the cut-off.
   const noticeDate = (row: IeNoticeRow): string | null =>
     row.disseminationDate ?? row.expenditureDate;
+  const afterCutoff = (key: string, date: string | null): boolean => {
+    if (date === null) {
+      dropped.noticesUndated += 1;
+      return false;
+    }
+    const cut = cutoffs.get(key);
+    if (cut === undefined) {
+      return true;
+    }
+    if (cut.cutoff === null) {
+      dropped.noticesCutoffUnknown += 1;
+      return false;
+    }
+    if (date <= cut.cutoff) {
+      dropped.noticesBeforeCutoff += 1;
+      return false;
+    }
+    return true;
+  };
   const usedNotices: IeNoticeRow[] = [];
   const noticesBy = new Map<string, IeNoticeRow[]>();
   for (const row of noticesAll) {
@@ -318,21 +337,11 @@ export function buildSpendingRows(inputs: SpendingInputs): SpendingBuild {
     list.push(row);
     noticesBy.set(key, list);
     const date = noticeDate(row);
-    if (date === null) {
-      dropped.noticesUndated += 1;
-      continue;
-    }
-    if (periodicTids.get(row.spenderId)?.has(row.transactionId) === true) {
+    if (date !== null && periodicTids.get(row.spenderId)?.has(row.transactionId) === true) {
       dropped.noticesBeforeCutoff += 1;
       continue;
     }
-    const cut = cutoffs.get(key);
-    if (cut !== undefined && cut.cutoff === null) {
-      dropped.noticesCutoffUnknown += 1;
-      continue;
-    }
-    if (cut !== undefined && cut.cutoff !== null && date <= cut.cutoff) {
-      dropped.noticesBeforeCutoff += 1;
+    if (!afterCutoff(key, date)) {
       continue;
     }
     usedNotices.push(row);
@@ -468,6 +477,15 @@ export function buildSpendingRows(inputs: SpendingInputs): SpendingBuild {
       } else {
         dropped.cycleUnloaded += 1;
       }
+      return;
+    }
+    // Filer context is measured in the source cycle, but a receipt names the election
+    // cycle. A notice must clear both periods before it contributes dollars or a citation.
+    if (
+      part.role === 'notice' &&
+      part.fileCycle !== cycle &&
+      !afterCutoff(factKey(part.spender, cycle), part.date)
+    ) {
       return;
     }
     const key = `${String(cycle)}|${part.candidate}|${part.spender}|${part.channel}|${election.election}`;
