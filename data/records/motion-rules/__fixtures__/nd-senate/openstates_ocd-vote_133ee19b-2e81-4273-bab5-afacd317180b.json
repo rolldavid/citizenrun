@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-25 04:00:31.407241+00",
+      "2024-11-20 03:59:10.933708+00",
+      "{}",
+      "ocd-vote/133ee19b-2e81-4273-bab5-afacd317180b",
+      "",
+      "Motion for Final Passage on SB 2015",
+      "{passage}",
+      "2023-04-29T05:56:00+00:00",
+      "pass",
+      "ocd-bill/45a601b1-7b4f-4eb3-b050-14c36565df01",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bdb165b5-6403-40b0-b64d-84d4407a21ba",
+        "yes",
+        "38",
+        "ocd-vote/133ee19b-2e81-4273-bab5-afacd317180b"
+      ],
+      [
+        "1365c453-08b6-4b23-9305-e233c14ecdad",
+        "no",
+        "9",
+        "ocd-vote/133ee19b-2e81-4273-bab5-afacd317180b"
+      ],
+      [
+        "706fac0c-9876-41b4-ba06-fefda3148d05",
+        "other",
+        "0",
+        "ocd-vote/133ee19b-2e81-4273-bab5-afacd317180b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-03 17:38:03.443829+00",
+      "2024-10-10 17:35:10.983906+00",
+      "{}",
+      "ocd-bill/45a601b1-7b4f-4eb3-b050-14c36565df01",
+      "SB 2015",
+      "AN ACT to provide an appropriation for defraying the expenses of the various divisions under the supervision of the director of the office of management and budget; to provide an appropriation to the office of the governor, legislative assembly, adjutant general, legislative council, department of environmental quality, department of labor and human rights, department of public instruction, department of commerce, department of health and human services, department of career and technical education, and judicial branch; to create and enact a new subsection to section 10-30.5-02 and a new subsection to section 54-44-11 of the North Dakota Century Code, relating to the purpose and use of the North Dakota development fund and a facility management operating fund; to amend and reenact section 15.1-27-04.1 as amended by section 10 of Senate Bill No. 2284, as approved by the sixty-eighth legislative assembly, sections 15.1-36-02 and 15.1-36-04, subsection 2 of the new section to chapter 19-03.1, as created by section 1 of Senate Bill No. 2248, as approved by the sixty-eighth legislative assembly, subsection 1 of section 21-10-12, as amended in section 3 of Senate Bill No. 2330, as approved by the sixty-eighth legislative assembly, section 24-02-37.3, as amended by section 10 of House Bill No. 1012, as approved by the sixty-eighth legislative assembly, sections 48-10-02, 54-06-14.7, and 54-21-19, sections 54-52-02.5, 54-52-02.9, 54-52-02.11, and 54-52-02.12, as amended in sections 3, 4, 5, and 6 of House Bill No. 1040, as approved by the sixty-eighth legislative assembly, section 54-52-02.15 as created by section 7 of House Bill No. 1040, as approved by the sixty-eighth legislative assembly, section 54-52-03, subsection 2 of section 54-52-06.4, as amended in section 1 of House Bill No. 1309, as approved by the sixty-eighth legislative assembly, subsection 4 of section 54-52-17, as amended in section 4 of House Bill No. 1183, as approved by the sixty-eighth legislative assembly, section 54-52.2-09 as created by section 13 of House Bill No. 1040, as approved by the sixty-eighth legislative assembly, subsection 3 of section 54-52.6-01 and section 54-52.6-02 as amended in sections 14 and 15 of House Bill No. 1040, as approved by the sixty-eighth legislative assembly, subsection 1 of section 54-52.6-02.1 and section 54-52.6-02.2 as created by sections 16 and 17 of House Bill No. 1040, as approved by the sixty-eighth legislative assembly, subsection 2 of section 54-52.6-03 as amended by section 18 of House Bill No. 1040, as approved by the sixty-eighth legislative assembly, section 54-52.6-09 as amended in section 22 of House Bill No. 1040, as approved by the sixty-eighth legislative assembly, section 54-63.1-04, and the new subsection to section 61-16.1-11, as created in section 1 of Senate Bill No. 2372, as approved by the sixty-eighth legislative assembly, of the North Dakota Century Code and section 2 of House Bill No. 1438, as approved by the sixty-eighth legislative assembly, relating to baseline funding and the determination of state school aid, loans from the coal development trust fund, evidence of indebtedness, distribution of illegal drugs, legacy fund earnings, the flexible transportation fund, the capitol grounds planning commission spending limit, the state leave sharing program, capitol grounds rent collections, the retirement board, the public employees retirement system retirement plan, the public employees retirement system plan for state peace officers, the clean sustainable energy authority duties, and joint water resource boards; to repeal section 5 of Senate Bill No. 2020, as approved by the sixty-eighth legislative assembly, relating to a transfer of Bank of North Dakota profits to a water infrastructure revolving loan fund; to provide for a transfer; to provide an exemption; to provide for a legislative management study; to provide a report; to provide a penalty; to provide for application; to provide a retroactive effective date; to provide a contingent effective date; to provide an effective date; and to declare an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-01-03",
+      "2023-10-12",
+      "Judgment filed in Board of Trustees of The North Dakota Public Employees' Retirement System v. North Dakota Legislative Assembly, 2023 ND 185, declaring bill void",
+      "2023-04-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2e57baa0-0be9-4a74-bbe7-e65b629b961b",
+        "INTRODUCED",
+        "",
+        "ocd-bill/45a601b1-7b4f-4eb3-b050-14c36565df01",
+        "{}",
+        ""
+      ],
+      [
+        "6e3f9776-607f-4c4d-9244-8f26474053bf",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/45a601b1-7b4f-4eb3-b050-14c36565df01",
+        "{}",
+        ""
+      ],
+      [
+        "8cb200b8-8b34-411d-a669-70c9c9cdde16",
+        "FIRST ENGROSSMENT with House Amendments",
+        "",
+        "ocd-bill/45a601b1-7b4f-4eb3-b050-14c36565df01",
+        "{}",
+        ""
+      ],
+      [
+        "ce18a71a-adfa-4bfd-905a-ead25fb01434",
+        "FIRST ENGROSSMENT with Conference Committee Amendments",
+        "",
+        "ocd-bill/45a601b1-7b4f-4eb3-b050-14c36565df01",
+        "{}",
+        ""
+      ],
+      [
+        "22550521-6ef5-4746-bddd-7c58bf66ca56",
+        "Enrollment",
+        "",
+        "ocd-bill/45a601b1-7b4f-4eb3-b050-14c36565df01",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

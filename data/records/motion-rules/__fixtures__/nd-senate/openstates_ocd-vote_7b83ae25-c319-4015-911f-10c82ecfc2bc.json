@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-26 06:49:21.081067+00",
+      "2026-11-26 01:14:48.714701+00",
+      "{}",
+      "ocd-vote/7b83ae25-c319-4015-911f-10c82ecfc2bc",
+      "",
+      "Motion for Final Passage on HB 1068",
+      "{passage}",
+      "2025-02-25T20:26:00+00:00",
+      "pass",
+      "ocd-bill/47f73a95-9050-408f-bd66-75c118835ff6",
+      null,
+      "5dea601e-1626-4893-a2bc-e73dfba2ffec",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "db55faf4-e31b-4178-93c2-01545bef9b42",
+        "yes",
+        "44",
+        "ocd-vote/7b83ae25-c319-4015-911f-10c82ecfc2bc"
+      ],
+      [
+        "d8876137-21b1-4832-892b-0ac97306b201",
+        "no",
+        "1",
+        "ocd-vote/7b83ae25-c319-4015-911f-10c82ecfc2bc"
+      ],
+      [
+        "73badc8c-169b-4fb7-81a2-81752210ea6e",
+        "other",
+        "2",
+        "ocd-vote/7b83ae25-c319-4015-911f-10c82ecfc2bc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-31 18:32:04.333454+00",
+      "2026-03-18 00:49:08.803205+00",
+      "{}",
+      "ocd-bill/47f73a95-9050-408f-bd66-75c118835ff6",
+      "HB 1068",
+      "AN ACT to amend and reenact sections 23-01-05.5, 43-10-10.1, and 44-04-18.18 of the North Dakota Century Code, relating to autopsy reports, working papers, funeral practice exceptions, and photographs.",
+      "{bill}",
+      "{}",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "5dea601e-1626-4893-a2bc-e73dfba2ffec",
+      "2025-01-07",
+      "2025-03-19",
+      "Filed with Secretary Of State 03/14",
+      "2025-02-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "18efd42b-6892-4ae4-a23a-f89d54e844d3",
+        "INTRODUCED",
+        "",
+        "ocd-bill/47f73a95-9050-408f-bd66-75c118835ff6",
+        "{}",
+        ""
+      ],
+      [
+        "9155f162-d5b7-4728-b949-6e3c3dc59236",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/47f73a95-9050-408f-bd66-75c118835ff6",
+        "{}",
+        ""
+      ],
+      [
+        "cf906e27-3d7c-4c2a-88f9-98fcf9973856",
+        "Enrollment",
+        "",
+        "ocd-bill/47f73a95-9050-408f-bd66-75c118835ff6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

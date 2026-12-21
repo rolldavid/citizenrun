@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-30 20:37:56.100683+00",
+      "2026-11-11 17:06:10.239202+00",
+      "{}",
+      "ocd-vote/576e6967-15e0-4713-8426-dbf527b19785",
+      "",
+      "Motion to postpone",
+      "{passage}",
+      "2026-03-05",
+      "fail",
+      "ocd-bill/3c7bdab6-62a6-4fa6-9b80-a33625531b0d",
+      null,
+      "c8ba93dd-68e5-4c82-a8e9-e617d3dcab8c",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2026RS/votes/senate/0546.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "188f3603-844f-45de-8ff3-cdd26ca020a7",
+        "yes",
+        "20",
+        "ocd-vote/576e6967-15e0-4713-8426-dbf527b19785"
+      ],
+      [
+        "ce22afcb-6996-47e6-a57e-50417b060439",
+        "no",
+        "21",
+        "ocd-vote/576e6967-15e0-4713-8426-dbf527b19785"
+      ],
+      [
+        "371926cd-10b1-465f-badd-9bc540beed17",
+        "not voting",
+        "2",
+        "ocd-vote/576e6967-15e0-4713-8426-dbf527b19785"
+      ],
+      [
+        "4db955b9-b548-45c0-9d56-c53366b9f145",
+        "excused",
+        "0",
+        "ocd-vote/576e6967-15e0-4713-8426-dbf527b19785"
+      ],
+      [
+        "06823144-64f7-463f-98a9-1807ff927fc4",
+        "absent",
+        "4",
+        "ocd-vote/576e6967-15e0-4713-8426-dbf527b19785"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-05 09:04:24.755535+00",
+      "2026-10-30 15:39:48.013472+00",
+      "{\"date_effective\": \"October 1, 2026\"}",
+      "ocd-bill/3c7bdab6-62a6-4fa6-9b80-a33625531b0d",
+      "SB 626",
+      "Sex Designation on Certificates of Birth, Licenses, and Identification Cards and Birth Information Histories (Birth Certificate Modernization Act)",
+      "{bill}",
+      "{Certifications,\"Classifications and Designations\",\"Court Orders\",Data,\"Drivers' Licenses\",Ethics,\"Expungement and Shielded Records\",Gender,\"Gender Identity and Expression\",Health,\"Health, Department of\",\"Historical Matters\",Identification,Jurisdiction,Minors,\"Motor Vehicle Administration\",\"Motorcycles, Mopeds, and Motor Scooters\",Names,\"Parents and Guardians\",Perjury,Permits,\"Personal Identifying Information\",\"Public Health\",Records,\"Standards and Best Practices\",\"Vehicle Laws - Licensing and Regulation\",\"Vital Records\",\"Vulnerable Adults\"}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "c8ba93dd-68e5-4c82-a8e9-e617d3dcab8c",
+      "2026-02-05",
+      "2026-04-13",
+      "Senate Conference Committee Appointed  (Senators  Lam,  A. Washington and  Ready)",
+      "2026-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "08493a60-025e-4662-966a-29c206926b4d",
+        "First - Certificates of Birth, Licenses, and Identification Cards - Sex Designation (Birth Certificate Modernization Act)",
+        "",
+        "ocd-bill/3c7bdab6-62a6-4fa6-9b80-a33625531b0d",
+        "{}",
+        ""
+      ],
+      [
+        "9f1bb485-a6e7-4e86-b268-3213a2badd4f",
+        "Third - Sex Designation on Certificates of Birth, Licenses, and Identification Cards and Birth Information Histories (Birth Certificate Modernization Act)",
+        "",
+        "ocd-bill/3c7bdab6-62a6-4fa6-9b80-a33625531b0d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

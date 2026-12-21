@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-04 08:43:33.504621+00",
+      "2026-11-04 08:43:33.50464+00",
+      "{}",
+      "ocd-vote/9d487bde-8eac-4e3e-8eab-29bc3cdfe42f",
+      "",
+      "RECONSIDER",
+      "{passage}",
+      "2026-03-23T04:00:00+00:00",
+      "pass",
+      "ocd-bill/b5bbb9be-88bc-4b43-9fa7-a6bf5fbae2a2",
+      null,
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "A4071_upper_RECONSIDER_2026-03-23"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "392d6263-b572-4b2a-9133-61a1decce841",
+        "yes",
+        "22",
+        "ocd-vote/9d487bde-8eac-4e3e-8eab-29bc3cdfe42f"
+      ],
+      [
+        "62c60dd1-0cf7-4abf-9b23-ec7ee54c5476",
+        "no",
+        "13",
+        "ocd-vote/9d487bde-8eac-4e3e-8eab-29bc3cdfe42f"
+      ],
+      [
+        "7b7990bd-32d8-4f3a-9b98-85fba2c5820e",
+        "other",
+        "5",
+        "ocd-vote/9d487bde-8eac-4e3e-8eab-29bc3cdfe42f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-11 07:41:18.58098+00",
+      "2026-10-31 11:59:15.497934+00",
+      "{}",
+      "ocd-bill/b5bbb9be-88bc-4b43-9fa7-a6bf5fbae2a2",
+      "A 4071",
+      "Codifies AG directive, \"Strengthening Trust Between Law Enforcement and Immigrant Communities.\"",
+      "{bill}",
+      "{}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "2026-02-05T05:00:00+00:00",
+      "2026-03-25T04:00:00+00:00",
+      "Approved P.L.2026, c.5.",
+      "2026-03-23T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b4893e63-b5f5-43ca-8344-16cf4fd153e0",
+        "Statement",
+        "",
+        "ocd-bill/b5bbb9be-88bc-4b43-9fa7-a6bf5fbae2a2",
+        "{}",
+        ""
+      ],
+      [
+        "8a24da47-cb42-41a1-bb82-8341958e9823",
+        "Introduced",
+        "",
+        "ocd-bill/b5bbb9be-88bc-4b43-9fa7-a6bf5fbae2a2",
+        "{}",
+        ""
+      ],
+      [
+        "464e60a1-fea3-425b-bde3-51bd84705350",
+        "Advance Law",
+        "",
+        "ocd-bill/b5bbb9be-88bc-4b43-9fa7-a6bf5fbae2a2",
+        "{}",
+        ""
+      ],
+      [
+        "704f59a6-2fd4-4c2a-ac82-43394700c198",
+        "Pamphlet Law",
+        "",
+        "ocd-bill/b5bbb9be-88bc-4b43-9fa7-a6bf5fbae2a2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 07:17:34.793393+00",
+      "2025-01-08 01:18:41.303648+00",
+      "{}",
+      "ocd-vote/d551039e-b00e-484b-a819-49459bcbc889",
+      "",
+      "Consider Motion",
+      "{passage}",
+      "2024-04-15T14:23:56-05:00",
+      "pass",
+      "ocd-bill/fe0eb0ba-c6c2-4f94-a38d-86c5816c828e",
+      null,
+      "9ae3ceae-ce0c-439d-b307-dfaa900ea100",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-10 00:34:41.06506+00",
+      "2024-07-10 13:11:12.378901+00",
+      "{\"BDR\": \"208\"}",
+      "ocd-bill/fe0eb0ba-c6c2-4f94-a38d-86c5816c828e",
+      "SJR 58",
+      "A JOINT RESOLUTION designating honorary names for various roads and bridges.",
+      "{\"joint resolution\"}",
+      "{\"Honorary Highway Designations\",Memorials}",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "9ae3ceae-ce0c-439d-b307-dfaa900ea100",
+      "2024-01-09T05:00:00+00:00",
+      "2024-04-19T04:00:00+00:00",
+      "signed by Governor (Acts Ch. 220)",
+      "2024-04-15T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "91058ec3-4752-4983-a75e-68b3fc77ff84",
+        "Acts Chapter 220",
+        "",
+        "ocd-bill/fe0eb0ba-c6c2-4f94-a38d-86c5816c828e",
+        "{}",
+        ""
+      ],
+      [
+        "1e683d40-b1ab-42ca-aaa9-0d8a86aeab26",
+        "Current/Final",
+        "",
+        "ocd-bill/fe0eb0ba-c6c2-4f94-a38d-86c5816c828e",
+        "{}",
+        ""
+      ],
+      [
+        "ea98325f-dcfc-45a3-9a19-900651645ca9",
+        "Introduced",
+        "",
+        "ocd-bill/fe0eb0ba-c6c2-4f94-a38d-86c5816c828e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

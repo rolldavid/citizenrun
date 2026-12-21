@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-01 15:03:17.237935+00",
+      "2026-11-30 21:46:36.651769+00",
+      "{}",
+      "ocd-vote/70ed1ec9-3ddb-4c98-b332-3f0f4ef855b2",
+      "",
+      "PASSED ROLL CALL # 1 YEAS 33 NAYS 2 EXCUSED 2 NOT VOTING 0",
+      "{passage}",
+      "2025-01-29",
+      "pass",
+      "ocd-bill/95d2048c-02b2-4cf2-bc4a-f42f5a93c7cf",
+      null,
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c018c666-69fe-403a-bf41-1a59e02822ba",
+        "yes",
+        "33",
+        "ocd-vote/70ed1ec9-3ddb-4c98-b332-3f0f4ef855b2"
+      ],
+      [
+        "829d2894-7758-4665-8522-a1dc2c501955",
+        "no",
+        "2",
+        "ocd-vote/70ed1ec9-3ddb-4c98-b332-3f0f4ef855b2"
+      ],
+      [
+        "2ab90160-085b-4a13-97f7-bcde663910c1",
+        "other",
+        "2",
+        "ocd-vote/70ed1ec9-3ddb-4c98-b332-3f0f4ef855b2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-08 21:37:07.768954+00",
+      "2026-10-29 09:22:01.229938+00",
+      "{}",
+      "ocd-bill/95d2048c-02b2-4cf2-bc4a-f42f5a93c7cf",
+      "SB 1",
+      "Civil rights: public records; applicability of the freedom of information act to the legislature and governor's office; provide for. Amends sec. 2 of 1976 PA 442 (MCL 15.232).  TIE BAR WITH: SB 0002'25",
+      "{bill}",
+      "{\"Civil rights: public records\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "2025-01-08",
+      "2025-01-29",
+      "referred to Committee on Government Operations",
+      "2025-01-29",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"MCL 15.232\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1e1ae9be-d588-4f3b-b16d-5b735a2e938a",
+        "Substitute (S-1)",
+        "",
+        "ocd-bill/95d2048c-02b2-4cf2-bc4a-f42f5a93c7cf",
+        "{}",
+        ""
+      ],
+      [
+        "8303b865-68e4-4f5c-8cb7-57d2199c34d3",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/95d2048c-02b2-4cf2-bc4a-f42f5a93c7cf",
+        "{}",
+        ""
+      ],
+      [
+        "1412d51c-99e3-48ce-ac84-e15107186b7f",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/95d2048c-02b2-4cf2-bc4a-f42f5a93c7cf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

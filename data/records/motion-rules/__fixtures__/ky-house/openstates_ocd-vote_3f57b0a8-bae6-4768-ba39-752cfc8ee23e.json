@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 05:44:40.413479+00",
+      "2026-11-19 05:44:40.413498+00",
+      "{}",
+      "ocd-vote/3f57b0a8-bae6-4768-ba39-752cfc8ee23e",
+      "",
+      "No Motion Provided",
+      "{passage}",
+      "2025-02-19T14:49:01-05:00",
+      "fail",
+      "ocd-bill/8254f84b-03b6-4685-ad88-8dc7bf9be995",
+      null,
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7abdd64f-3d14-4cc3-91d6-bad641ee91ba",
+        "yes",
+        "17",
+        "ocd-vote/3f57b0a8-bae6-4768-ba39-752cfc8ee23e"
+      ],
+      [
+        "b3600c0b-74e5-4544-95fd-7084df89bc58",
+        "no",
+        "73",
+        "ocd-vote/3f57b0a8-bae6-4768-ba39-752cfc8ee23e"
+      ],
+      [
+        "f6967f2d-f1dd-446d-b444-cbe01f319d28",
+        "other",
+        "10",
+        "ocd-vote/3f57b0a8-bae6-4768-ba39-752cfc8ee23e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 02:36:26.054327+00",
+      "2026-11-19 05:43:19.820935+00",
+      "{\"BDR\": \"408\"}",
+      "ocd-bill/8254f84b-03b6-4685-ad88-8dc7bf9be995",
+      "HJR 15",
+      "A JOINT RESOLUTION to return for permanent display on the New State Capitol grounds the granite Ten Commandments monument given to the Commonwealth of Kentucky in 1971 by the Fraternal Order of Eagles.",
+      "{\"joint resolution\"}",
+      "{\"Historical Affairs\",\"Public Buildings and Grounds\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "2025-02-04T05:00:00+00:00",
+      "2025-03-27T04:00:00+00:00",
+      "became law without Governor's Signature (Acts Ch. 96)",
+      "2025-03-14T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dcb7f1d1-923d-4f4c-815c-494d09c83183",
+        "Acts Chapter 96",
+        "",
+        "ocd-bill/8254f84b-03b6-4685-ad88-8dc7bf9be995",
+        "{}",
+        ""
+      ],
+      [
+        "1a10e6bf-24b5-4135-b794-31e5298fe63e",
+        "Current/Final",
+        "",
+        "ocd-bill/8254f84b-03b6-4685-ad88-8dc7bf9be995",
+        "{}",
+        ""
+      ],
+      [
+        "8c7ff600-593e-4930-b769-770f536a2308",
+        "Introduced",
+        "",
+        "ocd-bill/8254f84b-03b6-4685-ad88-8dc7bf9be995",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

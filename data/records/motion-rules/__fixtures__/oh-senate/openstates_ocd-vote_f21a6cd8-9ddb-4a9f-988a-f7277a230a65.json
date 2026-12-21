@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-18 23:18:58.935349+00",
+      "2026-10-19 19:29:50.032108+00",
+      "{}",
+      "ocd-vote/f21a6cd8-9ddb-4a9f-988a-f7277a230a65",
+      "",
+      "Reported",
+      "{amendment,committee-passage}",
+      "2025-11-18T23:01:21+00:00",
+      "pass",
+      "ocd-bill/b3311645-747a-4f03-86c2-b036b1419500",
+      null,
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "0",
+      "vote-revno-900807"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2c1f71f3-5afa-459f-9cf6-722fd9ca5c3b",
+        "yes",
+        "4",
+        "ocd-vote/f21a6cd8-9ddb-4a9f-988a-f7277a230a65"
+      ],
+      [
+        "181932e2-918f-401b-a35b-5ad8c3616c9d",
+        "no",
+        "2",
+        "ocd-vote/f21a6cd8-9ddb-4a9f-988a-f7277a230a65"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-18 18:44:42.709423+00",
+      "2026-11-26 03:25:59.524315+00",
+      "{}",
+      "ocd-bill/b3311645-747a-4f03-86c2-b036b1419500",
+      "HB 114",
+      "Regards age requirements for kindergarten admission",
+      "{bill}",
+      "{Education,\"Primary and Secondary Education\"}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "2025-02-18T05:00:00+00:00",
+      "2026-03-20T04:00:00+00:00",
+      "Effective 3/20/26",
+      "2025-12-09T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1d18ccbf-b7f9-4b85-bdc7-2eff919c9488",
+        "As Introduced",
+        "",
+        "ocd-bill/b3311645-747a-4f03-86c2-b036b1419500",
+        "{}",
+        ""
+      ],
+      [
+        "d6d7b0df-4d9b-4868-881b-b9bdf569eae3",
+        "As Reported by the House Education Committee",
+        "",
+        "ocd-bill/b3311645-747a-4f03-86c2-b036b1419500",
+        "{}",
+        ""
+      ],
+      [
+        "1130aa98-8903-455d-b881-55e880bfb93f",
+        "As Passed by the House",
+        "",
+        "ocd-bill/b3311645-747a-4f03-86c2-b036b1419500",
+        "{}",
+        ""
+      ],
+      [
+        "9b10abb8-c30b-4160-b6b0-9f2622dfb831",
+        "As Reported by the Senate Education Committee",
+        "",
+        "ocd-bill/b3311645-747a-4f03-86c2-b036b1419500",
+        "{}",
+        ""
+      ],
+      [
+        "32221eae-3f31-4311-825a-ac14a35aa60d",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/b3311645-747a-4f03-86c2-b036b1419500",
+        "{}",
+        ""
+      ],
+      [
+        "893d8034-2725-4325-b1d6-b9b30ba38642",
+        "As Enrolled",
+        "",
+        "ocd-bill/b3311645-747a-4f03-86c2-b036b1419500",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

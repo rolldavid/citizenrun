@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-23 22:14:20.377611+00",
+      "2026-11-26 01:12:50.768827+00",
+      "{}",
+      "ocd-vote/166d8545-5dab-4300-85d3-2b624aa6eccc",
+      "",
+      "Motion for Consideration of Amendments on SB 2158",
+      "{passage}",
+      "2025-01-23T19:34:00+00:00",
+      "fail",
+      "ocd-bill/406667e6-575c-471c-a9bb-e6a266ab4609",
+      null,
+      "5dea601e-1626-4893-a2bc-e73dfba2ffec",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dabb881e-b62e-4304-a723-36ac395be041",
+        "yes",
+        "12",
+        "ocd-vote/166d8545-5dab-4300-85d3-2b624aa6eccc"
+      ],
+      [
+        "50e8dee7-7775-4c2e-9663-774df492508a",
+        "no",
+        "35",
+        "ocd-vote/166d8545-5dab-4300-85d3-2b624aa6eccc"
+      ],
+      [
+        "0f6aec3c-1ffc-489c-97f5-d14e0a10e144",
+        "other",
+        "0",
+        "ocd-vote/166d8545-5dab-4300-85d3-2b624aa6eccc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-10 00:34:08.33694+00",
+      "2026-03-18 00:48:13.767395+00",
+      "{}",
+      "ocd-bill/406667e6-575c-471c-a9bb-e6a266ab4609",
+      "SB 2158",
+      "AN ACT to amend and reenact section 15.1-12-29 of the North Dakota Century Code, relating to the distribution of the unobligated cash balance of a dissolved school district.",
+      "{bill}",
+      "{}",
+      "ocd-organization/79645ed7-6baa-4842-ac97-09b444c4020b",
+      "5dea601e-1626-4893-a2bc-e73dfba2ffec",
+      "2025-01-07",
+      "2025-04-18",
+      "Filed with Secretary Of State 04/17",
+      "2025-04-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4428d00e-643f-4c1b-8323-8c79f3ece720",
+        "INTRODUCED",
+        "",
+        "ocd-bill/406667e6-575c-471c-a9bb-e6a266ab4609",
+        "{}",
+        ""
+      ],
+      [
+        "e249b6ec-9dbf-4e67-9ff0-10214467b543",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/406667e6-575c-471c-a9bb-e6a266ab4609",
+        "{}",
+        ""
+      ],
+      [
+        "5af80ca3-f8a0-443f-8989-4a84b0f44968",
+        "Enrollment",
+        "",
+        "ocd-bill/406667e6-575c-471c-a9bb-e6a266ab4609",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

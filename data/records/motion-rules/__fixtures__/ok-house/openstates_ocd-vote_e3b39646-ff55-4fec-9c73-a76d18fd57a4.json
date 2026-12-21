@@ -1,0 +1,240 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-26 04:21:54.49849+00",
+      "2026-10-26 11:34:50.337758+00",
+      "{}",
+      "ocd-vote/e3b39646-ff55-4fec-9c73-a76d18fd57a4",
+      "",
+      "Adopt Amendment",
+      "{passage}",
+      "2025-03-25",
+      "pass",
+      "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/House/HB2298_VOTES.HTM#357"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e6b4f492-2423-4c3f-884f-fb0a25d8b396",
+        "yes",
+        "64",
+        "ocd-vote/e3b39646-ff55-4fec-9c73-a76d18fd57a4"
+      ],
+      [
+        "8157842c-7602-44b6-a45c-0a8d415e6107",
+        "no",
+        "22",
+        "ocd-vote/e3b39646-ff55-4fec-9c73-a76d18fd57a4"
+      ],
+      [
+        "b40fc4be-8cb9-4fe3-8df6-bcfe0e5c0fc5",
+        "excused",
+        "13",
+        "ocd-vote/e3b39646-ff55-4fec-9c73-a76d18fd57a4"
+      ],
+      [
+        "1d795e26-51fd-4942-9195-867ee72af478",
+        "other",
+        "0",
+        "ocd-vote/e3b39646-ff55-4fec-9c73-a76d18fd57a4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 03:26:29.441608+00",
+      "2026-07-09 07:18:38.972969+00",
+      "{}",
+      "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+      "HB 2298",
+      "Practice of nursing; providing for independent prescriptive authority of Advanced Practice Registered Nurses who meet certain requirements; modifying various provisions of the Oklahoma Pharmacy Act, the Oklahoma Nursing Practice Act, and the Uniform Controlled Dangerous Substances Act; effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2025-02-03",
+      "2025-05-29",
+      "Filed with Secretary of State",
+      "2025-05-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1bc9aae3-15db-49c9-a92a-df9a26cce6fe",
+        "Introduced",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "1097116a-f1d0-4d42-8cbd-18fc14250a6a",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "a8daaf0e-008c-45c1-a9e6-7e0720f13d1f",
+        "Senate Committee Substitute for House Bill",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "d556511a-ec22-4abb-a2e9-fe9320dc360a",
+        "Floor (House)",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "3a496e0f-69ef-4af4-92b4-b0b7acff73a1",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "c14be352-11d1-417b-a6c9-307639b6820b",
+        "Engrossed",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "4ffc8733-1f4b-4fcc-a23d-a7991614d773",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "e9c63f9d-bff5-44ec-98b0-17007fac63b2",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "25b24c0a-31ae-410a-a513-3eea92a889cd",
+        "HB2298 (5-07-25) (ROSINO) FA1.PDF",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "59467aa4-b2f9-4180-ae2e-4ec2136b2961",
+        "1 Floor Amendment by HILBERT (UNTIMELY FILED)",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "1f149b50-1470-4386-8b09-a80a935033e8",
+        "Committee Amendment",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "62d91858-de48-4660-9959-d82ea26cd879",
+        "Committee Amendment 1",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "d2f69e7f-5c41-44f0-8c8b-9e27fca2f955",
+        "Proposed Policy Committee Substitute 1",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "88cc411b-5f6a-4578-b072-91b383ae966a",
+        "Proposed Committee Substitute (full committee) 1",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ],
+      [
+        "5e2b921f-126e-471a-9417-c41e309ffe3a",
+        "Policy Committee Recommendation",
+        "",
+        "ocd-bill/4728cf80-da65-4964-a1a4-88c0eba9bb2b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

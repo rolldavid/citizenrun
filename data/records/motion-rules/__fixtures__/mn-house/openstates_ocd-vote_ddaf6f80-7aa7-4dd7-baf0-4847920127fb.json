@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-08-03 21:07:09.390086+00",
+      "2024-11-09 07:33:46.989756+00",
+      "{}",
+      "ocd-vote/ddaf6f80-7aa7-4dd7-baf0-4847920127fb",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-01-09",
+      "pass",
+      "ocd-bill/9094f249-cf30-4bdb-9f18-c5195f64e1af",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF0031&session_number=0&year=2023&id=9"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "06b8aad3-6758-4cb5-a0c9-74e68870237f",
+        "yes",
+        "132",
+        "ocd-vote/ddaf6f80-7aa7-4dd7-baf0-4847920127fb"
+      ],
+      [
+        "4f45e1f4-42cb-483b-941f-480e29d74a89",
+        "no",
+        "0",
+        "ocd-vote/ddaf6f80-7aa7-4dd7-baf0-4847920127fb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 20:03:50.502047+00",
+      "2024-02-01 08:37:59.771156+00",
+      "{}",
+      "ocd-bill/9094f249-cf30-4bdb-9f18-c5195f64e1af",
+      "HF 31",
+      "Individual income and corporate franchise tax provisions modified, and federal tax provisions conformity provided.",
+      "{bill}",
+      "{Taxation,Taxation-Income}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-01-04",
+      "2023-01-17",
+      "Author added Hussein",
+      "2023-01-11",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"Chapter 1\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2023, Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 289A.02 subdivision 7\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 289A.08 subdivision 7\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 289A.08 subdivision 7a\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.01 subdivision 19\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.01 subdivision 31\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.01\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0123 subdivision 3\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0131\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0131\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0132\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0132\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0132\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0133\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0134\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.06 subdivision 2c\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0671 subdivision 1a\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.0675 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.091 subdivision 2\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290.095 subdivision 11\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 290A.03 subdivision 15\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2023&type=0&doctype=Chapter&id=1\", \"expires\": null, \"citation\": \"section 291.005 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6c6f5b61-a68f-434d-a352-60a7407c9b69",
+        "Introduction",
+        "2023-01-04",
+        "ocd-bill/9094f249-cf30-4bdb-9f18-c5195f64e1af",
+        "{}",
+        ""
+      ],
+      [
+        "fd9952db-6884-475d-9d5e-f4e1f05441be",
+        "1st Engrossment",
+        "2023-01-05",
+        "ocd-bill/9094f249-cf30-4bdb-9f18-c5195f64e1af",
+        "{}",
+        ""
+      ],
+      [
+        "b3069db3-b828-4ff0-83ae-d4d6b8c611a8",
+        "2nd Engrossment",
+        "2023-01-09",
+        "ocd-bill/9094f249-cf30-4bdb-9f18-c5195f64e1af",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

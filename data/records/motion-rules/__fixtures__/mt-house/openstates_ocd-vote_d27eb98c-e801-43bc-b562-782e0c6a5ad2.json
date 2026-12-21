@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-08 09:02:44.745896+00",
+      "2026-01-07 12:31:54.218508+00",
+      "{}",
+      "ocd-vote/d27eb98c-e801-43bc-b562-782e0c6a5ad2",
+      "2025-HB 639-2119",
+      "Unknown",
+      "{}",
+      "2025-03-07T15:44:44+00:00",
+      "fail",
+      "ocd-bill/7c825bc8-e4d2-4c78-b12c-a5b939cda131",
+      null,
+      "6279417f-7cb7-4410-87a2-12ce4e19b2ca",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "eded2580-ccd7-4e4c-a517-6e8d3df02d1f",
+        "yes",
+        "42",
+        "ocd-vote/d27eb98c-e801-43bc-b562-782e0c6a5ad2"
+      ],
+      [
+        "697fa468-9f48-4290-a6f2-9ee2f98569c7",
+        "no",
+        "57",
+        "ocd-vote/d27eb98c-e801-43bc-b562-782e0c6a5ad2"
+      ],
+      [
+        "98fd8f43-55c5-4395-a268-4feec24ef114",
+        "absent",
+        "1",
+        "ocd-vote/d27eb98c-e801-43bc-b562-782e0c6a5ad2"
+      ],
+      [
+        "76d11041-7d30-4596-add4-d23245988088",
+        "excused",
+        "0",
+        "ocd-vote/d27eb98c-e801-43bc-b562-782e0c6a5ad2"
+      ],
+      [
+        "8dc3a065-371c-4316-af70-68378ab544de",
+        "abstain",
+        "0",
+        "ocd-vote/d27eb98c-e801-43bc-b562-782e0c6a5ad2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-22 14:15:32.117601+00",
+      "2026-08-10 11:53:29.459383+00",
+      "{\"by_request_of\": \"Katie Zolnikov\", \"bill_draft_number\": \"LC0888\"}",
+      "ocd-bill/7c825bc8-e4d2-4c78-b12c-a5b939cda131",
+      "HB 639",
+      "Generally revise gambling laws",
+      "{bill}",
+      "{Crimes,Gambling,\"Information Technology\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "6279417f-7cb7-4410-87a2-12ce4e19b2ca",
+      "2024-11-06T20:59:43+00:00",
+      "2025-05-20T17:00:00+00:00",
+      "(H) Died in Process",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "61becb1c-2b59-427d-b2fd-b936515f51e8",
+        "HB0639_1(1).pdf",
+        "",
+        "ocd-bill/7c825bc8-e4d2-4c78-b12c-a5b939cda131",
+        "{}",
+        ""
+      ],
+      [
+        "4623ce7d-791b-4acc-adcf-c6c5a52cf394",
+        "HB0639_1(2).pdf",
+        "",
+        "ocd-bill/7c825bc8-e4d2-4c78-b12c-a5b939cda131",
+        "{}",
+        ""
+      ],
+      [
+        "23f051ab-8d3c-40f2-aa56-a5aed060457a",
+        "HB0639_1(3).pdf",
+        "",
+        "ocd-bill/7c825bc8-e4d2-4c78-b12c-a5b939cda131",
+        "{}",
+        ""
+      ],
+      [
+        "aa6d9f46-e247-46a2-8733-e0952ca8cbdd",
+        "HB0639_1(4).pdf",
+        "",
+        "ocd-bill/7c825bc8-e4d2-4c78-b12c-a5b939cda131",
+        "{}",
+        ""
+      ],
+      [
+        "59390075-fc91-402e-9bf5-cce57301fea9",
+        "HB0639_1.pdf",
+        "",
+        "ocd-bill/7c825bc8-e4d2-4c78-b12c-a5b939cda131",
+        "{}",
+        ""
+      ],
+      [
+        "e91991d7-958b-4694-b949-c13806aa6beb",
+        "LC0888.pdf",
+        "",
+        "ocd-bill/7c825bc8-e4d2-4c78-b12c-a5b939cda131",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

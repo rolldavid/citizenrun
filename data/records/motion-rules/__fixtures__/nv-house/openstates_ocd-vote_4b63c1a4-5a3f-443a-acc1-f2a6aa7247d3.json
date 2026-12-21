@@ -1,0 +1,190 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-01 10:33:20.769398+00",
+      "2025-02-21 07:51:16.573785+00",
+      "{}",
+      "ocd-vote/4b63c1a4-5a3f-443a-acc1-f2a6aa7247d3",
+      "",
+      "Assembly (3rd Reprint)",
+      "{passage}",
+      "2023-02-23T08:00:00+00:00",
+      "pass",
+      "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+      null,
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7b8ac634-505c-4214-8648-45c3e8e9d289",
+        "yes",
+        "37",
+        "ocd-vote/4b63c1a4-5a3f-443a-acc1-f2a6aa7247d3"
+      ],
+      [
+        "8d3aa5c1-111b-4911-91fc-be014912c855",
+        "no",
+        "5",
+        "ocd-vote/4b63c1a4-5a3f-443a-acc1-f2a6aa7247d3"
+      ],
+      [
+        "8f6027aa-3cc8-4b67-98dc-3c2c32045897",
+        "excused",
+        "0",
+        "ocd-vote/4b63c1a4-5a3f-443a-acc1-f2a6aa7247d3"
+      ],
+      [
+        "e9a6ee46-3221-486f-98f5-0950cc98612d",
+        "not voting",
+        "0",
+        "ocd-vote/4b63c1a4-5a3f-443a-acc1-f2a6aa7247d3"
+      ],
+      [
+        "c5bebc94-9bd9-44ee-a033-56a2b6d72fd0",
+        "absent",
+        "0",
+        "ocd-vote/4b63c1a4-5a3f-443a-acc1-f2a6aa7247d3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 12:11:45.228018+00",
+      "2024-11-16 10:26:18.897842+00",
+      "{\"BDR\": \"32-908\"}",
+      "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+      "SB 124",
+      "Revises provisions relating to the tax upon the net proceeds of minerals and royalties of mining operations. (BDR 32-908)",
+      "{bill}",
+      "{\"SCHOOL FINANCES AND FUNDS\"}",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "8d3641c0-b476-4684-84d4-9e27d5d13e7c",
+      "2023-02-08T08:00:00+00:00",
+      "2023-02-27T08:00:00+00:00",
+      "Enrolled and delivered to Governor.\rApproved by the Governor. Chapter 2.",
+      "2023-02-23T08:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5414c3ff-b7b3-4eb0-97da-f7125165c5da",
+        "As Introduced",
+        "",
+        "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+        "{}",
+        ""
+      ],
+      [
+        "c0b1140d-ae6b-490c-ba1a-7d8ff8b36cdf",
+        "Amendment 1",
+        "",
+        "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+        "{}",
+        ""
+      ],
+      [
+        "5ff33331-9a23-4649-867b-484e46f293e7",
+        "Reprint 1",
+        "",
+        "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+        "{}",
+        ""
+      ],
+      [
+        "28947c1b-4273-488d-9c99-edf03a40251b",
+        "Amendment 2",
+        "",
+        "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+        "{}",
+        ""
+      ],
+      [
+        "aa43ad50-371a-4f66-abdc-8b8be0ff2bbd",
+        "Reprint 2",
+        "",
+        "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+        "{}",
+        ""
+      ],
+      [
+        "ba12539c-5bf7-4602-8c77-061ed0140d7f",
+        "Amendment 3",
+        "",
+        "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+        "{}",
+        ""
+      ],
+      [
+        "c6c1d271-0737-4b95-a84f-2f39edcb6476",
+        "Reprint 3",
+        "",
+        "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+        "{}",
+        ""
+      ],
+      [
+        "b91474df-726a-4755-b856-10a02b354742",
+        "As Enrolled",
+        "",
+        "ocd-bill/4dcc1e6a-a5c7-46bb-9141-8fe27a81a2fa",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

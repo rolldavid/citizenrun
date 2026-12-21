@@ -1,0 +1,124 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:17:44.215608+00",
+      "2024-09-28 00:17:44.215632+00",
+      "{}",
+      "ocd-vote/cdb46921-7789-4e17-bceb-1ee393492e02",
+      "",
+      "(S) 3rd Reading Concurred",
+      "{}",
+      "2023-03-18T14:11:00+00:00",
+      "pass",
+      "ocd-bill/26b671fc-c5b7-47d0-8562-8dc4adbb8d59",
+      "fee55802-345c-4fb1-a759-5913aafbdd34",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ca002bec-51b1-40eb-abcc-585564792837",
+        "yes",
+        "48",
+        "ocd-vote/cdb46921-7789-4e17-bceb-1ee393492e02"
+      ],
+      [
+        "3fb50f3b-3626-4b75-ba63-027f47940a1c",
+        "no",
+        "1",
+        "ocd-vote/cdb46921-7789-4e17-bceb-1ee393492e02"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-14 07:12:12.553842+00",
+      "2024-09-27 23:26:01.804494+00",
+      "{\"by_request_of\": \"Department of Military Affairs\", \"bill_draft_number\": \"LC0249\"}",
+      "ocd-bill/26b671fc-c5b7-47d0-8562-8dc4adbb8d59",
+      "HB 106",
+      "Revise laws related to federal mitigation funding",
+      "{bill}",
+      "{\"Appropriations  (see also: State Finance)\",\"Emergency and Disaster Services\",\"Military Affairs\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-08-24T20:01:22+00:00",
+      "2023-04-19T20:37:47+00:00",
+      "Chapter Number Assigned",
+      "2023-04-12T18:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 134, HB 106\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4a827cb9-b5a7-4ae1-b3e8-3f903810f0dd",
+        "HB0106_1.pdf",
+        "",
+        "ocd-bill/26b671fc-c5b7-47d0-8562-8dc4adbb8d59",
+        "{}",
+        ""
+      ],
+      [
+        "11a6074c-9610-4aa3-8534-7c4090c2e53c",
+        "HB0106_X.pdf",
+        "",
+        "ocd-bill/26b671fc-c5b7-47d0-8562-8dc4adbb8d59",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

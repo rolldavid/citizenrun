@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-05 18:58:43.035059+00",
+      "2024-11-13 13:04:53.755081+00",
+      "{}",
+      "ocd-vote/36e370f7-bcdd-4d28-bd46-25daee324cc7",
+      "",
+      "Favorable with 2 amendments /253527/1",
+      "{passage}",
+      "2024-02-28",
+      "pass",
+      "ocd-bill/34ee8c81-8287-4f62-9c61-dcfc36c57f1c",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/senate/0492.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c78dc3ea-edc5-4fde-bb73-c6b22ffb045e",
+        "yes",
+        "30",
+        "ocd-vote/36e370f7-bcdd-4d28-bd46-25daee324cc7"
+      ],
+      [
+        "527d6d1b-0e7f-416e-a6a9-ab03461b2cf3",
+        "no",
+        "14",
+        "ocd-vote/36e370f7-bcdd-4d28-bd46-25daee324cc7"
+      ],
+      [
+        "8db80dca-bdf5-4f13-b5e3-7a404a12746d",
+        "not voting",
+        "2",
+        "ocd-vote/36e370f7-bcdd-4d28-bd46-25daee324cc7"
+      ],
+      [
+        "5e01df8d-0231-47f1-a4a7-8ec7149a8096",
+        "excused",
+        "0",
+        "ocd-vote/36e370f7-bcdd-4d28-bd46-25daee324cc7"
+      ],
+      [
+        "29cc9291-5047-4a53-9f66-4ae70b70b65f",
+        "absent",
+        "1",
+        "ocd-vote/36e370f7-bcdd-4d28-bd46-25daee324cc7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-07 04:11:27.635326+00",
+      "2024-11-14 17:54:51.302694+00",
+      "{\"date_effective\": \"July 1, 2024\"}",
+      "ocd-bill/34ee8c81-8287-4f62-9c61-dcfc36c57f1c",
+      "SB 22",
+      "Baltimore City - Alcoholic Beverages - Board of License Commissioners",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2023-10-23",
+      "2024-05-16",
+      "Approved by the Governor - Chapter 1042",
+      "2024-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6d4b2469-8d28-4bd9-a0a5-4357fcc9baae",
+        "First - Baltimore City - Alcoholic Beverages - Board of License Commissioners",
+        "",
+        "ocd-bill/34ee8c81-8287-4f62-9c61-dcfc36c57f1c",
+        "{}",
+        ""
+      ],
+      [
+        "7b62c46d-7a82-42b7-83b3-dc785387edeb",
+        "Third - Baltimore City - Alcoholic Beverages - Board of License Commissioners",
+        "",
+        "ocd-bill/34ee8c81-8287-4f62-9c61-dcfc36c57f1c",
+        "{}",
+        ""
+      ],
+      [
+        "62578eb1-e5df-4c02-9517-c26ee7d0eb75",
+        "Chapter - Baltimore City - Alcoholic Beverages - Board of License Commissioners",
+        "",
+        "ocd-bill/34ee8c81-8287-4f62-9c61-dcfc36c57f1c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

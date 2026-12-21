@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-16 08:06:06.798098+00",
+      "2024-11-04 11:38:30.852589+00",
+      "{}",
+      "ocd-vote/14b38c7e-eb68-49c0-b173-79e462cdde05",
+      "",
+      "Assembly (As Introduced)",
+      "{passage}",
+      "2023-06-06T07:00:00+00:00",
+      "pass",
+      "ocd-bill/c41ba82f-b334-417f-9c8e-2f63fbb7cc6e",
+      null,
+      "388f32b9-b593-436f-bbbc-2918c039b14d",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2b8e7638-5da6-4435-a9c9-fe209271839b",
+        "yes",
+        "30",
+        "ocd-vote/14b38c7e-eb68-49c0-b173-79e462cdde05"
+      ],
+      [
+        "e2ba91c7-c091-4ac4-b023-a43a3df3e79a",
+        "no",
+        "11",
+        "ocd-vote/14b38c7e-eb68-49c0-b173-79e462cdde05"
+      ],
+      [
+        "b6817b57-7c20-4c9a-8595-621c96a702c0",
+        "excused",
+        "1",
+        "ocd-vote/14b38c7e-eb68-49c0-b173-79e462cdde05"
+      ],
+      [
+        "fee27c8a-a7d0-40d1-8117-81c70c17bfa0",
+        "not voting",
+        "0",
+        "ocd-vote/14b38c7e-eb68-49c0-b173-79e462cdde05"
+      ],
+      [
+        "5eb237c3-d3ff-45cf-8a08-e246c38c164b",
+        "absent",
+        "0",
+        "ocd-vote/14b38c7e-eb68-49c0-b173-79e462cdde05"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-06-07 22:54:37.620475+00",
+      "2023-07-31 07:28:53.026517+00",
+      "{}",
+      "ocd-bill/c41ba82f-b334-417f-9c8e-2f63fbb7cc6e",
+      "AB 1",
+      "Authorizes and provides funding for certain projects of capital improvement. (BDR S-11)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "388f32b9-b593-436f-bbbc-2918c039b14d",
+      "2023-06-06T07:00:00+00:00",
+      "2023-06-09T07:00:00+00:00",
+      "Approved by the Governor. Chapter 1.",
+      "2023-06-06T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d33fadd7-dc91-4c46-b89d-a8c2d2ef3c76",
+        "As Introduced",
+        "",
+        "ocd-bill/c41ba82f-b334-417f-9c8e-2f63fbb7cc6e",
+        "{}",
+        ""
+      ],
+      [
+        "a1a16f9d-5c18-4fb1-a79f-abb0f497e5f3",
+        "As Enrolled",
+        "",
+        "ocd-bill/c41ba82f-b334-417f-9c8e-2f63fbb7cc6e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

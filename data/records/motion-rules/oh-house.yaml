@@ -1,0 +1,42 @@
+# DATA-records-motion-rules
+# The source writes each House roll call with the short result its vote record gives it. "Reported"
+# and "Reported - Substitute" are a committee's report of the measure (the legislature's vote pages
+# call these roll calls "Favorable Passage", taken in committee). On third consideration the question
+# is whether the bill shall pass (House Rule 72); the source writes that roll call "Pass", "Passed"
+# or, when the bill fails, "Failed", and the same words for a vote to pass a bill or an item
+# notwithstanding the Governor's objections. A resolution's adoption is "Adopted" and its variants.
+# The House votes on concurring in Senate amendments and on conference reports in their own orders
+# of business (House Rule 3); a failed vote to concur, written "Refused to concur in Senate
+# amendments", sends the bill toward a conference and does not decide it. "Amended" is a roll call
+# on a floor amendment. "Item passed notwithstanding objections of the Governor" repasses one item
+# of an appropriation bill over the Governor's item veto (Ohio Constitution, Article II, Section
+# 16); it decides that item, not the bill, and is a procedure vote.
+body: oh-house
+version: '2026.1'
+rules:
+  - id: oh-house-committee-report
+    match: { question_pattern: '^Reported(?: - Substitute)?$' }
+    kind: committee
+  - id: oh-house-amended
+    match: { question: 'Amended' }
+    kind: amendment
+  - id: oh-house-refused-to-concur
+    match: { question: 'Refused to concur in Senate amendments' }
+    kind: procedure
+  - id: oh-house-item-veto-override
+    match: { question: 'Item passed notwithstanding objections of the Governor' }
+    kind: procedure
+  - id: oh-house-concurrence
+    match: { question: 'Concurred in Senate amendments' }
+    kind: passage
+  - id: oh-house-conference-report
+    match: { question: 'Conference report agreed to' }
+    kind: passage
+  - id: oh-house-resolution-adopted
+    match:
+      question_pattern: '^(?:Adopted|Resolution Adopted|Resolution for Immediate Adoption - Agreed To)$'
+    kind: passage
+  - id: oh-house-third-consideration
+    match: { question_pattern: '^(?:Pass|Passed|Failed)$' }
+    kind: passage
+default: unknown

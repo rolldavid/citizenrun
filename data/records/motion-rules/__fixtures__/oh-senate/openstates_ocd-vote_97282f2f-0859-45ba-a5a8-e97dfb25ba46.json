@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-12-08 04:11:34.877695+00",
+      "2022-12-08 04:11:34.87771+00",
+      "{}",
+      "ocd-vote/97282f2f-0859-45ba-a5a8-e97dfb25ba46",
+      "",
+      "Refused to concur in Senate amendments",
+      "{passage}",
+      "2022-12-07",
+      "fail",
+      "ocd-bill/eb6ca628-0aa2-4261-aee8-253e868b6507",
+      null,
+      "b2d683da-0cd4-4a0f-a00e-9ec9e65a3e1a",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "0",
+      "SB185:1091938"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fbf767ac-b08e-46f0-979a-669c844074e2",
+        "yes",
+        "1",
+        "ocd-vote/97282f2f-0859-45ba-a5a8-e97dfb25ba46"
+      ],
+      [
+        "06999165-b6a0-4348-8543-78b7dbabc175",
+        "no",
+        "28",
+        "ocd-vote/97282f2f-0859-45ba-a5a8-e97dfb25ba46"
+      ],
+      [
+        "8121b30e-5538-4483-9e4d-37e6cc2fcbc8",
+        "absent",
+        "0",
+        "ocd-vote/97282f2f-0859-45ba-a5a8-e97dfb25ba46"
+      ],
+      [
+        "f31ad50b-16c2-417d-b5ad-9b408a69f2ed",
+        "excused",
+        "0",
+        "ocd-vote/97282f2f-0859-45ba-a5a8-e97dfb25ba46"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2021-05-26 01:12:18.164051+00",
+      "2022-12-08 04:08:51.693108+00",
+      "{}",
+      "ocd-bill/eb6ca628-0aa2-4261-aee8-253e868b6507",
+      "SB 185",
+      "Regards emergency powers when suppressing a riot; firearms rights",
+      "{bill}",
+      "{Courts,\"Courts and Civil Law\",\"Crime and Punishment\",\"Crimes, Corrections, and Law Enforcement\",\"Crimes, Corrections, and Law Enforcement\",\"Law Enforcement\",\"Local Government\",\"State and Local Government\"}",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "b2d683da-0cd4-4a0f-a00e-9ec9e65a3e1a",
+      "2021-05-25",
+      "2022-12-07",
+      "Refused to concur in House amendments",
+      "2022-12-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b5b413fc-0e4f-41d4-b57b-44c39411f8cb",
+        "As Passed by the House",
+        "",
+        "ocd-bill/eb6ca628-0aa2-4261-aee8-253e868b6507",
+        "{}",
+        ""
+      ],
+      [
+        "0a89808d-cc8c-47d3-9929-7666884df4f4",
+        "As Reported by the House Government Oversight Committee",
+        "",
+        "ocd-bill/eb6ca628-0aa2-4261-aee8-253e868b6507",
+        "{}",
+        ""
+      ],
+      [
+        "2b3c9d33-d46b-4f4d-a01c-d10ccf8bbf3f",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/eb6ca628-0aa2-4261-aee8-253e868b6507",
+        "{}",
+        ""
+      ],
+      [
+        "171ee714-5cee-42fa-a451-f79f98631fcf",
+        "As Reported by the Senate Veterans and Public Safety Committee",
+        "",
+        "ocd-bill/eb6ca628-0aa2-4261-aee8-253e868b6507",
+        "{}",
+        ""
+      ],
+      [
+        "15970298-4366-443e-8a1a-9a44417faf8e",
+        "As Introduced",
+        "",
+        "ocd-bill/eb6ca628-0aa2-4261-aee8-253e868b6507",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

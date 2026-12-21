@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-18 03:27:31.920994+00",
+      "2026-02-18 03:27:31.921022+00",
+      "{}",
+      "ocd-vote/677456f7-e183-4b6a-bdc6-e9e108f7a917",
+      "",
+      "senate passage",
+      "{passage}",
+      "2026-02-17",
+      "pass",
+      "ocd-bill/24dcbdba-e06b-4642-9002-c5193343c823",
+      null,
+      "b4351744-5ccb-4659-9422-0249cc4ea80e",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "0",
+      "https://www.nmlegis.gov/Sessions/26%20Regular/votes/HJR01HSVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "02555ea3-adee-40aa-81d6-8e2b663a97b4",
+        "yes",
+        "34",
+        "ocd-vote/677456f7-e183-4b6a-bdc6-e9e108f7a917"
+      ],
+      [
+        "493b5f65-148d-4817-9ddb-9ff5c3153874",
+        "no",
+        "7",
+        "ocd-vote/677456f7-e183-4b6a-bdc6-e9e108f7a917"
+      ],
+      [
+        "470957cd-00e3-4ee2-8f13-081aea53a4b8",
+        "excused",
+        "1",
+        "ocd-vote/677456f7-e183-4b6a-bdc6-e9e108f7a917"
+      ],
+      [
+        "d5c7603c-8527-446e-931e-1dd00c20ab2c",
+        "absent",
+        "0",
+        "ocd-vote/677456f7-e183-4b6a-bdc6-e9e108f7a917"
+      ],
+      [
+        "e61faad0-c11a-40a7-b2e9-50317587b9ae",
+        "other",
+        "0",
+        "ocd-vote/677456f7-e183-4b6a-bdc6-e9e108f7a917"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-06 00:02:46.139884+00",
+      "2026-04-30 08:10:03.978373+00",
+      "{}",
+      "ocd-bill/24dcbdba-e06b-4642-9002-c5193343c823",
+      "HJR 1",
+      "BOARDS OF REGENTS NOMINATING COMMITTEES, CA",
+      "{\"joint resolution\"}",
+      "{\"BOARDS & COMMISSIONS\",\"CONSTITUTION OF NEW MEXICO\",\"EDUCATION, PUBLIC SCHOOLS\"}",
+      "ocd-organization/af9a59f2-c6b2-4bb1-b270-85f5d40605b4",
+      "b4351744-5ccb-4659-9422-0249cc4ea80e",
+      "2026-01-05",
+      "2026-04-29",
+      "Signed",
+      "2026-02-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "038caae5-7021-475d-a084-ac82f59df75a",
+        "introduced version",
+        "",
+        "ocd-bill/24dcbdba-e06b-4642-9002-c5193343c823",
+        "{}",
+        ""
+      ],
+      [
+        "ecd12a9b-40e8-4fa6-b91e-732a8f2f672e",
+        "Amendments in Context",
+        "",
+        "ocd-bill/24dcbdba-e06b-4642-9002-c5193343c823",
+        "{}",
+        ""
+      ],
+      [
+        "a68b930c-f945-4b55-a27d-0f1f310a9522",
+        "Final Version",
+        "",
+        "ocd-bill/24dcbdba-e06b-4642-9002-c5193343c823",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

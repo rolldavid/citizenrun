@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-17 15:52:59.239875+00",
+      "2023-03-17 15:52:59.239889+00",
+      "{}",
+      "ocd-vote/ca90f0a6-3161-43d9-9684-009339209c9d",
+      "",
+      "Adopt",
+      "{passage}",
+      "2023-03-15T14:36:25-05:00",
+      "pass",
+      "ocd-bill/e1c6ee53-9bcb-4692-96ae-2669cc47e5b3",
+      null,
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-08 03:34:18.749922+00",
+      "2023-11-10 09:04:07.300415+00",
+      "{\"BDR\": \"1033\"}",
+      "ocd-bill/e1c6ee53-9bcb-4692-96ae-2669cc47e5b3",
+      "SJR 54",
+      "A JOINT RESOLUTION directing the Department for Medicaid Services to study and examine Medicaid reimbursements.",
+      "{\"joint resolution\"}",
+      "{\"Effective Dates, Emergency\",\"Health and Medical Services\",\"Hospitals and Nursing Homes\",\"Legislative Research Commission\",Medicaid,\"Physicians and Practitioners\",\"Public Medical Assistance\",\"Reports Mandated\",\"State Agencies\",\"Studies Directed\"}",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "2023-02-07T05:00:00+00:00",
+      "2023-03-22T04:00:00+00:00",
+      "signed by Governor (Acts Ch. 46)",
+      "2023-03-16T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e437efcf-c939-4c33-855d-bafd6a9d5cd0",
+        "Acts Chapter 46",
+        "",
+        "ocd-bill/e1c6ee53-9bcb-4692-96ae-2669cc47e5b3",
+        "{}",
+        ""
+      ],
+      [
+        "7cfe92be-2989-46aa-93f5-0618cfaa6cb5",
+        "Current/Final",
+        "",
+        "ocd-bill/e1c6ee53-9bcb-4692-96ae-2669cc47e5b3",
+        "{}",
+        ""
+      ],
+      [
+        "5b25df87-356f-49ef-90aa-3ca9d9786eb0",
+        "Introduced",
+        "",
+        "ocd-bill/e1c6ee53-9bcb-4692-96ae-2669cc47e5b3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

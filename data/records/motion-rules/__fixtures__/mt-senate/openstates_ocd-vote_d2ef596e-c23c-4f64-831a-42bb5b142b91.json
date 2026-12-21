@@ -1,0 +1,180 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:08:14.43007+00",
+      "2024-09-28 00:08:14.430095+00",
+      "{}",
+      "ocd-vote/d2ef596e-c23c-4f64-831a-42bb5b142b91",
+      "",
+      "(S) 3rd Reading Concurred",
+      "{}",
+      "2023-03-14T20:02:00+00:00",
+      "pass",
+      "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+      "afb6db25-b103-4756-8ced-5b53402eb237",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "114c95a7-d952-4e14-a1dc-8e0303552c22",
+        "yes",
+        "50",
+        "ocd-vote/d2ef596e-c23c-4f64-831a-42bb5b142b91"
+      ],
+      [
+        "a0116126-4807-46ea-8526-37b4dfe0285a",
+        "no",
+        "0",
+        "ocd-vote/d2ef596e-c23c-4f64-831a-42bb5b142b91"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-14 07:12:15.212243+00",
+      "2024-09-27 23:12:52.594755+00",
+      "{\"by_request_of\": \"Department of Livestock\", \"bill_draft_number\": \"LC0375\"}",
+      "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+      "HB 100",
+      "Require livestock containment for required animal disease testing",
+      "{bill}",
+      "{\"Agriculture  (see also: Livestock; Taxation--Agriculture/Livestock)\",\"Livestock (see also: Agriculture; Taxation--Agriculture/Livestock)\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-09-19T13:33:54+00:00",
+      "2023-04-19T20:34:42+00:00",
+      "Chapter Number Assigned",
+      "2023-04-12T18:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 130, HB 100\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "509899e4-b783-4774-ae39-953a5b6434d0",
+        "HB0100_1.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ],
+      [
+        "71d4aaee-35af-4ed9-b467-ba0b8dc9eb27",
+        "HB0100_2.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ],
+      [
+        "ac852e64-4016-4b02-a628-b9a53b4c6b10",
+        "HB0100_3.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ],
+      [
+        "c102df75-ed4d-4361-98a5-42053d6904c9",
+        "HB0100_X.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ],
+      [
+        "fa16bfc8-e2ec-4bdf-a809-ea786ca77c54",
+        "HB0100.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ],
+      [
+        "3cc711bc-af61-4d87-8b86-81dbbc61c3f4",
+        "HB0100.002.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ],
+      [
+        "45373c2f-4a71-489d-acb3-e11cc6cb6ce9",
+        "HB0100.002.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ],
+      [
+        "822faf12-96ac-47a0-9524-b35f5bef957f",
+        "HB0100.002.002.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ],
+      [
+        "f2f8a4e3-e054-40fb-932d-16fe199c567e",
+        "HB0100.002.002_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/29e7ab73-e8ae-436d-92cc-4390dd8ef1b0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

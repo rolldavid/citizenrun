@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-08 05:48:24.871681+00",
+      "2023-05-23 06:39:23.498603+00",
+      "{}",
+      "ocd-vote/dd4e3956-65da-413c-845e-41c2c9fcccc2",
+      "",
+      "Passage as Amended",
+      "{passage}",
+      "2023-02-07T06:00:00+00:00",
+      "pass",
+      "ocd-bill/9590812c-e368-4586-a72f-3eca2c6a2bc1",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/house/0360003.pdf#HB1375"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bd466e9a-589f-4113-b66e-3013fcbaa68c",
+        "yes",
+        "72",
+        "ocd-vote/dd4e3956-65da-413c-845e-41c2c9fcccc2"
+      ],
+      [
+        "ef2d7b59-423f-4dc6-89f7-c0441764d76e",
+        "no",
+        "41",
+        "ocd-vote/dd4e3956-65da-413c-845e-41c2c9fcccc2"
+      ],
+      [
+        "5bf46aaf-7c06-49b1-b129-274e40ec85a7",
+        "absent",
+        "0",
+        "ocd-vote/dd4e3956-65da-413c-845e-41c2c9fcccc2"
+      ],
+      [
+        "61f0a8aa-efa2-4957-8726-c60963664b86",
+        "not voting",
+        "6",
+        "ocd-vote/dd4e3956-65da-413c-845e-41c2c9fcccc2"
+      ],
+      [
+        "4741f78f-982c-4b4c-9781-c7ad4967e6a2",
+        "other",
+        "1",
+        "ocd-vote/dd4e3956-65da-413c-845e-41c2c9fcccc2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-26 00:33:04.15687+00",
+      "2023-03-01 02:02:38.756664+00",
+      "{\"summary\": \"AN ACT TO AMEND SECTION 21-1-27, MISSISSIPPI CODE OF 1972, TO PROVIDE THAT WHEN A MUNICIPALITY DESIRES TO ANNEX TERRITORY, THE ORDINANCE MUST PROVIDE SPECIFIC BENEFITS AND SERVICES THAT MUST BE PROVIDED TO THE TERRITORY WITHIN FIVE YEARS OF THE COURT'S ORDERING AN ANNEXATION DECREE; TO AMEND SECTION 21-1-33, MISSISSIPPI CODE OF 1972, TO PROVIDE THAT IF SUCH BENEFITS AND SERVICES ARE NOT PROVIDED WITHIN FIVE YEARS TO AN ANNEXED TERRITORY, THEN THE ANNEXATION SHALL BE ORDERED NULL AND VOID OR PARTIALLY ORDERED NULL AND VOID, AS THE CASE MAY BE; TO AMEND SECTIONS 21-33-1 AND 27-35-3, MISSISSIPPI CODE OF 1972, TO PROHIBIT A MUNICIPALITY THAT HAS HAD AN ANNEXATION ORDERED NULL AND VOID OR PARTIALLY ORDERED NULL AND VOID, AS THE CASE MAY BE, FROM ASSESSING PROPERTY WITHIN THE FORMERLY ANNEXED AREA FOR TAX PURPOSES; TO AMEND SECTION 27-51-9, MISSISSIPPI CODE OF 1972, TO PROHIBIT A MUNICIPAL TAX COLLECTOR FROM COLLECTING AD VALOREM TAXES ON MOTOR VEHICLES LOCATED IN ANNEXED TERRITORY THAT HAS HAD THE ANNEXATION ORDERED NULL AND VOID OR PARTIALLY ORDERED NULL AND VOID, AS THE CASE MAY BE; TO AMEND SECTION 27-51-29, MISSISSIPPI CODE OF 1972, TO PROVIDE THAT COUNTIES MAY NOT COLLECT MOTOR VEHICLE AND AD VALOREM TAXES FOR MUNICIPALITIES IN ANNEXED TERRITORY THAT HAS HAD THE ANNEXATION ORDERED NULL AND VOID OR PARTIALLY ORDERED NULL AND VOID, AS THE CASE MAY BE; TO AMEND SECTION 27-39-307, MISSISSIPPI CODE OF 1972, TO PROVIDE THAT MUNICIPALITIES MAY NOT LEVY AD VALOREM TAXES ON PROPERTY LOCATED WITHIN ANNEXED TERRITORY THAT HAS HAD THE ANNEXATION ORDERED NULL AND VOID OR PARTIALLY ORDERED NULL AND VOID, AS THE CASE MAY BE; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/9590812c-e368-4586-a72f-3eca2c6a2bc1",
+      "HB 1375",
+      "Municipal annexation; require additional services to annexed area to be completed within three years of annexation decree.",
+      "{bill}",
+      "{Municipalities,\"Ways and Means\"}",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-01-16T06:00:00+00:00",
+      "2023-02-28T06:00:00+00:00",
+      "Died In Committee",
+      "2023-02-07T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0c9e9d49-56d8-4d29-ace0-62e30d9d7a6b",
+        "Current version",
+        "",
+        "ocd-bill/9590812c-e368-4586-a72f-3eca2c6a2bc1",
+        "{}",
+        ""
+      ],
+      [
+        "d6e192a1-7c8b-4e1a-b3e6-bad45b1c95c0",
+        "As Introduced",
+        "",
+        "ocd-bill/9590812c-e368-4586-a72f-3eca2c6a2bc1",
+        "{}",
+        ""
+      ],
+      [
+        "3ebe9e7a-9ab6-4f7c-ad14-73e8d5fa14ba",
+        "Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/9590812c-e368-4586-a72f-3eca2c6a2bc1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes the House of Delegates' roll calls with the
+# motion line its vote record prints: "On Third Reading" with the bill's notes in parentheses
+# ("(Amend)", "(Emerg)", "(Const)", "(Rules Suspended)", "(Reconsidered)"); "On Third Reading and
+# Final Passage" with the step that led to it ("(Hse concurred)", "(Hse Receded)", "(CCR Adp)"),
+# the passage of a bill again as the Senate amended it or as a conference committee reported it;
+# a floor amendment as "FLA Del. <sponsor> /<amendment number>", with any motion made on it
+# after the number; a committee amendment as "Committee Amendment #<n>" or "Amd. #<n>". A bill
+# vetoed by the Governor is voted on at a later session with "Shall the Bill pass notwithstanding
+# the objections of the Chief Executive?" (a yes overrides the veto). A third-reading calendar
+# voted in one roll call is written as the list of its bills.
+body: md-house
+version: '2026.1'
+rules:
+  - id: md-house-floor-amendment
+    match: { question_pattern: '^FLA\.? Del\. [^/]+ /[0-9]+/[0-9]+$' }
+    kind: amendment
+  - id: md-house-committee-amendment
+    match:
+      {
+        question_pattern: '^(Committee Amendments|Committee Amendment #[0-9]+|Amd\. #[0-9]+|Chair, [A-Z&]+ Committee Amendment /[0-9]+/[0-9]+)$',
+      }
+    kind: amendment
+  - id: md-house-ruling-of-the-chair
+    match:
+      {
+        question_pattern: '^FLA\.? Del\. [^/]+ /[0-9]+/[0-9]+ Ruled out of order Decision of the Chair$',
+      }
+    kind: procedure
+  - id: md-house-lay-over
+    match:
+      {
+        question_pattern: '^FLA\.? Del\. [^/]+ /[0-9]+/[0-9]+ Motion to Lay Over( Motion to Not Allow)?$',
+      }
+    kind: procedure
+  - id: md-house-previous-question
+    match: { question_pattern: '^(FLA\.? Del\. [^/]+ /[0-9]+/[0-9]+ )?Previous Question$' }
+    kind: procedure
+  - id: md-house-special-order
+    match: { question_pattern: '^Motion to Special Order$' }
+    kind: procedure
+  - id: md-house-recommit
+    match: { question_pattern: '^Motion to Recommit$' }
+    kind: procedure
+  - id: md-house-suspend-the-rules
+    match:
+      {
+        question_pattern: '^Motion to Suspend Rules (and allow 2 Rdgs on 1 Day|from 1st to 2nd Rdg)( \((Const|Emerg)\))?$',
+      }
+    kind: procedure
+  - id: md-house-veto-override
+    match:
+      {
+        question_pattern: '^Shall the Bill pass notwithstanding the objections of the Chief Executive\?$',
+      }
+    kind: passage
+  - id: md-house-final-passage-after-senate-or-conference
+    match:
+      {
+        question_pattern: '^On Third Reading and Final Passage \((Hse concurred|Hse Receded|CCR Adp)\)$',
+      }
+    kind: passage
+  - id: md-house-third-reading
+    match:
+      {
+        question_pattern: '^On Third Reading( \((Amend|Emerg|Const|Rules Suspended|Reconsidered|Emerg/Amend|Const/Amend)\))*$',
+      }
+    kind: passage
+  - id: md-house-third-reading-calendar
+    match: { question_pattern: '^([HS]B [0-9]+ ?)+$' }
+    kind: passage
+default: unknown

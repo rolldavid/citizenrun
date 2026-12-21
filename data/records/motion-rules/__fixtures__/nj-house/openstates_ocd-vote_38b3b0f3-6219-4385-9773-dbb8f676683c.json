@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-27 01:36:00.795221+00",
+      "2026-01-13 16:07:25.725562+00",
+      "{}",
+      "ocd-vote/38b3b0f3-6219-4385-9773-dbb8f676683c",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2024-02-12T05:00:00+00:00",
+      "pass",
+      "ocd-bill/5f137a94-f530-44fc-8668-934436e8f43b",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "A1495_lower_3RDG_FINAL_PASSAGE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "71afcd9a-4502-4811-b33f-65642d2d906e",
+        "yes",
+        "70",
+        "ocd-vote/38b3b0f3-6219-4385-9773-dbb8f676683c"
+      ],
+      [
+        "dd8edb30-847b-4210-8856-fd7f5d6f5967",
+        "no",
+        "8",
+        "ocd-vote/38b3b0f3-6219-4385-9773-dbb8f676683c"
+      ],
+      [
+        "478c3801-e157-4379-91bc-aa3b1218b915",
+        "other",
+        "2",
+        "ocd-vote/38b3b0f3-6219-4385-9773-dbb8f676683c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 06:57:46.391996+00",
+      "2025-11-13 19:57:50.92033+00",
+      "{}",
+      "ocd-bill/5f137a94-f530-44fc-8668-934436e8f43b",
+      "A 1495",
+      "Exempts receipts from sales of materials, supplies, and services for certain affordable housing projects from sales and use tax.",
+      "{bill}",
+      "{\"AFFORD HOUS\",\"SALES TAX\"}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-01-09T05:00:00+00:00",
+      "2024-03-20T04:00:00+00:00",
+      "Approved P.L.2024, c.3.",
+      "2024-03-18T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fd2faf24-97e1-4a4b-bbde-a0ca27aa4a09",
+        "Introduced Version",
+        "",
+        "ocd-bill/5f137a94-f530-44fc-8668-934436e8f43b",
+        "{}",
+        ""
+      ],
+      [
+        "195cb6c7-3dd5-47b3-997e-5c3e4c327b0a",
+        "Reprint AHO 1/29/24 1R",
+        "",
+        "ocd-bill/5f137a94-f530-44fc-8668-934436e8f43b",
+        "{}",
+        ""
+      ],
+      [
+        "64ea1f87-1e5d-4765-8d03-8f971e6ea901",
+        "Reprint AAP 2/8/24 2R",
+        "",
+        "ocd-bill/5f137a94-f530-44fc-8668-934436e8f43b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-02 06:06:51.224145+00",
+      "2025-07-02 06:06:51.224177+00",
+      "{}",
+      "ocd-vote/eec29bea-c0f8-43e6-9231-3170bf2483e8",
+      "",
+      "MOTION STRIKE OUT",
+      "{passage}",
+      "2025-06-30T04:00:00+00:00",
+      "fail",
+      "ocd-bill/325d0cbc-044d-434f-b096-9ac904869173",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "A5687_lower_MOTION_STRIKE_OUT"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aabadadc-cf88-42d0-9c87-c6ea29c189f9",
+        "yes",
+        "27",
+        "ocd-vote/eec29bea-c0f8-43e6-9231-3170bf2483e8"
+      ],
+      [
+        "add37114-20ed-44ef-a169-2b55c12cb8e1",
+        "no",
+        "42",
+        "ocd-vote/eec29bea-c0f8-43e6-9231-3170bf2483e8"
+      ],
+      [
+        "e7bf141d-1b1d-4c12-82f2-310fd8c7a847",
+        "other",
+        "11",
+        "ocd-vote/eec29bea-c0f8-43e6-9231-3170bf2483e8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-05-08 22:10:24.952648+00",
+      "2025-10-03 18:20:08.525772+00",
+      "{}",
+      "ocd-bill/325d0cbc-044d-434f-b096-9ac904869173",
+      "A 5687",
+      "Establishes Next New Jersey Manufacturing Program to incentivize in-State manufacturing investments and job creation.",
+      "{bill}",
+      "{COMMERCE,LABOR}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2025-05-15T04:00:00+00:00",
+      "2025-08-13T04:00:00+00:00",
+      "Approved P.L.2025, c.123.",
+      "2025-06-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6395607c-cfa2-4b7b-a29c-bd576357e58c",
+        "Introduced Version",
+        "",
+        "ocd-bill/325d0cbc-044d-434f-b096-9ac904869173",
+        "{}",
+        ""
+      ],
+      [
+        "209c7269-98b3-4feb-8b4d-caeacb24672e",
+        "Reprint ALA 6/16/25 1R",
+        "",
+        "ocd-bill/325d0cbc-044d-434f-b096-9ac904869173",
+        "{}",
+        ""
+      ],
+      [
+        "d07b7d5a-acc3-4d5e-a35b-a0e55a61c97e",
+        "Reprint AAP 6/19/25 2R",
+        "",
+        "ocd-bill/325d0cbc-044d-434f-b096-9ac904869173",
+        "{}",
+        ""
+      ],
+      [
+        "033f436a-91db-4781-9d85-98239c6cb967",
+        "Reprint ABU 6/26/25 3R",
+        "",
+        "ocd-bill/325d0cbc-044d-434f-b096-9ac904869173",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

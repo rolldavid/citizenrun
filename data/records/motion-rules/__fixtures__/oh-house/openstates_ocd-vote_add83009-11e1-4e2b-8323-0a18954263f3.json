@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-14 02:36:31.203715+00",
+      "2026-10-19 19:30:03.657744+00",
+      "{}",
+      "ocd-vote/add83009-11e1-4e2b-8323-0a18954263f3",
+      "",
+      "Reported",
+      "{committee-passage}",
+      "2025-11-12T22:50:47+00:00",
+      "pass",
+      "ocd-bill/89a237c1-d2fa-4398-90d1-31a6e1060124",
+      null,
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "0",
+      "vote-revno-884908"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c4b55cd8-a49d-474f-a3f2-e39b0a0d04e8",
+        "yes",
+        "8",
+        "ocd-vote/add83009-11e1-4e2b-8323-0a18954263f3"
+      ],
+      [
+        "edee0b37-9860-4e60-8048-b8381872acb9",
+        "no",
+        "2",
+        "ocd-vote/add83009-11e1-4e2b-8323-0a18954263f3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-18 18:47:03.396447+00",
+      "2026-11-26 03:28:57.32541+00",
+      "{}",
+      "ocd-bill/89a237c1-d2fa-4398-90d1-31a6e1060124",
+      "HB 102",
+      "Restrict sex offender from residing, loitering near victim’s home",
+      "{bill}",
+      "{\"Crime and Punishment\",\"Crimes, Corrections, and Law Enforcement\",\"Housing and Real Property\",\"Landlords and Tenants\",\"Sex Offenses\"}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "2025-02-18T05:00:00+00:00",
+      "2026-02-18T05:00:00+00:00",
+      "Re-referred",
+      "2025-11-19T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c45c8acc-5632-49ef-a209-15ab3575caa4",
+        "As Introduced",
+        "",
+        "ocd-bill/89a237c1-d2fa-4398-90d1-31a6e1060124",
+        "{}",
+        ""
+      ],
+      [
+        "c9edf511-2fb5-4c2f-bb24-7184e9723c7a",
+        "As Reported by the House Public Safety Committee",
+        "",
+        "ocd-bill/89a237c1-d2fa-4398-90d1-31a6e1060124",
+        "{}",
+        ""
+      ],
+      [
+        "66c2e52a-4428-4f37-8208-7ab051f86533",
+        "As Passed by the House",
+        "",
+        "ocd-bill/89a237c1-d2fa-4398-90d1-31a6e1060124",
+        "{}",
+        ""
+      ],
+      [
+        "51b42dec-c343-448b-83ab-c347bd05ec47",
+        "As Re-Referred to the Senate Judiciary Committee",
+        "",
+        "ocd-bill/89a237c1-d2fa-4398-90d1-31a6e1060124",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

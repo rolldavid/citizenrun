@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-05 19:05:32.859222+00",
+      "2024-11-13 13:08:58.667728+00",
+      "{}",
+      "ocd-vote/ec27acaf-95bb-44c0-9a18-36331bf894a1",
+      "",
+      "by Senator Ready /333121/1",
+      "{passage}",
+      "2024-03-03",
+      "fail",
+      "ocd-bill/92cdcaa0-b454-45e6-a855-3e0a0997090d",
+      null,
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "0",
+      "http://mgaleg.maryland.gov/2024RS/votes/senate/0664.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "67cd5b49-78a7-4ff7-95ef-75c5538117a6",
+        "yes",
+        "14",
+        "ocd-vote/ec27acaf-95bb-44c0-9a18-36331bf894a1"
+      ],
+      [
+        "bdaeb1a4-2a0f-4b92-9739-5b14c812cd7e",
+        "no",
+        "30",
+        "ocd-vote/ec27acaf-95bb-44c0-9a18-36331bf894a1"
+      ],
+      [
+        "f9ac30c6-ab75-4717-8599-098ca4701203",
+        "not voting",
+        "2",
+        "ocd-vote/ec27acaf-95bb-44c0-9a18-36331bf894a1"
+      ],
+      [
+        "45d9d9ec-3bfa-4998-b378-b0e9aecf16cb",
+        "excused",
+        "0",
+        "ocd-vote/ec27acaf-95bb-44c0-9a18-36331bf894a1"
+      ],
+      [
+        "a2749621-461b-4a91-ad02-fff6eb863cf4",
+        "absent",
+        "1",
+        "ocd-vote/ec27acaf-95bb-44c0-9a18-36331bf894a1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-01 09:19:20.457972+00",
+      "2024-11-14 18:05:01.367776+00",
+      "{\"date_effective\": \"July 1, 2025\"}",
+      "ocd-bill/92cdcaa0-b454-45e6-a855-3e0a0997090d",
+      "SB 784",
+      "Comprehensive Community Safety Funding Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/6328292e-c35e-4187-903c-75829a17d5d8",
+      "9d8900a2-dd39-4346-8ae6-b6772c39a74f",
+      "2024-02-01",
+      "2024-03-28",
+      "Hearing 3/28 at 12:00 p.m.",
+      "2024-03-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c3457a27-b9dc-448d-b139-a861dffc8f18",
+        "First - Comprehensive Community Safety Funding Act",
+        "",
+        "ocd-bill/92cdcaa0-b454-45e6-a855-3e0a0997090d",
+        "{}",
+        ""
+      ],
+      [
+        "1026fbd5-4594-4ec1-9f99-4855b984a5ed",
+        "Third - Comprehensive Community Safety Funding Act",
+        "",
+        "ocd-bill/92cdcaa0-b454-45e6-a855-3e0a0997090d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

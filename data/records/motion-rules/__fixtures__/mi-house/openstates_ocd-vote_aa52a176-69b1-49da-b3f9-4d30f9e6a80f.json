@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-16 00:23:36.866646+00",
+      "2026-11-30 21:51:18.15551+00",
+      "{}",
+      "ocd-vote/aa52a176-69b1-49da-b3f9-4d30f9e6a80f",
+      "",
+      "passed; given immediate effect Roll Call #18 Yeas 108 Nays 0 Excused 0 Not Voting 2",
+      "{passage}",
+      "2025-03-11",
+      "pass",
+      "ocd-bill/6d18c435-2e32-4298-8f4c-08016384e20e",
+      null,
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "46de561e-8469-43b7-82bc-d9646a97d4a0",
+        "yes",
+        "108",
+        "ocd-vote/aa52a176-69b1-49da-b3f9-4d30f9e6a80f"
+      ],
+      [
+        "bb9490cc-e0ff-4f06-a665-33624b561eea",
+        "no",
+        "0",
+        "ocd-vote/aa52a176-69b1-49da-b3f9-4d30f9e6a80f"
+      ],
+      [
+        "47685244-91c4-4b32-b3e6-6a2fdefeb9e7",
+        "other",
+        "0",
+        "ocd-vote/aa52a176-69b1-49da-b3f9-4d30f9e6a80f"
+      ],
+      [
+        "5d3c459c-0a56-4925-a444-f28a139158b8",
+        "excused",
+        "0",
+        "ocd-vote/aa52a176-69b1-49da-b3f9-4d30f9e6a80f"
+      ],
+      [
+        "1f3f459f-a659-46ba-bd53-3ebb6b369bd4",
+        "not voting",
+        "2",
+        "ocd-vote/aa52a176-69b1-49da-b3f9-4d30f9e6a80f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 20:37:13.299585+00",
+      "2026-09-28 07:17:41.917668+00",
+      "{}",
+      "ocd-bill/6d18c435-2e32-4298-8f4c-08016384e20e",
+      "HB 4003",
+      "Highways: memorial; portion of US-131; designate as the \"Sgt. Matthew Webber Memorial Highway\". Amends 2001 PA 142 (MCL 250.1001 - 250.2092) by adding sec. 1073b.",
+      "{bill}",
+      "{\"Highways: memorial\"}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "2025-01-14",
+      "2025-08-19",
+      "assigned PA 7'25 with immediate effect",
+      "2025-08-13",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 7 of 2025\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}, {\"url\": null, \"expires\": null, \"citation\": \"MCL 250.1001\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"MCL 250.2092\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7287e838-bf46-48a4-bfb0-78e223cfee1a",
+        "House Introduced Bill",
+        "",
+        "ocd-bill/6d18c435-2e32-4298-8f4c-08016384e20e",
+        "{}",
+        ""
+      ],
+      [
+        "b67011f1-59e3-44f5-a531-7cce963b0f6e",
+        "As Passed by the House",
+        "",
+        "ocd-bill/6d18c435-2e32-4298-8f4c-08016384e20e",
+        "{}",
+        ""
+      ],
+      [
+        "4528a9d6-66da-443d-8380-970c883e5d9f",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/6d18c435-2e32-4298-8f4c-08016384e20e",
+        "{}",
+        ""
+      ],
+      [
+        "8a1d889c-58cf-4f83-84fc-2512c4cd9958",
+        "House Concurred Bill",
+        "",
+        "ocd-bill/6d18c435-2e32-4298-8f4c-08016384e20e",
+        "{}",
+        ""
+      ],
+      [
+        "2b2e72c3-f30c-4104-bf77-9b543e5c6424",
+        "Public Act",
+        "",
+        "ocd-bill/6d18c435-2e32-4298-8f4c-08016384e20e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

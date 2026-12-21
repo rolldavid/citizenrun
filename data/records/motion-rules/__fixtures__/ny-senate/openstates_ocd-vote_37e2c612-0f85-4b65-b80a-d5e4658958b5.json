@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-28 07:12:05.125841+00",
+      "2025-05-28 07:12:05.125874+00",
+      "{}",
+      "ocd-vote/37e2c612-0f85-4b65-b80a-d5e4658958b5",
+      "",
+      "Floor Vote",
+      "{passage}",
+      "2025-05-27",
+      "pass",
+      "ocd-bill/bc7635a3-97a7-4b23-9270-8908b6a5081d",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "01d8e6d3-a629-4381-b091-bd60bc023d2c",
+        "yes",
+        "50",
+        "ocd-vote/37e2c612-0f85-4b65-b80a-d5e4658958b5"
+      ],
+      [
+        "131fca2b-f753-4068-b63d-e343dfac1a53",
+        "no",
+        "9",
+        "ocd-vote/37e2c612-0f85-4b65-b80a-d5e4658958b5"
+      ],
+      [
+        "d25f5bff-620e-4c5e-82b4-8679d43dc010",
+        "excused",
+        "4",
+        "ocd-vote/37e2c612-0f85-4b65-b80a-d5e4658958b5"
+      ],
+      [
+        "9f449870-85dd-4e68-99c0-3c2467046342",
+        "absent",
+        "0",
+        "ocd-vote/37e2c612-0f85-4b65-b80a-d5e4658958b5"
+      ],
+      [
+        "f37b95a0-c613-4723-9cae-68bad56e7b3e",
+        "other",
+        "0",
+        "ocd-vote/37e2c612-0f85-4b65-b80a-d5e4658958b5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-06 22:45:20.437247+00",
+      "2026-11-26 12:57:06.534145+00",
+      "{}",
+      "ocd-bill/bc7635a3-97a7-4b23-9270-8908b6a5081d",
+      "S 4543",
+      "Extends the mortgage recording tax for Chenango county and relates to the depositing of mortgage recording tax funds into the general fund of the county of Chenango",
+      "{bill}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2025-02-06",
+      "2025-08-07",
+      "SIGNED CHAP.271",
+      "2025-06-13",
+      "[{\"url\": \"https://www.nysenate.gov/legislation/laws/TAX/\", \"expires\": null, \"citation\": \"TAX § 261\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f99623fc-d2ed-482b-835a-bbacdc112923",
+        "S4543",
+        "",
+        "ocd-bill/bc7635a3-97a7-4b23-9270-8908b6a5081d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:10:17.30093+00",
+      "2024-09-28 00:10:17.300952+00",
+      "{}",
+      "ocd-vote/5d31a796-3162-42c6-b12f-9fa4d428a588",
+      "",
+      "(S) 2nd Reading Passed",
+      "{}",
+      "2023-01-26T20:46:00+00:00",
+      "pass",
+      "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+      "157279bc-db27-4a19-bf5c-b893b06d8273",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ee8c0d0d-99e7-4a3d-baa8-aa51309f63ec",
+        "yes",
+        "32",
+        "ocd-vote/5d31a796-3162-42c6-b12f-9fa4d428a588"
+      ],
+      [
+        "5698bbaa-1852-4da5-9e93-c2cfe69d9c38",
+        "no",
+        "17",
+        "ocd-vote/5d31a796-3162-42c6-b12f-9fa4d428a588"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 18:29:24.921938+00",
+      "2024-09-27 23:46:51.064271+00",
+      "{\"bill_draft_number\": \"LC0208\"}",
+      "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+      "SB 112",
+      "Revise pharmacist prescribing authority",
+      "{bill}",
+      "{\"Health Care Services (see also: Health)\",\"Professions and Occupations  Generally\",\"Professions and Occupations O-Z\"}",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-08-21T18:02:15+00:00",
+      "2023-05-02T15:34:19+00:00",
+      "Chapter Number Assigned",
+      "2023-04-22T14:30:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 322, SB 112\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "41778440-cf29-4dfb-861e-5f965b0b339a",
+        "SB0112_1.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "7afe265a-e458-4a6b-9be9-272b15d434e5",
+        "SB0112_2.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "e58496ef-587b-44c5-b301-53dd7e1acc6e",
+        "SB0112_X.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "4d34bc78-d608-4524-b7ce-372aefc337d7",
+        "SB0112.001.002.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "d2dd4809-b03c-4d1a-b8bc-e1ff45809237",
+        "SB0112.001.002_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "1f1be09e-3ec6-439a-a79a-7b871244443c",
+        "SB0112.001.002_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "e5e3602d-bb25-4603-8ff3-9ec5b6991fe1",
+        "SB0112.001.003_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "5e6459ff-db53-4a5a-973e-116579b44e72",
+        "SB0112.001.003_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "42e8e0f8-b16e-42dd-a6b5-77b6e936be3a",
+        "SB0112.001.004_combo_final-condensed.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "21582ae0-8937-4b0d-978f-b31145e71c78",
+        "SB0112.001.004_combo_final-full.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "5471f351-705e-4585-8799-686bb5567606",
+        "SB0112001SCS.slc.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "0e541884-a2f9-4a9d-826b-3fa75b2c6f01",
+        "SB0112001SCS12922.slc.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ],
+      [
+        "f01b6e31-7a28-47f5-bcd8-bf021881ce85",
+        "SB0112001SCS19669.slc.pdf",
+        "",
+        "ocd-bill/aed6d2e9-5017-45cc-8ca9-38881ad20d56",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

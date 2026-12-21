@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-25 04:00:43.081797+00",
+      "2024-12-04 03:53:49.449721+00",
+      "{}",
+      "ocd-vote/c70c58f9-963a-4328-b964-239298f43261",
+      "",
+      "Motion for Consideration Of Amendments on HCR 3002",
+      "{passage}",
+      "2023-01-11T19:29:00+00:00",
+      "fail",
+      "ocd-bill/10bda794-cd59-47fe-9a8d-9bbc24688870",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4ef354a5-b530-4e8b-aa5b-4019431c3718",
+        "yes",
+        "32",
+        "ocd-vote/c70c58f9-963a-4328-b964-239298f43261"
+      ],
+      [
+        "70596340-0aad-4db5-aafd-fd4426012453",
+        "no",
+        "62",
+        "ocd-vote/c70c58f9-963a-4328-b964-239298f43261"
+      ],
+      [
+        "1b36230a-f63f-45a4-a78a-6774ff8457de",
+        "other",
+        "0",
+        "ocd-vote/c70c58f9-963a-4328-b964-239298f43261"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-05 07:09:00.945109+00",
+      "2024-12-03 03:49:43.165485+00",
+      "{}",
+      "ocd-bill/10bda794-cd59-47fe-9a8d-9bbc24688870",
+      "HCR 3002",
+      "A concurrent resolution to amend and reenact section 25 of article XI of the Constitution of North Dakota, relating to authorizing sports betting.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-01-03",
+      "2023-04-10",
+      "Second reading, failed to adopt yeas 16 nays 30",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "53e05ba0-c557-41f1-b4f1-d7066c01d752",
+        "INTRODUCED",
+        "",
+        "ocd-bill/10bda794-cd59-47fe-9a8d-9bbc24688870",
+        "{}",
+        ""
+      ],
+      [
+        "11610c82-4ad4-4f55-bf8b-32baeb683fe1",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/10bda794-cd59-47fe-9a8d-9bbc24688870",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

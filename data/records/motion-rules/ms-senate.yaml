@@ -1,0 +1,26 @@
+# DATA-records-motion-rules
+body: ms-senate
+version: '2026.1'
+rules:
+  - id: ms-senate-motion-to-table
+    match: { question: 'Motion to Table' }
+    kind: procedure
+  - id: ms-senate-motion-to-recommit
+    match: { question: 'Motion to Recommit' }
+    kind: procedure
+  - id: ms-senate-decline-to-concur
+    match: { question: 'Decline to Concur' }
+    kind: procedure
+  - id: ms-senate-concurrence-in-house-amendment
+    match: { question: 'Concurrence in Amendment From House' }
+    kind: passage
+  - id: ms-senate-adopt-conference-report
+    match: { question: 'Adopt Conference Report' }
+    kind: passage
+  - id: ms-senate-passage
+    match: { question_pattern: '^Passage( as Amended)?$' }
+    kind: passage
+  - id: ms-senate-appointment-confirmation
+    match: { question: 'Appointment Confirmation', measure_types: [other] }
+    kind: nomination
+default: unknown

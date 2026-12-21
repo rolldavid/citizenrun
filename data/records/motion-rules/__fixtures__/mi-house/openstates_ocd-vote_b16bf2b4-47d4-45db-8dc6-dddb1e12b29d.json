@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:11:37.996721+00",
+      "2025-05-07 02:11:37.996742+00",
+      "{}",
+      "ocd-vote/b16bf2b4-47d4-45db-8dc6-dddb1e12b29d",
+      "",
+      "roll call Roll Call # 37 Yeas 56 Nays 52 Excused 0 Not Voting 2",
+      "{passage}",
+      "2023-03-21",
+      "pass",
+      "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f9413476-f6a0-43e5-9ad9-db1c247e46c7",
+        "yes",
+        "56",
+        "ocd-vote/b16bf2b4-47d4-45db-8dc6-dddb1e12b29d"
+      ],
+      [
+        "e73e4803-b2ea-4213-b52b-386304f6ba6d",
+        "no",
+        "52",
+        "ocd-vote/b16bf2b4-47d4-45db-8dc6-dddb1e12b29d"
+      ],
+      [
+        "5bc2d23a-dd6b-4df0-998c-b8005ad529fa",
+        "other",
+        "0",
+        "ocd-vote/b16bf2b4-47d4-45db-8dc6-dddb1e12b29d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 06:33:22.34177+00",
+      "2024-04-01 18:47:17.766531+00",
+      "{}",
+      "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+      "HB 4007",
+      "Labor: hours and wages; prevailing wage; reenact. Creates new act.",
+      "{bill}",
+      "{\"Labor: fair employment practices\",\"Labor: hours and wages\",\"State agencies (existing): labor and economic opportunity\"}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-01-12",
+      "2023-04-11",
+      "approved by the Governor 03/24/2023 09:36 AM",
+      "2023-03-21",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 10 of 2023\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f2d967e4-8c40-4585-a706-e6699a2e5270",
+        "Substitute (S-6)",
+        "",
+        "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+        "{}",
+        ""
+      ],
+      [
+        "2d038143-39e5-4109-8cd7-6f5bed5c27b9",
+        "Substitute (S-6) - 2",
+        "",
+        "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+        "{}",
+        ""
+      ],
+      [
+        "261713a5-448f-4567-b9de-d1a8e90819c9",
+        "Substitute (S-6) - 3",
+        "",
+        "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+        "{}",
+        ""
+      ],
+      [
+        "a32f6d35-3fcb-4801-819e-c5a2df6726a3",
+        "House Introduced Bill",
+        "",
+        "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+        "{}",
+        ""
+      ],
+      [
+        "56c8b0a5-a55f-430a-861d-b38682b82aa9",
+        "As Passed by the House",
+        "",
+        "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+        "{}",
+        ""
+      ],
+      [
+        "692cfb7b-523f-42ea-8abd-52f323193926",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+        "{}",
+        ""
+      ],
+      [
+        "f9a3ba0e-fb5f-4f9c-b9d8-ecd9543ea58a",
+        "House Concurred Bill",
+        "",
+        "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+        "{}",
+        ""
+      ],
+      [
+        "71958cfc-8ecf-4a37-8cf2-5366104fd6fd",
+        "Public Act",
+        "",
+        "ocd-bill/5c8b9752-4704-4ae1-b580-c1ea76d02361",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

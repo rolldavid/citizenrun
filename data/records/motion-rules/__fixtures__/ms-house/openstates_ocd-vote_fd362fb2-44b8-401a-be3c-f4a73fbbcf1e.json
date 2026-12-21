@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-19 19:04:06.598931+00",
+      "2026-11-30 23:10:00.676916+00",
+      "{}",
+      "ocd-vote/fd362fb2-44b8-401a-be3c-f4a73fbbcf1e",
+      "",
+      "Override Veto",
+      "{passage}",
+      "2026-04-15T05:00:00+00:00",
+      "pass",
+      "ocd-bill/e421bcb6-0df8-4f41-951f-2f164127889e",
+      null,
+      "81c47f87-d968-4c37-8834-c07bb51aa609",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0",
+      "http://billstatus.ls.state.ms.us/2026/pdf/votes/house/1000005.pdf#HB1924"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "55cf9f4d-100a-476f-b83c-37fa57b0c124",
+        "yes",
+        "110",
+        "ocd-vote/fd362fb2-44b8-401a-be3c-f4a73fbbcf1e"
+      ],
+      [
+        "ef9558da-452a-4112-a091-5e1ec80d3b5c",
+        "no",
+        "0",
+        "ocd-vote/fd362fb2-44b8-401a-be3c-f4a73fbbcf1e"
+      ],
+      [
+        "ee61f1a7-2087-4a56-b00b-92ea4381ee2b",
+        "absent",
+        "0",
+        "ocd-vote/fd362fb2-44b8-401a-be3c-f4a73fbbcf1e"
+      ],
+      [
+        "ad616992-7e91-4996-855b-f0081d199014",
+        "not voting",
+        "0",
+        "ocd-vote/fd362fb2-44b8-401a-be3c-f4a73fbbcf1e"
+      ],
+      [
+        "cef1a7e6-9110-42de-8269-b001cfe95af9",
+        "other",
+        "4",
+        "ocd-vote/fd362fb2-44b8-401a-be3c-f4a73fbbcf1e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-16 22:20:44.883608+00",
+      "2026-10-31 18:50:05.656512+00",
+      "{\"summary\": \"AN ACT MAKING AN APPROPRIATION FOR THE PURPOSE OF DEFRAYING THE EXPENSES OF THE OFFICE OF THE ATTORNEY GENERAL FOR FISCAL YEAR 2027.\"}",
+      "ocd-bill/e421bcb6-0df8-4f41-951f-2f164127889e",
+      "HB 1924",
+      "Appropriation; Attorney General.",
+      "{bill}",
+      "{Appropriations,\"Appropriations A\",\"Appropriations D\"}",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "81c47f87-d968-4c37-8834-c07bb51aa609",
+      "2026-02-16T06:00:00+00:00",
+      "2026-04-15T05:00:00+00:00",
+      "Veto Sustained",
+      "2026-03-12T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "86e0a6b3-8993-408b-9449-8d06034f2fbb",
+        "Current version",
+        "",
+        "ocd-bill/e421bcb6-0df8-4f41-951f-2f164127889e",
+        "{}",
+        ""
+      ],
+      [
+        "b07f43f4-6862-4f4e-9cbc-749eb17ac88c",
+        "As Introduced",
+        "",
+        "ocd-bill/e421bcb6-0df8-4f41-951f-2f164127889e",
+        "{}",
+        ""
+      ],
+      [
+        "2b18fe04-5ed6-4c63-9828-e7f4449adc43",
+        "As Passed the lower",
+        "",
+        "ocd-bill/e421bcb6-0df8-4f41-951f-2f164127889e",
+        "{}",
+        ""
+      ],
+      [
+        "9b963d7f-5c1b-4455-8103-e6d6a1b79301",
+        "Amendment Report for House Bill No. 1924",
+        "",
+        "ocd-bill/e421bcb6-0df8-4f41-951f-2f164127889e",
+        "{}",
+        "amendment"
+      ],
+      [
+        "73f9c36a-630f-43ff-ac1c-afb75e8b4ce7",
+        "Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e421bcb6-0df8-4f41-951f-2f164127889e",
+        "{}",
+        "amendment"
+      ],
+      [
+        "6c9e7477-cd03-47ca-bfe6-49c3e3846f30",
+        "Amendment No 1 to Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/e421bcb6-0df8-4f41-951f-2f164127889e",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

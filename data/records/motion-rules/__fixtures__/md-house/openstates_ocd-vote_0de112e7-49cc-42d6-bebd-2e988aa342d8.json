@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-28 13:33:11.530196+00",
+      "2025-11-25 03:55:21.105485+00",
+      "{}",
+      "ocd-vote/0de112e7-49cc-42d6-bebd-2e988aa342d8",
+      "",
+      "Committee Amendment #62",
+      "{passage}",
+      "2025-03-10",
+      "pass",
+      "ocd-bill/cbbda1bd-55f4-457c-86c1-f06d89dc614f",
+      null,
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2025RS/votes/house/0845.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d41f1e69-9b59-4f2a-a42e-01fc9690996d",
+        "yes",
+        "102",
+        "ocd-vote/0de112e7-49cc-42d6-bebd-2e988aa342d8"
+      ],
+      [
+        "7a6797d1-7580-4c04-bd93-e2fd06dc3aee",
+        "no",
+        "35",
+        "ocd-vote/0de112e7-49cc-42d6-bebd-2e988aa342d8"
+      ],
+      [
+        "c53c7a7c-97bd-4b93-84f7-003700109229",
+        "not voting",
+        "1",
+        "ocd-vote/0de112e7-49cc-42d6-bebd-2e988aa342d8"
+      ],
+      [
+        "eca142c0-6bc4-474c-98b2-08b355d48dc6",
+        "excused",
+        "0",
+        "ocd-vote/0de112e7-49cc-42d6-bebd-2e988aa342d8"
+      ],
+      [
+        "5502d1f4-a85c-4a7e-9ddc-6b90f5aeda62",
+        "absent",
+        "3",
+        "ocd-vote/0de112e7-49cc-42d6-bebd-2e988aa342d8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-15 09:01:53.558149+00",
+      "2025-12-04 06:51:23.54828+00",
+      "{}",
+      "ocd-bill/cbbda1bd-55f4-457c-86c1-f06d89dc614f",
+      "HB 350",
+      "Budget Bill (Fiscal Year 2026)",
+      "{bill}",
+      "{}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "dc0455ff-3b4f-40a8-94ff-4d798546202a",
+      "2025-01-15",
+      "2025-05-20",
+      "Approved by the Governor - Chapter 602 (Line Item Veto)",
+      "2025-04-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7e28b995-9484-41ed-a02a-e524b99f2aa7",
+        "First - Budget Bill (Fiscal Year 2026)",
+        "",
+        "ocd-bill/cbbda1bd-55f4-457c-86c1-f06d89dc614f",
+        "{}",
+        ""
+      ],
+      [
+        "3c1d7832-c889-45cc-890c-79554e8f9c9e",
+        "Third - Budget Bill (Fiscal Year 2026)",
+        "",
+        "ocd-bill/cbbda1bd-55f4-457c-86c1-f06d89dc614f",
+        "{}",
+        ""
+      ],
+      [
+        "c50ca1f8-aaa0-472c-adff-f63d469f7898",
+        "Enrolled - Budget Bill (Fiscal Year 2026)",
+        "",
+        "ocd-bill/cbbda1bd-55f4-457c-86c1-f06d89dc614f",
+        "{}",
+        ""
+      ],
+      [
+        "2950d974-3463-427c-a672-4e5491f5bd8b",
+        "Chapter - Budget Bill (Fiscal Year 2026)",
+        "",
+        "ocd-bill/cbbda1bd-55f4-457c-86c1-f06d89dc614f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

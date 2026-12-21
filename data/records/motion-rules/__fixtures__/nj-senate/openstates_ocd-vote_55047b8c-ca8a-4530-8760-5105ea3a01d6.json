@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-29 17:21:03.483159+00",
+      "2025-01-08 17:41:27.857546+00",
+      "{}",
+      "ocd-vote/55047b8c-ca8a-4530-8760-5105ea3a01d6",
+      "",
+      "ADOPT GR",
+      "{passage}",
+      "2024-06-28T04:00:00+00:00",
+      "pass",
+      "ocd-bill/2dfa9171-3f91-4e92-9cc1-3e17af3ce4da",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "S1446_upper_ADOPT_GR"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e33d493c-3585-4129-923b-823b1df1d7f0",
+        "yes",
+        "27",
+        "ocd-vote/55047b8c-ca8a-4530-8760-5105ea3a01d6"
+      ],
+      [
+        "af9b3746-7626-4d6b-a108-034181b936dd",
+        "no",
+        "11",
+        "ocd-vote/55047b8c-ca8a-4530-8760-5105ea3a01d6"
+      ],
+      [
+        "39f8eff1-116f-4adb-be09-dfc9589111e5",
+        "other",
+        "2",
+        "ocd-vote/55047b8c-ca8a-4530-8760-5105ea3a01d6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 06:56:22.222625+00",
+      "2024-10-08 08:31:28.58253+00",
+      "{}",
+      "ocd-bill/2dfa9171-3f91-4e92-9cc1-3e17af3ce4da",
+      "S 1446",
+      "Modifies down payment assistance program for benefit of first-generation and first-time homebuyers; makes an appropriation.",
+      "{bill}",
+      "{\"HOUSING FIN\"}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-01-09T05:00:00+00:00",
+      "2024-06-28T04:00:00+00:00",
+      "Approved P.L.2024, c.23.",
+      "2024-06-28T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c76c1fc0-842b-46e9-a055-e57441649e79",
+        "Introduced Version",
+        "",
+        "ocd-bill/2dfa9171-3f91-4e92-9cc1-3e17af3ce4da",
+        "{}",
+        ""
+      ],
+      [
+        "11b80759-f4c3-430e-ae6d-b3c2550a55ff",
+        "Reprint SCU 1/25/24 1R",
+        "",
+        "ocd-bill/2dfa9171-3f91-4e92-9cc1-3e17af3ce4da",
+        "{}",
+        ""
+      ],
+      [
+        "54acfcfe-d9a9-4c4b-8e5c-1cdef90e11a0",
+        "Reprint Conditional Veto 2R",
+        "",
+        "ocd-bill/2dfa9171-3f91-4e92-9cc1-3e17af3ce4da",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

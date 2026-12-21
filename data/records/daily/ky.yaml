@@ -1,0 +1,20 @@
+# DATA-records-daily (Kentucky). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 Regular Session, read 2026-12-16; the dump holds
+# no row for the 2027 Regular Session. Own source: the General Assembly's session record, which
+# lists each chamber's daily proceedings and every measure; each measure's roll calls in both
+# chambers are one PDF vote history under its page, read 2026-12-16.
+state: KY
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ky/government'
+  sessions:
+    - id: '2026RS'
+      name: '2026 Regular Session'
+      start: 2026-01-06
+      end: 2026-04-15
+own_source:
+  host: apps.legislature.ky.gov
+  listing_url: 'https://apps.legislature.ky.gov/record/26RS/record.html'
+  format: pdf
+  parser: null
+  reason: "no parser yet: the session record links each chamber's daily proceedings and each measure's page, and a measure's roll calls in both chambers are one PDF vote history with every member's vote"
+chambers: [ky-house, ky-senate]

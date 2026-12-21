@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-29 13:11:52.644424+00",
+      "2025-01-08 01:20:29.744145+00",
+      "{}",
+      "ocd-vote/05738fef-0495-4b9f-a246-41e74d50669d",
+      "",
+      "Roll call for SFA3 to HB 7",
+      "{passage}",
+      "2024-03-28T22:53:52-05:00",
+      "fail",
+      "ocd-bill/470af662-4627-490f-9818-42d559da9d1f",
+      null,
+      "9ae3ceae-ce0c-439d-b307-dfaa900ea100",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-10 00:34:22.840872+00",
+      "2024-07-10 13:09:04.793685+00",
+      "{\"BDR\": \"290\"}",
+      "ocd-bill/470af662-4627-490f-9818-42d559da9d1f",
+      "HB 7",
+      "AN ACT relating to autonomous vehicles.",
+      "{bill}",
+      "{\"Administrative Regulations and Proceedings\",\"Driver Licensing\",\"Federal Laws and Regulations\",\"Insurance, Motor Vehicle\",\"Motor Carriers\",\"Motor Vehicles\",Safety,\"State Agencies\",Technology,\"Traffic Safety\",Transportation}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "9ae3ceae-ce0c-439d-b307-dfaa900ea100",
+      "2024-01-09T05:00:00+00:00",
+      "2024-04-12T04:00:00+00:00",
+      "delivered to Secretary of State (Acts Ch. 176)",
+      "2024-04-12T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "33d82ba7-2356-4801-b638-474fb89cf7b9",
+        "Acts Chapter 176",
+        "",
+        "ocd-bill/470af662-4627-490f-9818-42d559da9d1f",
+        "{}",
+        ""
+      ],
+      [
+        "51f412fa-aacb-437d-8705-82bafd8f563e",
+        "Current/Final",
+        "",
+        "ocd-bill/470af662-4627-490f-9818-42d559da9d1f",
+        "{}",
+        ""
+      ],
+      [
+        "a8657e6a-b42e-4cce-b1bd-fb560398ad87",
+        "Introduced",
+        "",
+        "ocd-bill/470af662-4627-490f-9818-42d559da9d1f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

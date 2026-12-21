@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-29 03:57:56.3607+00",
+      "2024-12-04 03:51:57.912993+00",
+      "{}",
+      "ocd-vote/1a0b3be3-2088-45d2-96d3-d8a6706f2c08",
+      "",
+      "Motion for Floor Introduction on HB 1549",
+      "{passage}",
+      "2023-10-23T21:25:00+00:00",
+      "pass",
+      "ocd-bill/126e7d5f-6bc3-4766-9d28-e1b5e1bb9573",
+      null,
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d02c1986-31c6-4e00-b8e6-de57eaab5cab",
+        "yes",
+        "71",
+        "ocd-vote/1a0b3be3-2088-45d2-96d3-d8a6706f2c08"
+      ],
+      [
+        "8f207e0f-f594-475d-8304-4b6fce918979",
+        "no",
+        "21",
+        "ocd-vote/1a0b3be3-2088-45d2-96d3-d8a6706f2c08"
+      ],
+      [
+        "0fdaad29-3a67-4378-bcbe-28ed39e6f340",
+        "other",
+        "2",
+        "ocd-vote/1a0b3be3-2088-45d2-96d3-d8a6706f2c08"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-10-24 03:23:24.626459+00",
+      "2024-04-27 03:36:19.248202+00",
+      "{}",
+      "ocd-bill/126e7d5f-6bc3-4766-9d28-e1b5e1bb9573",
+      "HB 1549",
+      "A BILL for an Act to amend and reenact subsection 1 of section 57-38-30.3 of the North Dakota Century Code, relating to income tax relief; and to provide an effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "ead9f58b-b110-44a5-9a91-c8b4bfb06428",
+      "2023-10-23",
+      "2023-10-25",
+      "Second reading, failed to pass, yeas 16 nays 31",
+      "2023-10-24",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d501a267-d632-45d1-b4ce-0b8d51606f2a",
+        "INTRODUCED",
+        "",
+        "ocd-bill/126e7d5f-6bc3-4766-9d28-e1b5e1bb9573",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

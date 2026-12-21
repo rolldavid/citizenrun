@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-07 00:04:18.387141+00",
+      "2026-11-11 17:02:03.319529+00",
+      "{}",
+      "ocd-vote/a51c75e7-6c04-47bf-9f65-5792b7199015",
+      "",
+      "Motion to Recommit",
+      "{passage}",
+      "2026-02-05",
+      "fail",
+      "ocd-bill/9e905595-3e03-461e-bcf4-d5790e1fdb80",
+      null,
+      "c8ba93dd-68e5-4c82-a8e9-e617d3dcab8c",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2026RS/votes/house/0058.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "89042c47-94e5-415d-92d8-4b3245541658",
+        "yes",
+        "37",
+        "ocd-vote/a51c75e7-6c04-47bf-9f65-5792b7199015"
+      ],
+      [
+        "15491f30-0056-4778-bd81-5f2402d33c81",
+        "no",
+        "100",
+        "ocd-vote/a51c75e7-6c04-47bf-9f65-5792b7199015"
+      ],
+      [
+        "ce1b7a5b-763e-4c58-a772-0609ba479b11",
+        "not voting",
+        "1",
+        "ocd-vote/a51c75e7-6c04-47bf-9f65-5792b7199015"
+      ],
+      [
+        "adcb0abc-c776-4042-be1d-695865bc425a",
+        "excused",
+        "0",
+        "ocd-vote/a51c75e7-6c04-47bf-9f65-5792b7199015"
+      ],
+      [
+        "2272357e-6b3a-43b1-8fe2-f4c31fc197c1",
+        "absent",
+        "3",
+        "ocd-vote/a51c75e7-6c04-47bf-9f65-5792b7199015"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-12 18:37:27.862335+00",
+      "2026-10-30 15:54:10.953069+00",
+      "{\"date_effective\": \"June 1, 2026\"}",
+      "ocd-bill/9e905595-3e03-461e-bcf4-d5790e1fdb80",
+      "HB 1",
+      "Investor-Owned Electric, Gas, and Gas and Electric Companies - Cost Recovery - Limitations",
+      "{bill}",
+      "{\"Committees and Commissions\",Contracts,\"Plans and Proposals\",\"Public Service Commission\",Publications,\"Salaries and Compensation\",\"Standards and Best Practices\",Time,Utilities,\"Utility Regulation\",\"Work, Labor, and Employment\"}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "c8ba93dd-68e5-4c82-a8e9-e617d3dcab8c",
+      "2025-09-15",
+      "2026-02-10",
+      "Referred Education, Energy, and the Environment",
+      "2026-02-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7db07989-836e-4cab-a58a-b9a5084dd979",
+        "First - Investor-Owned Electric, Gas, and Gas and Electric Companies - Cost Recovery - Limitations",
+        "",
+        "ocd-bill/9e905595-3e03-461e-bcf4-d5790e1fdb80",
+        "{}",
+        ""
+      ],
+      [
+        "83742325-a6b9-462a-adc2-84fd8dae4634",
+        "Third - Investor-Owned Electric, Gas, and Gas and Electric Companies - Cost Recovery - Limitations",
+        "",
+        "ocd-bill/9e905595-3e03-461e-bcf4-d5790e1fdb80",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

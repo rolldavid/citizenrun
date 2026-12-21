@@ -1,0 +1,182 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-30 11:40:25.240125+00",
+      "2026-10-26 11:16:35.991766+00",
+      "{}",
+      "ocd-vote/2b40167b-b544-4839-a0b6-04336a0303c0",
+      "",
+      "Veto Override With Emergency",
+      "{passage}",
+      "2025-05-29",
+      "pass",
+      "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/HB1576_VOTES.HTM#965"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ecc1d934-08a2-4140-8d29-2d040e62b4d2",
+        "yes",
+        "36",
+        "ocd-vote/2b40167b-b544-4839-a0b6-04336a0303c0"
+      ],
+      [
+        "33527f4e-2930-44e2-b29e-a2bc1e294828",
+        "no",
+        "9",
+        "ocd-vote/2b40167b-b544-4839-a0b6-04336a0303c0"
+      ],
+      [
+        "16ede41e-e9b9-4946-b19c-353195a26263",
+        "excused",
+        "3",
+        "ocd-vote/2b40167b-b544-4839-a0b6-04336a0303c0"
+      ],
+      [
+        "166c5b37-a630-448f-84ef-8086103a8e2d",
+        "not voting",
+        "0",
+        "ocd-vote/2b40167b-b544-4839-a0b6-04336a0303c0"
+      ],
+      [
+        "3ad3311f-e250-4197-8b29-ea04e5ce1784",
+        "other",
+        "0",
+        "ocd-vote/2b40167b-b544-4839-a0b6-04336a0303c0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 03:41:57.641488+00",
+      "2026-07-09 07:14:25.106844+00",
+      "{}",
+      "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+      "HB 1576",
+      "Medicaid; terms; Oklahoma Health Care Authority; coverage; Medicaid; criteria; medical necessity; discretion; Chief Operating Officer; Health Information Portability and Accountability Act; scientific research; consent; research; opting-out; minors; promulgation of rules and regulations; waiver application; effective date; emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2025-02-03",
+      "2025-05-30",
+      "To Senate",
+      "2025-05-22",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "881b148f-d8d4-48bf-94fb-bd4157c05ef6",
+        "Introduced",
+        "",
+        "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+        "{}",
+        ""
+      ],
+      [
+        "03ec5eb4-c45f-4425-be17-37b8c5b6b160",
+        "Floor (House)",
+        "",
+        "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+        "{}",
+        ""
+      ],
+      [
+        "70f4ec52-dcee-4f7d-b2c1-bc6db364cb02",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+        "{}",
+        ""
+      ],
+      [
+        "4f6e4ba7-f417-465d-b540-690dcd63901c",
+        "Engrossed",
+        "",
+        "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+        "{}",
+        ""
+      ],
+      [
+        "642774e3-abd8-438a-93d7-82db7ecf4fdf",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+        "{}",
+        ""
+      ],
+      [
+        "68d3aec5-8045-4895-aa2f-c247cc87319e",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+        "{}",
+        ""
+      ],
+      [
+        "8d8063a2-6a1d-4899-8648-cc58b0add89d",
+        "1 Floor Amendment by CALDWELL",
+        "",
+        "ocd-bill/f27d19cd-6361-4846-9334-92e636caaf9f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

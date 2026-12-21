@@ -1,0 +1,230 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-17 06:04:58.738873+00",
+      "2026-08-20 12:48:44.288742+00",
+      "{}",
+      "ocd-vote/52bd53de-33c0-4c6c-b9a0-2f2b52df28d8",
+      "2025-SR 104-4471",
+      "Do Adopt",
+      "{}",
+      "2025-04-16T20:02:47+00:00",
+      "pass",
+      "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+      null,
+      "6279417f-7cb7-4410-87a2-12ce4e19b2ca",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a82d2052-be68-48be-b598-801194b9c2a4",
+        "yes",
+        "43",
+        "ocd-vote/52bd53de-33c0-4c6c-b9a0-2f2b52df28d8"
+      ],
+      [
+        "4feef4d1-c2d5-4eec-83cc-061258842993",
+        "no",
+        "7",
+        "ocd-vote/52bd53de-33c0-4c6c-b9a0-2f2b52df28d8"
+      ],
+      [
+        "53520682-7ec5-4e8f-b6d9-7fd6873d9651",
+        "absent",
+        "0",
+        "ocd-vote/52bd53de-33c0-4c6c-b9a0-2f2b52df28d8"
+      ],
+      [
+        "4cdfa758-5f9e-450c-8d2c-1dde6c9a264d",
+        "excused",
+        "0",
+        "ocd-vote/52bd53de-33c0-4c6c-b9a0-2f2b52df28d8"
+      ],
+      [
+        "55e7add5-bd9b-47fe-8b5b-f56d3ceaac24",
+        "abstain",
+        "0",
+        "ocd-vote/52bd53de-33c0-4c6c-b9a0-2f2b52df28d8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-04-01 03:29:44.590891+00",
+      "2026-11-19 09:26:32.502056+00",
+      "{\"by_request_of\": \"Matt Regier\", \"bill_draft_number\": \"LC4489\"}",
+      "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+      "SR 104",
+      "Confirm governor's appointee for director of the department of public health and human services",
+      "{resolution}",
+      "{\"Health Care Services\",Legislature,\"Public Officers and Employees\",\"Social Services\"}",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "6279417f-7cb7-4410-87a2-12ce4e19b2ca",
+      "2025-03-31T14:27:18+00:00",
+      "2025-04-24T19:31:29+00:00",
+      "(S) Filed with Secretary of State",
+      "2025-04-24T14:00:59+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cec45233-0d12-4166-8260-1395f0cbb4ab",
+        "SR0104_1(1).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "2e91438b-624c-4744-a9de-e9eace0fc54a",
+        "SR0104_1(2).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "53bb9926-9ab9-49c9-8726-d5e8c7656e82",
+        "SR0104_1(3).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "e057072b-719a-48c9-9179-2eb920e9d1a2",
+        "SR0104_1.pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "82934503-d638-4c75-a924-6dffbfbae3c9",
+        "SR0104_X(1).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "c64b92d5-f19d-4b89-b71c-65908f425541",
+        "SR0104_X(2).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "e3d10046-0697-48c9-baa7-aa34af063d4a",
+        "SR0104_X(3).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "9feafee8-8529-4bae-bcf2-3975776dec20",
+        "SR0104_X(4).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "fe821444-71c8-49d8-b150-a52cd3c8ff5e",
+        "SR0104_X(5).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "fc30e618-5718-4e0c-8a0c-7ae2c764a8e0",
+        "SR0104_X(6).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "08399445-7ff1-4f10-b33d-8454d8338b35",
+        "SR0104_X(7).pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "c59f372e-2a70-440d-8174-d576b12eb60d",
+        "SR0104_X.pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ],
+      [
+        "169ed9aa-0f8e-4c5f-914c-67253737e955",
+        "LC4489.pdf",
+        "",
+        "ocd-bill/38ead54c-4c79-40b4-a9c9-fd5a7b82a23e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

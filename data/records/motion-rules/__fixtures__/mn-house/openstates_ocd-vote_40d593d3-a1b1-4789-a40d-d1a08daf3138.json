@@ -1,0 +1,148 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 07:23:07.199326+00",
+      "2024-11-09 07:35:26.763238+00",
+      "{}",
+      "ocd-vote/40d593d3-a1b1-4789-a40d-d1a08daf3138",
+      "",
+      "Demuth motion Declare an Urgency",
+      "{passage}",
+      "2024-02-12",
+      "fail",
+      "ocd-bill/a1c9854c-bde7-43d6-8a1a-f4b974e75805",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF3489&session_number=0&year=2023&id=613"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a404a2ff-27dd-4bc7-b2f9-bf81e672f9a4",
+        "yes",
+        "62",
+        "ocd-vote/40d593d3-a1b1-4789-a40d-d1a08daf3138"
+      ],
+      [
+        "8c968522-fd0d-4a51-839b-1de60dfe9cfc",
+        "no",
+        "69",
+        "ocd-vote/40d593d3-a1b1-4789-a40d-d1a08daf3138"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-10 09:28:21.334669+00",
+      "2024-06-14 19:39:03.782262+00",
+      "{}",
+      "ocd-bill/a1c9854c-bde7-43d6-8a1a-f4b974e75805",
+      "HF 3489",
+      "School Resource Officers; public safety provided, grounds for use of reasonable force in schools modified, school resource officer duties defined and minimum training requirements established, school resource officer model policy development required, and money appropriated.",
+      "{bill}",
+      "{\"Education and Education Department\",\"Police and Peace Officers\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2024-02-12",
+      "2024-03-15",
+      "Effective date 03/15/2024",
+      "2024-03-11",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"Chapter 78\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2024, Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"section 121A.58 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2023 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"section 121A.58 subdivision 2a\", \"effective\": null, \"publication\": \"Minnesota Statutes 2023 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"section 121A.582 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2023 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"section 121A.582\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"section 123B.02\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"section 124E.03\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"section 609.06 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/?year=2024&type=0&doctype=Chapter&id=78\", \"expires\": null, \"citation\": \"section 609.379 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2022\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "05f6a7e7-cb7d-42ba-bd50-ae9545f7b00a",
+        "Introduction",
+        "2024-02-05",
+        "ocd-bill/a1c9854c-bde7-43d6-8a1a-f4b974e75805",
+        "{}",
+        ""
+      ],
+      [
+        "68d91214-0cf0-4ab3-adde-5428a57fea97",
+        "1st Engrossment",
+        "2024-02-26",
+        "ocd-bill/a1c9854c-bde7-43d6-8a1a-f4b974e75805",
+        "{}",
+        ""
+      ],
+      [
+        "eb1318dd-11f7-4803-a5ef-3365649672e9",
+        "2nd Engrossment",
+        "2024-03-14",
+        "ocd-bill/a1c9854c-bde7-43d6-8a1a-f4b974e75805",
+        "{}",
+        ""
+      ],
+      [
+        "2811a86e-3e71-4daf-a0ee-bf0b4750b7bd",
+        "1st Unofficial Engrossment",
+        "2024-03-11",
+        "ocd-bill/a1c9854c-bde7-43d6-8a1a-f4b974e75805",
+        "{}",
+        ""
+      ],
+      [
+        "2f6a2562-1395-477b-85a1-c484a6e9d893",
+        "CCR-HF3489",
+        "2024-03-12",
+        "ocd-bill/a1c9854c-bde7-43d6-8a1a-f4b974e75805",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

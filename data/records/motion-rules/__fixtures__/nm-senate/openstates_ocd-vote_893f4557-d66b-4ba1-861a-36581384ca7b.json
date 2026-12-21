@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-11 22:25:38.907164+00",
+      "2025-03-11 22:25:38.907187+00",
+      "{}",
+      "ocd-vote/893f4557-d66b-4ba1-861a-36581384ca7b",
+      "",
+      "senate passage",
+      "{passage}",
+      "2025-03-11",
+      "pass",
+      "ocd-bill/3c1edf62-9f40-48b5-9c0b-0a229a2ab169",
+      null,
+      "a22c66e1-0650-445c-afda-11beebbd4118",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "0",
+      "https://www.nmlegis.gov/Sessions/25%20Regular/votes/SM014SVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cc037319-4a83-4a1b-a238-5ed2ac2ab3c9",
+        "yes",
+        "21",
+        "ocd-vote/893f4557-d66b-4ba1-861a-36581384ca7b"
+      ],
+      [
+        "240d0101-4ace-4e42-90cd-2e2c5debdaee",
+        "no",
+        "14",
+        "ocd-vote/893f4557-d66b-4ba1-861a-36581384ca7b"
+      ],
+      [
+        "5763cd69-e428-4c1e-9493-24231c6b1626",
+        "excused",
+        "3",
+        "ocd-vote/893f4557-d66b-4ba1-861a-36581384ca7b"
+      ],
+      [
+        "8d537598-1e36-4525-bf14-9ec4c8d65379",
+        "absent",
+        "4",
+        "ocd-vote/893f4557-d66b-4ba1-861a-36581384ca7b"
+      ],
+      [
+        "6ed5624a-75b0-4726-8b28-d32650e35858",
+        "other",
+        "0",
+        "ocd-vote/893f4557-d66b-4ba1-861a-36581384ca7b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-21 04:03:20.31816+00",
+      "2025-03-20 20:11:43.284014+00",
+      "{}",
+      "ocd-bill/3c1edf62-9f40-48b5-9c0b-0a229a2ab169",
+      "SM 14",
+      "MT TAYLOR CULTURAL & ENVIRONMENTAL INTEGRITY",
+      "{memorial}",
+      "{\"MEMORIALS, OTHER\",\"NATIVE AMERICAN AFFAIRS\"}",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "a22c66e1-0650-445c-afda-11beebbd4118",
+      "2025-02-20",
+      "2025-03-12",
+      "Signed",
+      "2025-03-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1a4dc159-7046-47ac-b094-4faabe9bec8d",
+        "introduced version",
+        "",
+        "ocd-bill/3c1edf62-9f40-48b5-9c0b-0a229a2ab169",
+        "{}",
+        ""
+      ],
+      [
+        "60d94d56-07e1-40af-8b58-02d36216211f",
+        "Amendments in Context",
+        "",
+        "ocd-bill/3c1edf62-9f40-48b5-9c0b-0a229a2ab169",
+        "{}",
+        ""
+      ],
+      [
+        "0dc9b39b-d266-4456-a86e-41750f066763",
+        "Final Version",
+        "",
+        "ocd-bill/3c1edf62-9f40-48b5-9c0b-0a229a2ab169",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

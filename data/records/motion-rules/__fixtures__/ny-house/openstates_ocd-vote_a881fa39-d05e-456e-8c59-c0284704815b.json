@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-22 09:31:49.074894+00",
+      "2026-11-01 03:28:39.388067+00",
+      "{}",
+      "ocd-vote/a881fa39-d05e-456e-8c59-c0284704815b",
+      "",
+      "Assembly Vote",
+      "{passage}",
+      "2026-01-20T00:00:00-05:00",
+      "pass",
+      "ocd-bill/1d2aa9b3-d365-499c-88b6-0897c14b34cc",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "0",
+      "https://nyassembly.gov/leg/?bn=A09442&term=2025&Floor%26nbspVotes=Y&default_fld=&leg_video=Assembly Vote01/20/2026"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "73441782-97be-4add-8a87-ef3ec5451dd3",
+        "yes",
+        "136",
+        "ocd-vote/a881fa39-d05e-456e-8c59-c0284704815b"
+      ],
+      [
+        "43a2d8b0-17ff-43df-8054-c74840a9b828",
+        "no",
+        "1",
+        "ocd-vote/a881fa39-d05e-456e-8c59-c0284704815b"
+      ],
+      [
+        "1ecf3679-77aa-4210-a745-a53cb97991e6",
+        "absent",
+        "0",
+        "ocd-vote/a881fa39-d05e-456e-8c59-c0284704815b"
+      ],
+      [
+        "3e22b055-ca54-472d-bb53-407e6d02b39a",
+        "excused",
+        "11",
+        "ocd-vote/a881fa39-d05e-456e-8c59-c0284704815b"
+      ],
+      [
+        "68dfe596-c9b2-426d-95c4-19afd8a3b55e",
+        "not voting",
+        "0",
+        "ocd-vote/a881fa39-d05e-456e-8c59-c0284704815b"
+      ],
+      [
+        "2297c67b-5625-4ce5-b9e1-022fa43c3e65",
+        "other",
+        "0",
+        "ocd-vote/a881fa39-d05e-456e-8c59-c0284704815b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-07 04:11:32.584751+00",
+      "2026-03-18 09:21:56.477054+00",
+      "{}",
+      "ocd-bill/1d2aa9b3-d365-499c-88b6-0897c14b34cc",
+      "A 9442",
+      "Relates to litigation funding",
+      "{bill}",
+      "{}",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2026-01-06",
+      "2026-02-13",
+      "SIGNED CHAP.11",
+      "2026-01-28",
+      "[{\"url\": \"https://www.nysenate.gov/legislation/laws/FIS/\", \"expires\": null, \"citation\": \"FIS § A10\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}, {\"url\": \"https://www.nysenate.gov/legislation/laws/GBS/\", \"expires\": null, \"citation\": \"GBS § A39-H\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4f9d6080-4e85-4521-b89e-940e8ab56048",
+        "A9442",
+        "",
+        "ocd-bill/1d2aa9b3-d365-499c-88b6-0897c14b34cc",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

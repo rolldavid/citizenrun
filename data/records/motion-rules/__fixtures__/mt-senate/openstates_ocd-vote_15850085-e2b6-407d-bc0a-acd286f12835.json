@@ -1,0 +1,196 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:05:07.484758+00",
+      "2024-09-28 00:05:07.484781+00",
+      "{}",
+      "ocd-vote/15850085-e2b6-407d-bc0a-acd286f12835",
+      "",
+      "(S) 2nd Reading Indefinitely Postponed",
+      "{}",
+      "2023-04-06T19:49:01+00:00",
+      "pass",
+      "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+      "9c30ff48-7644-4a7a-ad9f-b607332381b8",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/1cf80fcd-e90e-4d0b-87d6-304fad2262f9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d6ff728c-c4fa-41b3-b686-da792d5296a7",
+        "yes",
+        "33",
+        "ocd-vote/15850085-e2b6-407d-bc0a-acd286f12835"
+      ],
+      [
+        "5f5cbfd3-81f6-4a94-b495-f16242827fe3",
+        "no",
+        "16",
+        "ocd-vote/15850085-e2b6-407d-bc0a-acd286f12835"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-18 08:26:33.482208+00",
+      "2024-09-27 23:38:07.211363+00",
+      "{\"bill_draft_number\": \"LC2175\"}",
+      "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+      "HB 276",
+      "Establish a farm to food bank grant program",
+      "{bill}",
+      "{\"Agriculture  (see also: Livestock; Taxation--Agriculture/Livestock)\",\"Appropriations  (see also: State Finance)\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-12-02T17:11:56+00:00",
+      "2023-05-08T18:08:54+00:00",
+      "(S) Died in Standing Committee",
+      "2023-02-27T22:24:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "304a08f6-1371-4f46-87ae-fbc607b151fe",
+        "HB0276_1.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "d08a3f71-7c92-454a-bd5b-9b4b2a4d3ee3",
+        "HB0276_2.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "8b3faefd-b576-4d3a-97fb-b731f4485ee6",
+        "HB0276_3.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "58e95269-e19f-441d-a74f-538525ce5a34",
+        "HB0276.001.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "542ec70f-5f23-433b-bac0-b5024a707eb4",
+        "HB0276.001.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "5d2ade40-fbfe-4457-ba17-c5cd13769c3e",
+        "HB0276.001.002_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "74477c0e-7efb-41d9-965c-7b51235d9cce",
+        "HB0276.001.002_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "eb304a34-cc33-41a8-b967-3c6d2c9cd08b",
+        "HB0276.002.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "3beec755-1e6c-4ecd-b9b9-79d76f0319cc",
+        "HB0276.002.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "59990a0c-1282-4c81-bffd-7f07de23fd09",
+        "HB0276.002.003_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ],
+      [
+        "c1bf32aa-099e-4253-92d4-86494c3e16ec",
+        "HB0276.002.003_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/96f9c91d-4da9-47bc-a62a-6211e7ab2740",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

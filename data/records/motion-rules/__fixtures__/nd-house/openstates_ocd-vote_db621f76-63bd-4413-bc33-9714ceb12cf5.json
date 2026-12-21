@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-21 00:47:27.873603+00",
+      "2026-11-26 01:11:16.184389+00",
+      "{}",
+      "ocd-vote/db621f76-63bd-4413-bc33-9714ceb12cf5",
+      "",
+      "Motion for Final Passage on HB 1001",
+      "{passage}",
+      "2025-02-20T19:37:00+00:00",
+      "pass",
+      "ocd-bill/0dc6d79b-ba33-488a-96ec-7a1a8c3d5c8b",
+      null,
+      "5dea601e-1626-4893-a2bc-e73dfba2ffec",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "edee949b-0e76-4d18-b9bc-d97e9f1f27a9",
+        "yes",
+        "83",
+        "ocd-vote/db621f76-63bd-4413-bc33-9714ceb12cf5"
+      ],
+      [
+        "03ff3d1d-fdba-453f-8f34-b5886e8b2f3a",
+        "no",
+        "4",
+        "ocd-vote/db621f76-63bd-4413-bc33-9714ceb12cf5"
+      ],
+      [
+        "fac11b5b-2e17-468d-9a33-d9a0292c978f",
+        "other",
+        "6",
+        "ocd-vote/db621f76-63bd-4413-bc33-9714ceb12cf5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-31 18:32:18.051327+00",
+      "2026-03-18 00:49:41.835775+00",
+      "{}",
+      "ocd-bill/0dc6d79b-ba33-488a-96ec-7a1a8c3d5c8b",
+      "HB 1001",
+      "AN ACT to provide an appropriation for defraying the expenses of the office of the governor; to amend and reenact sections 54-07-04 and 54-08-03 of the North Dakota Century Code, relating to salaries of the governor and lieutenant governor; to provide an exemption; and to provide for a report.",
+      "{bill}",
+      "{}",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "5dea601e-1626-4893-a2bc-e73dfba2ffec",
+      "2025-01-07",
+      "2025-04-14",
+      "Filed with Secretary Of State 04/11",
+      "2025-04-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9e861179-0be6-4cb3-8826-5b5859770a83",
+        "INTRODUCED",
+        "",
+        "ocd-bill/0dc6d79b-ba33-488a-96ec-7a1a8c3d5c8b",
+        "{}",
+        ""
+      ],
+      [
+        "3409d7ec-bbb4-445c-b9d3-13008a5932dd",
+        "FIRST ENGROSSMENT",
+        "",
+        "ocd-bill/0dc6d79b-ba33-488a-96ec-7a1a8c3d5c8b",
+        "{}",
+        ""
+      ],
+      [
+        "348af9a8-032f-42ba-a976-9ea72a00f770",
+        "FIRST ENGROSSMENT with Senate Amendments",
+        "",
+        "ocd-bill/0dc6d79b-ba33-488a-96ec-7a1a8c3d5c8b",
+        "{}",
+        ""
+      ],
+      [
+        "98a8d435-8ace-423c-b826-e952955b9ab9",
+        "Enrollment",
+        "",
+        "ocd-bill/0dc6d79b-ba33-488a-96ec-7a1a8c3d5c8b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

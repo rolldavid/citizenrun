@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-25 15:56:51.392032+00",
+      "2025-03-25 15:56:51.392062+00",
+      "{}",
+      "ocd-vote/b6304128-2544-4ec1-a2c9-6bf7f316f3f5",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2025-03-24T04:00:00+00:00",
+      "pass",
+      "ocd-bill/dd3fb29a-1370-4354-b552-8a3fbc1f0c12",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "A1211_lower_3RDG_FINAL_PASSAGE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9497a848-6fe2-465f-a07f-b319218b0a9b",
+        "yes",
+        "76",
+        "ocd-vote/b6304128-2544-4ec1-a2c9-6bf7f316f3f5"
+      ],
+      [
+        "a29023d8-aa32-443a-a87e-772638b04025",
+        "no",
+        "1",
+        "ocd-vote/b6304128-2544-4ec1-a2c9-6bf7f316f3f5"
+      ],
+      [
+        "c5136b3b-ba6d-494f-af93-84912fa6a4a7",
+        "other",
+        "3",
+        "ocd-vote/b6304128-2544-4ec1-a2c9-6bf7f316f3f5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 06:56:04.902075+00",
+      "2025-12-22 16:15:17.373112+00",
+      "{}",
+      "ocd-bill/dd3fb29a-1370-4354-b552-8a3fbc1f0c12",
+      "A 1211",
+      "Upgrades criminal penalties for use or possession of payment card scanning device; requires merchant to take reasonable safety measures to prevent scanning of payment card.",
+      "{bill}",
+      "{\"CONSUMER PRO\",\"CRIM PROCED\",CRIMES}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-01-09T05:00:00+00:00",
+      "2025-05-12T04:00:00+00:00",
+      "Received in the Senate, Referred to Senate Law and Public Safety Committee",
+      "2025-03-24T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b4492843-4cd4-43c8-91de-aebcca8f3da1",
+        "Introduced Version",
+        "",
+        "ocd-bill/dd3fb29a-1370-4354-b552-8a3fbc1f0c12",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
