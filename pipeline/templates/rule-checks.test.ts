@@ -1,5 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import { bucketKeys } from '../lib/bucket.ts';
+import { MS_2027_CALENDAR } from '../lib/fetch/ms-calendar.ts';
 import { textSha256 } from '../crawlers/text-store.ts';
 import type { BElection, BFilingTrack, FieldMetaRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -589,4 +590,29 @@ describe('check a longer citation emitted after the document read', () => {
     });
     expect(receipts).toEqual([]);
   });
+});
+
+it('checks only the reviewed December 2026 Mississippi calendar during its 2027 cycle', async () => {
+  const url = MS_2027_CALENDAR;
+  const bucket = createMemoryBucket();
+  const fetcher = fakeFetcher(bucket, {});
+  const ctx = fixtureContext({ bucket, fetcher, now: new Date('2027-01-01T12:00:00Z') });
+  const pages = [{ ...template, node: { ...template.node, source_url: url } }];
+  const records = [
+    url,
+    url + '?v=1',
+    url.replace('12.9', '12.8'),
+    url.replace('2027', '2026'),
+    url.replace('www.', ''),
+  ].map((source_url) => row({ ...p, source_url }));
+  for (const state of ['ZZ', 'MS']) {
+    await table(ctx, 's04-expand', 'elections', records, state);
+    await table(ctx, 's05-deadlines', 'filing_tracks', [], state);
+  }
+  expect(await previousRules(ctx, 'ZZ', pages)).toEqual([]);
+  expect(await previousRules(ctx, 'MS', [template])).toEqual([]);
+  expect((await previousRules(ctx, 'MS', pages)).map((q) => q.node.source_url)).toEqual([url]);
+  expect(
+    await previousRules({ ...ctx, now: new Date('2028-01-01T12:00:00Z') }, 'MS', pages),
+  ).toEqual([]);
 });

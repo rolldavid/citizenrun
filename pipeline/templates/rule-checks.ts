@@ -21,6 +21,7 @@ import type { GroundItem, GroundedMark } from './ground.ts';
 import { QUOTE_REASONS } from './ground.ts';
 import { extensionChecks } from './rule-extension.ts';
 import type { ExtendedCheck } from './rule-extension.ts';
+import { MS_2027_CALENDAR } from '../lib/fetch/ms-calendar.ts';
 import { calendarSource, isCurrentAct } from './calendar-source.ts';
 
 export const RULE_CHECKS_FILE = 'calendar_rule_checks';
@@ -88,6 +89,8 @@ function currentUrl(state: string, raw: string, year: number): URL | null {
   )
     return null;
   if (isCurrentAct(state, raw)) return url;
+  // The final segment on this 2027 calendar is its December 2026 publication date.
+  if (state === 'MS' && year === 2027 && raw === MS_2027_CALENDAR) return url;
   // Re-reading a dated past edition cannot establish that the law remains in force.
   for (const match of (url.pathname + url.search).matchAll(
     /(?:^|[/=_\-.])((?:19|20)\d{2})(?=[/_.&-]|$)/gu,
