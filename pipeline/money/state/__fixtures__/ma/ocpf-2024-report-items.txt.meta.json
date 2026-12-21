@@ -1,0 +1,14 @@
+{
+  "url": "https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2024-reports.zip",
+  "fetchedAt": "2026-12-20T23:49:29.522Z",
+  "sha256": "f97084ba8755571fbb163c2c1ce6584f83f86a9ba62542cb9b5a1169de5abe62",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "f2cb4980361cac33a66ef1e8a5bfdaa737d13a224d0bf2f3e5297a9db58aafa3",
+  "transformations": [
+    "cut to 2 items of filers 12650, 16987 (2023-01-01 to 2024-12-31 and its edges)",
+    "redacted: replaced by fixture values: City, State, Zip",
+    "redacted: emptied: Street_Address",
+    "line ends written as LF",
+    "Item_ID replaced by FIXTURE-<year>-<n>; organisation names, record types, dates and amounts are as filed"
+  ]
+}
