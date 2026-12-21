@@ -14,11 +14,11 @@ const REMOVAL_DUE_WINDOW_MS = 12 * 60 * 60 * 1000; // J-reports.sla step 2
 const REMOVAL_DUE_SHORT_MS = 2 * 60 * 60 * 1000; // J-reports.sla step 2
 // One digest a day, whatever the schedule's catch-up does.
 const DIGEST_THROTTLE_SECONDS = 72_000; // J-ops.alert: moderation_digest
-// A report open this long alerts, ahead of the 24-hour decision target (T:963, D-352).
+// A report open this long alerts, ahead of the 24-hour decision target (D-352).
 const REPORT_SLA_MS = 20 * 60 * 60 * 1000; // J-reports.sla step 1
-// An unfiled CyberTipline report this old alerts once a day (R09 section 4).
+// An unfiled CyberTipline report this old alerts once a day.
 const CYBERTIP_TASK_MS = 24 * 60 * 60 * 1000; // J-reports.sla step 3
-// An account deleting for longer than this with no open report is stuck (T:534).
+// An account deleting for longer than this with no open report is stuck.
 const STUCK_DELETION_MS = 24 * 60 * 60 * 1000; // J-reports.sla step 4
 // At most one stuck-deletion email in six hours.
 const STUCK_THROTTLE_SECONDS = 21_600; // J-ops.alert: stuck_items

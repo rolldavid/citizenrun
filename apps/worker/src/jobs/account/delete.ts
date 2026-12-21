@@ -37,7 +37,7 @@ import { appleRevokeConfig, revokeAppleToken } from './apple-revoke.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** An open report defers a deletion until the request is this many days old (R-134). */
+/** An open report defers a deletion until the request is this many days old. */
 export const DELETION_DEFER_MAX_DAYS = 30; // J-account.delete step 2
 /** A deferred deletion runs again this many seconds later. */
 export const DELETION_DEFER_SECONDS = 86_400; // J-account.delete step 2
@@ -188,7 +188,7 @@ async function revokeApple(
   return { appleRevoked, appleNotPossible };
 }
 
-// Step 2 (R-134, D-407): true while a report on the user, one of their posts, comments or
+// Step 2 (D-407): true while a report on the user, one of their posts, comments or
 // declarations, or a message of a conversation they are in, is open and the request is less than
 // DELETION_DEFER_MAX_DAYS old. A message or conversation report names a message, so both
 // reach the conversation through `messages`. Material under a legal hold is already in `legal` and
@@ -228,7 +228,7 @@ async function hasOpenReport(
   return row?.open === true;
 }
 
-// Step 3 (T:426, R-108): lowers other people's counters for the rows about to cascade; each
+// Step 3: lowers other people's counters for the rows about to cascade; each
 // ranked twin drops by the age test of the account that made the row. The caller runs it in the
 // transaction that deletes the user, so a retry never lowers a counter twice.
 async function lowerCounters(
@@ -553,7 +553,7 @@ function isIdentityProvider(provider: string): provider is 'email' | 'apple' | '
   return provider === 'email' || provider === 'apple' || provider === 'google';
 }
 
-// Step 7 (R-134): a suspended account leaves the keyed hashes of each sign-in identity and of its
+// Step 7: a suspended account leaves the keyed hashes of each sign-in identity and of its
 // email, so neither can sign up again; nothing is stored in clear.
 async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser): Promise<number> {
   if (user.suspendedAt === null) {
