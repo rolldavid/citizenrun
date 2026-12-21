@@ -1,0 +1,20 @@
+# DATA-records-daily (West Virginia). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2026 Regular Session, read 2026-12-20; the dump holds no
+# row for the 2027 Regular Session yet. Own source: the Legislature's list of a session's roll calls,
+# which links every House and Senate roll call as the Clerk's PDF sheet (question, counts and each
+# member's vote), read 2026-12-20.
+state: WV
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:wv/government'
+  sessions:
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-14
+      end: 2026-03-14
+own_source:
+  host: www.wvlegislature.gov
+  listing_url: 'https://www.wvlegislature.gov/Bill_Status/votes.cfm?year=2026&sessiontype=RS&btype=bill'
+  format: html
+  parser: null
+  reason: "no parser yet: the session's roll-call list links each House and Senate roll call by bill, date and action, and each roll call is the Clerk's PDF sheet with the question, the counts and each member's vote"
+chambers: [wv-house, wv-senate]
