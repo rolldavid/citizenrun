@@ -100,7 +100,7 @@ import {
   withStateRows,
 } from './bundle-state.ts';
 import type { StateInput } from './bundle-state.ts';
-import { gate18, spendingFiles } from './bundle-spending.ts';
+import { gate18, spendingFiles, withoutWithdrawnFilers } from './bundle-spending.ts';
 import type { SpendingFiles } from './bundle-spending.ts';
 import {
   citedFileNumbers,
@@ -842,11 +842,20 @@ export async function runMoneyBundle(
   const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
   // A campaign's own spending (D-942 O-O): the federal lines with each carried state's, and
   // money_gate_18 when the bundle lists them.
-  const spending = spendingFiles(
+  // A filer whose own link a finance_link withdraw left out loses its lines, as its receipts.
+  const listed = spendingFiles(
     { lines: funding.spendingLines, payees: funding.spendingPayees },
     states,
     previous?.manifest.files.some((file) => file.name === 'money_spending_lines') ?? false,
   );
+  const spending =
+    listed === null
+      ? null
+      : withoutWithdrawnFilers(
+          listed,
+          built.finance_filer_links,
+          prepared.rows.finance_filer_links,
+        );
   const checks = [
     ...prepared.checks,
     ...category.checks,

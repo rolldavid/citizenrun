@@ -1,7 +1,7 @@
 import type { BMoneySpendingLine } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
 import { emptyMoneyRows } from './bundle-rows.ts';
-import { gate18, spendingFiles } from './bundle-spending.ts';
+import { gate18, spendingFiles, withoutWithdrawnFilers } from './bundle-spending.ts';
 import type { BFinanceFilerLink, BMoneyScope } from './types.ts';
 
 const CHECKED_AT = '2026-12-20T12:00:00.000Z';
@@ -200,5 +200,46 @@ describe('the spending files of a bundle', () => {
       'ZZ:2026:F-1:spend:travel',
       `fec:2026:${CMTE}:spend:advertising`,
     ]);
+  });
+});
+
+describe('the spending files after a finance_link withdraw', () => {
+  const OTHER = 'C99000002';
+  const otherLine = line({
+    source_key: `fec:2026:${OTHER}:spend:advertising`,
+    fec_committee_id: OTHER,
+    filer_itemised_cents: 60_000,
+    second_source_cents: 60_000,
+    second_source_url: `https://www.fec.gov/data/committee/${OTHER}/?cycle=2026`,
+    source_url: `https://www.fec.gov/data/disbursements/?committee_id=${OTHER}&two_year_transaction_period=2026`,
+  });
+  const otherLink: BFinanceFilerLink = {
+    ...LINK,
+    source_key: `p:2|${OTHER}|2026`,
+    person_key: 'p:2',
+    fec_committee_id: OTHER,
+  };
+
+  it("leaves out the withdrawn filer's lines and their payees, and keeps every other filer's", () => {
+    const files = {
+      lines: [line(), travel(), otherLine],
+      payees: [payee(60_000), payee(10_000, otherLine.source_key)],
+    };
+    const after = withoutWithdrawnFilers(files, [LINK, otherLink], [otherLink]);
+    expect(after).toEqual({
+      lines: [otherLine],
+      payees: [payee(10_000, otherLine.source_key)],
+    });
+    expect(gate18(after, rowsWith([otherLink])).passed).toBe(true);
+  });
+
+  it('keeps a filer that still has an own link, and a line no link resolved before, for the gate', () => {
+    const files = { lines: [line(), otherLine], payees: [payee(60_000)] };
+    const secondLink = { ...LINK, source_key: `p:3|${CMTE}|2026`, person_key: 'p:3' };
+    expect(withoutWithdrawnFilers(files, [LINK, secondLink], [secondLink])).toBe(files);
+    // A line that resolved through no link before the overrides is not withdrawn: the gate fails it.
+    const unlinked = withoutWithdrawnFilers(files, [LINK], [LINK]);
+    expect(unlinked).toBe(files);
+    expect(gate18(unlinked, rowsWith([LINK])).passed).toBe(false);
   });
 });

@@ -58,17 +58,12 @@ const filerPeriod = (scope: string, cycle: number, filer: string): string =>
   `${scope}|${String(cycle)}|${filer}`;
 
 /**
- * money_gate_18 `own_spending` on the bundle (D-942 O-O): every spending line parses and resolves a
- * finance link of its scope, cycle and filer (a `P` or `A` campaign committee link for a federal
- * line, the state filer link for a state line) to a person; its `filer_itemised_cents` is the sum
- * of its filer's lines in the cycle; its `totals_agreement` is the spending rule's for its figures;
- * its `source_url` is on the scope's money hosts. Every payee parses (an organisation's name with no
- * personal data), names a line of the bundle, and a line's payees sum to no more than its amount.
+ * The filer periods a spending line may resolve through: a federal `P` or `A` campaign committee
+ * link, or a state filer link, each of a person.
  */
-export function gate18(files: SpendingFiles, rows: MoneyRows): GateResult {
-  const failing: string[] = [];
+function ownFilerPeriods(links: MoneyRows['finance_filer_links']): Set<string> {
   const own = new Set<string>();
-  for (const link of rows.finance_filer_links) {
+  for (const link of links) {
     if (link.person_key === '') continue;
     if (
       link.scope === 'federal' &&
@@ -86,6 +81,70 @@ export function gate18(files: SpendingFiles, rows: MoneyRows): GateResult {
       own.add(filerPeriod(link.scope, link.cycle, link.state_filer_id));
     }
   }
+  return own;
+}
+
+function lineFilerPeriod(row: unknown): string | null {
+  const line = row as {
+    scope?: unknown;
+    cycle?: unknown;
+    fec_committee_id?: unknown;
+    state_filer_id?: unknown;
+  } | null;
+  if (line === null || typeof line.scope !== 'string' || typeof line.cycle !== 'number') {
+    return null;
+  }
+  const filer =
+    typeof line.fec_committee_id === 'string'
+      ? line.fec_committee_id
+      : typeof line.state_filer_id === 'string'
+        ? line.state_filer_id
+        : '';
+  return filerPeriod(line.scope, line.cycle, filer);
+}
+
+/**
+ * The spending files without the lines of a filer period whose only own link a `finance_link`
+ * withdraw left out, and without those lines' payees: as the filer's receipts are left out.
+ * `before` is the build's links, `after` the links the overrides left.
+ */
+export function withoutWithdrawnFilers(
+  files: SpendingFiles,
+  before: MoneyRows['finance_filer_links'],
+  after: MoneyRows['finance_filer_links'],
+): SpendingFiles {
+  const kept = ownFilerPeriods(after);
+  const withdrawn = new Set([...ownFilerPeriods(before)].filter((period) => !kept.has(period)));
+  if (withdrawn.size === 0) {
+    return files;
+  }
+  const dropped = new Set<string>();
+  const lines = files.lines.filter((row) => {
+    const period = lineFilerPeriod(row);
+    if (period !== null && withdrawn.has(period)) {
+      dropped.add(sourceKeyOf(row));
+      return false;
+    }
+    return true;
+  });
+  const payees = files.payees.filter((row) => {
+    const line = (row as { line_source_key?: unknown } | null)?.line_source_key;
+    return typeof line !== 'string' || !dropped.has(line);
+  });
+  return { lines, payees };
+}
+
+/**
+ * money_gate_18 `own_spending` on the bundle (D-942 O-O): every spending line parses and resolves a
+ * finance link of its scope, cycle and filer (a `P` or `A` campaign committee link for a federal
+ * line, the state filer link for a state line) to a person; its `filer_itemised_cents` is the sum
+ * of its filer's lines in the cycle; its `totals_agreement` is the spending rule's for its figures;
+ * its `source_url` is on the scope's money hosts. Every payee parses (an organisation's name with no
+ * personal data), names a line of the bundle, and a line's payees sum to no more than its amount.
+ */
+export function gate18(files: SpendingFiles, rows: MoneyRows): GateResult {
+  const failing: string[] = [];
+  const own = ownFilerPeriods(rows.finance_filer_links);
   const scopeHosts = new Map<string, readonly HostPattern[]>();
   for (const scope of rows.money_scopes) {
     scopeHosts.set(scope.scope, scope.official_hosts ?? []);
