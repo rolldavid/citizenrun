@@ -27,7 +27,7 @@ import type { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { GetBucketCorsCommand, PutBucketCorsCommand } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
-import { BRAND } from '@citizenrun/shared';
+import { BRAND, mailHost } from '@citizenrun/shared';
 import type { BrandVariant } from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
 import { z } from 'zod';
@@ -53,7 +53,9 @@ export const STEP_NAMES = [
 
 export type StepName = (typeof STEP_NAMES)[number];
 
-type EnvName = 'staging' | 'production';
+/** The two environments of the one Railway project (D-026). */
+export type RailwayEnvironment = 'staging' | 'production';
+type EnvName = RailwayEnvironment;
 type RotateKey =
   | 'APP_SECRET'
   | 'RESEND_API_KEY'
@@ -493,8 +495,18 @@ export function composeEmailFrom(displayName: string, mailHost: string): string 
   return `${displayName} <login@${mailHost}>`;
 }
 
-/** The origins the media bucket's CORS rule allows (D-143, D-798). */
-export function mediaCorsOrigins(env: EnvName, host: string, adminHost: string | null): string[] {
+/**
+ * The origins the media bucket's CORS rule allows: the environment's site and admin hosts, and the
+ * local web origin on staging only (D-143, D-798).
+ */
+export function mediaCorsOrigins(
+  env: EnvName,
+  host: string | null,
+  adminHost: string | null,
+): string[] {
+  if (host === null) {
+    throw new Error(`brand.json: variants.${env}.host is not set`);
+  }
   const origins = [`https://${host}`];
   if (adminHost !== null) {
     origins.push(`https://${adminHost}`);
@@ -704,11 +716,128 @@ export const ENV_NAMES = {
   },
 } as const;
 
+/** The repository variable that switches an environment's workflow jobs on (PC9-42). */
+export function readyVariable(
+  env: RailwayEnvironment,
+): 'RAILWAY_STAGING_READY' | 'RAILWAY_PRODUCTION_READY' {
+  return ENV_NAMES[env].readyVariable;
+}
+
+/** The GitHub secret holding an environment's Railway project token (OPS-gh-secrets). */
+export function projectTokenSecret(
+  env: RailwayEnvironment,
+): 'RAILWAY_TOKEN_STAGING' | 'RAILWAY_TOKEN_PRODUCTION' {
+  return ENV_NAMES[env].tokenSecret;
+}
+
+/** An inputs-file key an environment is never created without, and the owner input giving it. */
+export interface RequiredInput {
+  readonly key: string;
+  readonly ownerInput: string;
+}
+
+function required(key: InputKey): RequiredInput {
+  return { key, ownerInput: INPUT_KEYS[key].ownerInput };
+}
+
+/** The inputs an environment is never created without (D-557). */
+export const ENVIRONMENT_INPUTS: readonly RequiredInput[] = [
+  required('MAIL_HOST'),
+  required('ADMIN_EMAILS'),
+  required('RESEND_API_KEY'),
+  required('BACKUP_PUBLIC_KEY_FILE'),
+];
+
+/** Production adds the project id and the two keys its code requires (D-557). */
+export const PRODUCTION_INPUTS: readonly RequiredInput[] = [
+  required('RAILWAY_PROJECT_ID'),
+  ...ENVIRONMENT_INPUTS,
+  required('EXPO_ACCESS_TOKEN'),
+  required('ANTHROPIC_SCREENING_API_KEY'),
+];
+
+/** The required inputs whose value is absent or empty, in table order. */
+export function missingInputs(
+  env: RailwayEnvironment,
+  inputs: Readonly<Record<string, string | undefined>>,
+): readonly RequiredInput[] {
+  const table = env === 'production' ? PRODUCTION_INPUTS : ENVIRONMENT_INPUTS;
+  return table.filter((input) => {
+    const value = inputs[input.key];
+    return value === undefined || value === '';
+  });
+}
+
+/** Keys whose value must differ between the environments (PC9-37, PC9-04; CTL-31). */
+export const SEPARATE_PER_ENVIRONMENT = [
+  'RESEND_API_KEY',
+  'EXPO_ACCESS_TOKEN',
+  'BACKUP_PUBLIC_KEY_FILE',
+] as const;
+
+/**
+ * The keys production gives the same value as staging, in the order of SEPARATE_PER_ENVIRONMENT;
+ * the key file is compared by its trimmed contents, not its path. Never returns a value.
+ */
+export function reusedStagingValues(
+  production: Readonly<Record<string, string | undefined>>,
+  staging: Readonly<Record<string, string | undefined>> | null,
+  readText: (path: string) => string,
+): readonly string[] {
+  if (staging === null) {
+    return [];
+  }
+  const contents = (path: string): string | null => {
+    try {
+      return readText(path).trim();
+    } catch {
+      return null;
+    }
+  };
+  return SEPARATE_PER_ENVIRONMENT.filter((key) => {
+    const ours = production[key];
+    const theirs = staging[key];
+    if (ours === undefined || theirs === undefined || ours === '' || theirs === '') {
+      return false;
+    }
+    if (key === 'BACKUP_PUBLIC_KEY_FILE') {
+      const text = contents(ours);
+      return text !== null && text === contents(theirs);
+    }
+    return ours === theirs;
+  });
+}
+
+/** Everything step 12 writes to the `production` GitHub Environment, by name (OPS-gh-secrets). */
+export const PRODUCTION_GITHUB_VALUES = {
+  secrets: ['RAILWAY_TOKEN_PRODUCTION', 'DATA_ACCESS_KEY_ID', 'DATA_SECRET_ACCESS_KEY'],
+  variables: ['DATA_BUCKET', 'DATA_ENDPOINT', 'DATA_REGION'],
+} as const;
+
+/**
+ * Whether step 2 deletes the default environment `production`: only in a staging run that created
+ * `staging` itself, and only while `production` holds no service (null: no `production` exists).
+ */
+export function deletesDefaultEnvironment(state: {
+  readonly env: RailwayEnvironment;
+  readonly createdStagingThisRun: boolean;
+  readonly productionHoldsService: boolean | null;
+}): boolean {
+  return (
+    state.env === 'staging' && state.createdStagingThisRun && state.productionHoldsService === false
+  );
+}
+
+/** Where step 4 records the values it generates; each environment has its own file (PC9-18). */
+export function generatedSecretsPath(env: RailwayEnvironment, home: string, slug: string): string {
+  return join(home, '.config', slug, `secrets-${env}.json`);
+}
+
 /**
  * The environments whose `data` bucket values step 12 copies into their GitHub Environment, for
- * the pipeline workflows (D-133). Production's copy is a later change that widens this list.
+ * the pipeline workflows (D-133). Each run copies its own environment's values only.
  */
-export const DATA_COPY_ENVIRONMENTS = ['staging'] as const;
+export const DATA_COPY_ENVIRONMENTS = ['staging', 'production'] as const;
 
 /** The `data` bucket values step 12 copies: plain variables first, then the two keys as secrets. */
 const DATA_COPIES: readonly {
@@ -774,6 +903,8 @@ type Ctx = {
   corsVerified: boolean;
   limitsVerified: boolean;
   readyVariableSet: boolean;
+  /** Step 12 passed the project token to GitHub in this run (in a dry run: printed the command). */
+  tokenSetInRun: boolean;
   /** Step 12 set the five `data` values in the GitHub Environment in this run. */
   dataValuesSet: boolean;
   /** Step 12 found no `GOOGLE_SERVICES_JSON` secret in the staging GitHub Environment. */
@@ -873,7 +1004,27 @@ function spawnTool(
   });
 }
 
-/** The one way this script runs a CLI: no shell, `io.env`, and in a dry run no mutating call. */
+/**
+ * The only commands a dry run runs: they change nothing on Railway or GitHub and return no value.
+ * The link changes only this machine's CLI link, and the environment list lets the dry run take
+ * the branch a real run would.
+ */
+function runsInDryRun(tool: Tool, args: readonly string[]): boolean {
+  const [first, second] = args;
+  if (tool === 'gh') {
+    return args.length === 2 && first === 'auth' && second === 'status';
+  }
+  return (
+    (args.length === 1 && (first === '--version' || first === 'whoami')) ||
+    first === 'link' ||
+    (first === 'environment' && second === 'list')
+  );
+}
+
+/**
+ * The one way this script runs a CLI: no shell, `io.env`. A dry run prints every other command,
+ * a read included (a credential or a variable value is never fetched), and answers it empty.
+ */
 async function cli(
   ctx: Ctx,
   tool: Tool,
@@ -881,7 +1032,7 @@ async function cli(
   options: { stdin?: string; mutating: boolean },
 ): Promise<CliResult> {
   const mutating = options.mutating || (tool === 'railway' && args[0] === 'ssh');
-  if (ctx.args.dryRun && mutating) {
+  if (ctx.args.dryRun && (mutating || !runsInDryRun(tool, args))) {
     const suffix = options.stdin === undefined ? '' : ' (stdin <redacted>)';
     ctx.io.out(`dry-run ${tool} ${args.join(' ')}${suffix}`);
     return { code: 0, stdout: '', stderr: '' };
@@ -954,6 +1105,10 @@ async function readVariables(
 ): Promise<VariableList | null> {
   const args = ['variable', 'list', '--service', service, '--environment', ctx.args.env, '--json'];
   const result = await cli(ctx, 'railway', args, { mutating: false });
+  if (ctx.args.dryRun) {
+    // Printed, not run: a dry run reads no value and takes every name as absent.
+    return new Map();
+  }
   if (result.code !== 0) {
     out.line('fail', `variable list --service ${service}: exit ${String(result.code)}`);
     return null;
@@ -1010,6 +1165,10 @@ async function readDeployments(
     ...extra,
   ];
   const result = await cli(ctx, 'railway', args, { mutating: false });
+  if (ctx.args.dryRun) {
+    // Printed, not run: a dry run takes the service as never deployed.
+    return [];
+  }
   if (result.code !== 0) {
     return null;
   }
@@ -1049,7 +1208,7 @@ function isNewer(deployment: Deployment, than: Deployment): boolean {
 }
 
 function secretsFilePath(ctx: Ctx): string {
-  return join(ctx.io.home, '.config', BRAND.slug, `secrets-${ctx.args.env}.json`);
+  return generatedSecretsPath(ctx.args.env, ctx.io.home, BRAND.slug);
 }
 
 function readSecretsFile(ctx: Ctx): Record<string, string> {
@@ -1093,6 +1252,7 @@ async function preflight(ctx: Ctx): Promise<boolean> {
   }
   if (env.RAILWAY_API_TOKEN === undefined && !ctx.args.dryRun) {
     out.line('fail', 'RAILWAY_API_TOKEN is not set (OI-railway)');
+    return false;
   }
   const version = await cli(ctx, 'railway', ['--version'], { mutating: false });
   if (version.code !== 0 || !version.stdout.includes('5.74.0')) {
@@ -1110,15 +1270,6 @@ async function preflight(ctx: Ctx): Promise<boolean> {
   const gh = await cli(ctx, 'gh', ['auth', 'status'], { mutating: false });
   if (gh.code !== 0) {
     out.line('fail', `gh auth status: exit ${String(gh.code)} (OI-github-actions)`);
-  }
-  if (brandRepository() === null) {
-    out.line('fail', 'brand.json: github.repository is not set');
-  }
-  if (ctx.variant.host === null) {
-    out.line('fail', `brand.json: variants.${ctx.args.env}.host is not set (OI-domain)`);
-  }
-  if (ctx.variant.adminHost === null) {
-    out.line('fail', `brand.json: variants.${ctx.args.env}.adminHost is not set (OI-domain)`);
   }
   const inputsPath = join(ctx.io.repoRoot, `.env.railway.${ctx.args.env}`);
   if (existsSync(inputsPath)) {
@@ -1163,10 +1314,68 @@ async function preflight(ctx: Ctx): Promise<boolean> {
       );
     }
   }
+  if (brandRepository() === null) {
+    out.line('fail', 'brand.json: github.repository is not set');
+  }
+  if (ctx.variant.host === null) {
+    out.line('fail', `brand.json: variants.${ctx.args.env}.host is not set (OI-domain)`);
+  }
+  if (ctx.variant.adminHost === null) {
+    out.line('fail', `brand.json: variants.${ctx.args.env}.adminHost is not set (OI-domain)`);
+  }
+  if (ctx.args.env === 'production') {
+    checkProductionInputs(ctx, out);
+  }
   if (!out.failed) {
     out.line('ok', `ready for ${ctx.args.env}${ctx.args.dryRun ? ' (dry run)' : ''}`);
   }
   return !out.failed;
+}
+
+/**
+ * Production's own preflight checks (D-557, PC9-11, CTL-31): every required input is given, the
+ * mail host is the brand's one sending host, and no separate value is staging's. Each line names a
+ * key and its owner input or plan choice, never a value.
+ */
+function checkProductionInputs(ctx: Ctx, out: StepPrinter): void {
+  const file = `.env.railway.${ctx.args.env}`;
+  for (const missing of missingInputs('production', ctx.inputs)) {
+    out.line('fail', `${missing.key} missing from ${file} (${missing.ownerInput})`);
+  }
+  const given = ctx.inputs.MAIL_HOST;
+  if (given !== undefined) {
+    let expected: string | null;
+    try {
+      expected = mailHost();
+    } catch {
+      expected = null;
+    }
+    if (expected === null) {
+      out.line('fail', 'brand.json: domain is not set (OI-domain)');
+    } else if (given !== expected) {
+      out.line('fail', 'MAIL_HOST is not mailHost() of brand.json (PC9-11)');
+    }
+  }
+  const stagingPath = join(ctx.io.repoRoot, '.env.railway.staging');
+  if (!existsSync(stagingPath)) {
+    out.line('skip', 'reuse check skipped, no .env.railway.staging');
+    return;
+  }
+  let staging: Inputs;
+  try {
+    staging = parseInputsFile(readFileSync(stagingPath, 'utf8'));
+  } catch (error) {
+    if (!(error instanceof InputsFileError)) {
+      throw error;
+    }
+    out.line('fail', `.env.railway.staging: ${error.message}`);
+    return;
+  }
+  const readText = (path: string): string => readFileSync(resolveKeyPath(ctx, path), 'utf8');
+  for (const key of reusedStagingValues(ctx.inputs, staging, readText)) {
+    const choice = key === 'BACKUP_PUBLIC_KEY_FILE' ? 'PC9-04' : 'PC9-37';
+    out.line('fail', `${key} equals staging's value; production needs its own (${choice})`);
+  }
 }
 
 /** The measurement account staging's review pair must hold (10 TC-32). */
@@ -1237,13 +1446,6 @@ function readApplePrivateKey(path: string): string | null {
   }
   return text;
 }
-
-const REQUIRED_TO_CREATE = [
-  'MAIL_HOST',
-  'ADMIN_EMAILS',
-  'RESEND_API_KEY',
-  'BACKUP_PUBLIC_KEY_FILE',
-] as const;
 
 /** Environment entries from a list, `{ environments: [...] }` or `{ environments: { edges: [{ node }] } }`. */
 function environmentsOf(value: unknown): Record<string, unknown>[] | null {
@@ -1398,12 +1600,13 @@ async function stepEnvironment(ctx: Ctx, out: StepPrinter): Promise<void> {
     return;
   }
   if (environments.some((item) => nameOf(item) === env)) {
-    out.line('ok', `${env} exists`);
+    // A production run reuses an environment that exists, the empty default one included.
+    out.line('ok', env === 'production' ? 'production exists, reused' : `${env} exists`);
     return;
   }
-  const missing = REQUIRED_TO_CREATE.filter((key) => ctx.inputs[key] === undefined);
+  const missing = missingInputs(env, ctx.inputs);
   if (missing.length > 0) {
-    const named = missing.map((key) => `${key} (${INPUT_KEYS[key].ownerInput})`).join(', ');
+    const named = missing.map((input) => `${input.key} (${input.ownerInput})`).join(', ');
     out.line('fail', `environment not created: missing ${named}`);
     return;
   }
@@ -1412,21 +1615,31 @@ async function stepEnvironment(ctx: Ctx, out: StepPrinter): Promise<void> {
     out.line('fail', `environment new ${env}: exit ${String(created.code)}`);
     return;
   }
-  out.line('ok', ctx.args.dryRun ? `dry-run: ${env} not created` : `created ${env}`);
-  if (env !== 'staging') {
-    return;
+  if (env === 'production') {
+    out.line(
+      'ok',
+      ctx.args.dryRun ? 'dry-run: would log production created' : 'production created',
+    );
+  } else {
+    out.line('ok', ctx.args.dryRun ? `dry-run: ${env} not created` : `created ${env}`);
   }
-  const production = environments.find((item) => nameOf(item) === 'production');
-  if (production === undefined) {
-    return;
+  // `env` was absent when the step started, so this run created it.
+  const defaultEnvironment =
+    env === 'staging' ? environments.find((item) => nameOf(item) === 'production') : undefined;
+  let productionHoldsService: boolean | null = null;
+  if (defaultEnvironment !== undefined) {
+    const count = await productionServiceCount(ctx, defaultEnvironment, projectId);
+    if (count === null) {
+      out.line('owner-check', 'delete the empty default environment production');
+      return;
+    }
+    productionHoldsService = count > 0;
   }
-  const count = await productionServiceCount(ctx, production, projectId);
-  if (count === null) {
-    out.line('owner-check', 'delete the empty default environment production');
-    return;
-  }
-  if (count > 0) {
-    out.line('skip', 'production holds services and stays');
+  const createdStagingThisRun = env === 'staging';
+  if (!deletesDefaultEnvironment({ env, createdStagingThisRun, productionHoldsService })) {
+    if (productionHoldsService === true) {
+      out.line('skip', 'production holds services and stays');
+    }
     return;
   }
   const deleted = await cli(ctx, 'railway', ['environment', 'delete', 'production', '--yes'], {
@@ -1455,7 +1668,33 @@ async function stepApply(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (!(await applyConfig(ctx, out))) {
     return;
   }
+  if (ctx.args.env === 'production' && !(await checkProductionApply(ctx, out))) {
+    return;
+  }
   await addCustomDomains(ctx, out);
+}
+
+/**
+ * An apply in a second environment has reported success and created nothing, so a production
+ * apply is followed by a plan that must show no difference. Resolves false when it does.
+ */
+async function checkProductionApply(ctx: Ctx, out: StepPrinter): Promise<boolean> {
+  const plan = await cli(
+    ctx,
+    'railway',
+    ['config', 'plan', '--environment', ctx.args.env, '--detailed-exit-code'],
+    { mutating: false },
+  );
+  if (ctx.args.dryRun) {
+    out.line('skip', 'dry-run: config plan after the apply');
+    return true;
+  }
+  if (plan.code !== 0) {
+    out.line('fail', `config plan after the apply: exit ${String(plan.code)}`);
+    return false;
+  }
+  out.line('ok', 'config plan after the apply shows no difference');
+  return true;
 }
 
 /** Resolves false when an apply failed. */
@@ -1793,7 +2032,9 @@ async function stepGenerateSecrets(ctx: Ctx, out: StepPrinter): Promise<void> {
     return;
   }
   // The record is written before anything is set, so a value Railway holds is never lost.
-  if (!ctx.args.dryRun) {
+  if (ctx.args.dryRun) {
+    ctx.io.out(`dry-run write ${secretsFilePath(ctx)} (${[...values.keys()].join(', ')})`);
+  } else {
     writeSecretsFile(ctx, values);
   }
   for (const [key, value] of values) {
@@ -2195,12 +2436,21 @@ async function stepBucketCors(ctx: Ctx, out: StepPrinter): Promise<void> {
     out.line('fail', `brand.json: variants.${ctx.args.env}.host is not set (OI-domain)`);
     return;
   }
+  const origins = mediaCorsOrigins(ctx.args.env, host, ctx.variant.adminHost);
+  const rules = mediaCorsRules(origins);
   const result = await cli(
     ctx,
     'railway',
     ['bucket', 'credentials', '-b', 'media', '-e', ctx.args.env, '--json'],
     { mutating: false },
   );
+  if (ctx.args.dryRun) {
+    // The credentials command was printed, not run: a dry run fetches no credential.
+    ctx.io.out('dry-run s3 PutBucketCors media');
+    out.line('skip', `dry-run: origins ${JSON.stringify(origins)}`);
+    out.line('skip', 'dry-run: GetBucketCors comparison');
+    return;
+  }
   if (result.code !== 0) {
     out.line('fail', `bucket credentials -b media: exit ${String(result.code)}`);
     return;
@@ -2208,12 +2458,6 @@ async function stepBucketCors(ctx: Ctx, out: StepPrinter): Promise<void> {
   const credentials = toCredentials(result.stdout);
   if (credentials === null) {
     out.line('fail', 'bucket credentials -b media: unexpected output');
-    return;
-  }
-  const rules = mediaCorsRules(mediaCorsOrigins(ctx.args.env, host, ctx.variant.adminHost));
-  if (ctx.args.dryRun) {
-    ctx.io.out('dry-run s3 PutBucketCors media');
-    out.line('skip', 'dry-run: GetBucketCors comparison');
     return;
   }
   const client = ctx.createS3(credentials);
@@ -2365,13 +2609,12 @@ function isDataCopyEnvironment(env: EnvName): boolean {
 // The project token part of step 12; false when setting it failed.
 async function setProjectToken(ctx: Ctx, out: StepPrinter): Promise<boolean> {
   const env = ctx.args.env;
-  const { tokenSecret } = ENV_NAMES[env];
-  const answer = ctx.args.dryRun
-    ? null
-    : await ctx.prompt(
-        `Create a project token named github-actions-${env} scoped to ${env} (Project settings, Tokens) and paste it (empty to leave it for later):`,
-        { hidden: true },
-      );
+  const tokenSecret = projectTokenSecret(env);
+  // Asked in a dry run too, so a rehearsal shows the command; the dry run sends the token nowhere.
+  const answer = await ctx.prompt(
+    `Create a project token named github-actions-${env} scoped to ${env} (Project settings, Tokens) and paste it (empty to leave it for later):`,
+    { hidden: true },
+  );
   const token = answer?.trim() ?? '';
   if (token === '') {
     out.line('owner-check', `project token github-actions-${env}`);
@@ -2388,19 +2631,36 @@ async function setProjectToken(ctx: Ctx, out: StepPrinter): Promise<boolean> {
     out.line('fail', `gh secret set ${tokenSecret}: exit ${String(result.code)}`);
     return false;
   }
+  ctx.tokenSetInRun = true;
+  if (ctx.args.dryRun) {
+    out.line('skip', `dry-run: ${tokenSecret} not set`);
+    return true;
+  }
   out.line('ok', `${tokenSecret} set in the GitHub Environment ${env}`);
   if (ctx.args.only === 'tokens') {
     // Only step 13 sets the ready variable, so an owner step finished later is followed by it.
-    ctx.nextNote = `run: ${bootstrapCommand(ctx, 'redeploy')} (step 13 sets ${ENV_NAMES[env].readyVariable})`;
+    ctx.nextNote = `run: ${bootstrapCommand(ctx, 'redeploy')} (step 13 sets ${readyVariable(env)})`;
   }
   return true;
 }
 
-// The `data` bucket's values into the GitHub Environment, each on standard input; false on failure.
+/** The `data` values step 12 copies for an environment; production's are named by PRODUCTION_GITHUB_VALUES. */
+function dataCopies(env: EnvName): typeof DATA_COPIES {
+  if (env !== 'production') {
+    return DATA_COPIES;
+  }
+  const allowed: Record<'variable' | 'secret', readonly string[]> = {
+    variable: PRODUCTION_GITHUB_VALUES.variables,
+    secret: PRODUCTION_GITHUB_VALUES.secrets,
+  };
+  return DATA_COPIES.filter((copy) => allowed[copy.kind].includes(copy.name));
+}
+
+// The `data` bucket's values into the run's own GitHub Environment, each on standard input; false
+// on failure.
 async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
   const env = ctx.args.env;
   if (!isDataCopyEnvironment(env)) {
-    out.line('skip', `data bucket copies on ${env} (not copied for this environment yet)`);
     return true;
   }
   const result = await cli(
@@ -2411,18 +2671,23 @@ async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
       mutating: false,
     },
   );
-  if (result.code !== 0) {
-    out.line('fail', `bucket credentials -b data: exit ${String(result.code)}`);
-    return false;
+  // A dry run printed the credentials command without running it: it has no value to pass on.
+  let credentials: BucketCredentials | null = null;
+  if (!ctx.args.dryRun) {
+    if (result.code !== 0) {
+      out.line('fail', `bucket credentials -b data: exit ${String(result.code)}`);
+      return false;
+    }
+    credentials = toCredentials(result.stdout);
+    if (credentials === null) {
+      out.line('fail', 'bucket credentials -b data: unexpected output');
+      return false;
+    }
   }
-  const credentials = toCredentials(result.stdout);
-  if (credentials === null) {
-    out.line('fail', 'bucket credentials -b data: unexpected output');
-    return false;
-  }
-  for (const copy of DATA_COPIES) {
+  const copies = dataCopies(env);
+  for (const copy of copies) {
     const set = await cli(ctx, 'gh', [copy.kind, 'set', copy.name, '--env', env], {
-      stdin: credentials[copy.value],
+      stdin: credentials === null ? '' : credentials[copy.value],
       mutating: true,
     });
     if (set.code !== 0) {
@@ -2430,7 +2695,7 @@ async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
       return false;
     }
   }
-  const names = DATA_COPIES.map((copy) => copy.name).join(', ');
+  const names = copies.map((copy) => copy.name).join(', ');
   if (ctx.args.dryRun) {
     out.line('skip', `dry-run: ${names} not set`);
     return true;
@@ -2568,9 +2833,26 @@ async function addReleaseTagRule(ctx: Ctx, out: StepPrinter): Promise<void> {
     return;
   }
   const environment = `repos/${repo}/environments/staging`;
+  const listArgs = [
+    'api',
+    '--paginate',
+    `${environment}/deployment-branch-policies`,
+    '--jq',
+    '.branch_policies[] | [.name, .type] | @tsv',
+  ];
   const read = await cli(ctx, 'gh', ['api', environment, '--jq', '.deployment_branch_policy'], {
     mutating: false,
   });
+  if (ctx.args.dryRun) {
+    // The reads were printed, not run: the dry run prints the rule a real run adds when absent.
+    await cli(ctx, 'gh', listArgs, { mutating: false });
+    const custom = { protected_branches: false, custom_branch_policies: true };
+    for (const call of planReleaseTagRule(repo, custom, []).calls) {
+      await cli(ctx, 'gh', call.args, { mutating: call.mutating });
+    }
+    out.line('skip', `dry-run: tag rule ${RELEASE_TAG_RULE.name} not added`);
+    return;
+  }
   let policy: z.infer<typeof BranchPolicy> | 'missing';
   if (read.code !== 0) {
     if (!/HTTP 404/.test(read.stderr)) {
@@ -2595,18 +2877,7 @@ async function addReleaseTagRule(ctx: Ctx, out: StepPrinter): Promise<void> {
   }
   const existing: { name: string; type: string }[] = [];
   if (policy !== 'missing' && policy?.custom_branch_policies === true) {
-    const list = await cli(
-      ctx,
-      'gh',
-      [
-        'api',
-        '--paginate',
-        `${environment}/deployment-branch-policies`,
-        '--jq',
-        '.branch_policies[] | [.name, .type] | @tsv',
-      ],
-      { mutating: false },
-    );
+    const list = await cli(ctx, 'gh', listArgs, { mutating: false });
     if (list.code !== 0) {
       out.line(
         'fail',
@@ -2638,12 +2909,7 @@ async function addReleaseTagRule(ctx: Ctx, out: StepPrinter): Promise<void> {
       return;
     }
   }
-  out.line(
-    ctx.args.dryRun ? 'skip' : 'ok',
-    ctx.args.dryRun
-      ? `dry-run: tag rule ${RELEASE_TAG_RULE.name} not added`
-      : `tag rule ${RELEASE_TAG_RULE.name} added to the GitHub Environment staging`,
-  );
+  out.line('ok', `tag rule ${RELEASE_TAG_RULE.name} added to the GitHub Environment staging`);
 }
 
 // Whether the staging Firebase secret exists, by name only: never read, never set (OPS-gh-secrets).
@@ -2657,6 +2923,10 @@ async function reportFirebaseSecret(ctx: Ctx, out: StepPrinter): Promise<void> {
     ['secret', 'list', '--env', 'staging', '--json', 'name', '--jq', '.[].name'],
     { mutating: false },
   );
+  if (ctx.args.dryRun) {
+    out.line('skip', 'dry-run: GOOGLE_SERVICES_JSON not checked');
+    return;
+  }
   if (result.code !== 0) {
     out.line('fail', `gh secret list --env staging: exit ${String(result.code)}`);
     return;
@@ -2754,8 +3024,9 @@ async function setStagingVariable(
  */
 async function copyStagingValues(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (ctx.args.env !== 'staging') {
+    // Production's Environment gets none of them, and no line names them there.
+    out.line('skip', 'the pipeline key, the AI budget and the perf values: staging only');
     for (const name of STAGING_GITHUB_NAMES) {
-      out.line('skip', `${name}: staging only`);
       ctx.githubValues.set(name, 'skipped');
     }
     return;
@@ -2766,7 +3037,11 @@ async function copyStagingValues(ctx: Ctx, out: StepPrinter): Promise<void> {
     ['variable', 'list', '--env', 'staging', '--json', 'name,value'],
     { mutating: false },
   );
-  const entries = listed.code === 0 ? parseJson(VariableValues, listed.stdout) : null;
+  // A dry run printed the list without reading it, so it takes every variable as unset.
+  let entries: z.infer<typeof VariableValues> | null = [];
+  if (!ctx.args.dryRun) {
+    entries = listed.code === 0 ? parseJson(VariableValues, listed.stdout) : null;
+  }
   if (entries === null) {
     out.line(
       'fail',
@@ -2894,6 +3169,7 @@ async function stepRedeploy(ctx: Ctx, out: StepPrinter): Promise<void> {
     }
   }
   if (ctx.args.dryRun) {
+    ctx.io.out(`dry-run curl -fsS https://${host}/readyz`);
     out.line('skip', 'dry-run: deployment poll and /readyz');
   } else {
     for (const service of ['api', 'worker']) {
@@ -2909,28 +3185,34 @@ async function stepRedeploy(ctx: Ctx, out: StepPrinter): Promise<void> {
     }
     out.line('ok', 'api and worker deployed; /readyz answers db ok');
   }
-  const { tokenSecret, readyVariable } = ENV_NAMES[env];
+  const tokenSecret = projectTokenSecret(env);
+  const ready = readyVariable(env);
   const secrets = await cli(ctx, 'gh', ['secret', 'list', '--env', env, '--json', 'name'], {
     mutating: false,
   });
-  const names = secrets.code === 0 ? parseJson(NamedArray, secrets.stdout) : null;
+  // Names only. A dry run printed the list without reading it: the token counts as in GitHub
+  // only when step 12 passed it on in this run.
+  let names: { name: string }[] | null = ctx.tokenSetInRun ? [{ name: tokenSecret }] : [];
+  if (!ctx.args.dryRun) {
+    names = secrets.code === 0 ? parseJson(NamedArray, secrets.stdout) : null;
+  }
   if (names === null) {
     out.line('fail', `gh secret list --env ${env}: unexpected output`);
     return;
   }
   if (!names.some((item) => item.name === tokenSecret)) {
-    out.line('owner-check', `${readyVariable} waits for the project token`);
+    out.line('owner-check', `${ready} waits for the project token`);
     return;
   }
-  const set = await cli(ctx, 'gh', ['variable', 'set', readyVariable, '--body', 'true'], {
+  const set = await cli(ctx, 'gh', ['variable', 'set', ready, '--body', 'true'], {
     mutating: true,
   });
   if (set.code !== 0) {
-    out.line('fail', `gh variable set ${readyVariable}: exit ${String(set.code)}`);
+    out.line('fail', `gh variable set ${ready}: exit ${String(set.code)}`);
     return;
   }
   ctx.readyVariableSet = !ctx.args.dryRun;
-  out.line('ok', ctx.args.dryRun ? `dry-run: ${readyVariable} not set` : `${readyVariable} set`);
+  out.line('ok', ctx.args.dryRun ? `dry-run: ${ready} not set` : `${ready} set`);
 }
 
 async function stepReport(ctx: Ctx): Promise<void> {
@@ -2940,6 +3222,10 @@ async function stepReport(ctx: Ctx): Promise<void> {
   out(`environment ${ctx.args.env}`);
   for (const service of ['postgres', 'api', 'worker', 'backup', 'admin']) {
     const list = await readDeployments(ctx, service);
+    if (ctx.args.dryRun) {
+      out(`service ${service} not read in a dry run`);
+      continue;
+    }
     const latest = list === null ? undefined : newest(list);
     const status = latest === undefined ? 'unknown' : (latest?.status ?? 'none');
     out(`service ${service} ${status}`);
@@ -2965,8 +3251,11 @@ async function stepReport(ctx: Ctx): Promise<void> {
     out('absent GOOGLE_SERVICES_JSON (OI-firebase)');
   }
   out(`github data values ${ctx.dataValuesSet ? 'set' : 'not set'}`);
-  for (const name of STAGING_GITHUB_NAMES) {
-    out(`github ${name} ${ctx.githubValues.get(name) ?? 'skipped'}`);
+  // The pipeline and perf values are staging's alone, so a production report does not name them.
+  if (ctx.args.env === 'staging') {
+    for (const name of STAGING_GITHUB_NAMES) {
+      out(`github ${name} ${ctx.githubValues.get(name) ?? 'skipped'}`);
+    }
   }
   out(`ready-variable ${ctx.readyVariableSet ? 'set' : 'not set'}`);
 }
@@ -3101,6 +3390,7 @@ export async function runBootstrap(argv: readonly string[], io: BootstrapIo): Pr
     corsVerified: false,
     limitsVerified: false,
     readyVariableSet: false,
+    tokenSetInRun: false,
     dataValuesSet: false,
     firebaseSecretAbsent: false,
     githubValues: new Map(),
