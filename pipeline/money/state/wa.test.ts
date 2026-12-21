@@ -4,7 +4,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
-import { looksPersonal } from '@citizenrun/shared';
+import { STREET_ADDRESS, looksPersonal } from '@citizenrun/shared';
+import { SPENDING_PURPOSES } from '@citizenrun/shared/funding';
+import { BMoneySpendingLineSchema } from '@citizenrun/shared/kinds';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
 import { loadFundingFiles, loadSources } from '../../lib/data-files.ts';
@@ -19,18 +21,27 @@ import { repoRoot } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   DatasetFieldsChanged,
+  EXPENDITURE_SELECT,
   SOCRATA_PAGE_ROWS,
+  SUMMARY_SELECT,
+  WA_NOT_ITEMISED_LABEL,
   WA_PDC_COLUMNS,
   WA_PDC_CONTRIBUTIONS,
+  WA_PDC_EXPENDITURES,
   WA_PDC_IE,
   WA_PDC_METADATA,
+  WA_PDC_SUMMARY,
+  WA_PDC_SUMMARY_PREFIX,
+  WA_PURPOSE_CLASSES,
   WA_TEXT_COLUMNS,
   WaPdcError,
   createWaPdcAdapter,
   parseContributionPage,
+  parseExpenditurePage,
   parseFilerRows,
   parseIndividualSums,
   parseSpendingRows,
+  parseSummaryRows,
   spendingCampaignOf,
   sumSelect,
   waPdcC6DocumentUrl,
@@ -52,7 +63,15 @@ import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
 import { windowsFor } from './scope.ts';
-import type { LinksFileEntry, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines, statePurposeOf } from './spending.ts';
+import type {
+  LinksFileEntry,
+  StateExpenditureRow,
+  StateExpenditureTotal,
+  StateFiler,
+  StateScopeEntry,
+  StateWindow,
+} from './types.ts';
 
 const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'wa');
 const NOW = new Date('2026-12-13T12:00:00.000Z');
@@ -79,7 +98,13 @@ function fixtureRows(name: string): Row[] {
   return JSON.parse(fixtureText(name)) as Row[];
 }
 
-function metadataColumns(name: 'metadata-contributions.json' | 'metadata-ie.json'): string[] {
+function metadataColumns(
+  name:
+    | 'metadata-contributions.json'
+    | 'metadata-ie.json'
+    | 'metadata-expenditures.json'
+    | 'metadata-summary.json',
+): string[] {
   return (JSON.parse(fixtureText(name)) as { columns: string[] }).columns;
 }
 
@@ -165,13 +190,35 @@ const SELECT_SUMS = sumSelect(WA_TEXT_COLUMNS).join(',');
 const SELECT_SUMS_NO_TEXT = sumSelect({ employer: null, occupation: null }).join(',');
 const SELECT_IE =
   'id,report_number,report_type,report_date,election_year,sponsor_name,candidate_committee_id,candidate_filer_id,portion_of_amount,for_or_against';
+const SELECT_EXPENDITURES =
+  'id,origin,report_number,committee_id,amount,itemized_or_non_itemized,expenditure_date,code,description,recipient_name,recipient_zip';
+const SELECT_SUMMARY = 'id,committee_id,election_year,filing_type,expenditures_amount,updated_at';
 
 function select(url: URL): string | null {
   return url.searchParams.get('$select');
 }
 
-function metadataRoute(overrides: { contributions?: string[]; ie?: string[] } = {}): Route {
+function metadataRoute(
+  overrides: {
+    contributions?: string[];
+    ie?: string[];
+    expenditures?: string[];
+    summary?: string[];
+  } = {},
+): Route {
   return (url) => {
+    for (const [datasetId, name, columns] of [
+      ['tijg-9zyp', 'metadata-expenditures.json', overrides.expenditures],
+      ['3h9x-7bvm', 'metadata-summary.json', overrides.summary],
+    ] as const) {
+      if (url.href === WA_PDC_METADATA(datasetId)) {
+        return {
+          body: JSON.stringify({
+            columns: (columns ?? metadataColumns(name)).map((fieldName) => ({ fieldName })),
+          }),
+        };
+      }
+    }
     if (url.href === WA_PDC_METADATA('kv7h-kjye')) {
       return {
         body: JSON.stringify({
@@ -200,6 +247,8 @@ function dataRoute(files: {
   org?: string;
   sums?: string;
   ie?: string;
+  expenditures?: string;
+  summary?: string;
   lastModified?: string;
 }): Route {
   const bySelect: Readonly<Record<string, string | undefined>> = {
@@ -208,6 +257,8 @@ function dataRoute(files: {
     [SELECT_SUMS]: files.sums ?? fixtureText('individual-sums.json'),
     [SELECT_SUMS_NO_TEXT]: files.sums ?? fixtureText('individual-sums.json'),
     [SELECT_IE]: files.ie ?? fixtureText('ie.json'),
+    [SELECT_EXPENDITURES]: files.expenditures ?? fixtureText('expenditures.json'),
+    [SELECT_SUMMARY]: files.summary ?? fixtureText('summary.json'),
   };
   return (url) => {
     const chosen = bySelect[select(url) ?? ''];
@@ -220,6 +271,8 @@ const RECORDED: () => Promise<RecordedFields> = () =>
   Promise.resolve({
     'wa-pdc-contributions': metadataColumns('metadata-contributions.json'),
     'wa-pdc-ie': metadataColumns('metadata-ie.json'),
+    'wa-pdc-expenditures': metadataColumns('metadata-expenditures.json'),
+    'wa-pdc-summary': metadataColumns('metadata-summary.json'),
   });
 
 function context(fetcher: Fetcher, bucket: MemoryBucket = createMemoryBucket()): RunContext {
@@ -1121,7 +1174,12 @@ describe('the wa-pdc registry entry', () => {
     expect(waPdcEntry.id).toBe('wa-pdc');
     expect(waPdcEntry.state).toBe('WA');
     expect(waPdcEntry.profile).toBe(waPdcProfile);
-    expect(waPdcProfile.datasets).toEqual(['wa-pdc-contributions', 'wa-pdc-ie']);
+    expect(waPdcProfile.datasets).toEqual([
+      'wa-pdc-contributions',
+      'wa-pdc-ie',
+      'wa-pdc-expenditures',
+      'wa-pdc-summary',
+    ]);
     expect(waPdcEntry.create(unclassifiedStateClassifier())).not.toBe(
       waPdcEntry.create(unclassifiedStateClassifier()),
     );
@@ -1146,8 +1204,14 @@ describe('the wa-pdc registry entry', () => {
     expect(names.filter((name) => name.startsWith('zz-'))).toEqual([]);
     const sidecars = names.filter((name) => name.endsWith('.meta.json'));
     const files = names.filter((name) => !name.endsWith('.meta.json'));
-    expect(sidecars).toHaveLength(9);
-    expect(files).toHaveLength(9);
+    expect(sidecars).toHaveLength(15);
+    expect(files).toHaveLength(15);
+    const redactedCopies = new Set([
+      'contributions-full.json',
+      'ie-full.json',
+      'expenditures.json',
+      'expenditures-full.json',
+    ]);
     const allowed = new Set([
       'url',
       'fetchedAt',
@@ -1169,7 +1233,7 @@ describe('the wa-pdc registry entry', () => {
       const redacted = (meta.transformations ?? []).filter((entry) =>
         entry.startsWith('redacted: '),
       );
-      if (name === 'contributions-full.json' || name === 'ie-full.json') {
+      if (redactedCopies.has(name)) {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.originalSha256).not.toBe(meta.sha256);
         expect(redacted).toHaveLength(1);
@@ -1177,5 +1241,473 @@ describe('the wa-pdc registry entry', () => {
         expect(redacted).toEqual([]);
       }
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Expenditures and the campaign summaries' expenditure totals (PIPE-money-state step 4b)
+
+/** The committees of the saved expenditure sample, ascending. */
+const EXPENDITURE_COMMITTEES = ['26387', '31714', '31793'];
+
+/** True for a saved row the adapter keeps: itemised, and not a total of small expenditures. */
+function itemisedRow(row: Row): boolean {
+  return (
+    row.itemized_or_non_itemized === 'Itemized' &&
+    row.origin !== 'A/LE50' &&
+    !WA_NOT_ITEMISED_LABEL.test(typeof row.recipient_name === 'string' ? row.recipient_name : '')
+  );
+}
+
+/** The filed cents of the saved itemised rows of one committee, summed from the file itself. */
+function savedItemisedCents(committee: string): number {
+  return fixtureRows('expenditures.json')
+    .filter((row) => row.committee_id === committee && itemisedRow(row))
+    .reduce((sum, row) => sum + parseCents(str(row, 'amount')), 0);
+}
+
+function summaryWith(change: (row: Row) => Row): string {
+  return JSON.stringify(fixtureRows('summary.json').map(change));
+}
+
+async function readExpenditures(
+  files: { expenditures?: string; summary?: string; lastModified?: string } = {},
+): Promise<{
+  rows: StateExpenditureRow[];
+  totals: StateExpenditureTotal[];
+  fetcher: FakeFetcher;
+  adapter: ReturnType<typeof createWaPdcAdapter>;
+}> {
+  const fetcher = fakeFetcher([metadataRoute(), dataRoute(files)]);
+  const adapter = createWaPdcAdapter({ recordedFields: RECORDED });
+  const ctx = context(fetcher);
+  const rows = await collect(adapter.expenditures(ctx, window(EXPENDITURE_COMMITTEES)));
+  const totals = await collect(adapter.expenditureTotals(ctx, window(EXPENDITURE_COMMITTEES)));
+  return { rows, totals, fetcher, adapter };
+}
+
+function buildLines(rows: StateExpenditureRow[], totals: StateExpenditureTotal[]) {
+  return buildStateSpendingLines({
+    scope: 'WA',
+    profile: waPdcProfile,
+    stateSiteUrl: waScope().state_site_url,
+    reads: [{ window: window(EXPENDITURE_COMMITTEES), rows, totals }],
+    purposeMap: NO_PURPOSE_MAP,
+    now: NOW.toISOString(),
+  });
+}
+
+describe('the wa-pdc expenditures', () => {
+  it('the expenditure query selects no recipient address column; the name and ZIP code go to the run’s count only', async () => {
+    const { rows, fetcher } = await readExpenditures();
+    const urls = fetcher.urls.map((url) => new URL(url));
+    expect(urls.filter((url) => url.pathname.startsWith('/api/views/')).map((u) => u.href)).toEqual(
+      [WA_PDC_METADATA('tijg-9zyp'), WA_PDC_METADATA('3h9x-7bvm')],
+    );
+    const data = urls.filter((url) => url.pathname.startsWith('/resource/'));
+    expect(data.map((url) => `${url.origin}${url.pathname}`)).toEqual([
+      WA_PDC_EXPENDITURES,
+      WA_PDC_SUMMARY,
+    ]);
+    const [expenditures, summary] = data;
+    expect(select(expenditures ?? new URL(WA_PDC_EXPENDITURES))).toBe(SELECT_EXPENDITURES);
+    expect(EXPENDITURE_SELECT.join(',')).toBe(SELECT_EXPENDITURES);
+    expect(select(summary ?? new URL(WA_PDC_SUMMARY))).toBe(SELECT_SUMMARY);
+    expect(SUMMARY_SELECT.join(',')).toBe(SELECT_SUMMARY);
+    for (const url of data) {
+      const list = select(url) ?? '';
+      expect(list).not.toMatch(/address|city|state|location|phone|email|payee|creditor|\*/);
+      // The only recipient columns are the name and ZIP code of the in-memory payee count.
+      expect(list.split(',').filter((column) => column.startsWith('recipient_'))).toEqual(
+        url.pathname.includes('tijg-9zyp') ? ['recipient_name', 'recipient_zip'] : [],
+      );
+    }
+    expect(expenditures?.searchParams.get('$where')).toBe(
+      "election_year=2024 AND committee_id in('26387','31714','31793')",
+    );
+    expect(summary?.searchParams.get('$where')).toBe(
+      "election_year=2024 AND filer_type='CA' AND committee_id in(26387,31714,31793)",
+    );
+    // The state files no payee entity type: no row carries one and the profile names none.
+    expect(rows.every((row) => row.payeeEntityCode === null)).toBe(true);
+    expect(waPdcProfile.payeeEntityClasses).toBeUndefined();
+  });
+
+  it('a full saved row loses its address, city, state, location, payee and creditor at parse', () => {
+    const full = fixtureRows('expenditures-full.json');
+    expect(full.some((row) => typeof row.recipient_address === 'string')).toBe(true);
+    const { expenditures } = parseExpenditurePage(full);
+    expect(expenditures.length).toBeGreaterThan(0);
+    const out = JSON.stringify(expenditures);
+    expect(out).not.toMatch(STREET_ADDRESS);
+    expect(out).not.toContain('123 Fixture St');
+    expect(out).not.toContain('Testville');
+    for (const row of expenditures) {
+      expect(Object.keys(row).sort()).toEqual([
+        'amountCents',
+        'date',
+        'filerId',
+        'payeeEntityCode',
+        'payeeName',
+        'payeeZip',
+        'purposeCode',
+        'purposeText',
+        'reportId',
+      ]);
+    }
+    // A body built here with a real-looking address in every recipient column drops all of it.
+    const body = [
+      {
+        ...full[0],
+        recipient_address: '742 Evergreen Terrace',
+        recipient_city: 'Olympia',
+        recipient_state: 'WA',
+        payee: 'Fixture Person',
+        creditor: 'Fixture Person',
+      },
+    ];
+    const parsed = JSON.stringify(parseExpenditurePage(body).expenditures);
+    expect(parsed).not.toMatch(STREET_ADDRESS);
+    expect(parsed).not.toContain('Olympia');
+  });
+
+  it('PDC codes map to purposes and an unknown code is not_categorised', () => {
+    const filed = fixtureRows('expenditure-codes.json')
+      .map((row) => (typeof row.code === 'string' ? row.code.trim() : null))
+      .filter((code): code is string => code !== null);
+    expect(filed.length).toBeGreaterThan(30);
+    // Every code the capture holds is listed, by code only.
+    expect(filed.filter((code) => !(code in WA_PURPOSE_CLASSES))).toEqual([]);
+    for (const purpose of Object.values(WA_PURPOSE_CLASSES)) {
+      expect(SPENDING_PURPOSES).toContain(purpose);
+    }
+    const decide = (purposeCode: string | null, lookup = NO_PURPOSE_MAP) =>
+      statePurposeOf({ purposeCode, purposeText: 'Fixture' }, waPdcProfile.purposeClasses, lookup);
+    expect(decide('Digital advertising')).toEqual({
+      purpose: 'advertising',
+      basis: 'filed_code',
+      unknownCode: false,
+    });
+    expect(decide('Wages, salaries, benefits, payroll taxes').purpose).toBe('administrative');
+    expect(decide('Contribution Refunds').purpose).toBe('refunds');
+    expect(decide('Transfer to surplus funds account').purpose).toBe('transfers');
+    // A code that fits no one category places nothing, so the reviewed map may still place it.
+    expect(decide('Other')).toEqual({
+      purpose: 'not_categorised',
+      basis: 'none',
+      unknownCode: false,
+    });
+    expect(decide('Other', () => 'events')).toEqual({
+      purpose: 'events',
+      basis: 'purpose_map',
+      unknownCode: false,
+    });
+    // A code the PDC does not file is unknown and counted; no code at all is not.
+    expect(decide('Fixture code')).toEqual({
+      purpose: 'not_categorised',
+      basis: 'none',
+      unknownCode: true,
+    });
+    expect(decide(null)).toEqual({ purpose: 'not_categorised', basis: 'none', unknownCode: false });
+    // A code filed with a trailing space is read without it.
+    const spaced = fixtureRows('expenditures.json').find((row) => row.code === 'Other advertising');
+    const parsed = parseExpenditurePage([{ ...spaced, code: 'Other advertising ' }]).expenditures;
+    expect(parsed[0]?.purposeCode).toBe('Other advertising');
+    expect(decide(parsed[0]?.purposeCode ?? null).purpose).toBe('advertising');
+  });
+
+  it('itemised rows are kept as filed; small-expense totals, non-itemised and repeated rows are counted, not kept', async () => {
+    const saved = fixtureRows('expenditures.json');
+    const { rows, adapter } = await readExpenditures();
+    expect(rows).toHaveLength(saved.filter(itemisedRow).length);
+    expect(rows.length).toBeLessThan(saved.length);
+    expect(adapter.report().rowsDropped).toContainEqual({
+      reason: 'expenditure_not_itemised',
+      count: saved.length - rows.length,
+    });
+    // A small-expenses total flagged Itemized under A/GT50 is still no itemised expenditure.
+    expect(
+      saved.some((row) => row.itemized_or_non_itemized === 'Itemized' && !itemisedRow(row)),
+    ).toBe(true);
+    // The negative correction is kept with its sign, the in-kind row with its code.
+    expect(rows.some((row) => row.amountCents < 0)).toBe(true);
+    expect(rows.some((row) => row.purposeCode === 'Inkind contribution')).toBe(true);
+    for (const row of rows) {
+      expect(row.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Number.isSafeInteger(row.amountCents)).toBe(true);
+      expect(waPdcProfile.reportUrl(row.reportId, row.filerId)).toBe(waPdcReportUrl(row.reportId));
+    }
+    // Each row (origin and id) once, across pages.
+    const seen = new Set<string>();
+    const first = parseExpenditurePage(saved, seen);
+    const again = parseExpenditurePage(saved, seen);
+    expect(first.expenditures).toHaveLength(rows.length);
+    expect(again.expenditures).toEqual([]);
+    expect(again.dropped['expenditure_repeated']).toBe(rows.length);
+    expect(WA_NOT_ITEMISED_LABEL.test('EXPENSES OF $50 OR LESS')).toBe(true);
+    expect(WA_NOT_ITEMISED_LABEL.test('Expenses of $200.00 or less')).toBe(true);
+    expect(WA_NOT_ITEMISED_LABEL.test('EXPENSES OF THE FIXTURE CAMPAIGN')).toBe(false);
+  });
+
+  it('a malformed page is dropped row by row; an unreadable date or amount withholds the filer’s second source', () => {
+    const base = fixtureRows('expenditures.json').find((row) => itemisedRow(row));
+    if (base === undefined) throw new Error('no itemised row');
+    const malformed = parseExpenditurePage([
+      null,
+      'not a row',
+      {},
+      { ...base, committee_id: "1') OR (1=1" },
+      { ...base, report_number: 'R-1' },
+      { ...base, id: null },
+    ]);
+    expect(malformed.expenditures).toEqual([]);
+    expect(malformed.dropped).toEqual({ row_invalid: 6 });
+
+    const filer = str(base, 'committee_id');
+    const unreadable = parseExpenditurePage([
+      { ...base, id: 'FIXTURE-901', amount: '12.345' },
+      { ...base, id: 'FIXTURE-902', expenditure_date: '2024-02-30T00:00:00.000' },
+    ]);
+    expect(unreadable.dropped).toEqual({ expenditure_unreadable: 2 });
+    expect(
+      unreadable.expenditures.map((row) => [row.date === '', Number.isNaN(row.amountCents)]),
+    ).toEqual([
+      [false, true],
+      [true, false],
+    ]);
+    const rows = parseExpenditurePage(fixtureRows('expenditures.json')).expenditures;
+    const totals = parseSummaryRows(fixtureRows('summary.json')).totals;
+    const clean = buildLines(rows, totals);
+    expect(
+      clean.lines
+        .filter((line) => line.state_filer_id === filer)
+        .every((line) => line.second_source_cents !== null),
+    ).toBe(true);
+    const withheld = buildLines([...rows, ...unreadable.expenditures], totals);
+    const lines = withheld.lines.filter((line) => line.state_filer_id === filer);
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((line) => line.totals_agreement === 'no_second_source')).toBe(true);
+    expect(withheld.report.rows.unreadable).toBe(2);
+  });
+
+  it('summary totals give agreement', async () => {
+    const scope = waScope();
+    const { rows, totals } = await readExpenditures();
+    const saved = fixtureRows('summary.json');
+    expect(totals).toEqual(
+      [...saved]
+        .sort((a, b) => (str(a, 'committee_id') < str(b, 'committee_id') ? -1 : 1))
+        .map((row) => ({
+          filerId: str(row, 'committee_id'),
+          reportId: `${WA_PDC_SUMMARY_PREFIX}${str(row, 'id')}`,
+          periodTo: str(row, 'updated_at').slice(0, 10),
+          totalCents: parseCents(str(row, 'expenditures_amount')),
+        })),
+    );
+    const out = buildLines(rows, totals);
+    expect(out.lines.length).toBeGreaterThan(0);
+    for (const line of out.lines) {
+      expect(BMoneySpendingLineSchema.safeParse(line).success).toBe(true);
+      const committee = line.state_filer_id ?? '';
+      const summary = totals.find((total) => total.filerId === committee);
+      // The cut sample itemises far less than the summary: itemised below it agrees, and the
+      // difference is the part not itemised.
+      expect(line.filer_itemised_cents).toBe(savedItemisedCents(committee));
+      expect(line.second_source_cents).toBe(summary?.totalCents);
+      expect(line.totals_agreement).toBe('agrees');
+      // A summary covers the whole campaign and is no report: it links to the state's site.
+      expect(line.second_source_url).toBe(scope.state_site_url);
+      expect(line.source_url).toMatch(
+        /^https:\/\/my\.pdc\.wa\.gov\/public\/registrations\/campaign-finance-report\/\d+$/,
+      );
+      expect(hostAllowed(line.source_url, scope.official_hosts)).toBe(true);
+    }
+    expect(waPdcProfile.reportUrl(`${WA_PDC_SUMMARY_PREFIX}ca-2024-1`, '31714')).toBeNull();
+    expect(out.queue).toEqual([]);
+    // No payee is named: the state files no entity type, so every payee is an individual.
+    expect(out.payees).toEqual([]);
+    expect(JSON.stringify(out)).not.toContain('Fixture Person');
+
+    // A summary below the itemised payments by more than 0.1% is a conflict, stored and queued.
+    const low = await readExpenditures({
+      summary: summaryWith((row) =>
+        row.committee_id === '31714' ? { ...row, expenditures_amount: '1.00' } : row,
+      ),
+    });
+    const conflict = buildLines(low.rows, low.totals);
+    const of31714 = conflict.lines.filter((line) => line.state_filer_id === '31714');
+    expect(of31714.length).toBeGreaterThan(0);
+    expect(of31714.every((line) => line.totals_agreement === 'conflict')).toBe(true);
+    expect(of31714.every((line) => line.second_source_cents === 100)).toBe(true);
+    expect(conflict.queue.map((item) => [item.filerId, item.secondSourceCents])).toEqual([
+      ['31714', 100],
+    ]);
+    expect(
+      conflict.lines
+        .filter((line) => line.state_filer_id !== '31714')
+        .every((line) => line.totals_agreement === 'agrees'),
+    ).toBe(true);
+
+    // A summary equal to the itemised payments agrees.
+    const exact = await readExpenditures({
+      summary: summaryWith((row) =>
+        row.committee_id === '31714'
+          ? { ...row, expenditures_amount: (savedItemisedCents('31714') / 100).toFixed(2) }
+          : row,
+      ),
+    });
+    expect(
+      buildLines(exact.rows, exact.totals)
+        .lines.filter((line) => line.state_filer_id === '31714')
+        .every((line) => line.totals_agreement === 'agrees'),
+    ).toBe(true);
+
+    // A mixed or paper filer's summary is no total: no second source, never zero.
+    const mixed = await readExpenditures({
+      summary: summaryWith((row) =>
+        row.committee_id === '26387' ? { ...row, filing_type: 'Mixed' } : row,
+      ),
+    });
+    expect(mixed.totals.map((total) => total.filerId)).toEqual(['31714', '31793']);
+    expect(mixed.adapter.report().rowsDropped).toContainEqual({
+      reason: 'summary_not_electronic',
+      count: 1,
+    });
+    const lines26387 = buildLines(mixed.rows, mixed.totals).lines.filter(
+      (line) => line.state_filer_id === '26387',
+    );
+    expect(lines26387.length).toBeGreaterThan(0);
+    for (const line of lines26387) {
+      expect(line.totals_agreement).toBe('no_second_source');
+      expect(line.second_source_cents).toBeNull();
+      expect(line.second_source_url).toBeNull();
+    }
+  });
+
+  it('a campaign summary with no total, two rows or an unreadable value gives no total', () => {
+    const [a, b, c] = fixtureRows('summary.json');
+    if (a === undefined || b === undefined || c === undefined) throw new Error('three summaries');
+    const parsed = parseSummaryRows([
+      { ...a, expenditures_amount: null },
+      { ...b, filing_type: 'Paper' },
+      { ...c, filing_type: null },
+      { ...a, id: 'ca-2024-fixture-1', committee_id: '90001' },
+      { ...a, id: 'ca-2024-fixture-2', committee_id: '90001' },
+      { ...a, committee_id: '90002', expenditures_amount: '12.345' },
+      { ...a, committee_id: '90003', updated_at: 'not a date' },
+      { ...a, committee_id: 'x' },
+    ]);
+    expect(parsed.dropped).toEqual({
+      summary_total_missing: 1,
+      summary_not_electronic: 2,
+      summary_ambiguous: 2,
+      summary_unreadable: 2,
+      row_invalid: 1,
+    });
+    expect(parsed.totals.map((total) => total.filerId)).toEqual(['90002', '90003']);
+    expect(Number.isNaN(parsed.totals[0]?.totalCents)).toBe(true);
+    expect(parsed.totals[1]?.periodTo).toBe('');
+  });
+
+  it('the expenditure datasets are field-checked before their first query, and only then', async () => {
+    // Reading filers never asks for the expenditure datasets' metadata.
+    const fetcher = fakeFetcher([metadataRoute(), dataRoute({})]);
+    await collect(createWaPdcAdapter({ recordedFields: RECORDED }).filers(context(fetcher)));
+    expect(
+      fetcher.urls.some((url) => url.includes('tijg-9zyp') || url.includes('3h9x-7bvm')),
+    ).toBe(false);
+
+    const noZip = metadataColumns('metadata-expenditures.json').filter(
+      (column) => column !== 'recipient_zip',
+    );
+    const failing = fakeFetcher([metadataRoute({ expenditures: noZip }), dataRoute({})]);
+    await expect(
+      collect(
+        createWaPdcAdapter({ recordedFields: RECORDED }).expenditures(
+          context(failing),
+          window(EXPENDITURE_COMMITTEES),
+        ),
+      ),
+    ).rejects.toMatchObject({ datasetId: 'tijg-9zyp', column: 'recipient_zip' });
+    expect(failing.urls.every((url) => new URL(url).pathname.startsWith('/api/views/'))).toBe(true);
+
+    const unlisted = createWaPdcAdapter({
+      recordedFields: async () => ({
+        ...(await RECORDED()),
+        'wa-pdc-summary': metadataColumns('metadata-summary.json').filter(
+          (column) => column !== 'expenditures_amount',
+        ),
+      }),
+    });
+    await expect(
+      collect(
+        unlisted.expenditureTotals(
+          context(fakeFetcher([metadataRoute(), dataRoute({})])),
+          window(EXPENDITURE_COMMITTEES),
+        ),
+      ),
+    ).rejects.toMatchObject({ datasetId: '3h9x-7bvm', column: 'expenditures_amount' });
+
+    // Entries not yet in the register are checked against the metadata and noted.
+    const unrecorded = createWaPdcAdapter({
+      recordedFields: () =>
+        Promise.resolve({
+          'wa-pdc-contributions': metadataColumns('metadata-contributions.json'),
+          'wa-pdc-ie': metadataColumns('metadata-ie.json'),
+        }),
+    });
+    const rows = await collect(
+      unrecorded.expenditures(
+        context(fakeFetcher([metadataRoute(), dataRoute({})])),
+        window(EXPENDITURE_COMMITTEES),
+      ),
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    expect(unrecorded.report().rowsDropped).toContainEqual({
+      reason: 'fields_unrecorded',
+      count: 2,
+    });
+  });
+
+  it('a window whose rule is not latest_campaign, or a committee id that is not 1 to 12 digits, never reaches a data query', async () => {
+    const fetcher = fakeFetcher([metadataRoute(), dataRoute({})]);
+    const adapter = createWaPdcAdapter({ recordedFields: RECORDED });
+    for (const rule of ['two_year_dated', 'election_cycle_by_chamber'] as const) {
+      await expect(
+        collect(adapter.expenditures(context(fetcher), window(EXPENDITURE_COMMITTEES, rule))),
+      ).rejects.toMatchObject({ reason: 'window_rule_unsupported' });
+      await expect(
+        collect(adapter.expenditureTotals(context(fetcher), window(EXPENDITURE_COMMITTEES, rule))),
+      ).rejects.toMatchObject({ reason: 'window_rule_unsupported' });
+    }
+    expect(fetcher.urls).toEqual([]);
+    await expect(
+      collect(adapter.expenditures(context(fetcher), window(["1') OR (1=1"]))),
+    ).rejects.toMatchObject({ reason: 'filer_id_invalid' });
+    await expect(
+      collect(adapter.expenditureTotals(context(fetcher), window(['1) OR (1=1']))),
+    ).rejects.toMatchObject({ reason: 'filer_id_invalid' });
+    expect(fetcher.urls.some((url) => url.includes('/resource/'))).toBe(false);
+  });
+
+  it('the report names the expenditure datasets once they are read, with their editions', async () => {
+    const { adapter, fetcher } = await readExpenditures({
+      lastModified: 'Tue, 10 Dec 2026 08:00:00 GMT',
+    });
+    expect(adapter.report().datasets).toEqual({
+      'wa-pdc-contributions': {
+        edition: TODAY,
+        downloaded_on: TODAY,
+        source_url: WA_PDC_CONTRIBUTIONS,
+      },
+      'wa-pdc-expenditures': {
+        edition: '2026-12-10',
+        downloaded_on: TODAY,
+        source_url: WA_PDC_EXPENDITURES,
+      },
+      'wa-pdc-summary': { edition: '2026-12-10', downloaded_on: TODAY, source_url: WA_PDC_SUMMARY },
+    });
+    expect(adapter.report().requests).toBe(fetcher.urls.length);
+    expect(fetcher.fetchCalls + fetcher.downloadCalls).toBe(0);
   });
 });
