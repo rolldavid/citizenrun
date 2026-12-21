@@ -1,0 +1,10 @@
+{
+  "url": "https://data.sf.gov/resource/pitq-e56w.json?%24select=filer_nid%2Cfiling_id_number%2Cform_type%2Ctransaction_date%2Ctransaction_amount_1%2Centity_code%2Ctransaction_type%2Cmemo_code%2Ctransaction_last_name&%24where=filer_type%3D%27Candidate+or+Officeholder%27+AND+filer_nid+in%28%27155348970%27%2C%27158558556%27%2C%27176729422%27%2C%27211430184%27%29+AND+form_type+in%28%27A%27%2C%27C%27%29+AND+transaction_date+between+%272019-01-01T00%3A00%3A00.000%27+and+%272020-12-31T23%3A59%3A59.999%27+AND+entity_code+in%28%27COM%27%2C%27OTH%27%2C%27PTY%27%2C%27SCC%27%29+AND+transaction_first_name+IS+NULL&%24order=filer_nid%2Cfiling_id_number%2Ctransaction_date%2Ctransaction_amount_1&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T20:27:54.385Z",
+  "sha256": "8b889c73892b6de51943052d4ed03dc3ae64588a899151b65af25692aa280524",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "3a74219e138d110bd9ac88012deb7d38066e05e6f878652374a36dd90ccf2184",
+  "transformations": [
+    "cut to 20 of 32 rows: each committee's first contribution, the first transfer, memo entry and returned contribution, then contributions"
+  ]
+}
