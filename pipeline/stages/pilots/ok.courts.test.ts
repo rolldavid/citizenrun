@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { okRules } from '@citizenrun/rules/states/ok';
 import {
   OK_COURT_DISTRICT,
   OK_COURT_RETENTION,
@@ -22,10 +23,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -417,5 +419,356 @@ describe('Oklahoma courts fragment', () => {
     ]);
     // 20 O.S. § 3.1(A)(2): an associate justice's salary.
     expect(justice.pay_annual_cents).toBe(18_561_200);
+  });
+});
+
+// The statute pass of the courts family, on the merged template (every fragment of
+// data/templates/ok) with the state's composed rules, over the same saved units. Every power is
+// quoted from the Constitution or the Oklahoma Statutes as the Legislature publishes them; every
+// expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ok');
+const TITLE = (n: number) =>
+  `https://oklegislature.gov/OK_Statutes/CompleteTitles/os${String(n)}.pdf`;
+const ARTICLE = (a: string) =>
+  `https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc${a}.pdf`;
+
+type PowerRow = [string, number];
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Oklahoma statute pass, court', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: okRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entries of this family's types. */
+  function courtEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((e) => COURT_TYPES.includes(e.office_type));
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = courtEntries().filter((e) => e.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one court entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // Okla. Const. art. IX, § 20: an appeal from a Corporation Commission rate order lies to the
+  // Supreme Court only; 68 O.S. § 2880.1(C): assessment appeals go on from the district court or
+  // the Court of Tax Review to the Supreme Court.
+  const SUPREME_COURT: PowerRow[] = [
+    ['utility-rates', 2],
+    ['assessment-appeals', 2],
+  ];
+  // 21 O.S. § 701.13(A): every death sentence is reviewed by the Court of Criminal Appeals.
+  const CRIMINAL_APPEALS: PowerRow[] = [['bail-and-sentencing', 2]];
+  // 22 O.S. § 1105.2(C): each judicial district's bail schedule; 12 O.S. § 1148.1: forcible entry
+  // and detainer is the district court's; 68 O.S. § 2880.1(A): appeals from the county board of
+  // equalization. 20 O.S. § 91.3: "district judges" includes associate district judges.
+  const DISTRICT_COURT: PowerRow[] = [
+    ['bail-and-sentencing', 3],
+    ['housing-court', 3],
+    ['assessment-appeals', 2],
+  ];
+
+  const CASES: [unit: string, title: string, key: string, powers: PowerRow[]][] = [
+    [
+      STATE,
+      'Justice of the Supreme Court, District 1',
+      'supreme-court-justice-district-1',
+      SUPREME_COURT,
+    ],
+    [
+      STATE,
+      'Justice of the Supreme Court, District 9',
+      'supreme-court-justice-district-9',
+      SUPREME_COURT,
+    ],
+    [
+      STATE,
+      'Judge of the Court of Criminal Appeals, District 3',
+      'court-of-criminal-appeals-judge-district-3',
+      CRIMINAL_APPEALS,
+    ],
+    [
+      STATE,
+      'District Judge, District 21, Office 1',
+      'district-judge-district-21-office-1',
+      DISTRICT_COURT,
+    ],
+    [
+      STATE,
+      'District Judge, District 1, Office 1',
+      'district-judge-district-1-office-1',
+      DISTRICT_COURT,
+    ],
+    [
+      OKLAHOMA_COUNTY,
+      'District Judge, District 7, Office 5',
+      'district-judge-district-7-office-5',
+      DISTRICT_COURT,
+    ],
+    [
+      CIMARRON_COUNTY,
+      'Cimarron County Associate District Judge',
+      'associate-district-judge',
+      DISTRICT_COURT,
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      expect(
+        powersOf(unit, title)
+          .map((r) => [r.power_id, r.relevance, r.quote, r.source_url])
+          .sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+    }
+    expect(
+      powersOf(TULSA_COUNTY, 'Tulsa County Associate District Judge')
+        .map((r) => [r.power_id, r.source_url, r.quote])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'assessment-appeals',
+        TITLE(68),
+        'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.',
+      ],
+      [
+        'bail-and-sentencing',
+        TITLE(22),
+        'Every judicial district may, upon the order of the presiding judge for the district, establish a pretrial bail schedule for felony or misdemeanor offenses',
+      ],
+      [
+        'housing-court',
+        TITLE(12),
+        'The district court shall have jurisdiction to try all actions for the forcible entry and detention, or detention only, of real property',
+      ],
+    ]);
+    expect(
+      powersOf(STATE, 'Justice of the Supreme Court, District 4')
+        .map((r) => [r.power_id, r.source_url, r.quote])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'assessment-appeals',
+        TITLE(68),
+        'Either the taxpayer or the county assessor may appeal from the district court or Court of Tax Review to the Supreme Court, as provided for in the Code of Civil Procedure',
+      ],
+      [
+        'utility-rates',
+        ARTICLE('9'),
+        'An appeal from an order of the Corporation Commission affecting the rates, charges, services, practices, rules or regulations of public utilities, or public service corporations, shall be to the Supreme Court only',
+      ],
+    ]);
+    expect(
+      powersOf(STATE, 'Judge of the Court of Criminal Appeals, District 5').map((r) => [
+        r.power_id,
+        r.source_url,
+        r.quote,
+      ]),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        TITLE(21),
+        'Whenever the death penalty is imposed, and upon the judgment becoming final in the trial court, the sentence shall be reviewed on the record by the Oklahoma Court of Criminal Appeals.',
+      ],
+    ]);
+    // Every entry of a court in the fragment carries the same grants, quoted the same (the merged
+    // run keeps only the courts of its saved units).
+    const groups: [match: (e: OfficeEntry) => boolean, count: number, first: string][] = [
+      [(e) => e.key.startsWith('supreme-court-justice-'), 9, 'supreme-court-justice-district-1'],
+      [
+        (e) => e.key.startsWith('court-of-criminal-appeals-judge-'),
+        5,
+        'court-of-criminal-appeals-judge-district-1',
+      ],
+      // 50 district judges on unions, 12 of one-county districts and the associate district judge.
+      [(e) => e.office_type === 'trial-judge', 63, 'associate-district-judge'],
+    ];
+    for (const [match, count, first] of groups) {
+      const entries = familyEntries().filter(match);
+      expect(entries, first).toHaveLength(count);
+      for (const entry of entries) {
+        expect(entry.powers, entry.key).toEqual(
+          familyEntries().find((e) => e.key === first)?.powers,
+        );
+      }
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The trial judges' list holds the type's two defaults, now quoted (housing raised to 3: the
+    // district court alone tries forcible entry and detainer, 12 O.S. §§ 1148.1, 1148.7), and one
+    // grant the type has no default for.
+    expect([...(defaults.get('trial-judge') ?? [])].sort(byPower)).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    // The Court of Civil Appeals decides the cases the Supreme Court assigns it (20 O.S. § 30.1):
+    // the type has no default and no section read grants a power of the list, so no rows.
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    const civil = courtEntries().filter((e) => e.key.startsWith('court-of-civil-appeals-judge-'));
+    expect(civil).toHaveLength(12);
+    for (const entry of civil) {
+      expect(entry.powers, entry.key).toEqual([]);
+    }
+    for (const title of [
+      'Judge of the Court of Civil Appeals, District 1, Office 1',
+      'Judge of the Court of Civil Appeals, District 6, Office 2',
+    ]) {
+      expect(powersOf(STATE, title), title).toEqual([]);
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Cleveland County (40027) lies in District No. 21 with Garvin and McClain (20 O.S. § 92.22);
+    // Tulsa County (40143) in District No. 14 with Pawnee (§ 92.15a).
+    const sets = merged.template.template.county_sets;
+    expect(sets.find((s) => s.id === 'court-district-21')?.counties).toContain('40027');
+    expect(sets.find((s) => s.id === 'court-district-14')?.counties).toContain('40143');
+    const view = (title: string) => {
+      const o = mergedOffice(STATE, title);
+      return [o.office_type_id, o.seats, o.term_years, o.partisan, o.district_key];
+    };
+    expect(view('District Judge, District 21, Office 3')).toEqual([
+      'trial-judge',
+      1,
+      4,
+      false,
+      'county_union:OK:court-district-21',
+    ]);
+    expect(view('District Judge, District 14, Office 1')).toEqual([
+      'trial-judge',
+      1,
+      4,
+      false,
+      'county_union:OK:court-district-14',
+    ]);
+    const district = merged.expand.districts.filter(
+      (d) => d.source_key === 'county_union:OK:court-district-21',
+    );
+    expect(district.map((d) => [d.name, d.geometry_quality])).toEqual([
+      ['District Court Judicial District No. 21', 'exact'],
+    ]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // District No. 7 is Oklahoma County alone (20 O.S. § 92.8a); every county elects an associate
+    // district judge (Const. art. VII, § 8(g)).
+    const view = (unit: string, title: string) => {
+      const o = mergedOffice(unit, title);
+      return [o.office_type_id, o.seats, o.term_years, o.district_key];
+    };
+    expect(view(OKLAHOMA_COUNTY, 'District Judge, District 7, Office 13')).toEqual([
+      'trial-judge',
+      1,
+      4,
+      'tiger:county:40109',
+    ]);
+    for (const [unit, county, geoid] of COUNTIES) {
+      expect(view(unit, `${county} Associate District Judge`), county).toEqual([
+        'trial-judge',
+        1,
+        4,
+        `tiger:county:${geoid}`,
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Every court's term begins on the second Monday of January after the election: Const. art.
+    // VII, § 2 (the Supreme Court), art. VII-B, § 5 (a retained judge), 20 O.S. § 30.15(B) (the
+    // Court of Civil Appeals), art. VII, § 8(f) with the 2024 Terms of Office (the district courts).
+    const rule = { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 };
+    expect(familyEntries()).toHaveLength(89);
+    for (const entry of familyEntries()) {
+      expect(entry.term_start?.value, entry.key).toEqual(rule);
+    }
+    const cited = (key: string) => {
+      const start = mergedEntry(key).term_start;
+      return [start?.citation, start?.source_url];
+    };
+    expect(cited('court-of-criminal-appeals-judge-district-2')).toEqual([
+      'Okla. Const. art. VII-B, § 5',
+      ARTICLE('7B'),
+    ]);
+    expect(cited('court-of-civil-appeals-judge-district-3-office-2')).toEqual([
+      '20 O.S. § 30.15(B)',
+      TITLE(20),
+    ]);
+    // A justice retained on 3 November 2026 and a district judge elected that day take office on
+    // Monday 11 January 2027; a Court of Civil Appeals judge retained on 7 November 2028, on Monday
+    // 8 January 2029.
+    for (const key of ['supreme-court-justice-district-1', 'district-judge-district-21-office-1']) {
+      const start = mergedEntry(key).term_start?.value;
+      expect(start === undefined ? null : termStartDate(start, 2026), key).toBe('2027-01-11');
+    }
+    const civil = mergedEntry('court-of-civil-appeals-judge-district-1-office-1').term_start?.value;
+    expect(civil === undefined ? null : termStartDate(civil, 2028)).toBe('2029-01-08');
+  });
+
+  it('appellate judges stand only for retention, in anchored years', () => {
+    // Const. art. VII-B, § 2: the voters of the state answer whether each judge is retained; the
+    // 2024 Terms of Office anchor each seat's year.
+    const appellate = officesOf(merged, STATE).filter(
+      (o) => o.office_type_id === 'state-appellate-judge',
+    );
+    expect(appellate).toHaveLength(26);
+    for (const office of appellate) {
+      for (const election of electionsOf(merged, office.slug)) {
+        expect([election.kind, election.party], office.title).toEqual(['retention', null]);
+      }
+    }
+    const dates = (title: string) =>
+      electionsOf(merged, mergedOffice(STATE, title).slug).map((e) => [e.election_date, e.kind]);
+    expect(dates('Justice of the Supreme Court, District 1')).toEqual([
+      ['2026-11-03', 'retention'],
+    ]);
+    expect(dates('Justice of the Supreme Court, District 2')).toEqual([
+      ['2028-11-07', 'retention'],
+    ]);
+    expect(dates('Justice of the Supreme Court, District 3')).toEqual([]);
+    for (const entry of familyEntries()) {
+      if (entry.office_type === 'trial-judge') {
+        expect(entry.retention, entry.key).toBeNull();
+      }
+    }
   });
 });
