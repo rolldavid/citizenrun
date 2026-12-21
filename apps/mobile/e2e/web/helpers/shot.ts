@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 import { expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
-/** What a shot masks beside the `-live` elements: the CSS selectors of other elements whose look
- *  changes with the date, such as a flag inside a row that is not itself live. */
-export type ShotOptions = { mask?: readonly string[] };
+/** What a shot masks beside the `-live` elements: other elements whose look changes with the date,
+ *  such as a flag inside a row that is not itself live, by CSS selector or by locator. */
+export type ShotOptions = { mask?: readonly (string | Locator)[] };
 
 /**
  * Compares the whole page with its baseline once the fonts have loaded. Text that depends on the
@@ -22,7 +22,7 @@ export async function shot(page: Page, name: string, options: ShotOptions = {}):
     fullPage: true,
     mask: [
       page.locator('[data-testid$="-live"]'),
-      ...(options.mask ?? []).map((selector) => page.locator(selector)),
+      ...(options.mask ?? []).map((mask) => (typeof mask === 'string' ? page.locator(mask) : mask)),
     ],
   });
 }

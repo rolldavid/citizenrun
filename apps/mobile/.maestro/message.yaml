@@ -1,0 +1,104 @@
+# TEST-maestro-message: seed account 02 opens Messages from Home and writes in its seed conversation
+# with seed account 03, which answers through the API; the answer arrives while the thread is open.
+# A photo is sent and delivered once processed. A request from an account that never wrote before,
+# sent through the API, is declined on the phone and stays waiting for its sender. Targets are found
+# by id; the system's photo picker is found by its own words.
+appId: ${APP_ID}
+tags:
+  - m07
+  - message
+---
+- runScript: scripts/message-setup.js
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow:
+    file: subflows/sign-in-seed.yaml
+    env:
+      EMAIL: seed_user_02@example.test
+- extendedWaitUntil:
+    visible:
+      id: 'feed.list'
+    timeout: 30000
+- tapOn:
+    id: 'feed.messages-button'
+- extendedWaitUntil:
+    visible:
+      id: 'messages.inbox'
+    timeout: 20000
+- openLink: ${APP_SCHEME}://messages/${output.msg.conversationId}
+# The iOS simulator asks before it opens a link in the app.
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'messages.thread'
+    timeout: 20000
+- tapOn:
+    id: 'messages.composer'
+- inputText: ${output.msg.hello}
+- tapOn:
+    id: 'messages.send'
+- assertVisible:
+    text: ${output.msg.hello}
+# The other member answers through the API; the socket brings it into the open thread.
+- runScript: scripts/message-reply.js
+- extendedWaitUntil:
+    visible:
+      text: ${output.msg.reply}
+    timeout: 5000
+# A photo from the device's library: the system's picker shows the photo just added first.
+- addMedia:
+    - media/photo-1600x2000.jpg
+- tapOn:
+    id: 'messages.attach'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: 'Photo taken.*'
+          index: 0
+      # A picker that takes several items asks to confirm the choice.
+      - tapOn:
+          text: 'Add( \(\d+\))?'
+          optional: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Photo.*'
+          index: 0
+      - tapOn:
+          text: 'Add'
+          optional: true
+- tapOn:
+    id: 'messages.send'
+- extendedWaitUntil:
+    notVisible:
+      text: 'Processing'
+    timeout: 60000
+- runScript: scripts/message-assert-photo.js
+# A request the phone's account declines: it leaves Requests, and its sender still sees it waiting.
+- runScript: scripts/message-request.js
+- openLink: ${APP_SCHEME}://messages/requests
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: '.*A request to decline.*'
+    timeout: 20000
+- tapOn:
+    id: 'messages.row'
+    containsDescendants:
+      - text: '.*A request to decline.*'
+- tapOn:
+    id: 'messages.request-decline'
+- extendedWaitUntil:
+    notVisible:
+      text: '.*A request to decline.*'
+    timeout: 15000
+- runScript: scripts/message-assert-pending.js
