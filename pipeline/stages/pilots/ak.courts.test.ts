@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { akRules } from '@citizenrun/rules/states/ak';
 import { akCourtsPart } from '@citizenrun/rules/states/ak/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
@@ -20,6 +21,7 @@ import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './har
 import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ak', 'courts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ak');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ak', 'courts');
 const TODAY = '2026-12-15';
 const NOW = new Date('2026-12-15T12:00:00.000Z');
@@ -248,5 +250,95 @@ describe('Alaska courts family', () => {
         .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
         .map((t) => [t.track, t.opensOn, t.closesOn.value, t.fee?.value, t.closesTime]),
     ).toEqual([['incumbent', null, '2026-08-01', { kind: 'fixed', cents: 10_000 }, null]]);
+  });
+});
+
+// The statute pass on the merged template (data/templates/ak/, every family's fragment), expanded
+// with the registered module over the same saved state unit. Alaska has no county-level court, no
+// trial court the template can place yet (its judicial districts are bounded by the 1959 election
+// districts, AS 22.10.010, and the trial judges are held) and no court term start that any section
+// read states, so those cases have no subject here.
+describe('Alaska statute pass, court', () => {
+  const SUPREME_COURT = 'Justice of the Alaska Supreme Court';
+  const COURT_OF_APPEALS = 'Judge of the Alaska Court of Appeals';
+  const AS_22_07 =
+    'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100';
+  const CONSTITUTION = 'https://ltgov.alaska.gov/information/alaskas-constitution/';
+  // AS 22.07.020(b), as the Court of Appeals entry writes it.
+  const SENTENCE_APPEALS = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'Except as limited in AS 12.55.120, the court of appeals has jurisdiction to hear appeals of unsuspended sentences of imprisonment exceeding two years for a felony offense or 120 days for a misdemeanor offense imposed by the superior court on the grounds that the sentence is excessive, or a sentence of any length on the grounds that it is too lenient. The court of appeals, in the exercise of this jurisdiction, may modify the sentence as provided by law and the Constitution of the State of Alaska.',
+    source_url: AS_22_07,
+  };
+  // Alaska Const. art. IV, sec. 11.
+  const RETIREMENT = {
+    kind: 'other',
+    value: 'retires at the age of seventy',
+    quote:
+      'Justices and judges shall be retired at the age of seventy except as provided in this article.',
+    source_url: CONSTITUTION,
+  };
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: akRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE_KEY).filter((o) => o.title === title);
+    const [office] = found;
+    if (found.length !== 1 || office === undefined) {
+      throw new Error(`expected one office titled ${title}, found ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The Court of Appeals hears sentence appeals and may modify the sentence the trial court
+    // imposed: a power it holds with the trial courts (2).
+    expect(powersOf(mergedOffice(COURT_OF_APPEALS).slug)).toEqual([SENTENCE_APPEALS]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Supreme Court's entry gives no power (its final appellate jurisdiction, AS 22.05.010(a),
+    // matches no power id) and state-appellate-judge has no default: no row.
+    expect(powersOf(mergedOffice(SUPREME_COURT).slug)).toEqual([]);
+  });
+
+  it('judges retire at seventy', () => {
+    // The judicial article's retirement age reaches every justice and judge (art. IV, sec. 11).
+    for (const title of [SUPREME_COURT, COURT_OF_APPEALS]) {
+      expect(
+        (mergedOffice(title).eligibility ?? [])
+          .filter((item) => item.source_url === CONSTITUTION)
+          .map((item) => ({
+            kind: item.kind,
+            value: item.value,
+            quote: item.quote,
+            source_url: item.source_url,
+          })),
+        title,
+      ).toEqual([RETIREMENT]);
+    }
   });
 });

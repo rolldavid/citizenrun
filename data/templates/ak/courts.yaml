@@ -72,6 +72,11 @@ statewide:
         source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.35.010&secEnd=15.35.140'
         quote: 'Each justice seeking retention in office shall file with the director a declaration of candidacy for retention no later than August 1 before the general election at which approval or rejection is requisite.'
         citation: 'AS 15.35.040'
+      - kind: 'other'
+        value: 'retires at the age of seventy'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'Justices and judges shall be retired at the age of seventy except as provided in this article.'
+        citation: 'Alaska Const. art. IV, § 11'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law, hold office in a political party, or hold any other office or position of profit under the United States, the state or its political subdivisions'
@@ -122,7 +127,12 @@ statewide:
       source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.15.010&secEnd=15.15.070'
       quote: 'A nonpartisan ballot shall be designed for each judicial district in which a justice or judge is seeking retention in office.'
       citation: 'AS 15.15.030(10)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.07.010&secEnd=22.07.100'
+        quote: 'Except as limited in AS 12.55.120, the court of appeals has jurisdiction to hear appeals of unsuspended sentences of imprisonment exceeding two years for a felony offense or 120 days for a misdemeanor offense imposed by the superior court on the grounds that the sentence is excessive, or a sentence of any length on the grounds that it is too lenient. The court of appeals, in the exercise of this jurisdiction, may modify the sentence as provided by law and the Constitution of the State of Alaska.'
+        citation: 'AS 22.07.020(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -157,6 +167,11 @@ statewide:
         source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.35.010&secEnd=15.35.140'
         quote: 'Each judge of the court of appeals seeking retention in office shall file with the director a declaration of candidacy for retention no later than August 1 before the general election at which approval or rejection is requisite.'
         citation: 'AS 15.35.055'
+      - kind: 'other'
+        value: 'retires at the age of seventy'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'Justices and judges shall be retired at the age of seventy except as provided in this article.'
+        citation: 'Alaska Const. art. IV, § 11'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law, hold office in a political party, or hold any other office or position of profit under the United States, the state or its political subdivisions'
