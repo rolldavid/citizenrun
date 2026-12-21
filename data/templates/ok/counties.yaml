@@ -291,7 +291,37 @@ government_types:
           source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
           citation: '26 O.S. § 1-102'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
+            quote: 'Notwithstanding the provisions of the School District Budget Act, each board of county commissioners and the board of education of each school district, shall, prior to October 1 of each year, make, in writing, a financial statement, showing the true fiscal condition of their respective political subdivisions as of the close of the previous fiscal year ended June 30th, and shall make a written itemized statement of estimated needs and probable income from all sources including ad valorem tax for the current fiscal year.'
+            citation: '68 O.S. § 3002(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: '3. To construct and repair bridges and to open, lay out, and vacate highways;'
+            citation: '19 O.S. § 339(A)(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os57.pdf'
+            quote: 'Every county, by authority of the board of county commissioners and at the expense of the county, shall have a jail or access to a jail in another county for the safekeeping of prisoners lawfully committed.'
+            citation: '57 O.S. § 41'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'B. The board of county commissioners, or if the county has elected to come under the County Budget Act, the budget board members of the county, shall set the salaries for all elected county officials within the limits allowed by law.'
+            citation: '19 O.S. § 180.62(B)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'Before such plan or plans or parts thereof shall have the status of an official plan, it shall be submitted to and shall have the approval of the board of county commissioners.'
+            citation: '19 O.S. § 865.58'
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os63.pdf'
+            quote: '(d) The Board of County Commissioners shall appoint one member, who shall be a doctor of medicine, doctor of osteopathy, or, if no doctor of medicine or doctor of osteopathy is available, the board of county commissioners may appoint a dentist, optometrist, or registered nurse.'
+            citation: '63 O.S. § 1-201(d)'
         pay:
           local: true
         pay_range: null
@@ -358,7 +388,37 @@ government_types:
           source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
           citation: '26 O.S. § 1-102'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
+            quote: 'Notwithstanding the provisions of the School District Budget Act, each board of county commissioners and the board of education of each school district, shall, prior to October 1 of each year, make, in writing, a financial statement, showing the true fiscal condition of their respective political subdivisions as of the close of the previous fiscal year ended June 30th, and shall make a written itemized statement of estimated needs and probable income from all sources including ad valorem tax for the current fiscal year.'
+            citation: '68 O.S. § 3002(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: '3. To construct and repair bridges and to open, lay out, and vacate highways;'
+            citation: '19 O.S. § 339(A)(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os57.pdf'
+            quote: 'Every county, by authority of the board of county commissioners and at the expense of the county, shall have a jail or access to a jail in another county for the safekeeping of prisoners lawfully committed.'
+            citation: '57 O.S. § 41'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'B. The board of county commissioners, or if the county has elected to come under the County Budget Act, the budget board members of the county, shall set the salaries for all elected county officials within the limits allowed by law.'
+            citation: '19 O.S. § 180.62(B)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'Before such plan or plans or parts thereof shall have the status of an official plan, it shall be submitted to and shall have the approval of the board of county commissioners.'
+            citation: '19 O.S. § 865.58'
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os63.pdf'
+            quote: '(d) The Board of County Commissioners shall appoint one member, who shall be a doctor of medicine, doctor of osteopathy, or, if no doctor of medicine or doctor of osteopathy is available, the board of county commissioners may appoint a dentist, optometrist, or registered nurse.'
+            citation: '63 O.S. § 1-201(d)'
         pay:
           local: true
         pay_range: null
@@ -425,7 +485,37 @@ government_types:
           source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
           citation: '26 O.S. § 1-102'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
+            quote: 'Notwithstanding the provisions of the School District Budget Act, each board of county commissioners and the board of education of each school district, shall, prior to October 1 of each year, make, in writing, a financial statement, showing the true fiscal condition of their respective political subdivisions as of the close of the previous fiscal year ended June 30th, and shall make a written itemized statement of estimated needs and probable income from all sources including ad valorem tax for the current fiscal year.'
+            citation: '68 O.S. § 3002(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: '3. To construct and repair bridges and to open, lay out, and vacate highways;'
+            citation: '19 O.S. § 339(A)(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os57.pdf'
+            quote: 'Every county, by authority of the board of county commissioners and at the expense of the county, shall have a jail or access to a jail in another county for the safekeeping of prisoners lawfully committed.'
+            citation: '57 O.S. § 41'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'B. The board of county commissioners, or if the county has elected to come under the County Budget Act, the budget board members of the county, shall set the salaries for all elected county officials within the limits allowed by law.'
+            citation: '19 O.S. § 180.62(B)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'Before such plan or plans or parts thereof shall have the status of an official plan, it shall be submitted to and shall have the approval of the board of county commissioners.'
+            citation: '19 O.S. § 865.58'
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os63.pdf'
+            quote: '(d) The Board of County Commissioners shall appoint one member, who shall be a doctor of medicine, doctor of osteopathy, or, if no doctor of medicine or doctor of osteopathy is available, the board of county commissioners may appoint a dentist, optometrist, or registered nurse.'
+            citation: '63 O.S. § 1-201(d)'
         pay:
           local: true
         pay_range: null
@@ -496,7 +586,12 @@ government_types:
           source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
           citation: '26 O.S. § 1-102'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'The sheriff shall have the charge and custody of the jail of his county, and all the prisoners in the same, and shall keep such jail himself, or by his deputy or jailer, for whose acts he and his sureties shall be liable.'
+            citation: '19 O.S. § 513'
         pay:
           local: true
         pay_range: null
@@ -730,7 +825,12 @@ government_types:
           source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
           citation: '26 O.S. § 1-102'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os62.pdf'
+            quote: 'The governing board of any political subdivision of this state, as defined by Section 152 of Title 51 of the Oklahoma Statutes, may authorize a written investment policy, ordinance, or resolution permitting and directing the treasurer or other duly authorized officer or employee of the political subdivision to invest public funds.'
+            citation: '62 O.S. § 348(A)'
         pay:
           local: true
         pay_range: null
@@ -801,7 +901,12 @@ government_types:
           source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
           citation: '26 O.S. § 1-102'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
+            quote: 'Each county assessor, in order to comply with the provisions of Section 17 of this act requiring the annual valuation of all taxable real and personal property within the county, shall establish the fair cash value of such taxable property using an accepted mass appraisal methodology.'
+            citation: '68 O.S. § 2829(A)'
         pay:
           local: true
         pay_range: null
@@ -873,7 +978,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -949,7 +1059,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1025,7 +1140,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1101,7 +1221,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1177,7 +1302,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1253,7 +1383,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1329,7 +1464,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1405,7 +1545,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1481,7 +1626,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1557,7 +1707,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1633,7 +1788,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1709,7 +1869,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1785,7 +1950,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1861,7 +2031,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -1937,7 +2112,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2013,7 +2193,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2089,7 +2274,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2165,7 +2355,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2241,7 +2436,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2317,7 +2517,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2393,7 +2598,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2469,7 +2679,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2545,7 +2760,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2621,7 +2841,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2697,7 +2922,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2773,7 +3003,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
@@ -2849,7 +3084,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election'
       citation: '26 O.S. § 1-102'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+        quote: 'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not'
+        citation: '19 O.S. § 215.4'
     pay: null
     pay_range: null
     benefits: null
