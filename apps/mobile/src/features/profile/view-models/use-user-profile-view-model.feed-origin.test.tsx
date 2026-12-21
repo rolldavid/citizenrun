@@ -22,6 +22,21 @@ import { resetRouterMock } from '@/test/router-mock';
 import type { UserProfileViewModel } from './user-profile.types';
 import { useUserProfileViewModel } from './use-user-profile-view-model';
 
+// "I'll help" is a recording spy here: what the page reports, and when, is under test.
+const helpSpy = vi.hoisted(() => ({
+  order: [] as string[],
+  state: { offered: false, sending: false },
+}));
+vi.mock('../data/use-help-offer', () => ({
+  useHelpOffer: () => ({
+    offered: helpSpy.state.offered,
+    sending: helpSpy.state.sending,
+    errorCode: null,
+    toggle: () => {
+      helpSpy.order.push('toggle');
+    },
+  }),
+}));
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
@@ -59,7 +74,7 @@ function dataOf(vm: UserProfileViewModel) {
   return vm.data;
 }
 
-async function loaded(profile: UserProfile, options: { fromFeed: boolean }) {
+async function loaded(profile: UserProfile, options: { fromFeed: boolean; signedOut?: boolean }) {
   stub = installApiStub([
     { method: 'GET', path: `/v1/users/${HANDLE}`, reply: json(200, profile) },
     {
@@ -72,7 +87,7 @@ async function loaded(profile: UserProfile, options: { fromFeed: boolean }) {
     { method: 'DELETE', path: FOLLOW_PATH, reply: json(200, {}) },
   ]);
   configureTestApiClient();
-  writeMeToCache(queryClient.get(), fixtureMe());
+  if (options.signedOut !== true) writeMeToCache(queryClient.get(), fixtureMe());
   if (options.fromFeed) rememberFeedOrigin(ORIGIN, `/u/${HANDLE}`);
   const hook = renderHookWithClient(() => useUserProfileViewModel({ handle: HANDLE }));
   await waitFor(() => {
@@ -87,10 +102,13 @@ function followRequests() {
 
 beforeEach(() => {
   events.length = 0;
+  helpSpy.order.length = 0;
+  helpSpy.state = { offered: false, sending: false };
   markNavigationReady();
   unsink = setFeedEventSink((origin, event) => {
     expect(origin).toBe(ORIGIN);
     events.push(event);
+    helpSpy.order.push(`event:${event}`);
   });
 });
 
@@ -160,5 +178,57 @@ describe('the user profile opened from a feed item', () => {
       expect(followRequests()).toHaveLength(1);
     });
     expect(events).toEqual([]);
+  });
+
+  describe("I'll help", () => {
+    function accepting(viewer: Partial<UserProfile['viewer']> = {}): UserProfile {
+      return {
+        ...bell({ following: false, ...viewer }),
+        help: { available: true, offered: false },
+      };
+    }
+
+    it('a help offer reached from the feed reports help', async () => {
+      const hook = await loaded(accepting(), { fromFeed: true });
+      act(() => {
+        dataOf(hook.result.current).help?.onToggle();
+      });
+      expect(helpSpy.order).toEqual(['event:help', 'toggle']);
+    });
+
+    it('a withdrawal reports nothing', async () => {
+      helpSpy.state = { offered: true, sending: false };
+      const hook = await loaded(accepting(), { fromFeed: true });
+      act(() => {
+        dataOf(hook.result.current).help?.onToggle();
+      });
+      expect(helpSpy.order).toEqual(['toggle']);
+      expect(events).toEqual([]);
+    });
+
+    it('a signed-out press reports nothing', async () => {
+      const hook = await loaded(accepting(), { fromFeed: true, signedOut: true });
+      act(() => {
+        dataOf(hook.result.current).help?.onToggle();
+      });
+      expect(helpSpy.order).toEqual(['toggle']);
+      expect(events).toEqual([]);
+    });
+
+    it('follow is still reported once', async () => {
+      const hook = await loaded(accepting(), { fromFeed: true });
+      act(() => {
+        dataOf(hook.result.current).onToggleFollow?.();
+      });
+      act(() => {
+        dataOf(hook.result.current).help?.onToggle();
+      });
+      expect(events).toEqual(['follow', 'help']);
+    });
+
+    it('no help for a user who cannot receive offers', async () => {
+      const hook = await loaded(bell({ following: false }), { fromFeed: true });
+      expect(dataOf(hook.result.current).help).toBeNull();
+    });
   });
 });

@@ -6354,6 +6354,101 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings-privacy/privacyDmSaving',
     auth: 'none',
   },
+  // A candidate's page: unclaimed, claimed, the owner's and the claim dialog.
+  { id: 'c-slug-person-unclaimed', path: '/dev/screens/c-slug/personUnclaimed', auth: 'none' },
+  { id: 'c-slug-person-claimed', path: '/dev/screens/c-slug/personClaimed', auth: 'none' },
+  {
+    id: 'c-slug-person-claimed-offered',
+    path: '/dev/screens/c-slug/personClaimedOffered',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-help-error', path: '/dev/screens/c-slug/personHelpError', auth: 'none' },
+  { id: 'c-slug-person-own', path: '/dev/screens/c-slug/personOwn', auth: 'none' },
+  {
+    id: 'c-slug-person-own-photo-pending',
+    path: '/dev/screens/c-slug/personOwnPhotoPending',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-own-photo-uploading',
+    path: '/dev/screens/c-slug/personOwnPhotoUploading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-own-photo-failed',
+    path: '/dev/screens/c-slug/personOwnPhotoFailed',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-own-links-saving',
+    path: '/dev/screens/c-slug/personOwnLinksSaving',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-own-links-error',
+    path: '/dev/screens/c-slug/personOwnLinksError',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-claim-form', path: '/dev/screens/c-slug/personClaimForm', auth: 'none' },
+  {
+    id: 'c-slug-person-claim-sending',
+    path: '/dev/screens/c-slug/personClaimSending',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-claim-mismatch',
+    path: '/dev/screens/c-slug/personClaimMismatch',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-claim-sent', path: '/dev/screens/c-slug/personClaimSent', auth: 'none' },
+  { id: 'c-slug-person-claim-error', path: '/dev/screens/c-slug/personClaimError', auth: 'none' },
+  {
+    id: 'c-slug-person-claim-pending',
+    path: '/dev/screens/c-slug/personClaimPending',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-claim-rejected',
+    path: '/dev/screens/c-slug/personClaimRejected',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-committee-only',
+    path: '/dev/screens/c-slug/personCommitteeOnly',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-tools-off', path: '/dev/screens/c-slug/personToolsOff', auth: 'none' },
+  // "I'll help" on a user's profile.
+  { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
+  { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },
+  { id: 'u-handle-user-help-error', path: '/dev/screens/u-handle/userHelpError', auth: 'none' },
+  // The own profile of a candidate: the claimed state and the people who offered to help.
+  {
+    id: 'profile-own-profile-claimed',
+    path: '/dev/screens/profile/ownProfileClaimed',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-supporters',
+    path: '/dev/screens/profile/ownProfileSupporters',
+    auth: 'none',
+  },
+  // The help switch.
+  {
+    id: 'settings-privacy-privacy-help-off',
+    path: '/dev/screens/settings-privacy/privacyHelpOff',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-saving-help',
+    path: '/dev/screens/settings-privacy/privacySavingHelp',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-no-help-switch',
+    path: '/dev/screens/settings-privacy/privacyNoHelpSwitch',
+    auth: 'none',
+  },
   // The profile form's refusals.
   {
     id: 'settings-profile-profile-edit-bio-held',

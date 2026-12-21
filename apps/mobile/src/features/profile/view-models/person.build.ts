@@ -1,8 +1,10 @@
-import type { OfficeDetail, MapMeta, PersonDetail } from '@citizenrun/shared';
+import type { OfficeDetail, MapMeta, PersonDetail, UserProfile } from '@citizenrun/shared';
+import { emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 
 import type { ItemFocus, RecordSectionModel } from '@/features/record';
-import type { ItemMenu, ReportFlow } from '@/lib/view-models/common.types';
+import type { FeedOriginEvent } from '@/lib/navigation';
+import type { Href, ItemMenu, ReportFlow } from '@/lib/view-models/common.types';
 
 import type { PersonReadyData, PersonSocialKey } from './person.types';
 import { showsSolicitingControl } from './soliciting';
@@ -171,4 +173,90 @@ export function personMenu(input: {
     onRemoveTag: null,
     onDelete: null,
   };
+}
+
+/** The claim control's state, or null when the person cannot be claimed here or the viewer owns it. */
+export function claimStateFor(
+  person: PersonDetail,
+): { status: 'none' | 'pending' | 'approved' | 'rejected' | 'revoked' } | null {
+  // tools.claims: the state's flag is on, the person has a candidacy and no approved claim.
+  if (!person.tools.claims || person.viewer.isOwner) return null;
+  return { status: person.viewer.claimStatus ?? 'none' };
+}
+
+/** The viewer's own pending claim, to show the instruction again (D-798). */
+export function claimPendingFor(
+  person: PersonDetail,
+): { code: string; senderEmail: string; sendTo: string } | null {
+  return person.viewer.pendingClaim;
+}
+
+/** One `@` between a non-empty local part and a non-empty domain. */
+function looksLikeEmail(text: string): boolean {
+  const at = text.indexOf('@');
+  return at > 0 && at === text.lastIndexOf('@') && at < text.length - 1;
+}
+
+/** The client check before E-PPL-05 (D-798): null when the input may be sent. */
+export function claimInputCheck(input: { website: string; senderEmail: string }): {
+  field: 'website' | 'senderEmail';
+  code: 'link_invalid' | 'invalid_request' | 'claim_email_domain_mismatch';
+} | null {
+  const site = parseSafeUrl(input.website);
+  if (site === null) return { field: 'website', code: 'link_invalid' };
+  const email = input.senderEmail.trim().toLowerCase();
+  if (!looksLikeEmail(email)) return { field: 'senderEmail', code: 'invalid_request' };
+  if (!emailMatchesSite(email, site.domain)) {
+    return { field: 'senderEmail', code: 'claim_email_domain_mismatch' };
+  }
+  return null;
+}
+
+/** The help target: the owner's user id and whether the viewer's offer stands; null when no offer can be made. */
+export function helpTargetFor(
+  person: PersonDetail,
+): { candidateUserId: string; offered: boolean } | null {
+  // help is null when unclaimed, for the owner, when the owner cannot receive offers or the state's
+  // tools are off (D-480); claimedBy is null when the viewer and the owner block each other.
+  if (person.help === null || person.claimedBy === null) return null;
+  return { candidateUserId: person.claimedBy.id, offered: person.help.offered };
+}
+
+/** The three outside links, each null when the API sent null. */
+export function outsideLinksFor(person: PersonDetail): {
+  website: string | null;
+  donate: string | null;
+  volunteer: string | null;
+} {
+  // donateUrl and volunteerUrl are already null where the profile is unclaimed or the flag is off.
+  return { website: person.website, donate: person.donateUrl, volunteer: person.volunteerUrl };
+}
+
+/** The owner's bio and link from E-USR-01, or null. */
+export function claimedProfileFor(
+  profile: UserProfile | null,
+): { bio: string | null; link: string | null; linkDomain: string | null } | null {
+  if (profile === null) return null;
+  return { bio: profile.bio, link: profile.link, linkDomain: profile.linkDomain };
+}
+
+/** The Message link to the owner, from E-USR-01 for the owner's handle; null when none is shown. */
+export function messageHrefFor(
+  person: PersonDetail,
+  ownerProfile: UserProfile | null,
+): Href | null {
+  // claimedBy is read only for the owner's id; canMessage carries L-can-message.
+  if (person.claimedBy === null || person.viewer.isOwner || ownerProfile === null) return null;
+  return ownerProfile.canMessage ? `/messages/to-${person.claimedBy.id}` : null;
+}
+
+/** '/sign-in?next=' plus the encoded path, for a signed-out press. */
+export function signInHrefFor(path: Href): Href {
+  return `/sign-in?next=${encodeURIComponent(path)}`;
+}
+
+/** The feed event a press on Follow reports when the page was opened from a feed item; null when it reports none. */
+export function personFollowEvent(person: PersonDetail): FeedOriginEvent | null {
+  // The owner does not follow their own profile, and an unfollow reports nothing.
+  return !person.viewer.isOwner && !person.viewer.following ? 'follow' : null;
 }
