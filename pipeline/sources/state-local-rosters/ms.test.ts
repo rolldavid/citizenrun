@@ -85,6 +85,7 @@ it('keeps only office evidence, requires complete numbered groups and ignores a 
     'Alex Fixture @example.org',
   ])
     expect(msName(text)).toBeNull();
+  expect(msName('Alex Fixture, JR.')).toMatchObject({ full: 'Alex Fixture, JR.', suffix: 'jr' });
   expect(msHeld('JACKSON COUNTY', 'Chancery Clerk')).toBe(true);
   expect(msHeld('HINDS COUNTY', 'Supervisors')).toBe(true);
   expect(msHeld('HINDS COUNTY', 'Circuit Clerk')).toBe(false);

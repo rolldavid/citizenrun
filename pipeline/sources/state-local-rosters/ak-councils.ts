@@ -38,14 +38,15 @@ const layer = z.object({
   features: z.array(z.object({ attributes })).min(1).max(2000),
 });
 const unsupported =
-  /\b(?:vacan\w*|unknown|open|appointed|interim|temporary|acting|resigned|former|tbd|unfilled|deceased|mayor|deputy|city|council|seat|staff|elect|candidate|alternate|pending)\b|[,;()]/iu;
+  /\b(?:vacan\w*|unknown|open|appointed|interim|temporary|acting|resigned|former|tbd|unfilled|deceased|mayor|deputy|city|council|seat|staff|elect|candidate|alternate|pending)\b|[;()]/iu;
 
 export function akCouncilFact(city: string, name: string, end: string, day: string) {
   const holder = holderName(name);
   if (
     !akCouncilPeriod(day) ||
-    !/^[A-Za-z][A-Za-z '-]{1,70}$/.test(city) ||
+    !/^[A-Za-z][A-Za-z .’'-]{1,70}$/.test(city) ||
     !/^202[789]$/.test(end) ||
+    (name.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
     unsupported.test(name) ||
     !holder?.first ||
     !holder.last ||

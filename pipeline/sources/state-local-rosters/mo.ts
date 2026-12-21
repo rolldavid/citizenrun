@@ -116,13 +116,14 @@ export function readManualPages(
         if (officeTitle === undefined) continue;
         const id = county + '|' + officeTitle;
         const rest = line.slice(officeTitle.length + 2);
-        const name = rest.split(',')[0] ?? '';
+        const withSuffix = /^([^,]+,\s*(?:Jr\.?|Sr\.?|II|III|IV|V)),/iu.exec(rest);
+        const name = withSuffix?.[1] ?? rest.split(',')[0] ?? '';
         const holder = holderName(name);
         if (
           all.has(id) ||
           !rest.includes(',') ||
           !holder ||
-          /^\s*(?:Jr|Sr|II|III|IV)\b/iu.test(rest.slice(name.length + 1)) ||
+          /^\s*(?:Jr|Sr|II|III|IV|V)\b/iu.test(rest.slice(name.length + 1)) ||
           /\b(?:vacant|vacancy|appointed|acting|interim|office|department|courthouse|district|commission|county|city|hall|road|street|box|annex|building)\b/iu.test(
             name,
           ) ||

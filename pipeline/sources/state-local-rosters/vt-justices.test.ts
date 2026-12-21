@@ -120,8 +120,20 @@ describe('Vermont justice register', () => {
       [page(), next('Vacant Seat')],
       [page(), next('Avery Sample')],
       [page(), next('Interim Clerk')],
+      [page(), next('Example, Robin')],
+      [page(), next('Robin Example, Esq.')],
     ])
       expect(justiceGroups(pages, day)?.rows).toEqual([]);
+    const suffixed = justiceGroups([page(), next('Robin Example, Jr.')], day);
+    expect(suffixed?.rows.map((row) => [row.holder?.full, row.holder?.suffix])).toEqual([
+      ['Avery Sample', null],
+      ['Robin Example, Jr.', 'jr'],
+    ]);
+    const f = fixture();
+    const rows = (suffixed?.rows ?? []).map(directoryHolderOf).filter((row) => row !== null);
+    expect(
+      vtJusticeHoldings({ ...f, read: { ...f.read, payload: { ...f.read.payload, rows } } }),
+    ).toHaveLength(2);
   });
   it('accepts a full printed group below capacity without inferring vacancies or service dates', () => {
     const f = fixture();
