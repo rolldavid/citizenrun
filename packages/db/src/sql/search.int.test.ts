@@ -9,6 +9,7 @@ import {
   insertJurisdiction,
   insertOffice,
   insertOfficePower,
+  insertPerson,
   insertUser,
   setOfficeIssues,
   setUserDistricts,
@@ -24,6 +25,7 @@ import {
   powerOfficesInState,
   powerOfficesInViewerDistricts,
   scorePowers,
+  searchPeopleSql,
   viewerSearchState,
 } from './search.ts';
 
@@ -624,5 +626,50 @@ describe('powerNames', () => {
     const names = await powerNames(db, ['utility-rates', 'housing-court', 'no-such-power']);
     expect(names.map((row) => row.id)).toEqual(['housing-court', 'utility-rates']);
     expect(names.every((row) => row.name.length > 0)).toBe(true);
+  });
+});
+
+describe('searchPeopleSql', () => {
+  async function found(db: Db, normalized: string): Promise<{ id: string; score: number }[]> {
+    const rows = await db.execute<{ id: string; score: number | string }>(
+      searchPeopleSql(normalized),
+      'objects',
+    );
+    return rows.map((row) => ({ id: row.id, score: Number(row.score) }));
+  }
+
+  it('finds a person by name trigram, best first, and leaves out retired, merged and roster-only people', async () => {
+    const db = getTestDb();
+    const smith = await insertPerson(db, { name: 'Fixture Quorvane Smith' });
+    const near = await insertPerson(db, { name: 'Fixture Quorvane Smithers' });
+    const retired = await insertPerson(db, {
+      name: 'Fixture Quorvane Smith',
+      retiredAt: new Date(),
+    });
+    const merged = await insertPerson(db, {
+      name: 'Fixture Quorvane Smith',
+      mergedInto: smith.id,
+    });
+    const roster = await insertPerson(db, { name: 'Fixture Quorvane Smith', rosterOnly: true });
+    const rows = await found(db, 'fixture quorvane smith');
+    const ids = rows.map((row) => row.id);
+    expect(ids.slice(0, 2)).toEqual([smith.id, near.id]);
+    expect(rows[0]?.score).toBeCloseTo(1, 6);
+    for (const left of [retired.id, merged.id, roster.id]) {
+      expect(ids).not.toContain(left);
+    }
+    // A misspelling still finds the person.
+    expect((await found(db, 'smiht quorvane')).map((row) => row.id)).toContain(smith.id);
+  });
+
+  it('returns at most 20 rows, ties by id', async () => {
+    const db = getTestDb();
+    const made: string[] = [];
+    for (let n = 0; n < 22; n += 1) {
+      made.push((await insertPerson(db, { name: 'Fixture Velquarin Tosh' })).id);
+    }
+    const rows = await found(db, 'fixture velquarin tosh');
+    expect(rows).toHaveLength(20);
+    expect(rows.map((row) => row.id)).toEqual([...made].sort().slice(0, 20));
   });
 });

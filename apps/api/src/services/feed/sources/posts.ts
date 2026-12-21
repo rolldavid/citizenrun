@@ -26,9 +26,9 @@ import { DAY_MS, dateOfEpochMs, emptyCandidate, hoursBetween } from './candidate
 import type { ViewerContext } from './viewer-context.ts';
 
 // The post sources S1 to S3 of L-feed-sources. Every statement filters visibility with the
-// shared fragments (visiblePost, and establishedAuthor for posts reached through post_tags); no
-// row is removed in TypeScript afterwards. Nothing here is logged: keys and ids are behaviour
-// data about one viewer.
+// shared fragments (visiblePost, and establishedAuthor for posts reached through post_tags: S2 (a)
+// and S3, never S1 or S2 (b), which reach a post through its author); no row is removed in
+// TypeScript afterwards. Nothing here is logged: keys and ids are behaviour data about one viewer.
 
 const R = FEED_CONSTANTS.relationship;
 const CAPS = FEED_CONSTANTS.sources;
@@ -450,13 +450,17 @@ export async function taggedPosts(tx: Tx, ctx: ViewerContext, now: Date): Promis
           join posts rp on rp.author_id = ru.author_id and rp.id > ${floor}::uuid
         ),
         best as (
-          select distinct on (m.post_id) m.* from merged m order by m.post_id, m.r desc, m.branch
+          -- (a) reaches a post through a tag, so its author must be established; (b) does not.
+          select distinct on (m.post_id) m.*
+          from merged m
+          join ${posts} ${sp} on ${sp.id} = m.post_id
+          join ${users} ${sau} on ${sau.id} = ${sp.authorId}
+          where ${visiblePost(ctx.userId, sp, sau)}
+            and (m.branch = 'b' or ${establishedAuthor(sau)})
+          order by m.post_id, m.r desc, m.branch
         )
         select b.post_id, b.branch, b.office_ref, b.person_ref, b.district_id
         from best b
-        join ${posts} ${sp} on ${sp.id} = b.post_id
-        join ${users} ${sau} on ${sau.id} = ${sp.authorId}
-        where ${visiblePost(ctx.userId, sp, sau)} and ${establishedAuthor(sau)}
         order by b.post_id desc
         limit ${CAPS.taggedPostsCap}`,
     'objects',

@@ -294,6 +294,26 @@ describe('GET /v1/offices/:id/candidates', () => {
     expect((await pageOf(office.id)).items.map((item) => item.id)).toEqual([shown.id]);
   });
 
+  it('a merged person shows as the survivor', async () => {
+    const { db } = testApp.deps;
+    const office = await cityOffice();
+    const election = await insertElection(db, { officeId: office.id, electionDate: day(60) });
+    const survivor = await insertPerson(db, { name: 'Fixture Survivor', slug: 'fixture-survivor' });
+    const merged = await insertPerson(db, {
+      name: 'Fixture Merged',
+      slug: 'fixture-merged',
+      mergedInto: survivor.id,
+    });
+    const row = await insertCandidacy(db, { electionId: election.id, personId: merged.id });
+    const page = await pageOf(office.id);
+    expect(page.items.map((item) => item.id)).toEqual([row.id]);
+    expect(page.items[0]?.person).toMatchObject({
+      id: survivor.id,
+      slug: 'fixture-survivor',
+      name: 'Fixture Survivor',
+    });
+  });
+
   it('a tampered cursor answers 400 invalid_cursor', async () => {
     const office = await cityOffice();
     const election = await insertElection(testApp.deps.db, {

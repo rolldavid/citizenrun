@@ -70,6 +70,7 @@ function screenOf(
       return target.hasScreenableBio ? { kind: 'bio', targetId: target.id } : null;
     case 'person':
     case 'declaration':
+    case 'candidacy':
       // No screened text.
       return null;
     default:

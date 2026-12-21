@@ -1428,10 +1428,22 @@ export const OfficeSearchItemSchema = z
 
 export type OfficeSearchItem = z.infer<typeof OfficeSearchItemSchema>;
 
-/** One item of a search: an office, or a user account for the tag picker; the person member joins later as a new value of `kind`. */
+/** A search hit that is a person, with the office of their newest candidacy, else of a current seat. */
+export const PersonSearchItemSchema = z
+  .object({
+    kind: z.literal('person'),
+    person: PersonSummarySchema,
+    office: OfficeRefSchema.nullable(),
+  })
+  .meta({ id: 'PersonSearchItem' });
+
+export type PersonSearchItem = z.infer<typeof PersonSearchItemSchema>;
+
+/** One item of a search: an office, a person, or a user account for the tag picker. */
 export const SearchItemSchema = z
   .discriminatedUnion('kind', [
     OfficeSearchItemSchema,
+    PersonSearchItemSchema,
     z.object({ kind: z.literal('user'), user: UserSummarySchema }),
   ])
   .meta({ id: 'SearchItem' });

@@ -1,5 +1,6 @@
 import {
   activePeople,
+  candidacies,
   comments,
   declarations,
   people,
@@ -24,7 +25,8 @@ export type ResolvedTarget =
   | { type: 'comment'; id: string }
   | { type: 'user'; id: string; hasScreenableBio: boolean }
   | { type: 'person'; id: string }
-  | { type: 'declaration'; id: string };
+  | { type: 'declaration'; id: string }
+  | { type: 'candidacy'; id: string };
 
 const p = alias(posts, 'p');
 const au = alias(users, 'au');
@@ -141,6 +143,19 @@ async function resolveDeclaration(
   return { type: 'declaration', id: row.id };
 }
 
+/** A candidacy exists (03c section 4.6, D-356); no self rule applies to it. */
+async function resolveCandidacy(db: Db | Tx, targetId: string): Promise<ResolvedTarget> {
+  // index: candidacies_pkey
+  const [row] = await db
+    .select({ id: candidacies.id })
+    .from(candidacies)
+    .where(eq(candidacies.id, targetId));
+  if (row === undefined) {
+    return notFound();
+  }
+  return { type: 'candidacy', id: row.id };
+}
+
 /** The target types of the public items; message and conversation reports follow L-report-context. */
 export type PublicReportTargetType = Exclude<ReportInput['targetType'], 'message' | 'conversation'>;
 
@@ -164,6 +179,8 @@ export function resolveReportTarget(
       return resolvePerson(db, reporterId, targetId);
     case 'declaration':
       return resolveDeclaration(db, reporterId, targetId);
+    case 'candidacy':
+      return resolveCandidacy(db, targetId);
     default:
       return assertNever(targetType);
   }
