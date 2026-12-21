@@ -46,6 +46,9 @@ export function spokaneSeats(input: {
     const key = ref.jurisdiction_key + '|' + ref.district_key;
     targets.set(key, targets.has(key) ? null : ref);
   }
+  // Choose one map for the entire county. Never look for missing 2026
+  // offices on the 2020 layer or use a differently numbered precinct.
+  const current = input.refs.some((r) => r.district_key.startsWith('precinct:WA:53063:'));
   const names = new Set<string>(),
     seen = new Set<string>(),
     out: RosterHolding[] = [];
@@ -62,7 +65,7 @@ export function spokaneSeats(input: {
     const name =
       'Spokane County ' + (party === 'democratic' ? 'Democratic' : 'Republican') + ' Party';
     const units = input.units.filter((u) => u.source_key === unit);
-    const district = 'tiger:vtd:5306300' + seat;
+    const district = current ? 'precinct:WA:53063:SP0000' + seat : 'tiger:vtd:5306300' + seat;
     const target = unit + '|' + district;
     if (seen.has(target)) return [];
     seen.add(target);

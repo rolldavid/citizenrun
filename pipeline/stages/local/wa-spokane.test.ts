@@ -48,7 +48,27 @@ const input = {
   today: '2026-12-20',
   now: new Date('2026-12-20T20:00:00.000Z'),
 };
-describe('Spokane election evidence on the Washington 2020 precinct inventory', () => {
+describe('Spokane election evidence on the active Washington precinct inventory', () => {
+  it('binds the expanded projection to the official code and never bridges editions', () => {
+    const key = 'precinct:WA:53063:SP00003100';
+    const current = {
+      ...ref,
+      district_key: key,
+      identity: unit.source_key + '|precinct-committee-officer|' + key,
+    };
+    const records = new Map([[target.slug, { ...target, district_key: key }]]);
+    const expanded = {
+      ...input,
+      report: { ...report, version: 2 as const },
+      refs: [current],
+      records,
+    };
+    expect(spokaneSeats(expanded)).toMatchObject([{ officeKey: target.slug, seatLabel: '3100' }]);
+    for (const district_key of ['precinct:WA:53063:SP00003101', 'precinct:WA:53063:PI00003100']) {
+      expect(spokaneSeats({ ...input, refs: [ref, { ...current, district_key }] })).toEqual([]);
+    }
+    expect(spokaneSeats({ ...expanded, records: input.records })).toEqual([]);
+  });
   it('keeps the reported status, date and party for contested and sole-filer wins without inferring individual service dates', () => {
     for (const status of ['Only Filer', 'Elected'] as const) {
       const out = spokaneSeats({

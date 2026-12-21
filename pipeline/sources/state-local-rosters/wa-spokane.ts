@@ -21,18 +21,15 @@ export const spokane = {
   title: 'Spokane County 2026 Precinct Committee Officers',
   term: 'The term of office of precinct committee officer is two years, commencing the first day of December following the primary (RCW 29A.80.051)',
   original: 'be5d618cec6fb030f5b09903a0f27651a1eb59b228f0519359df94e080fe3415',
+  currentProjection: 'ca29f3abdb3d22e24bf1722725493e5c7c50a9fd10538d4499f116d797b37e8c',
   projection: 'cde44ef1808045b0d181c56276148e5bfdcbe5c014645a6c7d1b58e860b7a353',
 } as const;
 const sha = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
 const filename = (stamp: string) => 'spokane-pco-' + stamp.slice(0, 10) + '.json';
 export const spokaneLimit = 64000;
-// Intersection of the report with the 2020 Spokane VTD names, independently
-// checked against district keys again in S09. Never renumber a changed seat.
-const eligible = new Set(
-  '3100 3101 3102 3103 3108 3109 3200 3201 3202 3203 3204 3205 3206 3207 3210 3211 3212 3213 3214 3216 3218 3220 3221 3222 3223 3300 3301 3305 3309 3311 3317 3318 3320 3322 3323 3329 3330 4001 4004 4009 4010 4011 4012 4013 4014 4016 4017 4020 4021 4022 4024 4025 4026 4027 4029 4030 4031 4033 4034 4035 4036 4200 4300 4301 4303 4305 4307 4401 4402 4403 4406 4408 4409 4410 4411 4412 4413 4414 4415 4419 4420 4421 4423 4424 4425 4426 4427 4428 4429 4430 4433 4436 4438 4439 4440 4441 4443 4444 4445 4447 4448 4451 4453 4454 4455 4460 4461 6001 6004 6006 6008 6012 6013 6014 6015 6016 6017 6021 6025 6026 6029 6031 6032 6034 6035 6037 6038 6100 6102 6109 6302 6303 6306 6309 6310 6315 6402 6600 6601 7000 7003 9000 9001 9002 9004 9005 9006 9007 9008'.split(
-    ' ',
-  ),
-);
+// Version 1 retained the 2020 subset. The 2026 primary and general maps
+// both identify all 314 reported seats. Keep the source observation date
+// unchanged and validate each seat against the active edition in S09.
 export const SpokaneLineSchema = z.tuple([
   z.string().regex(/^\d{4}$/),
   z.enum(['Precinct Committee Officer - Democratic', 'Precinct Committee Officer - Republican']),
@@ -41,11 +38,11 @@ export const SpokaneLineSchema = z.tuple([
 ]);
 export type SpokaneLine = z.infer<typeof SpokaneLineSchema>;
 const projected = z.strictObject({
-  version: z.literal(1),
+  version: z.union([z.literal(1), z.literal(2)]),
   source_url: z.literal(spokane.url),
   source_sha256: z.literal(spokane.original),
   captured_at: z.iso.datetime(),
-  rows: z.array(SpokaneLineSchema).length(191),
+  rows: z.array(SpokaneLineSchema).max(314),
 });
 export type SpokaneReport = z.infer<typeof projected>;
 export function currentSpokane(capturedAt: string, today: string, now: Date) {
@@ -98,11 +95,15 @@ export function spokanePage(items: readonly PdfItem[]) {
   return out;
 }
 
+function exactProjection(report: SpokaneReport) {
+  const digest = sha(JSON.stringify(report.rows));
+  return report.version === 2
+    ? report.rows.length === 314 && digest === spokane.currentProjection
+    : report.rows.length === 191 && digest === spokane.projection;
+}
+
 function verified(report: SpokaneReport, today: string, now: Date) {
-  return (
-    currentSpokane(report.captured_at, today, now) &&
-    sha(JSON.stringify(report.rows)) === spokane.projection
-  );
+  return currentSpokane(report.captured_at, today, now) && exactProjection(report);
 }
 export async function projectSpokane(bytes: Buffer, captured: Date, now: Date) {
   if (bytes.length > 150000 || sha(bytes) !== spokane.original) return null;
@@ -121,12 +122,12 @@ export async function projectSpokane(bytes: Buffer, captured: Date, now: Date) {
       if (!k || names.has(k) || seats.has(seat)) return null;
       names.add(k);
       seats.add(seat);
-      if (eligible.has(row[0])) rows.push(row);
+      rows.push(row);
     }
   }
   const stamp = captured.toISOString();
   const data = projected.safeParse({
-    version: 1,
+    version: 2,
     source_url: spokane.url,
     source_sha256: spokane.original,
     captured_at: stamp,
@@ -151,7 +152,7 @@ export function parseSpokane(bytes: Uint8Array, name: string) {
   if (
     !parsed.success ||
     name !== filename(parsed.data.captured_at) ||
-    sha(JSON.stringify(parsed.data.rows)) !== spokane.projection ||
+    !exactProjection(parsed.data) ||
     !Buffer.from(bytes).equals(Buffer.from(JSON.stringify(parsed.data)))
   )
     return null;
