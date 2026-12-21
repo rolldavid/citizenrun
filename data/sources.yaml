@@ -11684,6 +11684,27 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: fl-miami-dade-cdd
+  kind: crawl_host
+  name: Miami-Dade County community development district general election seats
+  publisher: Miami-Dade County Supervisor of Elections
+  url: https://www.miamidade.gov/elections/library/qualifying-handbook/community-development-districts.pdf
+  terms_url: https://www.miamidade.gov/global/disclaimer/disclaimer.page
+  terms_read_on: 2026-12-21
+  basis: 'The county user agreement permits the public to review and retrieve public government information. Retain only district names, seat numbers and legal office evidence with attribution.'
+  licence_spdx: null
+  attribution: Miami-Dade County Supervisor of Elections and the county-published Florida general election notices
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: FL
+  hosts: [www.miamidade.gov]
+  notes: 'The county handbook of May 18, 2026 and county-published general election notices of November 5, 2024 and November 3, 2026 support numbered offices only. See pipeline/sources/fl-cdd.ts for exact locations and checksums. No results, personal data, direct Florida Department of State requests or automatic placeholder replacements.'
+  cadence: on_publication
+  publication:
+    { name: 'Biennial general election notices and county qualifying handbook', every_days: 731 }
+  schedule:
+    by_hand: 'Review both general election notices, county qualifying handbook, active Census unit, county and Auditor General district index before enabling any transition. Recheck affected placeholders for dependencies.'
+
 - id: hi-county-election-offices
   kind: crawl_host
   name: Hawaii county election offices
