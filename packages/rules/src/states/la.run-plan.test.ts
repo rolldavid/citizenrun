@@ -179,3 +179,14 @@ describe('Louisiana run plans', () => {
     }
   });
 });
+
+it('keeps the qualifying fee distinct from optional party assessments', () => {
+  const la = rulesFor('LA');
+  const source = (type: string, track: 'independent' | 'nonpartisan' | 'party_primary') =>
+    la?.runPlan(type, track, '2027-01-03')?.steps.find((s) => s.id === 'file_paperwork')?.note;
+  expect(source('county-row-other', 'nonpartisan')?.quote).toContain('parish executive committee');
+  expect(source('governor', 'nonpartisan')?.quote).toContain('state central committee');
+  expect(source('us-house', 'party_primary')?.quote).toContain('state central committee');
+  expect(source('us-house', 'independent')).toBeNull();
+  expect(source('party-committee', 'party_primary')?.ruleCitation).not.toContain('464(');
+});
