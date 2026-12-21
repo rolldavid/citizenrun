@@ -30,7 +30,7 @@ function readyWith(
 
 export const privacyM1 = readyWith() satisfies SettingsPrivacyViewModel;
 
-// "Who can tag me" set to the people the viewer follows (R-132)
+// "Who can tag me" set to the people the viewer follows
 export const privacyTags = readyWith({
   me: { tagPolicy: 'following' },
 }) satisfies SettingsPrivacyViewModel;

@@ -52,7 +52,7 @@ export type Paged<T> = {
   onRetryMore: () => void;
 };
 
-/** A suggested account, person or office, with its public reason (R-117); offices once they are suggested (R-077). */
+/** A suggested account, person or office, with its public reason; offices once they are suggested. */
 export type SuggestionEntry =
   | {
       kind: 'user';
