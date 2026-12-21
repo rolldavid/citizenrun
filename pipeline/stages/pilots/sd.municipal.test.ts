@@ -178,13 +178,14 @@ describe('South Dakota municipal family', () => {
       ['Valley Springs city Governing Body', 'city-council', 1, true],
     ]);
     expect(rows(SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, true]]);
-    // A township: the supervisors' placeholder (no board size stated) and the clerk and treasurer
+    // A township: the three supervisors (SDCL 8-3-12, 8-10-15) and the clerk and treasurer
     // elected at each annual meeting (SDCL 8-3-13) for one year (SDCL 8-4-7).
     expect(rows(WALL_LAKE)).toEqual([
-      ['Wall Lake township Board of Supervisors', 'township-board', 1, true],
+      ['Wall Lake township Board of Supervisors', 'township-board', 3, false],
       ['Wall Lake township Clerk', 'township-officer', 1, false],
       ['Wall Lake township Treasurer', 'township-officer', 1, false],
     ]);
+    expect(office(WALL_LAKE, 'Wall Lake township Board of Supervisors').term_years).toBe(3);
     expect(office(WALL_LAKE, 'Wall Lake township Clerk').term_years).toBe(1);
   });
 
@@ -369,6 +370,7 @@ describe('South Dakota statute pass, municipal', () => {
     ).toBe(
       'Each voting precinct shall be presided over by an election board consisting of a minimum of two precinct deputies and one precinct superintendent appointed by the governing body.',
     );
+    expectPowers(WALL_LAKE, 'Wall Lake township Board of Supervisors', 'township-supervisors');
     expectPowers(WALL_LAKE, 'Wall Lake township Clerk', 'township-clerk');
     expectPowers(WALL_LAKE, 'Wall Lake township Treasurer', 'township-treasurer');
     expect(powersOf(WALL_LAKE, 'Wall Lake township Treasurer')[0]?.quote).toBe(
@@ -394,13 +396,11 @@ describe('South Dakota statute pass, municipal', () => {
   });
 
   it("a placeholder body keeps its entry's powers out of the expansion", () => {
-    // The governing body each municipality sizes and the township board whose size no section
-    // states are placeholders (PIPE-expand step 2): their entries cite the powers, and their
-    // offices carry none.
+    // The governing body each municipality sizes is a placeholder (PIPE-expand step 2): its entry
+    // cites the powers, and its offices carry none.
     for (const [key, title, entryKey] of [
       [VALLEY_SPRINGS, 'Valley Springs city Governing Body', 'governing-body'],
       [SHERMAN, 'Sherman town Governing Body', 'governing-body'],
-      [WALL_LAKE, 'Wall Lake township Board of Supervisors', 'township-supervisors'],
     ] as const) {
       expect(entry(entryKey).powers.length, entryKey).toBeGreaterThan(0);
       expect(powersOf(key, title), title).toEqual([]);

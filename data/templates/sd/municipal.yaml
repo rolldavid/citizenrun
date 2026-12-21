@@ -482,20 +482,32 @@ government_types:
       quote: To select such township officers as are required by law to be chosen;
       citation: SDCL 8-3-2(1)
     offices:
-      # SDCL 8-3-12 elects one supervisor a year for three years and states no board size, so the
-      # board is the type's placeholder entry (PIPE-expand step 2).
+      # SDCL 8-3-12 elects one supervisor a year for three years; SDCL 8-10-15 confirms the board of
+      # three supervisors (and SDCL 8-5-3 sets two supervisors as a quorum).
       - key: township-supervisors
         office_type: township-board
         applies_to: null
         title: '{jurisdiction} Board of Supervisors'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 3
+            source_url: https://sdlegislature.gov/api/Statutes/8-10-15.html
+            quote: 'The board of supervisors shall audit all accounts payable by the township; if for any cause there are not three supervisors present, the chairman, or in his absence either of the supervisors, may notify the clerk of the township, who, together with the supervisors present, shall make a board of three; and the board so constituted shall have authority to act as such board.'
+            citation: SDCL 8-10-15
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 3
+          source_url: https://sdlegislature.gov/api/Statutes/8-10-15.html
+          quote: 'The board of supervisors shall audit all accounts payable by the township; if for any cause there are not three supervisors present, the chairman, or in his absence either of the supervisors, may notify the clerk of the township, who, together with the supervisors present, shall make a board of three; and the board so constituted shall have authority to act as such board.'
+          citation: SDCL 8-10-15
         stagger: []
-        term_years: null
+        term_years:
+          value: 3
+          source_url: https://sdlegislature.gov/api/Statutes/8-3-12.html
+          quote: 'There shall be elected at such annual township meeting one supervisor, who shall hold his office for the term of three years and until his successor is elected and qualified, the senior member of the board of supervisors to be chairman thereof.'
+          citation: SDCL 8-3-12
         term_limit_terms: null
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
@@ -526,15 +538,30 @@ government_types:
             source_url: https://sdlegislature.gov/api/Statutes/8-3-21.html
             quote: 'The township governing body may, by ordinance or resolution, adopt the provisions of chapter 12-27.'
             citation: SDCL 8-3-21
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: qualified to vote at a township meeting
+            source_url: https://sdlegislature.gov/api/Statutes/8-4-1.html
+            quote: Any person qualified to vote at a township meeting is eligible to any township office.
+            citation: SDCL 8-4-1
+          - kind: residency
+            value: resides in the township
+            source_url: https://sdlegislature.gov/api/Statutes/8-4-1.html
+            quote: No person may hold a township office unless he resides in the township.
+            citation: SDCL 8-4-1
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        elected_in_part:
+          value: true
+          source_url: https://sdlegislature.gov/api/Statutes/8-3-12.html
+          quote: 'There shall be elected at such annual township meeting one supervisor, who shall hold his office for the term of three years and until his successor is elected and qualified, the senior member of the board of supervisors to be chairman thereof.'
+          citation: SDCL 8-3-12
       - key: township-clerk
         office_type: township-officer
         applies_to: null
