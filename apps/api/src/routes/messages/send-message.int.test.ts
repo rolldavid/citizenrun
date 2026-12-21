@@ -865,7 +865,9 @@ describe('events, jobs and read state', () => {
       (await queuedJobs(testApp.deps.db, 'notify.push')).map((job) => job.data),
     ).toContainEqual({ kind: 'message', messageId: muted.id, recipientId: b.id, sessionIds: null });
 
-    // A photo: the sender only, and the media job only.
+    // Wait for the muted text's notifications before isolating the photo send.
+    // PostgreSQL can deliver them after the job becomes visible.
+    await capture.flush();
     capture.clear();
     const photo = await expectSent(
       await send(id, a.auth, { id: messageId(), uploadKey: await photoUpload(a.auth) }),
