@@ -24,6 +24,8 @@ import {
   WA_PDC_CONTRIBUTIONS,
   WA_PDC_IE,
   WA_PDC_METADATA,
+  WA_IE_OFFICE_TYPES,
+  WA_STATEWIDE_OFFICES,
   WA_TEXT_COLUMNS,
   WaPdcError,
   createWaPdcAdapter,
@@ -33,6 +35,7 @@ import {
   parseSpendingRows,
   spendingCampaignOf,
   sumSelect,
+  waFilerWhere,
   waPdcC6DocumentUrl,
   waPdcEntry,
   waPdcProfile,
@@ -46,6 +49,7 @@ import { readSavedSample, SidecarSchema } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
+import { STATE_SCOPE_STATEWIDE_TYPES } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, givenNameRule, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
@@ -1114,6 +1118,150 @@ describe('the wa-pdc join and links', () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// Statewide campaigns
+
+/** The legislative fixture filers and the statewide campaign's, as one filer response. */
+function allFilerRows(): Row[] {
+  return [...fixtureRows('filers.json'), ...fixtureRows('statewide-filers.json')];
+}
+
+describe('the wa-pdc statewide campaigns', () => {
+  it("every statewide office the adapter lists is an office value of the capture's offices.json and names a statewide office type, and chamberOf stays null for it", () => {
+    const offices = new Set(fixtureRows('offices.json').map((row) => str(row, 'office')));
+    for (const [office, type] of Object.entries(WA_STATEWIDE_OFFICES)) {
+      expect(offices.has(office), office).toBe(true);
+      expect(STATE_SCOPE_STATEWIDE_TYPES, office).toContain(type);
+      expect(waPdcProfile.statewideOfficeOf?.(` ${office.toLowerCase()} `)).toBe(type);
+      expect(waPdcProfile.chamberOf(office), office).toBeNull();
+    }
+    for (const office of [
+      'STATE REPRESENTATIVE',
+      'STATE SENATOR',
+      'SUPERIOR COURT JUDGE',
+      'MAYOR',
+    ]) {
+      expect(offices.has(office), office).toBe(true);
+      expect(waPdcProfile.statewideOfficeOf?.(office) ?? null, office).toBeNull();
+    }
+    expect(waPdcProfile.chamberOf('STATE SENATOR')).toBe('senate');
+    expect(waPdcProfile.statewideOfficeOf?.(null) ?? null).toBeNull();
+    const ieTypes = new Set(
+      fixtureRows('ie-offices.json')
+        .map((row) => row['candidate_office_type'])
+        .filter((type): type is string => typeof type === 'string'),
+    );
+    for (const type of WA_IE_OFFICE_TYPES) {
+      expect(ieTypes.has(type), type).toBe(true);
+    }
+    expect(WA_IE_OFFICE_TYPES).toEqual(expect.arrayContaining(['Legislative', 'Statewide']));
+  });
+
+  it('the filer query asks for both chambers and every statewide office, and the spending query for the statewide campaigns too', async () => {
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({ filers: JSON.stringify(allFilerRows()) }),
+    ]);
+    const adapter = createWaPdcAdapter({ recordedFields: RECORDED });
+    const ctx = context(fetcher);
+    const filers = await collect(adapter.filers(ctx));
+    await collect(adapter.spending(ctx, window(filers.map((filer) => filer.filerId))));
+    const urls = fetcher.urls.map((url) => new URL(url));
+    const filerQuery = urls.find((url) => select(url) === SELECT_FILERS);
+    expect(filerQuery?.searchParams.get('$where')).toBe(waFilerWhere());
+    for (const office of [
+      'STATE REPRESENTATIVE',
+      'STATE SENATOR',
+      ...Object.keys(WA_STATEWIDE_OFFICES),
+    ]) {
+      expect(waFilerWhere()).toContain(`'${office}'`);
+    }
+    const spending = urls.find((url) => select(url) === SELECT_IE);
+    expect(spending?.searchParams.get('$where')).toContain("'Statewide'");
+    // The saved statewide campaign was captured through the adapter's own filer condition.
+    const sidecar = JSON.parse(fixtureText('statewide-filers.json.meta.json')) as { url: string };
+    expect(new URL(sidecar.url).searchParams.get('$where')?.startsWith(waFilerWhere())).toBe(true);
+  });
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', () => {
+    const parsed = parseFilerRows(allFilerRows());
+    const statewideIds = new Set(committeesOf(fixtureRows('statewide-filers.json')));
+    const statewide = parsed.filers.filter((filer) => statewideIds.has(filer.filerId));
+    const legislative = parsed.filers.filter((filer) => !statewideIds.has(filer.filerId));
+    expect(statewide.length).toBeGreaterThan(1);
+    expect(legislative.length).toBeGreaterThan(1);
+    for (const filer of statewide) {
+      expect(filer.officeText).toBe('GOVERNOR');
+      expect(waPdcProfile.statewideOfficeOf?.(filer.officeText)).toBe('governor');
+      expect(waPdcProfile.chamberOf(filer.officeText)).toBeNull();
+      expect(filer.district).toBeNull();
+      expect(filer.electionYear).toBe(2024);
+    }
+    for (const filer of legislative) {
+      expect(waPdcProfile.chamberOf(filer.officeText)).not.toBeNull();
+      expect(waPdcProfile.statewideOfficeOf?.(filer.officeText) ?? null).toBeNull();
+    }
+  });
+
+  it('a statewide person is linked only through office_full_name, and a legislator never through it', () => {
+    const filers = parseFilerRows(allFilerRows()).filers;
+    const statewide = filers.filter(
+      (filer) => (waPdcProfile.statewideOfficeOf?.(filer.officeText) ?? null) !== null,
+    );
+    const familyOf = (filer: StateFiler): string =>
+      filerNameVariants(filer.candidateName, 'first_last')[0]?.last ?? '';
+    const filer = statewide.find(
+      (item) =>
+        familyOf(item) !== '' &&
+        filers.filter((other) => familyOf(other) === familyOf(item)).length === 1,
+    );
+    const parts =
+      filer === undefined ? undefined : filerNameVariants(filer.candidateName, 'first_last')[0];
+    if (filer === undefined || parts === undefined) {
+      throw new Error('statewide-filers.json holds no campaign with a family name of its own');
+    }
+    const governor = person({
+      personKey: 'roster:fixture-wa-governor',
+      firstName: parts.first,
+      lastName: parts.last,
+      chamber: null,
+      officeTypeId: 'governor',
+    });
+    const propose = (persons: StatePerson[]) =>
+      proposeLinks({
+        persons,
+        filers,
+        profile: waPdcProfile,
+        rule: 'latest_campaign',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+    const linked = propose([governor]);
+    expect(linked.proposals).toEqual([
+      expect.objectContaining({
+        personKey: governor.personKey,
+        filerId: filer.filerId,
+        cycle: 2024,
+        tier: 'office_full_name',
+        outcome: 'proposed',
+      }),
+    ]);
+    // Washington lists no full_name tier: another statewide office of the same name finds no filer.
+    const general = propose([{ ...governor, officeTypeId: 'attorney-general' }]);
+    expect(general.proposals).toEqual([]);
+    expect(general.noFiler).toEqual([governor.personKey]);
+    // A legislator of the same name is never tried on office_full_name.
+    const member = propose([
+      { ...governor, chamber: 'senate', district: 99, officeTypeId: 'state-senate' },
+    ]);
+    expect(member.proposals).toEqual([]);
+    // The given-name rule holds: the family name alone matches no statewide filer.
+    const other = propose([{ ...governor, firstName: 'Fixture' }]);
+    expect(other.proposals).toEqual([]);
+    expect(other.noFiler).toEqual([governor.personKey]);
+  });
+});
+
 describe('the wa-pdc registry entry', () => {
   it("wa-pdc is the first entry of STATE_ADAPTERS and stateAdapterFor('WA') returns it", () => {
     expect(STATE_ADAPTERS[0]).toBe(waPdcEntry);
@@ -1146,8 +1294,8 @@ describe('the wa-pdc registry entry', () => {
     expect(names.filter((name) => name.startsWith('zz-'))).toEqual([]);
     const sidecars = names.filter((name) => name.endsWith('.meta.json'));
     const files = names.filter((name) => !name.endsWith('.meta.json'));
-    expect(sidecars).toHaveLength(9);
-    expect(files).toHaveLength(9);
+    expect(sidecars).toHaveLength(12);
+    expect(files).toHaveLength(12);
     const allowed = new Set([
       'url',
       'fetchedAt',

@@ -1,6 +1,7 @@
 // The `wa-pdc` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/wa-pdc-capture.ts <mode> ...
-// Modes: `fixtures --out <dir>` (the adapter's saved samples), `check-links [--reports <n,n,n>]`
+// Modes: `fixtures --out <dir> [--only statewide]` (the adapter's saved samples; with `--only
+// statewide` the statewide files alone), `check-links [--reports <n,n,n>]`
 // (the two report link forms' statuses) and `check-sum --spelling "<s>" --committees <id,id>
 // --year <yyyy>` (one organisation's filed dollars and rows). Test and capture code only: no
 // command imports it. Every request goes through the pipeline's fetcher (`stream`), with the
@@ -30,7 +31,9 @@ import {
   WA_PDC_IE,
   WA_PDC_METADATA,
   WA_RESPONSE_MAX_BYTES,
+  WA_STATEWIDE_OFFICES,
   buildSoqlUrl,
+  waFilerWhere,
   waPdcReportUrl,
 } from './wa-pdc.ts';
 
@@ -119,7 +122,14 @@ export const WA_FIXTURE_NAMES = [
   'individual-sums.json',
   'ie.json',
   'ie-full.json',
+  'offices.json',
+  'ie-offices.json',
+  'statewide-filers.json',
 ] as const;
+
+/** The statewide campaign the fixture keeps: every candidate committee of one office and year. */
+const STATEWIDE_CAPTURE = { office: 'GOVERNOR', year: 2024 } as const;
+const OFFICES_MAX = 1000;
 
 /** A command line the tool cannot run, or a capture it refuses to write. */
 export class CaptureUsageError extends Error {
@@ -605,9 +615,70 @@ async function extraCampaigns(ctx: RunContext, committees: readonly string[]): P
     .map(([id]) => id);
 }
 
+/**
+ * The statewide files, each unchanged: the `office` values of candidates' rows since the floor with
+ * their row counts, the spending dataset's office types and offices, and the filer query's groups
+ * of one statewide office and year.
+ */
+async function captureStatewide(ctx: RunContext, out: string): Promise<Written[]> {
+  const fromYear = String(STATE_MONEY_FIRST_YEAR);
+  const offices = await streamRaw(
+    ctx,
+    contributionsQuery({
+      $select: 'office,count(id) AS row_count',
+      $where: `type='Candidate' AND election_year >= ${fromYear}`,
+      $group: 'office',
+      $order: 'office',
+      $limit: String(OFFICES_MAX),
+    }),
+  );
+  const ieOffices = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_IE, {
+      $select: 'candidate_office_type,candidate_office,count(id) AS row_count',
+      $where: `election_year >= ${fromYear}`,
+      $group: 'candidate_office_type,candidate_office',
+      $order: 'candidate_office_type,candidate_office',
+      $limit: String(OFFICES_MAX),
+    }),
+  );
+  if (!Object.hasOwn(WA_STATEWIDE_OFFICES, STATEWIDE_CAPTURE.office)) {
+    throw new CaptureUsageError(
+      `${STATEWIDE_CAPTURE.office} is not a statewide office of the adapter`,
+    );
+  }
+  const statewide = await streamRaw(
+    ctx,
+    contributionsQuery({
+      $select: FILER_SELECT.join(','),
+      $where: `${waFilerWhere()} AND office='${STATEWIDE_CAPTURE.office}' AND election_year=${String(STATEWIDE_CAPTURE.year)}`,
+      $group: 'committee_id,filer_id,filer_name,office,legislative_district,election_year',
+      $order: 'committee_id,filer_name',
+      $limit: String(FILERS_MAX),
+    }),
+  );
+  if (rowsOf(statewide).length === 0) {
+    throw new CaptureUsageError('statewide-filers.json: the statewide campaign lists no filer');
+  }
+  return [
+    await write(ctx, out, 'offices.json', offices.bytes, offices, null),
+    await write(ctx, out, 'ie-offices.json', ieOffices.bytes, ieOffices, null),
+    await write(ctx, out, 'statewide-filers.json', statewide.bytes, statewide, null),
+  ];
+}
+
 async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void> {
   const out = resolve(need(args, 'out'));
+  const only = args.flags.get('only') ?? null;
+  if (only !== null && only !== 'statewide') {
+    throw new CaptureUsageError('--only names statewide or is left out');
+  }
   await mkdir(out, { recursive: true });
+  if (only !== null) {
+    const statewide = await captureStatewide(ctx, out);
+    print(`written ${String(statewide.length)}`);
+    return;
+  }
   const written: Written[] = [];
   const year = String(CAPTURE_YEAR);
 
@@ -821,6 +892,9 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
       'vendor and funder names became Fixture Person; a sponsor_name without an organisation word became Fixture Organisation',
     ]),
   );
+
+  // The statewide files.
+  written.push(...(await captureStatewide(ctx, out)));
 
   // A made-up file the capture replaces is deleted, so no fixture is kept under both names.
   for (const { name } of written) {
