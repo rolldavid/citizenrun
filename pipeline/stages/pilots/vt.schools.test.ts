@@ -7,16 +7,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { vtRules } from '@citizenrun/rules/states/vt';
 import { vtSchoolsPart } from '@citizenrun/rules/states/vt/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { appliesTo } from '../expand/offices.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -335,5 +337,263 @@ describe('VT school and education boards', () => {
     });
     // The saved units cover each entry kind once at least.
     expect(ALL).toHaveLength(14);
+  });
+});
+
+describe('Vermont statute pass, school', () => {
+  // The merged folder (every family's fragment) with the state's registered module, expanded over
+  // this family's saved units.
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'vt');
+  const CODE = 'https://legislature.vermont.gov/statutes/fullchapter/16/009';
+  const LABOR = 'https://legislature.vermont.gov/statutes/fullchapter/16/057';
+  const RUTLAND_CHARTER = 'https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/009';
+
+  /** A school board's rows under the general law: [power, relevance, page, quote, citation]. */
+  const GENERAL_POWERS = [
+    [
+      'public-employee-bargaining',
+      2,
+      LABOR,
+      'The school board, through its negotiations council, shall, upon request, negotiate with representatives of the teachers’ or administrators’ organization negotiations council on matters of salary, related economic conditions of employment',
+      '16 V.S.A. § 2004(a)',
+    ],
+    [
+      'school-governance',
+      3,
+      CODE,
+      'The school board of a school district, in addition to other duties and authority specifically assigned by law: (1) Shall determine the educational policies of the school district.',
+      '16 V.S.A. § 563(1)',
+    ],
+  ] as const;
+
+  /** Rutland City's board under its charter. */
+  const RUTLAND_POWERS = [
+    [
+      'public-employee-bargaining',
+      3,
+      RUTLAND_CHARTER,
+      'The Board shall have the care and custody of all property belonging to or used for the several schools of said City; shall employ teachers, janitors and such other employees as they deem necessary and fix their compensation',
+      '24 App. V.S.A. ch. 9, § 30.4(b)',
+    ],
+    [
+      'school-governance',
+      3,
+      RUTLAND_CHARTER,
+      'The Board of School Commissioners shall appoint a Superintendent of Schools who shall not be a member of the Board.',
+      '24 App. V.S.A. ch. 9, § 31.1(a)',
+    ],
+  ] as const;
+
+  const TOWN_KEYS = [
+    'town-school-directors-a',
+    'town-school-directors-b',
+    'town-school-directors-c',
+    'town-school-directors-australian-a',
+    'town-school-directors-australian-b',
+  ];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: vtRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    expect(found, key).toHaveLength(1);
+    const [entry] = found;
+    if (entry === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return entry;
+  }
+
+  /** An entry's powers, sorted by power id: [power, relevance, page, quote, citation]. */
+  function entryPowers(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.source_url, p.quote, p.citation] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** A unit's one school office. */
+  function unitOffice(key: string) {
+    const offices = officesOf(merged, key);
+    expect(offices, key).toHaveLength(1);
+    const [office] = offices;
+    if (office === undefined) {
+      throw new Error(`no office for ${key}`);
+    }
+    return office;
+  }
+
+  /** The expanded office's power rows, sorted by power id: [power, relevance, page, quote]. */
+  function officeRows(key: string) {
+    const slug = unitOffice(key).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const { entry } of templateOfficeEntries(fragment.template)) {
+      if (entry.office_type === 'school-board') {
+        expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+      }
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Every school board of a school district (union, city and incorporated districts included,
+    // 16 V.S.A. § 11(a)(9), (10)) determines its educational policies (§ 563(1)) and negotiates
+    // salaries through its negotiations council (§ 2004(a)); South Burlington's officers are those
+    // the general law provides (its charter, § 301(1)).
+    for (const key of [
+      ...TOWN_KEYS,
+      'south-burlington-school-directors',
+      'city-school-board',
+      'incorporated-school-district-prudential-committee',
+      'union-school-board',
+    ]) {
+      expect(entryPowers(key), key).toEqual(GENERAL_POWERS);
+    }
+    // Rutland City's charter: the board appoints the superintendent (§ 31.1(a)) and employs its
+    // staff and fixes their pay (§ 30.4(b)).
+    expect(entryPowers('rutland-city-school-commissioners')).toEqual(RUTLAND_POWERS);
+    // A career technical center's board and the interstate board are set by their agreements and
+    // compact, which were not read: no list.
+    expect(mergedEntry('regional-cte-center-board').powers).toEqual([]);
+    expect(mergedEntry('interstate-school-board').powers).toEqual([]);
+    // The expanded offices carry the entry's rows, page and quote included.
+    for (const key of [HARTFORD, SPRINGFIELD, COLCHESTER, HARTLAND, SOUTH_BURLINGTON]) {
+      expect(officeRows(key), key).toEqual(GENERAL_POWERS.map((row) => row.slice(0, 4)));
+    }
+    expect(officeRows(RUTLAND_CITY)).toEqual(RUTLAND_POWERS.map((row) => row.slice(0, 4)));
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    // The national school-board defaults include a levy and abatements. A Vermont board levies no
+    // tax and abates none (the electorate votes the money, 16 V.S.A. § 562(8)), so a town board's
+    // office carries only its two quoted rows.
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect([...(defaults.get('school-board') ?? new Map<string, number>())].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    expect(officeRows(COLCHESTER).map(([power, relevance]) => [power, relevance])).toEqual([
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+    ]);
+    // A placeholder office carries no power row at all (PIPE-expand step 2).
+    for (const key of [BURLINGTON, MILTON, CHAMPLAIN_VALLEY, RIVER_VALLEY, RIVENDELL, BUELS_GORE]) {
+      const office = unitOffice(key);
+      expect(office.placeholder, key).toBe(true);
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === office.slug),
+        key,
+      ).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // A town director's term begins the day of election (16 V.S.A. § 423(a)), the annual meeting
+    // on the first Tuesday of March the entries' schedule gives.
+    for (const key of TOWN_KEYS) {
+      const rule = mergedEntry(key).term_start;
+      expect(rule?.value, key).toEqual({
+        month: 3,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'tue' },
+        year_offset: 0,
+      });
+      expect(rule?.source_url, key).toBe(CODE);
+      expect(rule?.citation, key).toBe('16 V.S.A. § 423(a)');
+      expect(rule === null ? null : termStartDate(rule.value, 2027), key).toBe('2027-03-02');
+    }
+    // Rutland City's commissioners hold office from 15 March of the year of their election.
+    const rutland = mergedEntry('rutland-city-school-commissioners').term_start;
+    expect(rutland?.value).toEqual({ month: 3, day: 15, nth_weekday: null, year_offset: 0 });
+    expect(rutland?.citation).toBe('24 App. V.S.A. ch. 9, § 15.5(a)');
+    expect(rutland === null ? null : termStartDate(rutland.value, 2027)).toBe('2027-03-15');
+    // South Burlington meets on a day its council sets (charter § 502(a)); union members assume
+    // office upon election at meetings their articles date (§§ 729(a)(2), 747(a)(2)); the other
+    // boards' documents were not read: no rule.
+    for (const key of [
+      'south-burlington-school-directors',
+      'city-school-board',
+      'incorporated-school-district-prudential-committee',
+      'union-school-board',
+      'regional-cte-center-board',
+      'interstate-school-board',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // The electorate may vote the members' salaries (16 V.S.A. § 562(5)); a union district's
+    // organizational meeting decides whether its members are paid (§ 715(c)(1)(H)); Rutland City's
+    // aldermen fix its officers' pay (charter § 15.9). No statute fixes an amount or a cap.
+    for (const key of [
+      ...TOWN_KEYS,
+      'south-burlington-school-directors',
+      'rutland-city-school-commissioners',
+      'incorporated-school-district-prudential-committee',
+      'union-school-board',
+    ]) {
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
+        { local: true },
+        null,
+      ]);
+    }
+    for (const key of [
+      'city-school-board',
+      'regional-cte-center-board',
+      'interstate-school-board',
+    ]) {
+      expect(mergedEntry(key).pay, key).toBeNull();
+    }
+    for (const key of [HARTFORD, COLCHESTER, SOUTH_BURLINGTON, RUTLAND_CITY]) {
+      const office = unitOffice(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // Superintendents are employed by the supervisory union boards (16 V.S.A. § 241(a)), the
+    // State Board is appointed (§ 161), and the Vermont State Colleges' trustees are appointed or
+    // elected by the Governor, the General Assembly and the board (§ 2172(a)): none is elected by
+    // the voters, so no entry and no office of these types.
+    const types = new Set([
+      'school-superintendent',
+      'university-regent',
+      'community-college-board',
+      'state-education-board',
+    ]);
+    expect(
+      templateOfficeEntries(merged.template.template).filter(({ entry }) =>
+        types.has(entry.office_type),
+      ),
+    ).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
   });
 });
