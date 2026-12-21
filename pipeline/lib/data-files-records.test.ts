@@ -148,6 +148,7 @@ describe('the record reference files', () => {
       'mt-senate',
       'nd-house',
       'nd-senate',
+      'ne-legislature',
       'nh-house',
       'nh-senate',
       'nj-house',
