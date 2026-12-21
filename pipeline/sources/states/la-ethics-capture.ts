@@ -471,11 +471,14 @@ export function pickStatewideRows(
 // ---------------------------------------------------------------------------------------------
 // Redaction
 
+/** The fixture value of a contributor's state column; a source value equal to it is not a leak. */
+const FIXTURE_STATE = 'ZZ';
+
 /** The fixture value of a contributor column, by its kind; null keeps the column. */
 export function fixtureValueOf(column: string): string | null {
   if (column.includes('Addr')) return '123 Fixture St';
   if (column.includes('City')) return 'Testville';
-  if (column.includes('State')) return 'ZZ';
+  if (column.includes('State')) return FIXTURE_STATE;
   if (column.includes('Zip')) return '00000';
   if (
     column.includes('Employer') ||
@@ -678,7 +681,7 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
       for (const token of nameTokensOf(filerNames.get(row.filer) ?? '')) tokens.add(token);
       for (const column of replaced) {
         const value = (row.values[streamed.header.indexOf(column)] ?? '').trim();
-        if (value.length >= 3 && fixtureValueOf(column) !== 'ZZ') values.add(value);
+        if (value.length >= 3 && fixtureValueOf(column) !== FIXTURE_STATE) values.add(value);
       }
     }
     const hits = new Set(remainingOriginals(bytes.toString('utf8'), tokens, values));
@@ -761,7 +764,7 @@ async function captureStatewide(
       }
       for (const column of replaced) {
         const value = at(column).trim();
-        if (value.length >= 3 && fixtureValueOf(column) !== 'ZZ') values.add(value);
+        if (value.length >= 3 && fixtureValueOf(column) !== FIXTURE_STATE) values.add(value);
       }
     }
     const hits = new Set(remainingOriginals(bytes.toString('utf8'), tokens, values));
