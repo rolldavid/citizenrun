@@ -191,6 +191,8 @@ async function registerRows(
       jurisdiction_key: key,
       position: record.position,
       rate: record.rate,
+      // A secondary school name match authorizes a stated rate only.
+      annual_observed: agency === null && record.annual_observed === true,
       // The extra district-name proof permits a stated position rate only.
       // Keep missing rates in the group, so mixed rows still veto a salary.
       paid_cents: agency === null ? record.paid_cents : null,

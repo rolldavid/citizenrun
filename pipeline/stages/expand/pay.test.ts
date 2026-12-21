@@ -112,6 +112,46 @@ function run(
 }
 
 describe('officePay', () => {
+  it('suppresses only the superseded annual rate while preserving history and benefits', () => {
+    const old = registerRow({
+      year: 2024,
+      pay: { kind: 'salary', amount_cents: 720000, period: 'year' },
+      benefits: { health: true, retirement: false },
+      quote: 'Council Member, 2024: rate $7,200 per year',
+    });
+    const newer = registerRow({
+      year: 2025,
+      pay: null,
+      quote: 'Council Member, 2025: no single annual pay rate established',
+    });
+    const base = run({ register: [old], statute: [] });
+    const result = run({ register: [newer, old], statute: [] });
+    expect(result.years).toEqual(base.years);
+    expect(result.years.map((row) => row.year)).toEqual([2024]);
+    expect(result.columns.pay_amount_cents).toBeNull();
+    expect(result.columns.benefits).toEqual(['health']);
+    expect(result.counts['pay_from_register']).toBe(0);
+    for (const other of [
+      { register: 'other' },
+      { title_contains: 'Council' },
+      { position: 'Council President' },
+      { rows_reported: 2 },
+      { year: 2027 },
+      { jurisdiction_key: 'census:990003' },
+    ]) {
+      expect(
+        run({ register: [old, { ...newer, ...other }], statute: [] }).columns.pay_amount_cents,
+      ).toBe(720000);
+    }
+    expect(
+      run({ register: [old, newer], statute: [statutePay(800000, 'year')] }).columns
+        .pay_amount_cents,
+    ).toBe(800000);
+    expect(
+      run({ register: [old, newer, { ...old, year: 2026 }], statute: [] }).columns.pay_amount_cents,
+    ).toBe(720000);
+  });
+
   it('a register alone', () => {
     const out = run({ register: [registerRow()], statute: [] });
     expect(out.columns).toMatchObject({
