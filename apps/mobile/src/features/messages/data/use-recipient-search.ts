@@ -17,7 +17,7 @@ const NO_USERS: readonly UserSummary[] = [];
 /**
  * Searches accounts by name or handle (E-EXP-04, type=user); idle while query is null. The typed text
  * lives in the query key, which is dropped as soon as no screen reads it, and in the request; it is
- * never logged. The answer's searchId is not used: a user search records no click.
+ * never logged. The answer's searchId is not used: a user search sends no click.
  */
 export function useRecipientSearch(query: string | null): RecipientSearch {
   const result = useSearch<SearchResult>(

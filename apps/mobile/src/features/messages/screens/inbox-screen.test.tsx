@@ -61,7 +61,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
 });
 
 // The router's link hands its one child the address, the link role and a press that runs the
-// child's own press and then follows the address. This stand-in does the same and records where it
+// child's own press and then follows the address. This stand-in does the same and keeps where it
 // went.
 vi.mock('expo-router', async () => {
   const { routerModule } = await import('@/test/router-mock');
