@@ -6,6 +6,7 @@ import {
   countyCacheInForce,
   floridaFiscalPay,
 } from './county-period.ts';
+import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 export const HI_SALARY_REPORT =
@@ -82,6 +83,10 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.idaho.gov/resources/citizenlegislature/',
     { from: '2026-12-01', through: '2027-11-30' },
   ],
+  // K.S.A. 75-3101a and 75-3120n reset on January 1. The December
+  // briefing book reports current dollars, including for its 2027 edition.
+  [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31' }],
+  [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31' }],
   // Kentucky Acts 2026, ch. 183, Part I, and the Court of Justice FY2027 column.
   [
     'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx',

@@ -14546,6 +14546,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: ks-klrd-elected-salaries
+  kind: crawl_host
+  name: 'Kansas Briefing Book 2027, State Employee Compensation and Benefits'
+  publisher: 'Kansas Legislative Research Department'
+  url: https://klrd.gov/2026/12/18/briefing-book-2027-state-employee-compensation-and-benefits/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public legislative research. Cite the current salary figures with a link to the report and the governing Kansas statute.'
+  licence_spdx: null
+  attribution: 'Kansas Legislative Research Department, December 18, 2026'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KS
+  notes: 'Read through the pipeline fetcher. Figures cover calendar 2026. For magistrates and appeals judges the reported amounts agree with K.S.A. 75-3120n but the percentage descriptions do not. Ground both the district base and the statute for those roles. Exclude estimates, leadership rates and the inconsistent lieutenant governor amount.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: az-jlbc-elected-salaries
   kind: crawl_host
   name: 'Arizona FY 2027 Appropriations Report, Salary Adjustments for Elected Officials'
