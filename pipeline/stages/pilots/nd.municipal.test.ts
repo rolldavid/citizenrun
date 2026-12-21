@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ndRules } from '@citizenrun/rules/states/nd';
 import {
   ND_MUNI_CITY,
   ND_MUNI_MEETING,
@@ -18,11 +19,11 @@ import {
 } from '@citizenrun/rules/states/nd/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -342,5 +343,298 @@ describe('North Dakota municipal fragment', () => {
     ]);
     // An assessor elected at the March 2026 meeting begins on the first Monday of January 2027.
     expect(start('township-assessor')).toEqual(['2027-01-04', 'N.D.C.C. § 58-05-03.1']);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units. Each city and township entry carries the powers its section of the North Dakota
+// Century Code grants, with the granting sentence, read on the Legislative Assembly's own code
+// pages; township officer pay is set by the electors within the statute's cap (58-06-02, 58-07-01,
+// 58-08-01). Every expected value is written by hand from the fragment and those sections.
+type PowerRow = [power: string, relevance: number];
+
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'nd');
+const CENCODE = 'https://ndlegis.gov/cencode/';
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+// The governing body of every city: zoning (40-47-01), standard codes by reference (40-05-01(1);
+// the state building code is the department of commerce's, 54-21.3-03), the levy within the
+// state's limits (40-40-09), the new-business exemption (40-57.1-03(1)), the city board of
+// equalization below the county's (57-11-03), streets (40-05-01(8)), the city's waterworks and
+// power plants (40-05-01(36), (66)), polling places and election officials where the county does
+// not run the election (40-21-03.1, 40-21-02(4)), and the depository (21-04-05).
+const CITY_BODY: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['building-energy-codes', 2],
+  ['property-tax-levy', 2],
+  ['tax-abatements', 3],
+  ['assessment-appeals', 2],
+  ['local-transport-funding', 2],
+  ['water-supply-rates', 3],
+  ['public-power-governance', 3],
+  ['election-administration', 2],
+  ['poll-worker-appointments', 2],
+  ['public-fund-investment', 2],
+];
+// A commission city's board also has 40-05-02's police and hospitals; a modern council city's
+// council is cited to 40-05-01(41) for its jail.
+const COMMISSION: readonly PowerRow[] = [
+  ...CITY_BODY,
+  ['police-jail-budget', 2],
+  ['public-hospital-governance', 3],
+];
+const MODERN_COUNCIL: readonly PowerRow[] = [...CITY_BODY, ['police-jail-budget', 2]];
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  // 40-09-01: the president is a member of the board of city commissioners.
+  'fargo-mayor': COMMISSION,
+  'fargo-city-commissioners': COMMISSION,
+  'bismarck-city-commissioners': COMMISSION,
+  // 40-04.1-06: the mayor "continues to have all the rights and privileges as a member of the
+  // council".
+  'minot-mayor': MODERN_COUNCIL,
+  'minot-aldermen': MODERN_COUNCIL,
+  // The council city's mayor: the veto (40-08-24), the chief of police (40-08-27), the chair of
+  // the city board of equalization (57-11-01(1)) and a seat on the city canvassing board
+  // (40-21-16.1).
+  mayor: [
+    ['zoning-land-use', 2],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['assessment-appeals', 2],
+    ['election-administration', 2],
+  ],
+  // Township zoning (58-03-11), the levy the annual meeting votes (58-06-01(9)), road taxes
+  // (24-06-19), the township board of equalization (57-09-04), the meeting place (58-04-01) and
+  // the depository (21-04-05).
+  'township-supervisors': [
+    ['zoning-land-use', 3],
+    ['property-tax-levy', 2],
+    ['local-transport-funding', 2],
+    ['assessment-appeals', 2],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
+  'township-treasurer': [['public-fund-investment', 2]],
+  'township-assessor': [['property-assessment', 2]],
+};
+
+describe('North Dakota statute pass, municipal', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: ndRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's city and township entries. */
+  function municipalEntries(): OfficeEntry[] {
+    return merged.template.template.government_types
+      .filter((t) => MUNICIPAL_KINDS.has(t.kind))
+      .flatMap((t) => t.offices);
+  }
+
+  /** The merged template's city or township entry with this key. */
+  function entry(key: string): OfficeEntry {
+    const found = municipalEntries().filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows, as the expansion writes them, by power id. */
+  function powerRows(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows the entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const found: Record<string, PowerRow[]> = {};
+    for (const o of municipalEntries()) {
+      if (o.powers.length === 0) continue;
+      found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+      for (const p of o.powers) {
+        expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+        expect(p.citation.startsWith('N.D.C.C. § '), `${o.key} ${p.power}`).toBe(true);
+        expect(p.source_url.startsWith(CENCODE), p.source_url).toBe(true);
+      }
+      // One row a power id: the expand stage keeps only the first.
+      expect(new Set(o.powers.map((p) => p.power)).size, o.key).toBe(o.powers.length);
+    }
+    expect(Object.keys(found).sort()).toEqual(Object.keys(STATUTE_POWERS).sort());
+    for (const [key, rows] of Object.entries(STATUTE_POWERS)) {
+      expect(byPower(found[key] ?? []), key).toEqual(byPower([...rows]));
+    }
+
+    // The expanded offices carry the entry's quoted rows in place of the national defaults.
+    const cases: [string, string, string][] = [
+      [FARGO, 'Fargo city Mayor', 'fargo-mayor'],
+      [FARGO, 'Fargo city Board of City Commissioners', 'fargo-city-commissioners'],
+      [BISMARCK, 'Bismarck city Board of City Commissioners', 'bismarck-city-commissioners'],
+      [BISMARCK, 'Bismarck city Mayor', 'mayor'],
+      [MINOT, 'Minot city Mayor', 'minot-mayor'],
+      [MINOT, 'Minot city Council', 'minot-aldermen'],
+      [MAPLETON, 'Mapleton city Mayor', 'mayor'],
+      [MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors', 'township-supervisors'],
+      [MENOKEN_TOWNSHIP, 'Menoken township Treasurer', 'township-treasurer'],
+      [MENOKEN_TOWNSHIP, 'Menoken township Assessor', 'township-assessor'],
+    ];
+    for (const [unit, title, key] of cases) {
+      expect(powerRows(unit, title), title).toEqual(entryRows(key));
+      expect(
+        powerRows(unit, title).map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual(byPower([...(STATUTE_POWERS[key] ?? [])]));
+    }
+
+    // The quotes the expansion carries are the Century Code's own words.
+    expect(
+      powerRows(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors').find(
+        ([power]) => power === 'property-tax-levy',
+      ),
+    ).toEqual([
+      'property-tax-levy',
+      2,
+      '9. To levy the annual taxes for the ensuing calendar year as voted at the annual township meeting.',
+      `${CENCODE}t58c06.pdf`,
+    ]);
+    expect(
+      powerRows(BISMARCK, 'Bismarck city Mayor').find(([power]) => power === 'police-jail-budget'),
+    ).toEqual([
+      'police-jail-budget',
+      2,
+      'The mayor may appoint any number of police officers the mayor and the city council deem necessary to preserve the peace of the city and the mayor shall appoint one of the number as chief of police. Such appointment shall be subject to the approval of the council.',
+      `${CENCODE}t40c08.pdf`,
+    ]);
+    expect(
+      powerRows(MINOT, 'Minot city Council').find(([power]) => power === 'tax-abatements'),
+    ).toEqual([
+      'tax-abatements',
+      3,
+      'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.',
+      `${CENCODE}t40c57-1.pdf`,
+    ]);
+    expect(powerRows(MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([
+      [
+        'property-assessment',
+        2,
+        'The assessor shall determine both the true and full value as defined by law and the assessed value of each tract or lot of real property listed for taxation',
+        `${CENCODE}t57c02.pdf`,
+      ],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The township clerk: no section read grants it a power of the list, so its entry has none and
+    // the office keeps its type's national defaults, which for a township officer are none.
+    expect(entry('township-clerk').powers).toEqual([]);
+    const clerkDefaults = [...(defaults.get('township-officer')?.entries() ?? [])].map(
+      ([power, relevance]) => [power, relevance, null, null] as const,
+    );
+    expect(powerRows(MENOKEN_TOWNSHIP, 'Menoken township Clerk')).toEqual(byPower(clerkDefaults));
+    // The governing body of a city no source sizes is a placeholder, and a placeholder office has
+    // no power rows (PIPE-expand step 2).
+    expect(entry('city-governing-body').powers).toEqual([]);
+    expect(powerRows(MAPLETON, 'Mapleton city Governing Body')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const cases: [string, unknown, string, string][] = [
+      [
+        'mayor',
+        { month: 7, day: 1, nth_weekday: null, year_offset: 0 },
+        't40c14.pdf',
+        'N.D.C.C. § 40-14-03',
+      ],
+      [
+        'township-assessor',
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        't58c05.pdf',
+        'N.D.C.C. § 58-05-03.1',
+      ],
+    ];
+    for (const [key, rule, page, citation] of cases) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        rule,
+        `${CENCODE}${page}`,
+        citation,
+      ]);
+    }
+    // A mayor elected on 9 June 2026 takes office on 1 July 2026; an assessor elected at the
+    // March 2026 meeting on Monday 4 January 2027.
+    const mayor = entry('mayor').term_start?.value;
+    expect(mayor === undefined ? null : termStartDate(mayor, 2026)).toBe('2026-07-01');
+    const assessor = entry('township-assessor').term_start?.value;
+    expect(assessor === undefined ? null : termStartDate(assessor, 2026)).toBe('2027-01-04');
+    // 58-05-03, the start of the other township terms, was repealed (S.L. 1951, ch. 333): no rule.
+    for (const key of ['township-supervisors', 'township-clerk', 'township-treasurer']) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    for (const key of ['township-clerk', 'township-treasurer', 'township-assessor']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+        'township-officer',
+        ND_MUNI_TOWNSHIP_MEETING,
+        ND_MUNI_MEETING,
+        null,
+      ]);
+    }
+    // 58-05-02: one clerk, one assessor (unless the meeting made the office appointive) and one
+    // treasurer; the supervisors are the board.
+    expect(
+      officesOf(merged, MENOKEN_TOWNSHIP)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder])
+        .sort(byTitle),
+    ).toEqual([
+      ['Menoken township Assessor', 1, false],
+      ['Menoken township Clerk', 1, false],
+      ['Menoken township Treasurer', 1, false],
+    ]);
+    // 58-06-02, 58-07-01, 58-08-01: the electors set the daily rate within a cap, so no amount
+    // is stored; no section read states the assessor's pay.
+    for (const key of ['township-supervisors', 'township-clerk', 'township-treasurer']) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+    }
+    expect(entry('township-assessor').pay).toBeNull();
+    for (const title of ['Clerk', 'Treasurer', 'Assessor', 'Board of Supervisors']) {
+      const o = mergedOffice(MENOKEN_TOWNSHIP, `Menoken township ${title}`);
+      expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
+    }
   });
 });
