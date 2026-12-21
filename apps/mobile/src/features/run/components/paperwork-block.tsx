@@ -1,5 +1,5 @@
-import { officialFilingLink } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
+import { officialFilingLink } from '@citizenrun/shared/filing-links';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
