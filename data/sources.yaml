@@ -9677,6 +9677,7 @@
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser
   mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-22
 
 - id: ca-sco
   kind: crawl_host
@@ -22058,17 +22059,17 @@
 - id: ca-lacity-gov
   kind: crawl_host
   name: 'City of Los Angeles: City Charter, Rules and Codes'
-  publisher: 'The site at lacity.gov'
+  publisher: 'City of Los Angeles'
   url: https://lacity.gov/government/city-charter-rules-and-codes
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://disclaimer.lacity.gov/disclaimer.htm
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Los Angeles portal; the City disclaimer (disclaimer.lacity.gov) limits liability and places no restriction on automated reading of public pages.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'City of Los Angeles'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: CA
-  notes: 'Registered for browser collection (D-1005). Page: https://lacity.gov/government/city-charter-rules-and-codes. The plain HTTP client was answered a 403. The mode is provisional until the probe settles it.'
+  notes: 'City of Los Angeles charter/rules page. Terms read 2026-12-22 (disclaimer.lacity.gov); /government/city-charter-rules-and-codes answered 403 to plain HTTP on 2026-12-09 while /directory is allowed and served over plain HTTP.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
   mode: browser
