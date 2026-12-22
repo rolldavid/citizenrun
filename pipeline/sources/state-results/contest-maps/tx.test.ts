@@ -316,6 +316,47 @@ describe('tx results contest map', () => {
         txParseContext,
       ),
     ).toBe('tx-harris-county-tax-assessor-collector');
+
+    // TLC ordinal-first District Judge & DA, multi-district DA, Co Comm, bare <County> Sheriff, and County Treasurer.
+    const extended: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...PARSE.offices,
+        office(
+          'tx-da-33-424',
+          'district-attorney',
+          'District Attorney, 33rd and 424th Judicial Districts',
+          'county_union:TX:da-33',
+        ),
+        office(
+          'tx-harris-county-treasurer',
+          'county-treasurer',
+          'Harris County Treasurer',
+          'tiger:county:48201',
+          'census:175891',
+        ),
+      ],
+    };
+    expect(resolveOffice(row('11th District Judge'), extended)).toBe('tx-district-judge-11');
+    expect(resolveOffice(row('11th Judicial District Judge - REP'), extended)).toBe(
+      'tx-district-judge-11',
+    );
+    expect(resolveOffice(row('27th District Attorney'), extended)).toBe('tx-district-attorney-27');
+    expect(resolveOffice(row('33rd and 424th Judicial District Attorney'), extended)).toBe(
+      'tx-da-33-424',
+    );
+    expect(resolveOffice(row('Harris Co Comm 2', { jurisdiction: 'Harris' }), txParseContext)).toBe(
+      'tx-harris-county-commissioner-precinct-2',
+    );
+    expect(resolveOffice(row('Harris Sheriff', { jurisdiction: 'Harris' }), txParseContext)).toBe(
+      'tx-harris-county-sheriff',
+    );
+    expect(resolveOffice(row('Harris County Treasurer'), extended)).toBe(
+      'tx-harris-county-treasurer',
+    );
+    expect(resolveOffice(row('Co Treasurer', { jurisdiction: 'Harris' }), extended)).toBe(
+      'tx-harris-county-treasurer',
+    );
   });
 
   it('rejects presidential, ballot measures, placeholders, wrong state, and out-of-range seats', () => {

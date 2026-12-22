@@ -164,7 +164,12 @@ const CASES: readonly {
 
 describe('the North Carolina contest map', () => {
   it('has a case for every rule', () => {
-    const covered = new Set([...CASES.map((c) => c.rule), 'statewide']);
+    const covered = new Set([
+      ...CASES.map((c) => c.rule),
+      'statewide',
+      'hospital-district',
+      'water-sewer-district',
+    ]);
     expect(NC_CONTEST_RULES.map((rule) => rule.id).filter((id) => !covered.has(id))).toEqual([]);
   });
 
@@ -230,10 +235,163 @@ describe('the North Carolina contest map', () => {
     expect(resolveOffice(row('US SENATE', 'DURHAM', '2020-11-03'), ncParseContext)).toBe(
       'nc-north-carolina-u-s-senator-class-2',
     );
-    // Singular ALDERMAN, plural COUNCILMEN, and abbreviated SANITARY DIST match their rules.
+    // Singular ALDERMAN, plural COUNCILMEN, and special district forms match their rules.
     expect(ruleOf('TOWN OF DALLAS ALDERMAN')).toBe('municipal');
     expect(ruleOf('CITY OF CLAREMONT COUNCILMEN')).toBe('municipal');
     expect(ruleOf('CHATHAM - GOLDSTON GULF SANITARY DIST BOARD MEMBER')).toBe('sanitary-district');
+    expect(ruleOf('BUNCOMBE - WOODFIN SANITARY WATER AND SEWER DISTRICT TRUSTEE')).toBe(
+      'sanitary-district',
+    );
+    expect(ruleOf('BRUNSWICK - DOSHER HOSPITAL BOARD OF TRUSTEES')).toBe('hospital-district');
+    expect(ruleOf('CLEVELAND COUNTY WATER BOARD COMMISSIONER')).toBe('water-sewer-district');
+    expect(ruleOf('BRUNSWICK WATER AND SEWER H2GO COMMISSIONER DISTRICT 02')).toBe(
+      'water-sewer-district',
+    );
+    const specialCtx: ParseContext = {
+      ...ncParseContext,
+      jurisdictions: [
+        ...ncParseContext.jurisdictions,
+        {
+          key: 'census:999801',
+          kind: 'special_district',
+          name: 'Dosher Hospital',
+          parentKey: null,
+        },
+        {
+          key: 'census:999802',
+          kind: 'special_district',
+          name: 'Cleveland County Water Board',
+          parentKey: null,
+        },
+        {
+          key: 'census:999803',
+          kind: 'special_district',
+          name: 'Woodfin Sanitary Water and Sewer District',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...ncParseContext.offices,
+        {
+          slug: 'nc-dosher-hospital-trustees',
+          jurisdictionKey: 'census:999801',
+          districtKey: 'special:nc:dosher',
+          officeTypeId: 'hospital-district-board',
+          title: 'Dosher Hospital Board of Trustees',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-cleveland-water-board',
+          jurisdictionKey: 'census:999802',
+          districtKey: 'special:nc:cleveland-water',
+          officeTypeId: 'water-district-board',
+          title: 'Cleveland County Water Board Commissioner',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-woodfin-sanitary-water',
+          jurisdictionKey: 'census:999803',
+          districtKey: 'special:nc:woodfin',
+          officeTypeId: 'water-district-board',
+          title: 'Woodfin Sanitary Water and Sewer District Trustee',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(
+      resolveOffice(
+        row('BRUNSWICK - DOSHER HOSPITAL BOARD OF TRUSTEES', 'BRUNSWICK', '2025-11-04'),
+        specialCtx,
+      ),
+    ).toBe('nc-dosher-hospital-trustees');
+    expect(
+      resolveOffice(
+        row('CLEVELAND COUNTY WATER BOARD COMMISSIONER', 'CLEVELAND', '2025-11-04'),
+        specialCtx,
+      ),
+    ).toBe('nc-cleveland-water-board');
+    expect(
+      resolveOffice(
+        row(
+          'BUNCOMBE - WOODFIN SANITARY WATER AND SEWER DISTRICT TRUSTEE',
+          'BUNCOMBE',
+          '2025-11-04',
+        ),
+        specialCtx,
+      ),
+    ).toBe('nc-woodfin-sanitary-water');
+    // Pre-2014 party suffix markers resolve statewide, legislative, and county row contests.
+    expect(resolveOffice(row('NC GOVERNOR - DEM', 'DURHAM', '2012-05-08'), statewideCtx)).toBe(
+      'nc-governor',
+    );
+    expect(
+      resolveOffice(row('DURHAM COUNTY SHERIFF - REP', 'DURHAM', '2012-05-08'), ncParseContext),
+    ).toBe('nc-durham-county-sheriff');
+    expect(
+      resolveOffice(
+        row('US HOUSE OF REPRESENTATIVES DISTRICT 04 - DEM', 'DURHAM', '2012-05-08'),
+        ncParseContext,
+      ),
+    ).toBe('nc-north-carolina-u-s-representative-congressional-district-4');
+  });
+
+  it('places municipal commissioners, aldermen, ordinal wards, city-ending names, and graded school boards', () => {
+    const commissioners = inventoryContext(
+      'city',
+      'Angier town',
+      'city-council',
+      'Board of Commissioners',
+      'tiger:place:3701420',
+    );
+    expect(
+      resolveOffice(
+        row('TOWN OF ANGIER BOARD OF COMMISSIONERS WARD 02', 'HARNETT', '2025-11-04'),
+        commissioners,
+      ),
+    ).toBe('seat-002');
+    const aldermen = inventoryContext(
+      'city',
+      'Henderson city',
+      'city-council',
+      'Alderman',
+      'tiger:place:3730660',
+    );
+    expect(
+      resolveOffice(row('CITY OF HENDERSON ALDERMAN 4TH WARD', 'VANCE', '2025-11-04'), aldermen),
+    ).toBe('seat-004');
+    const bessemer = inventoryContext(
+      'city',
+      'Bessemer City city',
+      'city-council',
+      'Council',
+      'tiger:place:3705560',
+    );
+    expect(
+      resolveOffice(
+        row('CITY OF BESSEMER CITY COUNCIL MEMBER WARD 02', 'GASTON', '2025-11-04'),
+        bessemer,
+      ),
+    ).toBe('seat-002');
+    const graded = inventoryContext(
+      'school_district',
+      'Mooresville Graded School District',
+      'school-board',
+      'Board of Education',
+      'tiger:unsd:3702910',
+    );
+    const wholeGraded = {
+      ...graded,
+      offices: graded.offices.filter((o) => o.slug === 'whole-unit'),
+    };
+    expect(
+      resolveOffice(
+        row('MOORESVILLE GRADED SCHOOL BOARD OF EDUCATION', 'IREDELL', '2025-11-04'),
+        wholeGraded,
+      ),
+    ).toBe('whole-unit');
   });
 
   it.each(CASES)('$rule places $contest', (c) => {

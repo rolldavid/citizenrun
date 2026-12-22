@@ -5,19 +5,19 @@ import type { OfficeArtRoles } from '../types.ts';
 export function CountyExecutive(props: OfficeArtRoles) {
   return (
     <G>
+      <Path fill={props.tone} d="M16 60h64v20H16z" />
       <Path
         fill={props.ink}
-        d="M46.5 8a3 3 0 0 1 3 0L85 29.5a2 2 0 0 1-1 3.5H12a2 2 0 0 1-1-3.5Z"
+        d="M7 52h82a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3m1 8h8v28H8zm72 0h8v28h-8zM17 41h22a3 3 0 0 1 3 3v8H14v-8a3 3 0 0 1 3-3m43.5 6h17a2.5 2.5 0 0 1 2.5 2.5V52H58v-2.5a2.5 2.5 0 0 1 2.5-2.5M67 24h4v24h-4z"
       />
       <Path
-        fill={props.tone}
-        d="M47.5 16a1.5 1.5 0 0 1 1 0l20 11a1 1 0 0 1-.5 2H28a1 1 0 0 1-.5-2Z"
+        fill={props.paper}
+        d="M20.5 45h15a1.5 1.5 0 0 1 1.5 1.5v.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 19 47v-.5a1.5 1.5 0 0 1 1.5-1.5"
       />
       <Path
-        fill={props.ink}
-        d="M11 35h74a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2m5 9h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m30 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2M11 74h74a2 2 0 0 1 2 2v5H9v-5a2 2 0 0 1 2-2m-5 7h84a2 2 0 0 1 2 2v5H4v-5a2 2 0 0 1 2-2"
+        fill={props.spot}
+        d="M61.5 10A3 3 0 0 1 64 8h10a3 3 0 0 1 2.5 2l3.5 9.5a2 2 0 0 1-2 2.5H60a2 2 0 0 1-2-2.5Z"
       />
-      <Path fill={props.spot} d="M42 72V57a6 6 0 0 1 12 0v15z" />
     </G>
   );
 }

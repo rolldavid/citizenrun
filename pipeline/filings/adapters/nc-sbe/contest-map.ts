@@ -22,8 +22,8 @@ export type ContestRule = {
 const DISTRICT = String.raw`(?<district>(?:district|dist|ward|seat|area) [a-z0-9]+(?: seat [a-z0-9]+)?)`;
 /** The rest of a contest name after its body: a district label, or other words (`at-large`, `central district`). */
 const TAIL = String.raw`(?: (?:${DISTRICT}|[^()]+?))?`;
-/** A trailing note in parentheses: `(UNEXPIRED)`, `(NORTH)`. */
-const NOTE = String.raw`(?: \([^()]*\))?`;
+/** A trailing note in parentheses (`(UNEXPIRED)`, `(NORTH)`) or pre-2014 party suffix (`- DEM`). */
+const NOTE = String.raw`(?: \([^()]*\)|\s+-\s+(?:dem|rep|lib|grn|cst))?`;
 
 function rx(source: string): RegExp {
   return new RegExp(`^${source}$`, 'u');
@@ -116,21 +116,44 @@ function bySeat(offices: readonly ContestOffice[], seatWords: string): ContestOf
 /** The words of a contest name after a matched body, without a trailing note. */
 function seatWordsOf(m: RegExpExecArray, body: string): string {
   const rest = m[0].slice(m[0].lastIndexOf(body) + body.length);
-  return rest.replace(/\([^()]*\)$/u, '').trim();
+  return rest
+    .replace(/\([^()]*\)$/u, '')
+    .replace(/\s+-\s+(?:dem|rep|lib|grn|cst)$/u, '')
+    .trim();
 }
 
 // Office titles from the North Carolina rows of data/local-contests.yaml and the
 // corresponding whole-unit TIGER layer for an expressly at-large contest.
 const BOARD_INVENTORY = new Map([
-  ['county-commission', { title: 'board of commissioners', whole: /^tiger:county:37\d{3}$/u }],
-  ['school-board', { title: 'board of education', whole: /^tiger:unsd:37\d{5}$/u }],
-  ['city-council', { title: 'council', whole: /^tiger:place:37\d{5}$/u }],
+  ['county-commission', { titles: ['board of commissioners'], whole: /^tiger:county:37\d{3}$/u }],
+  ['school-board', { titles: ['board of education'], whole: /^tiger:unsd:37\d{5}$/u }],
+  [
+    'city-council',
+    {
+      titles: [
+        'council',
+        'board of commissioners',
+        'commissioner',
+        'alderman',
+        'board of aldermen',
+      ],
+      whole: /^tiger:place:37\d{5}$/u,
+    },
+  ],
 ]);
 
-/** A numbered inventory label may be padded or explicitly labelled. A seat or an area
- * is not interchangeable with a district even when their numbers agree. */
+/** A numbered, lettered, or ordinal inventory label may be padded or explicitly labelled.
+ * A seat or an area is not interchangeable with a district even when their numbers agree. */
 function numberedLabels(words: string): string[] {
-  const match = /^(district|dist\.?|ward|area|seat) (\d{1,3})$/u.exec(words);
+  const ord = /^(\d{1,2})(?:st|nd|rd|th) (ward|district)$/u.exec(words);
+  const normalized = ord?.[1] !== undefined && ord[2] !== undefined ? `${ord[2]} ${ord[1]}` : words;
+  const letter = /^(district|dist\.?|ward|area|seat) ([a-z])$/u.exec(normalized);
+  if (letter?.[1] !== undefined && letter[2] !== undefined) {
+    const kind = letter[1].startsWith('dist') ? 'district' : letter[1];
+    const code = letter[2];
+    return kind === 'district' || kind === 'ward' ? [`${kind}-${code}`, code] : [`${kind}-${code}`];
+  }
+  const match = /^(district|dist\.?|ward|area|seat) (\d{1,3})$/u.exec(normalized);
   if (match === null || Number(match[2]) === 0) {
     return [];
   }
@@ -146,6 +169,17 @@ function numberedLabels(words: string): string[] {
     }
   }
   return labels;
+}
+
+/** Municipal inventory titles compatible with a matched contest body. */
+function municipalBoardTitles(body: string): readonly string[] {
+  if (body.includes('council')) return ['council'];
+  if (body.includes('board of commissioners') || body.includes('board of town commissioners')) {
+    return ['board of commissioners', 'commissioner'];
+  }
+  if (body.includes('commissioner')) return ['commissioner', 'board of commissioners'];
+  if (body.includes('alder')) return ['alderman', 'board of aldermen'];
+  return [];
 }
 
 /** Both the inventory title and district must identify the contest's seat, even on a partial board. */
@@ -166,10 +200,16 @@ function boardSeat(
   }
   const unit = parse.jurisdictions.find((j) => j.key === first.jurisdictionKey);
   const board = BOARD_INVENTORY.get(first.officeTypeId);
-  if (unit === undefined || board === undefined || m[0].endsWith(')')) {
+  if (
+    unit === undefined ||
+    board === undefined ||
+    m[0].endsWith(')') ||
+    /\s+-\s+(?:dem|rep|lib|grn|cst)$/u.test(m[0])
+  ) {
     return null;
   }
-  if (municipal && !named(m, 'body').includes('council')) {
+  const allowedTitles = municipal ? municipalBoardTitles(named(m, 'body')) : board.titles;
+  if (allowedTitles.length === 0) {
     return null;
   }
   const county =
@@ -229,10 +269,17 @@ function boardSeat(
     return null;
   }
   const label = whole ? '' : only.districtKey.slice(prefix.length).replace('-', ' ');
-  const title = `${unit.name} ${board.title}`;
-  return normaliseOfficeText(district.name) ===
-    normaliseOfficeText(whole ? unit.name : `${unit.name} ${label}`) &&
-    normaliseOfficeText(only.title) === normaliseOfficeText(whole ? title : `${title}, ${label}`)
+  const districtOk =
+    normaliseOfficeText(district.name) ===
+    normaliseOfficeText(whole ? unit.name : `${unit.name} ${label}`);
+  if (!districtOk) {
+    return null;
+  }
+  const officeNorm = normaliseOfficeText(only.title);
+  return allowedTitles.some((boardTitle) => {
+    const title = `${unit.name} ${boardTitle}`;
+    return officeNorm === normaliseOfficeText(whole ? title : `${title}, ${label}`);
+  })
     ? only.slug
     : null;
 }
@@ -243,7 +290,7 @@ function countyNamed(parse: ParseContext, county: string): ContestJurisdiction[]
 }
 
 const MUNICIPAL_BODY =
-  'board of commissioners|board of aldermen|city council|town council|village council|council members?|councilmembers?|council(?:man|men)|council|commissioners?|alder(?:man|men)|mayor';
+  'board of (?:town )?commissioners|town board of commissioners|board of aldermen|city council|town council|village council|council members?|councilmembers?|council(?:man|men|woman|women)|council|commissioners?|alder(?:man|men|woman|women)|mayor';
 
 /** North Carolina's ten Council of State offices from data/templates/nc.yaml. */
 const NC_STATEWIDE: Readonly<
@@ -282,7 +329,7 @@ const NC_STATEWIDE: Readonly<
 export const NC_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'us-senate',
-    test: rx(String.raw`us senate${NOTE}`),
+    test: rx(String.raw`(?:u\.? ?s\.?|united states) senat(?:e|or)${NOTE}`),
     resolve: (_m, row, parse) =>
       pickOne(
         parse.offices.filter((office) => office.officeTypeId === 'us-senate'),
@@ -293,7 +340,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'statewide',
     test: rx(
-      String.raw`(?:nc )?(?<office>governor|lieutenant governor|attorney general|(?:state )?auditor|commissioner of agriculture|commissioner of insurance|commissioner of labor|secretary of state|superintendent of public instruction|(?:state )?treasurer)${NOTE}`,
+      String.raw`(?:(?:nc|north carolina) )?(?<office>governor|lieutenant governor|attorney general|(?:state )?auditor|commissioner of agriculture|commissioner of insurance|commissioner of labor|secretary of state|superintendent of public instruction|(?:state )?treasurer)${NOTE}`,
     ),
     resolve: (m, row, parse) => {
       const target = NC_STATEWIDE[named(m, 'office')];
@@ -313,17 +360,19 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   },
   {
     id: 'us-house',
-    test: rx(String.raw`us house of representatives ${DISTRICT}${NOTE}`),
+    test: rx(
+      String.raw`(?:u\.? ?s\.?|united states) (?:house of representatives|representative) ${DISTRICT}${NOTE}`,
+    ),
     resolve: districtSeat('us-house'),
   },
   {
     id: 'state-senate',
-    test: rx(String.raw`nc state senate ${DISTRICT}${NOTE}`),
+    test: rx(String.raw`(?:nc|north carolina) state senat(?:e|or) ${DISTRICT}${NOTE}`),
     resolve: districtSeat('state-senate'),
   },
   {
     id: 'state-house',
-    test: rx(String.raw`nc house of representatives ${DISTRICT}${NOTE}`),
+    test: rx(String.raw`(?:nc|north carolina) house of representatives ${DISTRICT}${NOTE}`),
     resolve: districtSeat('state-house'),
   },
   {
@@ -372,9 +421,14 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
       const unit = named(m, 'unit');
       const isBoard = (office: ContestOffice): boolean => office.officeTypeId === 'school-board';
       let units = jurisdictionsNamed(parse, 'school_district', [
+        unit,
+        `${unit} district`,
+        `${unit} school district`,
         `${unit} schools`,
         `${unit} public schools`,
         `${unit} city schools`,
+        `${unit} county schools`,
+        `${unit} county school district`,
       ]);
       const county = /^(?<county>.+) county$/u.exec(unit)?.groups?.['county'];
       if (units.length === 0 && county !== undefined && !m[0].startsWith(`${unit} schools `)) {
@@ -401,8 +455,10 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
       const kind = named(m, 'kind') || named(m, 'kind2');
       let units = jurisdictionsNamed(parse, 'city', [`${place} ${kind}`]);
       if (units.length === 0) {
-        // The census may class the place differently from the contest name (a town it lists as a city).
+        // Cities whose own name ends with `City` (Bessemer City, Elizabeth City, Forest City)
+        // lose their trailing `city` when the repeated-kind group absorbs it.
         units = jurisdictionsNamed(parse, 'city', [
+          `${place} city ${kind}`,
           `${place} city`,
           `${place} town`,
           `${place} village`,
@@ -456,7 +512,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'sanitary-district',
     test: rx(
-      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) sanitary (?<land>land )?(?:district|dist|board)(?: [^()]+)?${NOTE}`,
+      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) sanitary (?<land>land |water and sewer )?(?:district|dist|board)(?: [^()]+)?${NOTE}`,
     ),
     resolve: (m, row, parse) => {
       const name = named(m, 'name');
@@ -466,8 +522,58 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
           jurisdictionsNamed(parse, 'special_district', [
             `${name} sanitary district`,
             `${name} sanitary land district`,
+            `${name} sanitary water and sewer district`,
           ]),
           () => true,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'hospital-district',
+    test: rx(
+      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) hospital (?:board of trustees|authority|district)(?: [^()]+)?${NOTE}`,
+    ),
+    resolve: (m, row, parse) => {
+      const name = named(m, 'name');
+      return pickOne(
+        officesIn(
+          parse,
+          jurisdictionsNamed(parse, 'special_district', [
+            `${name} hospital`,
+            `${name} hospital authority`,
+            `${name} hospital district`,
+            `${name} memorial hospital`,
+          ]),
+          (office) => office.officeTypeId === 'hospital-district-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'water-sewer-district',
+    test: rx(
+      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) (?:water and sewer|water|sewer) (?:authority|district|board|h2go)(?: [^()]+)?${NOTE}`,
+    ),
+    resolve: (m, row, parse) => {
+      const name = named(m, 'name');
+      return pickOne(
+        officesIn(
+          parse,
+          jurisdictionsNamed(parse, 'special_district', [
+            `${name} water and sewer district`,
+            `${name} water and sewer authority`,
+            `${name} water district`,
+            `${name} water authority`,
+            `${name} water board`,
+            `${name} sewer district`,
+            `${name} sewer authority`,
+          ]),
+          (office) => office.officeTypeId === 'water-district-board',
         ),
         row,
         parse,

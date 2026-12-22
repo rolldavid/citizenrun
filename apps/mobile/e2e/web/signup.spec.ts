@@ -18,10 +18,10 @@ import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 import { shot, steadyText } from './helpers/shot.ts';
 
-// TEST-e2e-signup: a first-time sign-up from the welcome screen to Home, in all four projects, with
-// BUD-signup-time's guard on the machine time from the first press to Home.
+// TEST-e2e-signup: a first-time sign-up from the landing page to Home, in all four projects, with
+// BUD-signup-time's guard on the machine time from the first press on the sign-in screen to Home.
 
-const { auth, onboarding, feed } = SELECTORS;
+const { appbar, auth, onboarding, feed, landing } = SELECTORS;
 
 /** BUD-signup-time's regression guard: the machine time of steps 2 to 9. */
 const SIGNUP_BUDGET_MS = 15_000;
@@ -97,12 +97,19 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
   await freezeClock(page);
 
-  // Step 1: a visitor with no session is sent to the welcome screen.
+  // Step 1: a visitor with no session stays on / and sees the landing page: its sign-up button, the
+  // sample's office cards (at least one; the seeded sample decides which), the public footer and the
+  // announcement bar. Its sign-up button opens the sign-in screen.
   await page.goto('/');
-  await expect(page).toHaveURL('/welcome');
-  await expect(page.getByTestId(auth.welcomeStart)).toBeVisible();
+  await expect(page).toHaveURL(new URL('/', baseURL).href);
+  await expect(page.getByTestId(landing.signUp)).toBeVisible();
+  await expect(page.getByTestId(landing.sampleCard).first()).toBeVisible();
+  await expect(page.getByTestId(SELECTORS.public.footer)).toBeVisible();
+  await expect(page.getByTestId(appbar.close)).toBeVisible();
   await expectNoA11yViolations(page);
   await shot(page, 'signup-welcome');
+  await page.getByTestId(landing.signUp).click();
+  await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
   // Step 2: email, the address, continue. The machine time starts at the first press.
   const startedAt = Date.now();
@@ -117,7 +124,6 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
       toolingMs += Date.now() - at;
     }
   };
-  await page.getByTestId(auth.welcomeStart).click();
   await page.getByTestId(auth.emailOption).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();

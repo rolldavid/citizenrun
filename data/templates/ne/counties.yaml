@@ -999,7 +999,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
           quote: 'The county clerk shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-517'
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-1302
+            quote: '(3) To countersign all warrants issued by the board and signed by its chairperson;'
+            citation: 'Neb. Rev. Stat. § 23-1302(3)'
         pay:
           local: true
         pay_range: null
@@ -1491,7 +1496,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-526'
           quote: 'The county engineer shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-526'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1901'
+            quote: 'Prepare all plans, specifications, and detail drawings for the use of the county in advertising and letting all contracts for the building and repair of bridges, culverts, and all public improvements upon the roads;'
+            citation: 'Neb. Rev. Stat. § 23-1901(3)(a)'
         pay:
           local: true
         pay_range: null

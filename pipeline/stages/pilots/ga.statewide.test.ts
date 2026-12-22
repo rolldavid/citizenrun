@@ -481,10 +481,25 @@ describe('Georgia statute pass, statewide', () => {
         ],
       ]);
     }
-    // The Lieutenant Governor presides over the Senate (art. V, § I, ¶ III) and the Commissioner of
-    // Agriculture's duties match no power id; their type has no default: no row.
-    expect(powersOf('Lieutenant Governor of Georgia')).toEqual([]);
-    expect(powersOf('Commissioner of Agriculture of Georgia')).toEqual([]);
+    // The Lieutenant Governor presides over the Senate (art. V, § I, ¶ III), and the Commissioner
+    // of Agriculture serves ex officio in an advisory capacity to the State Soil and Water
+    // Conservation Commission (O.C.G.A. § 2-6-23).
+    expect(powersOf('Lieutenant Governor of Georgia')).toEqual([
+      [
+        'state-legislation',
+        1,
+        CONSTITUTION,
+        'The Lieutenant Governor shall be the President of the Senate and shall have such executive duties as prescribed by the Governor and as may be prescribed by law not inconsistent with the powers of the Governor or other provisions of this Constitution.',
+      ],
+    ]);
+    expect(powersOf('Commissioner of Agriculture of Georgia')).toEqual([
+      [
+        'soil-water-conservation',
+        1,
+        'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.02.html',
+        'The following persons shall serve ex officio in an advisory capacity to the State Soil and Water Conservation Commission: The associate dean for extension of the College of Agricultural and Environmental Sciences of the University of Georgia; The commissioner of natural resources; The associate dean of research of the College of Agricultural and Environmental Sciences of the University of Georgia; The executive director of the Agricultural Stabilization Conservation Service; The Georgia state director of the Farmer’s Home Administration; The director of the Southern Piedmont Conservation Research Center; The president of the Georgia Association of Conservation District Supervisors; The director of the State Forestry Commission; The Georgia supervisor of national forests of the U.S. Forestry Service; The state conservationist of the U.S. Natural Resources Conservation Service; The dean and director of the College of Agricultural and Environmental Sciences of the University of Georgia; The director of the Career, Technical, and Agricultural Education Division of the Department of Education; The Commissioner of Agriculture;',
+      ],
+    ]);
     // Chambers (stage 2): both chambers carry the constitution's legislative power, and the Senate
     // additionally confirms the State Board of Education.
     const [senate, house] = merged.template.template.legislature;

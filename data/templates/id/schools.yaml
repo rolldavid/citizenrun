@@ -321,7 +321,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect2/'
         quote: 'The general supervision of the state educational institutions and public school system of the state of Idaho, shall be vested in a state board of education, the membership, powers and duties of which shall be prescribed by law. The state superintendent of public instruction shall be ex officio member of said board.'
         citation: 'Idaho Const. art. IX, § 2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12869000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/'
+      quote: '(c) The secretary of state, state treasurer, and state superintendent of public instruction shall each receive eighty-five percent (85%) of the governor’s compensation per annum;'
+      citation: 'Idaho Code § 59-501(1)(c) (85% of the $151,400 governor salary in § 59-501(1)(a))'
     pay_range: null
     benefits: null
     eligibility: []

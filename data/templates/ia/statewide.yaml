@@ -275,7 +275,12 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/43.65.pdf'
       quote: 'The candidate of each political party for nomination for each office to be filled by the voters of the entire state, and for each seat in the United States house of representatives, the Iowa house of representatives and each seat in the Iowa senate which is to be filled, who receives the highest number of votes cast by the voters of that party for that nomination shall be the candidate of that party for that office in the general election.'
       citation: 'Iowa Code 43.65'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/code/11.2.pdf'
+        quote: 'In conjunction with the audit of the state board of regents required under this section, the auditor of state, in accordance with generally accepted auditing standards, shall perform audit testing on the state board of regents’ investments.'
+        citation: 'Iowa Code § 11.2(3)'
     pay: null
     pay_range: null
     benefits: null

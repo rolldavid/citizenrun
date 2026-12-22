@@ -23,7 +23,8 @@ import type { MapArea, MapLegend } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deletePrefix } from '../../lib/bucket-ops.ts';
+import { listKeys } from '../../lib/bucket-ops.ts';
+import { MEDIA_DELETE_BATCH, deleteMediaObjects } from '../../lib/media-delete.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../../lib/outbound-fetch.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
@@ -232,6 +233,31 @@ async function switchVersion(ctx: JobContext, id: string): Promise<string[]> {
 }
 
 /** A J-tiles.prewarm definition over `options.zooms` (default PREWARM_ZOOMS; tests pass fewer). */
+// Step 4: the retired version's tiles go through the media trash (OPS-media-trash), one listed page
+// of at most MEDIA_DELETE_BATCH keys at a time, so a nationwide prefix is never held in memory and
+// the heartbeat holds.
+async function retireTiles(ctx: JobContext, prefix: string): Promise<void> {
+  const flush = async (keys: readonly string[]): Promise<void> => {
+    await deleteMediaObjects(ctx.storage.media, keys, 'cleanup', {
+      now: ctx.now(),
+      log: ctx.log,
+      signal: ctx.signal,
+    });
+    await ctx.touch();
+  };
+  let page: string[] = [];
+  for await (const item of listKeys(ctx.storage.media, prefix, ctx.signal)) {
+    page.push(item.key);
+    if (page.length >= MEDIA_DELETE_BATCH) {
+      await flush(page);
+      page = [];
+    }
+  }
+  if (page.length > 0) {
+    await flush(page);
+  }
+}
+
 export function createTilesPrewarmJob(
   options: TilesPrewarmOptions = {},
 ): JobDefinition<'tiles.prewarm'> {
@@ -259,7 +285,7 @@ export function createTilesPrewarmJob(
       await walkTiles(ctx, version, zooms, inputs, stats, options.buildSql);
       const retired = await switchVersion(ctx, id);
       for (const old of retired) {
-        await deletePrefix(ctx.storage.media, tileVersionPrefix(old), { signal: ctx.signal });
+        await retireTiles(ctx, tileVersionPrefix(old));
         await deleteMaskUnions(ctx, old);
       }
       ctx.log.info('tiles.prewarm.done', {

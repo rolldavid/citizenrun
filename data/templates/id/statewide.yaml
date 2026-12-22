@@ -87,7 +87,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title61/T61CH2/SECT61-201/'
         quote: 'The commission shall be comprised of three (3) members appointed by the governor, with the approval of the senate.'
         citation: 'Idaho Code § 61-201 (the commission fixes rates, § 61-502)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15140000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/'
+      quote: '(a) Commencing on the first Monday in January 2023, until the first Monday in January 2027, the governor shall receive compensation of one hundred fifty-one thousand four hundred dollars ($151,400) per annum;'
+      citation: 'Idaho Code § 59-501(1)(a)'
     pay_range: null
     benefits: null
     eligibility:
@@ -157,7 +163,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect13/'
         quote: 'The lieutenant governor shall be president of the senate, but shall vote only when the senate is equally divided.'
         citation: 'Idaho Const. art. IV, § 13'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 5299000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/'
+      quote: '(b) The lieutenant governor shall receive thirty-five percent (35%) of the governor’s compensation per annum;'
+      citation: 'Idaho Code § 59-501(1)(b) (35% of the $151,400 governor salary in § 59-501(1)(a))'
     pay_range: null
     benefits: null
     eligibility:
@@ -237,7 +249,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect7/'
         quote: 'The governor, superintendent of public instruction, secretary of state, attorney general and state controller shall constitute the state board of land commissioners, who shall have the direction, control and disposition of the public lands of the state, under such regulations as may be prescribed by law.'
         citation: 'Idaho Const. art. IX, § 7'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12869000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/'
+      quote: '(c) The secretary of state, state treasurer, and state superintendent of public instruction shall each receive eighty-five percent (85%) of the governor’s compensation per annum;'
+      citation: 'Idaho Code § 59-501(1)(c) (85% of the $151,400 governor salary in § 59-501(1)(a))'
     pay_range: null
     benefits: null
     eligibility:
@@ -307,7 +325,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect7/'
         quote: 'The governor, superintendent of public instruction, secretary of state, attorney general and state controller shall constitute the state board of land commissioners, who shall have the direction, control and disposition of the public lands of the state, under such regulations as may be prescribed by law.'
         citation: 'Idaho Const. art. IX, § 7'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12869000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/'
+      quote: '(e) The state controller shall receive eighty-five percent (85%) of the governor’s compensation per annum; said compensation to be audited by the legislative council.'
+      citation: 'Idaho Code § 59-501(1)(e) (85% of the $151,400 governor salary in § 59-501(1)(a))'
     pay_range: null
     benefits: null
     eligibility:
@@ -377,7 +401,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH12/SECT67-1210/'
         quote: 'It shall be the duty of the state treasurer to invest idle moneys in the state treasury in any of the following:'
         citation: 'Idaho Code § 67-1210(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12869000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/'
+      quote: '(c) The secretary of state, state treasurer, and state superintendent of public instruction shall each receive eighty-five percent (85%) of the governor’s compensation per annum;'
+      citation: 'Idaho Code § 59-501(1)(c) (85% of the $151,400 governor salary in § 59-501(1)(a))'
     pay_range: null
     benefits: null
     eligibility:
@@ -457,7 +487,13 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect7/'
         quote: 'The governor, superintendent of public instruction, secretary of state, attorney general and state controller shall constitute the state board of land commissioners, who shall have the direction, control and disposition of the public lands of the state, under such regulations as may be prescribed by law.'
         citation: 'Idaho Const. art. IX, § 7'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14673000
+      period: 'year'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-501/'
+      quote: '(d) Commencing on the first Monday in January 2023, until the first Monday in January 2027, the attorney general shall receive compensation of one hundred forty-six thousand seven hundred thirty dollars ($146,730) per annum; and'
+      citation: 'Idaho Code § 59-501(1)(d)'
     pay_range: null
     benefits: null
     eligibility:

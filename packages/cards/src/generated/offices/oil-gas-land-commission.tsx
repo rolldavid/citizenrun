@@ -5,19 +5,13 @@ import type { OfficeArtRoles } from '../types.ts';
 export function OilGasLandCommission(props: OfficeArtRoles) {
   return (
     <G>
-      <Circle cx={40} cy={34} r={30} fill={props.tone} />
+      <Path fill={props.tone} d="M78 36h8a6 6 0 0 1 6 6v46H72V42a6 6 0 0 1 6-6" />
       <Path
         fill={props.ink}
-        d="M34.5 9.5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L62 88h-9L41 32.5a1 1 0 0 0-2 0L27 88h-9ZM17 18h46a3 3 0 0 1 3 3 3 3 0 0 1-3 3H17a3 3 0 0 1-3-3 3 3 0 0 1 3-3M9 38h62a3 3 0 0 1 3 3 3 3 0 0 1-3 3H9a3 3 0 0 1-3-3 3 3 0 0 1 3-3m20.5 24h21a2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5h-21a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5"
+        d="M7 82h65v6H4v-3a3 3 0 0 1 3-3m15.5-53a1.5 1.5 0 0 1 1-1h5a1.5 1.5 0 0 1 1 1L40 82h-8l-5-27a1 1 0 0 0-2 0l-5 27h-8Zm-8 11a4.5 4.5 0 0 1-3-8l37-14a4.5 4.5 0 0 1 3 8ZM16 51a14 14 0 0 1 0-28ZM4 44h4v38H4zm43.5-23h5l-2 45h-5ZM40 66a8 8 0 1 1 16 0 8 8 0 1 1-16 0m23 3.5h2a1 1 0 0 1 1 1V82h-4V70.5a1 1 0 0 1 1-1M73.5 31h17a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5h-17a3.5 3.5 0 0 1-3.5-3.5 3.5 3.5 0 0 1 3.5-3.5"
       />
-      <Path
-        fill={props.ink}
-        d="M15 24h4v5a2 2 0 0 1-2 2 2 2 0 0 1-2-2zm46 0h4v5a2 2 0 0 1-2 2 2 2 0 0 1-2-2zM7 44h4v5a2 2 0 0 1-2 2 2 2 0 0 1-2-2zm62 0h4v5a2 2 0 0 1-2 2 2 2 0 0 1-2-2z"
-      />
-      <Path
-        fill={props.spot}
-        d="M81.5 61.5A1 1 0 0 0 80 61l-6 8a1 1 0 0 0 1 1.5h3a1 1 0 0 1 .5 1l-1 6a1 1 0 0 0 2 .5l6.5-9a1 1 0 0 0-1-1.5h-3a1 1 0 0 1-1-1Z"
-      />
+      <Circle cx={48} cy={66} r={3} fill={props.paper} />
+      <Circle cx={64} cy={62} r={5.5} fill={props.spot} />
     </G>
   );
 }

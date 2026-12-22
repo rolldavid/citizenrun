@@ -126,7 +126,8 @@ government_types:
             source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf'
             quote: 'Elect, upon the recommendation of the director of schools, teachers who have attained or are eligible for tenure and fix the salaries of and make written contracts with the teachers'
             citation: 'Tenn. Code Ann. 49-2-203(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

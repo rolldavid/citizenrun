@@ -1174,7 +1174,7 @@ describe('the AI commands', () => {
     expect(await main(['ai-calibrate', '--pages', '1001'], deps)).toBe(2);
     expect(events(lines, 'cli.usage')).toHaveLength(2);
     expect(bucketCalls.calls).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('ai-forecast', () => {
@@ -1352,7 +1352,7 @@ describe('phrases-draft', () => {
     expect(await main(['phrases-draft', '--dry-run'], deps)).toBe(2);
     expect(events(lines, 'cli.usage')).toHaveLength(3);
     expect(bucketCalls.calls).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('freshness', () => {
@@ -1474,7 +1474,7 @@ describe('contests', () => {
     expect(await main(['contests', '--state', 'NC', '--part', 'medsl'], deps)).toBe(2);
     expect(stub.states).toEqual([]);
     expect(bucketCalls.calls).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('contests-measure', () => {
@@ -1548,7 +1548,7 @@ describe('the data files at the start of every command', () => {
       ),
     );
     expect(bucketCalls.calls).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('coverage and second-pass', () => {

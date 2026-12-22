@@ -3,12 +3,63 @@ import { assertNever } from '@citizenrun/shared';
 import { avatarUploadPrefix, postPrefix } from '@citizenrun/shared/storage';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deleteKeys, deletePrefix } from '../../lib/bucket-ops.ts';
+import { listKeys } from '../../lib/bucket-ops.ts';
+import { deleteMediaObjects } from '../../lib/media-delete.ts';
+import type { MediaDeleteReason } from '../../lib/media-delete.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 
 // One of the few jobs allowed to delete media. Deleting a missing object succeeds and
 // rows are only marked, so a repeated job is harmless. Logs carry counts, never a key.
+
+/** D-491: restricted for an intimate-image removal, cleanup otherwise (J-uploads.cleanup). */
+export function uploadsCleanupReason(
+  scope: 'post' | 'avatar' | 'person_photo' | 'upload',
+  facts: { postBlocklisted: boolean; avatarIntimateRemoved: boolean },
+): MediaDeleteReason {
+  if (scope === 'post' && facts.postBlocklisted) {
+    return 'restricted';
+  }
+  if (scope === 'avatar' && facts.avatarIntimateRemoved) {
+    return 'restricted';
+  }
+  return 'cleanup';
+}
+
+// Step 3: every object under `prefix` (none for `upload`) and the given originals, in one call that
+// chunks them (OPS-media-trash). Returns the objects deleted.
+async function deleteObjects(
+  ctx: JobContext,
+  prefix: string | null,
+  originals: readonly string[],
+  reason: MediaDeleteReason,
+): Promise<number> {
+  const keys: string[] = [];
+  if (prefix !== null) {
+    for await (const item of listKeys(ctx.storage.media, prefix, ctx.signal)) {
+      keys.push(item.key);
+    }
+  }
+  const result = await deleteMediaObjects(ctx.storage.media, [...keys, ...originals], reason, {
+    now: ctx.now(),
+    log: ctx.log,
+    signal: ctx.signal,
+  });
+  return result.deleted;
+}
+
+// Whether the user's avatar was removed as an intimate image, whose objects never enter the trash.
+async function avatarIntimateRemoved(ctx: JobContext, userId: string): Promise<boolean> {
+  // index: moderation_flags_target
+  const [row] = await ctx.db.execute<{ removed: boolean }>(
+    sql`select exists (select 1 from moderation_flags
+                       where target_type = 'user' and target_id = ${userId}::uuid
+                         and field = 'avatar' and label = 'intimate_image'
+                         and resolution = 'removed') as removed`,
+    'objects',
+  );
+  return row?.removed === true;
+}
 
 async function cleanAvatar(
   payload: { scope: 'avatar'; userId: string; uploadId: string },
@@ -38,13 +89,17 @@ async function cleanAvatar(
     return;
   }
 
-  let objects = await deletePrefix(ctx.storage.media, prefix, { signal: ctx.signal });
+  const reason = uploadsCleanupReason('avatar', {
+    postBlocklisted: false,
+    avatarIntimateRemoved: await avatarIntimateRemoved(ctx, userId),
+  });
   const [upload] = await ctx.db
     .select({ key: uploads.key, objectDeletedAt: uploads.objectDeletedAt })
     .from(uploads)
     .where(and(eq(uploads.id, uploadId), eq(uploads.userId, userId)));
-  if (upload !== undefined && upload.objectDeletedAt === null) {
-    objects += await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+  const original = upload !== undefined && upload.objectDeletedAt === null ? upload.key : null;
+  const objects = await deleteObjects(ctx, prefix, original === null ? [] : [original], reason);
+  if (original !== null) {
     await ctx.db
       .update(uploads)
       .set({ objectDeletedAt: ctx.now() })
@@ -82,13 +137,18 @@ async function cleanPersonPhoto(
     ctx.log.info('uploads.cleanup.held', { scope: 'person_photo' });
     return;
   }
-  let objects = await deletePrefix(ctx.storage.media, prefix, { signal: ctx.signal });
   const [upload] = await ctx.db
     .select({ key: uploads.key, objectDeletedAt: uploads.objectDeletedAt })
     .from(uploads)
     .where(eq(uploads.id, uploadId));
-  if (upload !== undefined && upload.objectDeletedAt === null) {
-    objects += await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+  const original = upload !== undefined && upload.objectDeletedAt === null ? upload.key : null;
+  const objects = await deleteObjects(
+    ctx,
+    prefix,
+    original === null ? [] : [original],
+    uploadsCleanupReason('person_photo', { postBlocklisted: false, avatarIntimateRemoved: false }),
+  );
+  if (original !== null) {
     await ctx.db
       .update(uploads)
       .set({ objectDeletedAt: ctx.now() })
@@ -104,12 +164,26 @@ async function cleanPost(
   ctx: JobContext,
 ): Promise<void> {
   const { postId, uploadIds } = payload;
-  // One read for every refusal (step 2). index: media_hash_blocklist_one_sha256, legal_holds_target
-  const [state] = await ctx.db.execute<{ status: string | null; listed: boolean; held: boolean }>(
+  // One read for every refusal (step 2) and the block-list facts of the reason (D-491, D-757): a
+  // hash of the post's media rows, or of a named upload, which a refused medium has before any
+  // media row hash. index: media_hash_blocklist_one_sha256, uploads_pkey, legal_holds_target
+  const [state] = await ctx.db.execute<{
+    status: string | null;
+    listed: boolean;
+    upload_listed: boolean;
+    held: boolean;
+  }>(
     sql`select p.status,
           exists (select 1 from post_media m
                   join media_hash_blocklist b on b.sha256 = m.sha256 or b.sha256 = m.original_sha256
                   where m.post_id = ${postId}::uuid) as listed,
+          ${
+            uploadIds.length === 0
+              ? sql`false`
+              : sql`exists (select 1 from uploads u
+                            join media_hash_blocklist b on b.sha256 = u.sha256
+                            where u.id in ${uploadIds})`
+          } as upload_listed,
           exists (select 1 from legal_holds
                   where status = 'active'
                     and ((target_type = 'post' and target_id = ${postId}::uuid)
@@ -129,19 +203,24 @@ async function cleanPost(
     return;
   }
 
-  let deleted = await deletePrefix(ctx.storage.media, postPrefix(postId), { signal: ctx.signal });
+  const reason = uploadsCleanupReason('post', {
+    postBlocklisted: state?.listed === true || state?.upload_listed === true,
+    avatarIntimateRemoved: false,
+  });
+  const originals =
+    uploadIds.length === 0
+      ? []
+      : await ctx.db
+          .select({ key: uploads.key })
+          .from(uploads)
+          .where(and(inArray(uploads.id, uploadIds), isNull(uploads.objectDeletedAt)));
+  const deleted = await deleteObjects(
+    ctx,
+    postPrefix(postId),
+    originals.map((row) => row.key),
+    reason,
+  );
   if (uploadIds.length > 0) {
-    const originals = await ctx.db
-      .select({ key: uploads.key })
-      .from(uploads)
-      .where(and(inArray(uploads.id, uploadIds), isNull(uploads.objectDeletedAt)));
-    if (originals.length > 0) {
-      deleted += await deleteKeys(
-        ctx.storage.media,
-        originals.map((row) => row.key),
-        { signal: ctx.signal },
-      );
-    }
     await ctx.db
       .update(uploads)
       .set({ objectDeletedAt: ctx.now() })
@@ -207,7 +286,12 @@ async function cleanUpload(
   }
   let deleted = 0;
   if (upload.pending) {
-    deleted = await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+    deleted = await deleteObjects(
+      ctx,
+      null,
+      [upload.key],
+      uploadsCleanupReason('upload', { postBlocklisted: false, avatarIntimateRemoved: false }),
+    );
     await ctx.db
       .update(uploads)
       .set({ objectDeletedAt: ctx.now() })

@@ -214,7 +214,7 @@ describe('Texas municipal family', () => {
       [],
       null,
       false,
-      null,
+      { local: true },
       TX_MUNI_LOCAL_DATE,
       'tx_local',
     ]);

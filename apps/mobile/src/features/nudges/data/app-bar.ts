@@ -1,0 +1,68 @@
+import { publicPageDataRoute } from '@/lib/public-page-data';
+import { links } from '@/platform/links';
+import { storage } from '@/platform/storage';
+
+import { readStored } from './storage-read';
+import { notifyVisit, visit } from './visit-state';
+
+/** The page data routes of a taken-over public page; the landing page has no hero. */
+const TAKEN_OVER_ROUTES: ReadonlySet<string> = new Set(['office', 'person', 'user', 'post']);
+
+function hydrated(): boolean {
+  return readStored('appBar.closedAt').hydrated;
+}
+
+/** True on the web while appBar.closedAt is absent (it expires 14 days after the close); false before hydration. */
+export function isAppBarShowing(): boolean {
+  if (!links.appPromotionSupported) {
+    return false;
+  }
+  const read = readStored('appBar.closedAt');
+  return read.hydrated && read.value === null;
+}
+
+/** The close button: writes the instant; the bar returns when the key expires. */
+export function closeAppBar(): void {
+  storage.set('appBar.closedAt', new Date().toISOString());
+  notifyVisit();
+}
+
+/** Fixes, once per visit after hydration, whether the bar was closed when this page load first read it. */
+function fixBarAtLoad(pathname: string): void {
+  const { bar } = visit();
+  if (bar.closedAtLoad === null) {
+    bar.closedAtLoad = !isAppBarShowing();
+    bar.firstPath = pathname;
+  }
+}
+
+/** True on the first path of a taken-over public page whose bar was already closed at load (PC6B-37). */
+export function appBarReserveSlot(pathname: string): boolean {
+  if (!hydrated()) {
+    return false;
+  }
+  fixBarAtLoad(pathname);
+  const { bar } = visit();
+  const route = publicPageDataRoute();
+  return (
+    links.appPromotionSupported &&
+    bar.closedAtLoad === true &&
+    route !== null &&
+    TAKEN_OVER_ROUTES.has(route) &&
+    !bar.reserveSpent &&
+    pathname === bar.firstPath
+  );
+}
+
+/** Spends the reserved slot on the first navigation away from the first path. */
+export function noteAppBarPath(pathname: string): void {
+  if (!hydrated()) {
+    return;
+  }
+  fixBarAtLoad(pathname);
+  const { bar } = visit();
+  if (!bar.reserveSpent && pathname !== bar.firstPath) {
+    bar.reserveSpent = true;
+    notifyVisit();
+  }
+}

@@ -357,20 +357,54 @@ describe('Mississippi statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Commissioner of Insurance's rate sections were not read on a current printing, so the
-    // entry gives no powers and the type's national default stands, unquoted.
-    expect(entry('commissioner-of-insurance').powers).toEqual([]);
-    expect(powerRows('Mississippi Commissioner of Insurance')).toEqual([
-      ['insurance-rate-review', 2, null, null],
+    // The Commissioner of Insurance reviews and holds hearings on insurance rate filings.
+    expect(entry('commissioner-of-insurance').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['insurance-rate-review', 3],
     ]);
+    expect(
+      powerRows('Mississippi Commissioner of Insurance').map(([id, rel, quote]) => [
+        id,
+        rel,
+        quote !== null,
+      ]),
+    ).toEqual([['insurance-rate-review', 3, true]]);
     // The Attorney General's default (labor-law-enforcement) is not carried: the entry's list
     // replaces it.
     expect(powerRows('Mississippi Attorney General').map((row) => row[0])).toEqual([
       'election-administration',
     ]);
-    // The State Auditor and the Transportation Commissioners hold no power an id names: no rows.
-    expect(powerRows('Mississippi State Auditor')).toEqual([]);
-    expect(powerRows('Transportation Commissioner, Northern District')).toEqual([]);
+    // The State Auditor carries public-fund-investment (§ 7-7-211(a)) and the Transportation
+    // Commissioners carry local-transport-funding (§ 65-1-8(1)(a)), both quoted.
+    expect(
+      powerRows('Mississippi State Auditor').map(([id, rel, quote, url]) => [
+        id,
+        rel,
+        quote !== null,
+        url,
+      ]),
+    ).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        true,
+        'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1000-1099/HB1010IN.htm',
+      ],
+    ]);
+    expect(
+      powerRows('Transportation Commissioner, Northern District').map(([id, rel, quote, url]) => [
+        id,
+        rel,
+        quote !== null,
+        url,
+      ]),
+    ).toEqual([
+      [
+        'local-transport-funding',
+        3,
+        true,
+        'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1000-1099/HB1049PS.htm',
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

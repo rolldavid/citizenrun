@@ -1,4 +1,4 @@
-import { LIMITS, MESSAGE_BODY_MAX_CODE_POINTS } from '@citizenrun/shared';
+import { LIMITS, MESSAGE_BODY_MAX_CODE_POINTS, NUDGE_IDS } from '@citizenrun/shared';
 
 import type { DraftText, StorageKey, ThemeChoice } from './types';
 
@@ -60,6 +60,24 @@ function draftExpired(value: unknown, now: Date): boolean {
   return isDraftText(value) && now.getTime() - Date.parse(value.savedAt) > DRAFT_MAX_AGE_MS;
 }
 
+const DAY_MS = 86_400_000;
+
+/** Days a dismissed nudge stays quiet. */
+export const NUDGE_DISMISS_DAYS = 30; // PM-storage
+
+/** Days after which the closed announcement bar returns. */
+export const APP_BAR_RETURN_DAYS = 14; // PM-storage
+
+/** An ISO 8601 UTC instant as Date.prototype.toISOString() writes it, naming a real time. */
+function isIsoInstant(value: unknown): value is string {
+  return typeof value === 'string' && ISO_INSTANT.test(value) && Number.isFinite(Date.parse(value));
+}
+
+/** An instant that expires more than `days` days after it: a value exactly `days` old is still in force. */
+function expiresAfterDays(days: number): (value: unknown, now: Date) => boolean {
+  return (value, now) => isIsoInstant(value) && now.getTime() - Date.parse(value) > days * DAY_MS;
+}
+
 /** The first `max` UTF-16 units of a text, never ending on the first half of a pair. */
 function cutText(text: string, max: number): string {
   if (text.length <= max) {
@@ -96,8 +114,11 @@ function cutMessage(value: unknown): unknown {
 /** The key of a message draft; the suffix is a conversation id. */
 type MessageDraftKey = `draft:message:${string}`;
 
+/** The key of a dismissed nudge; the suffix is a nudge id. */
+type NudgeDismissedKey = `nudge:dismissed:${string}`;
+
 /** The keys with no variable part. */
-type FixedStorageKey = Exclude<StorageKey, MessageDraftKey>;
+type FixedStorageKey = Exclude<StorageKey, MessageDraftKey | NudgeDismissedKey>;
 
 /** PM-storage's key table: the fixed keys. */
 export const STORAGE_KEY_RULES = {
@@ -129,6 +150,13 @@ export const STORAGE_KEY_RULES = {
     isExpired: draftExpired,
     normalize: cutCaption,
   },
+  'appBar.closedAt': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isIsoInstant,
+    isExpired: expiresAfterDays(APP_BAR_RETURN_DAYS),
+    normalize: asIs,
+  },
 } as const satisfies Record<FixedStorageKey, StorageKeyRule>;
 
 /** A lower-case UUID, as the API writes ids. */
@@ -156,6 +184,18 @@ export const STORAGE_KEY_FAMILIES: readonly StorageKeyFamily[] = [
       isValid: isDraftText,
       isExpired: draftExpired,
       normalize: cutMessage,
+    },
+  },
+  {
+    pattern: 'nudge:dismissed:<nudge id>',
+    prefix: 'nudge:dismissed:',
+    suffix: new RegExp(`^(?:${NUDGE_IDS.join('|')})$`),
+    rule: {
+      scope: 'persistent',
+      userData: false,
+      isValid: isIsoInstant,
+      isExpired: expiresAfterDays(NUDGE_DISMISS_DAYS),
+      normalize: asIs,
     },
   },
 ];

@@ -402,7 +402,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
       quote: 'Such officers shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-507'
-    powers: []
+    powers:
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=84-304
+        quote: '(3)(a) To examine or cause to be examined, at such time as he or she shall determine, books, accounts, vouchers, records, and expenditures of all state officers, state bureaus, state boards, state commissioners,'
+        citation: 'Neb. Rev. Stat. § 84-304(3)(a)'
     pay:
       kind: 'salary'
       amount_cents: 8500000

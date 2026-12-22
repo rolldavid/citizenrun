@@ -1,6 +1,7 @@
 import type { Db } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
-import { deleteKeys, listKeys, putObject } from '../../lib/bucket-ops.ts';
+import { listKeys, putObject } from '../../lib/bucket-ops.ts';
+import { deleteMediaObjects } from '../../lib/media-delete.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 import {
@@ -142,8 +143,14 @@ export const sitemapBuild: JobDefinition<'sitemap.build'> = {
         stale.push(object.key);
       }
     }
+    // Through the media trash (OPS-media-trash).
     if (stale.length > 0) {
-      await deleteKeys(media, stale, { signal: ctx.signal, afterBatch: touch });
+      await deleteMediaObjects(media, stale, 'cleanup', {
+        now: ctx.now(),
+        log: ctx.log,
+        signal: ctx.signal,
+      });
+      await touch();
     }
 
     ctx.log.info('sitemap.built', {

@@ -679,7 +679,27 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'assessment-appeals'
+            relevance: 3
+            source_url: 'https://cuyahogacms.blob.core.windows.net/home/docs/default-source/council/legislation/county-charter/articleii.pdf?sfvrsn=7a0ab7b1_4'
+            quote: 'To serve, in person or by his or her delegate, as a member of the County Budget Commission and of the County Board of Revision.'
+            citation: 'Cuyahoga County Charter art. II, sec. 2.03(5)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://cuyahogacms.blob.core.windows.net/home/docs/default-source/council/legislation/county-charter/articleii.pdf?sfvrsn=7a0ab7b1_4'
+            quote: 'To conduct collective bargaining with any recognized employee bargaining unit, administer uniform personnel procedures for all County employees, and to provide quarterly reports to the Personnel Review Commission regarding the County’s collective bargaining strategies and approved contracts.'
+            citation: 'Cuyahoga County Charter art. II, sec. 2.03(12)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://cuyahogacms.blob.core.windows.net/home/docs/default-source/council/legislation/county-charter/articleii.pdf?sfvrsn=7a0ab7b1_4'
+            quote: 'To approve or veto any ordinance or resolution as provided in Section 3.10 of this Charter.'
+            citation: 'Cuyahoga County Charter art. II, sec. 2.03(4)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://cuyahogacms.blob.core.windows.net/home/docs/default-source/council/legislation/county-charter/articleii.pdf?sfvrsn=7a0ab7b1_4'
+            quote: 'To submit to the Council prior to the beginning of each biennium, a proposed operating budget for the upcoming biennium'
+            citation: 'Cuyahoga County Charter art. II, sec. 2.03(9)'
         pay: null
         pay_range: null
         benefits: null

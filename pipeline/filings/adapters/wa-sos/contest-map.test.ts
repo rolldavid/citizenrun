@@ -115,7 +115,15 @@ function firstRule(input: AllowedFilingRow): string | null {
 
 describe('WA contest map', () => {
   it('has one case per rule', () => {
-    const extraRules = ['us-senate', 'us-house', 'state-senate', 'state-house'];
+    const extraRules = [
+      'us-senate',
+      'us-house',
+      'state-senate',
+      'state-house',
+      'hospital-district',
+      'conservation-district',
+      'superior-court',
+    ];
     expect([...CASES.map((c) => c.rule), ...extraRules].sort()).toEqual(
       WA_CONTEST_RULES.map((r) => r.id).sort(),
     );
@@ -241,6 +249,119 @@ describe('WA contest map', () => {
     expect(resolveOffice(row('TOWN OF BUCODA Council Position No. 4', null, null), expanded)).toBe(
       'wa-bucoda-council-pos-4',
     );
+    expect(resolveOffice(row('TOWN OF BUCODA Councilperson #4', null, null), expanded)).toBe(
+      'wa-bucoda-council-pos-4',
+    );
+    expect(resolveOffice(row('TOWN OF BUCODA TOWN COUNCIL MEMBER #04', null, null), expanded)).toBe(
+      'wa-bucoda-council-pos-4',
+    );
+
+    // VoteWA numbered school districts, Superior & District Court Judges, and Conservation/Hospital districts.
+    const localExpanded: ParseContext = {
+      ...expanded,
+      jurisdictions: [
+        ...expanded.jurisdictions,
+        {
+          key: 'census:53hosp1',
+          name: 'Fixture Hospital District 2',
+          kind: 'special_district',
+          parentKey: null,
+        },
+        {
+          key: 'census:53cons1',
+          name: 'Thurston Conservation District',
+          kind: 'special_district',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...expanded.offices,
+        {
+          slug: 'wa-olympia-school-dir-5',
+          jurisdictionKey:
+            waParseContext.jurisdictions.find((j) => j.name === 'Olympia School District')?.key ??
+            '',
+          districtKey: 'parent_fallback:school:district-5',
+          officeTypeId: 'school-board',
+          title: 'Olympia School District Director, District 5',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-thurston-district-judge',
+          jurisdictionKey:
+            waParseContext.jurisdictions.find((j) => j.name === 'Thurston County')?.key ?? '',
+          districtKey: 'tiger:county:53067',
+          officeTypeId: 'trial-judge',
+          title: 'Thurston County District Court Judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-douglas-superior-judge',
+          jurisdictionKey: 'state:WA',
+          districtKey: 'tiger:county:53017',
+          officeTypeId: 'trial-judge',
+          title: 'Superior Court Judge, Douglas County',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-hospital-2-pos-7',
+          jurisdictionKey: 'census:53hosp1',
+          districtKey: 'parent_fallback:census:53hosp1:position-7',
+          officeTypeId: 'special-district-other',
+          title: 'Fixture Hospital District 2 Commissioner, Position 7',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-thurston-conservation-sup',
+          jurisdictionKey: 'census:53cons1',
+          districtKey: 'county_approx:census:53cons1',
+          officeTypeId: 'soil-water-conservation-board',
+          title: 'Thurston Conservation District Supervisor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(
+      resolveOffice(
+        row('OLYMPIA SCHOOL DISTRICT NO. 111 Director, District #5', null, null),
+        localExpanded,
+      ),
+    ).toBe('wa-olympia-school-dir-5');
+    expect(
+      resolveOffice(
+        row('OLYMPIA SCHOOL DIST #111 School Board Director District 5', null, null),
+        localExpanded,
+      ),
+    ).toBe('wa-olympia-school-dir-5');
+    expect(
+      resolveOffice(row('Thurston County District Court Judge', null, null), localExpanded),
+    ).toBe('wa-thurston-district-judge');
+    expect(
+      resolveOffice(row('Superior Court Judge, Douglas County', null, null), localExpanded),
+    ).toBe('wa-douglas-superior-judge');
+    expect(
+      resolveOffice(row('Douglas County Superior Court Judge', null, null), localExpanded),
+    ).toBe('wa-douglas-superior-judge');
+    expect(
+      resolveOffice(
+        row('Fixture Hospital District 2 Commissioner Position No. 7', null, null),
+        localExpanded,
+      ),
+    ).toBe('wa-hospital-2-pos-7');
+    expect(
+      resolveOffice(row('Thurston Conservation District Supervisor', null, null), localExpanded),
+    ).toBe('wa-thurston-conservation-sup');
+    expect(
+      resolveOffice(
+        row('Thurston County Commissioner - District No. 4', null, null),
+        localExpanded,
+      ),
+    ).toBe('wa-thurston-county-commissioner-district-4');
   });
 
   it('gives null for a text no rule matches', () => {

@@ -404,6 +404,8 @@ describe('Indiana counties fragment', () => {
 // so each power is cited to the state agency's or the Election Division's publication that states
 // it and names the section, and the templates run grounds it there.
 const SBOA_SHERIFF = 'https://www.in.gov/sboa/political-subdivisions/counties/sheriff';
+const SBOA_AUDITOR = 'https://www.in.gov/sboa/political-subdivisions/counties/auditors';
+const SBOA_SURVEYOR = 'https://www.in.gov/sboa/political-subdivisions/counties/drainage-funds';
 const SBOA_TREASURER = 'https://www.in.gov/sboa/political-subdivisions/counties/treasurer/';
 const SBOA_PROSECUTOR_AUDIT = 'https://www.in.gov/sboa/WebReports/B38184.pdf';
 const DLGF_ASSESSOR =
@@ -422,6 +424,28 @@ const COUNCIL: PowerRow[] = [
   ['police-jail-budget', 2, SBOA_APPROPRIATIONS, 'IC 36-2-5-2(b)'],
 ];
 const SHERIFF: PowerRow[] = [['jail-and-patrol', 3, SBOA_SHERIFF, 'IC 36-2-13-5']];
+const AUDITOR: PowerRow[] = [
+  [
+    'property-assessment',
+    1,
+    SBOA_AUDITOR,
+    'Indiana State Board of Accounts, County Auditors (IC 36-2-9)',
+  ],
+  [
+    'public-fund-investment',
+    1,
+    SBOA_AUDITOR,
+    'Indiana State Board of Accounts, County Auditors (IC 36-2-9)',
+  ],
+];
+const SURVEYOR: PowerRow[] = [
+  [
+    'soil-water-conservation',
+    2,
+    SBOA_SURVEYOR,
+    'Indiana State Board of Accounts, Public Drainage Funds (IC 36-9-27)',
+  ],
+];
 const TREASURER: PowerRow[] = [['public-fund-investment', 2, SBOA_TREASURER, 'IC 5-13-4-16']];
 const PROSECUTOR: PowerRow[] = [['charging-decisions', 3, SBOA_PROSECUTOR_AUDIT, 'IC 33-39-1-5']];
 const ASSESSOR: PowerRow[] = [['property-assessment', 3, DLGF_ASSESSOR, 'IC 36-2-15-5(a)']];
@@ -468,14 +492,18 @@ describe('Indiana statute pass, county', () => {
       ],
       'harrison-county-council-at-large': COUNCIL,
       'harrison-county-council': COUNCIL,
+      auditor: AUDITOR,
       treasurer: TREASURER,
       sheriff: SHERIFF,
+      surveyor: SURVEYOR,
       'clerk-of-the-circuit-court': CIRCUIT_CLERK,
       assessor: ASSESSOR,
       'prosecuting-attorney': PROSECUTOR,
       'dearborn-ohio-prosecuting-attorney': PROSECUTOR,
+      'marion-auditor': AUDITOR,
       'marion-treasurer': TREASURER,
       'marion-sheriff': SHERIFF,
+      'marion-surveyor': SURVEYOR,
       'marion-clerk-of-the-circuit-court': CIRCUIT_CLERK,
       'marion-assessor': ASSESSOR,
       'marion-prosecuting-attorney': PROSECUTOR,
@@ -492,26 +520,24 @@ describe('Indiana statute pass, county', () => {
         expect(power.quote.trim().length, `${key} ${power.power}`).toBeGreaterThan(40);
       }
     }
-    // The placeholder bodies get no powers (PIPE-expand step 2 gives a placeholder none), and the
-    // offices whose functions no power id names keep none.
+    // The placeholder bodies get no powers, and the offices whose functions no power id names keep
+    // none.
     for (const key of [
       'board-of-commissioners',
       'county-council',
-      'auditor',
       'recorder',
       'coroner',
-      'surveyor',
-      'marion-auditor',
       'marion-recorder',
       'marion-coroner',
-      'marion-surveyor',
     ]) {
       expect(entries.get(key)?.powers, key).toEqual([]);
     }
 
     // The expansion writes each entry's powers with the template's quote and source.
     const cases: [string, string, string][] = [
+      [HARRISON_COUNTY, 'Harrison County Auditor', 'auditor'],
       [HARRISON_COUNTY, 'Harrison County Sheriff', 'sheriff'],
+      [HARRISON_COUNTY, 'Harrison County Surveyor', 'surveyor'],
       [HARRISON_COUNTY, 'Harrison County Treasurer', 'treasurer'],
       [HARRISON_COUNTY, 'Harrison County Assessor', 'assessor'],
       [HARRISON_COUNTY, 'Harrison County Clerk of the Circuit Court', 'clerk-of-the-circuit-court'],
@@ -528,7 +554,9 @@ describe('Indiana statute pass, county', () => {
         'Prosecuting Attorney, Dearborn and Ohio Counties',
         'dearborn-ohio-prosecuting-attorney',
       ],
+      [INDIANAPOLIS, 'Marion County Auditor', 'marion-auditor'],
       [INDIANAPOLIS, 'Marion County Sheriff', 'marion-sheriff'],
+      [INDIANAPOLIS, 'Marion County Surveyor', 'marion-surveyor'],
       [INDIANAPOLIS, 'Marion County Assessor', 'marion-assessor'],
     ];
     for (const [unit, title, key] of cases) {
@@ -550,8 +578,8 @@ describe('Indiana statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The auditor (county-clerk) has no power the pass could quote under an id, so it keeps its
-    // type's national defaults, at low with no quote.
+    // The auditor carries SBOA-sourced property tax duplicate and fiscal officer duties under
+    // IC 36-2-9, replacing the county-clerk type's unquoted national election defaults.
     for (const [unit, title] of [
       [HARRISON_COUNTY, 'Harrison County Auditor'],
       [INDIANAPOLIS, 'Marion County Auditor'],
@@ -566,8 +594,20 @@ describe('Indiana statute pass, county', () => {
         ]),
         title,
       ).toEqual([
-        ['election-administration', 3, null, null, 'low'],
-        ['election-rules-enforcement', 3, null, null, 'low'],
+        [
+          'property-assessment',
+          1,
+          'The county auditor is part of the property tax process, which includes being responsible for the preparation, preservation, alteration, and maintenance of the tax duplicate.',
+          SBOA_AUDITOR,
+          'low',
+        ],
+        [
+          'public-fund-investment',
+          1,
+          'It is through statute that the county auditor is considered the fiscal officer for many of the duties in the county and works closely with all other departments and county offices.',
+          SBOA_AUDITOR,
+          'low',
+        ],
       ]);
     }
     // The council's type has nine defaults; the pass writes two, and the seven it could not quote

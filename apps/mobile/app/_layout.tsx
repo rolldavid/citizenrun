@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Suspense, lazy, useEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
+import { GetAppBarSlot } from '@/features/nudges/root';
 import {
   AdultsOnlyScreen,
   AgreementsScreen,
@@ -83,6 +84,7 @@ export default function RootLayout() {
                     vm={vm}
                     systemScreen={systemScreen}
                     overlay={overlay}
+                    topBar={vm.shell.showGetAppBar ? <GetAppBarSlot /> : null}
                     banner={banner}
                   >
                     <NavigationGuard />

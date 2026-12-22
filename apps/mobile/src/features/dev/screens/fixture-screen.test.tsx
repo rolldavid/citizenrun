@@ -7,7 +7,7 @@ import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
 import { exploreFixtures } from '@/features/explore/fixtures';
-import { homeFixtures } from '@/features/feed/fixtures';
+import { homeFixtures, landingFixtures } from '@/features/feed/fixtures';
 import {
   committeeFixtures,
   fundingSectionFixtures,
@@ -16,6 +16,7 @@ import {
 } from '@/features/funding/fixtures';
 import { inboxFixtures, threadFixtures } from '@/features/messages/fixtures';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
+import { nudgesFixtures } from '@/features/nudges/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
 import { createFixtures, postFixtures } from '@/features/post/fixtures';
 import {
@@ -360,6 +361,8 @@ describe('the registry', () => {
         .sort(),
       'messages-id': Object.keys(threadFixtures).sort(),
       'messages-split': ['inboxExpanded'],
+      landing: Object.keys(landingFixtures).sort(),
+      nudges: Object.keys(nudgesFixtures).sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
       expect(entry.fixtures.length).toBeGreaterThan(0);

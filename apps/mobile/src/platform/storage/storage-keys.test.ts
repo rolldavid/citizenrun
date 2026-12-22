@@ -1,8 +1,12 @@
+import { NUDGE_IDS } from '@citizenrun/shared';
+import type { NudgeId } from '@citizenrun/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { createStorageCore } from './core';
 import {
+  APP_BAR_RETURN_DAYS,
   isStorageKey,
+  NUDGE_DISMISS_DAYS,
   ruleFor,
   STORAGE_KEY_FAMILIES,
   STORAGE_KEY_PATTERNS,
@@ -16,8 +20,10 @@ const NOW = new Date('2027-03-10T12:00:00.000Z');
 describe('storage keys', () => {
   it('the key union equals the allowed list', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
+      'appBar.closedAt',
       'draft:message:<uuid>',
       'draft:post',
+      'nudge:dismissed:<nudge id>',
       'reload.chunkReloaded',
       'reload.upgradeReloaded',
       'theme',
@@ -28,7 +34,62 @@ describe('storage keys', () => {
       | 'reload.upgradeReloaded'
       | 'draft:post'
       | `draft:message:${string}`
+      | `nudge:dismissed:${NudgeId}`
+      | 'appBar.closedAt'
     >();
+  });
+
+  it('a dismissal key names a nudge id', () => {
+    expect(isStorageKey('nudge:dismissed:after_run')).toBe(true);
+    expect(isStorageKey('nudge:dismissed:get_app_bar')).toBe(false);
+    for (const id of NUDGE_IDS) {
+      expect(isStorageKey(`nudge:dismissed:${id}`), id).toBe(true);
+    }
+    for (const name of [
+      'nudge:dismissed:',
+      'nudge:dismissed:AFTER_RUN',
+      'nudge:dismissed:after_run:x',
+      'nudge:dismissed:xafter_run',
+      'nudge:dismissed:after_run_',
+    ]) {
+      expect(isStorageKey(name), name).toBe(false);
+    }
+    const instant = NOW.toISOString();
+    const core = createStorageCore();
+    const dropped = core.load(
+      'persistent',
+      [
+        ['nudge:dismissed:after_run', instant],
+        ['nudge:dismissed:get_app_bar', instant],
+      ],
+      NOW,
+    );
+    expect(dropped).toEqual(['nudge:dismissed:get_app_bar']);
+    expect(core.get('nudge:dismissed:after_run', NOW)).toBe(instant);
+  });
+
+  it('a dismissal and the bar closing hold a UTC instant, not user data', () => {
+    const dismissal = ruleFor('nudge:dismissed:after_post');
+    const bar = STORAGE_KEY_RULES['appBar.closedAt'];
+    for (const rule of [dismissal, bar]) {
+      expect(rule?.scope).toBe('persistent');
+      expect(rule?.userData).toBe(false);
+      expect(rule?.isValid('2027-03-10T12:00:00.000Z')).toBe(true);
+      expect(rule?.isValid('2027-03-10T12:00:00Z')).toBe(true);
+      for (const value of [
+        '2027-03-10',
+        '2027-03-10T12:00:00+01:00',
+        '2027-13-40T12:00:00.000Z',
+        Date.parse('2027-03-10T12:00:00.000Z'),
+        null,
+        true,
+      ]) {
+        expect(rule?.isValid(value)).toBe(false);
+      }
+      expect(rule?.normalize('2027-03-10T12:00:00.000Z')).toBe('2027-03-10T12:00:00.000Z');
+    }
+    expect(NUDGE_DISMISS_DAYS).toBe(30);
+    expect(APP_BAR_RETURN_DAYS).toBe(14);
   });
 
   it('a message draft needs a conversation id', () => {

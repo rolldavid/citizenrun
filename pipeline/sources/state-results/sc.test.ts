@@ -250,4 +250,101 @@ describe('sc-results results contest map', () => {
       electionKey: null,
     });
   });
+
+  it('places Soil & Water conservation districts, municipal mayors/councils, and county/board title variants', () => {
+    const extended = {
+      ...scParseContext,
+      jurisdictions: [
+        ...scParseContext.jurisdictions,
+        {
+          key: 'census:45015sw',
+          kind: 'special_district',
+          name: 'Berkeley County Soil and Water Conservation District',
+          parentKey: null,
+        },
+        { key: 'census:4574680', kind: 'city', name: 'Ware Shoals town', parentKey: null },
+        { key: 'census:4514950', kind: 'city', name: 'Clemson city', parentKey: null },
+        { key: 'census:4516000', kind: 'city', name: 'Columbia city', parentKey: null },
+      ],
+      offices: [
+        ...scParseContext.offices,
+        {
+          slug: 'sc-berkeley-soil-water',
+          title: 'Berkeley County Soil and Water Conservation District Commissioners',
+          jurisdictionKey: 'census:45015sw',
+          districtKey: 'county_approx:census:45015sw',
+          officeTypeId: 'soil-water-conservation-board',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'sc-ware-shoals-mayor',
+          title: 'Ware Shoals town Mayor',
+          jurisdictionKey: 'census:4574680',
+          districtKey: 'tiger:place:4574680',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'sc-ware-shoals-council',
+          title: 'Ware Shoals town Municipal Council',
+          jurisdictionKey: 'census:4574680',
+          districtKey: 'tiger:place:4574680',
+          officeTypeId: 'city-council',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'sc-clemson-council',
+          title: 'Clemson city City Council',
+          jurisdictionKey: 'census:4514950',
+          districtKey: 'tiger:place:4514950',
+          officeTypeId: 'city-council',
+          seats: 6,
+          placeholder: false,
+        },
+        {
+          slug: 'sc-columbia-council-2',
+          title: 'Columbia city City Council, District 2',
+          jurisdictionKey: 'census:4516000',
+          districtKey: 'parent_fallback:census:4516000:district-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'sc-columbia-council-al',
+          title: 'Columbia city City Council, At-Large',
+          jurisdictionKey: 'census:4516000',
+          districtKey: 'tiger:place:4516000',
+          officeTypeId: 'city-council',
+          seats: 2,
+          placeholder: false,
+        },
+      ],
+    };
+    const place = (name: string, county: string | null = null) =>
+      resolveResultsOffice(
+        contestRow('SC', tally(name, county), '2022-11-08', EXPORT_URL),
+        extended,
+      );
+    expect(place('Soil and Water District Commission', 'Berkeley')).toBe('sc-berkeley-soil-water');
+    expect(place('Berkeley County Soil and Water Conservation District Commission')).toBe(
+      'sc-berkeley-soil-water',
+    );
+    expect(place('Treasurer', 'Berkeley')).toBe('sc-berkeley-county-treasurer');
+    expect(place('County Sheriff', 'Berkeley')).toBe('sc-berkeley-county-sheriff');
+    expect(place('Berkeley County Board of Education Seat 1')).toBe(
+      'sc-berkeley-county-school-district-board-of-education-district-1',
+    );
+    expect(place('State House of Representatives District 2')).toBe(
+      'sc-south-carolina-state-house-district-2',
+    );
+    expect(place('Mayor Ware Shoals')).toBe('sc-ware-shoals-mayor');
+    expect(place('Town Council Ware Shoals')).toBe('sc-ware-shoals-council');
+    expect(place('City Council Clemson')).toBe('sc-clemson-council');
+    expect(place('City Council District 2 Columbia')).toBe('sc-columbia-council-2');
+    expect(place('City Council At-Large City of Columbia')).toBe('sc-columbia-council-al');
+  });
 });

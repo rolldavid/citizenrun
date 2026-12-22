@@ -6,18 +6,21 @@ export function DistrictAttorney(props: OfficeArtRoles) {
   return (
     <G>
       <Path
-        fill={props.ink}
-        d="M46.5 8a3 3 0 0 1 3 0L85 29.5a2 2 0 0 1-1 3.5H12a2 2 0 0 1-1-3.5Z"
-      />
-      <Path
         fill={props.tone}
-        d="M47.5 16a1.5 1.5 0 0 1 1 0l20 11a1 1 0 0 1-.5 2H28a1 1 0 0 1-.5-2Z"
+        d="M18 32h60a4 4 0 0 1 4 4v18H14V36a4 4 0 0 1 4-4m4-11h18a4 4 0 0 1 4 4v9H18v-9a4 4 0 0 1 4-4"
+      />
+      <Path
+        fill={props.spot}
+        d="M58 19h14a4 4 0 0 1 4 4v5a2 2 0 0 1-2 2H56a2 2 0 0 1-2-2v-5a4 4 0 0 1 4-4"
       />
       <Path
         fill={props.ink}
-        d="M11 35h74a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2m5 9h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m30 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2M11 74h74a2 2 0 0 1 2 2v5H9v-5a2 2 0 0 1 2-2m-5 7h84a2 2 0 0 1 2 2v5H4v-5a2 2 0 0 1 2-2"
+        d="M10 50h76a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4m0 9h76v22a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7z"
       />
-      <Path fill={props.spot} d="M42 72V57a6 6 0 0 1 12 0v15z" />
+      <Path
+        fill={props.paper}
+        d="M39.5 68h17a4.5 4.5 0 0 1 4.5 4.5 4.5 4.5 0 0 1-4.5 4.5h-17a4.5 4.5 0 0 1-4.5-4.5 4.5 4.5 0 0 1 4.5-4.5"
+      />
     </G>
   );
 }

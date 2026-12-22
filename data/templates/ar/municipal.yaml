@@ -54,7 +54,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: 'On or before December 1 of each year, the mayor of all cities and incorporated towns having the mayor-council form of government shall submit to the governing body of the city or town, for its approval or disapproval, a proposed budget for operation of the city or town from January 1 to December 31 of the forthcoming year.'
             citation: 'Ark. Code Ann. § 14-58-201'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -120,7 +121,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: '(C) A city council member selected by the city council.'
             citation: 'Ark. Code Ann. § 19-5-106(b)(1)(C)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -181,7 +183,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: 'the following persons shall constitute a three-member board to designate depositories and supervise the depositing of municipal funds: (A) A mayor; (B) A city clerk or recorder or clerk-treasurer or recorder-treasurer; and'
             citation: 'Ark. Code Ann. § 19-5-106(b)(1)(B)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -241,7 +244,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: "(1) With the approval of the county or municipal depository board, a treasurer may convert any funds in the treasurer's possession or under the treasurer's control and not presently needed for other purposes into one (1) or more of the following investments:"
             citation: 'Ark. Code Ann. § 19-1-404(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -296,7 +300,8 @@ government_types:
           quote: Deadline for city or town councils with mayor-council form of government to pass a resolution requesting the county party committees of recognized political parties under the laws of the state to conduct party primaries for municipal offices for the forthcoming year.
           citation: Ark. Code 14-42-206(a)(1)
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -366,7 +371,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: 'On or before December 1 of each year, the mayor of all cities and incorporated towns having the mayor-council form of government shall submit to the governing body of the city or town, for its approval or disapproval, a proposed budget for operation of the city or town from January 1 to December 31 of the forthcoming year.'
             citation: 'Ark. Code Ann. § 14-58-201'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -432,7 +438,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: '(C) A city council member selected by the city council.'
             citation: 'Ark. Code Ann. § 19-5-106(b)(1)(C)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -493,7 +500,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: 'the following persons shall constitute a three-member board to designate depositories and supervise the depositing of municipal funds: (A) A mayor; (B) A city clerk or recorder or clerk-treasurer or recorder-treasurer; and'
             citation: 'Ark. Code Ann. § 19-5-106(b)(1)(B)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -553,7 +561,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: "(1) With the approval of the county or municipal depository board, a treasurer may convert any funds in the treasurer's possession or under the treasurer's control and not presently needed for other purposes into one (1) or more of the following investments:"
             citation: 'Ark. Code Ann. § 19-1-404(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -608,7 +617,8 @@ government_types:
           quote: Deadline for city or town councils with mayor-council form of government to pass a resolution requesting the county party committees of recognized political parties under the laws of the state to conduct party primaries for municipal offices for the forthcoming year.
           citation: Ark. Code 14-42-206(a)(1)
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -678,7 +688,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: 'On or before December 1 of each year, the mayor of all cities and incorporated towns having the mayor-council form of government shall submit to the governing body of the city or town, for its approval or disapproval, a proposed budget for operation of the city or town from January 1 to December 31 of the forthcoming year.'
             citation: 'Ark. Code Ann. § 14-58-201'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -739,7 +750,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: '(C) A city council member selected by the city council.'
             citation: 'Ark. Code Ann. § 19-5-106(b)(1)(C)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -800,7 +812,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: "(1) With the approval of the county or municipal depository board, a treasurer may convert any funds in the treasurer's possession or under the treasurer's control and not presently needed for other purposes into one (1) or more of the following investments:"
             citation: 'Ark. Code Ann. § 19-1-404(a)(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -855,7 +868,8 @@ government_types:
           quote: Deadline for city or town councils with mayor-council form of government to pass a resolution requesting the county party committees of recognized political parties under the laws of the state to conduct party primaries for municipal offices for the forthcoming year.
           citation: Ark. Code 14-42-206(a)(1)
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -925,7 +939,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: 'On or before December 1 of each year, the mayor of all cities and incorporated towns having the mayor-council form of government shall submit to the governing body of the city or town, for its approval or disapproval, a proposed budget for operation of the city or town from January 1 to December 31 of the forthcoming year.'
             citation: 'Ark. Code Ann. § 14-58-201'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -986,7 +1001,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: '(C) A city council member selected by the city council.'
             citation: 'Ark. Code Ann. § 19-5-106(b)(1)(C)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1047,7 +1063,8 @@ government_types:
             source_url: https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf
             quote: 'the following persons shall constitute a three-member board to designate depositories and supervise the depositing of municipal funds: (A) A mayor; (B) A city clerk or recorder or clerk-treasurer or recorder-treasurer; and'
             citation: 'Ark. Code Ann. § 19-5-106(b)(1)(B)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1102,7 +1119,8 @@ government_types:
           quote: Deadline for city or town councils with mayor-council form of government to pass a resolution requesting the county party committees of recognized political parties under the laws of the state to conduct party primaries for municipal offices for the forthcoming year.
           citation: Ark. Code 14-42-206(a)(1)
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

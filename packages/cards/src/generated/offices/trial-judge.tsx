@@ -7,17 +7,13 @@ export function TrialJudge(props: OfficeArtRoles) {
     <G>
       <Path
         fill={props.ink}
-        d="M46.5 8a3 3 0 0 1 3 0L85 29.5a2 2 0 0 1-1 3.5H12a2 2 0 0 1-1-3.5Z"
+        d="M26.5 17.5a7 7 0 0 1 7-7.5h13a7 7 0 0 1 7 7.5L52 54H28ZM7 52h82a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3M6 82h84a2 2 0 0 1 2 2v4H4v-4a2 2 0 0 1 2-2"
       />
+      <Path fill={props.tone} d="M8 60h80v22H8z" />
       <Path
-        fill={props.tone}
-        d="M47.5 16a1.5 1.5 0 0 1 1 0l20 11a1 1 0 0 1-.5 2H28a1 1 0 0 1-.5-2Z"
+        fill={props.spot}
+        d="M69 35h3a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3m7 5.5h10a2 2 0 0 1 2 2 2 2 0 0 1-2 2H76a2 2 0 0 1-2-2 2 2 0 0 1 2-2"
       />
-      <Path
-        fill={props.ink}
-        d="M11 35h74a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2m5 9h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m30 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2M11 74h74a2 2 0 0 1 2 2v5H9v-5a2 2 0 0 1 2-2m-5 7h84a2 2 0 0 1 2 2v5H4v-5a2 2 0 0 1 2-2"
-      />
-      <Path fill={props.spot} d="M42 72V57a6 6 0 0 1 12 0v15z" />
     </G>
   );
 }

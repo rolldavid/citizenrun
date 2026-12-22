@@ -7,6 +7,7 @@ import {
   getTestObject,
   insertLegalHold,
   insertMediaHashBlock,
+  insertModerationFlag,
   insertPost,
   insertPostMedia,
   insertUpload,
@@ -32,7 +33,7 @@ import { personPhotoKey } from '../../lib/media/person-photo.ts';
 import { personPhotoUpload } from '../../lib/media/testing/person-photo-upload.ts';
 import type { PersonPhotoFixture } from '../../lib/media/testing/person-photo-upload.ts';
 import { runJob } from '../../testing/job.ts';
-import { uploadsCleanup } from './uploads-cleanup.ts';
+import { uploadsCleanup, uploadsCleanupReason } from './uploads-cleanup.ts';
 
 // J-uploads.cleanup, scope `avatar`.
 
@@ -569,5 +570,209 @@ describe('J-uploads.cleanup for person photos', () => {
 
     expect(await getTestObject('media', a.key)).not.toBeNull();
     expect(await getTestObject('media', a.upload.key)).not.toBeNull();
+  });
+});
+
+// OPS-media-trash: which deletes pass through the media trash (cleanup) and which leave nothing
+// there (restricted: an intimate-image removal or a block-listed original; D-491, D-757).
+describe('J-uploads.cleanup and the media trash', () => {
+  function trashed(key: string, clock: FakeClock): string {
+    return `trash/${clock.now().toISOString().slice(0, 10)}/${key}`;
+  }
+
+  function reasons(): unknown[] {
+    return events('media.deleted').map((line) => line.reason);
+  }
+
+  async function blockListed(name: string): Promise<string> {
+    const sha256 = sha256Hex(name);
+    await insertMediaHashBlock(getTestDb(), { sha256 });
+    return sha256;
+  }
+
+  beforeEach(() => {
+    captureLogs().clear();
+  });
+
+  it('a post deleted by its author moves its media to the trash', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('live');
+    const payload = postPayload(fixture);
+    await getTestDb().execute(sql`delete from posts where id = ${fixture.post.id}::uuid`);
+
+    expect((await runJob(uploadsCleanup, payload, { clock })).outcome).toBe('completed');
+
+    await expectDeleted(fixture, clock);
+    expect(await listTestKeys('media', trashed(postPrefix(fixture.post.id), clock))).toEqual(
+      fixture.derivativeKeys.map((key) => trashed(key, clock)),
+    );
+    for (const upload of fixture.uploads) {
+      expect(await getTestObject('media', trashed(upload.key, clock))).not.toBeNull();
+    }
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it('a failed post moves its media to the trash', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('failed');
+
+    expect((await runJob(uploadsCleanup, postPayload(fixture), { clock })).outcome).toBe(
+      'completed',
+    );
+
+    await expectDeleted(fixture, clock);
+    expect(await listTestKeys('media', 'trash/')).toEqual(
+      [...fixture.derivativeKeys, ...fixture.uploads.map((upload) => upload.key)]
+        .map((key) => trashed(key, clock))
+        .sort(),
+    );
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it('an intimate-image removal leaves nothing in the trash', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('removed');
+    const listed = await blockListed('fixture-listed-original');
+    await getTestDb().execute(
+      sql`update post_media set original_sha256 = ${listed}
+          where id = ${fixture.mediaIds[0] ?? ''}::uuid`,
+    );
+
+    expect((await runJob(uploadsCleanup, postPayload(fixture), { clock })).outcome).toBe(
+      'completed',
+    );
+
+    await expectDeleted(fixture, clock);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(reasons()).toEqual(['restricted']);
+  });
+
+  it('a failed post with a block-listed original leaves nothing in the trash', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('failed');
+    const [refused] = fixture.uploads;
+    if (refused === undefined) {
+      throw new Error('fixture upload missing');
+    }
+    // A refused medium has no media-row hash yet; its upload's hash is the block-listed one.
+    await getTestDb().execute(
+      sql`update post_media set sha256 = null, original_sha256 = null
+          where post_id = ${fixture.post.id}::uuid`,
+    );
+    const listed = await blockListed('fixture-listed-upload');
+    await getTestDb().execute(
+      sql`update uploads set sha256 = ${listed} where id = ${refused.id}::uuid`,
+    );
+    expect(await getTestObject('media', refused.key)).not.toBeNull();
+
+    expect((await runJob(uploadsCleanup, postPayload(fixture), { clock })).outcome).toBe(
+      'completed',
+    );
+
+    await expectDeleted(fixture, clock);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(reasons()).toEqual(['restricted']);
+  });
+
+  it('a replaced avatar moves to the trash', async () => {
+    const clock = new FakeClock();
+    const { a, b } = await twoAvatars(clock);
+    await setAvatarColumns(a.user.id, { avatarKey: b.keys.small });
+
+    expect((await runJob(uploadsCleanup, payloadOf(a), { clock })).outcome).toBe('completed');
+
+    expect(await keysOf(a)).toEqual([]);
+    expect(await getTestObject('media', a.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual(
+      [a.keys.large, a.keys.small, a.upload.key].map((key) => trashed(key, clock)).sort(),
+    );
+    expect(await keysOf(b)).toEqual([b.keys.large, b.keys.small].sort());
+    expect(await getTestObject('media', b.upload.key)).not.toBeNull();
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it('an avatar removed as an intimate image leaves nothing in the trash', async () => {
+    const clock = new FakeClock();
+    const { a, b } = await twoAvatars(clock);
+    await setAvatarColumns(a.user.id, { avatarKey: b.keys.small });
+    await insertModerationFlag(getTestDb(), {
+      targetType: 'user',
+      targetId: a.user.id,
+      field: 'avatar',
+      source: 'image',
+      label: 'intimate_image',
+      resolution: 'removed',
+    });
+
+    expect((await runJob(uploadsCleanup, payloadOf(a), { clock })).outcome).toBe('completed');
+
+    expect(await keysOf(a)).toEqual([]);
+    expect(await getTestObject('media', a.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(reasons()).toEqual(['restricted']);
+  });
+
+  it('an avatar flag that was released or is not an intimate image still uses the trash', async () => {
+    const clock = new FakeClock();
+    const { a, b } = await twoAvatars(clock);
+    await setAvatarColumns(a.user.id, { avatarKey: b.keys.small });
+    await insertModerationFlag(getTestDb(), {
+      targetType: 'user',
+      targetId: a.user.id,
+      field: 'avatar',
+      source: 'image',
+      label: 'intimate_image',
+      resolution: 'released',
+    });
+    await insertModerationFlag(getTestDb(), {
+      targetType: 'user',
+      targetId: a.user.id,
+      field: 'avatar',
+      source: 'image',
+      label: 'nudity',
+      resolution: 'removed',
+    });
+
+    expect((await runJob(uploadsCleanup, payloadOf(a), { clock })).outcome).toBe('completed');
+
+    expect(await listTestKeys('media', 'trash/')).toHaveLength(3);
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it('a released kept original moves to the trash', async () => {
+    const clock = new FakeClock();
+    const live = await postWithPhotos('live');
+    const [upload] = live.uploads;
+    if (upload === undefined) {
+      throw new Error('fixture upload missing');
+    }
+
+    await runJob(uploadsCleanup, { scope: 'upload', uploadId: upload.id }, { clock });
+
+    expect(await getTestObject('media', upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(upload.key, clock)]);
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it('uploadsCleanupReason covers every scope', () => {
+    const scopes = ['post', 'avatar', 'person_photo', 'upload'] as const;
+    const restricted: string[] = [];
+    for (const scope of scopes) {
+      for (const postBlocklisted of [false, true]) {
+        for (const avatarIntimateRemoved of [false, true]) {
+          const reason = uploadsCleanupReason(scope, { postBlocklisted, avatarIntimateRemoved });
+          expect(['cleanup', 'restricted']).toContain(reason);
+          if (reason === 'restricted') {
+            restricted.push(`${scope}:${String(postBlocklisted)}:${String(avatarIntimateRemoved)}`);
+          }
+        }
+      }
+    }
+    expect(restricted).toEqual([
+      'post:true:false',
+      'post:true:true',
+      'avatar:false:true',
+      'avatar:true:true',
+    ]);
   });
 });

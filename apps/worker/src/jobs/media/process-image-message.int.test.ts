@@ -638,3 +638,60 @@ describe('J-media.process for a message photo', () => {
     }
   });
 });
+
+// OPS-media-trash: a delivered photo's original and every object of a photo its sender removed
+// while it was processing pass through the media trash.
+describe('J-media.process for a message photo and the media trash', () => {
+  function trashed(key: string, clock: FakeClock): string {
+    return `trash/${clock.now().toISOString().slice(0, 10)}/${key}`;
+  }
+
+  function reasons(): unknown[] {
+    return captureLogs()
+      .lines.filter((line) => line.parsed.event === 'media.deleted')
+      .map((line) => line.parsed['reason']);
+  }
+
+  it("a delivered message photo's original moves to the trash", async () => {
+    const clock = new FakeClock();
+    const fixture = await messagePhoto(clock, await solidJpeg(800, 600));
+    const classifier = new FakeClassifier();
+    classifier.setDefault({ nsfw: 0.05, nsfl: 0.05 });
+
+    expect((await run(fixture, { clock, classifier })).outcome).toBe('completed');
+
+    expect((await messageRow(fixture.messageId)).status).toBe('sent');
+    expect(await derivatives(fixture)).toEqual([fixture.keys.full, fixture.keys.thumb].sort());
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(fixture.upload.key, clock)]);
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it('a message removed while processing moves its original and derivatives to the trash', async () => {
+    const clock = new FakeClock();
+    const fixture = await messagePhoto(clock, await solidJpeg(640, 480), { removed: true });
+    // Derivatives an earlier attempt wrote before the sender removed the photo.
+    for (const key of [fixture.keys.full, fixture.keys.thumb]) {
+      await putTestObject('media', key, await solidJpeg(40, 30), 'image/jpeg');
+    }
+    const classifier = new FakeClassifier();
+
+    expect((await run(fixture, { clock, classifier })).outcome).toBe('completed');
+
+    const row = await messageRow(fixture.messageId);
+    expect(row.status).toBe('blocked');
+    expect(row.media).toBeNull();
+    expect(await eventsFor(fixture)).toEqual([]);
+    expect(await pushJobsFor(fixture)).toEqual([]);
+    expect(await derivatives(fixture)).toEqual([]);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual(
+      [fixture.upload.key, fixture.keys.full, fixture.keys.thumb]
+        .map((key) => trashed(key, clock))
+        .sort(),
+    );
+    expect(reasons()).toEqual(['cleanup']);
+  });
+});

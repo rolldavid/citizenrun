@@ -391,7 +391,13 @@ statewide:
     track_set: 'ri_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-7.htm'
+      quote: 'Members of the board shall serve without compensation but shall be reimbursed for any necessary expenditures and no employee shall suffer any loss of salary or wages through serving upon the board.'
+      citation: 'R.I. Gen. Laws § 36-8-7'
     pay_range: null
     benefits: null
     eligibility:
@@ -429,7 +435,13 @@ statewide:
     track_set: 'ri_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-7.htm'
+      quote: 'Members of the board shall serve without compensation but shall be reimbursed for any necessary expenditures and no employee shall suffer any loss of salary or wages through serving upon the board.'
+      citation: 'R.I. Gen. Laws § 36-8-7'
     pay_range: null
     benefits: null
     eligibility:
@@ -467,7 +479,13 @@ statewide:
     track_set: 'ri_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-7.htm'
+      quote: 'Members of the board shall serve without compensation but shall be reimbursed for any necessary expenditures and no employee shall suffer any loss of salary or wages through serving upon the board.'
+      citation: 'R.I. Gen. Laws § 36-8-7'
     pay_range: null
     benefits: null
     eligibility:
@@ -505,7 +523,13 @@ statewide:
     track_set: 'ri_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-7.htm'
+      quote: 'Members of the board shall serve without compensation but shall be reimbursed for any necessary expenditures and no employee shall suffer any loss of salary or wages through serving upon the board.'
+      citation: 'R.I. Gen. Laws § 36-8-7'
     pay_range: null
     benefits: null
     eligibility:

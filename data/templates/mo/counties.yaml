@@ -1315,7 +1315,12 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
           quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
           citation: 'RSMo 115.349.3'
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=55.030
+            quote: 'He shall keep accounts of all appropriations and expenditures made by the governing body of the county'
+            citation: 'RSMo § 55.030'
         pay:
           local: true
         pay_range: null

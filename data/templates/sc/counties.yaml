@@ -1293,7 +1293,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Solicitor Circuit 3 $221,925.00 $8,877.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-7-325'
     pay_range: null
     benefits: null
     eligibility:
@@ -1405,7 +1411,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Solicitor Circuit 5 $221,925.00 $8,877.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-7-325'
     pay_range: null
     benefits: null
     eligibility:
@@ -1461,7 +1473,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Solicitor Circuit 6 $221,925.00 $8,877.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-7-325'
     pay_range: null
     benefits: null
     eligibility:
@@ -1797,7 +1815,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Solicitor Circuit 12 $221,925.00 $8,877.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-7-325'
     pay_range: null
     benefits: null
     eligibility:
@@ -1853,7 +1877,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Solicitor Circuit 13 $221,925.00 $8,877.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-7-325'
     pay_range: null
     benefits: null
     eligibility:
@@ -1965,7 +1995,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
         quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
         citation: 'S.C. Code § 1-7-330'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22192500
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Solicitor Circuit 15 $221,925.00 $8,877.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. Code § 1-7-325'
     pay_range: null
     benefits: null
     eligibility:
