@@ -43034,3 +43034,341 @@
   notes: 'Verified 2026-12-22: robots.txt on www.courtswv.gov allows /appellate-courts/. Parses only the justice/judge name in column 1 before links; omits staff, emails, rooms, addresses, and phones.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-stc-county-officers
+  kind: crawl_host
+  name: 'Missouri State Tax Commission County Directories (Assessors, Clerks, Collectors)'
+  publisher: 'Missouri State Tax Commission'
+  url: https://stc.mo.gov/directories/
+  terms_url: https://mo.gov/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official live county officer directories published by the Missouri State Tax Commission under the Missouri Sunshine Law (Chapter 610, RSMo). No restriction on automated reading or reuse of published officer directories.'
+  licence_spdx: null
+  attribution: 'Missouri State Tax Commission'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MO
+  hosts: [stc.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://stc.mo.gov/directories/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on stc.mo.gov answered 200 disallowing only WordPress admin/plugin paths and allows /directories/ and /wp-content/uploads/ PDFs. Reads only county, office title, and incumbent name from the live Assessors, Clerks, and Collectors PDFs; addresses, phones, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-dor-pva
+  kind: crawl_host
+  name: 'Kentucky Department of Revenue Property Valuation Administrators Directory'
+  publisher: 'Kentucky Department of Revenue'
+  url: https://revenue.ky.gov/Property/Pages/ContactYourLocalOfficials.aspx
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Official statewide directory of all 120 elected Kentucky county Property Valuation Administrators (KRS 132.370) published by the Kentucky Department of Revenue. The Commonwealth disclaimer places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Kentucky Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: KY
+  hosts: [revenue.ky.gov]
+  robots_decisions:
+    - {
+        url: 'https://revenue.ky.gov/Property/Pages/ContactYourLocalOfficials.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on revenue.ky.gov answered 200 disallowing only /NR/. Discovers and reads the official PVA Directory PDF across all 120 counties, retaining only county name and incumbent PVA name while dropping addresses, phones, faxes, and emails at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-school-boards
+  kind: crawl_host
+  name: 'Delaware Open Data Portal — School Board Nominating Districts'
+  publisher: 'State of Delaware'
+  url: 'https://data.delaware.gov/resource/gg3c-fpf3.json?$select=objectid,name,nom_dist,district_board_member_1,district_board_member_2,at_large_board_member_1,at_large_board_member_2,at_large_board_member_3,at_large_board_member_4,at_large_board_member_5&$limit=500'
+  terms_url: https://delaware.gov/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Delaware Open Data Portal dataset listing sitting elected school board members across all 16 reorganized public school districts (14 Del. C. § 1051) with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'State of Delaware'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: DE
+  hosts: [data.delaware.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.delaware.gov/resource/gg3c-fpf3.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on data.delaware.gov answered 200 disallowing only /browse query paths and allows /resource/. SoQL projection requests only district name, nominating district code, and board member names; carries zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-dor-county-websites
+  kind: crawl_host
+  name: 'Washington Department of Revenue County Assessor and Treasurer Websites'
+  publisher: 'Washington State Department of Revenue'
+  url: https://dor.wa.gov/taxes-rates/property-tax/county-assessor-and-treasurer-websites
+  terms_url: https://dor.wa.gov/contact/your-privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official Washington State Department of Revenue directory linking all 39 county assessor and treasurer offices. Its privacy notice places no restriction on automated reading or reuse of published county website links.'
+  licence_spdx: null
+  attribution: 'Washington State Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [dor.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://dor.wa.gov/taxes-rates/property-tax/county-assessor-and-treasurer-websites',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on dor.wa.gov answered 200 (standard Drupal allow) and allows the county websites table. Extracts validated county root websites and assessor/treasurer office links across all 39 Washington counties with zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-longbeach-council
+  kind: crawl_host
+  name: 'City of Long Beach Elected Officials Directory'
+  publisher: 'City of Long Beach'
+  url: https://www.longbeach.gov/officials/
+  terms_url: https://www.longbeach.gov/privacy/
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Long Beach directory of all 13 sitting elected city officials (Mayor, Districts 1-9 City Council Members, City Attorney, City Auditor, City Prosecutor). Its privacy policy cites California Public Records Act disclosures with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Long Beach'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.longbeach.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.longbeach.gov/officials/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.longbeach.gov answered 200 disallowing only /web.config, /EPiServer/, and /search/. Reads only name and office/district headings for the 13 elected officials; omits appointed roles and all phone/email links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-aurora-council
+  kind: crawl_host
+  name: 'City of Aurora Mayor and Council Members Directory'
+  publisher: 'City of Aurora'
+  url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+  terms_url: https://www.auroragov.org/city_hall/contact_us/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Aurora directory of all 11 sitting elected officials (Mayor, Wards I-VI Council Members, and 4 At-Large Council Members). Its privacy statement places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Aurora'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CO
+  hosts: [www.auroragov.org]
+  robots_decisions:
+    - {
+        url: 'https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.auroragov.org answered 200 allowing /city_hall/ pages. Reads only section headings and official image button titles for all 11 elected seats with zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-montgomery-council
+  kind: crawl_host
+  name: 'Montgomery County Council Members Directory'
+  publisher: 'Montgomery County, Maryland'
+  url: https://www.montgomerycountymd.gov/government/legislative-branch/county-council/councilmembers
+  terms_url: https://www.montgomerycountymd.gov/government/policies/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Montgomery County Council directory of all 11 sitting elected Councilmembers (Districts 1-7 and 4 At-Large seats). Its privacy policy reflects Maryland Public Information Act disclosures with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Montgomery County, Maryland'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [www.montgomerycountymd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.montgomerycountymd.gov/government/legislative-branch/county-council/councilmembers',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.montgomerycountymd.gov answered 200 disallowing only /events, /search, and /admin. Reads only councilmember name, leadership role, and district/at-large seat label; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-fairfax-supervisors
+  kind: crawl_host
+  name: 'Fairfax County Board of Supervisors Members and Districts Directory'
+  publisher: 'Fairfax County, Virginia'
+  url: https://www.fairfaxcounty.gov/boardofsupervisors/members-and-districts
+  terms_url: https://www.fairfaxcounty.gov/topics/copyright-privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official Fairfax County Board of Supervisors directory covering all 10 sitting elected members (Chairman At-Large and 9 magisterial district Supervisors). Its disclaimer and privacy policy states visitor privacy practices under Virginia law with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Fairfax County, Virginia'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: VA
+  hosts: [www.fairfaxcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.fairfaxcounty.gov/boardofsupervisors/members-and-districts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.fairfaxcounty.gov answered 200 allowing /boardofsupervisors/ pages. Reads only h2 supervisor name, leadership role, and magisterial district headings with zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-cincinnati-council
+  kind: crawl_host
+  name: 'City of Cincinnati Clerk of Council — Council List'
+  publisher: 'City of Cincinnati'
+  url: https://www.cincinnati-oh.gov/council/contact-us/council-list/
+  terms_url: https://www.cincinnati-oh.gov/cityofcincinnati/legal-notices/
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Cincinnati Clerk of Council PDF listing the sitting Mayor and all 9 elected At-Large City Council Members. Its Legal Notices state standard as-is and external-link disclaimers with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Cincinnati'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.cincinnati-oh.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cincinnati-oh.gov/council/contact-us/council-list/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.cincinnati-oh.gov answered 200 with no Disallow. Reads only the left-column official name entries on page 1 of the live Council List PDF; drops emails, phones, room numbers, and staff columns at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-pittsburgh-council
+  kind: crawl_host
+  name: 'City of Pittsburgh City Council Districts Directory'
+  publisher: 'City of Pittsburgh'
+  url: https://www.pittsburghpa.gov/City-Government/The-City-Council/Districts
+  terms_url: https://www.pittsburghpa.gov/Footer-Menu/Privacy-Policy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Pittsburgh City Council Districts directory covering all 9 sitting elected Council Members (Districts 1-9). Its Privacy Policy places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Pittsburgh'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [www.pittsburghpa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.pittsburghpa.gov/City-Government/The-City-Council/Districts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.pittsburghpa.gov answered 200 allowing /City-Government/The-City-Council/Districts. Reads only h2.list-item-title member name and district headings; phones and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sacramento-council
+  kind: crawl_host
+  name: 'City of Sacramento Mayor and Council Directory'
+  publisher: 'City of Sacramento'
+  url: https://www.cityofsacramento.gov/mayor-council
+  terms_url: https://www.cityofsacramento.gov/city-government/web-policies
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Sacramento Mayor and Council directory listing the sitting Mayor and all 8 elected district Council Members (Districts 1-8). Its web policies cite the California Public Records Act with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Sacramento'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.cityofsacramento.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cityofsacramento.gov/mayor-council',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.cityofsacramento.gov answered 404 (every path allowed). Reads only Mayor and District 1-8 member link labels with zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-tulsa-councilors
+  kind: crawl_host
+  name: 'Tulsa City Council — Councilors Directory'
+  publisher: 'Tulsa City Council'
+  url: https://www.tulsacouncil.org/councilors
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Tulsa City Council directory listing all 9 sitting elected City Councilors (Districts 1-9). No terms of use page found in the 2026-12-22 review.'
+  licence_spdx: null
+  attribution: 'Tulsa City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OK
+  hosts: [www.tulsacouncil.org]
+  robots_decisions:
+    - {
+        url: 'https://www.tulsacouncil.org/councilors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.tulsacouncil.org answered 200 disallowing only lightbox and internal Wix paths and allows /councilors. Reads only paired councilor name and District 1-9 paragraphs with zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-miami-officials
+  kind: crawl_host
+  name: 'City of Miami Elected City Officials Directory'
+  publisher: 'City of Miami'
+  url: https://www.miami.gov/My-Government/City-Officials
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Miami directory listing all 6 sitting elected officials (Mayor and Districts 1-5 Commissioners). No terms of use page found in the 2026-12-22 review (/CopyrightPolicy and /General-Pages/Privacy-Statement returned 404).'
+  licence_spdx: null
+  attribution: 'City of Miami'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.miami.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.miami.gov/My-Government/City-Officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.miami.gov answered 200 allowing /My-Government/City-Officials. Reads only Mayor and District 1-5 Commissioner labels; omits appointed City Attorney and carries zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
