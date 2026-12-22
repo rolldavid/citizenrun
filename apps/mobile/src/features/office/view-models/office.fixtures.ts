@@ -29,7 +29,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { RepostFlow } from '@/features/post';
 
-import { declaredRunnerEntry } from './office.build';
+import { buildCandidates, declaredRunnerEntry } from './office.build';
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
 
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
@@ -1173,7 +1173,8 @@ export const officePartySelection: OfficeViewModel = ready(
   }),
 );
 
-export const officeCandidates: OfficeViewModel = ready({
+/** Two of the office's three candidacies sent, no follow on the rows: the base of the pointer fixtures. */
+const twoOfThreeCandidatesData: OfficeReadyData = {
   ...withOffice({
     candidates: [LUIS_FILED, DANA_COMMITTEE].map((each) => ({ ...each, fundingPointer: null })),
     candidatesCount: 3,
@@ -1188,7 +1189,7 @@ export const officeCandidates: OfficeViewModel = ready({
     total: 3,
     onShowAll: noop,
   },
-});
+};
 
 export const officeRunning: OfficeViewModel = ready({
   ...withOffice({
@@ -1228,7 +1229,7 @@ export const officeCandidatesAndDeclared: OfficeViewModel = (() => {
     },
     dayBefore(4),
   );
-  const data = dataOf(officeCandidates);
+  const data = twoOfThreeCandidatesData;
   return ready({
     ...data,
     office: {
@@ -1257,6 +1258,148 @@ export const officeCandidatesAndDeclared: OfficeViewModel = (() => {
     declaredRunners: { entries: [declaredRunnerEntry(cruz)], total: 1, onShowAll: null },
   });
 })();
+
+// Block 15 with filed candidates from public filings: invented people on the reference office.
+const FILINGS_SOURCE = 'https://example.test/filings';
+
+/** A fixture candidate, with no party, photo or source of their own. */
+function fixtureCandidate(n: number, name: string, claimed = false): PersonSummary {
+  const slug = name.toLowerCase().replaceAll(' ', '-');
+  return {
+    ...person(`01890000-0000-7000-8000-${String(150 + n).padStart(12, '0')}`, slug, name, null),
+    claimed,
+  };
+}
+
+/** A candidacy for the reference office's next election, as the filings recorded it. */
+function filedCandidacy(
+  n: number,
+  who: PersonSummary,
+  status: OfficeCandidateView['status'],
+  filedOn: string | null,
+  statusHistory: OfficeCandidateView['statusHistory'],
+): OfficeCandidateView {
+  return {
+    ...candidacy(
+      `01890000-0000-7000-8000-${String(160 + n).padStart(12, '0')}`,
+      who,
+      status,
+      filedOn ?? '2027-01-01',
+      filedOn,
+    ),
+    // The history as the filings recorded it, in place of the helper's one entry.
+    statusHistory,
+    sourceUrl: FILINGS_SOURCE,
+  };
+}
+
+const LEE_FILED = filedCandidacy(
+  1,
+  fixtureCandidate(1, 'Fixture Candidate Lee', true),
+  'filed',
+  '2027-03-02',
+  [{ status: 'filed', on: '2027-03-02', sourceUrl: FILINGS_SOURCE }],
+);
+const ORTIZ_QUALIFIED = filedCandidacy(
+  2,
+  fixtureCandidate(2, 'Fixture Candidate Ortiz'),
+  'qualified',
+  '2027-02-20',
+  [
+    { status: 'filed', on: '2027-02-20', sourceUrl: FILINGS_SOURCE },
+    { status: 'qualified', on: '2027-03-01', sourceUrl: FILINGS_SOURCE },
+  ],
+);
+const PARK_COMMITTEE = filedCandidacy(
+  3,
+  fixtureCandidate(3, 'Fixture Candidate Park'),
+  'committee_registered',
+  null,
+  [],
+);
+const REYES_WITHDRAWN = filedCandidacy(
+  4,
+  fixtureCandidate(4, 'Fixture Candidate Reyes'),
+  'withdrawn',
+  '2027-02-25',
+  [
+    { status: 'filed', on: '2027-02-25', sourceUrl: FILINGS_SOURCE },
+    { status: 'withdrawn', on: '2027-03-05', sourceUrl: FILINGS_SOURCE },
+  ],
+);
+const SHAW_NO_DATE = filedCandidacy(
+  5,
+  fixtureCandidate(5, 'Fixture Candidate Shaw'),
+  'filed',
+  null,
+  [],
+);
+const FOUR_FILED = [LEE_FILED, ORTIZ_QUALIFIED, PARK_COMMITTEE, REYES_WITHDRAWN];
+// The milestone 4 runner, declared under the filed candidates.
+const AMES_RUNNING = declaration(1, fixtureUser(1, 'test_ames', 'Ames Fixture'), dayBefore(2));
+
+/** The ready office with these candidacies sent of `count`, built as the page builds block 15. */
+function withCandidates(
+  list: readonly OfficeCandidateView[],
+  count: number,
+  runners: readonly PublicDeclarationView[] = [],
+  signedIn = true,
+): OfficeReadyData {
+  const office: OfficeDetail = {
+    ...OFFICE,
+    candidates: [...list],
+    candidatesCount: count,
+    nextElectionDetail: { ...ELECTION, candidatesCount: count },
+    upcomingElections: [{ ...ELECTION, candidatesCount: count }],
+    declaredRunners: [...runners],
+    declaredRunnersCount: runners.length,
+  };
+  return {
+    ...officeReadyData,
+    office,
+    candidates: buildCandidates({
+      office,
+      allPages: null,
+      signedIn,
+      onToggleFollowPerson: noop,
+      onShowAll: noop,
+    }),
+    declaredRunners: {
+      entries: runners.map(declaredRunnerEntry),
+      total: runners.length,
+      onShowAll: null,
+    },
+  };
+}
+
+export const officeCandidates: OfficeViewModel = ready(
+  withCandidates(FOUR_FILED, 4, [AMES_RUNNING]),
+);
+
+export const officeCandidatesCommittee: OfficeViewModel = ready(
+  withCandidates([PARK_COMMITTEE], 1),
+);
+
+export const officeCandidateNoDate: OfficeViewModel = ready(withCandidates([SHAW_NO_DATE], 1));
+
+export const officeCandidatesShowAll: OfficeViewModel = ready(
+  withCandidates(FOUR_FILED, 27, [AMES_RUNNING]),
+);
+
+// The report sheet open on Lee's filing match, chosen from the candidate's row.
+export const officeCandidateReport: OfficeViewModel = ready({
+  ...withCandidates(FOUR_FILED, 4, [AMES_RUNNING]),
+  report: fixtureReportFlow({ target: { type: 'candidacy', id: LEE_FILED.id }, status: 'idle' }),
+});
+
+// A visitor: no follow and no report control on the rows, no field report; the page's menu is
+// Share alone, as for every viewer.
+export const officeCandidatesSignedOut: OfficeViewModel = ready({
+  ...withCandidates(FOUR_FILED, 4, [AMES_RUNNING], false),
+  signedIn: false,
+  fieldReport: null,
+  repostFlow: null,
+});
 
 export const officeSingleIssue: OfficeViewModel = ready({
   ...withOffice({
@@ -1410,7 +1553,7 @@ export const officeFundingPointers: OfficeViewModel = ready({
 });
 
 // Funding off: every pointer null, the page as before.
-export const officePointersOff: OfficeViewModel = officeCandidates;
+export const officePointersOff: OfficeViewModel = ready(twoOfThreeCandidatesData);
 
 /** The incumbent's record line: her votes counted on the topics the viewer follows. */
 const RECORD_POINTER = { countedVotes: 48, issuesCounted: 3 };
