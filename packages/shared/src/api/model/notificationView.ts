@@ -325,7 +325,7 @@ export type NotificationView =
       type: 'new_money';
       office: ActivityOfficeRef;
       person: PersonSummary | null;
-      /** @pattern ^(federal|[A-Z]{2})$ */
+      /** @pattern ^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$ */
       scope: string;
       /**
        * @minimum 1976

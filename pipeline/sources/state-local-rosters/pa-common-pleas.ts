@@ -31,7 +31,7 @@ const countyCodes = new Set(
   ),
 );
 const division =
-  /^(?:Administrative Judge|Court of Common Pleas|Common Pleas Court) - (?:(?:Trial|Civil|Criminal|Family|Orphans?'s? Court|Orphans?'s?) Division|Family Division, (?:Juvenile|Adult) Section)$/;
+  /^(?:Administrative Judge|Court of Common Pleas|Common Pleas Court) - (?:(?:Trial|Civil|Criminal|Family|Orphans?['’]?s? Court|Orphans?['’]?s?) Division|Family Division, (?:Juvenile|Adult) Section)$/;
 export function paPleasMember(county: string, district: string, heading: string, day: string) {
   if (!paPleasPeriod(day) || !countyCodes.has(county + '-' + district)) return null;
   const parts = heading.split('Honorable ');
@@ -41,7 +41,7 @@ export function paPleasMember(county: string, district: string, heading: string,
     parts.length !== 2 ||
     (role !== '' && role !== 'President Judge' && !division.test(role)) ||
     (role ? role + ' ' : '') + 'Honorable ' + full !== heading ||
-    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    !/^[\p{L} .’'"“”-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
     /\b(?:senior|assigned|retir\w*|emeritus|vacan\w*|prior|acting|temporary|former|deceased|departed|resigned|replaced|pending|judge|counsel|administrative|court|district|president|honorable|office|staff|tbd|unknown|contact|candidate|elect)\b/iu.test(
       full,
     )

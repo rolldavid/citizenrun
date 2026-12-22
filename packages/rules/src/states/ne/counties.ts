@@ -109,6 +109,14 @@ const WRITE_IN_DUE = cite(
   'Neb. Rev. Stat. 32-615(1)',
   `${STATUTES}32-615`,
 );
+const DECLINE_BY_MARCH_1 = cite(
+  '32-622(1)',
+  'If any person who has filed for elective office pursuant to subsection (1) of section 32-606 notifies the filing officer in writing duly acknowledged by March 1 before the primary election that he or she declines to be a candidate, the name shall not be printed on the primary election ballot, but no declination shall be effective after such date.',
+  '2022-01-01',
+  null,
+  'Neb. Rev. Stat. 32-622(1)',
+  `${STATUTES}32-622`,
+);
 
 // 32-617(1): the petition's last day. September 1 for every office until Laws 2025, LB521, sec. 42
 // (operative three calendar months after the 2025 session adjourned on 3 June, sec. 83) gave
@@ -285,7 +293,9 @@ function writeInDue(election: IsoDate, holidays: StateHolidays): IsoDate {
   return roll(due, 'next_business_day', holidays(Number(due.slice(0, 4))));
 }
 
-type TrackFields = Pick<TrackOut, 'track' | 'opensOn' | 'closesOn' | 'petitionDue' | 'fee'>;
+type TrackFields = Pick<TrackOut, 'track' | 'opensOn' | 'closesOn' | 'petitionDue' | 'fee'> & {
+  readonly withdrawalDeadline?: Computed<IsoDate> | null;
+};
 
 function track(fields: TrackFields): TrackOut {
   return {
@@ -295,7 +305,7 @@ function track(fields: TrackFields): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed('the election commissioner or county clerk', WHERE_TO_FILE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: fields.withdrawalDeadline ?? null,
   };
 }
 
@@ -321,6 +331,7 @@ function filingTracks(
   assertServed(year);
   if (contest.kind === 'primary') {
     const opens = (citation: Citation) => computed(`${String(year)}-01-05`, citation);
+    const decline = computed(rolledDay(year, 3, 1, holidays), DECLINE_BY_MARCH_1);
     return [
       track({
         track: 'incumbent',
@@ -328,6 +339,7 @@ function filingTracks(
         closesOn: computed(rolledDay(year, 2, 15, holidays), INCUMBENT_PERIOD),
         petitionDue: null,
         fee: computed(PERCENT_FEE, FEE),
+        withdrawalDeadline: decline,
       }),
       track({
         track: 'party_primary',
@@ -335,6 +347,7 @@ function filingTracks(
         closesOn: computed(rolledDay(year, 3, 1, holidays), OTHERS_PERIOD),
         petitionDue: null,
         fee: computed(PERCENT_FEE, FEE),
+        withdrawalDeadline: decline,
       }),
       writeInTrack(contest, holidays),
     ];

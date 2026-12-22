@@ -26,16 +26,24 @@ import {
   fakeAdapterData,
   fakeEntries,
   fakeRepo,
+  fakeStatewideEntry,
+  fakeStatewideRepo,
   makeFakeEntry,
 } from './__fixtures__/fake/zz-fake-adapter.ts';
 import { writeFakeNicknames, writeFakeStageInputs } from './__fixtures__/fake/zz-fake-stage.ts';
 import { DRAFT_FILES, draftEntityKey, runMoneyStateDraft } from './draft.ts';
 import { runMoneyState } from './run.ts';
-import type { StateAdapterEntry, StateContributionRow, StateSpendingRow } from './types.ts';
+import type {
+  StateAdapterEntry,
+  StateContributionRow,
+  StateSpendingRow,
+  StateWindow,
+} from './types.ts';
 
 const NOW = '2026-06-01T12:00:00.000Z';
 const DRAFT_DIR = join(import.meta.dirname, '__fixtures__', 'draft');
 const HAL = 'openstates:ocd-person/zx-fixture-0001';
+const ZX_IVY = 'openstates:ocd-person/zx-fixture-0010';
 
 let bucket: DataBucket;
 let scratch: string;
@@ -85,6 +93,30 @@ function zxDraftEntry(contributions = draftContributions()) {
     contributions,
     spending: draftSpending(),
   });
+}
+
+/** The entry with every window its adapter is asked to read recorded, in order. */
+function recordingWindows(inner: StateAdapterEntry): {
+  entry: StateAdapterEntry;
+  windows: StateWindow[];
+} {
+  const windows: StateWindow[] = [];
+  return {
+    windows,
+    entry: {
+      ...inner,
+      create(classifier) {
+        const adapter = inner.create(classifier);
+        return {
+          ...adapter,
+          contributions(ctx, window) {
+            windows.push(window);
+            return adapter.contributions(ctx, window);
+          },
+        };
+      },
+    },
+  };
 }
 
 function adaptersWith(entry: StateAdapterEntry): StateAdapterEntry[] {
@@ -260,6 +292,7 @@ describe('money-state --draft', { timeout: 60_000 }, () => {
           name: 'Hal Fixturer',
           role: 'officeholder',
           office: 'zx-house-district-1',
+          seat_group: 'house',
           chamber: 'house',
           district: 1,
           election_year: null,
@@ -390,5 +423,59 @@ describe('money-state --draft', { timeout: 60_000 }, () => {
     ];
     const keysOf = spellings.map((spelling) => draftEntityKey(spelling, 'WA', ['WASHINGTON']));
     expect(new Set(keysOf)).toEqual(new Set(['FIXTURE ASSN']));
+  });
+
+  it('a ZX statewide window under election_cycle_by_chamber spans the statewide term, and the draft shows each seat group', async () => {
+    const { ctx } = context();
+    await writeFakeStageInputs(ctx, 'ZX');
+    await writeFakeNicknames(ctx);
+    const repoRoot = fakeStatewideRepo({ ZX: 'election_cycle_by_chamber' });
+    const terms = { termYears: { house: 2, senate: 4 } };
+    const recorded = recordingWindows(
+      fakeStatewideEntry('ZX', { ...terms, statewideTermYears: 4 }),
+    );
+    const out = join(scratch, 'zx-statewide');
+    expect(
+      await runMoneyStateDraft(ctx, 'ZX', out, {
+        repoRoot,
+        adapters: adaptersWith(recorded.entry),
+      }),
+    ).toBe(0);
+    expect(
+      recorded.windows.map((w) => [w.cycle, w.seatGroup, w.chamber, w.from, w.to, w.filerIds]),
+    ).toEqual([
+      [2026, 'house', 'house', '2025-01-01', '2026-12-31', ['ZX-F-1']],
+      [2026, 'statewide', null, '2023-01-01', '2026-12-31', ['ZX-F-9']],
+    ]);
+    const links = readYaml(out, DRAFT_FILES.links) as { persons: Record<string, unknown>[] };
+    expect(
+      links.persons.map((p) => [p['person'], p['office'], p['seat_group'], p['chamber']]),
+    ).toEqual([
+      [HAL, 'zx-house-district-1', 'house', 'house'],
+      [ZX_IVY, 'zx-governor', 'statewide', null],
+    ]);
+    expect(links.persons[1]?.['proposals']).toEqual([
+      expect.objectContaining({
+        filer_id: 'ZX-F-9',
+        office_text: 'GOVERNOR',
+        tier: 'office_full_name',
+        outcome: 'proposed',
+        cycle: 2026,
+      }),
+    ]);
+
+    // Without the statewide term the draft fails profile_invalid and writes nothing.
+    const { ctx: again, events } = context();
+    const noTerm = join(scratch, 'zx-no-term');
+    expect(
+      await runMoneyStateDraft(again, 'ZX', noTerm, {
+        repoRoot,
+        adapters: adaptersWith(fakeStatewideEntry('ZX', terms)),
+      }),
+    ).toBe(1);
+    expect(events('money_state.draft_failed')).toEqual([
+      expect.objectContaining({ state: 'ZX', reason: 'profile_invalid' }),
+    ]);
+    expect(existsSync(noTerm)).toBe(false);
   });
 });

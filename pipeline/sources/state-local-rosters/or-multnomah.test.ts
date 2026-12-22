@@ -145,6 +145,9 @@ describe('Multnomah elected and appointed precinct members', () => {
       [],
       row('Quill, Avery J', 400),
       row('Vacant, Seat', 400),
+      row('Meadow, Casey, Chair', 400),
+      row('Meadow, Casey, Pat', 400),
+      row('Meadow, Jr., III', 400),
       row('Meadow, Casey', 400, 'Candidate'),
       row('Meadow, Casey', 400, 'Elected', '5/19/2024'),
       row('Meadow, Casey', 400, 'Appointed', '12/31/2026'),
@@ -152,6 +155,17 @@ describe('Multnomah elected and appointed precinct members', () => {
       row('Meadow, Casey contact@example.org', 400),
     ])
       expect(approved([...header, ...one, ...other, ...total])).toEqual([]);
+    for (const [printed, full, suffix] of [
+      ['Meadow, Casey, Jr.', 'Casey Meadow, Jr.', 'jr'],
+      ['Meadow, III, Casey', 'Casey Meadow, III', 'iii'],
+      ['de las Casas, Elena ', 'Elena de las Casas', null],
+    ] as const) {
+      const got = approved([...header, ...one, ...row(printed, 400), ...total]);
+      expect(got).toHaveLength(2);
+      expect(got[1]?.holder).toMatchObject({ full, suffix });
+      const saved = got.map((r) => directoryHolderOf(r)).filter((r) => r !== null);
+      expect(placeDirectoryRows({ ...args, rows: saved }).holdings).toHaveLength(2);
+    }
     expect(approved(pair.map((a) => (a.x === 118 ? { ...a, str: '4106' } : a)))).toEqual([]);
   });
   it('retains service facts without contact data or inferring a term date from election or appointment', () => {

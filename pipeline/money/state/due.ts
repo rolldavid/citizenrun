@@ -1,11 +1,10 @@
 // The filing-deadline trigger of the state money runs (PIPE-wf-money; D-945): `money-state-due
-// --days <n>` reads `data/funding/states/<ST>/report-dates.yaml` of every reviewed state
-// (PIPE-money-state step 1) and prints `states=` and the JSON array, ascending, of those with a
-// report due from n days before the run's date to the run's date, both included. It reads local
-// files only, writes nothing and makes no request; a state with no file has no deadline runs.
+// --days <n>` reads `data/funding/states/<scope>/report-dates.yaml` of every reviewed state or
+// local scope (PIPE-money-state step 1) and prints `states=` and the JSON array, ascending, of those
+// with a report due from n days before the run's date to the run's date, both included. It reads
+// local files only, writes nothing and makes no request; a scope with no file has no deadline runs.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { StateCodeSchema } from '@citizenrun/shared';
 import { StateReportDatesSchema } from '../../lib/data-files.ts';
 import type { StateReportDates } from '../../lib/data-files.ts';
 import { parseDataFile } from '../../lib/data-files-yaml.ts';
@@ -13,6 +12,7 @@ import { repoRoot as defaultRepoRoot } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { DataFileError } from '../../lib/yaml.ts';
 import { STATE_ADAPTERS } from './adapters.ts';
+import { MONEY_STATE_SCOPE_PATTERN } from './local.ts';
 import { reviewedStates } from './run.ts';
 import type { StateAdapterEntry } from './types.ts';
 
@@ -62,8 +62,8 @@ export function dueStates(input: {
 }
 
 /**
- * Each state's `report-dates.yaml` under `<repoRoot>/data/funding/states/`, by state code; a state
- * with no file is absent. A file that fails StateReportDatesSchema, or names another state than its
+ * Each scope's `report-dates.yaml` under `<repoRoot>/data/funding/states/`, by scope; a scope with
+ * no file is absent. A file that fails StateReportDatesSchema, or names another scope than its
  * folder's, throws DataFileError naming the file.
  */
 export function loadStateReportDates(
@@ -72,7 +72,10 @@ export function loadStateReportDates(
 ): Map<string, StateReportDates> {
   const out = new Map<string, StateReportDates>();
   for (const state of states) {
-    const code = StateCodeSchema.parse(state);
+    if (!MONEY_STATE_SCOPE_PATTERN.test(state)) {
+      throw new RangeError('not a state or local money scope');
+    }
+    const code = state;
     const label = `data/funding/states/${code}/${STATE_REPORT_DATES_FILE}`;
     const path = join(repoRoot, 'data', 'funding', 'states', code, STATE_REPORT_DATES_FILE);
     if (!existsSync(path)) {

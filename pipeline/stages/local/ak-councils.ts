@@ -110,6 +110,15 @@ export function akCouncilSeats(input: {
     now.getTime() - Date.parse(at) > 7 * 86400000
   )
     return [];
+  const unitKey = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/[’']/gu, '')
+      .replace(/\bst\.?\s+/gu, 'saint ')
+      .replace(/\bmt\.?\s+/gu, 'mount ')
+      .replace(/[-.]/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
   const units = input.units.filter((u) => u.state === 'AK' && u.kind === 'city');
   const offices = input.refs.filter((r) => r.office_type_id === 'city-council');
   const groups = new Map<string, DirectoryHolder[]>();
@@ -119,7 +128,7 @@ export function akCouncilSeats(input: {
     const id = nameKey(row.first, row.last);
     if (!proof(row, day) || !id || identities.has(id)) return [];
     identities.add(id);
-    const city = row.unit_name.toLowerCase() + ' city';
+    const city = unitKey(row.unit_name + ' city');
     const rs = groups.get(city) ?? [];
     rs.push(row);
     groups.set(city, rs);
@@ -127,7 +136,7 @@ export function akCouncilSeats(input: {
   const out: RosterHolding[] = [];
   for (const [name, rows] of groups) {
     if (!akCouncilTerms(rows.map((r) => r.term_end ?? ''))) continue;
-    const matches = units.filter((u) => u.name.toLowerCase() === name),
+    const matches = units.filter((u) => unitKey(u.name) === name),
       unit = matches[0];
     if (
       !unit ||

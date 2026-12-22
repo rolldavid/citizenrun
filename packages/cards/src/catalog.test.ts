@@ -292,6 +292,18 @@ const FACES: readonly FaceRow[] = [
   { keys: ['cards:holder.*'], faces: ['medium', 'regular'], upper: false },
   {
     keys: [
+      'cards:preview.committee',
+      'cards:preview.filedFor',
+      'cards:preview.won',
+      'cards:preview.holds',
+      'cards:preview.publicRecords',
+    ],
+    faces: ['regular'],
+    upper: false,
+  },
+  { keys: ['cards:preview.defaultTitle'], faces: ['title'], upper: false },
+  {
+    keys: [
       'cards:election.*',
       'cards:fact.closes',
       'cards:fact.closesYear',

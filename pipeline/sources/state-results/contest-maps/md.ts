@@ -8,13 +8,15 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { mdOfficeCell, resolveMdOffice } from '../../../filings/adapters/md-sbe-common/contest.ts';
 import type { MdOfficeRule } from '../../../filings/adapters/md-sbe-common/contest.ts';
+import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ParseContext } from '../../../filings/types.ts';
+import { senateSeatOfYear } from './senate.ts';
 
 /** Over the office cell (the Office Name, normalised); the first match wins. */
 export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   {
     id: 'governor',
-    test: /^governor \/ lt\. governor$/u,
+    test: /^governor(?: ?\/ ?(?:lt\.?|lieutenant) governor)?$/u,
     officeTypeId: 'governor',
     title: null,
     place: 'state',
@@ -38,7 +40,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'us-senate',
-    test: /^u\.s\. senator$/u,
+    test: /^(?:u\.? ?s\.?|united states) senator$/u,
     officeTypeId: 'us-senate',
     title: null,
     place: 'state',
@@ -250,6 +252,9 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       parse,
     );
     if (slug !== null) return slug;
+  }
+  if (/^(?:u\.? ?s\.?|united states) senator$/u.test(normaliseOfficeText(row.office_text))) {
+    return senateSeatOfYear(row, parse);
   }
   return null;
 }

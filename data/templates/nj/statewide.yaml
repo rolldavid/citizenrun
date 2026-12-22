@@ -306,7 +306,13 @@ statewide:
         source_url: 'https://pub.njleg.gov/Bills/2018/PL18/55_.HTM'
         quote: 'The board of trustees shall have authority to formulate and establish, amend, modify or repeal such policies as it may deem necessary or proper, which shall govern the methods, practices or procedures for investment, reinvestment, purchase, sale or exchange transactions to be followed by the Division of Investment.'
         citation: 'N.J.S.A. 43:16A-13(a)(19) (P.L.2018, c.55, s.15)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://pub.njleg.gov/Bills/2018/PL18/55_.HTM'
+      quote: 'The trustees shall serve without compensation, but they shall be reimbursed for all necessary expenses that they may incur through service on the board.'
+      citation: 'N.J.S.A. 43:16A-13(a)(5) (P.L.2018, c.55, s.15)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -456,7 +462,17 @@ legislature:
       citation: 'N.J.S.A. 52:10A-1(a) (P.L.2023, c.349, s.2)'
     schedule: 'nj_assembly'
     track_set: 'nj_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The legislative power shall be vested in a Senate and General Assembly.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The legislative power shall be vested in a Senate and General Assembly.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

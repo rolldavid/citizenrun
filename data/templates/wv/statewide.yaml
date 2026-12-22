@@ -208,7 +208,12 @@ statewide:
       source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
       quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
       citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/5-3-2/'
+        quote: 'he shall, when requested by the prosecuting attorney of a county wherein a state institution of correction is located, provide attorneys for appointment as special prosecuting attorneys to assist the prosecuting attorney of said county in the prosecution of criminal proceedings when, in the opinion of the circuit judge of said county, or a justice of the West Virginia Supreme Court of Appeals, extraordinary circumstances exist at said institution which render the financial resources of the office of the prosecuting attorney inadequate to prosecute said cases'
+        citation: 'W. Va. Code § 5-3-2'
     pay: null
     pay_range: null
     benefits: null
@@ -464,7 +469,17 @@ legislature:
       citation: 'W. Va. Code § 4-2A-2; 2026 Running for Office Guide (West Virginia Secretary of State)'
     schedule: 'wv_senate'
     track_set: 'wv_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The legislative power shall be vested in a Senate and House of Delegates.'
+        citation: 'W. Va. Const. art. VI, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The legislative power shall be vested in a Senate and House of Delegates.'
+        citation: 'W. Va. Const. art. VI, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -535,7 +550,17 @@ legislature:
       citation: 'W. Va. Code § 4-2A-2; 2026 Running for Office Guide (West Virginia Secretary of State)'
     schedule: 'wv_general'
     track_set: 'wv_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The legislative power shall be vested in a Senate and House of Delegates.'
+        citation: 'W. Va. Const. art. VI, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The legislative power shall be vested in a Senate and House of Delegates.'
+        citation: 'W. Va. Const. art. VI, § 1'
     eligibility:
       - kind: 'min_age'
         value: '18'

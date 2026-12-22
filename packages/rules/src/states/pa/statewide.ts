@@ -132,6 +132,16 @@ const PAPERS_DUE = cite(
   CALENDAR_2026,
   'Last day to circulate and file nomination papers nominating minor political party candidates or political body candidates (including independent candidates) under the provisions of Sections 912.2 and 951 of the Election Code, 25 P.S. §§ 2872.2 and 2911. … (Due to August 1 being a Saturday, deadline moves to August 3.)',
 );
+const PAPERS_HOUR = cite(
+  'Pennsylvania Department of State, 2026 General Election Calendar (25 P.S. §§ 2872.2 and 2911)',
+  CALENDAR_2026,
+  'Papers must be received no later than 5:00 PM in the office of the Secretary of the Commonwealth, or no later than the ordinary closing hour of any county board of elections office, as the case may be.',
+);
+const PAPERS_WITHDRAWAL = cite(
+  '25 P.S. § 2938(b) (Election Code § 978(b))',
+  ELECTION_CODE,
+  'Such written withdrawals shall be filed with the Secretary of the Commonwealth or the county board of elections, as the case may be, not later than the ordinary closing hour of said office on the seventh day next succeeding the last day for filing nomination papers for said office.',
+);
 const PAPERS_FEE = cite(
   '25 P.S. § 2914 (Election Code § 954)',
   ELECTION_CODE,
@@ -368,8 +378,9 @@ function partyPrimary(office: OfficeRef, contest: ContestRef, holidays: StateHol
 
 /**
  * Political-body and minor-party nomination papers: from the tenth Wednesday before the primary to
- * August 1, moved to the next business day. Their signature count (two per cent of a prior vote,
- * section 951(b)) has no `SignatureRule` kind, and no section read gives their withdrawal day.
+ * 5 p.m. on August 1, moved to the next business day, with withdrawal on the seventh day after
+ * (25 P.S. § 2938(b)). Their signature count (two per cent of a prior vote, section 951(b)) has no
+ * `SignatureRule` kind.
  */
 function independent(office: OfficeRef, contest: ContestRef, holidays: StateHolidays): TrackOut {
   const year = yearOf(contest.date);
@@ -379,14 +390,14 @@ function independent(office: OfficeRef, contest: ContestRef, holidays: StateHoli
     track: 'independent',
     opensOn: opens,
     closesOn: closes,
-    closesTime: null,
+    closesTime: computed(FIVE_PM, PAPERS_HOUR),
     petitionOpens: opens,
     petitionDue: closes,
     fee: feeOfPapers(office),
     signatures: null,
     alternatives: [],
     whereToFile: computed(SECRETARY, PAPERS_PLACE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: lastDay(addDays(closes.value, 7), holidays, PAPERS_WITHDRAWAL),
   };
 }
 

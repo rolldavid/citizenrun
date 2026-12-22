@@ -13,6 +13,7 @@ import {
 } from '@citizenrun/shared';
 import type { BrandContacts } from '@citizenrun/shared';
 import { afterEach, describe, expect, it } from 'vitest';
+import { defaultPreviewDataHash } from '../og-hash.ts';
 import { pendingContactKeys, placeholderValues } from './contacts.ts';
 import { LEGAL_PAGES, loadLegalDocuments, prepareLegalDocuments } from './load.ts';
 import type { AppEnv } from './load.ts';
@@ -561,6 +562,10 @@ describe('the page', () => {
       { href: '/terms', label: 'Terms of use' },
       { href: '/content-policy', label: 'Content policy' },
     ],
+    previewImage: {
+      url: 'https://app.example.test/og/default/site.png?v=0123456789abcdef',
+      alt: 'See the offices you could run for.',
+    },
   };
 
   it('the page carries the title, description, canonical link and the stylesheet unchanged', () => {
@@ -615,6 +620,86 @@ describe('the page', () => {
     expect(html).not.toContain('<script');
     expect(html).toContain('<title>&lt;t&gt;</title>');
     expect(html).toContain('<header><a href="/">&lt;b&gt;App&lt;/b&gt;</a></header>');
+  });
+});
+
+describe('the default preview image', () => {
+  const IMAGE_TAGS = [
+    'property="og:image"',
+    'property="og:image:width"',
+    'property="og:image:height"',
+    'property="og:image:type"',
+    'property="og:image:alt"',
+    'name="twitter:image"',
+    'name="twitter:image:alt"',
+  ] as const;
+
+  /** The content attribute of the one meta tag that carries the attribute. */
+  function metaContent(html: string, attribute: string): string | null {
+    const tags = html.match(new RegExp(`<meta ${attribute} content="([^"]*)">`, 'g')) ?? [];
+    expect(tags, attribute).toHaveLength(1);
+    return /content="([^"]*)"/.exec(tags[0] ?? '')?.[1] ?? null;
+  }
+
+  it('document pages carry the default preview image tags', () => {
+    const pages = loadWith(NULL_CONTACTS);
+    const url = `${PUBLIC_URL}/og/default/site.png?v=${defaultPreviewDataHash(PUBLIC_URL, 'en')}`;
+    for (const page of LEGAL_PAGES) {
+      const html = pages[page.id];
+      const positions = IMAGE_TAGS.map((tag) => html.indexOf(`<meta ${tag} `));
+      expect(
+        positions.every((position) => position > 0),
+        page.id,
+      ).toBe(true);
+      expect(
+        [...positions].sort((a, b) => a - b),
+        page.id,
+      ).toEqual(positions);
+      expect(metaContent(html, 'property="og:image"')).toBe(url);
+      expect(metaContent(html, 'name="twitter:image"')).toBe(url);
+      expect(metaContent(html, 'property="og:image:alt"')).toBe(
+        'See the offices you could run for.',
+      );
+      expect(metaContent(html, 'name="twitter:image:alt"')).toBe(
+        'See the offices you could run for.',
+      );
+      expect(metaContent(html, 'property="og:image:width"')).toBe('1200');
+      expect(metaContent(html, 'property="og:image:height"')).toBe('630');
+      expect(metaContent(html, 'property="og:image:type"')).toBe('image/png');
+    }
+  });
+
+  it('the image tags sit between the canonical link and the stylesheet', () => {
+    const pages = loadWith(NULL_CONTACTS);
+    for (const page of LEGAL_PAGES) {
+      const html = pages[page.id];
+      const image = html.indexOf('<meta property="og:image"');
+      expect(image, page.id).toBeGreaterThan(html.indexOf('rel="canonical"'));
+      expect(image, page.id).toBeLessThan(html.indexOf('<style>'));
+      expect(html.indexOf('rel="canonical"'), page.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('the image tags are escaped', () => {
+    const hostile = 'A "quoted" <b>title</b>';
+    // The real catalog for every key but the preview's title.
+    const i18n = createI18n({ lng: 'en' });
+    i18n.addResource('en', 'cards', 'preview.defaultTitle', hostile);
+    const hostileT = i18n.getFixedT('en');
+    const pages = loadLegalDocuments({
+      dir: DOCUMENTS_DIR,
+      appName: APP_NAME,
+      publicUrl: PUBLIC_URL,
+      contacts: NULL_CONTACTS,
+      t: hostileT,
+    });
+    for (const page of LEGAL_PAGES) {
+      const html = pages[page.id];
+      const escaped = 'A &quot;quoted&quot; &lt;b&gt;title&lt;/b&gt;';
+      expect(metaContent(html, 'property="og:image:alt"')).toBe(escaped);
+      expect(metaContent(html, 'name="twitter:image:alt"')).toBe(escaped);
+      expect(html).not.toContain('<b>');
+    }
   });
 });
 

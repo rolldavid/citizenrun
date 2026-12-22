@@ -261,6 +261,18 @@ const FEE_50 = cite(
   '(iii) member voted on by less than the entire City of Baltimore $50',
   MD_MUNI_CH_770_FROM,
 );
+const WRITE_IN_NO_FEE = cite(
+  'Md. Code, Election Law § 5-401(a)(1)',
+  statute('gel', '5-401'),
+  '(a) (1) This section does not apply to a write–in candidate.',
+  MD_MUNI_CH_770_FROM,
+);
+const BALTIMORE_BOARD = cite(
+  'Md. Code, Election Law §§ 5-302(c)(1), 1-101(p)',
+  statute('gel', '5-302'),
+  'If the candidacy is for an office other than an office described in subsection (b) of this section, the certificate of candidacy shall be filed with the local board of the applicable county. … (p) “County” means a county of the State or Baltimore City.',
+  MD_MUNI_CH_770_FROM,
+);
 /** The filing fee of each Baltimore City entry, in cents, by the template key. */
 const FEES: Readonly<Record<string, readonly [number, Citation]>> = {
   'baltimore-mayor': [15_000, FEE_150],
@@ -362,14 +374,16 @@ function partyPrimaryTrack(
         : null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile: current
+      ? computed('the Baltimore City Board of Elections', BALTIMORE_BOARD)
+      : null,
     withdrawalDeadline: current
       ? computed(rolled(addDays(closes.value, WITHDRAWAL_DAYS), holidays), WITHDRAWAL)
       : null,
   };
 }
 
-function independentTrack(contest: ContestRef): TrackOut {
+function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   const due = nthWeekdayOfMonth(year, AUGUST, MONDAY, 1);
   if (contest.date < MD_MUNI_CH_770_FROM) {
@@ -387,6 +401,7 @@ function independentTrack(contest: ContestRef): TrackOut {
       withdrawalDeadline: null,
     };
   }
+  const fee = FEES[office.templateKey];
   return {
     track: 'independent',
     opensOn: null,
@@ -394,10 +409,10 @@ function independentTrack(contest: ContestRef): TrackOut {
     closesTime: computed(FIVE_PM, PETITION_CERTIFICATE),
     petitionOpens: null,
     petitionDue: computed(due, PETITION_DUE),
-    fee: null,
+    fee: fee !== undefined ? computed<FeeRule>({ kind: 'fixed', cents: fee[0] }, fee[1]) : null,
     signatures: computed({ kind: 'fixed', count: PETITION_SIGNERS_MAX }, PETITION_SIGNERS),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed('the Baltimore City Board of Elections', BALTIMORE_BOARD),
     withdrawalDeadline: null,
   };
 }
@@ -418,18 +433,21 @@ export function writeInDeadline(general: IsoDate, holidays: StateHolidays): Comp
 
 function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   const closes = writeInDeadline(contest.date, holidays);
+  const current = closes.citation === WRITE_IN;
   return {
     track: 'write_in',
     opensOn: null,
     closesOn: closes,
     // The 5 p.m. hour is the current text's; the 2016 and 2020 citations do not state it as a rule.
-    closesTime: closes.citation === WRITE_IN ? computed(FIVE_PM, WRITE_IN) : null,
+    closesTime: current ? computed(FIVE_PM, WRITE_IN) : null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: current ? computed({ kind: 'none' } as const, WRITE_IN_NO_FEE) : null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile: current
+      ? computed('the Baltimore City Board of Elections', BALTIMORE_BOARD)
+      : null,
     withdrawalDeadline: null,
   };
 }
@@ -463,7 +481,7 @@ function filingTracks(
         return [partyPrimaryTrack(office, contest, holidays)];
       }
       // The State Board's calendars publish the write-in deadline for the general election only.
-      return [independentTrack(contest), writeInTrack(contest, holidays)];
+      return [independentTrack(office, contest), writeInTrack(contest, holidays)];
     default:
       throw new RangeError(`md municipal: unknown track set ${office.trackSet}`);
   }

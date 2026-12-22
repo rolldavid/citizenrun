@@ -12,7 +12,15 @@ import type { BFinanceFilerLink, BMoneyPersonCycle, BMoneyScope } from '../types
 import type { StatePerson } from './inputs.ts';
 import type { UsedLink } from './join.ts';
 import type { PersonTotals } from './rows.ts';
-import type { Chamber, StateScopeEntry, StateWindow, StateWindowRule } from './types.ts';
+import type {
+  Chamber,
+  SeatGroup,
+  StateAdapterProfile,
+  StateFiler,
+  StateScopeEntry,
+  StateWindow,
+  StateWindowRule,
+} from './types.ts';
 
 /**
  * The first year every state money scope reads (D-1024): each adapter lists its filers, and the
@@ -52,12 +60,16 @@ function year(value: number): string {
   return String(value);
 }
 
-/** The first and last day of a window, both included. */
+/**
+ * The first and last day of a window, both included. Under election_cycle_by_chamber a null
+ * chamber is the statewide seat group, whose window spans `statewideTermYears`.
+ */
 export function windowDates(
   rule: StateWindowRule,
   cycle: number,
   chamber: Chamber | null,
   termYears: Readonly<Record<Chamber, number>> | null,
+  statewideTermYears: number | null = null,
 ): { from: string; to: string } {
   const to = `${year(cycle)}-12-31`;
   switch (rule) {
@@ -73,15 +85,42 @@ export function windowDates(
       if (termYears === null) {
         throw new ProfileInvalidError('election_cycle_by_chamber needs termYears');
       }
-      if (chamber === null) {
-        throw new RangeError('an election_cycle_by_chamber window has a chamber');
+      if (chamber === null && statewideTermYears === null) {
+        throw new ProfileInvalidError(
+          'statewide filers under election_cycle_by_chamber need statewideTermYears',
+        );
       }
-      const term = termYears[chamber];
-      if (!Number.isInteger(term) || term < 1) {
-        throw new ProfileInvalidError('a chamber term is a whole number of years');
+      const term = chamber === null ? statewideTermYears : termYears[chamber];
+      if (term === null || !Number.isInteger(term) || term < 1) {
+        throw new ProfileInvalidError('a term is a whole number of years');
       }
       return { from: `${year(cycle - term + 1)}-01-01`, to };
     }
+  }
+}
+
+/**
+ * A profile that lists statewide filers under election_cycle_by_chamber gives their term: a filer
+ * whose office text names a statewide office, this rule and no `statewideTermYears` fail the run
+ * with profile_invalid.
+ */
+export function assertStatewideProfile(
+  rule: StateWindowRule,
+  profile: Pick<StateAdapterProfile, 'statewideOfficeOf' | 'statewideTermYears'>,
+  filers: readonly StateFiler[],
+): void {
+  if (rule !== 'election_cycle_by_chamber' || profile.statewideOfficeOf === undefined) {
+    return;
+  }
+  const statewideOfficeOf = profile.statewideOfficeOf.bind(profile);
+  if (!filers.some((filer) => statewideOfficeOf(filer.officeText) !== null)) {
+    return;
+  }
+  const term = profile.statewideTermYears ?? null;
+  if (term === null || !Number.isInteger(term) || term < 1) {
+    throw new ProfileInvalidError(
+      'statewide filers under election_cycle_by_chamber need statewideTermYears',
+    );
   }
 }
 
@@ -89,44 +128,80 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-const CHAMBER_ORDER: Readonly<Record<Chamber, number>> = { house: 0, senate: 1 };
+/** The seat group of a person: `local` for a local office's person, else its chamber, or `statewide`. */
+export function seatGroupOf(
+  person: Pick<StatePerson, 'chamber'> & Partial<Pick<StatePerson, 'jurisdictionKey'>>,
+): SeatGroup {
+  if (person.jurisdictionKey !== undefined && person.jurisdictionKey !== null) {
+    return 'local';
+  }
+  return person.chamber ?? 'statewide';
+}
 
-/** One window per distinct cycle (and chamber, for the rule by chamber), with its links' filers. */
+const SEAT_GROUP_ORDER: Readonly<Record<SeatGroup, number>> = {
+  house: 0,
+  senate: 1,
+  statewide: 2,
+  local: 3,
+};
+
+/**
+ * One window per distinct cycle with its links' filers; under election_cycle_by_chamber one per
+ * distinct cycle and seat group: the person's `seatGroupOf` where given, else its chamber or, when
+ * `chamberOf` gives null, statewide. A statewide or local window spans `statewideTermYears`.
+ */
 export function windowsFor(input: {
   rule: StateWindowRule;
   links: readonly UsedLink[];
-  chamberOf: (personKey: string) => Chamber;
+  /** The person's chamber; null for a statewide or local person. */
+  chamberOf: (personKey: string) => Chamber | null;
+  /** The person's seat group; absent: its chamber, or statewide. */
+  seatGroupOf?: (personKey: string) => SeatGroup;
   termYears: Readonly<Record<Chamber, number>> | null;
+  statewideTermYears?: number | null;
 }): StateWindow[] {
   const byChamber = input.rule === 'election_cycle_by_chamber';
   if (byChamber && input.termYears === null) {
     throw new ProfileInvalidError('election_cycle_by_chamber needs termYears');
   }
-  const groups = new Map<string, { cycle: number; chamber: Chamber | null; filers: Set<string> }>();
+  const groups = new Map<string, { cycle: number; group: SeatGroup | null; filers: Set<string> }>();
   for (const link of input.links) {
-    const chamber = byChamber ? input.chamberOf(link.personKey) : null;
-    const key = `${String(link.cycle)}|${chamber ?? ''}`;
-    let group = groups.get(key);
-    if (group === undefined) {
-      group = { cycle: link.cycle, chamber, filers: new Set() };
-      groups.set(key, group);
+    const group = byChamber
+      ? (input.seatGroupOf?.(link.personKey) ??
+        seatGroupOf({ chamber: input.chamberOf(link.personKey) }))
+      : null;
+    const key = `${String(link.cycle)}|${group ?? ''}`;
+    let entry = groups.get(key);
+    if (entry === undefined) {
+      entry = { cycle: link.cycle, group, filers: new Set() };
+      groups.set(key, entry);
     }
-    group.filers.add(link.filerId);
+    entry.filers.add(link.filerId);
   }
   return [...groups.values()]
     .sort(
       (a, b) =>
         a.cycle - b.cycle ||
-        (a.chamber === null ? -1 : CHAMBER_ORDER[a.chamber]) -
-          (b.chamber === null ? -1 : CHAMBER_ORDER[b.chamber]),
+        (a.group === null ? -1 : SEAT_GROUP_ORDER[a.group]) -
+          (b.group === null ? -1 : SEAT_GROUP_ORDER[b.group]),
     )
-    .map((group) => ({
-      rule: input.rule,
-      cycle: group.cycle,
-      ...windowDates(input.rule, group.cycle, group.chamber, input.termYears),
-      chamber: group.chamber,
-      filerIds: [...group.filers].sort(byteOrder),
-    }));
+    .map((entry) => {
+      const chamber = entry.group === 'house' || entry.group === 'senate' ? entry.group : null;
+      return {
+        rule: input.rule,
+        cycle: entry.cycle,
+        ...windowDates(
+          input.rule,
+          entry.cycle,
+          chamber,
+          input.termYears,
+          input.statewideTermYears ?? null,
+        ),
+        chamber,
+        ...(entry.group === null ? {} : { seatGroup: entry.group }),
+        filerIds: [...entry.filers].sort(byteOrder),
+      };
+    });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -145,12 +220,14 @@ function personWindow(
   cycle: number,
   person: StatePerson,
   termYears: Readonly<Record<Chamber, number>> | null,
+  statewideTermYears: number | null,
 ): { from: string; to: string } {
   return windowDates(
     rule,
     cycle,
     rule === 'election_cycle_by_chamber' ? person.chamber : null,
     termYears,
+    statewideTermYears,
   );
 }
 
@@ -202,12 +279,15 @@ export function buildStatePersonCycles(input: {
   persons: readonly StatePerson[];
   links: readonly UsedLink[];
   termYears: Readonly<Record<Chamber, number>> | null;
+  /** election_cycle_by_chamber only: the statewide persons' term. */
+  statewideTermYears?: number | null;
   totalsOf: (personKey: string, cycle: number) => PersonTotals;
   partyClassFiled: boolean;
   secondSourceOf?: (personKey: string, cycle: number) => StateSecondSource | null;
   now: string;
 }): { personCycles: BMoneyPersonCycle[]; racesPending: string[] } {
   const { state, rule, termYears, now } = input;
+  const statewideTermYears = input.statewideTermYears ?? null;
   const persons = new Map(input.persons.map((person) => [person.personKey, person]));
   const filersOf = new Map<string, Set<string>>();
   for (const link of input.links) {
@@ -236,7 +316,7 @@ export function buildStatePersonCycles(input: {
     const known = totals.totalCents !== null;
     // Money the state filed with no class leaves no share it did not file (D-414 rule 1).
     const shares = known && (totals.unclassifiedCents ?? 0) <= 0;
-    const dated = personWindow(rule, cycle, person, termYears);
+    const dated = personWindow(rule, cycle, person, termYears, statewideTermYears);
     const window =
       rule === 'latest_campaign' && totals.firstDate !== null && totals.lastDate !== null
         ? { from: totals.firstDate, to: totals.lastDate }
@@ -315,7 +395,7 @@ export function buildStatePersonCycles(input: {
         cycles.set(sourceKey, { ...existing, coverage: 'race_pending' });
         continue;
       }
-      const dated = personWindow(rule, cycle, person, termYears);
+      const dated = personWindow(rule, cycle, person, termYears, statewideTermYears);
       cycles.set(sourceKey, {
         source_key: sourceKey,
         person_key: person.personKey,

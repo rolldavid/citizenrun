@@ -230,6 +230,8 @@ describe('Indiana counties family rules', () => {
     expect(track.closesTime?.citation.citation).toBe('IC 3-8-2-4; IC 3-8-2-5; IC 3-8-2-6');
     expect(track.whereToFile?.value).toBe('County election board');
     expect(track.signatures?.value).toEqual({ kind: 'none' });
+    expect(track.withdrawalDeadline?.value).toBe('2026-02-13');
+    expect(track.withdrawalDeadline?.citation.citation).toBe('IC 3-8-2-20');
     expect(track.fee).toBeNull();
   });
 
@@ -249,6 +251,8 @@ describe('Indiana counties family rules', () => {
     expect(primary.closesOn.value).toBe('2026-02-06');
     expect(primary.closesTime).toBeNull();
     expect(primary.whereToFile?.value).toBe('Indiana Election Division');
+    expect(primary.signatures?.value).toEqual({ kind: 'none' });
+    expect(primary.withdrawalDeadline?.value).toBe('2026-02-13');
     const writeIn = trackOf(PROSECUTING_ATTORNEY, GENERAL_2026, 'write_in');
     expect([writeIn.closesOn.value, writeIn.closesTime, writeIn.whereToFile?.value]).toEqual([
       '2026-07-06',

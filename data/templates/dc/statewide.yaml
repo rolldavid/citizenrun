@@ -287,9 +287,13 @@ statewide:
         source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/6-621.01'
         quote: 'there is created a Zoning Commission for the District of Columbia, which shall consist of the Architect of the Capitol, the Director of the National Park Service, and 3 members appointed by the Mayor, by and with the advice and consent of the Council.'
         citation: 'D.C. Code § 6-621.01(a)'
-    # D.C. Code § 1-204.21(d) ties the Mayor's pay to level III of the Executive Schedule, an amount
-    # the section does not state, so it is left null.
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 25000000
+      period: 'year'
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09'
+      quote: 'In accordance with § 1-204.21(d), effective January 2, 2023, the Mayor shall receive annual compensation in the amount of $250,000, which shall be payable in equal and periodic installments. The compensation shall not be subject to step, cost of living, or other increases.'
+      citation: 'D.C. Code § 1-611.09(a-1)'
     pay_range: null
     benefits: null
     eligibility:

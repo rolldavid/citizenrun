@@ -1,0 +1,72 @@
+{
+  "filers": [
+    {
+      "filerId": "TOWN-F-1",
+      "officeText": "MAYOR",
+      "district": null,
+      "candidateName": "Mia Fixturemayor",
+      "electionYear": 2025,
+      "jurisdictionText": "FIXTUREVILLE CITY"
+    },
+    {
+      "filerId": "TOWN-F-2",
+      "officeText": "CITY COUNCIL",
+      "district": "1",
+      "candidateName": "Nora Fixturelane",
+      "electionYear": 2025,
+      "jurisdictionText": "City of Fixtureville"
+    },
+    {
+      "filerId": "TOWN-F-3",
+      "officeText": "CITY COUNCIL",
+      "district": "2",
+      "candidateName": "Omar Fixturelane",
+      "electionYear": 2025,
+      "jurisdictionText": "City of Fixtureville"
+    },
+    {
+      "filerId": "TOWN-F-4",
+      "officeText": "COUNTY COMMISSIONER",
+      "district": null,
+      "candidateName": "Pat Fixturecounty",
+      "electionYear": 2024,
+      "jurisdictionText": "Fixture County"
+    }
+  ],
+  "contributions": [
+    {
+      "filerId": "TOWN-F-1",
+      "reportId": "RT-1",
+      "date": "2025-03-01",
+      "amountCents": 150000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE TOWN BUILDERS"
+    },
+    {
+      "filerId": "TOWN-F-1",
+      "reportId": "RT-1",
+      "date": "2025-03-02",
+      "amountCents": 20000,
+      "contributorClass": "IND",
+      "organisationName": null,
+      "contributorsCapped": 5
+    },
+    {
+      "filerId": "TOWN-F-2",
+      "reportId": "RT-2",
+      "date": "2025-04-01",
+      "amountCents": 120000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE TOWN BUILDERS"
+    },
+    {
+      "filerId": "TOWN-F-3",
+      "reportId": "RT-3",
+      "date": "2025-04-02",
+      "amountCents": 50000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE TOWN BUILDERS"
+    }
+  ],
+  "spending": null
+}

@@ -206,7 +206,9 @@ describe('NE special-district rules', () => {
     });
     expect(hospital?.whereToFile?.value).toBe('the election commissioner or county clerk');
     expect(hospital?.fee?.value).toEqual({ kind: 'none' });
-    expect(hospital?.closesTime).toBeNull();
+    expect(hospital?.closesTime?.value).toBe('17:00');
+    expect(hospital?.closesTime?.citation.citation).toBe('Neb. Rev. Stat. 32-206(3)');
+    expect(mud?.closesTime?.value).toBe('17:00');
   });
 
   it('a fire protection district and a city airport authority have no contest and file nothing', () => {

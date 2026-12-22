@@ -11,6 +11,8 @@ import {
   BMoneySpendingLineSchema,
   BMoneySpendingPayeeSchema,
 } from '@citizenrun/shared/kinds';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { bucketKeys, isPrivateKey } from '../../lib/bucket.ts';
@@ -27,9 +29,17 @@ import {
   fakeRepo,
   fakeAdapterData,
   fakeEntries,
+  fakeLocalEntry,
+  fakeLocalRepo,
+  fakeStatewideEntry,
+  fakeStatewideRepo,
   makeFakeEntry,
 } from './__fixtures__/fake/zz-fake-adapter.ts';
-import { writeFakeNicknames, writeFakeStageInputs } from './__fixtures__/fake/zz-fake-stage.ts';
+import {
+  writeFakeLocalInputs,
+  writeFakeNicknames,
+  writeFakeStageInputs,
+} from './__fixtures__/fake/zz-fake-stage.ts';
 import { readStateInputs, stateReportPaths } from '../bundle-state.ts';
 import {
   AGREEMENT_QUEUE_FILE,
@@ -57,6 +67,8 @@ const ZZ_BETH = 'openstates:ocd-person/zz-fixture-0002';
 const ZZ_CARL = 'openstates:ocd-person/zz-fixture-0003';
 const ZZ_EVAN = 'filing:zz-sos:evan-fixturely';
 const ZZ_DANA = 'filing:zz-sos:dana-fixturewood';
+const ZZ_GWEN = 'openstates:ocd-person/zz-fixture-0010';
+const ZZ_HANK = 'roster:zz-attorney-general:fixture-0011';
 
 let bucket: DataBucket;
 
@@ -130,6 +142,12 @@ function zzWith(
   data = fakeAdapterData('ZZ'),
 ): StateAdapterEntry[] {
   return [makeFakeEntry('ZZ', data, profile), ...fakeEntries().filter((e) => e.state !== 'ZZ')];
+}
+
+/** The fixture entries with ZZ's replaced by one that lists its statewide campaigns. */
+function withStatewideZz(): StateAdapterEntry[] {
+  const zz = fakeStatewideEntry('ZZ');
+  return [zz, ...fakeEntries().filter((e) => e.state !== zz.state)];
 }
 
 /** A fetcher that records every call and answers none. */
@@ -856,6 +874,99 @@ describe('the state run: the totals check (D-944)', () => {
       expect(text).not.toContain(name);
     }
   });
+
+  it("ZZ's governor gets a covered person cycle whose office is the governor's office", async () => {
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    const statewide = {
+      repoRoot: fakeStatewideRepo(),
+      adapters: withStatewideZz(),
+    };
+    expect((await runMoneyState(ctx, 'ZZ', statewide)).outcome).toBe('written');
+    const written = await meta('ZZ');
+    expect(written?.checks).toContainEqual({ name: 'input:s09-people', passed: true, detail: '' });
+    const cycles = await rows('ZZ', 'money_person_cycles', BMoneyPersonCycleSchema);
+    const governor = cycles.find((c) => c.person_key === ZZ_GWEN);
+    expect(governor).toMatchObject({
+      source_key: `${ZZ_GWEN}|ZZ|2026`,
+      office_key: 'zz-governor',
+      election_key: 'zz-governor|2026-11-03|general|',
+      role: 'both',
+      coverage: 'covered',
+      total_receipts_cents: 150_000,
+      committee_money_cents: 120_000,
+      individual_itemised_cents: 30_000,
+      second_source_cents: 150_000,
+      totals_agreement: 'agrees',
+      linked_committees: [{ filer_id: 'ZZ-F-500', link_kind: 'campaign' }],
+    });
+    // The legislators' person cycles are as without statewide offices; no other office is covered.
+    expect(
+      cycles.map((c) => [c.source_key, c.office_key, c.coverage, c.total_receipts_cents]),
+    ).toEqual([
+      [`${ZZ_DANA}|ZZ|2026`, 'zz-house-district-3', 'race_pending', null],
+      [`${ZZ_EVAN}|ZZ|2026`, 'zz-house-district-1', 'covered', 5_000],
+      [`${ZZ_ANDREW}|ZZ|2026`, 'zz-house-district-1', 'covered', 634_999],
+      [`${ZZ_BETH}|ZZ|2024`, 'zz-senate-district-2', 'covered', 190_000],
+      [`${ZZ_CARL}|ZZ|2026`, 'zz-house-district-3', 'race_pending', null],
+      [`${ZZ_GWEN}|ZZ|2026`, 'zz-governor', 'covered', 150_000],
+    ]);
+    const links = await rows('ZZ', 'finance_filer_links', BFinanceFilerLinkSchema);
+    expect(links.find((l) => l.person_key === ZZ_GWEN)).toMatchObject({
+      state_filer_id: 'ZZ-F-500',
+      method: 'state_rule',
+      committee_name: 'Gwen Fixtureholt',
+    });
+    const receipts = await rows('ZZ', 'money_receipts', BMoneyReceiptSchema);
+    expect(receipts.map((r) => r.source_key)).toContain(
+      'ZZ:2026:ZZ-F-500:state:ZZ:fixture-builders-association:state_direct',
+    );
+    // The attorney general's campaign of the same family name is proposed, never used.
+    const queue = await json('ZZ', 'queue-state-links.json', StateLinkQueueFileSchema);
+    expect(
+      queue
+        .filter((q) => q.personKey === ZZ_HANK)
+        .map((q) => [q.kind, q.filerId, q.cycle, q.evidence.tier]),
+    ).toEqual([['state_link_proposed', 'ZZ-F-600', 2026, 'office_full_name']]);
+    expect(queue.some((q) => q.personKey === ZZ_GWEN)).toBe(false);
+  });
+
+  it('a statewide state with no stage 9 output covers the statewide candidates only and says so in a non-blocking check', async () => {
+    const { ctx } = context();
+    await writeFakeStageInputs(ctx, 'ZZ', ['s09-people']);
+    await writeFakeNicknames(ctx);
+    const statewide = {
+      repoRoot: fakeStatewideRepo(),
+      adapters: withStatewideZz(),
+    };
+    expect((await runMoneyState(ctx, 'ZZ', statewide)).outcome).toBe('written');
+    expect((await meta('ZZ'))?.checks).toContainEqual({
+      name: 'input:s09-people',
+      passed: false,
+      detail: 'no complete output; no statewide holders',
+    });
+    const cycles = await rows('ZZ', 'money_person_cycles', BMoneyPersonCycleSchema);
+    expect(
+      cycles
+        .filter((c) => c.office_key === 'zz-governor')
+        .map((c) => [c.person_key, c.role, c.coverage]),
+    ).toEqual([['filing:zz-sos:gwen-fixtureholt', 'candidate', 'race_pending']]);
+  });
+
+  it('a state whose entry does not say statewide reads no stage 9 output and covers no statewide office', async () => {
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    const deps = {
+      repoRoot: fakeRepo(),
+      adapters: withStatewideZz(),
+    };
+    expect((await runMoneyState(ctx, 'ZZ', deps)).outcome).toBe('written');
+    expect((await meta('ZZ'))?.checks.some((c) => c.name === 'input:s09-people')).toBe(false);
+    const cycles = await rows('ZZ', 'money_person_cycles', BMoneyPersonCycleSchema);
+    expect(cycles.some((c) => c.office_key === 'zz-governor')).toBe(false);
+    const queue = await json('ZZ', 'queue-state-links.json', StateLinkQueueFileSchema);
+    expect(queue.some((q) => q.personKey === ZZ_HANK || q.personKey === ZZ_GWEN)).toBe(false);
+  });
 });
 
 describe('the state run: spending lines', () => {
@@ -964,5 +1075,123 @@ describe('the state run: spending lines', () => {
         reportIds: ['R100-1', 'R100-2', 'R100-3'],
       },
     ]);
+  });
+});
+
+describe('the state run: a local scope', { timeout: 60_000 }, () => {
+  const MIA = 'roster:zz-fixtureville-mayor:fixture-0101';
+  const NORA = 'roster:zz-fixtureville-council:fixture-0102';
+  const OMAR = 'roster:zz-fixtureville-council:fixture-0103';
+  const PAT = 'roster:zz-fixture-county-commission:fixture-0104';
+
+  function localDeps(): MoneyStateDeps {
+    return { repoRoot: fakeLocalRepo(), adapters: [...fakeEntries(), fakeLocalEntry()] };
+  }
+
+  it('ZZ-TOWN writes its six files under stage-out/s07-money-state/ZZ-TOWN/ and its rows carry the scope', async () => {
+    const { ctx } = context();
+    await writeFakeLocalInputs(ctx);
+    await writeFakeNicknames(ctx);
+    const result = await runMoneyState(ctx, 'ZZ-TOWN', localDeps());
+    expect(result.outcome).toBe('written');
+    const written = await meta('ZZ-TOWN');
+    expect(written?.state).toBe('ZZ-TOWN');
+    const objects = await keys(`${OUT_PREFIX}ZZ-TOWN/`);
+    for (const file of [
+      'donor_entities',
+      'donor_entity_names',
+      'finance_filer_links',
+      'money_receipts',
+      'money_person_cycles',
+      'money_scopes',
+    ]) {
+      expect(objects).toContain(`${OUT_PREFIX}ZZ-TOWN/${file}.ndjson.gz`);
+    }
+    // The state's own folder is untouched: the local scope is its own.
+    expect(await meta('ZZ')).toBeNull();
+    // The local outputs it read, and the ones it had none of, in a check that does not block.
+    expect(written?.checks).toContainEqual({
+      name: 'input:local',
+      passed: false,
+      detail: 'no complete output: s02-coops,s10-derive',
+    });
+
+    const entities = await rows('ZZ-TOWN', 'donor_entities', BDonorEntitySchema);
+    const names = await rows('ZZ-TOWN', 'donor_entity_names', BDonorEntityNameSchema);
+    const links = await rows('ZZ-TOWN', 'finance_filer_links', BFinanceFilerLinkSchema);
+    const receipts = await rows('ZZ-TOWN', 'money_receipts', BMoneyReceiptSchema);
+    const cycles = await rows('ZZ-TOWN', 'money_person_cycles', BMoneyPersonCycleSchema);
+    const scopes = await rows('ZZ-TOWN', 'money_scopes', BMoneyScopeSchema);
+    for (const row of [...entities, ...links, ...receipts, ...cycles, ...scopes]) {
+      expect(row.scope).toBe('ZZ-TOWN');
+    }
+    expect(entities.map((e) => e.source_key)).toEqual(['state:ZZ-TOWN:fixture-town-builders']);
+    expect(names.map((n) => n.entity_key)).toEqual(['state:ZZ-TOWN:fixture-town-builders']);
+    expect(scopes).toEqual([
+      expect.objectContaining({
+        source_key: 'ZZ-TOWN',
+        state_site_url: 'https://fixture.example/town-search',
+        cycles: [2025],
+      }),
+    ]);
+    // Fixtureville's mayor and district 1 member, linked by review; no legislator, no county
+    // office and nobody outside the scope's jurisdiction.
+    expect(
+      cycles.map((c) => [c.source_key, c.office_key, c.coverage, c.total_receipts_cents]),
+    ).toEqual([
+      [`${NORA}|ZZ-TOWN|2025`, 'zz-fixtureville-council-district-1', 'covered', 120_000],
+      [`${MIA}|ZZ-TOWN|2025`, 'zz-fixtureville-mayor', 'covered', 170_000],
+    ]);
+    expect(links.map((l) => [l.person_key, l.state_filer_id, l.method])).toEqual([
+      [NORA, 'TOWN-F-2', 'state_rule'],
+      [MIA, 'TOWN-F-1', 'state_rule'],
+    ]);
+    expect(receipts.map((r) => r.source_key)).toContain(
+      'ZZ-TOWN:2025:TOWN-F-1:state:ZZ-TOWN:fixture-town-builders:state_direct',
+    );
+    // The district 2 member's campaign is proposed through the local tier, never used.
+    const queue = await json('ZZ-TOWN', 'queue-state-links.json', StateLinkQueueFileSchema);
+    expect(queue.map((q) => [q.kind, q.personKey, q.filerId, q.cycle, q.evidence.tier])).toEqual([
+      ['state_link_proposed', OMAR, 'TOWN-F-3', 2025, 'jurisdiction_office_full_name'],
+    ]);
+    expect(queue.some((q) => q.personKey === PAT)).toBe(false);
+    const report = await json('ZZ-TOWN', 'report-state.json', StateRunReportSchema);
+    expect(report.state).toBe('ZZ-TOWN');
+    expect(report.persons).toEqual({ officeholder: 3, candidate: 0, both: 0 });
+    // A local scope's breakdowns are not stored; its covered windows are counted withheld.
+    expect(
+      await rows('ZZ-TOWN', 'money_category_breakdowns', BMoneyCategoryBreakdownSchema),
+    ).toEqual([]);
+    expect(report.category_breakdowns['withheld_local_scope']).toBe(2);
+    const match = await json('ZZ-TOWN', STATE_TOPIC_MATCH_FILE, StateTopicMatchReportSchema);
+    expect(match.state).toBe('ZZ-TOWN');
+  });
+
+  it('a local scope without a reviewed donor table is refused before it reads anything', async () => {
+    const { ctx, events } = context();
+    const repo = fakeLocalRepo();
+    const table = join(repo, 'data', 'funding', 'states', 'ZZ-TOWN', 'donors.yaml');
+    writeFileSync(
+      table,
+      readFileSync(table, 'utf8').replace('reviewed_on: 2026-05-01', 'reviewed_on: null'),
+    );
+    const result = await runMoneyState(ctx, 'ZZ-TOWN', {
+      repoRoot: repo,
+      adapters: [...fakeEntries(), fakeLocalEntry()],
+    });
+    expect(result).toEqual({ outcome: 'refused', reason: 'no_reviewed_table', result: null });
+    expect(events('money_state.refused')).toEqual([
+      expect.objectContaining({ state: 'ZZ-TOWN', reason: 'no_reviewed_table' }),
+    ]);
+    expect(await keys(OUT_PREFIX)).toEqual([]);
+  });
+
+  it('--state all runs the state scopes, then the local scopes', async () => {
+    const { ctx, events } = context();
+    await writeFakeLocalInputs(ctx);
+    await writeFakeStageInputs(ctx, 'LA');
+    await writeFakeNicknames(ctx);
+    expect(await moneyStateCommand(ctx, { state: 'all' }, localDeps())).toBe(0);
+    expect(events('stage.done').map((line) => line['state'])).toEqual(['LA', 'ZZ', 'ZZ-TOWN']);
   });
 });

@@ -20,6 +20,7 @@ import {
   PA_DATASET_ID,
   PA_EXPENSE_COLUMNS,
   PA_IN_KIND_SECTIONS,
+  PA_STATEWIDE_OFFICES,
   PaDosError,
   PaFieldsChanged,
   PaSourceRefused,
@@ -179,12 +180,11 @@ function dateOf(row: Row): string | null {
   return parsePaDate(row['CONTDATE1'] ?? '');
 }
 
-/** The contributions the adapter keeps: Schedule I, the report's latest version, in the period. */
+/** The contributions the adapter keeps: Schedule I and II, the report's latest version, in the period. */
 function kept(row: Row): boolean {
   const date = dateOf(row);
   return (
     LATEST.has(row['CampaignFinanceID'] ?? '') &&
-    !PA_IN_KIND_SECTIONS.includes(row['Section'] ?? '') &&
     date !== null &&
     date >= PERIOD.from &&
     date <= PERIOD.to &&
@@ -562,13 +562,14 @@ describe('the pa-dos parsers', () => {
     const filed = Object.keys(codes['contribSectionChamber'] ?? {});
     expect(filed.length).toBeGreaterThan(0);
     for (const code of filed) {
-      if (PA_IN_KIND_SECTIONS.includes(code)) continue;
       expect(Object.hasOwn(paDosProfile.classes, code), code).toBe(true);
     }
     expect(paDosProfile.classes['IA']).toBe('organisation');
     expect(paDosProfile.classes['IC']).toBe('organisation');
     expect(paDosProfile.classes['IB']).toBe('individual');
     expect(paDosProfile.classes['ID']).toBe('individual');
+    expect(paDosProfile.classes['IIF']).toBe('unclassified');
+    expect(paDosProfile.classes['IIG']).toBe('unclassified');
   });
 
   it("a report's superseded amendment adds no row", async () => {
@@ -645,29 +646,176 @@ describe('the pa-dos parsers', () => {
     expect(both.rows.map((row) => row.amountCents)).toEqual([29_000]);
   });
 
-  it('in-kind contributions, rows outside the window and invalid rows add nothing, each counted', async () => {
+  it('Schedule II in-kind contributions count in receipts as unclassified, and organisation rows guard personal names', async () => {
     const base = template(INDIVIDUAL);
+    const orgBase = template(ORGANISATION);
     const inKind = ALL_CONTRIB.find((row) => PA_IN_KIND_SECTIONS.includes(row['Section'] ?? ''));
     if (inKind === undefined) throw new Error('no in-kind row in the fixture');
+    const filerId = REPORT_FILER.get(base['CampaignFinanceID'] ?? '') ?? '';
     const rows: Row[] = [
       { ...base, CONTAMT1: '100.00' },
-      { ...base, Section: 'IIF', CONTAMT1: '200.00' },
+      { ...base, Section: 'IIF', CONTRIBUTOR: 'Fixture In-Kind Donor', CONTAMT1: '200.00' },
+      { ...base, Section: 'IIG', CONTRIBUTOR: 'Fixture In-Kind Donor 2', CONTAMT1: '50.00' },
+      {
+        ...orgBase,
+        CampaignFinanceID: base['CampaignFinanceID'] ?? '',
+        FilerID: filerId,
+        EYEAR: base['EYEAR'] ?? '',
+        Section: 'IC',
+        CONTRIBUTOR: 'Smith, Jane',
+        CONTAMT1: '75.00',
+      },
       { ...base, CONTDATE1: `${String(PERIOD.cycle - 3)}0101`, CONTAMT1: '400.00' },
       { ...base, CONTDATE1: '', CONTAMT1: '800.00' },
       { ...base, CONTAMT1: 'n/a' },
     ];
+    const classifier = recordingClassifier();
     const { rows: out, report } = await run({
       answers: withContrib(rows),
-      filerIds: [REPORT_FILER.get(base['CampaignFinanceID'] ?? '') ?? ''],
+      filerIds: [filerId],
+      deps: { ...RECORDED, classifier },
     });
-    expect(out.reduce((sum, row) => sum + row.amountCents, 0)).toBe(10_000);
+    expect(out.reduce((sum, row) => sum + row.amountCents, 0)).toBe(42_500);
+    expect(
+      out
+        .filter((row) => PA_IN_KIND_SECTIONS.includes(row.contributorClass))
+        .map((row) => [
+          row.contributorClass,
+          row.amountCents,
+          row.organisationName,
+          row.industryKey,
+        ]),
+    ).toEqual([
+      ['IIF', 20_000, null, null],
+      ['IIG', 5_000, null, null],
+    ]);
+    expect(out.find((row) => row.contributorClass === 'IC')?.organisationName).toBeNull();
+    expect(JSON.stringify(classifier.texts)).not.toContain('Smith, Jane');
+    expect(JSON.stringify(out)).not.toContain('Fixture In-Kind Donor');
     expect(report.rowsDropped).toEqual(
       expect.arrayContaining([
-        { reason: 'in_kind', count: 1 },
+        { reason: 'organisation_name_personal', count: 1 },
         { reason: 'row_invalid', count: 2 },
       ]),
     );
+    expect(report.rowsDropped.some((entry) => entry.reason === 'in_kind')).toBe(false);
+    expect(classify(out, paDosProfile).unknownClasses).toEqual([]);
     expect(inKind['Section']).toMatch(/^II/u);
+  });
+
+  it('deduplicates overlapping transactions between special and regular reports while keeping distinct ones', async () => {
+    const base = template(INDIVIDUAL);
+    const reportId = base['CampaignFinanceID'] ?? '';
+    const year = yearOfReport(reportId);
+    const regularFiler = FILER[year].rows.find((row) => row['CampaignfinanceID'] === reportId);
+    if (regularFiler === undefined) throw new Error('no regular filer row');
+    const filerId = regularFiler['FILERID'] ?? '';
+    const specialFiler: Row = {
+      ...regularFiler,
+      CampaignfinanceID: '900000088',
+      CYCLE: '8',
+      SubmittedDate: `${String(year)}-10-18`,
+    };
+    const date = `${String(year)}0315`;
+    const rows: Row[] = [
+      // Overlapping transaction reported in both regular and special reports: counted once.
+      {
+        ...base,
+        CampaignFinanceID: reportId,
+        FilerID: filerId,
+        CYCLE: regularFiler['CYCLE'] ?? '2',
+        Section: 'ID',
+        CONTRIBUTOR: 'Dup Person',
+        ZIPCODE: '19103',
+        CONTDATE1: date,
+        CONTAMT1: '100.00',
+      },
+      {
+        ...base,
+        CampaignFinanceID: '900000088',
+        FilerID: filerId,
+        CYCLE: '8',
+        Section: 'ID',
+        CONTRIBUTOR: 'Dup Person',
+        ZIPCODE: '19103',
+        CONTDATE1: date,
+        CONTAMT1: '100.00',
+      },
+      // Two identical transactions inside the regular report itself: both stand.
+      {
+        ...base,
+        CampaignFinanceID: reportId,
+        FilerID: filerId,
+        CYCLE: regularFiler['CYCLE'] ?? '2',
+        Section: 'IC',
+        CONTRIBUTOR: 'Fixture Regular PAC',
+        ZIPCODE: '19103',
+        CONTDATE1: date,
+        CONTAMT1: '200.00',
+      },
+      {
+        ...base,
+        CampaignFinanceID: reportId,
+        FilerID: filerId,
+        CYCLE: regularFiler['CYCLE'] ?? '2',
+        Section: 'IC',
+        CONTRIBUTOR: 'Fixture Regular PAC',
+        ZIPCODE: '19103',
+        CONTDATE1: date,
+        CONTAMT1: '200.00',
+      },
+      // Unique transaction only on the special report: stands.
+      {
+        ...base,
+        CampaignFinanceID: '900000088',
+        FilerID: filerId,
+        CYCLE: '8',
+        Section: 'IC',
+        CONTRIBUTOR: 'Fixture Special Only PAC',
+        ZIPCODE: '19103',
+        CONTDATE1: date,
+        CONTAMT1: '50.00',
+      },
+    ];
+    const { rows: out, report } = await run({
+      answers: withContrib(rows, { [year]: [specialFiler] }),
+      filerIds: [filerId],
+    });
+    expect(out.reduce((sum, row) => sum + row.amountCents, 0)).toBe(55_000);
+    expect(report.duplicatesRemoved).toBe(1);
+    expect(report.rowsDropped).toContainEqual({ reason: 'special_regular_duplicate', count: 1 });
+  });
+
+  it('accepts only election cycles 1 through 9 from the official codes table', async () => {
+    const base = template(ORGANISATION);
+    const reportId = base['CampaignFinanceID'] ?? '';
+    const year = yearOfReport(reportId);
+    const validFiler = FILER[year].rows.find((row) => row['CampaignfinanceID'] === reportId);
+    if (validFiler === undefined) throw new Error('no filer row');
+    const badCycles: Row[] = ['0', '10', '', 'X'].map((cycle, i) => ({
+      ...validFiler,
+      CampaignfinanceID: `90000010${String(i)}`,
+      FILERID: `999000${String(i)}`,
+      CYCLE: cycle,
+      OFFICE: 'STH',
+      DISTRICT: '99',
+    }));
+    const badContrib: Row = {
+      ...base,
+      CampaignFinanceID: '900000100',
+      FilerID: '9990000',
+      CYCLE: '0',
+      CONTAMT1: '500.00',
+    };
+    const { filers, rows, report } = await run({
+      answers: withContrib([base, badContrib], { [year]: badCycles }),
+      filerIds: [validFiler['FILERID'] ?? '', '9990000'],
+    });
+    for (let i = 0; i < badCycles.length; i += 1) {
+      expect(filers.map((f) => f.filerId)).not.toContain(`999000${String(i)}`);
+    }
+    expect(rows.some((r) => r.filerId === '9990000')).toBe(false);
+    expect(report.rowsDropped).toContainEqual({ reason: 'cycle_invalid', count: 4 });
   });
 
   it("a line's second and third dates are separate contributions", async () => {
@@ -820,6 +968,80 @@ describe('the pa-dos filers', () => {
     });
   });
 
+  it('tracks seat changes cleanly across years without letting superseded reports or stale offices clobber the latest seat', async () => {
+    const templateFiler = FILER[2023].rows[0];
+    if (templateFiler === undefined) throw new Error('no filer row');
+    // Filer A: ran for STH in 2023, then moved to federal USC in 2024 -> not listed as a state legislator.
+    const a2023: Row = {
+      ...templateFiler,
+      CampaignfinanceID: '900000201',
+      FILERID: '9990201',
+      EYEAR: '2023',
+      SubmittedDate: '2023-06-01',
+      CYCLE: '2',
+      FILERNAME: 'Moved Federal Committee',
+      OFFICE: 'STH',
+      DISTRICT: '10',
+    };
+    const a2024: Row = {
+      ...a2023,
+      CampaignfinanceID: '900000202',
+      EYEAR: '2024',
+      SubmittedDate: '2024-06-01',
+      OFFICE: 'USC',
+      DISTRICT: '1',
+    };
+    // Filer B: ran for STH in 2023, filed blank OFFICE in 2024 -> keeps STH seat.
+    const b2023: Row = {
+      ...a2023,
+      CampaignfinanceID: '900000203',
+      FILERID: '9990202',
+      FILERNAME: 'Blank Office Later Committee',
+      OFFICE: 'STH',
+      DISTRICT: '12',
+    };
+    const b2024: Row = {
+      ...b2023,
+      CampaignfinanceID: '900000204',
+      EYEAR: '2024',
+      SubmittedDate: '2024-06-01',
+      OFFICE: '',
+      DISTRICT: '',
+    };
+    // Filer C: superseded 2024 slot listed STS, amended latest slot lists STH -> takes STH.
+    const cOld: Row = {
+      ...a2023,
+      CampaignfinanceID: '900000205',
+      FILERID: '9990203',
+      EYEAR: '2024',
+      SubmittedDate: '2024-04-01',
+      CYCLE: '2',
+      FILERNAME: 'Amended Seat Committee',
+      OFFICE: 'STS',
+      DISTRICT: '4',
+    };
+    const cNew: Row = {
+      ...cOld,
+      CampaignfinanceID: '900000206',
+      SubmittedDate: '2024-05-01',
+      AMMEND: 'Y',
+      OFFICE: 'STH',
+      DISTRICT: '14',
+    };
+    const out = await run({
+      answers: withContrib(ALL_CONTRIB, { 2023: [a2023, b2023], 2024: [a2024, b2024, cOld, cNew] }),
+    });
+    expect(out.filers.map((f) => f.filerId)).not.toContain('9990201');
+    expect(out.filers.find((f) => f.filerId === '9990202')).toMatchObject({
+      officeText: 'STH',
+      district: '12',
+    });
+    expect(out.filers.find((f) => f.filerId === '9990203')).toMatchObject({
+      officeText: 'STH',
+      district: '14',
+    });
+  });
+
   it("the current year's zip not yet published is skipped; an earlier year's absence fails", async () => {
     const adapter = makePaDosAdapter({ ...RECORDED, years: () => [2023, 2024, 2026] });
     const ctx = context(fakeFetcher(zips()));
@@ -862,6 +1084,184 @@ describe('the pa-dos filers', () => {
   });
 });
 
+describe('the pa-dos statewide campaigns', () => {
+  /** The captured statewide campaign's rows and reports, cut and redacted as the chambers'. */
+  const STATEWIDE_CONTRIB: Readonly<Record<Year, Table>> = {
+    2023: csvTable(readFileSync(fixtureFile('statewide-contrib_2023.txt'))),
+    2024: csvTable(readFileSync(fixtureFile('statewide-contrib_2024.txt'))),
+  };
+  const STATEWIDE_FILER: Readonly<Record<Year, Table>> = {
+    2023: csvTable(readFileSync(fixtureFile('statewide-filer_2023.txt'))),
+    2024: csvTable(readFileSync(fixtureFile('statewide-filer_2024.txt'))),
+  };
+  const statewideIds = [
+    ...new Set(
+      YEARS.flatMap((year) => STATEWIDE_FILER[year].rows.map((row) => row['FILERID'] ?? '')),
+    ),
+  ]
+    .filter((id) => id !== '')
+    .sort();
+  /** Both years' zips holding the chambers' saved tables and the statewide campaign's. */
+  const both = (): Map<string, Answer> => {
+    const tables: Partial<Record<Year, YearTables>> = {};
+    for (const year of YEARS) {
+      tables[year] = {
+        contrib: {
+          header: CONTRIB[year].header,
+          rows: [...CONTRIB[year].rows, ...STATEWIDE_CONTRIB[year].rows],
+        },
+        filer: {
+          header: FILER[year].header,
+          rows: [...FILER[year].rows, ...STATEWIDE_FILER[year].rows],
+        },
+      };
+    }
+    return zips(tables);
+  };
+  const namesOf = (filer: StateFiler): { firstName: string | null; lastName: string | null } => {
+    const variant = filerNameVariants(filer.candidateName, 'last_first')[0];
+    return { firstName: variant?.first ?? null, lastName: variant?.last ?? null };
+  };
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    for (const year of YEARS) {
+      expect(STATEWIDE_CONTRIB[year].header).toEqual(CONTRIB[year].header);
+      expect(STATEWIDE_FILER[year].header).toEqual(FILER[year].header);
+    }
+    expect(statewideIds).toHaveLength(1);
+    // Every statewide office code the capture counted in the filer files is mapped, and no other.
+    const { statewideOfficeReports } = JSON.parse(
+      readFileSync(fixtureFile('statewide-codes.json'), 'utf8'),
+    ) as { statewideOfficeReports: Record<string, number> };
+    expect(Object.keys(statewideOfficeReports).sort()).toEqual(
+      Object.keys(PA_STATEWIDE_OFFICES).sort(),
+    );
+    for (const [code, type] of Object.entries(PA_STATEWIDE_OFFICES)) {
+      expect(paDosProfile.statewideOfficeOf?.(code)).toBe(type);
+      expect(paDosProfile.statewideOfficeOf?.(` ${code.toLowerCase()} `)).toBe(type);
+      expect(paDosProfile.chamberOf(code)).toBeNull();
+    }
+    // The chambers, a trial court's judges, a city's offices and federal offices name no statewide office.
+    for (const code of ['STH', 'STS', 'CPJ', 'MCJ', 'TCJ', 'PH1', 'USC', '']) {
+      expect(paDosProfile.statewideOfficeOf?.(code), code).toBeNull();
+    }
+    expect(paDosProfile.statewideOfficeOf?.(null)).toBeNull();
+
+    const { filers } = await run({ answers: both() });
+    expect(filers.map((filer) => filer.filerId)).toEqual(
+      [...FIXTURE_FILER_IDS, ...statewideIds].sort(),
+    );
+    for (const filer of filers) {
+      const statewide = statewideIds.includes(filer.filerId);
+      const office = paDosProfile.statewideOfficeOf?.(filer.officeText) ?? null;
+      const chamber = paDosProfile.chamberOf(filer.officeText);
+      expect(office === null, filer.filerId).toBe(!statewide);
+      expect(chamber === null, filer.filerId).toBe(statewide);
+      expect(filer.electionYear).toBeNull();
+    }
+    // The statewide filer's seat is that of its newest report naming one, as a legislator's.
+    const seated = YEARS.flatMap((year) => STATEWIDE_FILER[year].rows).filter(
+      (row) => (paDosProfile.statewideOfficeOf?.(row['OFFICE'] ?? '') ?? null) !== null,
+    );
+    const newest = seated.sort((a, b) =>
+      `${a['EYEAR'] ?? ''}${a['SubmittedDate'] ?? ''}` <
+      `${b['EYEAR'] ?? ''}${b['SubmittedDate'] ?? ''}`
+        ? 1
+        : -1,
+    )[0];
+    expect(filers.find((filer) => statewideIds.includes(filer.filerId))?.officeText).toBe(
+      newest?.['OFFICE'],
+    );
+
+    // A filer whose reports name only a trial court's seat is not listed.
+    const trial: Row = {
+      ...(STATEWIDE_FILER[2024].rows[0] ?? {}),
+      CampaignfinanceID: '900000011',
+      FILERID: '9000011',
+      OFFICE: 'CPJ',
+      DISTRICT: '1',
+    };
+    const withTrial = await run({ answers: withContrib(ALL_CONTRIB, { 2024: [trial] }) });
+    expect(withTrial.filers.map((filer) => filer.filerId)).not.toContain('9000011');
+  });
+
+  it('a statewide person is linked only through office_full_name or full_name', async () => {
+    const { filers } = await run({ answers: both() });
+    const statewideFiler = filers.find((filer) => statewideIds.includes(filer.filerId));
+    if (statewideFiler === undefined) throw new Error('no statewide filer');
+    const office = paDosProfile.statewideOfficeOf?.(statewideFiler.officeText) ?? null;
+    expect(office).not.toBeNull();
+    // The filer name is a committee's ("<name> for PA"): the person's names are the parse's.
+    const names = namesOf(statewideFiler);
+    const statewide = person({
+      ...names,
+      personKey: 'wikidata:Q-fixture-pa-statewide',
+      chamber: null,
+      officeTypeId: office ?? '',
+    });
+    const propose = (who: StatePerson) =>
+      proposeLinks({
+        persons: [who],
+        filers,
+        profile: paDosProfile,
+        rule: 'two_year_dated',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+
+    const own = propose(statewide);
+    expect(own.noFiler).toEqual([]);
+    expect(new Set(own.proposals.map((p) => p.tier))).toEqual(new Set(['office_full_name']));
+    expect(new Set(own.proposals.map((p) => p.filerId))).toEqual(new Set([statewideFiler.filerId]));
+    expect(new Set(own.proposals.map((p) => p.outcome))).toEqual(new Set(['proposed']));
+    expect(own.proposals.map((p) => p.cycle)).toEqual(CYCLES_SINCE_2018);
+
+    // Another statewide office of the same name: the office disagrees, so full_name decides.
+    const other = propose({ ...statewide, officeTypeId: 'governor' });
+    expect(new Set(other.proposals.map((p) => p.tier))).toEqual(new Set(['full_name']));
+
+    // The same office and family name with another given name is never proposed.
+    const stranger = propose({ ...statewide, firstName: 'Fixture', name: 'Fixture' });
+    expect(stranger.proposals.some((p) => p.outcome === 'proposed')).toBe(false);
+
+    // A legislator of the same name is never tried on office_full_name, nor matched by chamber.
+    const legislator = propose(person({ ...names, chamber: 'house', district: 1 }));
+    expect(legislator.proposals.some((p) => p.tier === 'office_full_name')).toBe(false);
+    expect(legislator.proposals.some((p) => p.tier.startsWith('chamber_'))).toBe(false);
+  });
+
+  it("the statewide campaign's window yields its rows: organisations named, individuals as totals", async () => {
+    const { rows } = await run({ answers: both(), filerIds: statewideIds });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => statewideIds.includes(row.filerId))).toBe(true);
+    const saved = YEARS.flatMap((year) => STATEWIDE_CONTRIB[year].rows);
+    const organisations = saved
+      .filter((row) => ORGANISATION.has(row['Section'] ?? ''))
+      .map((row) => row['CONTRIBUTOR'] ?? '')
+      .sort();
+    expect(organisations.length).toBeGreaterThan(0);
+    expect(
+      rows
+        .map((row) => row.organisationName)
+        .filter((name): name is string => name !== null)
+        .sort(),
+    ).toEqual(organisations);
+    const individuals = saved.filter((row) => INDIVIDUAL.has(row['Section'] ?? ''));
+    expect(individuals.length).toBeGreaterThan(0);
+    const individualCents = individuals.reduce((sum, row) => sum + centsOf(row['CONTAMT1']), 0);
+    expect(
+      rows
+        .filter((row) => INDIVIDUAL.has(row.contributorClass))
+        .reduce((sum, row) => sum + row.amountCents, 0),
+    ).toBe(individualCents);
+    expect(
+      rows
+        .filter((row) => INDIVIDUAL.has(row.contributorClass))
+        .every((r) => r.organisationName === null),
+    ).toBe(true);
+  });
+});
+
 describe('the pa-dos header checks and the source', () => {
   it('a selected column missing from the header fails with PaFieldsChanged', async () => {
     const drop = (table: Table, column: string): Table => ({
@@ -878,6 +1278,158 @@ describe('the pa-dos header checks and the source', () => {
     await expect(
       run({ answers: zips({ 2024: { contrib: drop(CONTRIB[2024], 'Section') } }) }),
     ).rejects.toThrow(PaFieldsChanged);
+  });
+
+  it('handles 2017 to 2022 header differences including casing, missing CampaignFinanceID/SubmittedDate, and headerless files', async () => {
+    const legacyFilerHeader = FILER[2023].header.filter(
+      (c) => c !== 'CampaignfinanceID' && c !== 'SubmittedDate',
+    );
+    const legacyContribHeader = CONTRIB[2023].header.filter(
+      (c) => c !== 'CampaignFinanceID' && c !== 'SubmittedDate',
+    );
+    const legacyExpenseHeader = EXPENSE[2023].header.filter(
+      (c) => c !== 'CampaignFinanceID' && c !== 'SubmittedDate',
+    );
+    const baseFiler: Row = {
+      ...(FILER[2023].rows[0] ?? {}),
+      FILERID: '2020100',
+      EYEAR: '2020',
+      CYCLE: '2',
+      AMMEND: 'N',
+      FILERNAME: 'Legacy Candidate Committee',
+      OFFICE: 'STH',
+      DISTRICT: '21',
+      BEGINNING: '0.00',
+    };
+    const amendedFiler: Row = {
+      ...baseFiler,
+      AMMEND: 'Y',
+      OFFICE: 'STS',
+      DISTRICT: '7',
+    };
+    const legacyContrib: Row = {
+      ...(CONTRIB[2023].rows[0] ?? {}),
+      FilerID: '2020100',
+      EYEAR: '2020',
+      CYCLE: '2',
+      Section: 'IC',
+      CONTRIBUTOR: 'Legacy Committee PAC',
+      CONTDATE1: '20200410',
+      CONTAMT1: '350.00',
+      CONTDATE2: '0',
+      CONTAMT2: '0',
+      CONTDATE3: '0',
+      CONTAMT3: '0',
+    };
+    const legacyExpense: Row = {
+      ...(EXPENSE[2023].rows[0] ?? {}),
+      FILERID: '2020100',
+      EYEAR: '2020',
+      CYCLE: '2',
+      EXPNAME: 'Legacy Vendor',
+      ZIPCODE: '19103',
+      EXPDATE: '20200415',
+      EXPAMT: '125.00',
+      EXPDESC: 'Printing',
+    };
+    const encodeNoHeader = (header: readonly string[], rows: readonly Row[]): Buffer =>
+      Buffer.from(
+        `${rows.map((r) => header.map((c) => field(r[c] ?? '')).join(',')).join('\r\n')}\r\n`,
+      );
+    // 1. Legacy 2019 zip with uppercase header and no CampaignFinanceID/SubmittedDate.
+    const zip2019 = storedZip([
+      {
+        name: '2019/filer_2019.txt',
+        bytes: encodeCsv({
+          header: legacyFilerHeader.map((c) => c.toUpperCase()),
+          rows: [
+            Object.fromEntries(
+              legacyFilerHeader.map((c) => [
+                c.toUpperCase(),
+                c === 'EYEAR' ? '2019' : (baseFiler[c] ?? ''),
+              ]),
+            ),
+          ],
+        }),
+      },
+      {
+        name: '2019/contrib_2019.txt',
+        bytes: encodeCsv({
+          header: legacyContribHeader.map((c) => c.toUpperCase()),
+          rows: [],
+        }),
+      },
+      {
+        name: '2019/expense_2019.txt',
+        bytes: encodeCsv({
+          header: legacyExpenseHeader.map((c) => c.toUpperCase()),
+          rows: [],
+        }),
+      },
+    ]);
+    // 2. Legacy 2020 zip with headerless CSV files (exact 20/24/12 column layout) and AMMEND='Y'.
+    const zip2020 = storedZip([
+      {
+        name: '2020/filer_2020.txt',
+        bytes: encodeNoHeader(legacyFilerHeader, [baseFiler, amendedFiler]),
+      },
+      {
+        name: '2020/contrib_2020.txt',
+        bytes: encodeNoHeader(legacyContribHeader, [legacyContrib]),
+      },
+      {
+        name: '2020/expense_2020.txt',
+        bytes: encodeNoHeader(legacyExpenseHeader, [legacyExpense]),
+      },
+    ]);
+    const answers = new Map<string, Answer>([
+      [paZipUrl(2019), zip2019],
+      [paZipUrl(2020), zip2020],
+    ]);
+    const adapter = makePaDosAdapter({
+      ...RECORDED,
+      years: () => [2019, 2020],
+    });
+    const ctx = context(fakeFetcher(answers));
+    const filers = await collect(adapter.filers(ctx));
+    expect(filers).toEqual([
+      {
+        filerId: '2020100',
+        officeText: 'STS',
+        district: '7',
+        candidateName: 'Legacy Candidate Committee',
+        electionYear: null,
+      },
+    ]);
+    const w2020: StateWindow = {
+      rule: 'two_year_dated',
+      cycle: 2020,
+      from: '2019-01-01',
+      to: '2020-12-31',
+      chamber: null,
+      filerIds: ['2020100'],
+    };
+    const contribRows = await collect(adapter.contributions(ctx, w2020));
+    expect(contribRows).toEqual([
+      {
+        filerId: '2020100',
+        reportId: '2020100-2020-2',
+        date: '2020-04-10',
+        amountCents: 35_000,
+        contributorClass: 'IC',
+        organisationName: 'Legacy Committee PAC',
+        industryKey: null,
+        contributorsCapped: null,
+      },
+    ]);
+    const expRows = await collect(adapter.expenditures(ctx, w2020));
+    expect(expRows).toHaveLength(1);
+    expect(expRows[0]).toMatchObject({
+      filerId: '2020100',
+      reportId: '2020100-2020-2',
+      date: '2020-04-15',
+      amountCents: 12_500,
+    });
   });
 
   it("a column read that the register's recorded header lacks fails before any request", async () => {
@@ -1372,6 +1924,45 @@ describe('the pa-dos expenditures', () => {
         .map((row) => [row.reportId, row.amountCents]),
     ).toEqual([['900000001', 25_000]]);
     expect(report.rowsDropped).toContainEqual({ reason: 'expense_superseded', count: 1 });
+  });
+
+  it('deduplicates overlapping expenditures between special and regular reports', async () => {
+    const original = ALL_EXPENSE.find(keptExpense);
+    if (original === undefined) throw new Error('no kept expense row');
+    const reportId = original['CampaignFinanceID'] ?? '';
+    const year = yearOfReport(reportId);
+    const regularFiler = FILER[year].rows.find((row) => row['CampaignfinanceID'] === reportId);
+    if (regularFiler === undefined) throw new Error('no regular filer row');
+    const filerId = regularFiler['FILERID'] ?? '';
+    const specialFiler: Row = {
+      ...regularFiler,
+      CampaignfinanceID: '900000089',
+      CYCLE: '8',
+      SubmittedDate: `${String(year)}-10-18`,
+    };
+    const tables: Partial<Record<Year, YearTables>> = {
+      [year]: {
+        filer: { header: FILER[year].header, rows: [...FILER[year].rows, specialFiler] },
+        expense: {
+          header: EXPENSE[year].header,
+          rows: [
+            { ...original, EXPAMT: '150.00' },
+            { ...original, CampaignFinanceID: '900000089', CYCLE: '8', EXPAMT: '150.00' },
+            { ...original, CampaignFinanceID: '900000089', CYCLE: '8', EXPAMT: '75.00' },
+          ],
+        },
+      },
+    };
+    const { rows, report } = await spend({
+      answers: zips(tables),
+      filerIds: [filerId],
+    });
+    const ofFiler = rows.filter((row) => row.reportId === reportId || row.reportId === '900000089');
+    expect(ofFiler.map((row) => row.amountCents).sort((a, b) => a - b)).toEqual([7_500, 15_000]);
+    expect(report.rowsDropped).toContainEqual({
+      reason: 'expense_special_regular_duplicate',
+      count: 1,
+    });
   });
 
   it('a row whose date or amount cannot be read is yielded unreadable, and the run counts it so', async () => {

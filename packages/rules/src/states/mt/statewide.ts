@@ -363,6 +363,18 @@ const WRITE_IN = statute(
   'the declaration must be filed no later than 5 p.m. on the 90th day before the election',
   CH643_FROM,
 );
+const DECLARATION_ONLY = statute(
+  '13-10-201(3)',
+  '(3) Each candidate shall sign the declaration and send with it the required filing fee or, in the case of an indigent candidate, send with it the documents required by 13-10-203.',
+);
+const INDIGENT_PETITION = statute(
+  '13-10-203(2)(b)',
+  '(2) from a candidate for nomination, a statement that the candidate is unable to pay the filing fee and a written petition for nomination as a candidate that meets the following requirements: ... (b) the petition contains signatures numbering 5% or more of the total vote cast for the successful candidate for the same office at the last general election;',
+);
+const WITHDRAWAL = statute(
+  '13-10-325(1)(b)',
+  '(b) A candidate may not withdraw after the candidate filing deadline established in 13-10-201(7).',
+);
 
 const WHERE_TO_FILE = statute(
   '13-10-201(2)(a)',
@@ -410,20 +422,27 @@ function fee(office: OfficeRef): Computed<FeeRule> {
 function partyPrimary(ctx: FilingContext): TrackOut {
   const primary = ctx.contest.date;
   const rule = selectVersion(DECLARATION, primary);
+  const closes = due(daysBefore(primary, rule.closesDays), ctx.holidays);
   return {
     track: 'party_primary',
     opensOn: computed(daysBefore(primary, rule.opensDays), rule.window),
-    closesOn: computed(due(daysBefore(primary, rule.closesDays), ctx.holidays), rule.window),
+    closesOn: computed(closes, rule.window),
     closesTime: computed('17:00', rule.window),
     petitionOpens: null,
     petitionDue: null,
     fee: fee(ctx.office),
-    signatures: null,
-    alternatives: [],
+    signatures: computed({ kind: 'none' }, DECLARATION_ONLY),
+    alternatives: [
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: computed(
+          { kind: 'percent_of_votes', percent: 5, base: 'last_same_office' },
+          INDIGENT_PETITION,
+        ),
+      },
+    ],
     whereToFile: computed('the Secretary of State', WHERE_TO_FILE),
-    // No section read gives a last day to withdraw: 13-10-326 speaks of a withdrawal "before the
-    // candidate filing deadline" without fixing one of its own.
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(closes, WITHDRAWAL),
   };
 }
 
@@ -472,7 +491,7 @@ function writeIn(ctx: FilingContext): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: fee(ctx.office),
-      signatures: null,
+      signatures: computed({ kind: 'none' }, WRITE_IN),
       alternatives: [],
       whereToFile: computed('the Secretary of State', WHERE_TO_FILE),
       withdrawalDeadline: null,

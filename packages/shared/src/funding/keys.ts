@@ -11,7 +11,9 @@ const YEAR_MAX = 2100;
 
 const COMMITTEE_ID = /^C\d{8}$/;
 const CANDIDATE_ID = /^[HSP]\d[A-Z0-9]{2}\d{5}$/;
-const STATE = /^[A-Z]{2}$/;
+// A state or local scope: `<ST>`, or `<ST>-<LOCAL>` for a city or county system that is not the state's.
+const SCOPE_TEXT = '[A-Z]{2}(?:-[A-Z0-9]{2,8})?';
+const SCOPE = new RegExp(`^${SCOPE_TEXT}$`);
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const STATE_FILER_ID = /^[A-Za-z0-9._:-]{1,64}$/;
@@ -19,8 +21,9 @@ const POSITIVE = /^[1-9][0-9]*$/;
 const YEAR = /^[1-9][0-9]{3}$/;
 const CAMPAIGN_GROUP = /^(house|senate_\d{4}|senate_later|all)$/;
 
-const ENTITY_KEY =
-  /^(?:fec:(C\d{8})|org:([a-z0-9]+(?:-[a-z0-9]+)*)|state:([A-Z]{2}):([a-z0-9]+(?:-[a-z0-9]+)*))$/;
+const ENTITY_KEY = new RegExp(
+  `^(?:fec:(C\\d{8})|org:([a-z0-9]+(?:-[a-z0-9]+)*)|state:(${SCOPE_TEXT}):([a-z0-9]+(?:-[a-z0-9]+)*))$`,
+);
 
 function hasControl(s: string): boolean {
   for (let i = 0; i < s.length; i += 1) {
@@ -36,7 +39,7 @@ const isPersonKey = isKeyText;
 const isFederalCycle = (n: number) =>
   Number.isInteger(n) && n >= YEAR_MIN && n <= YEAR_MAX && n % 2 === 0;
 const isWindowYear = (n: number) => Number.isInteger(n) && n >= YEAR_MIN && n <= YEAR_MAX;
-const isMoneyScope = (s: string) => s === 'federal' || STATE.test(s);
+const isMoneyScope = (s: string) => s === 'federal' || SCOPE.test(s);
 const isScopeCycle = (scope: string, cycle: number) =>
   scope === 'federal' ? isFederalCycle(cycle) : isWindowYear(cycle);
 
@@ -84,7 +87,7 @@ export type EntityKeyParts =
   | { kind: 'org'; slug: string }
   | { kind: 'state'; state: string; slug: string };
 
-/** `fec:C########`, `org:<slug>` or `state:<ST>:<slug>`. */
+/** `fec:C########`, `org:<slug>` or `state:<scope>:<slug>`, the scope a state or local one. */
 export function entityKey(p: EntityKeyParts): string {
   switch (p.kind) {
     case 'fec':
@@ -94,8 +97,8 @@ export function entityKey(p: EntityKeyParts): string {
     case 'org':
       return SLUG.test(p.slug) ? done(`org:${p.slug}`) : fail('not a slug');
     case 'state':
-      if (!STATE.test(p.state)) {
-        fail('not an upper-case state code');
+      if (!SCOPE.test(p.state)) {
+        fail('not an upper-case state or local scope');
       }
       return SLUG.test(p.slug) ? done(`state:${p.state}:${p.slug}`) : fail('not a slug');
   }
@@ -222,9 +225,11 @@ export function parseEntityLinkKey(key: string): {
 
 // Money scope --------------------------------------------------------------------------------
 
-/** `federal` or `<ST>`. */
+/** `federal`, `<ST>` or a local scope `<ST>-<LOCAL>`. */
 export function moneyScopeKey(scope: string): string {
-  return isMoneyScope(scope) ? scope : fail('a money scope is federal or an upper-case state code');
+  return isMoneyScope(scope)
+    ? scope
+    : fail('a money scope is federal, a state code or a local scope');
 }
 
 export function parseMoneyScopeKey(key: string): { scope: string } | null {
@@ -277,14 +282,19 @@ function filerCycleOk(filerId: string, cycle: number): boolean | null {
   if (COMMITTEE_ID.test(filerId) || CANDIDATE_ID.test(filerId)) {
     return isFederalCycle(cycle);
   }
+  // `<scope>:<state filer id>`: the scope holds no `:`, so it ends at the first one.
   const colon = filerId.indexOf(':');
-  if (colon !== 2 || !STATE.test(filerId.slice(0, 2)) || !STATE_FILER_ID.test(filerId.slice(3))) {
+  if (
+    colon < 0 ||
+    !SCOPE.test(filerId.slice(0, colon)) ||
+    !STATE_FILER_ID.test(filerId.slice(colon + 1))
+  ) {
     return null;
   }
   return isWindowYear(cycle);
 }
 
-/** `<person key>|<filer id>|<cycle>`; the filer id is an FEC committee or candidate id, or `<ST>:<state filer id>`. */
+/** `<person key>|<filer id>|<cycle>`; the filer id is an FEC committee or candidate id, or `<scope>:<state filer id>`. */
 export function financeLinkKey(p: { personKey: string; filerId: string; cycle: number }): string {
   if (!isPersonKey(p.personKey)) {
     fail('a person key is non-empty with no control character');
@@ -411,8 +421,8 @@ function buildMoneyRowKey(p: MoneyRowKeyParts): string {
       }
       return `fec:${String(p.cycle)}:${p.candidateId}:${p.committeeId}:${p.channel}:${p.election}`;
     case 'state': {
-      if (!STATE.test(p.state)) {
-        fail('not an upper-case state code');
+      if (!SCOPE.test(p.state)) {
+        fail('not an upper-case state or local scope');
       }
       if (!isWindowYear(p.cycle)) {
         fail('a window year is from 1976 to 2100');
@@ -506,7 +516,7 @@ function parseFederalRow(parts: string[]): MoneyRowKeyParts | null {
 function parseStateRow(parts: string[]): MoneyRowKeyParts | null {
   const [state = '', cycleText = ''] = parts;
   const cycle = parseYear(cycleText);
-  if (!STATE.test(state) || cycle === null || !isWindowYear(cycle)) {
+  if (!SCOPE.test(state) || cycle === null || !isWindowYear(cycle)) {
     return null;
   }
   const last = parts[parts.length - 1] ?? '';
@@ -554,7 +564,7 @@ export function personCycleKey(p: { personKey: string; scope: string; cycle: num
     fail('a person key is non-empty with no control character');
   }
   if (!isMoneyScope(p.scope)) {
-    fail('a money scope is federal or an upper-case state code');
+    fail('a money scope is federal, a state code or a local scope');
   }
   if (!isScopeCycle(p.scope, p.cycle)) {
     fail('the cycle does not fit the scope');

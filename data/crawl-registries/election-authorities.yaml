@@ -3770,6 +3770,112 @@
     read_on: '2026-12-05'
     decision: no_terms_found
   notes: 'The host answered with a challenge page on 2026-12-05; the office page and its terms were not read, and the crawl reports the host as blocked.'
+- key: mi-eaton-county-elections
+  state: MI
+  name: 'Eaton County Clerk elections office'
+  site: 'https://www.eatoncounty.org/157/Elections'
+  pages:
+    - url: 'https://www.eatoncounty.org/178/Election-Results'
+      page_kind: notice
+  listed_by:
+    source: mi-county-election-offices
+    page: 'https://mvic.sos.state.mi.us/Clerk'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mi-genesee-county-elections
+  state: MI
+  name: 'Genesee County Clerk elections office'
+  site: 'https://www.geneseecountymi.gov/'
+  pages: []
+  listed_by:
+    source: mi-county-election-offices
+    page: 'https://mvic.sos.state.mi.us/Clerk'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mi-ingham-county-elections
+  state: MI
+  name: 'Ingham County Clerk elections office'
+  site: 'https://clerk.ingham.org/'
+  pages: []
+  listed_by:
+    source: mi-county-election-offices
+    page: 'https://mvic.sos.state.mi.us/Clerk'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mi-kent-county-elections
+  state: MI
+  name: 'Kent County Clerk elections office'
+  site: 'https://www.kentcountymi.gov/151/Elections'
+  pages: []
+  listed_by:
+    source: mi-county-election-offices
+    page: 'https://mvic.sos.state.mi.us/Clerk'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mi-macomb-county-elections
+  state: MI
+  name: 'Macomb County Clerk elections office'
+  site: 'https://www.macombgov.org/elections'
+  pages: []
+  listed_by:
+    source: mi-county-election-offices
+    page: 'https://mvic.sos.state.mi.us/Clerk'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mi-ottawa-county-elections
+  state: MI
+  name: 'Ottawa County Clerk elections office'
+  site: 'https://www.miottawa.org/Departments/Clerk/Elections/results.htm'
+  pages: []
+  listed_by:
+    source: mi-county-election-offices
+    page: 'https://mvic.sos.state.mi.us/Clerk'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mi-washtenaw-county-elections
+  state: MI
+  name: 'Washtenaw County Clerk elections office'
+  site: 'https://www.washtenaw.org/317/Election-Results'
+  pages: []
+  listed_by:
+    source: mi-county-election-offices
+    page: 'https://mvic.sos.state.mi.us/Clerk'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mi-wayne-county-elections
+  state: MI
+  name: 'Wayne County Clerk elections office'
+  site: 'https://www.waynecountymi.gov/'
+  pages: []
+  listed_by:
+    source: mi-county-election-offices
+    page: 'https://mvic.sos.state.mi.us/Clerk'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
 - key: mn-state-election-office
   state: MN
   name: 'Minnesota state election office'
@@ -3803,6 +3909,62 @@
     url: 'https://www.sos.mo.gov/ipolicy'
     read_on: '2026-12-05'
     decision: allow
+- key: mo-greene-county-elections
+  state: MO
+  name: 'Greene County Clerk elections office'
+  site: 'https://vote.greenecountymo.gov/'
+  pages:
+    - url: 'https://vote.greenecountymo.gov/previous-election-results/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/govotemissouri/lealist'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mo-jackson-county-election-board
+  state: MO
+  name: 'Jackson County Election Board'
+  site: 'https://www.jcebmo.org/'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/govotemissouri/lealist'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mo-st-charles-county-election-authority
+  state: MO
+  name: 'St. Charles County Election Authority'
+  site: 'https://www.sccmo.org/167/Election-Results'
+  pages: []
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/govotemissouri/lealist'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: mo-st-louis-county-board-of-elections
+  state: MO
+  name: 'St. Louis County Board of Elections'
+  site: 'https://stlouiscountymo.gov/st-louis-county-government/board-of-elections/'
+  pages:
+    - url: 'https://stlouiscountymo.gov/st-louis-county-government/board-of-elections/election-results-archive/'
+      page_kind: notice
+  listed_by:
+    source: mo-county-election-offices
+    page: 'https://www.sos.mo.gov/elections/govotemissouri/lealist'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
 - key: ms-state-election-office
   state: MS
   name: 'Mississippi state election office'
@@ -4401,6 +4563,97 @@
     read_on: '2026-12-05'
     decision: no_terms_found
   notes: "The host's robots.txt did not answer on 2026-12-05; the office page and its terms were not read that day."
+- key: oh-cuyahoga-county-board-of-elections
+  state: OH
+  name: 'Cuyahoga County Board of Elections'
+  site: 'https://boe.cuyahogacounty.gov/'
+  pages: []
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: oh-franklin-county-board-of-elections
+  state: OH
+  name: 'Franklin County Board of Elections'
+  site: 'https://vote.franklincountyohio.gov/elections/'
+  pages: []
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: oh-fulton-county-board-of-elections
+  state: OH
+  name: 'Fulton County Board of Elections'
+  site: 'https://www.boe.ohio.gov/fulton/'
+  pages: []
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: oh-hamilton-county-board-of-elections
+  state: OH
+  name: 'Hamilton County Board of Elections'
+  site: 'https://votehamiltoncountyohio.gov/election-results/'
+  pages: []
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: oh-lucas-county-board-of-elections
+  state: OH
+  name: 'Lucas County Board of Elections'
+  site: 'https://co.lucas.oh.us/133/Board-of-Elections'
+  pages: []
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: oh-montgomery-county-board-of-elections
+  state: OH
+  name: 'Montgomery County Board of Elections'
+  site: 'https://www.montgomery.boe.ohio.gov/election-results/'
+  pages: []
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: oh-summit-county-board-of-elections
+  state: OH
+  name: 'Summit County Board of Elections'
+  site: 'https://www.boe.ohio.gov/summit/'
+  pages: []
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
 - key: ok-state-election-office
   state: OK
   name: 'Oklahoma state election office'
@@ -4466,6 +4719,124 @@
     url: 'https://www.pa.gov/privacy-policy'
     read_on: '2026-12-05'
     decision: allow
+- key: pa-bucks-county-elections
+  state: PA
+  name: 'Bucks County Board of Elections'
+  site: 'https://www.buckscounty.gov/175/Election-Results'
+  pages:
+    - url: 'https://www.buckscounty.gov/179/Past-Election-Results'
+      page_kind: notice
+  listed_by:
+    source: pa-county-election-offices
+    page: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: pa-cambria-county-elections
+  state: PA
+  name: 'Cambria County Election Office'
+  site: 'https://www.cambriacountypa.gov/election-office/'
+  pages: []
+  listed_by:
+    source: pa-county-election-offices
+    page: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: pa-chester-county-elections
+  state: PA
+  name: 'Chester County Voter Services elections office'
+  site: 'https://www.chesco.org/294/Voter-Services'
+  pages:
+    - url: 'https://www.chesco.org/3979/Archived-Election-Results'
+      page_kind: notice
+  listed_by:
+    source: pa-county-election-offices
+    page: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: pa-erie-county-elections
+  state: PA
+  name: 'Erie County Department of Elections and Voting'
+  site: 'https://www.eriecountypa.gov/department-of-elections-and-voting/'
+  pages:
+    - url: 'https://www.eriecountypa.gov/department-of-elections-and-voting/election-results/'
+      page_kind: notice
+  listed_by:
+    source: pa-county-election-offices
+    page: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: pa-lancaster-county-elections
+  state: PA
+  name: 'Lancaster County Board of Elections'
+  site: 'https://www.co.lancaster.pa.us/301/Voter-Registration'
+  pages:
+    - url: 'https://www.co.lancaster.pa.us/198/Election-Results'
+      page_kind: notice
+  listed_by:
+    source: pa-county-election-offices
+    page: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: pa-montgomery-county-elections
+  state: PA
+  name: 'Montgomery County Voter Services elections office'
+  site: 'https://www.montgomerycountypa.gov/'
+  pages:
+    - url: 'https://www.montcovotes.com/'
+      page_kind: notice
+  listed_by:
+    source: pa-county-election-offices
+    page: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: pa-westmoreland-county-elections
+  state: PA
+  name: 'Westmoreland County Election Bureau'
+  site: 'https://www.westmorelandcountypa.gov/197/Election-Results'
+  pages:
+    - url: 'https://www.westmorelandcountypa.gov/1435/Prior-Election-Results'
+      page_kind: notice
+  listed_by:
+    source: pa-county-election-offices
+    page: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: pa-york-county-elections
+  state: PA
+  name: 'York County Elections and Voter Registration office'
+  site: 'https://www.yorkcountypa.gov/286/Elections-Voter-Registration'
+  pages:
+    - url: 'https://www.yorkcountypa.gov/436/Election-Results'
+      page_kind: notice
+  listed_by:
+    source: pa-county-election-offices
+    page: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
 - key: ri-state-election-office
   state: RI
   name: 'Rhode Island state election office'
@@ -4807,6 +5178,32 @@
     url: null
     read_on: '2026-12-05'
     decision: no_terms_found
+- key: tx-bell-county-elections
+  state: TX
+  name: 'Bell County election officials'
+  site: 'https://www.bellcountytx.com/departments/elections/index.php'
+  pages: []
+  listed_by:
+    source: tx-county-election-offices
+    page: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
+- key: tx-bexar-county-elections
+  state: TX
+  name: 'Bexar County election officials'
+  site: 'https://elections.bexar.gov/'
+  pages: []
+  listed_by:
+    source: tx-county-election-offices
+    page: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
 - key: tx-blanco-county-elections
   state: TX
   name: 'Blanco County election officials'
@@ -4846,6 +5243,19 @@
     url: 'https://www.bosquecounty.gov/site/privacy'
     read_on: '2026-12-05'
     decision: allow
+- key: tx-brazoria-county-elections
+  state: TX
+  name: 'Brazoria County election officials'
+  site: 'https://www.brazoriacountyclerktx.gov/departments/elections/election-results'
+  pages: []
+  listed_by:
+    source: tx-county-election-offices
+    page: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
 - key: tx-brewster-county-elections
   state: TX
   name: 'Brewster County election officials'
@@ -5067,6 +5477,19 @@
     url: 'https://www.colemancounty.gov/page/web-disclaimer'
     read_on: '2026-12-05'
     decision: allow
+- key: tx-collin-county-elections
+  state: TX
+  name: 'Collin County election officials'
+  site: 'https://www.collincountytx.gov/elections/election_results'
+  pages: []
+  listed_by:
+    source: tx-county-election-offices
+    page: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
+    decision: no_terms_found
 - key: tx-collingsworth-county-elections
   state: TX
   name: 'Collingsworth County election officials'
@@ -5240,11 +5663,15 @@
   state: TX
   name: 'Denton County election officials'
   site: 'https://www.dentoncounty.gov/'
-  pages: []
+  pages:
+    - url: 'https://www.votedenton.gov/'
+      page_kind: site
+    - url: 'https://www.votedenton.gov/election-results/'
+      page_kind: notice
   listed_by:
     source: tx-county-election-offices
     page: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders'
-  read_on: '2026-12-05'
+  read_on: '2026-12-21'
   terms:
     url: 'https://www.dentoncounty.gov/privacy'
     read_on: '2026-12-05'
@@ -5664,6 +6091,21 @@
   terms:
     url: null
     read_on: '2026-12-05'
+    decision: no_terms_found
+- key: tx-hidalgo-county-elections
+  state: TX
+  name: 'Hidalgo County election officials'
+  site: 'https://www.hidalgocounty.us/328/Elections-Department'
+  pages:
+    - url: 'https://www.hidalgocounty.us/1608/Archived-Election-Results'
+      page_kind: notice
+  listed_by:
+    source: tx-county-election-offices
+    page: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
     decision: no_terms_found
 - key: tx-hill-county-elections
   state: TX
@@ -7042,6 +7484,19 @@
   terms:
     url: null
     read_on: '2026-12-05'
+    decision: no_terms_found
+- key: tx-williamson-county-elections
+  state: TX
+  name: 'Williamson County election officials'
+  site: 'https://www.wilcotx.gov/197/Elections'
+  pages: []
+  listed_by:
+    source: tx-county-election-offices
+    page: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders'
+  read_on: '2026-12-21'
+  terms:
+    url: null
+    read_on: '2026-12-21'
     decision: no_terms_found
 - key: tx-wilson-county-elections
   state: TX

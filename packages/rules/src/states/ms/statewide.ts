@@ -871,7 +871,11 @@ function qualifyingTrack(
   const fee = kind === 'party_primary' ? partyFee(office) : independentFee(office);
   const papers = kind === 'independent' ? petition(office, contest.date) : null;
   const signatures: Computed<SignatureRule> | null =
-    papers === null ? null : computed({ kind: 'fixed', count: papers.count }, papers.citation);
+    kind === 'party_primary'
+      ? computed({ kind: 'none' }, rule.dueCitation)
+      : papers === null
+        ? null
+        : computed({ kind: 'fixed', count: papers.count }, papers.citation);
   const track: TrackOut = {
     track: kind,
     opensOn:

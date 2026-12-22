@@ -1,0 +1,84 @@
+{
+  "fields": [
+    {
+      "name": "COMMITTEENAME",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "CANDIDATENAME",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "ELECTIONYEAR",
+      "type": "esriFieldTypeInteger"
+    },
+    {
+      "name": "CONTRIBUTORNAME",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "CONTRIBUTORTYPE",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "CONTRIBUTIONTYPE",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "ADDRESS",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "FULLADDRESS",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "WARD",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "EMPLOYER",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "EMPLOYERADDRESS",
+      "type": "esriFieldTypeString"
+    },
+    {
+      "name": "AMOUNT",
+      "type": "esriFieldTypeInteger"
+    },
+    {
+      "name": "DATEOFRECEIPT",
+      "type": "esriFieldTypeDate"
+    },
+    {
+      "name": "ADDRESS_ID",
+      "type": "esriFieldTypeDouble"
+    },
+    {
+      "name": "XCOORD",
+      "type": "esriFieldTypeDouble"
+    },
+    {
+      "name": "YCOORD",
+      "type": "esriFieldTypeDouble"
+    },
+    {
+      "name": "LATITUDE",
+      "type": "esriFieldTypeDouble"
+    },
+    {
+      "name": "LONGITUDE",
+      "type": "esriFieldTypeDouble"
+    },
+    {
+      "name": "GIS_LAST_MOD_DTTM",
+      "type": "esriFieldTypeDate"
+    },
+    {
+      "name": "OBJECTID",
+      "type": "esriFieldTypeOID"
+    }
+  ]
+}

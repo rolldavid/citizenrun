@@ -21,7 +21,17 @@ export const mascDay = (day: string) =>
   day >= '2026-12-20' && day < '2027-11-01'
     ? mascDays[Math.floor(Date.parse(day) / 86400000) % 7]
     : undefined;
-const pathFor = (t: LeagueTarget) => '/municipality/' + t.city.toLowerCase().replaceAll(' ', '-');
+const pathFor = (t: LeagueTarget) =>
+  '/municipality/' + t.city.toLowerCase().replace(/[.’']/gu, '').replaceAll(' ', '-');
+const cityKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
 const root = 'https://www.masc.sc';
 const schedule =
   /^(?:1st|2nd|3rd|4th) Tuesday(?: after 1st Monday)? in (January|February|March|April|May|June|July|August|September|October|November|December) of (odd|even) years$/;
@@ -94,7 +104,8 @@ export function mascMayor(
   };
   if (
     title.length !== 1 ||
-    words(title.text()) !== (t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city ||
+    cityKey(words(title.text())) !==
+      cityKey((t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city) ||
     field('div.views-label-name', 'County', '.field-content') !== t.county
   )
     return null;
@@ -145,7 +156,7 @@ export function mascLinks(html: string, targets: readonly LeagueTarget[]) {
     words(headers.eq(2).text()) !== 'County'
   )
     return null;
-  const cities = new Map(targets.map((t) => [t.city, t]));
+  const cities = new Map(targets.map((t) => [cityKey(t.city), t]));
   if (cities.size !== targets.length) return null;
   const seen = new Set<string>();
   const profiles: { target: LeagueTarget; url: string }[] = [];
@@ -155,9 +166,10 @@ export function mascLinks(html: string, targets: readonly LeagueTarget[]) {
     const cells = $(tr).children('td'),
       link = cells.eq(0).children('a');
     const city = words(link.text()),
-      target = cities.get(city);
-    if (cells.length !== 5 || link.length !== 1 || seen.has(city)) return null;
-    seen.add(city);
+      key = cityKey(city),
+      target = cities.get(key);
+    if (cells.length !== 5 || link.length !== 1 || seen.has(key)) return null;
+    seen.add(key);
     if (
       !target ||
       words(cells.eq(2).text()) !== target.county ||

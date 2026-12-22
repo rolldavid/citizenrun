@@ -19,6 +19,7 @@ import {
 } from '../services/records/testing/record-fixture.ts';
 import type { RecordFixture } from '../services/records/testing/record-fixture.ts';
 import { createTestApp } from '../testing/app.ts';
+import { testPublicUrl } from '../testing/env.ts';
 import type { TestApp } from '../testing/app.ts';
 import type { TestResponse } from '../testing/request.ts';
 
@@ -111,12 +112,15 @@ function headOf(html: string): string {
   return html.slice(0, html.indexOf('</head>'));
 }
 
-/** The head is the page's: the title and description, indexed and with no image. */
+/**
+ * The head is the page's, as the production app serves it: the title and description, the canonical
+ * URL on production's origin, indexed and with no image.
+ */
 function expectHead(html: string, title: string, description: string, path: string): void {
   const head = headOf(html);
   expect(head).toContain(`<title>${title}</title>`);
   expect(head).toContain(`<meta name="description" content="${description}">`);
-  const canonical = `${new URL(app.deps.env.PUBLIC_URL).origin}${path}`;
+  const canonical = `${new URL(testPublicUrl(DEPLOYED_FIXTURE_VALUES.APP_ENV)).origin}${path}`;
   expect(head).toContain(`<link rel="canonical" href="${canonical}">`);
   expect(head).toContain(`<meta property="og:title" content="${title}">`);
   expect(head).toContain(`<meta property="og:description" content="${description}">`);

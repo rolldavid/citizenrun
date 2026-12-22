@@ -71,6 +71,15 @@ it('requires both current public lists and unique full names within a county and
     parseGaTax(table, stamp, confirm.replace('Luca Example', 'Taylor Example'), today),
   ])
     expect(held.kind === 'ok' && held.rows.map((r) => r.unit.name)).toEqual(['Atkinson County']);
+  const fifth = parseGaTax(
+    table.replace('Jamie Sample', 'Jamie Sample, V'),
+    stamp,
+    confirm.replace('Jamie Sample', 'Jamie Sample, V'),
+    today,
+  );
+  expect(
+    fifth.kind === 'ok' && fifth.rows.find((r) => r.unit.name === 'Atkinson County')?.holder,
+  ).toMatchObject({ full: 'Jamie Sample, V', suffix: 'v' });
 });
 
 it('rejects missing counties, changed roles, editions, expired dates and ambiguous sections', () => {

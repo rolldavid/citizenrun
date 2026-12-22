@@ -294,6 +294,16 @@ const WITHDRAWAL = cite(
   `${MCA}/title_0130/chapter_0100/part_0030/section_0250/0130-0100-0030-0250.html`,
   '(b) A candidate may not withdraw after the candidate filing deadline established in 13-10-201(7).',
 );
+const DECLARATION_ONLY = cite(
+  'MCA 13-10-201(3)',
+  `${MCA}/${SECTION_13_10_201}`,
+  '(3) Each candidate shall sign the declaration and send with it the required filing fee or, in the case of an indigent candidate, send with it the documents required by 13-10-203.',
+);
+const INDIGENT_PETITION = cite(
+  'MCA 13-10-203(2)(b)',
+  `${MCA}/title_0130/chapter_0100/part_0020/section_0030/0130-0100-0020-0030.html`,
+  '(2) from a candidate for nomination, a statement that the candidate is unable to pay the filing fee and a written petition for nomination as a candidate that meets the following requirements: ... (b) the petition contains signatures numbering 5% or more of the total vote cast for the successful candidate for the same office at the last general election;',
+);
 const WRITE_IN = cite(
   'MCA 13-10-211(1)',
   `${MCA}/title_0130/chapter_0100/part_0020/section_0110/0130-0100-0020-0110.html`,
@@ -394,6 +404,16 @@ function declaration(office: OfficeRef, primary: IsoDate, holidays: StateHoliday
     closesOn: closes,
     closesTime: computed(FIVE_PM, window.citation),
     fee: filingFee(office),
+    signatures: computed({ kind: 'none' }, DECLARATION_ONLY),
+    alternatives: [
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: computed(
+          { kind: 'percent_of_votes', percent: 5, base: 'last_same_office' },
+          INDIGENT_PETITION,
+        ),
+      },
+    ],
     whereToFile: filingOffice(office),
     withdrawalDeadline: computed(closes.value, WITHDRAWAL),
   });
@@ -411,6 +431,7 @@ function writeIn(office: OfficeRef, election: IsoDate, holidays: StateHolidays):
       closesOn: lastDay(daysBefore(election, WRITE_IN_BEFORE), WRITE_IN, holidays),
       closesTime: computed(FIVE_PM, WRITE_IN),
       fee: { value: filingFee(office).value, citation: WRITE_IN_FEE },
+      signatures: computed({ kind: 'none' }, WRITE_IN),
       whereToFile: { value: where.value, citation: WRITE_IN_WHERE },
     }),
   ];

@@ -109,6 +109,8 @@ describe('Minnesota county township registers', () => {
       read(table().map((it) => (it.str === a ? { ...it, str: b } : it)));
     for (const replacement of ['Vacant Seat', 'Private Seat 123', 'Acting Supervisor'])
       expect(change('Terry Fixture', replacement)).toHaveLength(2);
+    expect(change('Terry Fixture', 'Terry Fixture, Jr.')).toHaveLength(5);
+    expect(change('Terry Fixture', 'Fixture, Terry')).toHaveLength(2);
     expect(change('Terry Fixture', 'River Example')).toHaveLength(0);
     expect(change('Clerk', 'Clerk-Treasurer')).toHaveLength(0);
     expect(change('2024-2027', '2023-2026')).toHaveLength(2);
@@ -293,6 +295,18 @@ describe('Becker County officials table', () => {
       placeDirectoryRows({ ...input, rows: rows.map((r) => ({ ...r, source_url: mower.url })) })
         .holdings,
     ).toEqual([]);
+    const stRows = readTable(table.replaceAll('Fixture Twp', 'St. Fixture Twp'));
+    const stBase = fixtures(source.fips);
+    const stUnits = stBase.units.map((u) => ({ ...u, name: 'Saint Fixture township' }));
+    const stRecords = new Map(
+      [...stBase.records].map(([k, r]) => [
+        k,
+        { ...r, title: r.title.replace('Fixture township', 'Saint Fixture township') },
+      ]),
+    );
+    expect(
+      placeDirectoryRows({ ...stBase, rows: stRows, units: stUnits, records: stRecords }).holdings,
+    ).toHaveLength(5);
   });
   it('holds stale and nonstandard seats without inferring a vacancy or replacing separate offices', () => {
     for (const text of [

@@ -19,6 +19,7 @@ import {
   MN_CONTRIBUTION_COLUMNS,
   MN_DATASET_ID,
   MN_DOWNLOADS_PAGE,
+  MN_STATEWIDE_OFFICES,
   MnCfbError,
   MnFieldsChanged,
   MnSourceRefused,
@@ -100,6 +101,8 @@ function encodeCsv(table: Table): Buffer {
 const PAGE = readFileSync(fixtureFile('downloads.html'));
 const LINK = extractMnDownloadLink(PAGE.toString('utf8'), MN_DOWNLOADS_PAGE) ?? '';
 const CONTRIBUTIONS = csvTable(readFileSync(fixtureFile('contributions.csv')));
+/** The captured statewide campaign's rows, cut and redacted as the chambers'. */
+const STATEWIDE = csvTable(readFileSync(fixtureFile('statewide-contributions.csv')));
 /** The page with its expenditures section, as the Board serves both on one page. */
 const FULL_PAGE = Buffer.concat([PAGE, readFileSync(fixtureFile('downloads-expenditures.html'))]);
 const EXP_LINK =
@@ -469,7 +472,7 @@ describe('the mn-cfb parsers', () => {
     expect(again.report.duplicatesRemoved).toBe(0);
   });
 
-  it('loans and miscellaneous income are dropped and counted, and rows outside the window add no row', async () => {
+  it('loans, miscellaneous income and rows dated outside every window are dropped and counted', async () => {
     const template = ORGANISATION_TEMPLATE;
     const file: Table = {
       header: CONTRIBUTIONS.header,
@@ -493,9 +496,36 @@ describe('the mn-cfb parsers', () => {
       { reason: 'loan', count: 1 },
       { reason: 'miscellaneous', count: 1 },
       { reason: 'miscellaneous_income', count: 1 },
+      { reason: 'outside_window', count: 1 },
       { reason: 'receipt_type_other', count: 1 },
       { reason: 'row_invalid', count: 2 },
     ]);
+
+    // Across two windows, a row inside one window is not counted as outside every window,
+    // while a row dated outside both windows is counted once.
+    const reg = template['Recipient reg num'] ?? '';
+    const multiFile: Table = {
+      header: CONTRIBUTIONS.header,
+      rows: [
+        { ...template, Amount: '100.0000', 'Receipt date': `${String(PERIOD.cycle)}-06-01` },
+        { ...template, Amount: '200.0000', 'Receipt date': `${String(PERIOD.cycle - 2)}-06-01` },
+        { ...template, Amount: '300.0000', 'Receipt date': `${String(PERIOD.cycle - 5)}-06-01` },
+      ],
+    };
+    const fetcher = fakeFetcher({ file: encodeCsv(multiFile) });
+    const adapter = makeMnCfbAdapter(RECORDED);
+    const ctx = context(fetcher);
+    const prevWindow: StateWindow = {
+      ...window([reg]),
+      cycle: PERIOD.cycle - 2,
+      from: `${String(PERIOD.cycle - 3)}-01-01`,
+      to: `${String(PERIOD.cycle - 2)}-12-31`,
+    };
+    const r1 = await collect(adapter.contributions(ctx, window([reg])));
+    const r2 = await collect(adapter.contributions(ctx, prevWindow));
+    expect(r1.reduce((sum, r) => sum + r.amountCents, 0)).toBe(10_000);
+    expect(r2.reduce((sum, r) => sum + r.amountCents, 0)).toBe(20_000);
+    expect(adapter.report().rowsDropped).toEqual([{ reason: 'outside_window', count: 1 }]);
   });
 
   it('the fixture rows of loans and miscellaneous income are dropped by their reason', async () => {
@@ -622,7 +652,7 @@ describe('the mn-cfb filers', () => {
       candidateName: 'Fixture, Person A',
     });
     expect(mnRecipientSeat('Fixture, Person  Senate Committee')?.officeText).toBe('Senate');
-    expect(mnRecipientSeat('Fixture, Person Gov Committee')).toBeNull();
+    expect(mnRecipientSeat('Fixture, Person Dist Court Committee')).toBeNull();
     expect(mnRecipientSeat('Fixture Senate Fund')).toBeNull();
   });
 
@@ -646,7 +676,11 @@ describe('the mn-cfb filers', () => {
     const file: Table = {
       header: CONTRIBUTIONS.header,
       rows: [
-        { ...template, 'Recipient reg num': '900001', Recipient: 'Fixture, Person Gov Committee' },
+        {
+          ...template,
+          'Recipient reg num': '900001',
+          Recipient: 'Fixture, Person Dist Court Committee',
+        },
         {
           ...template,
           'Recipient reg num': '900002',
@@ -680,6 +714,136 @@ describe('the mn-cfb filers', () => {
         electionYear: null,
       },
     ]);
+  });
+});
+
+describe('the mn-cfb statewide campaigns', () => {
+  const both: Table = {
+    header: CONTRIBUTIONS.header,
+    rows: [...CONTRIBUTIONS.rows, ...STATEWIDE.rows],
+  };
+  const statewideIds = [...new Set(STATEWIDE.rows.map((row) => row['Recipient reg num'] ?? ''))]
+    .filter((id) => id !== '')
+    .sort();
+  const namesOf = (filer: StateFiler): { firstName: string | null; lastName: string | null } => {
+    const variant = filerNameVariants(filer.candidateName, 'last_first')[0];
+    return { firstName: variant?.first ?? null, lastName: variant?.last ?? null };
+  };
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    expect(STATEWIDE.header).toEqual(CONTRIBUTIONS.header);
+    // Every statewide office word the capture counted in the committees' registered names.
+    const { statewideOfficeNames } = JSON.parse(
+      readFileSync(fixtureFile('statewide-codes.json'), 'utf8'),
+    ) as { statewideOfficeNames: Record<string, number> };
+    expect(Object.keys(statewideOfficeNames).sort()).toEqual(
+      Object.keys(MN_STATEWIDE_OFFICES).sort(),
+    );
+    for (const [words, type] of Object.entries(MN_STATEWIDE_OFFICES)) {
+      expect(mnCfbProfile.statewideOfficeOf?.(words)).toBe(type);
+      expect(mnCfbProfile.statewideOfficeOf?.(` ${words.toUpperCase()} `)).toBe(type);
+      expect(mnCfbProfile.chamberOf(words)).toBeNull();
+      expect(mnRecipientSeat(`Fixture, Person A ${words} Committee`)).toEqual({
+        officeText: words,
+        candidateName: 'Fixture, Person A',
+      });
+    }
+    expect(mnCfbProfile.statewideOfficeOf?.('House')).toBeNull();
+    expect(mnCfbProfile.statewideOfficeOf?.('Senate')).toBeNull();
+    expect(mnCfbProfile.statewideOfficeOf?.('Dist Court')).toBeNull();
+    expect(mnCfbProfile.statewideOfficeOf?.(null)).toBeNull();
+
+    const { filers } = await run({ file: both });
+    expect(filers.map((filer) => filer.filerId)).toEqual(
+      [...FIXTURE_FILER_IDS, ...statewideIds].sort(
+        (a, b) => a.length - b.length || (a < b ? -1 : 1),
+      ),
+    );
+    for (const filer of filers) {
+      const statewide = statewideIds.includes(filer.filerId);
+      const office = mnCfbProfile.statewideOfficeOf?.(filer.officeText) ?? null;
+      const chamber = mnCfbProfile.chamberOf(filer.officeText);
+      expect(office === null, filer.filerId).toBe(!statewide);
+      expect(chamber === null, filer.filerId).toBe(statewide);
+      expect(filer.district).toBeNull();
+      expect(filer.electionYear).toBeNull();
+    }
+  });
+
+  it('a statewide person is linked only through office_full_name or full_name', async () => {
+    const { filers } = await run({ file: both });
+    const statewideFiler = filers.find((filer) => statewideIds.includes(filer.filerId));
+    if (statewideFiler === undefined) throw new Error('no statewide filer');
+    const office = mnCfbProfile.statewideOfficeOf?.(statewideFiler.officeText) ?? null;
+    expect(office).not.toBeNull();
+    const statewide = person({
+      ...namesOf(statewideFiler),
+      personKey: 'wikidata:Q-fixture-mn-statewide',
+      chamber: null,
+      officeTypeId: office ?? '',
+    });
+    const propose = (who: StatePerson) =>
+      proposeLinks({
+        persons: [who],
+        filers,
+        profile: mnCfbProfile,
+        rule: 'two_year_dated',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+
+    const own = propose(statewide);
+    expect(own.noFiler).toEqual([]);
+    expect(new Set(own.proposals.map((p) => p.tier))).toEqual(new Set(['office_full_name']));
+    expect(new Set(own.proposals.map((p) => p.filerId))).toEqual(new Set([statewideFiler.filerId]));
+    expect(new Set(own.proposals.map((p) => p.outcome))).toEqual(new Set(['proposed']));
+
+    // Another statewide office of the same name: the office disagrees, so full_name decides.
+    const other = propose({ ...statewide, officeTypeId: 'secretary-of-state' });
+    expect(new Set(other.proposals.map((p) => p.tier))).toEqual(new Set(['full_name']));
+
+    // A legislator of the same name is never tried on office_full_name, nor matched by chamber.
+    const legislator = propose(person({ ...namesOf(statewideFiler), chamber: 'house' }));
+    expect(legislator.proposals.some((p) => p.tier === 'office_full_name')).toBe(false);
+    expect(legislator.proposals.some((p) => p.tier === 'chamber_full_name')).toBe(false);
+  });
+
+  it("the statewide committee's window yields its rows", async () => {
+    const dated = STATEWIDE.rows
+      .map((row) => dateOf(row))
+      .filter((date): date is string => date !== null)
+      .sort();
+    const from = `${dated[0]?.slice(0, 4) ?? ''}-01-01`;
+    const to = `${dated.at(-1)?.slice(0, 4) ?? ''}-12-31`;
+    const fetcher = fakeFetcher({ file: encodeCsv(both) });
+    const adapter = makeMnCfbAdapter(RECORDED);
+    const ctx = context(fetcher);
+    await collect(adapter.filers(ctx));
+    const rows = await collect(
+      adapter.contributions(ctx, {
+        ...window(statewideIds),
+        from,
+        to,
+        cycle: Number(to.slice(0, 4)),
+      }),
+    );
+    expect(rows.every((row) => statewideIds.includes(row.filerId))).toBe(true);
+    const organisations = STATEWIDE.rows
+      .filter(
+        (row) =>
+          row['Receipt type'] === 'Contribution' &&
+          mnCfbProfile.classes[row['Contrib type'] ?? ''] !== 'individual' &&
+          mnCfbProfile.classes[row['Contrib type'] ?? ''] !== 'self',
+      )
+      .map((row) => row['Contributor'] ?? '')
+      .sort();
+    expect(
+      rows
+        .map((row) => row.organisationName)
+        .filter((name): name is string => name !== null)
+        .sort(),
+    ).toEqual(organisations);
+    expect(rows.some((row) => row.organisationName === null)).toBe(true);
   });
 });
 
@@ -740,6 +904,18 @@ describe('the mn-cfb header checks and the source', () => {
       'href="https://fixture.example/?download=',
     );
     expect(extractMnDownloadLink(offHost, MN_DOWNLOADS_PAGE)).toBeNull();
+    // Same host but wrong path, non-numeric download id, or extra query parameter are rejected.
+    const wrongPath = PAGE.toString('utf8').replace(
+      /href="\/reports-and-data\/self-help\/data-downloads\/campaign-finance\/\?download=/gu,
+      'href="/other-path/?download=',
+    );
+    expect(extractMnDownloadLink(wrongPath, MN_DOWNLOADS_PAGE)).toBeNull();
+    const badId = PAGE.toString('utf8').replace(/\?download=2"/gu, '?download=abc"');
+    expect(extractMnDownloadLink(badId, MN_DOWNLOADS_PAGE)).toBeNull();
+    const extraParam = PAGE.toString('utf8').replace(/\?download=2"/gu, '?download=2&extra=1"');
+    expect(extractMnDownloadLink(extraParam, MN_DOWNLOADS_PAGE)).toBeNull();
+    const missingParam = PAGE.toString('utf8').replace(/\?download=2"/gu, '?other=2"');
+    expect(extractMnDownloadLink(missingParam, MN_DOWNLOADS_PAGE)).toBeNull();
   });
 
   it('a timeout before the answer is asked again once, and a second timeout fails the read', async () => {
@@ -990,6 +1166,8 @@ describe('the mn-cfb entry and the saved files', () => {
       'downloads-expenditures.html',
       'downloads.html',
       'expenditures.csv',
+      'statewide-codes.json',
+      'statewide-contributions.csv',
     ]);
     const allowed = new Set([
       'url',
@@ -1012,13 +1190,17 @@ describe('the mn-cfb entry and the saved files', () => {
       } else {
         expect(meta.url.startsWith(`${MN_DOWNLOADS_PAGE}?download=`)).toBe(true);
       }
-      if (name === 'contributions.csv' || name === 'expenditures.csv') {
+      if (
+        name === 'contributions.csv' ||
+        name === 'expenditures.csv' ||
+        name === 'statewide-contributions.csv'
+      ) {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.transformations?.some((entry) => entry.startsWith('cut to '))).toBe(true);
         expect(meta.transformations?.some((entry) => entry.startsWith('redacted: '))).toBe(true);
       }
     }
-    for (const row of CONTRIBUTIONS.rows) {
+    for (const row of [...CONTRIBUTIONS.rows, ...STATEWIDE.rows]) {
       if (mnCfbProfile.classes[row['Contrib type'] ?? ''] === 'individual') {
         expect(row['Contributor']).toBe('Fixture Person');
         expect(row['Contrib Reg Num']).toBe('');

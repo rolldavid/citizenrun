@@ -387,10 +387,15 @@ describe('UT school and education rules', () => {
       { track: 'nonpartisan', opensOn: '2026-01-02', closesOn: '2026-01-08', closesTime: '17:00' },
     ]);
     expect(tracks[0]?.fee?.value).toEqual({ kind: 'fixed', cents: 5000 });
+    expect(tracks[0]?.signatures?.value).toEqual({ kind: 'none' });
     expect(tracks[0]?.whereToFile?.value).toBe('the county clerk');
-    expect(dates(tracksFor(LOCAL_BOARD, GENERAL_2026)).map((t) => [t.track, t.closesOn])).toEqual([
+    const localGeneral = tracksFor(LOCAL_BOARD, GENERAL_2026);
+    expect(dates(localGeneral).map((t) => [t.track, t.closesOn])).toEqual([
       ['write_in', '2026-08-28'],
     ]);
+    expect(localGeneral[0]?.signatures?.value).toEqual({ kind: 'none' });
+    expect(localGeneral[0]?.whereToFile?.value).toBe('the county clerk');
+    expect(localGeneral[0]?.whereToFile?.citation.citation).toBe('Utah Code 20A-9-101(6)(c)');
     // A contest before the cited texts took effect gets no track it cannot cite.
     expect(tracksFor(LOCAL_BOARD, { date: '2024-06-25', kind: 'primary', party: null })).toEqual(
       [],

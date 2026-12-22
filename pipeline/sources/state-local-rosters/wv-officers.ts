@@ -81,7 +81,7 @@ export const isWvOffice = (key: string) => wvOffices.some((s) => s.key === key);
 
 function named(full: string) {
   if (
-    !/^[\p{L} .’'“”"-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    !/^[\p{L} .’'“”"-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
     /\b(?:assistant|retired|open|vacan\w*|acting|chief|deputy|former|interim|prosecutor|attorney|assessor|clerk|county|sheriff|office|staff|candidate|temporary|deceased|pending|appointed|elect|unknown|vacancy|tbd|unfilled|resigned|suspended|not listed|phone|street|box|address|contact|email)\b/iu.test(
       full,
     )
@@ -244,7 +244,7 @@ function quote(s: Office, county: string, label: string) {
   }
 }
 const plain = (s: Office, input: string) =>
-  s.office === 'Assessor' ? input.replace(/^(?:Mr|Ms)\. /u, '') : input;
+  s.office === 'Assessor' ? input.replace(/^(?:Mr|Mrs|Ms)\. /u, '') : input;
 export function wvOfficerFact(s: Office, parts: readonly string[], day: string) {
   if (!wvOfficeDay(day)) return null;
   const county =

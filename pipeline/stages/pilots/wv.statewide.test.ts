@@ -408,15 +408,17 @@ describe('West Virginia statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No section read grants the Attorney General a power an id names (§ 5-3-2: counsel for the
-    // state), so the entry has no powers and the office keeps the national default with no quote.
-    expect(entry('attorney-general').powers).toEqual([]);
+    // W. Va. Code § 5-3-2 empowers the Attorney General to provide special prosecuting attorneys
+    // for state correctional institution criminal prosecutions when requested.
+    expect(entry('attorney-general').powers.map((p) => [p.power, p.relevance, p.citation])).toEqual(
+      [['charging-decisions', 1, 'W. Va. Code § 5-3-2']],
+    );
     const ag = slugOf('Attorney General of West Virginia');
     expect(
       merged.expand.officePowers
         .filter((p) => p.office_key === ag)
-        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
-    ).toEqual([['labor-law-enforcement', 2, null, null, 'low']]);
+        .map((p) => [p.power_id, p.relevance, p.quote !== null, p.source_url]),
+    ).toEqual([['charging-decisions', 1, true, 'https://code.wvlegislature.gov/5-3-2/']]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

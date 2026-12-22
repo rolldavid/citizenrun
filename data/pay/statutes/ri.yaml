@@ -1,0 +1,215 @@
+# RI Schedule 500. Grade 527 is a ceiling. The 509/511 split requires
+# leadership evidence beyond the role of an ordinary legislative seat.
+schema_version: 1
+state: RI
+entries:
+  - key: ri-lieutenant-governor-2026
+    office_types: [statewide-executive-other]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13751000
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $137,510.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-secretary-of-state-2026
+    office_types: [secretary-of-state]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13751000
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $137,510.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-general-treasurer-2026
+    office_types: [state-treasurer]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^general-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13751000
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $137,510.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-attorney-general-2026
+    office_types: [attorney-general]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14610700
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf
+      quote: 'Attorney General * 535 F $146,107.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 535, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-governor-2026
+    office_types: [governor]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      annual_cap_cents: 16329500
+      amount_cents: 16329500
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf
+      quote: 'Governor * 527 F $163,295.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026, grade 527, maximum only, actual pay can be lower. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-lieutenant-governor-2027
+    office_types: [statewide-executive-other]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15401100
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $154,011.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, January 1, 2027, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-secretary-of-state-2027
+    office_types: [secretary-of-state]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15401100
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $154,011.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, January 1, 2027, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-general-treasurer-2027
+    office_types: [state-treasurer]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^general-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15401100
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf
+      quote: 'Lt. Governor, Secretary of State, General Treasurer * 531 F $154,011.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, January 1, 2027, grade 531, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-attorney-general-2027
+    office_types: [attorney-general]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16364000
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf
+      quote: 'Attorney General * 535 F $163,640.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, January 1, 2027, grade 535, fixed annual salary. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ri-governor-2027
+    office_types: [governor]
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      annual_cap_cents: 18289000
+      amount_cents: 18289000
+      period: year
+      source_url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf
+      quote: 'Governor * 527 F $182,890.00'
+      citation: 'Rhode Island Division of Human Resources, Schedule 500, January 1, 2027, grade 527, maximum only, actual pay can be lower. R.I. Gen. Laws §§ 36-6-1 and 36-6-2, term adjustment under R.I. Const. art. IV § 1.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

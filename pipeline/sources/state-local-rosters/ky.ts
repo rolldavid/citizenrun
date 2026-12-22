@@ -50,12 +50,17 @@ export const kyCounties =
   'Adair Allen Anderson Ballard Barren Bath Bell Boone Bourbon Boyd Boyle Bracken Breathitt Breckinridge Bullitt Butler Caldwell Calloway Campbell Carlisle Carroll Carter Casey Christian Clark Clay Clinton Crittenden Cumberland Daviess Edmonson Elliott Estill Fayette Fleming Floyd Franklin Fulton Gallatin Garrard Grant Graves Grayson Green Greenup Hancock Hardin Harlan Harrison Hart Henderson Henry Hickman Hopkins Jackson Jefferson Jessamine Johnson Kenton Knott Knox Larue Laurel Lawrence Lee Leslie Letcher Lewis Lincoln Livingston Logan Lyon McCracken McCreary McLean Madison Magoffin Marion Marshall Martin Mason Meade Menifee Mercer Metcalfe Monroe Montgomery Morgan Muhlenberg Nelson Nicholas Ohio Oldham Owen Owsley Pendleton Perry Pike Powell Pulaski Robertson Rockcastle Rowan Russell Scott Shelby Simpson Spencer Taylor Todd Trigg Trimble Union Warren Washington Wayne Webster Whitley Wolfe Woodford'.split(
     ' ',
   );
-const countyCodes = new Map(kyCounties.map((n, i) => [n + ' County', String(21001 + 2 * i)]));
+const countyCodes = new Map(
+  kyCounties.map((n, i) => [
+    (n + ' County').toLowerCase(),
+    { name: n + ' County', fips: String(21001 + 2 * i) },
+  ]),
+);
 const updated = 'Updated 10-22-26';
 const modified = z.iso.datetime();
 function officer(name: string) {
   if (
-    !/^[\p{L}.'’, -]+$/u.test(name) ||
+    !/^[\p{L}.'’"“”, -]+$/u.test(name) ||
     /\b(?:elect|vacancy|vacant|former|interim|acting|deputy|office|unknown|clerk|honorable|county|judge|executive|attorney|assistant|temporary|resigned|retired|pending|tbd)\b/iu.test(
       name,
     )
@@ -94,14 +99,15 @@ export function kyFact(s: Source, parts: readonly string[], url: string, day: st
   if (!area || !second || !third || !kyPeriod(day)) return null;
   let name: string,
     asOf: string | null = null;
-  const county = s.key === 'ky-eec-executives' ? area : area + ' County';
-  const fips = countyCodes.get(county);
-  if (!fips || fips === '21067' || fips === '21111') return null;
+  const rawCounty = s.key === 'ky-eec-executives' ? area : area + ' County';
+  const found = countyCodes.get(rawCounty.toLowerCase());
+  if (!found || found.fips === '21067' || found.fips === '21111') return null;
+  const { name: county, fips } = found;
   if (s.key === 'ky-eec-executives') {
     if (
       parts.length !== 4 ||
       fourth !== updated ||
-      third !== county + ' Judge Executive' ||
+      third.toLowerCase() !== (county + ' Judge Executive').toLowerCase() ||
       !/^The Honorable /iu.test(second) ||
       !url.startsWith(s.url) ||
       !/^#page=(?:[1-9]|1[01])$/u.test(url.slice(s.url.length))
@@ -113,7 +119,7 @@ export function kyFact(s: Source, parts: readonly string[], url: string, day: st
     if (parts.length !== 3 || url !== s.url) return null;
     if (s.key === 'ky-ag-attorneys') {
       if (second !== s.title) return null;
-      name = third.replace(/^Hon\. /u, '');
+      name = third.replace(/^(?:(?:The )?Honorable|Hon\.) /iu, '');
     } else {
       if (!modified.safeParse(third).success) return null;
       asOf = third.slice(0, 10);
@@ -132,7 +138,7 @@ function attorneys(html: string): Entry[] | null {
   for (const e of $('option').toArray()) {
     const area = words($(e).text()),
       id = area.toLowerCase();
-    if (!countyCodes.has(area + ' County')) continue;
+    if (!countyCodes.has((area + ' County').toLowerCase())) continue;
     if (options.has(id) || $(e).attr('value')?.replace(/-\d+$/u, '') !== id) return null;
     options.set(id, area);
   }

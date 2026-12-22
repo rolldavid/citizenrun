@@ -64,7 +64,7 @@ export function sussexMember(label: string, full: string, day: string) {
     !holder.first ||
     !holder.last ||
     holder.full !== full ||
-    /[,/]|\b(?:vacant|unknown|unfilled|vacancy|deceased|candidate|acting|resigned|pending|open|interim|moved|removed|appointment|appointed|former)\b/iu.test(
+    /(?:,(?! (?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI)$))|\/|\b(?:vacant|unknown|unfilled|vacancy|deceased|candidate|acting|resigned|pending|open|interim|moved|removed|appointment|appointed|former)\b/iu.test(
       full,
     )
   )
@@ -113,7 +113,7 @@ export function sussexGroups(pages: readonly (readonly PdfItem[])[], day: string
       const nearby = items.filter((i) => Math.abs(i.y - a.y) <= 2);
       const party = nearby.filter((i) => i.x === 94);
       const matches = nearby.filter((i) => i.x === 174);
-      const value = matches[0]?.str;
+      const value = words(matches[0]?.str ?? '');
       const row =
         party.length === 1 && party[0]?.str === 'DEM' && matches.length === 1 && value
           ? value === 'VACANCY'

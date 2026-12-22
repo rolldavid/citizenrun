@@ -398,11 +398,15 @@ describe('Indiana municipal family', () => {
     // The petition nominee's July 15 withdrawal is first published for 2023.
     expect(petition(TRUSTEE, '2022-11-08')?.withdrawalDeadline).toBeNull();
     expect(petition(TRUSTEE, '2026-11-03')?.withdrawalDeadline?.value).toBe('2026-07-15');
-    const writeIn = (date: string) =>
-      tracksOf(TRUSTEE, general(date)).find((t) => t.track === 'write_in')?.closesOn.value;
+    expect(petition(TRUSTEE, '2026-11-03')?.petitionOpens?.value).toBe('2026-01-07');
+    expect(petition(TRUSTEE, '2026-11-03')?.petitionOpens?.citation.citation).toBe('IC 3-8-6-10');
+    const writeInTrack = (date: string) =>
+      tracksOf(TRUSTEE, general(date)).find((t) => t.track === 'write_in');
     // July 3, 2026 is the observed Independence Day.
-    expect(writeIn('2026-11-03')).toBe('2026-07-06');
-    expect(writeIn('2030-11-05')).toBe('2030-07-03');
+    expect(writeInTrack('2026-11-03')?.closesOn.value).toBe('2026-07-06');
+    expect(writeInTrack('2026-11-03')?.opensOn?.value).toBe('2026-01-07');
+    expect(writeInTrack('2026-11-03')?.opensOn?.citation.citation).toBe('IC 3-8-2-2.5; IC 3-8-2-4');
+    expect(writeInTrack('2030-11-05')?.closesOn.value).toBe('2030-07-03');
   });
 
   it('a Central county keeps local dates', () => {

@@ -1,6 +1,7 @@
 // The `la-ethics` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/la-ethics-capture.ts <mode> ...
-// Modes: `fixtures --filers <n,n,n,n> --out <dir>` (the adapter's saved samples), `check-sum
+// Modes: `fixtures --filers <n,n,n,n> [--statewide <n>] --out <dir>` (the adapter's saved
+// samples; with `--statewide`, also a statewide campaign's cut of that filer number), `check-sum
 // --checks <path>` (organisations' filed dollars and rows after the repeat rule), `check-links
 // [--reports <n,n,n>]` (the report pages' statuses) and `expenditure-fields --year <yyyy>` (the
 // expenditure file's header, Last-Modified, size and rows by report code, checked against the
@@ -64,9 +65,15 @@ const RENAMES = [
   { last: 'Fixturethree', first: 'Robert' },
 ] as const;
 const OTHER_RENAME = { last: 'Fixtureother', first: 'Sam' } as const;
+/** The fixture name of the statewide campaign's filer. */
+const STATEWIDE_RENAME = { last: 'Fixturegov', first: 'Dana' } as const;
+/** The statewide campaign's cut: at most this many organisation and individual rows each. */
+const STATEWIDE_ROWS_EACH = 2;
 
 /** The fixture files `fixtures` writes, each with its sidecar. */
 export const LA_FIXTURE_NAMES = ['contributions.csv', 'codes.json'] as const;
+/** The statewide campaign's saved sample, written with `--statewide`. */
+export const LA_STATEWIDE_FIXTURE_NAME = 'contributions-statewide.csv';
 
 /** A command line the tool cannot run, or a capture it refuses to write. */
 export class CaptureUsageError extends Error {
@@ -407,14 +414,65 @@ export function pickFixtureRows(
   return chosen.sort((x, y) => x.at - y.at);
 }
 
+/**
+ * A statewide campaign's rows, in file order: up to STATEWIDE_ROWS_EACH organisation rows whose
+ * names hold an organisation word and as many individual rows, each with its own repeat key, of
+ * candidates' reports in the capture range. Rows in `excluded` are never picked.
+ */
+export function pickStatewideRows(
+  held: readonly HeldRow[],
+  filer: string,
+  excluded: ReadonlySet<number>,
+): HeldRow[] {
+  const chosen: HeldRow[] = [];
+  const keys = new Set<string>();
+  const counts = { organisation: 0, individual: 0 };
+  for (const row of held) {
+    if (
+      row.filer !== filer ||
+      excluded.has(row.at) ||
+      row.date === null ||
+      row.cents === null ||
+      row.date < CAPTURE_FROM ||
+      row.date > CAPTURE_TO ||
+      row.report === '' ||
+      !LA_CANDIDATE_REPORT_CODES.includes(row.reportCode) ||
+      keys.has(redactedKey(row))
+    ) {
+      continue;
+    }
+    const kind =
+      row.code === 'IND'
+        ? 'individual'
+        : isOrganisationClass(row.code) && hasOrganisationWord(row.name)
+          ? 'organisation'
+          : null;
+    if (kind === null || counts[kind] >= STATEWIDE_ROWS_EACH) {
+      continue;
+    }
+    counts[kind] += 1;
+    chosen.push(row);
+    keys.add(redactedKey(row));
+  }
+  if (counts.organisation === 0 || counts.individual === 0) {
+    throw new CaptureUsageError(
+      `statewide filer ${filer} lacks an organisation or an individual row`,
+    );
+  }
+  return chosen;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Redaction
+
+/** The fixture value of a contributor's state column; a source value equal to it is not a leak. */
+const FIXTURE_STATE = 'ZZ';
 
 /** The fixture value of a contributor column, by its kind; null keeps the column. */
 export function fixtureValueOf(column: string): string | null {
   if (column.includes('Addr')) return '123 Fixture St';
   if (column.includes('City')) return 'Testville';
-  if (column.includes('State')) return 'ZZ';
+  if (column.includes('State')) return FIXTURE_STATE;
   if (column.includes('Zip')) return '00000';
   if (
     column.includes('Employer') ||
@@ -537,9 +595,14 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
   if (new Set(filers).size !== 4) {
     throw new CaptureUsageError('--filers takes four different filer numbers');
   }
+  const statewideFlag = args.flags.get('statewide');
+  const statewide = statewideFlag === undefined ? null : (filerList(statewideFlag, 1)[0] ?? null);
+  if (statewide !== null && filers.includes(statewide)) {
+    throw new CaptureUsageError('--statewide takes a filer number not in --filers');
+  }
   const out = resolve(need(args, 'out'));
   const name = laFileName(CAPTURE_YEAR);
-  const wanted = new Set(filers);
+  const wanted = new Set(statewide === null ? filers : [...filers, statewide]);
   const held: HeldRow[] = [];
   const found: { other: HeldRow | null } = { other: null };
   const reportCodes = new Map<string, number>();
@@ -589,9 +652,14 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
     }
   }
 
+  const statewideHeld = held.filter((row) => row.filer === statewide);
+  const legislativeHeld = held.filter((row) => row.filer !== statewide);
+  if (statewide !== null) {
+    await captureStatewide(ctx, out, streamed, statewideHeld, statewide);
+  }
   const excluded = new Set<number>();
   for (let attempt = 0; attempt < 200; attempt += 1) {
-    const rows = pickFixtureRows(held, filers, excluded);
+    const rows = pickFixtureRows(legislativeHeld, filers, excluded);
     const all = [...rows, otherRow].sort((x, y) => x.at - y.at);
     const { bytes, replaced } = redactedCsv(
       streamed.header,
@@ -607,7 +675,7 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
       for (const token of nameTokensOf(filerNames.get(row.filer) ?? '')) tokens.add(token);
       for (const column of replaced) {
         const value = (row.values[streamed.header.indexOf(column)] ?? '').trim();
-        if (value.length >= 3 && fixtureValueOf(column) !== 'ZZ') values.add(value);
+        if (value.length >= 3 && fixtureValueOf(column) !== FIXTURE_STATE) values.add(value);
       }
     }
     const hits = new Set(remainingOriginals(bytes.toString('utf8'), tokens, values));
@@ -661,6 +729,70 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
     for (const row of offenders) excluded.add(row.at);
   }
   throw new CaptureUsageError('contributions.csv: an original value remains; nothing written');
+}
+
+/** Writes the statewide campaign's cut, redacted and renamed; an original left writes nothing. */
+async function captureStatewide(
+  ctx: RunContext,
+  out: string,
+  streamed: Streamed,
+  held: readonly HeldRow[],
+  filer: string,
+): Promise<void> {
+  const excluded = new Set<number>();
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const rows = pickStatewideRows(held, filer, excluded);
+    const { bytes, replaced } = redactedCsv(
+      streamed.header,
+      rows.map((row) => ({ row, rename: STATEWIDE_RENAME })),
+    );
+    const tokens = new Set<string>();
+    const values = new Set<string>();
+    for (const row of rows) {
+      const at = (column: string): string => row.values[streamed.header.indexOf(column)] ?? '';
+      if (UNNAMED_CLASSES.has(row.code)) {
+        for (const token of nameTokensOf(row.name)) tokens.add(token);
+      }
+      for (const token of nameTokensOf(`${at('FilerLastName')} ${at('FilerFirstName')}`)) {
+        tokens.add(token);
+      }
+      for (const column of replaced) {
+        const value = at(column).trim();
+        if (value.length >= 3 && fixtureValueOf(column) !== FIXTURE_STATE) values.add(value);
+      }
+    }
+    const hits = new Set(remainingOriginals(bytes.toString('utf8'), tokens, values));
+    if (hits.size === 0) {
+      await mkdir(out, { recursive: true });
+      await writeFixture(join(out, LA_STATEWIDE_FIXTURE_NAME), bytes, {
+        url: streamed.url,
+        fetchedAt: ctx.now.toISOString(),
+        contentType: streamed.contentType,
+        originalSha256: streamed.sha256,
+        transformations: [
+          `cut to ${String(rows.length)} rows of the statewide campaign's filer ${filer} (report codes ${LA_CANDIDATE_REPORT_CODES.join(', ')})`,
+          ...redactedEntries([
+            `${replaced.join(', ')} replaced by fixture values`,
+            'ContributorName of IND rows became Fixture Person',
+            `filer renamed by number: ${filer} ${STATEWIDE_RENAME.last}/${STATEWIDE_RENAME.first}`,
+          ]),
+        ],
+      });
+      print(`${LA_STATEWIDE_FIXTURE_NAME} ${String(rows.length)} rows`);
+      return;
+    }
+    const offenders = rows.filter(
+      (row) =>
+        !UNNAMED_CLASSES.has(row.code) && nameTokensOf(row.name).some((token) => hits.has(token)),
+    );
+    if (offenders.length === 0) {
+      break;
+    }
+    for (const row of offenders) excluded.add(row.at);
+  }
+  throw new CaptureUsageError(
+    `${LA_STATEWIDE_FIXTURE_NAME}: an original value remains; nothing written`,
+  );
 }
 
 type SumCheck = { spelling: string; filers: string[]; from: string; to: string };

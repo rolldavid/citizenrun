@@ -1,0 +1,11 @@
+{
+  "url": "https://seethemoney.az.gov/Reporting/ExportReport/?CommiteeReportId=&CategoryType=Reports&JurisdictionId=0&CycleId=44~1%2F1%2F2025%2012%3A00%3A00%20AM~12%2F31%2F2026%2011%3A59%3A59%20PM&StartDate=2025-01-01&EndDate=2026-12-21&FilerName=&FilerId=&BallotName=&BallotMeasureId=&FilerTypeId=&OfficeTypeId=&OfficeId=&PartyId=&ContributorName=&VendorName=&StateId=&City=&Employer=&Occupation=&CandidateName=&CandidateFilerId=&Position=Support&LowAmount=&HighAmount=&TableSearch=&ExportOptions=CSV&ItemSelectedForExport=",
+  "fetchedAt": "2026-12-21T09:17:46.523Z",
+  "sha256": "a1fca13d456d642a02a6bff508c358e63496254931795db03ae97d6d5716b683",
+  "contentType": "text/csv",
+  "originalSha256": "141c6fda8b20fab3cc45314c108abdcc0d39f501a0acfc8e2be8a513e3657ee6",
+  "transformations": [
+    "cut to 12 reports of the cut's committees in the 2026 cycle",
+    "re-encoded from UTF-16LE to UTF-8; every value as filed (filers, reports, periods, dates)"
+  ]
+}

@@ -1,0 +1,203 @@
+[
+  {
+    "filer_nid": "155348970",
+    "filing_id_number": "191476578",
+    "form_type": "A",
+    "transaction_date": "2020-02-26T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "OTH",
+    "memo_code": false,
+    "transaction_last_name": "NATIONAL UNION OF HEALTHCARE"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046307",
+    "form_type": "A",
+    "transaction_date": "2019-03-11T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "UA Local 38 Cope Fund"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046307",
+    "form_type": "A",
+    "transaction_date": "2019-03-14T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "OTH",
+    "memo_code": false,
+    "transaction_last_name": "Pier 39 Limited Partnership"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046307",
+    "form_type": "A",
+    "transaction_date": "2019-04-14T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "San Francisco Fire Fighters Political Action Committee"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046307",
+    "form_type": "A",
+    "transaction_date": "2019-04-15T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "Theatrical Stage Employees Local 16 IATSE"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046307",
+    "form_type": "A",
+    "transaction_date": "2019-05-09T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "Sprinkler Fitters and Apprentices Local 483"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046307",
+    "form_type": "A",
+    "transaction_date": "2019-06-20T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "OTH",
+    "memo_code": false,
+    "transaction_last_name": "T&w LLC DBA Broadway Bistro"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046307",
+    "form_type": "A",
+    "transaction_date": "2019-06-20T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "OTH",
+    "memo_code": false,
+    "transaction_last_name": "Grace Pacific Medical Associates"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046307",
+    "form_type": "A",
+    "transaction_date": "2019-06-25T00:00:00.000",
+    "transaction_amount_1": "250.0",
+    "entity_code": "OTH",
+    "memo_code": false,
+    "transaction_last_name": "Arcus Architecture and Planning"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046397",
+    "form_type": "A",
+    "transaction_date": "2019-09-03T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "United Food and Commercial Workers Local 5 PAC"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046397",
+    "form_type": "A",
+    "transaction_date": "2019-09-19T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "San Francisco Labor's Local 261"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046397",
+    "form_type": "A",
+    "transaction_date": "2019-09-24T00:00:00.000",
+    "transaction_amount_1": "-500.0",
+    "entity_code": "OTH",
+    "transaction_type": "R",
+    "memo_code": false,
+    "transaction_last_name": "T&w LLC DBA Broadway Bistro"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046397",
+    "form_type": "A",
+    "transaction_date": "2019-09-27T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "Sailors Union Of The Pacific Sailors Political Fund"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046397",
+    "form_type": "A",
+    "transaction_date": "2019-10-14T00:00:00.000",
+    "transaction_amount_1": "200.0",
+    "entity_code": "OTH",
+    "memo_code": false,
+    "transaction_last_name": "This Fish is Ours, LLC"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046397",
+    "form_type": "A",
+    "transaction_date": "2019-10-14T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "OTH",
+    "memo_code": false,
+    "transaction_last_name": "Colla & Ray LLP"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "186046397",
+    "form_type": "A",
+    "transaction_date": "2019-12-30T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "National Union of Healthcare Workers Candidate Committee"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "192797285",
+    "form_type": "A",
+    "transaction_date": "2020-01-16T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "OTH",
+    "memo_code": false,
+    "transaction_last_name": "CJ's"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "193013810",
+    "form_type": "A",
+    "transaction_date": "2020-07-12T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "Marine Fireman's Union Political Action Fund"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "193013810",
+    "form_type": "A",
+    "transaction_date": "2020-08-09T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "Sheet Metal Workers' Local 104"
+  },
+  {
+    "filer_nid": "176729422",
+    "filing_id_number": "193013810",
+    "form_type": "A",
+    "transaction_date": "2020-08-13T00:00:00.000",
+    "transaction_amount_1": "500.0",
+    "entity_code": "COM",
+    "memo_code": false,
+    "transaction_last_name": "Operating Engineers Local No. 3"
+  }
+]

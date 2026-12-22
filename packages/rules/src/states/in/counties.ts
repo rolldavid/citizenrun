@@ -82,6 +82,16 @@ const NO_PRIMARY_PETITION = cite(
   GUIDE,
   'Petitions signed by registered voters are NOT required of Democratic or Republican Party candidates for the office of circuit court clerk and county offices.',
 );
+const NO_DIVISION_PETITION = cite(
+  'IC 3-8-2-5',
+  GUIDE,
+  '(Petitions signed by registered voters are NOT required of Democratic or Republican Party candidates for these offices.)',
+);
+const DECLARATION_WITHDRAWN = cite(
+  'IC 3-8-2-20',
+  MANUAL,
+  'The deadline to withdraw a declaration of candidacy is noon (prevailing local time) eighty-one (81) days before the primary election.',
+);
 /** The prosecuting attorney files with the Election Division, by noon Indianapolis time. */
 const ELECTION_DIVISION = cite(
   'IC 3-8-2-4; IC 3-8-2-6',
@@ -152,6 +162,7 @@ const ROLLS_OVER = cite(
 
 const DECLARATION_OPENS_DAYS = 118;
 const DECLARATION_CLOSES_DAYS = 88;
+const DECLARATION_WITHDRAWAL_DAYS = 81;
 const NOON = '12:00';
 
 /** The parties whose primaries nominate county officers: the two major parties (IC 3-8-2-6). */
@@ -218,7 +229,7 @@ function onDay(year: number, monthDay: string): IsoDate {
 
 const ELECTION_DIVISION_TYPES: ReadonlySet<string> = new Set(['district-attorney']);
 
-function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
+function partyPrimaryTrack(office: OfficeRef, primary: IsoDate, holidays: StateHolidays): TrackOut {
   const divisionFiler = ELECTION_DIVISION_TYPES.has(office.officeTypeId);
   const closesOn = computed(daysBefore(primary, DECLARATION_CLOSES_DAYS), DECLARATION_WINDOW);
   return {
@@ -231,12 +242,18 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: divisionFiler ? null : computed({ kind: 'none' } as const, NO_PRIMARY_PETITION),
+    signatures: divisionFiler
+      ? computed({ kind: 'none' } as const, NO_DIVISION_PETITION)
+      : computed({ kind: 'none' } as const, NO_PRIMARY_PETITION),
     alternatives: [],
     whereToFile: divisionFiler
       ? computed('Indiana Election Division', ELECTION_DIVISION)
       : computed('County election board', COUNTY_ELECTION_BOARD),
-    withdrawalDeadline: null,
+    withdrawalDeadline: filingDay(
+      daysBefore(primary, DECLARATION_WITHDRAWAL_DAYS),
+      DECLARATION_WITHDRAWN,
+      holidays,
+    ),
   };
 }
 
@@ -299,7 +316,7 @@ function filingTracks(
   assertServed(year);
   const primary = inPrimaryDay(year);
   if (contest.kind === 'primary') {
-    return [partyPrimaryTrack(office, primary)];
+    return [partyPrimaryTrack(office, primary, holidays)];
   }
   if (contest.kind === 'general') {
     return [

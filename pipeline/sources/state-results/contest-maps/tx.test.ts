@@ -1,0 +1,332 @@
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { txParseContext } from '../../../filings/adapters/tx-sos/__fixtures__/zz-parse-context.fixtures.ts';
+import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { TX_RESULTS_CONTEST_RULES, resolveOffice, txResultsRuleOf } from './tx.ts';
+
+function office(
+  slug: string,
+  officeTypeId: string,
+  title: string,
+  districtKey = 'tiger:state:48',
+  jurisdictionKey = 'state:TX',
+  placeholder = false,
+): ContestOffice {
+  return {
+    slug,
+    title,
+    officeTypeId,
+    districtKey,
+    jurisdictionKey,
+    seats: 1,
+    placeholder,
+  };
+}
+
+/** Fixture TX parse context extending txParseContext with verified template offices. */
+const PARSE: ParseContext = {
+  ...txParseContext,
+  offices: [
+    ...txParseContext.offices,
+    office('tx-us-senator-class-1', 'us-senate', 'U.S. Senator, Class 1'),
+    office('tx-us-senator-class-2', 'us-senate', 'U.S. Senator, Class 2'),
+    office(
+      'tx-commissioner-of-agriculture',
+      'statewide-executive-other',
+      'Commissioner of Agriculture',
+    ),
+    office('tx-railroad-commissioner', 'oil-gas-land-commission', 'Railroad Commissioner'),
+    office('tx-supreme-court-chief', 'state-appellate-judge', 'Chief Justice, Supreme Court'),
+    office('tx-supreme-court-place-2', 'state-appellate-judge', 'Justice, Supreme Court, Place 2'),
+    office('tx-supreme-court-place-4', 'state-appellate-judge', 'Justice, Supreme Court, Place 4'),
+    office(
+      'tx-cca-presiding-judge',
+      'state-appellate-judge',
+      'Presiding Judge, Court of Criminal Appeals',
+    ),
+    office('tx-cca-place-7', 'state-appellate-judge', 'Judge, Court of Criminal Appeals, Place 7'),
+    office(
+      'tx-coa-1-chief',
+      'state-appellate-judge',
+      'Chief Justice, First Court of Appeals',
+      'county_union:TX:court-of-appeals-1',
+    ),
+    office(
+      'tx-coa-3-place-5',
+      'state-appellate-judge',
+      'Justice, Third Court of Appeals, Place 5',
+      'county_union:TX:court-of-appeals-3',
+    ),
+    office(
+      'tx-sboe-district-5',
+      'state-education-board',
+      'State Board of Education, District 5',
+      'parent_fallback:state:TX:district-5',
+    ),
+    office(
+      'tx-district-judge-11',
+      'trial-judge',
+      'District Judge, 11th Judicial District',
+      'county_union:TX:district-court-11',
+    ),
+    office(
+      'tx-district-attorney-27',
+      'district-attorney',
+      'District Attorney, 27th Judicial District',
+      'county_union:TX:da-bell',
+    ),
+    office(
+      'tx-us-house-7',
+      'us-house',
+      'U.S. Representative, Congressional District 7',
+      'tiger:cd:4807',
+    ),
+    office(
+      'tx-state-house-48',
+      'state-house',
+      'State Representative, District 48',
+      'tiger:sldl:48048',
+    ),
+    office(
+      'tx-placeholder-sboe-1',
+      'state-education-board',
+      'State Board of Education, District 1',
+      'parent_fallback:state:TX:district-1',
+      'state:TX',
+      true,
+    ),
+  ].filter(
+    // Deduplicate against txParseContext offices by slug.
+    (item, idx, list) => list.findIndex((other) => other.slug === item.slug) === idx,
+  ),
+  elections: [],
+};
+
+// Keep only the two test US Senate seats so senateSeatOfYear has a clean two-class pair.
+const PARSE_SENATE: ParseContext = {
+  ...PARSE,
+  offices: [
+    ...PARSE.offices.filter((o) => o.officeTypeId !== 'us-senate'),
+    office('tx-us-senator-class-1', 'us-senate', 'U.S. Senator, Class 1'),
+    office('tx-us-senator-class-2', 'us-senate', 'U.S. Senator, Class 2'),
+  ],
+};
+
+function row(
+  officeText: string,
+  options: { district?: string | null; jurisdiction?: string | null; date?: string } = {},
+): AllowedFilingRow {
+  return {
+    name: 'Fixture Candidate',
+    first_name: null,
+    middle_name: null,
+    last_name: null,
+    suffix: null,
+    office_text: officeText,
+    district_text: options.district ?? null,
+    jurisdiction_text: options.jurisdiction ?? null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: options.date ?? '2024-11-05',
+    source_url: 'https://data.capitol.texas.gov/dataset/vtds',
+  };
+}
+
+const CASES: readonly {
+  rule: string;
+  office: string;
+  district?: string | null;
+  jurisdiction?: string | null;
+  date?: string;
+  slug: string;
+  parse?: ParseContext;
+}[] = [
+  {
+    rule: 'us-senate',
+    office: 'U.S. Sen',
+    date: '2024-11-05',
+    slug: 'tx-us-senator-class-1',
+    parse: PARSE_SENATE,
+  },
+  {
+    rule: 'us-house',
+    office: 'U.S. Rep 7',
+    slug: 'tx-texas-u-s-representative-congressional-district-7',
+    parse: txParseContext,
+  },
+  { rule: 'governor', office: 'Governor', slug: 'tx-texas-governor', parse: txParseContext },
+  {
+    rule: 'lieutenant-governor',
+    office: 'Lt. Governor',
+    slug: 'tx-texas-lieutenant-governor',
+    parse: txParseContext,
+  },
+  {
+    rule: 'attorney-general',
+    office: 'Attorney General',
+    slug: 'tx-texas-attorney-general',
+    parse: txParseContext,
+  },
+  {
+    rule: 'comptroller',
+    office: 'Comptroller',
+    slug: 'tx-texas-comptroller-of-public-accounts',
+    parse: txParseContext,
+  },
+  {
+    rule: 'land-commissioner',
+    office: 'Land Comm',
+    slug: 'tx-texas-commissioner-of-the-general-land-office',
+    parse: txParseContext,
+  },
+  {
+    rule: 'agriculture-commissioner',
+    office: 'Ag Comm',
+    slug: 'tx-commissioner-of-agriculture',
+  },
+  {
+    rule: 'railroad-commissioner',
+    office: 'RR Comm',
+    slug: 'tx-railroad-commissioner',
+  },
+  {
+    rule: 'supreme-court-chief',
+    office: 'Sup Ct Chief',
+    slug: 'tx-supreme-court-chief',
+  },
+  {
+    rule: 'supreme-court-justice',
+    office: 'Sup Ct 4',
+    slug: 'tx-supreme-court-place-4',
+  },
+  {
+    rule: 'cca-presiding',
+    office: 'CCA Pres Judge',
+    slug: 'tx-cca-presiding-judge',
+  },
+  {
+    rule: 'cca-judge',
+    office: 'CCA 7',
+    slug: 'tx-cca-place-7',
+  },
+  {
+    rule: 'court-of-appeals',
+    office: 'COA 3 Place 5',
+    slug: 'tx-coa-3-place-5',
+  },
+  {
+    rule: 'state-senate',
+    office: 'State Sen 15',
+    slug: 'tx-texas-state-senate-district-15',
+    parse: txParseContext,
+  },
+  {
+    rule: 'state-house',
+    office: 'State Rep 48',
+    slug: 'tx-state-house-48',
+  },
+  {
+    rule: 'sboe',
+    office: 'SBOE 5',
+    slug: 'tx-sboe-district-5',
+  },
+  {
+    rule: 'district-judge',
+    office: 'District Judge, 11th Judicial District',
+    slug: 'tx-district-judge-11',
+  },
+  {
+    rule: 'district-attorney',
+    office: 'Dist Atty 27',
+    slug: 'tx-district-attorney-27',
+  },
+  {
+    rule: 'county-office',
+    office: 'Harris County Sheriff',
+    slug: 'tx-harris-county-sheriff',
+    parse: txParseContext,
+  },
+];
+
+describe('tx results contest map', () => {
+  it('has one case per rule', () => {
+    expect(CASES.map((c) => c.rule)).toEqual(TX_RESULTS_CONTEST_RULES.map((r) => r.id));
+  });
+
+  it('places every TLC and SOS contest family', () => {
+    for (const c of CASES) {
+      expect(txResultsRuleOf(c.office)?.rule.id, c.office).toBe(c.rule);
+      expect(
+        resolveOffice(
+          row(c.office, {
+            district: c.district ?? null,
+            jurisdiction: c.jurisdiction ?? null,
+            date: c.date ?? '2024-11-05',
+          }),
+          c.parse ?? PARSE,
+        ),
+        c.office,
+      ).toBe(c.slug);
+    }
+  });
+
+  it('resolves TLC abbreviations, full names, primary suffixes, and district_text cells', () => {
+    // Archived Senate classes: 2018 & 2024 are Class 1; 2014 & 2020 are Class 2; 2022 has no regular TX seat.
+    expect(resolveOffice(row('U.S. Senator', { date: '2020-11-03' }), PARSE_SENATE)).toBe(
+      'tx-us-senator-class-2',
+    );
+    expect(resolveOffice(row('United States Senator', { date: '2018-11-06' }), PARSE_SENATE)).toBe(
+      'tx-us-senator-class-1',
+    );
+    expect(resolveOffice(row('U.S. Sen', { date: '2022-11-08' }), PARSE_SENATE)).toBeNull();
+
+    // Full court names & TLC short forms.
+    expect(resolveOffice(row('Justice, Supreme Court, Place 2'), PARSE)).toBe(
+      'tx-supreme-court-place-2',
+    );
+    expect(resolveOffice(row('Chief Justice, First Court of Appeals'), PARSE)).toBe(
+      'tx-coa-1-chief',
+    );
+    expect(resolveOffice(row('Chief Justice, 1st Court of Appeals'), PARSE)).toBe('tx-coa-1-chief');
+    expect(resolveOffice(row('COA 1 Chief'), PARSE)).toBe('tx-coa-1-chief');
+    expect(resolveOffice(row('Judge, Court of Criminal Appeals, Place 7 - REP'), PARSE)).toBe(
+      'tx-cca-place-7',
+    );
+
+    // Legislative & SBOE district number in district_text.
+    expect(resolveOffice(row('State Rep', { district: '48' }), PARSE)).toBe('tx-state-house-48');
+    expect(resolveOffice(row('State Senator', { district: 'District 015' }), txParseContext)).toBe(
+      'tx-texas-state-senate-district-15',
+    );
+    expect(
+      resolveOffice(row('Member, State Board of Education', { district: 'District 5' }), PARSE),
+    ).toBe('tx-sboe-district-5');
+
+    // County offices with jurisdiction_text or TLC abbreviations.
+    expect(
+      resolveOffice(row('County Judge', { jurisdiction: 'Harris County' }), txParseContext),
+    ).toBe('tx-harris-county-judge');
+    expect(
+      resolveOffice(row('County Comm Pct 2', { jurisdiction: 'Harris' }), txParseContext),
+    ).toBe('tx-harris-county-commissioner-precinct-2');
+    expect(
+      resolveOffice(
+        row('Tax Assessor-Collector', { jurisdiction: 'Harris County' }),
+        txParseContext,
+      ),
+    ).toBe('tx-harris-county-tax-assessor-collector');
+  });
+
+  it('rejects presidential, ballot measures, placeholders, wrong state, and out-of-range seats', () => {
+    expect(resolveOffice(row('President'), PARSE)).toBeNull();
+    expect(resolveOffice(row('President/Vice President'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Proposition 1'), PARSE)).toBeNull();
+    expect(resolveOffice(row('SBOE 1'), PARSE)).toBeNull(); // placeholder office
+    expect(resolveOffice(row('U.S. Rep 39'), PARSE)).toBeNull();
+    expect(resolveOffice(row('State Sen 32'), PARSE)).toBeNull();
+    expect(resolveOffice(row('State Rep 151'), PARSE)).toBeNull();
+    expect(resolveOffice(row('County Sheriff'), txParseContext)).toBeNull(); // no county
+    expect(resolveOffice(row('Governor'), { ...PARSE, state: 'IA' })).toBeNull();
+  });
+});

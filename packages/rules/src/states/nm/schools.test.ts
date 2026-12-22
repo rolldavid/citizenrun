@@ -348,9 +348,16 @@ describe('NM school and education rules', () => {
     // 1-8-26(B): the second Tuesday of March 2028 is 14 March; 1-8-36.1(C): the third, 21 March;
     // the twenty-third day after 6 June is Thursday 29 June (1-8-52(A), 1-8-66(A)).
     const primary = tracksFor({ date: '2028-06-06', kind: 'primary', party: 'democratic' }, PEC_1);
-    expect(primary.map((t) => [t.track, t.closesOn.value, t.closesTime?.value])).toEqual([
-      ['party_primary', '2028-03-14', '17:00'],
-      ['write_in', '2028-03-21', '17:00'],
+    expect(
+      primary.map((t) => [
+        t.track,
+        t.closesOn.value,
+        t.closesTime?.value,
+        t.withdrawalDeadline?.value,
+      ]),
+    ).toEqual([
+      ['party_primary', '2028-03-14', '17:00', '2028-04-04'],
+      ['write_in', '2028-03-21', '17:00', '2028-04-04'],
     ]);
     const [party] = primary;
     // Two percent of the party's vote in the district (1-8-33(C)(1)); the county clerk (1-1-5.9(C)).
@@ -364,11 +371,23 @@ describe('NM school and education rules', () => {
       'the county clerk of the county in which the candidate resides',
     );
     const general = tracksFor({ date: '2028-11-07', kind: 'general', party: null }, PEC_1);
-    expect(general.map((t) => [t.track, t.closesOn.value])).toEqual([
-      ['independent', '2028-06-29'],
-      ['write_in', '2028-06-29'],
+    expect(
+      general.map((t) => [
+        t.track,
+        t.closesOn.value,
+        t.petitionDue?.value,
+        t.withdrawalDeadline?.value,
+      ]),
+    ).toEqual([
+      ['independent', '2028-06-29', '2028-06-29', '2028-08-29'],
+      ['write_in', '2028-06-29', '2028-06-29', '2028-08-29'],
     ]);
     expect(general[0]?.signatures).toBeNull();
+    expect(general[1]?.signatures?.value).toEqual({
+      kind: 'percent_of_votes',
+      percent: 1,
+      base: 'last_governor',
+    });
     // Before Laws 2023, ch. 39 the petition's text was not read: no signature rule.
     const [party2022] = tracksFor(
       { date: '2022-06-07', kind: 'primary', party: 'democratic' },

@@ -151,6 +151,7 @@ export default defineRailway((ctx) => {
       REVIEW_SIGNIN_EMAILS: preserve(),
       REVIEW_SIGNIN_CODE: preserve(), // sealed; present exactly when REVIEW_SIGNIN_EMAILS is
       GEO_API_KEY: preserve(), // D-057
+      ...(env === 'staging' ? { GEO_DAILY_CAP: '200', GEO_MONTHLY_CAP: '5000' } : {}), // PC9-41, D-444: staging's share of the shared Geoapify account
       RESEND_WEBHOOK_SECRET: preserve(), // sealed
     },
     deploy: {
@@ -190,9 +191,10 @@ export default defineRailway((ctx) => {
       EMAIL_MONTHLY_QUOTA: '3000', // D-444
       EMAIL_DAILY_QUOTA: '100', // D-444
       ...bucketVars('DATA', data), // D-133
+      ...(env === 'staging' ? { GEO_DAILY_CAP: '200', GEO_MONTHLY_CAP: '5000' } : {}), // PC9-41, D-444: staging's share of the shared Geoapify account
       EXPO_ACCESS_TOKEN: preserve(), // sealed (D-247)
       ANTHROPIC_API_KEY: preserve(), // sealed: the screening workspace key (D-283)
-      AI_BUDGET_USD: '8', // D-283
+      AI_BUDGET_USD: env === 'staging' ? '1' : '8', // D-283, PC9-41: staging's share of the screening workspace
       ...bucketVars('LEGAL', legal), // worker only (D-025)
     },
     deploy: {

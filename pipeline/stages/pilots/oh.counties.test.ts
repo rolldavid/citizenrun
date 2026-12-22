@@ -584,6 +584,12 @@ describe('Ohio statute pass, county', () => {
       ],
       [MERCER_COUNTY, 'Mercer County Sheriff', 'sheriff', [['jail-and-patrol', 3]]], // R.C. 341.01
       [
+        MERCER_COUNTY,
+        'Mercer County Engineer',
+        'county-engineer',
+        [['local-transport-funding', 2]], // R.C. 5543.01(A)(1)
+      ],
+      [
         SUMMIT_COUNTY,
         'Summit County Executive',
         'summit-county-executive',
@@ -642,11 +648,21 @@ describe('Ohio statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Summit's fiscal officer (a county-treasurer office) has no power the pass could quote: the
-    // national default of its type, at low with no quote (D-319).
-    expect(countyEntry('summit-fiscal-officer').powers).toEqual([]);
-    expect(powerRows(SUMMIT_COUNTY, 'Summit County Fiscal Officer')).toEqual([
-      ['public-fund-investment', 2, null, null],
+    // Summit's fiscal officer consolidates county auditor and treasurer powers under Charter sec.
+    // 4.01(2)(b).
+    expect(countyEntry('summit-fiscal-officer').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['property-assessment', 3],
+      ['public-fund-investment', 3],
+    ]);
+    expect(
+      powerRows(SUMMIT_COUNTY, 'Summit County Fiscal Officer').map(([power, rel, quote]) => [
+        power,
+        rel,
+        quote !== null,
+      ]),
+    ).toEqual([
+      ['property-assessment', 3, true],
+      ['public-fund-investment', 3, true],
     ]);
     // A county-row-other office and a county executive with no quoted power have no default.
     expect(powerRows(MERCER_COUNTY, 'Mercer County Recorder')).toEqual([]);

@@ -1,0 +1,12 @@
+{
+  "url": "https://disclosures.utah.gov/Search/AdvancedSearch/GenerateReport?ReportYear=2026&EntityType=PCC",
+  "fetchedAt": "2026-12-21T11:53:19.034Z",
+  "sha256": "06880041172842d585b58ab2918c531edadc0b20de71c0947fa233399dd18108",
+  "contentType": "text/csv",
+  "originalSha256": "dab701ffabe1cbb85c0c2da1530e004698eafc5e42e3831e22713e0855b5db26",
+  "transformations": [
+    "cut to 20 rows of the 2026 file: house, senate, statewide, two_offices",
+    "redacted: every contributor's or payee's name, address and purpose replaced by fixture values",
+    "transaction ids replaced by FIXTURE-<n>; candidates, reports, types, flags, dates and amounts as filed"
+  ]
+}

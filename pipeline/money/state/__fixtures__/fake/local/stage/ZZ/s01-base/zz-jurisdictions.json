@@ -1,0 +1,53 @@
+[
+  {
+    "source_key": "state:ZZ",
+    "kind": "state",
+    "name": "Fixture State",
+    "state": "ZZ",
+    "census_id": null,
+    "parent_key": null,
+    "population": null,
+    "website": null,
+    "timezone": null,
+    "budget_cents": null,
+    "budget_year": null,
+    "census_active": null,
+    "label_lng": null,
+    "label_lat": null,
+    "field_meta": {}
+  },
+  {
+    "source_key": "tiger:place:9912345",
+    "kind": "city",
+    "name": "City of Fixtureville",
+    "state": "ZZ",
+    "census_id": null,
+    "parent_key": "state:ZZ",
+    "population": null,
+    "website": null,
+    "timezone": null,
+    "budget_cents": null,
+    "budget_year": null,
+    "census_active": null,
+    "label_lng": null,
+    "label_lat": null,
+    "field_meta": {}
+  },
+  {
+    "source_key": "tiger:county:99001",
+    "kind": "county",
+    "name": "Fixture County",
+    "state": "ZZ",
+    "census_id": null,
+    "parent_key": "state:ZZ",
+    "population": null,
+    "website": null,
+    "timezone": null,
+    "budget_cents": null,
+    "budget_year": null,
+    "census_active": null,
+    "label_lng": null,
+    "label_lat": null,
+    "field_meta": {}
+  }
+]

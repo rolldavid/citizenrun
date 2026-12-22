@@ -4,7 +4,15 @@
 // holder, or more than one, is counted and never placed by guess.
 import { HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
-import { EMAIL, PHONE, PO_BOX, STREET_ADDRESS, looksPersonal } from '@citizenrun/shared';
+import {
+  EMAIL,
+  PHONE,
+  PO_BOX,
+  STREET_ADDRESS,
+  looksPersonal,
+  nameKey,
+  parseName,
+} from '@citizenrun/shared';
 import type { FindingsFile } from './findings-file.ts';
 import { tightKey } from './grounding.ts';
 import type { LocalFindingsFile } from './local-findings-file.ts';
@@ -203,4 +211,160 @@ export function contactFreeQuote(quote: string, name: string): string | null {
   );
   const head = quote.slice(0, first).replace(TRAILING_SEPARATORS, '');
   return head !== '' && !looksPersonal(head) && namedHolder([name], head) !== null ? head : null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Holder name cleaning and quote qualification for stage 6 extraction (`findings.ts`, `s06-extract.ts`).
+
+const INVALID_HOLDER_WORD =
+  /\b(?:vacant|vacancy|unfilled|open\s+(?:seat|position)|position\s+open|tbd|none|unknown|pending|n\/a|not\s+(?:applicable|available|listed|filled)|to\s+be\s+(?:determined|announced|filled)|former|past|previous|retired|resigned|deceased|candidate|nominee|elect|acting|interim|deputy|assistant|undersheriff|staff|student|ex[- ]?officio|non[- ]?voting)\b/iu;
+
+const NOT_A_PERSON_PHRASE =
+  /\b(?:city\s+council|town\s+council|village\s+board|town\s+board|township\s+board|county\s+board|school\s+board|board\s+of\s+(?:trustees|supervisors|commissioners|education|directors|alder(?:men|persons)|selectmen)|office\s+of|department\s+of|county\s+commission|planning\s+commission|city\s+clerk|township\s+clerk|village\s+clerk|county\s+clerk|township\s+supervisor|county\s+treasurer|city\s+treasurer|county\s+sheriff|county\s+executive|village\s+president|city\s+mayor|park\s+district|library\s+district|fire\s+district|water\s+district|prosecuting\s+attorney|district\s+attorney|public\s+works|no\s+candidate|seat\s+vacant)\b/iu;
+
+const LEADING_HONORIFIC =
+  /^(?:the\s+)?(?:hon(?:orable)?\.?|dr\.?|mr\.?|mrs\.?|ms\.?|mx\.?|miss|rev\.?|prof\.?)\s+/iu;
+
+const LEADING_OFFICE_TITLE =
+  /^(?:(?:(?:city|town|village|borough|township|county|parish|common|municipal|school|governing|board|council)\s+){0,2}(?:mayor(?:\s+pro[- ]?tem(?:pore)?)?|vice[- ]mayor|council[- ]?(?:member|man|woman|person|lor|or)|councilmember|alder(?:man|woman|person)|commissioner|supervisor|trustee|director|board\s+member|select(?:man|woman|person)|clerk|treasurer|assessor|sheriff|auditor|coroner|recorder|controller|comptroller|(?:vice[- ])?president|(?:vice[- ]|co[- ])?chair(?:man|woman|person)?|judge|justice|magistrate|district\s+attorney|prosecuting\s+attorney|state'?s\s+attorney|executive))(?:\s*[:,-]\s*|\s+)/iu;
+
+const TRAILING_ROLE_OR_SEAT =
+  /^(?:(?:city|town|village|borough|township|county|parish|board|council|school\s+board)\s+)?(?:mayor(?:\s+pro[- ]?tem(?:pore)?)?|vice[- ]mayor|council[- ]?(?:member|man|woman|person|lor|or)|councilmember|alder(?:man|woman|person)|commissioner|supervisor|trustee|director|board\s+member|member|select(?:man|woman|person)|clerk|treasurer|assessor|sheriff|auditor|coroner|recorder|controller|comptroller|(?:vice[- ])?president|(?:vice[- ]|co[- ])?chair(?:man|woman|person)?|judge|justice|magistrate|executive|incumbent|at[- ]large|(?:district|dist\.?|ward|position|pos\.?|seat|place|precinct|pct\.?|zone|area|division|subdistrict|post|region|group)\s*(?:no\.?|#)?\s*[0-9a-z]{1,6}|(?:1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th)\s+(?:ward|district|precinct)|term\b.*|d|r|i|np|dem|rep|ind)$/iu;
+
+const SAFE_SUFFIX_ONLY = /^(?:jr\.?|sr\.?|ii|iii|iv|v|vi)$/iu;
+const LAST_FIRST_SAFE =
+  /^([\p{Lu}][\p{L}'’.-]+(?:\s+[\p{L}'’.-]+)?),\s+([\p{Lu}][\p{L}'’.-]+(?:\s+[\p{L}'’.-]+)*)$/u;
+
+function stripTrailingAnnotation(text: string): string {
+  let out = text.trim();
+  for (let i = 0; i < 3; i += 1) {
+    const paren = /\s*\(([^()]+)\)\s*$/u.exec(out);
+    if (paren?.[1] !== undefined && TRAILING_ROLE_OR_SEAT.test(paren[1].trim())) {
+      out = out.slice(0, paren.index).trim();
+      continue;
+    }
+    const sep = /\s*(?:,|[-–—]|[:|])\s+([^,|]+)$/u.exec(out);
+    if (
+      sep?.[1] !== undefined &&
+      !SAFE_SUFFIX_ONLY.test(sep[1].trim()) &&
+      TRAILING_ROLE_OR_SEAT.test(sep[1].trim())
+    ) {
+      out = out.slice(0, sep.index).trim();
+      continue;
+    }
+    break;
+  }
+  return out;
+}
+
+/**
+ * Normalises a stage 6 `holder_name` finding into a clean person name by stripping unambiguous
+ * leading/trailing office titles and seat labels, or returns null when the text is a vacancy,
+ * placeholder, staff/former label, personal data, single word or non-person phrase.
+ */
+export function cleanHolderName(raw: string): string | null {
+  let text = raw.normalize('NFC').replace(/\s+/gu, ' ').trim();
+  if (
+    text === '' ||
+    text.length > 120 ||
+    looksPersonal(text) ||
+    /^open$/iu.test(text) ||
+    INVALID_HOLDER_WORD.test(text)
+  ) {
+    return null;
+  }
+  text = stripTrailingAnnotation(text);
+  for (let i = 0; i < 3; i += 1) {
+    const hon = LEADING_HONORIFIC.exec(text);
+    if (hon !== null) {
+      text = text.slice(hon[0].length).trim();
+      continue;
+    }
+    const title = LEADING_OFFICE_TITLE.exec(text);
+    if (title !== null) {
+      const rest = text.slice(title[0].length).trim();
+      if (rest !== '') {
+        text = rest;
+        continue;
+      }
+    }
+    break;
+  }
+  text = stripTrailingAnnotation(text);
+  if (text.includes(',')) {
+    const commaIdx = text.indexOf(',');
+    const after = text.slice(commaIdx + 1).trim();
+    if (!SAFE_SUFFIX_ONLY.test(after)) {
+      const lf = LAST_FIRST_SAFE.exec(text);
+      if (lf?.[1] !== undefined && lf[2] !== undefined) {
+        text = `${lf[2]} ${lf[1]}`.replace(/\s+/gu, ' ').trim();
+      } else {
+        return null;
+      }
+    }
+  }
+  if (
+    text === '' ||
+    text.length > 100 ||
+    /\d/u.test(text) ||
+    looksPersonal(text) ||
+    /^open$/iu.test(text) ||
+    INVALID_HOLDER_WORD.test(text) ||
+    NOT_A_PERSON_PHRASE.test(text)
+  ) {
+    return null;
+  }
+  const wordTokens = text.split(' ').filter((w) => /\p{L}/u.test(w));
+  if (wordTokens.length < 2 || wordTokens.length > 6) return null;
+  const parsed = parseName(text, 'first_last');
+  if (
+    parsed.first === null ||
+    parsed.last === null ||
+    parsed.last.replace(/[^\p{L}]/gu, '').length < 2 ||
+    nameKey(parsed.first, parsed.last) === null
+  ) {
+    return null;
+  }
+  return text;
+}
+
+const DISQUALIFIED_QUOTE_NON_CURRENT =
+  /\b(?:former|past|previous|retired|resigned|deceased|candidate\s+for|running\s+for|nominee|outgoing)\b/iu;
+
+const DISQUALIFIED_QUOTE_STAFF =
+  /\b(?:deputy\s+(?:clerk|treasurer|supervisor|assessor|auditor|sheriff|mayor|director)|assistant\s+(?:clerk|treasurer|supervisor|city|county|township)|undersheriff|chief\s+deputy|city\s+manager|township\s+manager|village\s+manager|county\s+administrator|city\s+administrator|city\s+attorney|village\s+attorney|township\s+attorney|superintendent|administrative\s+assistant|executive\s+assistant|executive\s+director|recording\s+secretary|secretary\s+to\s+the\s+board|clerk\s+to\s+the\s+board|student\s+(?:member|representative|trustee)|non[- ]?voting|ex[- ]?officio)\b/iu;
+
+const DISQUALIFIED_SINGLE_SEAT_PRO_TEM =
+  /\b(?:mayor\s+pro[- ]?tem(?:pore)?|vice[- ]mayor|deputy[- ]mayor|acting\s+mayor|interim\s+mayor)\b/iu;
+
+/**
+ * True when the focused clause naming `name` in `quote` explicitly labels them as former/retired,
+ * staff/subordinate/non-voting, or (on a 1-seat office) Mayor Pro Tem / Vice Mayor / Deputy Mayor.
+ */
+export function isDisqualifiedHolderQuote(
+  quote: string,
+  name: string,
+  seats: number | null,
+): boolean {
+  const needle = tightKey(name);
+  if (needle === '') return false;
+  const segments = quote
+    .split(/[\n;|]+/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const matching = segments.filter((seg) => hasWhole(tightKey(seg), needle));
+  const focused =
+    matching.length === 1 && (matching[0]?.length ?? 0) <= 160
+      ? (matching[0] ?? '')
+      : quote.length <= 160
+        ? quote
+        : '';
+  if (focused === '') return false;
+  if (DISQUALIFIED_QUOTE_NON_CURRENT.test(focused) || DISQUALIFIED_QUOTE_STAFF.test(focused)) {
+    return true;
+  }
+  if (seats === 1 && DISQUALIFIED_SINGLE_SEAT_PRO_TEM.test(focused)) {
+    return true;
+  }
+  return false;
 }

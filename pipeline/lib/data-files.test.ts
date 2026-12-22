@@ -274,6 +274,7 @@ describe('the register files', () => {
       'enhanced-voting',
       'fl-dos-results',
       'hi-oe-results',
+      'ia-clarity-results',
       'ia-sos-results',
       'id-results',
       'ks-sos-results',
@@ -303,6 +304,7 @@ describe('the register files', () => {
       'sc-results',
       'tn-sos-results',
       'tx-sos-results',
+      'tx-tlc-results',
       'va-results',
       'vt-sos-results',
       'wa-results',
@@ -693,6 +695,7 @@ describe('sourceHostRules', () => {
       'azsos.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
+      'data.capitol.texas.gov',
       'electionarchive.vermont.gov',
       'electionhistory.ct.gov',
       'electionresults.dcboe.org',
@@ -2387,7 +2390,11 @@ describe('the state, local and lobbying reference files', () => {
     expect(records.legistarClients).toEqual([]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
-    expect(records.aliases.size).toBe(0);
+    expect([...records.aliases.keys()].sort()).toEqual(
+      'AZ CA CO CT DE FL GA HI ID IL KS KY MA MD ME MI MN MS ND NH NJ NM NV NY OH OK OR PA RI SC SD TN UT VT WV WY'.split(
+        ' ',
+      ),
+    );
     // Every committed cross-file rule holds but the one the pilot chambers' rule files settle.
     const findings = checkRecordsFiles(records, { rubric: RUBRIC });
     expect(findings.filter((finding) => finding.message !== RULE_FILE_MISSING)).toEqual([]);
@@ -2401,10 +2408,23 @@ describe('the state, local and lobbying reference files', () => {
       'TX',
       'VA',
       'NC',
+      'AR',
+      'AZ',
       'CA',
+      'DC',
       'IA',
+      'KS',
+      'KY',
       'MA',
       'MN',
+      'ND',
+      'UT',
+      'VT',
+      'WI',
+      'WY',
+      'CA-LAC',
+      'CA-SF',
+      'NY-NYC',
     ]);
     for (const scope of states) {
       expect(scope.topic_lines_live).toBe(false);

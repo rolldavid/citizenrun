@@ -682,7 +682,17 @@ legislature:
       citation: 'South Dakota State Board of Finance, October 20, 2026 action items (draft minutes checked against signed minutes, p. 2). SDCL 2-4-2, regular session salary for 2027 only, effective January 1. Excludes expenses.'
     schedule: 'sd_primary_general'
     track_set: 'sd_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-1.html'
+        quote: 'The legislative power of the state shall be vested in a Legislature which shall consist of a senate and house of representatives.'
+        citation: 'S.D. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-1.html'
+        quote: 'The legislative power of the state shall be vested in a Legislature which shall consist of a senate and house of representatives.'
+        citation: 'S.D. Const. art. III, § 1'
     eligibility:
       - kind: 'registered_voter'
         value: 'qualified elector in the district'
@@ -775,7 +785,17 @@ legislature:
       citation: 'South Dakota State Board of Finance, October 20, 2026 action items (draft minutes checked against signed minutes, p. 2). SDCL 2-4-2, regular session salary for 2027 only, effective January 1. Excludes expenses.'
     schedule: 'sd_primary_general'
     track_set: 'sd_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-1.html'
+        quote: 'The legislative power of the state shall be vested in a Legislature which shall consist of a senate and house of representatives.'
+        citation: 'S.D. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-1.html'
+        quote: 'The legislative power of the state shall be vested in a Legislature which shall consist of a senate and house of representatives.'
+        citation: 'S.D. Const. art. III, § 1'
     eligibility:
       - kind: 'registered_voter'
         value: 'qualified elector in the district'

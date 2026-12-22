@@ -110,6 +110,11 @@ const PAPERS_ROLL = cite(
   COMPUTATION_OF_TIME,
   'Whenever the last day of any such period shall fall on Saturday or Sunday, or on any day made a legal holiday by the laws of this Commonwealth or of the United States, such day shall be omitted from the computation.',
 );
+const PAPERS_WITHDRAWAL = cite(
+  '25 P.S. § 2938(b)',
+  ELECTION_CODE,
+  'Such written withdrawals shall be filed with the Secretary of the Commonwealth or the county board of elections, as the case may be, not later than the ordinary closing hour of said office on the seventh day next succeeding the last day for filing nomination papers for said office.',
+);
 const PAPERS_FEE = cite(
   '25 P.S. § 2914',
   ELECTION_CODE,
@@ -197,6 +202,12 @@ function papersTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
   const unrolled = `${String(year)}-${PAPERS_CLOSE_MONTH_DAY}`;
   const closes = roll(unrolled, 'next_business_day', calendarOf(unrolled, holidays));
   const closesOn = computed(closes, closes === unrolled ? PAPERS_CLOSE : PAPERS_ROLL);
+  const unrolledWithdrawal = addDays(closes, 7);
+  const withdrawal = roll(
+    unrolledWithdrawal,
+    'next_business_day',
+    calendarOf(unrolledWithdrawal, holidays),
+  );
   return {
     track: 'independent',
     opensOn: computed(opens, PAPERS_OPEN),
@@ -210,7 +221,10 @@ function papersTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed('the county board of elections', PAPERS_WHERE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      withdrawal,
+      withdrawal === unrolledWithdrawal ? PAPERS_WITHDRAWAL : PAPERS_ROLL,
+    ),
   };
 }
 

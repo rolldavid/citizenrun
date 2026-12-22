@@ -7,6 +7,7 @@ import {
   countsOf,
   directoryRow,
   failureOf,
+  hasUnsafeComma,
   holderName,
   readFailure,
   rowCarriesContact,
@@ -80,7 +81,7 @@ export function registerOfficer(
     !holder.last ||
     holder.full !== name ||
     unsafe.test(name) ||
-    name.includes(',') ||
+    hasUnsafeComma(name, holder) ||
     !(
       (election === '04/01/2025' && end === '2029') ||
       (rule.size === 6 && election === '04/04/2023' && end === '2027')

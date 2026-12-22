@@ -6,6 +6,8 @@ import { nameKey, parseName } from '@citizenrun/shared';
 import { nameTokens } from '../inputs.ts';
 import { cycleOfDate } from '../period.ts';
 import type { StatePerson } from './inputs.ts';
+import { jurisdictionKeyOf, jurisdictionMatches, seatLabelKey } from './local.ts';
+import type { JurisdictionName } from './local.ts';
 import { STATE_MONEY_FIRST_YEAR, datedCyclesSince } from './scope.ts';
 import type {
   Chamber,
@@ -131,7 +133,8 @@ export type LinkProposal = {
   readonly filerId: string;
   readonly cycle: number | null;
   readonly tier: JoinTier;
-  readonly outcome: 'proposed' | 'given_name_disagrees' | 'ambiguous' | 'unique_name_match';
+  readonly outcome:
+    'proposed' | 'given_name_disagrees' | 'office_unconfirmed' | 'ambiguous' | 'unique_name_match';
   readonly evidence: {
     readonly officeText: string | null;
     readonly district: string | null;
@@ -145,6 +148,17 @@ export type LinkProposal = {
 type FilerView = {
   readonly filer: StateFiler;
   readonly chamber: Chamber | null;
+  /** The statewide office type its office text names; null for any other office. */
+  readonly officeType: string | null;
+  /**
+   * The local office its office and jurisdiction texts name: the office type, the jurisdiction
+   * key its name resolves to (null when none or two do) and its compared district label.
+   */
+  readonly local: {
+    readonly officeTypeId: string;
+    readonly jurisdictionKey: string | null;
+    readonly district: string | null;
+  } | null;
   readonly district: number | null;
   readonly variants: readonly NameVariant[];
   readonly tokens: ReadonlySet<string>;
@@ -198,8 +212,92 @@ function fullNameMatch(person: StatePerson, view: FilerView): boolean {
 
 function sameSeat(person: StatePerson, view: FilerView): boolean {
   return (
-    view.chamber === person.chamber && person.district !== null && view.district === person.district
+    person.chamber !== null &&
+    view.chamber === person.chamber &&
+    person.district !== null &&
+    view.district === person.district
   );
+}
+
+/** A statewide person's office type is the one the filer's office text names. */
+function sameStatewideOffice(person: StatePerson, view: FilerView): boolean {
+  return (
+    person.chamber === null &&
+    person.officeTypeId !== undefined &&
+    view.officeType !== null &&
+    view.officeType === person.officeTypeId
+  );
+}
+
+/** A person of a local office: one whose office has a jurisdiction key. */
+function isLocalPerson(person: StatePerson): boolean {
+  return person.jurisdictionKey !== undefined && person.jurisdictionKey !== null;
+}
+
+/**
+ * A local person's office is the one the filer's texts name: the same office type, the filed
+ * jurisdiction name resolving to the person's jurisdiction, and the same district or position
+ * when both are known.
+ */
+function sameLocalOffice(person: StatePerson, view: FilerView): boolean {
+  if (!isLocalPerson(person) || view.local === null || view.local.jurisdictionKey === null) {
+    return false;
+  }
+  if (
+    person.officeTypeId === undefined ||
+    view.local.officeTypeId !== person.officeTypeId ||
+    view.local.jurisdictionKey !== person.jurisdictionKey
+  ) {
+    return false;
+  }
+  const mine = seatLabelKey(person.localDistrict ?? null);
+  return mine === null || view.local.district === null || mine === view.local.district;
+}
+
+/**
+ * Whether the filer's office, as its texts name it, is the person's own: a local person's office
+ * type, jurisdiction and seat; a legislator's chamber; a statewide person's office type. A filer
+ * whose texts name no office, or another one, does not agree.
+ */
+function officeAgrees(person: StatePerson, view: FilerView): boolean {
+  if (isLocalPerson(person)) {
+    return sameLocalOffice(person, view);
+  }
+  if (person.chamber !== null) {
+    return view.chamber === person.chamber;
+  }
+  return sameStatewideOffice(person, view);
+}
+
+/**
+ * The tiers a person is tried on, in the profile's order. A legislator is never tried on
+ * office_full_name or jurisdiction_office_full_name; a statewide person only on office_full_name
+ * and full_name, or, where the profile matches by name, office and district, on that one tier with
+ * no district; a local person only on jurisdiction_office_full_name, then full_name where the
+ * profile lists it.
+ */
+function tiersFor(person: StatePerson, profile: StateAdapterProfile): readonly JoinTier[] {
+  if (isLocalPerson(person)) {
+    return profile.tiers.includes('full_name')
+      ? ['jurisdiction_office_full_name', 'full_name']
+      : ['jurisdiction_office_full_name'];
+  }
+  if (person.chamber !== null) {
+    if (profile.statewideOnly === true) {
+      return [];
+    }
+    return profile.tiers.filter(
+      (tier) => tier !== 'office_full_name' && tier !== 'jurisdiction_office_full_name',
+    );
+  }
+  if (profile.tiers.includes('name_office_district_unique')) {
+    return ['name_office_district_unique'];
+  }
+  const listed = profile.tiers.filter(
+    (tier): tier is 'office_full_name' | 'full_name' =>
+      tier === 'office_full_name' || tier === 'full_name',
+  );
+  return listed.includes('office_full_name') ? listed : ['office_full_name', ...listed];
 }
 
 function satisfiesTier(
@@ -212,12 +310,32 @@ function satisfiesTier(
     case 'chamber_district_family':
       return sameSeat(person, view) && familyMatch(person, view);
     case 'chamber_full_name':
-      return view.chamber === person.chamber && fullNameMatch(person, view);
+      return (
+        person.chamber !== null && view.chamber === person.chamber && fullNameMatch(person, view)
+      );
     case 'full_name':
+      // Never cross office groups when the filer's office group is known.
+      if (person.chamber !== null && view.officeType !== null) return false;
+      if (person.chamber === null && view.chamber !== null) return false;
       return fullNameMatch(person, view);
     case 'name_office_district_unique':
       return (
-        sameSeat(person, view) &&
+        (person.chamber === null ? sameStatewideOffice(person, view) : sameSeat(person, view)) &&
+        familyMatch(person, view) &&
+        givenNameRule(person.firstName, view.variants, pairs) !== 'none'
+      );
+    case 'office_full_name':
+      // The family name in full, and the given name or a listed nickname of it.
+      return (
+        sameStatewideOffice(person, view) &&
+        familyMatch(person, view) &&
+        givenNameRule(person.firstName, view.variants, pairs) !== 'none'
+      );
+    case 'jurisdiction_office_full_name':
+      // The office type, the jurisdiction and the seat; the family name in full, and the given
+      // name or a listed nickname of it.
+      return (
+        sameLocalOffice(person, view) &&
         familyMatch(person, view) &&
         givenNameRule(person.firstName, view.variants, pairs) !== 'none'
       );
@@ -228,7 +346,33 @@ function agreeingTokens(person: StatePerson, view: FilerView): string[] {
   return [...new Set(nameTokens(person.name))].filter((token) => view.tokens.has(token));
 }
 
-/** Proposes each person's filer by the profile's tiers, in order; the first tier with a match decides. */
+/**
+ * The number of filers whose local office's jurisdiction name matches two or more of
+ * `jurisdictions`: none of them can be placed in a jurisdiction, so none is linked through
+ * jurisdiction_office_full_name.
+ */
+export function ambiguousJurisdictionFilers(input: {
+  filers: readonly StateFiler[];
+  profile: StateAdapterProfile;
+  jurisdictions: readonly JurisdictionName[];
+}): number {
+  const { profile } = input;
+  if (profile.localOfficeOf === undefined) {
+    return 0;
+  }
+  return input.filers.filter((filer) => {
+    const local = profile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null) ?? null;
+    return (
+      local !== null && jurisdictionMatches(local.jurisdictionName, input.jurisdictions).length > 1
+    );
+  }).length;
+}
+
+/**
+ * Proposes each person's filer by the profile's tiers, in order; the first tier with a match
+ * decides. A local filer's jurisdiction name is resolved among `jurisdictions` (the B-jurisdictions
+ * of the scope's state; none by default).
+ */
 export function proposeLinks(input: {
   persons: readonly StatePerson[];
   filers: readonly StateFiler[];
@@ -236,15 +380,32 @@ export function proposeLinks(input: {
   rule: StateWindowRule;
   pairs: ReadonlySet<string>;
   today: string;
+  jurisdictions?: readonly JurisdictionName[];
 }): { proposals: LinkProposal[]; noFiler: string[] } {
   const { profile, pairs } = input;
+  const jurisdictions = input.jurisdictions ?? [];
+  // A scope that covers local offices lists every local campaign beside the state's own, so a
+  // full name alone does not single out the person's campaign: there a full_name match whose filer
+  // names no office, or another office, waits for a hand decision and is never `proposed`.
+  const officeChecked = profile.localOfficeOf !== undefined;
   const views: FilerView[] = [...input.filers]
     .sort((a, b) => byteOrder(a.filerId, b.filerId))
     .map((filer) => {
       const variants = filerNameVariants(filer.candidateName, profile.nameFormat);
+      const local =
+        profile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null) ?? null;
       return {
         filer,
         chamber: profile.chamberOf(filer.officeText),
+        officeType: profile.statewideOfficeOf?.(filer.officeText) ?? null,
+        local:
+          local === null
+            ? null
+            : {
+                officeTypeId: local.officeTypeId,
+                jurisdictionKey: jurisdictionKeyOf(local.jurisdictionName, jurisdictions),
+                district: seatLabelKey(local.district ?? filer.district),
+              },
         district: districtNumber(filer.district),
         variants,
         tokens: new Set(variants.flatMap((variant) => variant.tokens)),
@@ -299,7 +460,7 @@ export function proposeLinks(input: {
           (v) => v.filer.electionYear === null || v.filer.electionYear <= currentYear,
         );
     let decided = false;
-    for (const tier of profile.tiers) {
+    for (const tier of tiersFor(person, profile)) {
       if (tier === 'name_office_district_unique') {
         // Every filer that satisfies the tier counts; the latest-campaign rule is not applied.
         const matched = eligible.filter((view) => satisfiesTier(tier, person, view, pairs));
@@ -341,7 +502,9 @@ export function proposeLinks(input: {
             ? 'ambiguous'
             : rule === 'none'
               ? 'given_name_disagrees'
-              : 'proposed';
+              : tier === 'full_name' && officeChecked && !officeAgrees(person, view)
+                ? 'office_unconfirmed'
+                : 'proposed';
         // A dated filer with no year for a seat held is proposed for every period since the floor.
         const cycles: readonly (number | null)[] =
           view.filer.electionYear === null && datedCycle !== null && !yearRestricted
@@ -402,6 +565,7 @@ export type StateLinkQueueItem = {
   readonly kind:
     | 'state_link_proposed'
     | 'state_given_name_disagrees'
+    | 'state_office_unconfirmed'
     | 'state_ambiguous'
     | 'state_no_filer'
     | 'state_reviewed_filer_absent';
@@ -426,6 +590,7 @@ export const USED_LINK_COUNTS = [
   'link_cycle_invalid',
   'state_link_proposed',
   'state_given_name_disagrees',
+  'state_office_unconfirmed',
   'state_ambiguous',
   'state_no_filer',
   'state_reviewed_filer_absent',
@@ -436,6 +601,7 @@ const QUEUE_KIND: Readonly<
 > = {
   proposed: 'state_link_proposed',
   given_name_disagrees: 'state_given_name_disagrees',
+  office_unconfirmed: 'state_office_unconfirmed',
   ambiguous: 'state_ambiguous',
 };
 

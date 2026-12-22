@@ -1,9 +1,401 @@
-// RI BOE long files name both the chamber and the district in the contest title.
-// The precincts can all lie in one town, which does not make the race municipal.
-import type { ParseContext } from '../../../filings/types.ts';
+// Rhode Island results contest map: places federal, statewide executive, post-2021 General
+// Assembly, municipal (city and town mayors, administrators, councils by ward/district/at-large,
+// wardens, town officers, probate judges, fire committees), and non-placeholder school committee
+// contests from Board of Elections long files onto non-placeholder offices.
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { normaliseOfficeText } from '../../../filings/filing-key.ts';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import type { ResolvedResultContest } from '../contest.ts';
 import { bindGeneral } from '../legislative-contest.ts';
 import type { ContestTally } from '../types.ts';
+import { senateSeatOfYear } from './senate.ts';
+
+const RI_STATE_KEY = 'state:RI';
+
+const RI_STATEWIDE: ReadonlyMap<string, readonly [string, string]> = new Map([
+  ['governor', ['governor', 'governor of rhode island']],
+  ['lieutenant governor', ['statewide-executive-other', 'lieutenant governor of rhode island']],
+  ['lt governor', ['statewide-executive-other', 'lieutenant governor of rhode island']],
+  ['lt. governor', ['statewide-executive-other', 'lieutenant governor of rhode island']],
+  ['secretary of state', ['secretary-of-state', 'secretary of state of rhode island']],
+  ['attorney general', ['attorney-general', 'attorney general of rhode island']],
+  ['general treasurer', ['state-treasurer', 'general treasurer of rhode island']],
+  ['state treasurer', ['state-treasurer', 'general treasurer of rhode island']],
+]);
+
+/** Town-level single-office titles whose non-placeholder offices follow `<Title>, <Town>`. */
+const RI_TOWN_OFFICERS: ReadonlyMap<string, readonly [string, string]> = new Map([
+  ['town administrator', ['mayor', 'town administrator']],
+  ['assistant town moderator', ['township-officer', 'assistant town moderator']],
+  ['assistant moderator', ['township-officer', 'assistant town moderator']],
+  ['town moderator', ['township-officer', 'town moderator']],
+  ['moderator', ['township-officer', 'town moderator']],
+  ['town clerk', ['township-officer', 'town clerk']],
+  ['town treasurer', ['township-officer', 'town treasurer']],
+  ['town sergeant', ['township-officer', 'town sergeant']],
+  ['zoning inspector', ['township-officer', 'zoning inspector']],
+  ['director of human services', ['township-officer', 'director of human services']],
+  ['director of public welfare', ['township-officer', 'director of public welfare']],
+  ['block island land trust', ['township-officer', 'block island land trust trustee']],
+  ['block island land trust trustee', ['township-officer', 'block island land trust trustee']],
+  ['first warden', ['township-board', 'first warden']],
+  ['second warden', ['township-board', 'second warden']],
+  ['judge of probate', ['trial-judge', 'judge of probate']],
+  ['probate judge', ['trial-judge', 'judge of probate']],
+]);
+
+function pickOne(
+  offices: readonly ContestOffice[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const live = offices.filter((office) => !office.placeholder);
+  const [only] = live;
+  if (live.length === 1 && only !== undefined) return only.slug;
+  const dated = live.filter((office) =>
+    parse.elections.some(
+      (election) => election.officeSlug === office.slug && election.date === row.election_date,
+    ),
+  );
+  const [first] = dated;
+  return dated.length === 1 && first !== undefined ? first.slug : null;
+}
+
+/** Normalised contest heading with leading non-partisan marker and trailing term-length qualifiers removed. */
+function cleanRiContest(officeText: string): string {
+  return normaliseOfficeText(officeText)
+    .replace(/^non[- ]?partisan /u, '')
+    .replace(
+      /(?:\s*\((?:unexpired|full|\d+[- ]year)(?:\s+term)?\)|\s+(?:unexpired|full|\d+[- ]year)\s+term)$/u,
+      '',
+    )
+    .trim();
+}
+
+/** Fold a Rhode Island municipality name for comparison (`City of Warwick`, `Warwick city` -> `warwick`). */
+function placeBase(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/^(?:city|town) of /u, '')
+    .replace(/\s+(?:city|town)$/u, '')
+    .trim();
+}
+
+/**
+ * Resolve one RI city or town jurisdiction matching `rawPlace`. When `row.jurisdiction_text` is
+ * present (the precincts' reporting town), require it to agree with `rawPlace` so a mislabelled
+ * ballot title (e.g. "Warwick" on West Warwick precincts) is never placed on the wrong town.
+ */
+function riMunicipality(
+  rawPlace: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+  allowedKinds: readonly ('city' | 'township')[] = ['city', 'township'],
+): ContestJurisdiction | null {
+  const wanted = placeBase(rawPlace);
+  if (wanted === '') return null;
+  if (row.jurisdiction_text !== null && placeBase(row.jurisdiction_text) !== wanted) {
+    return null;
+  }
+  const matches = parse.jurisdictions.filter(
+    (j) =>
+      (j.kind === 'city' || j.kind === 'township') &&
+      allowedKinds.includes(j.kind) &&
+      placeBase(j.name) === wanted,
+  );
+  return matches.length === 1 ? (matches[0] ?? null) : null;
+}
+
+/** Resolve one RI school district matching `rawPlace`, checking agreement with single-town precincts. */
+function riSchoolDistrict(
+  rawPlace: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const strip = (value: string) =>
+    placeBase(value)
+      .replace(/\s+(?:regional |public )?school (?:district|committee|department)$/u, '')
+      .trim();
+  const wanted = strip(rawPlace);
+  if (wanted === '') return null;
+  if (row.jurisdiction_text !== null && strip(row.jurisdiction_text) !== wanted) {
+    return null;
+  }
+  const matches = parse.jurisdictions.filter(
+    (j) => j.kind === 'school_district' && strip(j.name) === wanted,
+  );
+  return matches.length === 1 ? (matches[0] ?? null) : null;
+}
+
+function resolveMunicipal(text: string, row: AllowedFilingRow, parse: ParseContext): string | null {
+  // Party committee contests are never municipal offices.
+  if (/\bcommittee\b/u.test(text) && !/\b(?:school|fire) committee\b/u.test(text)) return null;
+
+  // Mayor: `Mayor City of Warwick`, `Mayor Town of Cumberland`, `Mayor Providence`.
+  const mayor = /^mayor (?:(?:city|town) of )?(?<place>[a-z][a-z ]+)$/u.exec(text);
+  if (mayor?.groups?.['place'] !== undefined) {
+    const unit = riMunicipality(mayor.groups['place'], row, parse);
+    if (unit === null) return null;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'mayor' &&
+          normaliseOfficeText(o.title) === `mayor, ${normaliseOfficeText(unit.name)}`,
+      ),
+      row,
+      parse,
+    );
+  }
+
+  // Council by ward or district, in either order:
+  // `Council Ward 8 Warwick`, `City Council Ward 1 Providence`, `Town Council District 2 Cumberland`,
+  // `City Council Central Falls Ward 1`, `Town Council Coventry District 3`.
+  const councilSeatBefore =
+    /^(?:(?<kind>city|town) )?council (?<label>ward|district) 0*(?<num>\d{1,2}) (?:(?:city|town) of )?(?<place>[a-z][a-z ]+)$/u.exec(
+      text,
+    );
+  const councilSeatAfter =
+    /^(?:(?<kind>city|town) )?council (?:(?:city|town) of )?(?<place>[a-z][a-z ]+?) (?<label>ward|district) 0*(?<num>\d{1,2})$/u.exec(
+      text,
+    );
+  const seatMatch = councilSeatBefore ?? councilSeatAfter;
+  if (seatMatch !== null) {
+    const kindWord = seatMatch.groups?.['kind'] ?? '';
+    const allowedKinds: readonly ('city' | 'township')[] =
+      kindWord === 'city' ? ['city'] : kindWord === 'town' ? ['township'] : ['city', 'township'];
+    const unit = riMunicipality(seatMatch.groups?.['place'] ?? '', row, parse, allowedKinds);
+    if (unit === null) return null;
+    const expectedType = unit.kind === 'city' ? 'city-council' : 'township-board';
+    const label = seatMatch.groups?.['label'] ?? '';
+    const num = String(Number(seatMatch.groups?.['num'] ?? '0'));
+    const prefix = unit.kind === 'city' ? 'city council member' : 'town council member';
+    const expectedTitle = `${prefix}, ${normaliseOfficeText(unit.name)}, ${label} ${num}`;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === expectedType &&
+          normaliseOfficeText(o.title) === expectedTitle,
+      ),
+      row,
+      parse,
+    );
+  }
+
+  // Council at large: `City Council At-Large Cranston`, `Council-At-Large City of Newport`,
+  // `Town Council At Large Town of Coventry`.
+  const councilAtLarge =
+    /^(?:(?<kind>city|town) )?council[- ]at[- ]large (?:(?:city|town) of )?(?<place>[a-z][a-z ]+)$/u.exec(
+      text,
+    ) ??
+    /^(?:(?<kind>city|town) )?council (?:(?:city|town) of )?(?<place>[a-z][a-z ]+?) at[- ]large$/u.exec(
+      text,
+    );
+  if (councilAtLarge !== null) {
+    const kindWord = councilAtLarge.groups?.['kind'] ?? '';
+    const allowedKinds: readonly ('city' | 'township')[] =
+      kindWord === 'city' ? ['city'] : kindWord === 'town' ? ['township'] : ['city', 'township'];
+    const unit = riMunicipality(councilAtLarge.groups?.['place'] ?? '', row, parse, allowedKinds);
+    if (unit === null) return null;
+    const expectedType = unit.kind === 'city' ? 'city-council' : 'township-board';
+    const prefix =
+      unit.kind === 'city' ? 'city council member at large' : 'town council member at large';
+    const expectedTitle = `${prefix}, ${normaliseOfficeText(unit.name)}`;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === expectedType &&
+          normaliseOfficeText(o.title) === expectedTitle,
+      ),
+      row,
+      parse,
+    );
+  }
+
+  // Whole-municipality at-large council (e.g. Woonsocket City Council, Barrington Town Council,
+  // New Shoreham Town Council).
+  const wholeCouncil =
+    /^(?<kind>city|town) council (?:(?:city|town) of )?(?<place>[a-z][a-z ]+)$/u.exec(text);
+  if (wholeCouncil !== null) {
+    const isCity = wholeCouncil.groups?.['kind'] === 'city';
+    const unit = riMunicipality(
+      wholeCouncil.groups?.['place'] ?? '',
+      row,
+      parse,
+      isCity ? ['city'] : ['township'],
+    );
+    if (unit === null) return null;
+    const expectedType = isCity ? 'city-council' : 'township-board';
+    const prefix = isCity ? 'city council member' : 'town council member';
+    const expectedTitle = `${prefix}, ${normaliseOfficeText(unit.name)}`;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === expectedType &&
+          normaliseOfficeText(o.title) === expectedTitle,
+      ),
+      row,
+      parse,
+    );
+  }
+
+  // Fire Committee (e.g. Cumberland Fire Committee by district or at large).
+  const fire =
+    /^fire committee (?:(?<atlarge>at[- ]large) |district 0*(?<num>\d{1,2}) )?(?:town of )?(?<place>[a-z][a-z ]+?)(?: (?<atlarge2>at[- ]large)| district 0*(?<num2>\d{1,2}))?$/u.exec(
+      text,
+    );
+  if (fire !== null) {
+    const unit = riMunicipality(fire.groups?.['place'] ?? '', row, parse, ['township']);
+    if (unit === null) return null;
+    const num = fire.groups?.['num'] ?? fire.groups?.['num2'] ?? '';
+    const isAtLarge = (fire.groups?.['atlarge'] ?? fire.groups?.['atlarge2'] ?? '') !== '';
+    const expectedTitle =
+      num !== ''
+        ? `fire committee member, ${normaliseOfficeText(unit.name)}, district ${String(Number(num))}`
+        : isAtLarge
+          ? `fire committee member at large, ${normaliseOfficeText(unit.name)}`
+          : `fire committee member, ${normaliseOfficeText(unit.name)}`;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'township-officer' &&
+          normaliseOfficeText(o.title) === expectedTitle,
+      ),
+      row,
+      parse,
+    );
+  }
+
+  // School Committee / School Board (e.g. Providence School Board Region 1..5, Newport School Committee).
+  const school =
+    /^school (?:committee|board) (?:(?<label>ward|district|region) 0*(?<num>\d{1,2}) |(?<atlarge>at[- ]large) )?(?:(?:city|town) of )?(?<place>[a-z][a-z ]+?)(?: (?<label2>ward|district|region) 0*(?<num2>\d{1,2})| (?<atlarge2>at[- ]large))?$/u.exec(
+      text,
+    );
+  if (school !== null) {
+    const unit = riSchoolDistrict(school.groups?.['place'] ?? '', row, parse);
+    if (unit === null) return null;
+    const candidates = parse.offices.filter(
+      (o) => !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'school-board',
+    );
+    const label = school.groups?.['label'] ?? school.groups?.['label2'] ?? '';
+    const num = school.groups?.['num'] ?? school.groups?.['num2'] ?? '';
+    if (label !== '' && num !== '') {
+      const suffix = `${label} ${String(Number(num))}`;
+      return pickOne(
+        candidates.filter((o) => normaliseOfficeText(o.title).endsWith(suffix)),
+        row,
+        parse,
+      );
+    }
+    const isAtLarge = (school.groups?.['atlarge'] ?? school.groups?.['atlarge2'] ?? '') !== '';
+    if (isAtLarge && candidates.length > 1) {
+      return pickOne(
+        candidates.filter((o) => /\bat[- ]large\b/iu.test(normaliseOfficeText(o.title))),
+        row,
+        parse,
+      );
+    }
+    return pickOne(candidates, row, parse);
+  }
+
+  // Named town officers, wardens, and probate judges.
+  for (const [rolePrefix, [officeTypeId, canonicalTitle]] of RI_TOWN_OFFICERS) {
+    if (!text.startsWith(`${rolePrefix} `)) continue;
+    const rest = text.slice(rolePrefix.length + 1).trim();
+    const unit = riMunicipality(rest, row, parse, ['township']);
+    if (unit === null) return null;
+    const expectedTitle = `${canonicalTitle}, ${normaliseOfficeText(unit.name)}`;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === officeTypeId &&
+          normaliseOfficeText(o.title) === expectedTitle,
+      ),
+      row,
+      parse,
+    );
+  }
+
+  return null;
+}
+
+/** Federal, statewide executive, post-2021 General Assembly, municipal, and school contests of `ri-boe-results`. */
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  if (parse.state !== 'RI') return null;
+  const text = cleanRiContest(row.office_text);
+  if (text === '') return null;
+  if (
+    text === 'senator in congress' ||
+    text === 'united states senator' ||
+    text === 'u.s. senator'
+  ) {
+    const seats = parse.offices.filter(
+      (o) => !o.placeholder && o.jurisdictionKey === RI_STATE_KEY && o.officeTypeId === 'us-senate',
+    );
+    return pickOne(seats, row, parse) ?? senateSeatOfYear(row, parse);
+  }
+  const cd = /^(?:representative in congress|u\.? ?s\.? representative),? district ([12])$/u.exec(
+    text,
+  );
+  if (cd?.[1] !== undefined) {
+    if (row.election_date < '2022-01-01') return null;
+    const districtKey = `tiger:cd:440${cd[1]}`;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === RI_STATE_KEY &&
+          o.officeTypeId === 'us-house' &&
+          o.districtKey === districtKey &&
+          o.seats === 1,
+      ),
+      row,
+      parse,
+    );
+  }
+  const sw = RI_STATEWIDE.get(text);
+  if (sw !== undefined) {
+    const [officeTypeId, title] = sw;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === RI_STATE_KEY &&
+          o.officeTypeId === officeTypeId &&
+          o.seats === 1 &&
+          normaliseOfficeText(o.title) === title,
+      ),
+      row,
+      parse,
+    );
+  }
+  const leg =
+    /^(?<role>representative in general assembly|senator in general assembly|state representative|state senator),? district 0*(?<num>[1-9]\d?)$/u.exec(
+      text,
+    );
+  if (leg !== null) {
+    if (row.election_date < '2022-01-01') return null;
+    const house = (leg.groups?.['role'] ?? '').includes('representative');
+    const num = Number(leg.groups?.['num'] ?? '0');
+    if (num < 1 || num > (house ? 75 : 38)) return null;
+    const officeTypeId = house ? 'state-house' : 'state-senate';
+    const districtKey = `${house ? 'tiger:sldl:44' : 'tiger:sldu:44'}${String(num).padStart(3, '0')}`;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === RI_STATE_KEY &&
+          o.officeTypeId === officeTypeId &&
+          o.districtKey === districtKey &&
+          o.seats === 1,
+      ),
+      row,
+      parse,
+    );
+  }
+  return resolveMunicipal(text, row, parse);
+}
 
 export function resolveRiGeneral(
   tally: ContestTally,

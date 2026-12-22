@@ -234,6 +234,15 @@ const WRITE_IN = statute(
   '(2) The declaration of intent for write-in candidates for federal, state, or legislative district offices shall be filed with the secretary of state no later than 5:00 p.m. on the eleventh Friday before the primary election.',
   CH113_FROM,
 );
+const WRITE_IN_FEE = statute(
+  '34-702(2)',
+  '(2) Candidates who are required to file with the secretary of state shall pay the filing fee required for that office no later than the deadline for filing a declaration of intent pursuant to section 34-702A, Idaho Code, or shall file a petition pursuant to section 34-626, Idaho Code.',
+  CH113_FROM,
+);
+const NO_PETITION = statute(
+  '34-626',
+  'In lieu of paying the filing fee, candidates may qualify for the offices mentioned in section 34-604 through section 34-623, Idaho Code, by filing a declaration of candidacy and a nominating petition.',
+);
 const WRITE_IN_DAYS = 74;
 
 /**
@@ -448,7 +457,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: fee(rules),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, NO_PETITION),
     alternatives: inLieu(rules),
     whereToFile: computed('the Secretary of State', WHERE_TO_FILE),
     withdrawalDeadline: withdrawal(ctx),
@@ -490,6 +499,7 @@ function writeIn(ctx: FilingContext): readonly TrackOut[] {
   if (ctx.contest.date < CH113_FROM) {
     return [];
   }
+  const rules = officeRules(ctx.office);
   const primary = idPrimaryDay(yearOf(ctx.contest.date));
   return [
     {
@@ -499,11 +509,11 @@ function writeIn(ctx: FilingContext): readonly TrackOut[] {
       closesTime: computed('17:00', WRITE_IN),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
-      signatures: null,
-      alternatives: [],
+      fee: fee(rules),
+      signatures: computed({ kind: 'none' }, WRITE_IN_FEE),
+      alternatives: inLieu(rules),
       whereToFile: computed('the Secretary of State', WRITE_IN),
-      withdrawalDeadline: null,
+      withdrawalDeadline: withdrawal(ctx),
     },
   ];
 }

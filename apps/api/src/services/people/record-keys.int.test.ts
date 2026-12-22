@@ -96,6 +96,48 @@ describe('personFunding', () => {
       cycle: 2026,
     });
   });
+
+  const LOCALS: RecordContext = {
+    ...ON,
+    moneyScopes: new Map([
+      ['federal', { loadedCycles: [2024, 2026], topicLinesLive: false }],
+      ['ZZ', { loadedCycles: [2024], topicLinesLive: false }],
+      ['WA-SEA', { loadedCycles: [2025], topicLinesLive: false }],
+    ]),
+  };
+
+  /** A covered period of a state or local scope. */
+  async function coveredScopeCycle(
+    ref: { id: string; sourceKey: string },
+    scope: string,
+    cycle: number,
+  ): Promise<void> {
+    await insertMoneyPersonCycle(testApp.deps.db, {
+      person: ref,
+      scope,
+      cycle,
+      windowFirstCycle: cycle,
+      windowFrom: `${String(cycle - 1)}-01-01`,
+      windowTo: `${String(cycle)}-12-31`,
+      coverage: 'covered',
+      campaignReportFiled: true,
+      candidateIdsChecked: true,
+    });
+  }
+
+  it('a person with a state and a local scope carries the state default period', async () => {
+    const { row, ref } = await person();
+    // WA-SEA sorts before ZZ by code; the state scope is still the default.
+    await coveredScopeCycle(ref, 'WA-SEA', 2025);
+    await coveredScopeCycle(ref, 'ZZ', 2024);
+    expect(await personFunding(testApp.deps.db, LOCALS, row.id)).toEqual({ cycle: 2024 });
+  });
+
+  it('a person with only a local scope carries its default period', async () => {
+    const { row, ref } = await person();
+    await coveredScopeCycle(ref, 'WA-SEA', 2025);
+    expect(await personFunding(testApp.deps.db, LOCALS, row.id)).toEqual({ cycle: 2025 });
+  });
 });
 
 // PersonDetail.record: the person's coverage, and the counts of a directed body after holds.

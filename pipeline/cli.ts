@@ -87,13 +87,26 @@ import {
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
 import { forecastReport, runForecast } from './extract/forecast.ts';
+import {
+  FIELD_REPORT_STATUSES,
+  FieldReportStateError,
+  runFieldReports,
+} from './extract/field-reports.ts';
+import type { FieldReportRunResult } from './extract/field-reports.ts';
 import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type { PipelineEnv } from './env.ts';
 import { parseArgs, UsageError } from './lib/args.ts';
 import type { ParsedArgs } from './lib/args.ts';
-import { bucketKeys, createDataBucket, dataBucketConfig } from './lib/bucket.ts';
+import {
+  BucketDeleteError,
+  BucketJsonError,
+  BucketMissingError,
+  bucketKeys,
+  createDataBucket,
+  dataBucketConfig,
+} from './lib/bucket.ts';
 import type { DataBucket } from './lib/bucket.ts';
 import {
   hasMarker,
@@ -3033,6 +3046,55 @@ const secondPassCommand: Command = {
       throw error;
     }
     for (const line of secondPassLines(result)) {
+      console.log(line);
+    }
+    return 0;
+  },
+};
+
+const FIELD_REPORTS_USAGE = 'field-reports [--dry-run]';
+
+/** What `field-reports` prints: one line per status with its count, in the statuses' order. */
+function fieldReportsLines(result: FieldReportRunResult): string[] {
+  return FIELD_REPORT_STATUSES.map((status) => `${status} ${String(result.byStatus[status])}`);
+}
+
+/**
+ * `field-reports` (PIPE-field-report-loop): reads the worker's new exports, applies the host rule,
+ * fetches admitted links through PIPE-fetch, queues their pass A entries and turns findings into
+ * evidence. Prints the counts per status; exit 1 when the state file is invalid or the bucket
+ * fails, 2 on a usage error.
+ */
+const fieldReportsCommand: Command = {
+  name: 'field-reports',
+  usage: FIELD_REPORTS_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || args.states !== null) {
+      console.error(`usage: pnpm run pipeline ${FIELD_REPORTS_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    let result: FieldReportRunResult;
+    try {
+      result = await runFieldReports(ctx, { dryRun: args.dryRun });
+    } catch (error) {
+      if (
+        error instanceof FieldReportStateError ||
+        error instanceof BucketJsonError ||
+        error instanceof BucketMissingError ||
+        error instanceof BucketDeleteError
+      ) {
+        // The error's class and the object's key: never a value.
+        const key = 'objectKey' in error ? ` ${error.objectKey}` : '';
+        console.error(`field-reports: ${error.name}${key}`);
+        return 1;
+      }
+      throw error;
+    }
+    for (const line of fieldReportsLines(result)) {
       console.log(line);
     }
     return 0;
@@ -6176,6 +6238,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     templatesRegroundCommand,
     localCyclesCommand,
     secondPassCommand,
+    fieldReportsCommand,
     legistarDiscoverCommand(),
     ownerSavesLoadCommand,
     ownerSavesListCommand,
@@ -6200,6 +6263,7 @@ const MONEY_BUNDLE_USAGE =
   'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--form-recovery backfill] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
+// `<ST>` is a state code or a local scope `<ST>-<LOCAL>` (money-state reads either).
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
 const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
 const MONEY_STATE_DUE_USAGE = 'money-state-due --days <n>';
@@ -6276,7 +6340,10 @@ function folderFlag(args: ParsedArgs, name: string): string | null | undefined {
   return isAbsolute(value) ? value : resolve(repoRoot(), value);
 }
 
-/** The `--state` of `money-state`: `all` or one two-letter code; undefined when absent or not valid. */
+/**
+ * The `--state` of `money-state`: `all`, one two-letter code or one local scope `<ST>-<LOCAL>`;
+ * undefined when absent or not valid.
+ */
 function moneyStateScope(args: ParsedArgs): string | undefined {
   if (args.states === 'all') {
     return 'all';
@@ -6285,7 +6352,39 @@ function moneyStateScope(args: ParsedArgs): string | undefined {
     return undefined;
   }
   const [state] = args.states;
-  return state !== undefined && /^[A-Z]{2}$/.test(state) ? state : undefined;
+  return state !== undefined && /^[A-Z]{2}(-[A-Z0-9]{2,8})?$/.test(state) ? state : undefined;
+}
+
+/** A local money scope `<ST>-<LOCAL>`, which `money-state --state` takes beside a state code. */
+const LOCAL_MONEY_SCOPE = /^[A-Z]{2}-[A-Z0-9]{2,8}$/;
+
+/**
+ * `money-state`'s `--state` when it names a local scope, taken out before the arguments are read
+ * (the shared reader takes state codes only) and handed on as the one state; every other command
+ * line is returned as it is.
+ */
+function takeLocalMoneyScope(argv: readonly string[]): { argv: string[]; scope: string | null } {
+  if (argv[0] !== 'money-state') {
+    return { argv: [...argv], scope: null };
+  }
+  const rest: string[] = [];
+  let scope: string | null = null;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i] ?? '';
+    const next = argv[i + 1];
+    if (scope === null && arg === '--state' && next !== undefined && LOCAL_MONEY_SCOPE.test(next)) {
+      scope = next;
+      i += 1;
+      continue;
+    }
+    const value = arg.startsWith('--state=') ? arg.slice('--state='.length) : null;
+    if (scope === null && value !== null && LOCAL_MONEY_SCOPE.test(value)) {
+      scope = value;
+      continue;
+    }
+    rest.push(arg);
+  }
+  return { argv: rest, scope };
 }
 
 /**
@@ -7158,7 +7257,14 @@ export async function main(
   }
   let args: ParsedArgs;
   try {
-    args = parseArgs(replayState.argv);
+    const localScope = takeLocalMoneyScope(replayState.argv);
+    args = parseArgs(localScope.argv);
+    if (localScope.scope !== null) {
+      if (args.states !== null) {
+        throw new UsageError('--state is given twice');
+      }
+      args = { ...args, states: [localScope.scope] };
+    }
     if (replayState.state !== null) {
       // `filings replay` reads its one `--state` itself (any two-letter archive folder).
       args = { ...args, flags: new Map([...args.flags, ['state', replayState.state]]) };

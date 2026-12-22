@@ -10,6 +10,9 @@
 // requested only for the run's in-memory count of distinct payees, and its description only for the
 // run's purpose lookup. It never requests an address, phone or email, and never stores a response:
 // every request is streamed through the fetcher and parsed in memory (INV-75, INV-86).
+// It lists the statewide campaigns of `kv7h-kjye` beside the legislative ones, and the local
+// candidates' campaigns (city, county, school, port, fire, hospital, utility, park, water and court
+// offices) with the jurisdiction each office belongs to, so the WA scope covers its local offices.
 import type { Readable } from 'node:stream';
 import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import { loadSources } from '../../lib/data-files.ts';
@@ -118,7 +121,31 @@ export const FILER_SELECT = [
   'count(id) AS row_count',
 ] as const;
 const FILER_GROUP = 'committee_id,filer_id,filer_name,office,legislative_district,election_year';
-const FILER_WHERE_COLUMNS = ['type', 'office', 'election_year'] as const;
+const FILER_WHERE_COLUMNS = ['type', 'office', 'election_year', 'jurisdiction_type'] as const;
+
+/**
+ * A local campaign's position (`CITY COUNCIL MEMBER, POSITION 3`): grouped by and read only when
+ * the dataset's recorded field list names the column, like the classifier's text columns.
+ */
+export const WA_POSITION_COLUMN = 'position';
+
+/** The local filer query's group columns: the jurisdiction, and the position where it is read. */
+export function localFilerGroup(position: string | null): string[] {
+  return [
+    'committee_id',
+    'filer_id',
+    'filer_name',
+    'office',
+    'jurisdiction',
+    ...(position === null ? [] : [position]),
+    'election_year',
+  ];
+}
+
+/** The local filer query's select list (one row per campaign group). */
+export function localFilerSelect(position: string | null): string[] {
+  return [...localFilerGroup(position), 'count(id) AS row_count'];
+}
 
 /** The named organisational query. */
 export const ORG_SELECT = [
@@ -238,7 +265,13 @@ function columnOf(item: string): string {
 export const WA_PDC_COLUMNS: Readonly<Record<WaDatasetId, readonly string[]>> = {
   [CONTRIBUTIONS_ID]: [
     ...new Set(
-      [...FILER_SELECT, ...FILER_WHERE_COLUMNS, ...ORG_SELECT, ...SUM_SELECT].map(columnOf),
+      [
+        ...FILER_SELECT,
+        ...localFilerSelect(null),
+        ...FILER_WHERE_COLUMNS,
+        ...ORG_SELECT,
+        ...SUM_SELECT,
+      ].map(columnOf),
     ),
   ],
   [IE_ID]: [...new Set([...IE_SELECT, ...IE_WHERE_COLUMNS].map(columnOf))],
@@ -292,6 +325,213 @@ const CHAMBERS: Readonly<Record<string, Chamber>> = {
   'STATE REPRESENTATIVE': 'house',
   'STATE SENATOR': 'senate',
 };
+
+/**
+ * The statewide offices PDC files, by the `office` value its candidates' rows carry (as the
+ * capture's `offices.json` shows them), and the office type each names
+ * (STATE_SCOPE_STATEWIDE_TYPES).
+ */
+export const WA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  GOVERNOR: 'governor',
+  'LIEUTENANT GOVERNOR': 'statewide-executive-other',
+  'SECRETARY OF STATE': 'secretary-of-state',
+  'STATE TREASURER': 'state-treasurer',
+  'STATE AUDITOR': 'statewide-executive-other',
+  'ATTORNEY GENERAL': 'attorney-general',
+  'PUBLIC LANDS COMMISSIONER': 'oil-gas-land-commission',
+  'SUPERINTENDENT OF PUBLIC INSTRUCTION': 'state-education-board',
+  'INSURANCE COMMISSIONER': 'insurance-commissioner',
+  'STATE SUPREME COURT JUSTICE': 'state-appellate-judge',
+  'APPEALS COURT JUDGE': 'state-appellate-judge',
+};
+
+/** The `office` values of the filer query: both chambers and every statewide office. */
+export const WA_FILER_OFFICES: readonly string[] = [
+  ...Object.keys(CHAMBERS),
+  ...Object.keys(WA_STATEWIDE_OFFICES),
+];
+
+/**
+ * The filer query is sent once per group: data.wa.gov answers the grouped query over every office
+ * at once too slowly for the fetcher's headers timeout, and each group alone quickly.
+ */
+export const WA_FILER_OFFICE_GROUPS: readonly (readonly string[])[] = [
+  Object.keys(CHAMBERS),
+  Object.keys(WA_STATEWIDE_OFFICES),
+];
+
+/** The filer query's condition: candidates' campaigns of the listed offices since the floor (D-1024). */
+export function waFilerWhere(offices: readonly string[] = WA_FILER_OFFICES): string {
+  return `type='Candidate' AND office in(${offices.map((office) => `'${office}'`).join(',')}) AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`;
+}
+
+/**
+ * The local offices PDC files, by the `office` value its candidates' rows carry (as the capture's
+ * `local-offices.json` shows them), and the office type each names: the type Washington's
+ * B-offices give the same office, so a filer and a holder of one office compare equal. Null marks a
+ * local office no office type covers: its campaigns are read, counted and not listed.
+ */
+export const WA_LOCAL_OFFICES: Readonly<Record<string, string | null>> = {
+  'CITY ATTORNEY': 'city-officer',
+  'CITY COUNCIL MEMBER': 'city-council',
+  'CITY COUNCIL PRESIDENT': 'city-council',
+  'CIVIL SERVICE BOARD MEMBER': null,
+  'COMMUNITY COUNCIL MEMBER': null,
+  'COUNTY ASSESSOR': 'county-assessor',
+  'COUNTY ASSESSOR-TREASURER': null,
+  'COUNTY AUDITOR': 'county-row-other',
+  'COUNTY CHARTER REVIEW COMMISSIONER': null,
+  'COUNTY CLERK': 'county-clerk',
+  'COUNTY COMMISSIONER': 'county-commission',
+  'COUNTY CORONER': 'county-row-other',
+  'COUNTY COUNCIL MEMBER': 'county-commission',
+  'COUNTY DIR OF COMM DEV': 'county-row-other',
+  'COUNTY DIR OF ELECTIONS': 'county-clerk',
+  'COUNTY EXECUTIVE': 'county-executive',
+  'COUNTY PROSECUTOR': 'district-attorney',
+  'COUNTY SHERIFF': 'sheriff',
+  'COUNTY TREASURER': 'county-treasurer',
+  'DISTRICT COURT JUDGE': 'trial-judge',
+  'FIRE COMMISSIONER': 'fire-district-board',
+  'HOSPITAL COMMISSIONER': 'special-district-other',
+  MAYOR: 'mayor',
+  'MUNICIPAL COURT JUDGE': 'trial-judge',
+  'PARK & RECREATION COMMISSIONER': 'special-district-other',
+  'PORT COMMISSIONER': 'special-district-other',
+  'PUBLIC UTILITY COMMISSIONER': 'public-power-board',
+  'SCHOOL DIRECTOR': 'school-board',
+  'SUPERIOR COURT JUDGE': 'trial-judge',
+  'WATER & SEWER COMMISSIONER': 'water-district-board',
+};
+
+/** The `jurisdiction_type` values of the local candidates' campaigns. */
+export const WA_LOCAL_JURISDICTION_TYPES: readonly string[] = ['Local', 'Judicial'];
+
+/** True for a city's office: the city offices are the first local filer group. */
+function isCityOffice(office: string): boolean {
+  return office.startsWith('CITY ') || office === 'MAYOR' || office === 'COMMUNITY COUNCIL MEMBER';
+}
+
+/**
+ * The local filer query is sent once per group, as the state groups are: the city offices, the
+ * county offices, then the district and court offices.
+ */
+export const WA_LOCAL_FILER_OFFICE_GROUPS: readonly (readonly string[])[] = [
+  Object.keys(WA_LOCAL_OFFICES).filter(isCityOffice),
+  Object.keys(WA_LOCAL_OFFICES).filter((office) => office.startsWith('COUNTY ')),
+  Object.keys(WA_LOCAL_OFFICES).filter(
+    (office) => !isCityOffice(office) && !office.startsWith('COUNTY '),
+  ),
+];
+
+/** The local filer query's condition: local candidates' campaigns of the listed offices since the floor. */
+export function waLocalFilerWhere(offices: readonly string[]): string {
+  const types = WA_LOCAL_JURISDICTION_TYPES.map((type) => `'${type}'`).join(',');
+  const list = offices.map((office) => `'${office.replace(/'/gu, "''")}'`).join(',');
+  return `type='Candidate' AND jurisdiction_type in(${types}) AND office in(${list}) AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`;
+}
+
+/** The spending dataset's office types of the campaigns the adapter lists. */
+export const WA_IE_OFFICE_TYPES: readonly string[] = [
+  'Legislative',
+  'Statewide',
+  'Judicial',
+  'Local',
+];
+
+/** PDC's abbreviations in a jurisdiction's name, as whole words, and the words they stand for. */
+const JURISDICTION_WORDS: Readonly<Record<string, string>> = {
+  CO: 'COUNTY',
+  DIST: 'DISTRICT',
+  PROT: 'PROTECTION',
+  METRO: 'METROPOLITAN',
+  ISL: 'ISLAND',
+  REG: 'REGIONAL',
+  PK: 'PARK',
+  MT: 'MOUNT',
+  WA: 'WASHINGTON',
+  HOSP: 'HOSPITAL',
+};
+
+/** Words PDC adds to a jurisdiction's name that its B-jurisdictions name does not carry. */
+const JURISDICTION_EXTRA_WORDS: ReadonlySet<string> = new Set(['CONSOL']);
+
+/**
+ * A school district's own words at the end of a PDC name and its number (`SD 405`, `SD 100-C`,
+ * `SD NO 201`, `SD J250-185`, `SCHOOL DIST 001`): a school district's name carries no number among
+ * Washington's B-jurisdictions.
+ */
+const SCHOOL_DISTRICT_TAIL =
+  /\s(?:SD|SCHOOL DIST|SCHOOL DISTRICT)(?:\s+NO\.?)?(?:\s+[A-Z]?[0-9][0-9A-Z/-]*)?$/u;
+
+/** A public hospital district's name, with any place PDC writes after its number. */
+const HOSPITAL_DISTRICT = /^(.*?)\s*(?:PUBLIC\s+)?HOSPITAL DISTRICT(?:\s+([0-9]+))?(?:\s+.*)?$/u;
+
+/**
+ * A PDC jurisdiction as the name the run resolves among Washington's B-jurisdictions: `CITY OF
+ * AUBURN *` reads `CITY OF AUBURN`, `KING CO` `KING COUNTY`, `BELLEVUE SD 405` `BELLEVUE SCHOOL
+ * DISTRICT`, `BENTON FIRE PROT DIST 04` `BENTON COUNTY FIRE PROTECTION DISTRICT 4`, `KING CO HOSP
+ * DIST 1 VALLEY` `KING COUNTY PUBLIC HOSPITAL DISTRICT 1`, `METROPOLITAN PARK DIST TACOMA` `TACOMA
+ * METROPOLITAN PARK DISTRICT`, and a court's name its county's or city's (`KING CO SUPERIOR COURT`
+ * `KING COUNTY`). Null for an empty text. The run matches the result exactly and uniquely, so a
+ * name this does not mend resolves to nothing.
+ */
+export function waJurisdictionName(jurisdictionText: string | null): string | null {
+  if (jurisdictionText === null) {
+    return null;
+  }
+  let name = ` ${jurisdictionText
+    .toUpperCase()
+    .replace(/[*,]/gu, ' ')
+    .replace(/&/gu, ' AND ')
+    .replace(/\s+/gu, ' ')
+    .trim()}`;
+  name = name.replace(SCHOOL_DISTRICT_TAIL, ' SCHOOL DISTRICT');
+  // A court: the county or city it sits in.
+  name = name.replace(/\s+(?:SUPERIOR|DISTRICT|MUNICIPAL)\s+COURT$/u, '');
+  name = name
+    .split(' ')
+    .filter((word) => word !== '' && !JURISDICTION_EXTRA_WORDS.has(word))
+    .map((word) =>
+      Object.hasOwn(JURISDICTION_WORDS, word)
+        ? (JURISDICTION_WORDS[word] ?? word)
+        : /^[0-9]+$/u.test(word)
+          ? String(Number(word))
+          : word,
+    )
+    .join(' ');
+  const hospital = HOSPITAL_DISTRICT.exec(name);
+  if (hospital !== null) {
+    const number = hospital[2] === undefined ? '' : ` ${hospital[2]}`;
+    name = `${hospital[1] ?? ''} PUBLIC HOSPITAL DISTRICT${number}`.trim();
+  }
+  // A metropolitan park district named after its place.
+  const park = /^METROPOLITAN PARK DISTRICT (.+)$/u.exec(name);
+  if (park !== null) {
+    name = `${park[1] ?? ''} METROPOLITAN PARK DISTRICT`;
+  }
+  return name === '' ? null : name;
+}
+
+/** A seat word a PDC position names, and the value after it. */
+const POSITION_SEAT = /\b(POSITION|POS|DISTRICT|DIST|WARD|SEAT)\b\.?\s*(?:NO\.?\s*)?([A-Z0-9]+)?/gu;
+
+/**
+ * A local campaign's seat as the run compares it: the one seat its position names
+ * (`CITY COUNCIL MEMBER, POSITION 3` reads `POSITION 3`); null when the position names none, names
+ * no value, or names two seats (`District 1, Position 1`), so the run then compares no seat.
+ */
+export function waPositionSeat(position: string | null): string | null {
+  if (position === null) {
+    return null;
+  }
+  const seats = [...position.toUpperCase().matchAll(POSITION_SEAT)];
+  if (seats.length !== 1) {
+    return null;
+  }
+  const [, word, value] = seats[0] ?? [];
+  return word === undefined || value === undefined ? null : `${word} ${value}`;
+}
 
 const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   'Business|Organization': 'organisation',
@@ -370,12 +610,43 @@ export const WA_PURPOSE_CLASSES: Readonly<Record<string, SpendingPurpose>> = {
   'Transfer to state general fund': 'not_categorised',
 };
 
+/** The local office a filer's office and jurisdiction texts name; null for any other office. */
+export function waLocalOfficeOf(
+  officeText: string | null,
+  jurisdictionText: string | null,
+): { officeTypeId: string; jurisdictionName: string; district: string | null } | null {
+  if (officeText === null) {
+    return null;
+  }
+  const office = officeText.trim().toUpperCase();
+  const type = Object.hasOwn(WA_LOCAL_OFFICES, office) ? (WA_LOCAL_OFFICES[office] ?? null) : null;
+  const jurisdictionName = waJurisdictionName(jurisdictionText);
+  return type === null || jurisdictionName === null
+    ? null
+    : { officeTypeId: type, jurisdictionName, district: null };
+}
+
+/** True for an office text of a local office, covered by a type or not. */
+function isLocalOffice(officeText: string | null): boolean {
+  return officeText !== null && Object.hasOwn(WA_LOCAL_OFFICES, officeText.trim().toUpperCase());
+}
+
 export const waPdcProfile: StateAdapterProfile = {
   classes: CLASSES,
-  tiers: ['chamber_district_family'],
+  tiers: ['chamber_district_family', 'office_full_name'],
   chamberOf(officeText) {
     return officeText === null ? null : (CHAMBERS[officeText.trim().toUpperCase()] ?? null);
   },
+  statewideOfficeOf(officeText) {
+    if (officeText === null) {
+      return null;
+    }
+    const office = officeText.trim().toUpperCase();
+    return Object.hasOwn(WA_STATEWIDE_OFFICES, office)
+      ? (WA_STATEWIDE_OFFICES[office] ?? null)
+      : null;
+  },
+  localOfficeOf: waLocalOfficeOf,
   termYears: null,
   duplicateRule: 'none',
   reportUrl(reportId) {
@@ -522,12 +793,18 @@ function wins(a: FilerGroup, b: FilerGroup): boolean {
   return byteOrder(a.filer.candidateName, b.filer.candidateName) < 0;
 }
 
-/** The filer groups as one filer per committee id; rows with no valid committee id, name or year are dropped. */
+/**
+ * The filer groups as one filer per committee id; rows with no valid committee id, name or year are
+ * dropped. A local campaign carries its jurisdiction as filed and the seat its position names; one
+ * whose office no type covers, or whose jurisdiction is not filed, is not listed and is counted as
+ * uncovered.
+ */
 export function parseFilerRows(rows: readonly unknown[]): {
   filers: StateFiler[];
   pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }>;
   variants: number;
   dropped: number;
+  uncovered: number;
 } {
   const best = new Map<string, FilerGroup>();
   let variants = 0;
@@ -548,13 +825,18 @@ export function parseFilerRows(rows: readonly unknown[]): {
       dropped += 1;
       continue;
     }
+    const officeText = text(row, 'office');
+    const local = isLocalOffice(officeText);
     const group: FilerGroup = {
       filer: {
         filerId: committeeId,
-        officeText: text(row, 'office'),
-        district: text(row, 'legislative_district'),
+        officeText,
+        district: local
+          ? waPositionSeat(text(row, WA_POSITION_COLUMN))
+          : text(row, 'legislative_district'),
         candidateName,
         electionYear,
+        ...(local ? { jurisdictionText: text(row, 'jurisdiction') } : {}),
       },
       pdcFilerId: text(row, 'filer_id'),
       rowCount: rowCount !== null && /^[0-9]{1,12}$/u.test(rowCount) ? Number(rowCount) : 0,
@@ -569,7 +851,20 @@ export function parseFilerRows(rows: readonly unknown[]): {
       best.set(committeeId, group);
     }
   }
-  const ordered = [...best.values()].sort((a, b) => byteOrder(a.filer.filerId, b.filer.filerId));
+  let uncovered = 0;
+  const ordered = [...best.values()]
+    .filter((group) => {
+      const { officeText, jurisdictionText } = group.filer;
+      if (
+        !isLocalOffice(officeText) ||
+        waLocalOfficeOf(officeText, jurisdictionText ?? null) !== null
+      ) {
+        return true;
+      }
+      uncovered += 1;
+      return false;
+    })
+    .sort((a, b) => byteOrder(a.filer.filerId, b.filer.filerId));
   const pdcIds = new Map<string, { pdcFilerId: string; electionYear: number }>();
   for (const group of ordered) {
     if (group.pdcFilerId !== null && group.filer.electionYear !== null) {
@@ -579,7 +874,7 @@ export function parseFilerRows(rows: readonly unknown[]): {
       });
     }
   }
-  return { filers: ordered.map((group) => group.filer), pdcIds, variants, dropped };
+  return { filers: ordered.map((group) => group.filer), pdcIds, variants, dropped, uncovered };
 }
 
 /** What a parser needs to classify an individual inside it: the run's classifier and the text columns read. */
@@ -1111,6 +1406,7 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
   const classifier = options.classifier ?? unclassifiedStateClassifier();
   const tally = new CategoryCentsTally();
   let textColumns: WaTextColumns = NO_TEXT_COLUMNS;
+  let positionColumn: string | null = null;
   let fieldsChecked: Promise<void> | null = null;
   let expenditureFieldsChecked: Promise<void> | null = null;
   let pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }> | null = null;
@@ -1184,9 +1480,11 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
           employer: readable(WA_TEXT_COLUMNS.employer),
           occupation: readable(WA_TEXT_COLUMNS.occupation),
         };
+        positionColumn = readable(WA_POSITION_COLUMN);
         ctx.log.info('wa_pdc.text_columns', {
           employer: textColumns.employer !== null,
           occupation: textColumns.occupation !== null,
+          position: positionColumn !== null,
         });
       }
     }
@@ -1236,33 +1534,58 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
   }
 
   /**
-   * Every legislative campaign since the state money floor (D-1024), each its own committee and
-   * window. data.wa.gov keeps a rolling ten years, so the oldest years leave it as it rolls.
+   * Every legislative, statewide and local campaign since the state money floor (D-1024), each its
+   * own committee and window. data.wa.gov keeps a rolling ten years, so the oldest years leave it as
+   * it rolls. A mini-reporting campaign files no contribution rows, so it has no filer.
    */
   const readFilers = async (ctx: RunContext): Promise<StateFiler[]> => {
     await ensureFields(ctx);
     const rows: unknown[] = [];
-    for await (const page of pages(
-      ctx,
-      WA_PDC_CONTRIBUTIONS,
-      {
-        $select: FILER_SELECT.join(','),
-        $where: `type='Candidate' AND office in('STATE REPRESENTATIVE','STATE SENATOR') AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`,
-        $group: FILER_GROUP,
-        $order: 'committee_id,filer_name',
-      },
-      CONTRIBUTIONS_DATASET,
-    )) {
-      for (const row of page) rows.push(row);
+    for (const offices of WA_FILER_OFFICE_GROUPS) {
+      for await (const page of pages(
+        ctx,
+        WA_PDC_CONTRIBUTIONS,
+        {
+          $select: FILER_SELECT.join(','),
+          $where: waFilerWhere(offices),
+          $group: FILER_GROUP,
+          $order: 'committee_id,filer_name',
+        },
+        CONTRIBUTIONS_DATASET,
+      )) {
+        for (const row of page) rows.push(row);
+      }
+    }
+    const localGroup = localFilerGroup(positionColumn);
+    for (const offices of WA_LOCAL_FILER_OFFICE_GROUPS) {
+      for await (const page of pages(
+        ctx,
+        WA_PDC_CONTRIBUTIONS,
+        {
+          $select: localFilerSelect(positionColumn).join(','),
+          $where: waLocalFilerWhere(offices),
+          $group: localGroup.join(','),
+          $order: 'committee_id,filer_name',
+        },
+        CONTRIBUTIONS_DATASET,
+      )) {
+        for (const row of page) rows.push(row);
+      }
     }
     const parsed = parseFilerRows(rows);
     if (parsed.dropped > 0) {
       dropped['filer_invalid'] = (dropped['filer_invalid'] ?? 0) + parsed.dropped;
     }
+    if (parsed.uncovered > 0) {
+      dropped['local_office_uncovered'] =
+        (dropped['local_office_uncovered'] ?? 0) + parsed.uncovered;
+    }
     ctx.log.info('wa_pdc.filers', {
       filers: parsed.filers.length,
+      local: parsed.filers.filter((filer) => filer.jurisdictionText !== undefined).length,
       variants: parsed.variants,
       dropped: parsed.dropped,
+      uncovered: parsed.uncovered,
     });
     pdcIds = parsed.pdcIds;
     return parsed.filers;
@@ -1339,7 +1662,7 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
         WA_PDC_IE,
         {
           $select: IE_SELECT.join(','),
-          $where: `election_year=${yearLiteral(window.cycle)} AND candidate_office_type='Legislative'`,
+          $where: `election_year=${yearLiteral(window.cycle)} AND candidate_office_type in(${WA_IE_OFFICE_TYPES.map((type) => `'${type}'`).join(',')})`,
           $order: 'id',
         },
         IE_DATASET,

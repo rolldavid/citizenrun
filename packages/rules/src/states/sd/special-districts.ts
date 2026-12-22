@@ -95,13 +95,14 @@ function conservationTracks(contestRef: ContestRef): readonly TrackOut[] {
     return [];
   }
   const year = yearOf(contestRef.date);
+  const closes = computed(`${String(year)}-07-01`, PETITION_FILED);
   const track: TrackOut = {
     track: 'nonpartisan',
     opensOn: null,
-    closesOn: computed(`${String(year)}-07-01`, PETITION_FILED),
+    closesOn: closes,
     closesTime: null,
     petitionOpens: null,
-    petitionDue: null,
+    petitionDue: closes,
     fee: null,
     signatures: computed<SignatureRule>({ kind: 'fixed', count: 15 }, FIFTEEN_SIGNERS),
     alternatives: [],

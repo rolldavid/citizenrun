@@ -8,6 +8,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { senateSeatOfYear } from './senate.ts';
 
 export type ArContestRule = {
   readonly id: string;
@@ -78,13 +79,46 @@ const STATEWIDE_TITLES: Readonly<Record<string, string>> = {
 const COUNTY_TITLES: Readonly<Record<string, string>> = {
   'county judge': 'judge',
   sheriff: 'sheriff',
+  'county sheriff': 'sheriff',
+  'sheriff and collector': 'sheriff',
+  'sheriff & collector': 'sheriff',
+  'county sheriff and collector': 'sheriff',
   'circuit clerk': 'circuit clerk',
   'county clerk': 'clerk',
   assessor: 'assessor',
+  'county assessor': 'assessor',
   coroner: 'coroner',
+  'county coroner': 'coroner',
   treasurer: 'treasurer',
   'county treasurer': 'treasurer',
   surveyor: 'surveyor',
+  'county surveyor': 'surveyor',
+};
+
+const ORDINAL_WORDS: Readonly<Record<string, string>> = {
+  '1': 'first',
+  '2': 'second',
+  '3': 'third',
+  '4': 'fourth',
+  '5': 'fifth',
+  '6': 'sixth',
+  '7': 'seventh',
+  '8': 'eighth',
+  '9': 'ninth',
+  '10': 'tenth',
+  '11': 'eleventh',
+  '12': 'twelfth',
+  '13': 'thirteenth',
+  '14': 'fourteenth',
+  '15': 'fifteenth',
+  '16': 'sixteenth',
+  '17': 'seventeenth',
+  '18': 'eighteenth',
+  '19': 'nineteenth',
+  '20': 'twentieth',
+  '21': 'twenty-first',
+  '22': 'twenty-second',
+  '23': 'twenty-third',
 };
 
 /** The county a row names, as the workbook writes it (`PULASKI`, `St. Francis`), normalised; null when none. */
@@ -93,9 +127,31 @@ function countyOf(row: AllowedFilingRow): string | null {
   return text === '' ? null : text;
 }
 
+function arUnitKey(
+  parse: ParseContext,
+  kind: string,
+  rawName: string,
+  suffixes: readonly string[],
+): string | null {
+  const strip = (value: string): string => {
+    let out = normaliseOfficeText(value);
+    for (const s of suffixes) {
+      if (out.length > s.length + 1 && out.endsWith(` ${s}`)) {
+        out = out.slice(0, -(s.length + 1)).trim();
+        break;
+      }
+    }
+    return out;
+  };
+  const wanted = strip(rawName);
+  if (wanted === '') return null;
+  const found = parse.jurisdictions.filter((j) => j.kind === kind && strip(j.name) === wanted);
+  return found.length === 1 ? (found[0]?.key ?? null) : null;
+}
+
 export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   {
-    // Two classes: the class with an election on the row's date is the seat.
+    // Two classes: the class with an election on the row's date is the seat; falls back to year class.
     id: 'us-senate',
     test: rx(String.raw`(?:u\.s\. senate|u\.s\. senator|united states senator)`),
     resolve: (_m, row, parse) =>
@@ -103,7 +159,7 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
         parse.offices.filter((o) => o.officeTypeId === 'us-senate'),
         row,
         parse,
-      ),
+      ) ?? senateSeatOfYear(row, parse),
   },
   {
     id: 'us-house',
@@ -137,6 +193,130 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
     },
   },
   {
+    id: 'supreme-court-chief-justice',
+    test: rx(
+      String.raw`(?:(?:state )?supreme court chief justice|chief justice of the (?:arkansas )?supreme court)(?:,? (?:position|pos\.?) 1)?`,
+    ),
+    resolve: (_m, row, parse) =>
+      pickOne(
+        parse.offices.filter(
+          (o) =>
+            o.jurisdictionKey === STATE_KEY &&
+            o.officeTypeId === 'state-appellate-judge' &&
+            normaliseOfficeText(o.title) === 'chief justice of the arkansas supreme court',
+        ),
+        row,
+        parse,
+      ),
+  },
+  {
+    id: 'supreme-court-associate-justice',
+    test: rx(
+      String.raw`(?:(?:state )?supreme court )?associate justice,? (?:position|pos\.?) (?<pos>[2-7])`,
+    ),
+    resolve: (m, row, parse) => {
+      const title = `associate justice of the arkansas supreme court, position ${group(m, 'pos')}`;
+      return pickOne(
+        parse.offices.filter(
+          (o) =>
+            o.jurisdictionKey === STATE_KEY &&
+            o.officeTypeId === 'state-appellate-judge' &&
+            normaliseOfficeText(o.title) === title,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    // Single-seat Court of Appeals districts (Districts 5 and 7). Multi-seat districts stay unplaced.
+    id: 'court-of-appeals',
+    test: rx(
+      String.raw`(?:arkansas )?court of appeals(?: associate)? judge,? district (?<dist>[1-7])`,
+    ),
+    resolve: (m, row, parse) => {
+      const title = `judge of the arkansas court of appeals, district ${group(m, 'dist')}`;
+      return pickOne(
+        parse.offices.filter(
+          (o) =>
+            o.jurisdictionKey === STATE_KEY &&
+            o.officeTypeId === 'state-appellate-judge' &&
+            o.seats === 1 &&
+            normaliseOfficeText(o.title) === title,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'prosecuting-attorney',
+    test: rx(
+      String.raw`prosecuting attorney,? (?:judicial )?district 0*(?<num>[1-9]\d?)(?:[\s-]+(?<dir>east|west|north|south))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const word = ORDINAL_WORDS[group(m, 'num')];
+      if (word === undefined) return null;
+      const dir = group(m, 'dir');
+      const title = `prosecuting attorney, ${word} judicial district${dir ? `-${dir}` : ''}`;
+      return pickOne(
+        parse.offices.filter(
+          (o) =>
+            o.jurisdictionKey === STATE_KEY &&
+            o.officeTypeId === 'district-attorney' &&
+            normaliseOfficeText(o.title) === title,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    // Single-seat State District Judges (Districts 1-41 without sub-divisions).
+    id: 'state-district-judge',
+    test: rx(String.raw`(?:state )?district judge,? district 0*(?<num>[1-9]\d?)`),
+    resolve: (m, row, parse) => {
+      const number = Number(group(m, 'num'));
+      if (number < 1 || number > 41) return null;
+      const title = `state district judge, district ${String(number)}`;
+      return pickOne(
+        parse.offices.filter(
+          (o) =>
+            o.jurisdictionKey === STATE_KEY &&
+            o.officeTypeId === 'trial-judge' &&
+            o.seats === 1 &&
+            normaliseOfficeText(o.title) === title,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    // Single-judge judicial circuits (multi-division circuits are not collapsed).
+    id: 'circuit-judge',
+    test: rx(
+      String.raw`circuit judge,? (?:judicial )?(?:circuit|district) 0*(?<num>[1-9]\d?)(?:[\s-]+(?<dir>east|west|north|south))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const word = ORDINAL_WORDS[group(m, 'num')];
+      if (word === undefined) return null;
+      const dir = group(m, 'dir');
+      const title = `circuit judge, ${word}${dir ? ` ${dir}` : ''} judicial circuit`;
+      return pickOne(
+        parse.offices.filter(
+          (o) =>
+            o.jurisdictionKey === STATE_KEY &&
+            o.officeTypeId === 'trial-judge' &&
+            o.seats === 1 &&
+            normaliseOfficeText(o.title) === title,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
     // `Circuit Clerk` in the county the row names, or `Ouachita County Circuit Clerk`.
     id: 'county-office',
     test: rx(
@@ -159,7 +339,7 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
     // Justice of the Peace, District <n>`.
     id: 'justice-of-the-peace',
     test: rx(
-      String.raw`justice of (?:the )?peace district (?<number>\d{1,2})(?: district \d{1,2})?`,
+      String.raw`justice of (?:the )?peace,? district 0*(?<number>\d{1,2})(?: (?:district|dist\.?) \d{1,2})?`,
     ),
     resolve: (m, row, parse) => {
       const county = countyOf(row);
@@ -170,6 +350,90 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
         row,
         parse,
       );
+    },
+  },
+  {
+    id: 'municipal-mayor',
+    test: rx(
+      String.raw`(?:(?:city|town) of (?<cityA>[a-z][a-z .'-]*?),? mayor|(?:city )?mayor(?:,| of(?: the)?)? (?:(?:city|town) of )?(?<cityB>[a-z][a-z .'-]*?)|(?<cityC>[a-z][a-z .'-]*?) mayor)`,
+    ),
+    resolve: (m, row, parse) => {
+      const rawCity = group(m, 'cityA') || group(m, 'cityB') || group(m, 'cityC');
+      if (rawCity === '') return null;
+      // Strip a duplicated trailing place phrase (e.g. `Beaver City of Beaver`, `Nimmons nimmons`).
+      const cleaned = rawCity
+        .replace(/^(?<p>.+?) (?:(?:city|town) of )?\k<p>$/u, '$<p>')
+        .replace(/^(?<p>.+?) (?:city|town) of [a-z .'-]+$/u, '$<p>')
+        .trim();
+      const key = arUnitKey(parse, 'city', cleaned, ['city', 'town']);
+      return key === null
+        ? null
+        : pickOne(
+            parse.offices.filter((o) => o.jurisdictionKey === key && o.officeTypeId === 'mayor'),
+            row,
+            parse,
+          );
+    },
+  },
+  {
+    id: 'municipal-officer',
+    test: rx(
+      String.raw`(?:(?:city|town) of (?<cityA>[a-z][a-z .'-]*?),? (?<roleA>city clerk|city treasurer|city attorney|town attorney|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|clerk\s*[-/]\s*recorder\s*[-/]\s*treasurer)(?: (?:city|town) of .+)?|(?<roleB>city clerk|city treasurer|city attorney|town attorney|city clerk\s*\/\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer)(?:,| of)? (?:(?:city|town) of )?(?<cityB>[a-z][a-z .'-]*?)|(?<cityC>[a-z][a-z .'-]*?) (?<roleC>city clerk|city treasurer|city attorney|town attorney|city recorder\s*[-/]\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|clerk\s*[-/]\s*recorder\s*[-/]\s*treasurer|treasurer)(?: (?:(?:city|town) of [a-z .'-]+|\k<cityC>))?)`,
+    ),
+    resolve: (m, row, parse) => {
+      const rawCity = group(m, 'cityA') || group(m, 'cityB') || group(m, 'cityC');
+      const rawRole = group(m, 'roleA') || group(m, 'roleB') || group(m, 'roleC');
+      if (rawCity === '' || rawRole === '') return null;
+      const city = rawCity
+        .replace(/^(?<p>.+?) (?:(?:city|town) of )?\k<p>$/u, '$<p>')
+        .replace(/^(?<p>.+?) (?:city|town) of [a-z .'-]+$/u, '$<p>')
+        .trim();
+      const key = arUnitKey(parse, 'city', city, ['city', 'town']);
+      if (key === null) return null;
+      const role = rawRole.replace(/\s*[-/]\s*/gu, '-');
+      const tokens: readonly string[] =
+        role === 'recorder-treasurer' ||
+        role === 'treasurer-recorder' ||
+        role === 'city recorder-treasurer' ||
+        role === 'clerk-recorder-treasurer'
+          ? ['recorder-treasurer', 'clerk-treasurer']
+          : role === 'clerk-treasurer' || role === 'city clerk-treasurer'
+            ? ['clerk-treasurer', 'recorder-treasurer']
+            : role === 'treasurer'
+              ? ['city treasurer', 'treasurer or clerk-treasurer']
+              : [rawRole];
+      return pickOne(
+        parse.offices.filter((o) => {
+          if (o.jurisdictionKey !== key || o.officeTypeId !== 'city-officer') return false;
+          const title = normaliseOfficeText(o.title);
+          return tokens.some((token) => title.includes(token));
+        }),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'school-board',
+    test: rx(
+      String.raw`(?<school>[a-z][a-z .'-]*?) school (?:district|board)(?: director| board of directors)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const key = arUnitKey(parse, 'school_district', group(m, 'school'), [
+        'public school district',
+        'school district',
+        'public schools',
+        'schools',
+      ]);
+      return key === null
+        ? null
+        : pickOne(
+            parse.offices.filter(
+              (o) => o.jurisdictionKey === key && o.officeTypeId === 'school-board',
+            ),
+            row,
+            parse,
+          );
     },
   },
 ];

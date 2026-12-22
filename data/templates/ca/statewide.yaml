@@ -989,7 +989,17 @@ legislature:
       citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
     schedule: ca_statewide_primary
     track_set: ca_voter_nominated
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=IV
+        quote: The legislative power of this State is vested in the California Legislature which consists of the Senate and Assembly, but the people reserve to themselves the powers of initiative and referendum.
+        citation: Cal. Const. art. IV, § 1
+      - power: state-health-law
+        relevance: 2
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=IV
+        quote: The legislative power of this State is vested in the California Legislature which consists of the Senate and Assembly, but the people reserve to themselves the powers of initiative and referendum.
+        citation: Cal. Const. art. IV, § 1
     eligibility:
       - kind: residency
         value: resident of the legislative district for one year and of California for 3 years

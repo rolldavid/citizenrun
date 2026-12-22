@@ -106,8 +106,20 @@ const WRITE_IN_DEADLINE = cite(
   revisor('115.453'),
   'Write-in votes shall be counted only for candidates for election to office who have filed a declaration of intent to be a write-in candidate for election to office with the proper election authority, who shall then notify the proper filing officer of the write-in candidate prior to 5:00 p.m. on the second Friday immediately preceding the election day;',
 );
+const WITHDRAWAL_PRIMARY = cite(
+  'RSMo 115.359.1',
+  revisor('115.359'),
+  "Any person who has filed a declaration of candidacy for nomination and who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the primary election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
+);
+const WITHDRAWAL_GENERAL = cite(
+  'RSMo 115.359.1',
+  revisor('115.359'),
+  "Any person nominated for an office who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the general election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
+);
 
 const FIVE_PM = '17:00';
+/** "the eleventh Tuesday prior to" a Tuesday election: 77 days before it. */
+const WITHDRAWAL_DAYS = 7 * 11;
 /** "the fifteenth Monday immediately preceding" a Tuesday general election: 99 days before it. */
 const PETITION_CLOSES_DAYS = 1 + 7 * 14;
 /** "the second Friday immediately preceding" a Tuesday election day: 11 days before it. */
@@ -186,20 +198,24 @@ function partyPrimaryTrack(year: number): TrackOut {
     signatures: null,
     alternatives: [OTHER_WAIVER],
     whereToFile: computed('County election authority', COUNTY_ELECTION_AUTHORITY),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      daysBefore(moPrimaryDay(year), WITHDRAWAL_DAYS),
+      WITHDRAWAL_PRIMARY,
+    ),
   };
 }
 
 function independentTrack(general: IsoDate, year: number): TrackOut {
+  const opens = computed(addDays(novemberElectionDay(year - 2), 1), PETITION_WINDOW);
   const closes = computed(daysBefore(general, PETITION_CLOSES_DAYS), PETITION_WINDOW);
   return {
     track: 'independent',
     // 8:00 a.m. on the day after the general election two years before.
-    opensOn: computed(addDays(novemberElectionDay(year - 2), 1), PETITION_WINDOW),
+    opensOn: opens,
     closesOn: closes,
     closesTime: computed(FIVE_PM, PETITION_WINDOW),
-    // The petition is the filing: it is due when filing closes (PIPE-rules-api).
-    petitionOpens: null,
+    // The petition is the filing: it opens and is due with the filing window (PIPE-rules-api).
+    petitionOpens: opens,
     petitionDue: closes,
     fee: computed({ kind: 'none' } as const, NO_INDEPENDENT_FEE),
     signatures: computed(
@@ -208,7 +224,7 @@ function independentTrack(general: IsoDate, year: number): TrackOut {
     ),
     alternatives: [],
     whereToFile: computed('County election authority', INDEPENDENT_WHERE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(daysBefore(general, WITHDRAWAL_DAYS), WITHDRAWAL_GENERAL),
   };
 }
 

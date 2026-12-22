@@ -190,13 +190,24 @@ describe('Montana counties family rules', () => {
     expect(party.signatures?.value).toEqual({ kind: 'none' });
     expect(party.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 0.5 });
     expect(party.fee?.citation.citation).toBe('MCA 13-10-202(2)');
+    expect(party.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
+    expect(party.alternatives[0]?.signatures.value).toEqual({
+      kind: 'percent_of_votes',
+      percent: 5,
+      base: 'last_same_office',
+    });
     // The independent filer: the declaration of intent and petition by the day before the
     // primary, the petitions to the county a week earlier, moved past Memorial Day (1-1-307).
     const independent = trackOf(SHERIFF, GENERAL_2026, 'independent');
     expect(independent.closesOn.value).toBe('2026-06-01');
     expect(independent.petitionDue?.value).toBe('2026-05-26');
     expect(independent.closesTime).toBeNull();
-    expect(independent.signatures).toBeNull();
+    expect(independent.signatures?.value).toEqual({
+      kind: 'percent_of_votes',
+      percent: 4,
+      base: 'last_same_office',
+    });
+    expect(independent.signatures?.citation.citation).toBe('MCA 13-10-502(2)(b)');
     expect(independent.closesOn.citation.citation).toBe('MCA 13-10-503(2)');
   });
 
@@ -227,6 +238,7 @@ describe('Montana counties family rules', () => {
     const general = trackOf(ASSESSOR, GENERAL_2026, 'write_in');
     expect([general.closesOn.value, general.closesTime?.value]).toEqual(['2026-08-05', '17:00']);
     expect(general.closesOn.citation.citation).toBe('MCA 13-10-211(1)');
+    expect(general.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('an officer paid in fees has no fee rule', () => {

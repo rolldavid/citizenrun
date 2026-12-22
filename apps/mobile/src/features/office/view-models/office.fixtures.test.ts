@@ -44,6 +44,8 @@ describe('the office fixtures', () => {
         'officeNoElection',
         'officePlaceholder',
         'officeMinimal',
+        'officeRecordComplete',
+        'officeRecordPartial',
         'officeRetired',
         'officeBoard',
         'officeApproximate',

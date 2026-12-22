@@ -135,6 +135,28 @@ describe('Illinois elected official registers', () => {
         rockIsland,
         'Example Twp',
         'Supervisor',
+        'Taylor Sample, Jr.',
+        '04/01/2025',
+        '2029',
+        today,
+      )?.holder?.suffix,
+    ).toBe('jr');
+    expect(
+      registerOfficer(
+        rockIsland,
+        'Example Twp',
+        'Supervisor',
+        'Sample, Taylor',
+        '04/01/2025',
+        '2029',
+        today,
+      ),
+    ).toBeNull();
+    expect(
+      registerOfficer(
+        rockIsland,
+        'Example Twp',
+        'Supervisor',
         'Taylor Sample',
         '04/01/2025',
         '2029',

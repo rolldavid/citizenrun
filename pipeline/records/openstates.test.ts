@@ -1675,7 +1675,7 @@ const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
   'pipeline-state/records/version-map/tx-senate.ndjson.gz':
     '5a87c4588db9f836691468aeb4d4758b10f25cd21e594df22b6f66095e825d83',
   'stage-out/s13-records-openstates/NC/_meta.json':
-    '498e94a952d7d376cc44e0a0bcedef7791f85af5c0efd46acef54a55c266030a',
+    '01bf6636563e1601488638d9e0d5b47eeee6f056d69aa0a53b5beeacacccd974',
   'stage-out/s13-records-openstates/NC/measure_sponsors.ndjson.gz':
     'e7e02395d7e946623f6a74e3d83c1e56dee720e9b7b95d0fdc101c1d618e2b84',
   'stage-out/s13-records-openstates/NC/measure_versions.ndjson.gz':
@@ -1689,7 +1689,7 @@ const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
   'stage-out/s13-records-openstates/NC/report.json':
     '2611eb671cef740af7f6bfec4da986e7ad260e00cc30e41c2d3dfe0ce03d3cb7',
   'stage-out/s13-records-openstates/NC/roll_calls.ndjson.gz':
-    'ec2c5bb8783a44d566643060e7c67f3c1d1a3052a2904de021874d82adbddd26',
+    '3f230d12a26adeacb12f05c8e6532d3a3f4aba377523128fe00db6e2d2018994',
   'stage-out/s13-records-openstates/NC/selection.ndjson.gz':
     'e5272b58e834affdcf49178322d45dacc3862831d9be744066e095e3896e4094',
   'stage-out/s13-records-openstates/TX/_meta.json':
@@ -1764,5 +1764,169 @@ describe('single chambers and the District', { timeout: 120_000 }, () => {
     const digests = await writtenDigests((await plain()).bucket);
     expect(Object.keys(digests).length).toBeGreaterThan(10);
     expect(digests).toEqual(PLAIN_DIGESTS);
+  });
+});
+
+describe('DL-S21-C3, C4 and C8 ingest fixes', () => {
+  it('extractRollNumber prefers source sequence numbers and chronological timestamps over random UUID tails', async () => {
+    const { extractRollNumber } = await import('./openstates-build.ts');
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/06e789f7-f7c1-43af-b3dc-5467ddddda0c',
+        dedupeKey: 'https://webserver.rilegislature.gov/HVotes/votereport.asp?id=22296',
+        identifier: '',
+        startDateRaw: '2025-06-20',
+        sources: [],
+      }),
+    ).toBe('22296');
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/056d26c0-1aac-4ceb-aaaf-f6a9492cc92a',
+        dedupeKey: null,
+        identifier:
+          '5/29/2026--Veto sustained--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188',
+        startDateRaw: '2026-05-29',
+        sources: [],
+      }),
+    ).toBe('188');
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/ffa925de-1111-4444-8888-111111111111',
+        dedupeKey:
+          'https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=794#HB 1663',
+        identifier: 'RC#794',
+        startDateRaw: '2025-12-17T20:26:00+00:00',
+        sources: [],
+      }),
+    ).toBe('794');
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/003abb30-0f24-4c2f-9b5a-025386b92bd2',
+        dedupeKey: '11146',
+        identifier: '',
+        startDateRaw: '2024-04-18T05:00:00+00:00',
+        sources: [],
+      }),
+    ).toBe('11146');
+    const earlier = extractRollNumber({
+      id: 'ocd-vote/ffffffff-0000-4000-8000-ffffffffffff',
+      dedupeKey: null,
+      identifier: '',
+      startDateRaw: '2025-06-12T18:10:00+00:00',
+      sources: [],
+    });
+    const later = extractRollNumber({
+      id: 'ocd-vote/00000000-0000-4000-8000-000000000000',
+      dedupeKey: null,
+      identifier: '',
+      startDateRaw: '2025-06-12T18:49:17+00:00',
+      sources: [],
+    });
+    expect(earlier < later).toBe(true);
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa',
+        dedupeKey: null,
+        identifier: '',
+        startDateRaw: '2025-06-02',
+        sources: [],
+      }),
+    ).toBe('baaaacbee2aa');
+  });
+
+  it('resolveRollCallPassed corrects OR, WY and NE dump results that disagree with chamber action text', async () => {
+    const { resolveRollCallPassed } = await import('./openstates-build.ts');
+    expect(
+      resolveRollCallPassed('or-senate', 'Third reading. Carried by Dembrow. Bill failed.', 'pass'),
+    ).toEqual({ passed: false, corrected: true });
+    expect(
+      resolveRollCallPassed(
+        'or-senate',
+        'Rules suspended. Senate failed to adopt Conference Committee Report and repass bill.',
+        'pass',
+      ),
+    ).toEqual({ passed: false, corrected: true });
+    expect(resolveRollCallPassed('wy-house', 'H Failed Introduction 41-20-1-0-0', 'pass')).toEqual({
+      passed: false,
+      corrected: true,
+    });
+    expect(resolveRollCallPassed('wy-senate', 'S Failed Introduction 18-13-0-0-0', 'pass')).toEqual(
+      { passed: false, corrected: true },
+    );
+    expect(
+      resolveRollCallPassed('ne-legislature', 'Enrollment and Review ER13 adopted', 'fail'),
+    ).toEqual({ passed: true, corrected: true });
+    expect(
+      resolveRollCallPassed(
+        'ne-legislature',
+        'Failed to advance to Enrollment and Review Initial',
+        'fail',
+      ),
+    ).toEqual({ passed: false, corrected: false });
+    // Chambers outside OR/WY/NE keep the dump result untouched.
+    expect(resolveRollCallPassed('tx-house', 'Bill failed.', 'pass')).toEqual({
+      passed: true,
+      corrected: false,
+    });
+  });
+
+  it('deduplicates Vermont House veto votes spelled overriden when canonical overridden exists', () => {
+    const baseEvent = {
+      orgId: 'ocd-organization/vt-house',
+      bodyKey: 'vt-house',
+      sessionId: 'sess-2026',
+      motionClassification: '{passage}',
+      voteDate: '2026-05-29',
+      result: 'pass',
+      billId: 'ocd-bill/11111111-1111-4111-8111-111111111111',
+      counts: new Map([
+        ['yes', 105],
+        ['no', 40],
+      ]),
+      votes: [],
+      sources: ['https://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188'],
+    };
+    const rows = {
+      extract: {
+        state: 'VT',
+        sessions: new Map([['sess-2026', '2025-2026']]),
+        chambers: new Map([['ocd-organization/vt-house', 'vt-house']]),
+        events: [
+          {
+            ...baseEvent,
+            id: 'ocd-vote/11111111-1111-4111-8111-111111111111',
+            identifier:
+              '5/29/2026--Veto overriden--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188',
+            motionText: 'Veto of the Governor overriden by a vote of Yeas = 105, Nays = 40',
+          },
+          {
+            ...baseEvent,
+            id: 'ocd-vote/22222222-2222-4222-8222-222222222222',
+            identifier:
+              '5/29/2026--Veto overridden--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188',
+            motionText: 'Veto of the Governor overridden by a vote of Yeas = 105, Nays = 40',
+          },
+        ],
+        bills: new Map(),
+        counts: {},
+      },
+      partyOrgs: new Map<string, string>(),
+      memberships: new Map(),
+      parties: { canonical: new Set<string>(), aliases: {}, nonpartisan: [] },
+      voterNames: new Map(),
+    };
+    const out = ingestStateVotes({
+      state: 'VT',
+      bodies: [singleChamber('vt-house', 'VT', 1)],
+      rows,
+      aliases: null,
+      method: stubRecordsMethod(),
+      collectNames: false,
+      checkedAt: '2026-12-21T00:00:00Z',
+    });
+    expect(out.counts['vt_veto_deduped']).toBe(1);
+    expect(out.rollCalls.get('vt-house')).toHaveLength(1);
+    expect(out.rollCalls.get('vt-house')?.[0]?.motion_text).toContain('overridden');
+    expect(out.rollCalls.get('vt-house')?.[0]?.roll_number).toBe('188');
   });
 });

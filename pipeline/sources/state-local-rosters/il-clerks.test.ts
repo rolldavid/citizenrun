@@ -89,6 +89,16 @@ describe('Illinois circuit court clerks', () => {
       expect(read.rows.some((r) => r.unit.name === 'Adams County')).toBe(false);
       expect(read.unreadLines).toEqual([]);
     }
+    for (const allowed of [
+      'Taylor Example, Jr',
+      'Taylor Example, Sr',
+      'Taylor Example, V',
+      'Taylor Example, JR.',
+    ]) {
+      const read = readIllinoisClerkPage(page().replace('Taylor Example', allowed), today);
+      if (read.kind !== 'ok') throw Error('Expected valid suffix clerk');
+      expect(read.rows.find((r) => r.unit.name === 'Adams County')?.holder?.full).toBe(allowed);
+    }
   });
   it('requires the complete county directory and exact court clerk role', () => {
     for (const bad of [

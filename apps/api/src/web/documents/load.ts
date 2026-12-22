@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { LEGAL_VERSIONS, formatDate } from '@citizenrun/shared';
 import type { BrandContacts, Logger, createI18n } from '@citizenrun/shared';
 import type { ApiEnv } from '../../env.ts';
+import { DEFAULT_PREVIEW_PATH, defaultPreviewDataHash } from '../og-hash.ts';
 import { pendingContactKeys, placeholderValues } from './contacts.ts';
 import { buildDocumentPage } from './page.ts';
 import { DocumentError, renderDocument } from './render.ts';
@@ -73,6 +74,11 @@ export function loadLegalDocuments(input: {
     { href: '/terms', label: t('common:legalPages.footerTerms') },
     { href: '/content-policy', label: t('common:legalPages.footerContentPolicy') },
   ];
+  // The same hash the image route sends as the default preview's ETag, so the URL may be cached for ever.
+  const previewImage = {
+    url: `${input.publicUrl}${DEFAULT_PREVIEW_PATH}?v=${defaultPreviewDataHash(input.publicUrl, 'en')}`,
+    alt: t('cards:preview.defaultTitle'),
+  };
   const pages: Partial<Record<LegalPageId, string>> = {};
   for (const page of LEGAL_PAGES) {
     const doc = renderFile(readDocument(input.dir, page.file), page.file, { values, pendingText });
@@ -91,6 +97,7 @@ export function loadLegalDocuments(input: {
         date: formatDate(doc.version, 'en', 'long'),
       }),
       footer,
+      previewImage,
     });
   }
   const { privacy, terms } = pages;

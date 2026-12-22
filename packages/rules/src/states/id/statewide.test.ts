@@ -159,10 +159,15 @@ describe('ID statewide part', () => {
       expect(party?.closesOn.citation.citation).toBe('Idaho Code § 34-704(2)');
       expect(party?.whereToFile?.value).toBe('the Secretary of State');
       expect(party?.fee?.value).toEqual({ kind: 'fixed', cents: 3000 });
+      expect(party?.signatures?.value).toEqual({ kind: 'none' });
       expect(party?.withdrawalDeadline?.value).toBe('2026-03-06');
       const writeIn = tracks.find((t) => t.track === 'write_in');
       expect(writeIn?.closesOn.value).toBe('2026-03-06');
       expect(writeIn?.closesTime?.value).toBe('17:00');
+      expect(writeIn?.fee?.value).toEqual({ kind: 'fixed', cents: 3000 });
+      expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
+      expect(writeIn?.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 50 });
+      expect(writeIn?.withdrawalDeadline?.value).toBe('2026-03-06');
     });
   });
 

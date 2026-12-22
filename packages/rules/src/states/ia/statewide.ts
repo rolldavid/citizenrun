@@ -373,6 +373,12 @@ const NONPARTY_BY_PRIMARY = cite(
   'Nominations made pursuant to this chapter and chapter 45 which are required to be filed in the office of the state commissioner shall be filed in that office not more than ninety-nine days nor later than 5:00 p.m. on the first Tuesday after the first Monday in June in each even-numbered year.',
   '2025-07-01',
 );
+const NONPARTY_WITHDRAWAL = cite(
+  'Iowa Code 44.9(1)',
+  `${CODE}44.9.pdf`,
+  '1. In the office of the state commissioner, at least eighty-one days before the date of the election.',
+  '2025-07-01',
+);
 const NONPARTY: readonly Citation[] = [NONPARTY_BEFORE_GENERAL, NONPARTY_BY_PRIMARY];
 
 /**
@@ -393,6 +399,10 @@ function independent(office: OfficeRef, contest: ContestRef): TrackOut {
     opensOn: computed(opens, text),
     signatures: signatures(office),
     whereToFile: computed(SECRETARY, text),
+    withdrawalDeadline:
+      text === NONPARTY_BY_PRIMARY
+        ? computed(daysBefore(contest.date, 81), NONPARTY_WITHDRAWAL)
+        : null,
   };
 }
 

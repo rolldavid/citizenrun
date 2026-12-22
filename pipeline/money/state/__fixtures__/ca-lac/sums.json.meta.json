@@ -1,0 +1,10 @@
+{
+  "url": "https://data.lacity.org/resource/m6g2-gc6c.json?%24select=cmt_id%2Celection_date%2Cper_end_date%2Cschedule%2Ccon_amount+%3E+0+AS+positive%2Csum%28con_amount%29+AS+amount_sum%2Ccount%28*%29+AS+row_count%2Cmax%28con_date%29+AS+last_date&%24where=cmt_type%3D%27C%27+AND+seat_desc+IS+NOT+NULL+AND+cmt_id+in%28%271432537%27%2C%271433376%27%2C%271439296%27%2C%271444519%27%2C%271449017%27%2C%271449034%27%2C%271449110%27%2C%271449316%27%29+AND+election_date+between+%272022-01-01T00%3A00%3A00.000%27+and+%272022-12-31T23%3A59%3A59.999%27&%24group=cmt_id%2Celection_date%2Cper_end_date%2Cschedule%2Cpositive&%24order=cmt_id%2Celection_date%2Cper_end_date%2Cschedule%2Cpositive&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T19:31:44.837Z",
+  "sha256": "eadd8fde701ec42d8339bd5bfb5317f2c09ab6f1c6f6c70ddc9b5872d2696d35",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "5a8be1a585224355938f625e063af22111ef01f0a846e784067072eb2c9d31df",
+  "transformations": [
+    "cut to 20 of 420 rows: each committee's first contribution line, one line of each dropped kind, then contribution lines"
+  ]
+}

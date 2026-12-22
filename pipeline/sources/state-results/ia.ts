@@ -1,15 +1,43 @@
-// Iowa's certified results (`ia-sos-results`, PIPE-results-state): the Secretary of State publishes
-// each election's official canvass on sos.iowa.gov. The host answered the pipeline's user agent with
-// a challenge page (D-087), so the source is `robots`: it makes no request, and no layout of its
-// files has been read. The files wait for a hand save (OI-local-fetches); the parser is written
-// from a saved file when one arrives. Election-night returns on the Clarity sites are read by the
-// Clarity reader, not here.
+// Iowa's results sources (PIPE-results-state):
+// 1. `ia-sos-results`: the Secretary of State publishes each election's official canvass on
+//    sos.iowa.gov. The host answered the pipeline's user agent with a challenge page (D-087), so
+//    this source stays `robots`: it makes no request, and its files wait for a hand save
+//    (OI-local-fetches).
+// 2. `ia-clarity-results`: Iowa's statewide Clarity election-night reporting portal on
+//    results.enr.clarityelections.com/IA/, resolved through the contest inventory. Each verified
+//    statewide election site's `current_ver.txt` and `reports/detailxml.zip` are read directly
+//    without touching sos.iowa.gov.
+import { ClarityElectionsSchema, claritySource, loadClarityElections } from './clarity.ts';
+import type { ClarityElection } from './clarity.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
-export const SOURCE_IDS = ['ia-sos-results'] as const;
+export const SOURCE_IDS = ['ia-sos-results', 'ia-clarity-results'] as const;
 
 const SOURCE_ID = 'ia-sos-results';
+const IA_CLARITY_PORTAL = 'https://results.enr.clarityelections.com/IA/';
+
+/** Verified statewide Iowa Clarity ENR sites with live `current_ver.txt` and `reports/detailxml.zip`. */
+export const IA_CLARITY_ELECTIONS: readonly ClarityElection[] = ClarityElectionsSchema.parse([
+  {
+    state: 'IA',
+    county_fips: null,
+    election_date: '2024-11-05',
+    kind: 'General Election',
+    site_url: 'https://results.enr.clarityelections.com/IA/122322/',
+    found_on: IA_CLARITY_PORTAL,
+    found_on_read: '2026-12-21',
+  },
+]);
+
+/** data/clarity-elections.yaml's IA sites and the verified statewide sites (YAML wins on overlap). */
+export async function iaClarityElections(
+  listed: () => Promise<readonly ClarityElection[]> = loadClarityElections,
+): Promise<readonly ClarityElection[]> {
+  const yaml = await listed();
+  const seen = new Set(yaml.map((entry) => entry.site_url));
+  return [...yaml, ...IA_CLARITY_ELECTIONS.filter((entry) => !seen.has(entry.site_url))];
+}
 
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
@@ -34,3 +62,7 @@ export const SOURCE: StateResultsSource = {
     );
   },
 };
+
+export const CLARITY_SOURCE: StateResultsSource = claritySource('IA', 'statewide', () =>
+  iaClarityElections(),
+);

@@ -47,7 +47,12 @@ statewide:
       source_url: 'https://enr.indianavoters.in.gov/archive/2024General/data/statewideElectionsC_A.json'
       quote: 'The two major political parties nominate their party’s candidate for governor in a primary election.'
       citation: 'IC 3-10-1-3'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.in.gov/history/about-indiana-history-and-trivia/explore-indiana-history-by-topic/indiana-documents-leading-to-statehood/constitution-of-1851-as-originally-written/article-5-executive'
+        quote: 'Every bill which shall have passed the General Assembly, shall be presented to the Governor; if he approve, he shall sign it; but if not, he shall return it, with his objections, to the House in which it shall have originated;'
+        citation: 'Ind. Const. art. 5, sec. 14'
     pay: null
     pay_range: null
     benefits: null
@@ -425,7 +430,12 @@ legislature:
     pay: null
     schedule: 'in_primary'
     track_set: 'in_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 3
+        source_url: 'https://www.in.gov/history/about-indiana-history-and-trivia/explore-indiana-history-by-topic/indiana-documents-leading-to-statehood/constitution-of-1851-as-originally-written/article-4-legislative'
+        quote: 'The Legislative authority of the State shall be vested in a General Assembly, which shall consist of a Senate and a House of Representatives.'
+        citation: 'Ind. Const. art. 4, sec. 1'
     eligibility:
       - kind: 'other'
         value: 'United States citizen at the time of the election'
@@ -480,7 +490,12 @@ legislature:
     pay: null
     schedule: 'in_primary'
     track_set: 'in_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 3
+        source_url: 'https://www.in.gov/history/about-indiana-history-and-trivia/explore-indiana-history-by-topic/indiana-documents-leading-to-statehood/constitution-of-1851-as-originally-written/article-4-legislative'
+        quote: 'The Legislative authority of the State shall be vested in a General Assembly, which shall consist of a Senate and a House of Representatives.'
+        citation: 'Ind. Const. art. 4, sec. 1'
     eligibility:
       - kind: 'other'
         value: 'United States citizen at the time of the election'

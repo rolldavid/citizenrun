@@ -276,6 +276,30 @@ describe('readElectedLists on municipal pages', () => {
     const text = JSON.stringify(pages);
     expect(text).not.toMatch(/@|\(555\)|Kelly Road|Monroe St|Parke St|fax/u);
   });
+
+  it('strips dotless credentials and leading honorifics, and reads full month term expirations', () => {
+    const sampleHtml = [
+      '<html><body>',
+      '<p>TOWN COUNCIL</p>',
+      '<p><i>Elected by Voters to 4-year terms:</i><br>',
+      'Dr. Avery Sample, PhD (D), <i>President, Subdistrict 2</i><br>',
+      'Rev. Casey Example, MD (R), <i>At large</i></p>',
+      '<p>Terms expire November 2028.</p>',
+      '</body></html>',
+    ].join('');
+    const { rows, unread } = readElectedLists(sampleHtml, {
+      unit: { state: 'MD', name: 'Fixture', kind: 'municipality', county: null },
+      sourceUrl: `${M}37mun/fixture/html/f.html`,
+      readOn: '2026-12-14',
+      electionMonth: null,
+      municipal: true,
+    });
+    expect(unread).toEqual([]);
+    expect(rows.map((r) => [r.holder?.full, r.seat, r.role, r.termEnd])).toEqual([
+      ['Avery Sample', 'Subdistrict 2', 'President', '2028-11'],
+      ['Casey Example', 'At large', null, '2028-11'],
+    ]);
+  });
 });
 
 describe('readMarylandManual', () => {

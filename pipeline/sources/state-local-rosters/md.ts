@@ -255,9 +255,9 @@ const OTHER_BLOCK = /^(?:Elected|Appointed|Ex officio|Selected|Chosen)\b/u;
 const HEADING = /^[A-Z][A-Z0-9 ,.&'’()/-]{3,}$/u;
 const isHeading = (text: string): boolean => HEADING.test(text) && /[A-Z]{3}/u.test(text);
 const SEAT =
-  /^(?:Dist\.|District\b|Ward\b|At[- ]Large\b|Seat\b|Precinct\b|[A-Z][a-z]+ District\b)/u;
+  /^(?:Dist\.?\s|District\b|Ward\b|At[- ][Ll]arge\b|Seat\b|Precinct\b|Subdistrict\b|Zone\b|Division\b|[A-Z][a-z]+ District\b)/u;
 const HONORIFIC =
-  /,\s*(?:Esq|Ph\.D|M\.D|Ed\.D|D\.Min|D\.C|D\.D\.S|D\.V\.M|R\.N|J\.D|CPA|P\.E)\.?(?=,|\s|$)/gu;
+  /,\s*(?:Esq|Ph\.?\s?D|M\.?D|Ed\.?\s?D|D\.?Min|D\.?C|D\.?D\.?S|D\.?V\.?M|R\.?N|J\.?D|C\.?P\.?A|P\.?E|D\.?O|M\.?P\.?A|M\.?B\.?A)\.?(?=,|\s|$)/giu;
 
 /** The parts of an italic note split at its top-level commas. */
 function partsOf(note: string): string[] {
@@ -301,6 +301,7 @@ function memberOf(segment: Segment): Member | null {
   const name = words(
     (partyMatch === null ? plain : plain.slice(0, partyMatch.index))
       .replace(HONORIFIC, '')
+      .replace(/^(?:(?:The\s+)?Hon(?:orable)?\.?|Dr\.?|Rev\.?)\s+/iu, '')
       .replace(/[,\s]+$/u, ''),
   );
   const parts = segment.italics.flatMap(partsOf);
@@ -369,7 +370,7 @@ export function readElectedLists(
       if (ELECTED.test(after.text) || OTHER_BLOCK.test(after.text) || isHeading(after.text)) break;
       if (single && after.text === '') break;
       if (looksPersonal(after.text)) staffSeen = true;
-      const expires = /^Terms? expires? (?:([A-Z][a-z]{2,3})\.? )?((?:19|20)\d\d)\b/u.exec(
+      const expires = /^Terms? expires? (?:([A-Z][a-z]{2,8})\.? )?((?:19|20)\d\d)\b/u.exec(
         after.text,
       );
       if (expires?.[2] !== undefined && termEnd === null && !staffSeen) {

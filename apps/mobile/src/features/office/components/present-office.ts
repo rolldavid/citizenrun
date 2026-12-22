@@ -548,7 +548,16 @@ export function presentHero(
 
 export type OfficeNotice = NoticeProps & { key: string; testID: string };
 
-type ActOnField = 'pay' | 'filingFee' | 'signatures' | 'whereToFile' | 'filingDeadline';
+export type ActOnField = 'pay' | 'filingFee' | 'signatures' | 'whereToFile' | 'filingDeadline';
+
+/** The act-on values of an office, in the order the minimal notice names them. */
+export const ACT_ON_FIELD_ORDER: readonly ActOnField[] = [
+  'pay',
+  'filingFee',
+  'signatures',
+  'whereToFile',
+  'filingDeadline',
+];
 
 function actOnName(field: ActOnField, t: TFunction): string {
   switch (field) {
@@ -567,26 +576,52 @@ function actOnName(field: ActOnField, t: TFunction): string {
   }
 }
 
+/** True when the office has no value for one of its act-on fields. A fee of 0 is known. */
+function actOnUnknown(field: ActOnField, office: OfficeDetail): boolean {
+  switch (field) {
+    case 'pay':
+      return office.payAnnualCents === null && office.payAmountCents === null;
+    case 'filingFee':
+      return office.filingFeeCents === null;
+    case 'signatures':
+      return office.signaturesRequired === null;
+    case 'whereToFile':
+      return office.whereToFile === null;
+    case 'filingDeadline':
+      return office.filingDeadline === null;
+    default:
+      return assertNever(field);
+  }
+}
+
 /** The act-on values of an office that are not known, in the order the notice names them. */
-function unknownActOnFields(office: OfficeDetail): ActOnField[] {
-  const missing: ActOnField[] = [];
-  if (office.payAnnualCents === null && office.payAmountCents === null) {
-    missing.push('pay');
+export function unknownActOnFields(office: OfficeDetail): ActOnField[] {
+  return ACT_ON_FIELD_ORDER.filter((field) => actOnUnknown(field, office));
+}
+
+export type MinimalNotice = { kind: 'info'; text: string; testID: 'office.notice-minimal' };
+
+/**
+ * The notice of an office with a minimal record: the act-on values not known yet, in one sentence.
+ * None for a placeholder, which has its own notice, and none with nothing to name.
+ */
+export function presentMinimalNotice(office: OfficeDetail, t: TFunction): MinimalNotice | null {
+  if (office.completeness !== 'minimal' || office.placeholder) {
+    return null;
   }
-  // A fee of 0 is known.
-  if (office.filingFeeCents === null) {
-    missing.push('filingFee');
+  const missing = unknownActOnFields(office);
+  if (missing.length === 0) {
+    return null;
   }
-  if (office.signaturesRequired === null) {
-    missing.push('signatures');
-  }
-  if (office.whereToFile === null) {
-    missing.push('whereToFile');
-  }
-  if (office.filingDeadline === null) {
-    missing.push('filingDeadline');
-  }
-  return missing;
+  const fields = formatList(
+    missing.map((field) => actOnName(field, t)),
+    t,
+  );
+  return {
+    kind: 'info',
+    text: t('office:notice.minimal', { fields }),
+    testID: `${OFFICE_TEST_IDS.notice}-minimal`,
+  };
 }
 
 /** The notices that stand under the hero, in their fixed order. */
@@ -624,20 +659,10 @@ export function presentNotices(
             },
           }),
     });
-  } else if (office.completeness === 'minimal') {
-    const missing = unknownActOnFields(office);
-    if (missing.length > 0) {
-      const fields = formatList(
-        missing.map((field) => actOnName(field, t)),
-        t,
-      );
-      notices.push({
-        key: 'minimal',
-        kind: 'info',
-        text: t('office:notice.minimal', { fields }),
-        testID: idOf('minimal'),
-      });
-    }
+  }
+  const minimal = presentMinimalNotice(office, t);
+  if (minimal !== null) {
+    notices.push({ key: 'minimal', ...minimal });
   }
   if (office.filingStatus === 'no_election') {
     notices.push({
@@ -1598,6 +1623,16 @@ export function presentTracks(
 
 // ---------------------------------------------------------------------------------------------------
 // Blocks 14 and 15: the sources, and who is running
+
+export type RecordMark = { kind: 'record'; level: NonNullable<OfficeDetail['completeness']> };
+
+/**
+ * How complete the office's record is, for the head of the sources section. None for an office
+ * loaded before records carried the label.
+ */
+export function presentRecordMark(office: OfficeDetail): RecordMark | null {
+  return office.completeness === null ? null : { kind: 'record', level: office.completeness };
+}
 
 /** Every source of the page, one entry per distinct source. */
 export function presentPageSources(

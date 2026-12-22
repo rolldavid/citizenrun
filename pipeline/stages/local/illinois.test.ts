@@ -629,4 +629,327 @@ describe('Illinois local officers', () => {
     await checkIllinois(next, lookup, state);
     expect(next.requested).toEqual([IL_UNITS, fiscalUrl(other)]);
   });
+  it('accepts unambiguous unit-prefixed titles, case variants and county/unit punctuation variants', () => {
+    const prefixed = {
+      ...sample,
+      title: 'Township Supervisor' as const,
+    };
+    const prefixedClerk = {
+      ...clerk,
+      title: 'Township Clerk' as const,
+    };
+    expect(
+      illinoisOfficials(
+        csv(
+          fields(
+            { ...sample, title: 'SUPERVISOR' as unknown as IllinoisOfficer['title'] },
+            { ...paired, CFOTitle: 'Township Clerk' },
+          ),
+        ),
+      ),
+    ).toEqual([sample, prefixedClerk]);
+    expect(illinoisOfficials(csv(fields(prefixed)))).toEqual([prefixed]);
+    // Cross-kind prefixed title is still rejected.
+    expect(illinoisOfficials(csv(fields({ ...sample, title: 'City Clerk' })))).toEqual([]);
+    // Conflict detection compares canonical titles across bare and prefixed forms.
+    expect(
+      illinoisOfficials(
+        csv(fields(prefixed, { Title: 'Supervisor', FirstName: 'Different', LastName: 'Sample' })),
+      ),
+    ).toEqual([]);
+    // County spacing/period and unit punctuation/abbreviation variants resolve uniquely.
+    const county = jurisdiction('census:990101', {
+      kind: 'county',
+      name: 'DeWitt County',
+      state: 'IL',
+      census_active: true,
+    });
+    const stClair = jurisdiction('census:990102', {
+      kind: 'county',
+      name: 'St. Clair County',
+      state: 'IL',
+      census_active: true,
+    });
+    const city = jurisdiction('census:990103', {
+      kind: 'city',
+      name: "O'Fallon city",
+      state: 'IL',
+      census_active: true,
+    });
+    const village = jurisdiction('census:990104', {
+      kind: 'city',
+      name: 'St. Charles village',
+      state: 'IL',
+      census_active: true,
+    });
+    const library = jurisdiction('census:990105', {
+      kind: 'special_district',
+      name: 'Mt. Vernon Public Library District',
+      state: 'IL',
+      census_active: true,
+      parent_key: null,
+    });
+    const cityMayor = office('il-ofallon-mayor', {
+      title: "O'Fallon city Mayor",
+      jurisdiction_key: city.source_key,
+      district_key: 'tiger:place:1700101',
+      seats: 1,
+      office_type_id: 'mayor',
+    });
+    const vilPres = office('il-stcharles-pres', {
+      title: 'St. Charles village President',
+      jurisdiction_key: village.source_key,
+      district_key: 'tiger:place:1700102',
+      seats: 1,
+      term_years: 4,
+      office_type_id: 'mayor',
+    });
+    const libBoard = office('il-mtvernon-lib', {
+      title: library.name + ' Board of Trustees',
+      jurisdiction_key: library.source_key,
+      district_key: 'county_approx:' + library.source_key,
+      seats: 7,
+      body_size: 7,
+      term_years: 6,
+      office_type_id: 'special-district-other',
+    });
+    const find = illinoisTargets({
+      units: [county, stClair, city, village, library],
+      refs: [
+        officeRef('il-dewitt-county', {
+          jurisdiction_key: county.source_key,
+          jurisdiction_kind: 'county',
+          county_geoid: '17039',
+          district_key: 'tiger:county:17039',
+        }),
+        officeRef('il-stclair-county', {
+          jurisdiction_key: stClair.source_key,
+          jurisdiction_kind: 'county',
+          county_geoid: '17163',
+          district_key: 'tiger:county:17163',
+        }),
+        officeRef(cityMayor.slug, {
+          jurisdiction_key: city.source_key,
+          jurisdiction_kind: 'city',
+          county_geoid: '17163',
+          district_key: cityMayor.district_key,
+          seats: 1,
+          office_type_id: 'mayor',
+        }),
+        officeRef(vilPres.slug, {
+          jurisdiction_key: village.source_key,
+          jurisdiction_kind: 'city',
+          county_geoid: '17039',
+          district_key: vilPres.district_key,
+          seats: 1,
+          template_seats: 1,
+          term_years: 4,
+          office_type_id: 'mayor',
+          template_key: 'village-president',
+          track_set: 'il_consolidated_nonpartisan',
+          schedule: 'il_consolidated',
+        }),
+        officeRef(libBoard.slug, {
+          jurisdiction_key: library.source_key,
+          jurisdiction_kind: 'special_district',
+          county_geoid: '17039',
+          district_key: libBoard.district_key,
+          seats: 7,
+          template_seats: 7,
+          body_size: 7,
+          term_years: 6,
+          office_type_id: 'special-district-other',
+          template_key: 'library-trustees',
+          track_set: 'il_consolidated_nonpartisan',
+          schedule: 'il_consolidated',
+        }),
+      ],
+      records: new Map([
+        [cityMayor.slug, cityMayor],
+        [vilPres.slug, vilPres],
+        [libBoard.slug, libBoard],
+      ]),
+    });
+    expect(
+      find({
+        ...sample,
+        county: 'St Clair',
+        unit: 'OFallon',
+        kind: 'City',
+        code: '082/001/30',
+        title: 'City Mayor',
+      }),
+    ).toBe(cityMayor.slug);
+    expect(
+      find({
+        ...sample,
+        county: 'De Witt',
+        unit: 'Saint Charles',
+        kind: 'Village',
+        code: '020/001/32',
+        title: 'Village Mayor',
+      }),
+    ).toBe(vilPres.slug);
+    expect(
+      find({
+        ...sample,
+        county: 'De Witt',
+        unit: 'Mount Vernon Public Library Dist.',
+        kind: 'Public Library District',
+        code: '020/002/10',
+        title: 'Board President',
+      }),
+    ).toBe(libBoard.slug);
+  });
+  it('confirms middle-initial, honorific, suffix, th-cell and normalized heading variants while rejecting mismatches', () => {
+    const withMiddle: IllinoisOfficer = { ...sample, first: 'Taylor A.' };
+    const withSuffix: IllinoisOfficer = { ...sample, last: 'Sample Jr.' };
+    expect(illinoisOfficials(csv(fields(withMiddle)))).toEqual([withMiddle]);
+    expect(illinoisOfficials(csv(fields(withSuffix)))).toEqual([withSuffix]);
+    // Same officer listed with middle initial in primary contact column is not a conflict.
+    expect(
+      illinoisOfficials(
+        csv(fields(sample, { Title: 'Supervisor', FirstName: 'Taylor A.', LastName: 'Sample' })),
+      ),
+    ).toEqual([sample]);
+    // Conflicting middle initial in another column is still rejected.
+    expect(
+      illinoisOfficials(
+        csv(
+          fields(withMiddle, {
+            Title: 'Supervisor',
+            FirstName: 'Taylor B.',
+            LastName: 'Sample',
+          }),
+        ),
+      ),
+    ).toEqual([]);
+    // Single-letter surname is still rejected.
+    expect(illinoisOfficials(csv(fields({ ...sample, last: 'S.' })))).toEqual([]);
+
+    // FY2026 AFR page with middle initial, honorific, th labels and trailing colons confirms.
+    const thPage =
+      '<h1>Example – A Township in Fixture County</h1><input type="hidden" name="Code" value="001/010/01"><table><tr><th>For Fiscal Year:</th><td>2026</td></tr><tr><th>Chief Executive Officer:</th><td>Mr. Taylor A. Sample</td></tr></table>';
+    const proof = fiscalEvidence(thPage, sample);
+    expect(proof).toEqual({
+      year: '2026',
+      quote: 'For Fiscal Year … 2026 … Chief Executive Officer … Mr. Taylor A. Sample',
+    });
+    expect(fiscalEvidence(thPage, withMiddle)?.year).toBe('2026');
+    // Suffix matches across comma formatting; missing or mismatched suffix is rejected (father/son guard).
+    const jrPage = detail(sample).replace('Taylor Sample', 'Taylor Sample, Jr.');
+    expect(fiscalEvidence(jrPage, withSuffix)?.year).toBe('2026');
+    expect(fiscalEvidence(jrPage, sample)).toBeNull();
+    expect(
+      fiscalEvidence(detail(sample).replace('Taylor Sample', 'Taylor Sample Sr.'), withSuffix),
+    ).toBeNull();
+    // Conflicting middle initial is rejected.
+    expect(
+      fiscalEvidence(detail(sample).replace('Taylor Sample', 'Taylor B. Sample'), withMiddle),
+    ).toBeNull();
+
+    // Normalized h1 heading matches punctuation/spacing variants when code and kind match.
+    const punctuated: IllinoisOfficer = {
+      ...sample,
+      county: 'St Clair',
+      unit: 'OFallon',
+      kind: 'City',
+      code: '082/001/30',
+      title: 'Mayor',
+    };
+    const punctuatedPage =
+      '<h1>O\'Fallon - A City in St. Clair County</h1><input type="hidden" name="Code" value="082/001/30"><table><tr><td>For Fiscal Year</td><td>2026</td></tr><tr><td>Chief Executive Officer</td><td>Taylor A. Sample</td></tr></table>';
+    expect(fiscalEvidence(punctuatedPage, punctuated)?.year).toBe('2026');
+
+    // `recent` and `illinoisHoldings` accept verified middle-initial proof and populate name parts.
+    const state = IllinoisState.parse({
+      source: IL_UNITS,
+      provenance: 'self_reported_registration_and_annual_reports',
+      leads: [
+        {
+          office: 'il-supervisor',
+          row: withMiddle,
+          tried: day,
+          verify: 'match_fy2026_officer',
+          evidence: {
+            checked: at,
+            url: fiscalUrl(withMiddle),
+            year: '2026',
+            quote: 'For Fiscal Year … 2026 … Chief Executive Officer … Mr. Taylor A. Sample',
+          },
+        },
+      ],
+    });
+    const holdings = illinoisHoldings(state, lookup, at, at, new Set());
+    expect(holdings).toHaveLength(1);
+    expect(holdings[0]).toMatchObject({
+      name: 'Taylor A. Sample',
+      first: 'Taylor',
+      middle: 'A.',
+      last: 'Sample',
+      suffix: null,
+    });
+
+    // Space-split Illinois place names (De Kalb / DeKalb, La Salle / LaSalle) match uniquely.
+    const county = jurisdiction('census:990201', {
+      kind: 'county',
+      name: 'DeKalb County',
+      state: 'IL',
+      census_active: true,
+    });
+    const city = jurisdiction('census:990202', {
+      kind: 'city',
+      name: 'DeKalb city',
+      state: 'IL',
+      census_active: true,
+    });
+    const cityMayor = office('il-dekalb-mayor', {
+      title: 'DeKalb city Mayor',
+      jurisdiction_key: city.source_key,
+      district_key: 'tiger:place:1719161',
+      seats: 1,
+      office_type_id: 'mayor',
+    });
+    const findDeKalb = illinoisTargets({
+      units: [county, city],
+      refs: [
+        officeRef('il-dekalb-county', {
+          jurisdiction_key: county.source_key,
+          jurisdiction_kind: 'county',
+          county_geoid: '17037',
+          district_key: 'tiger:county:17037',
+        }),
+        officeRef(cityMayor.slug, {
+          jurisdiction_key: city.source_key,
+          jurisdiction_kind: 'city',
+          county_geoid: '17037',
+          district_key: cityMayor.district_key,
+          seats: 1,
+          office_type_id: 'mayor',
+        }),
+      ],
+      records: new Map([[cityMayor.slug, cityMayor]]),
+    });
+    expect(
+      findDeKalb({
+        ...sample,
+        county: 'De Kalb',
+        unit: 'De Kalb',
+        kind: 'City',
+        code: '019/001/30',
+        title: 'Mayor',
+      }),
+    ).toBe(cityMayor.slug);
+    // Cross-kind still rejected even on normalized unit stem.
+    expect(
+      findDeKalb({
+        ...sample,
+        county: 'De Kalb',
+        unit: 'De Kalb',
+        kind: 'Village',
+        code: '019/001/32',
+        title: 'President',
+      }),
+    ).toBeNull();
+  });
 });

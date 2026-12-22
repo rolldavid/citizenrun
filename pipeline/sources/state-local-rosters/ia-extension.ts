@@ -172,7 +172,9 @@ export function extensionRows(html: string, s: Source, day: string): DirectoryRo
       date.children().length ||
       position.length > 1 ||
       (position.length &&
-        !/^(?:Chair|Vice Chair|Secretary|Treasurer)$/u.test(words(position.text()))) ||
+        !/^(?:(?:Co[- ])?(?:Vice[- ])?Chair(?:man|woman|person)?|Secretary(?:[/-]Treasurer)?|Treasurer|Member)$/u.test(
+          words(position.text()),
+        )) ||
       /\b(?:vacan\w*|open|unfilled|resigned|pending|former|interim|acting|appointment|appointed|elect|director|ex.officio|deceased|representative|student|youth|county|council|staff|chair|member|seat|email|contact|office|none|unknown|tbd)\b/iu.test(
         raw,
       )

@@ -100,6 +100,7 @@ import {
   withStateRows,
 } from './bundle-state.ts';
 import type { StateInput } from './bundle-state.ts';
+import { MONEY_STATE_SCOPE_SOURCE } from './state/local.ts';
 import { gate18, spendingFiles, withoutWithdrawnFilers } from './bundle-spending.ts';
 import type { SpendingFiles } from './bundle-spending.ts';
 import {
@@ -147,13 +148,15 @@ export type { MoneyRows, PreviousBundle } from './bundle-rows.ts';
 export const LastBundleSchema = z.strictObject({
   version: z.string().regex(/^\d{8}T\d{6}Z-money$/),
   // A stage file's name: an NDJSON file's `[a-z0-9_]` name, or a JSON file's (`topic-queues.json`);
-  // a state run's file is named `s07-money-state/<ST>/<file>`, and a categories output's data file
-  // `s07-money-categories/US/<file>`.
+  // a state or local scope run's file is named `s07-money-state/<scope>/<file>`, and a categories
+  // output's data file `s07-money-categories/US/<file>`.
   inputs: z.record(
     z
       .string()
       .regex(
-        /^(?:s07-money-state\/[A-Z]{2}\/|s07-money-categories\/US\/)?(?:[a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/,
+        new RegExp(
+          `^(?:s07-money-state/${MONEY_STATE_SCOPE_SOURCE}/|s07-money-categories/US/)?(?:[a-z0-9_]+|[a-z0-9][a-z0-9_-]*\\.json)$`,
+        ),
       ),
     Hex64Schema,
   ),

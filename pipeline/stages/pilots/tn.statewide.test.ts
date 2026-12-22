@@ -333,10 +333,15 @@ describe('Tennessee statute pass, statewide', () => {
     // the pass drops nothing the default gave.
     expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
     expect(governorEntry().powers.find((p) => p.power === 'state-legislation')?.relevance).toBe(2);
-    // The chambers keep their national defaults: article II grants them no power beyond lawmaking
-    // that an id names (the officers the General Assembly elects hold their powers by statute).
+    // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const type of CHAMBERS) {
-      expect(chamber(type).powers, type).toEqual([]);
+      expect(
+        chamber(type).powers.map((p) => [p.power, p.relevance]),
+        type,
+      ).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
       expect([...(defaults.get(type) ?? [])], type).toEqual([
         ['state-legislation', 2],
         ['state-health-law', 2],

@@ -1063,6 +1063,8 @@ export const officePlaceholder: OfficeViewModel = (() => {
     withOffice({
       ...PAY_UNKNOWN,
       placeholder: true,
+      // The loader labels every placeholder minimal.
+      completeness: 'minimal',
       hoursPerWeek: null,
       fitsDayJob: null,
       fullTime: null,
@@ -1094,11 +1096,14 @@ export const officePlaceholder: OfficeViewModel = (() => {
   );
 })();
 
+// A minimal record: of the five act-on values only the filing deadline is known.
 export const officeMinimal: OfficeViewModel = ready(
   withOffice({
     ...PAY_UNKNOWN,
     completeness: 'minimal',
+    placeholder: false,
     filingFeeCents: null,
+    signaturesRequired: null,
     whereToFile: null,
     fieldMeta: fieldMetaWithout(
       'payKind',
@@ -1106,8 +1111,24 @@ export const officeMinimal: OfficeViewModel = ready(
       'payAnnualCents',
       'payPeriod',
       'filingFeeCents',
+      'signaturesRequired',
       'whereToFile',
     ),
+  }),
+);
+
+// A complete record: the five act-on values known, each with a proof at high confidence.
+export const officeRecordComplete: OfficeViewModel = ready(
+  withOffice({ completeness: 'complete' }),
+);
+
+// A partial record: pay, the filing fee and the filing deadline known; the other two not.
+export const officeRecordPartial: OfficeViewModel = ready(
+  withOffice({
+    completeness: 'partial',
+    signaturesRequired: null,
+    whereToFile: null,
+    fieldMeta: fieldMetaWithout('signaturesRequired', 'whereToFile'),
   }),
 );
 

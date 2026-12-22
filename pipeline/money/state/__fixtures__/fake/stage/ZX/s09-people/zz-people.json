@@ -1,0 +1,22 @@
+[
+  {
+    "source_key": "openstates:ocd-person/zx-fixture-0010",
+    "slug": "ivy-fixturegov-00000030",
+    "name": "Ivy Fixturegov",
+    "first_name": "Ivy",
+    "middle_name": null,
+    "last_name": "Fixturegov",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/zx-fixture-0010",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  }
+]

@@ -35,7 +35,9 @@ export const RubricVersionSchema = z.string().regex(/^\d{4}\.\d+$/);
 export const EntityKeySchema = z
   .string()
   .max(200)
-  .regex(/^(fec:C\d{8}|org:[a-z0-9]+(-[a-z0-9]+)*|state:[A-Z]{2}:[a-z0-9]+(-[a-z0-9]+)*)$/);
+  .regex(
+    /^(fec:C\d{8}|org:[a-z0-9]+(-[a-z0-9]+)*|state:[A-Z]{2}(-[A-Z0-9]{2,8})?:[a-z0-9]+(-[a-z0-9]+)*)$/,
+  ); // the scope of a state key may be local
 export const GroupKeySchema = z
   .string()
   .max(200)

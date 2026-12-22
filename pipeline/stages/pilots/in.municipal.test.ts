@@ -436,23 +436,48 @@ describe('Indiana statute pass, municipal', () => {
     expect(powerRows(FORT_WAYNE, 'Fort Wayne city Clerk or Clerk-Treasurer')).toEqual([
       ['public-fund-investment', 2, null, null],
     ]);
-    // The trustee's type has no default and no power id covers the trustee's statute duties.
-    expect(entry('township-trustee').powers).toEqual([]);
-    expect(powerRows(NORTH, 'North township Trustee')).toEqual([]);
+    // The township trustee receives and pays out township funds and administers township
+    // assistance under IC 36-6-4-3 and IC 12-20.
+    expect(entry('township-trustee').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-fund-investment', 2],
+      ['public-health-programs', 2],
+    ]);
+    expect(powerRows(NORTH, 'North township Trustee')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'https://www.in.gov/sboa/files/TWPCH-02-2021.pdf',
+        '5. Receive and pay out township funds; 6. Examine and settle all accounts and demands chargeable against the township;',
+      ],
+      [
+        'public-health-programs',
+        2,
+        'https://www.in.gov/sboa/files/TWPCH-02-2021.pdf',
+        '7. Administer township assistance;',
+      ],
+    ]);
   });
 
   it('terms start as the law says', () => {
-    // January 1 after the election (IC 3-10-2-13, 36-6-4-2): the township offices elected in 2026
-    // take office on January 1, 2027.
+    // January 1 after the election: the municipal offices (IC 36-3-3-2, 36-3-4-2, 36-4-5-2,
+    // 36-4-10-2, 36-5-6-3) elected in 2027 take office on January 1, 2028; the township offices
+    // (IC 3-10-2-13, 36-6-4-2) elected in 2026 take office on January 1, 2027.
     const rule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
-    for (const [key, url, citation] of [
-      ['township-trustee', SBOA_TRUSTEE, 'IC 3-10-2-13; IC 36-6-4-2'],
-      ['township-board', SBOA_BOARD, 'IC 3-10-2-13'],
+    const IC_36 = 'https://iga.in.gov/laws/2026/ic/titles/36';
+    for (const [key, url, citation, year, expectedDate] of [
+      ['indianapolis-mayor', IC_36, 'IC 36-3-3-2(c)', 2027, '2028-01-01'],
+      ['indianapolis-city-county-council', IC_36, 'IC 36-3-4-2(f)', 2027, '2028-01-01'],
+      ['city-mayor', IC_36, 'IC 36-4-5-2(e)', 2027, '2028-01-01'],
+      ['city-clerk', IC_36, 'IC 36-4-10-2(e)', 2027, '2028-01-01'],
+      ['town-clerk-treasurer', IC_36, 'IC 36-5-6-3(b)', 2027, '2028-01-01'],
+      ['township-trustee', SBOA_TRUSTEE, 'IC 3-10-2-13; IC 36-6-4-2', 2026, '2027-01-01'],
+      ['township-board', SBOA_BOARD, 'IC 3-10-2-13', 2026, '2027-01-01'],
     ] as const) {
       const termStart = entry(key).term_start;
       expect(termStart?.value, key).toEqual(rule);
       expect([termStart?.source_url, termStart?.citation], key).toEqual([url, citation]);
-      expect(termStartDate(termStart?.value ?? rule, 2026), key).toBe('2027-01-01');
+      expect(termStartDate(termStart?.value ?? rule, year), key).toBe(expectedDate);
+      expect(entry(key).term_years?.value, key).toBe(4);
     }
     expect(entry('township-trustee').term_start?.quote).toBe(
       'The term of office shall be four (4) years and such term shall begin on the first day of January succeeding the election.',

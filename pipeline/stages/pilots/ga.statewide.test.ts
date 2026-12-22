@@ -485,8 +485,8 @@ describe('Georgia statute pass, statewide', () => {
     // Agriculture's duties match no power id; their type has no default: no row.
     expect(powersOf('Lieutenant Governor of Georgia')).toEqual([]);
     expect(powersOf('Commissioner of Agriculture of Georgia')).toEqual([]);
-    // Chambers (stage 2): the Senate's consent to the State Board of Education is a power beyond
-    // lawmaking, so its list replaces the defaults; the House keeps the national defaults.
+    // Chambers (stage 2): both chambers carry the constitution's legislative power, and the Senate
+    // additionally confirms the State Board of Education.
     const [senate, house] = merged.template.template.legislature;
     expect(senate?.office_type).toBe('state-senate');
     expect(senate?.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote])).toEqual([
@@ -495,7 +495,10 @@ describe('Georgia statute pass, statewide', () => {
       ['state-education-policy', 1, CONSTITUTION, BOARD_OF_EDUCATION],
     ]);
     expect(house?.office_type).toBe('state-house');
-    expect(house?.powers).toEqual([]);
+    expect(house?.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote])).toEqual([
+      ['state-legislation', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['state-health-law', 2, CONSTITUTION, LEGISLATIVE_POWER],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {
