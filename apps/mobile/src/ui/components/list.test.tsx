@@ -1,21 +1,35 @@
 import type * as FlashListModule from '@shopify/flash-list';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { createElement, useImperativeHandle, useLayoutEffect } from 'react';
-import type { JSX, ReactElement, Ref } from 'react';
+import { createElement, useEffect, useImperativeHandle, useLayoutEffect } from 'react';
+import type { JSX, ReactElement, ReactNode, Ref } from 'react';
 import type * as ReactNative from 'react-native';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { video } from '@/platform/video';
 import { hapticsFake } from '@/test/platform/haptics';
+import { linksFake } from '@/test/platform/links';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { ShellLayout } from '@/ui/shells/app-shell';
 import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { emitReselect } from '@/ui/shells/reselect';
+import { useActiveShortcuts } from '@/ui/shortcuts';
+import type { ActiveShortcut } from '@/ui/shortcuts';
 import { color, gutter, rule, size, space } from '@/ui/tokens';
 
-import { List, canLoadMore, recallOffset, rememberOffset, useIsActiveVideo } from './list';
+import {
+  List,
+  ListCell,
+  ListKeyboardScope,
+  canLoadMore,
+  nextFocusIndex,
+  recallOffset,
+  rememberOffset,
+  useIsActiveVideo,
+  useListItemFocus,
+  useListKeyboardScope,
+} from './list';
 import { loadGestureParts } from './gesture-parts-loader';
 import type { ListProps } from './list';
 import { GROUND, PREVIEW, STATES } from './list.fixtures';
@@ -34,6 +48,7 @@ const flash = vi.hoisted(() => ({
   props: [] as unknown[],
   scrollToOffset: vi.fn(),
   scrollToEnd: vi.fn(),
+  scrollToIndex: vi.fn(),
 }));
 
 // jsdom lays nothing out, so the library draws a header and a footer and no item there. The cases
@@ -53,15 +68,16 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
       ListFooterComponent: footer,
       onCommitLayoutEffect,
     } = props;
-    // The list calls these three methods of the library's list. The stand-in draws no scroll element.
+    // The list calls these four methods of the library's list. The stand-in draws no scroll element.
     useImperativeHandle(
       ref,
       () =>
         ({
           scrollToOffset: flash.scrollToOffset,
           scrollToEnd: flash.scrollToEnd,
+          scrollToIndex: flash.scrollToIndex,
           getScrollableNode: () => null,
-        }) as unknown as Handle, // three methods stand in
+        }) as unknown as Handle, // four methods stand in
       [],
     );
     // The library tells the list when its items are laid out, before they are painted.
@@ -183,6 +199,7 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
   views.props = [];
   flash.scrollToOffset.mockClear();
   flash.scrollToEnd.mockClear();
+  flash.scrollToIndex.mockClear();
   return renderWithProviders(element, options).container;
 }
 
@@ -1520,5 +1537,291 @@ describe('List', () => {
     // Without spanOf the list asks the library for nothing.
     drawState('ready');
     expect(handed<Row>().overrideItemLayout).toBeUndefined();
+  });
+});
+
+/** Reports the shortcuts the registry lists each time they change. */
+function ActiveProbe({ onList }: { onList: (list: readonly ActiveShortcut[]) => void }): null {
+  const list = useActiveShortcuts();
+  useEffect(() => {
+    onList(list);
+  }, [list, onList]);
+  return null;
+}
+
+/** A cell's content that writes out its cell's focus, and tells when it mounts. */
+function FocusProbe({ id, onMount }: { id: string; onMount?: () => void }): JSX.Element {
+  const focus = useListItemFocus();
+  // The case hands the same function on every render, so this runs once per mount.
+  useEffect(() => {
+    onMount?.();
+  }, [onMount]);
+  return (
+    <Text role="body" testID={`probe.focus-${id}`}>
+      {String(focus)}
+    </Text>
+  );
+}
+
+function focusOf(id: string): string | null {
+  return screen.getByTestId(`probe.focus-${id}`).textContent;
+}
+
+/** Hands the scope's mover to the case. */
+function MoverProbe({ onMover }: { onMover: (focusKey: (key: string) => void) => void }): null {
+  const { focusKey } = useListKeyboardScope();
+  useEffect(() => {
+    onMover(focusKey);
+  }, [focusKey, onMover]);
+  return null;
+}
+
+const CELL_KEYS = ['a', 'b', 'c'] as const;
+
+/** Three cells in one scope, rendered directly: jsdom lays out no library list. */
+function Cells({
+  active = true,
+  keys = CELL_KEYS,
+  onMount,
+  children,
+}: {
+  active?: boolean;
+  keys?: readonly string[];
+  onMount?: () => void;
+  children?: ReactNode;
+}): JSX.Element {
+  return (
+    <ListKeyboardScope active={active}>
+      {keys.map((key) => (
+        <ListCell key={key} itemKey={key} testID="feed.list-cell">
+          <FocusProbe id={key} {...(key === 'b' && onMount !== undefined ? { onMount } : {})} />
+          {createElement('button', { type: 'button', 'data-testid': `probe.inner-${key}` })}
+        </ListCell>
+      ))}
+      {children}
+    </ListKeyboardScope>
+  );
+}
+
+function cellsOf(): HTMLElement[] {
+  return screen.getAllByTestId('feed.list-cell');
+}
+
+function cell(index: number): HTMLElement {
+  const found = cellsOf()[index];
+  if (found === undefined) throw new Error(`no cell ${String(index)}`);
+  return found;
+}
+
+function pressKey(key: string): void {
+  act(() => {
+    linksFake.emitKey({
+      key,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      inTextField: false,
+      preventDefault: () => undefined,
+    });
+  });
+}
+
+describe('C-List keyboard items', () => {
+  it('nextFocusIndex', () => {
+    const table: readonly [number | null, 1 | -1, number, number | null, number | null][] = [
+      [null, 1, 10, 3, 3],
+      [null, -1, 10, null, 0],
+      [0, 1, 10, 0, 1],
+      [1, -1, 10, 0, 0],
+      [0, -1, 10, 0, null],
+      [9, 1, 10, 5, null],
+      [4, 1, 5, 0, null],
+    ];
+    for (const [current, delta, count, firstVisible, expected] of table) {
+      expect(
+        nextFocusIndex(current, delta, count, firstVisible),
+        `${String(current)} ${String(delta)} ${String(count)} ${String(firstVisible)}`,
+      ).toBe(expected);
+    }
+  });
+
+  it('J and K register only with keyboardItems, items and an active list', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const keysOf = (more: Partial<ListProps<Clip>>): readonly string[] => {
+      const lists: (readonly ActiveShortcut[])[] = [];
+      draw(
+        <>
+          {clipList(more)}
+          <ActiveProbe
+            onList={(list) => {
+              lists.push(list);
+            }}
+          />
+        </>,
+      );
+      return (lists.at(-1) ?? []).map((entry) => entry.key);
+    };
+    expect(keysOf({ keyboardItems: false })).not.toContain('j');
+    expect(keysOf({ keyboardItems: true, items: [] })).not.toContain('j');
+    expect(keysOf({ keyboardItems: true, keyboardActive: false })).not.toContain('j');
+    expect(keysOf({ keyboardItems: true, keyboardActive: false })).not.toContain('k');
+
+    const lists: (readonly ActiveShortcut[])[] = [];
+    draw(
+      <>
+        {clipList({ keyboardItems: true, items: [A, B, C] })}
+        <ActiveProbe
+          onList={(list) => {
+            lists.push(list);
+          }}
+        />
+      </>,
+    );
+    expect(lists.at(-1)?.filter((entry) => entry.key === 'j' || entry.key === 'k')).toEqual([
+      { key: 'j', description: 'Next item' },
+      { key: 'k', description: 'Previous item' },
+    ]);
+  });
+
+  it('cells are one focus group each', () => {
+    draw(<Cells />);
+    const cells = cellsOf();
+    expect(cells).toHaveLength(3);
+    for (const each of cells) {
+      expect(each.getAttribute('role')).toBe('group');
+      expect(each.tabIndex).toBe(0);
+      // Neither its own style nor the sheet the page writes gives it room, ground or a ring.
+      const style = getComputedStyle(each);
+      for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) {
+        expect(each.style[`padding${side}`], `padding${side}`).toBe('');
+        expect(each.style[`margin${side}`], `margin${side}`).toBe('');
+        expect(['', '0px'], `padding${side}`).toContain(style[`padding${side}`]);
+        expect(['', '0px'], `margin${side}`).toContain(style[`margin${side}`]);
+      }
+      expect(each.style.backgroundColor).toBe('');
+      expect(['', 'transparent', 'rgba(0, 0, 0, 0)']).toContain(style.backgroundColor);
+      expect(each.style.outlineStyle).toBe('');
+      expect(['', 'none']).toContain(style.outlineStyle);
+    }
+  });
+
+  it('useListItemFocus follows focus', () => {
+    draw(<Cells />);
+    expect(focusOf('b')).toBe('null');
+    act(() => {
+      cell(1).focus();
+    });
+    expect(focusOf('b')).toBe('self');
+    act(() => {
+      screen.getByTestId('probe.inner-b').focus();
+    });
+    expect(focusOf('b')).toBe('within');
+    act(() => {
+      screen.getByTestId('probe.inner-b').blur();
+    });
+    expect(focusOf('b')).toBe('null');
+    expect(focusOf('a')).toBe('null');
+    expect(focusOf('c')).toBe('null');
+  });
+
+  it('an inactive scope answers null and keeps its cells', () => {
+    const mounted = vi.fn();
+    cleanup();
+    const view = renderWithProviders(<Cells onMount={mounted} />);
+    act(() => {
+      cell(1).focus();
+    });
+    expect(focusOf('b')).toBe('self');
+    view.rerender(<Cells onMount={mounted} active={false} />);
+    expect(focusOf('b')).toBe('null');
+    expect(mounted).toHaveBeenCalledTimes(1);
+    view.rerender(<Cells onMount={mounted} active={true} />);
+    expect(focusOf('b')).toBe('self');
+    expect(mounted).toHaveBeenCalledTimes(1);
+  });
+
+  it('focusKey moves focus to a mounted cell', () => {
+    let focusKey: (key: string) => void = () => undefined;
+    const onMover = (mover: (key: string) => void): void => {
+      focusKey = mover;
+    };
+    cleanup();
+    const view = renderWithProviders(
+      <Cells>
+        <MoverProbe onMover={onMover} />
+      </Cells>,
+    );
+    act(() => {
+      focusKey('c');
+    });
+    expect(document.activeElement).toBe(cell(2));
+    expect(focusOf('c')).toBe('self');
+
+    // A key whose cell is not drawn yet waits for it, and is focused once it is.
+    act(() => {
+      focusKey('d');
+    });
+    expect(document.activeElement).toBe(cell(2));
+    view.rerender(
+      <Cells keys={['a', 'b', 'c', 'd']}>
+        <MoverProbe onMover={onMover} />
+      </Cells>,
+    );
+    expect(document.activeElement).toBe(cell(3));
+    expect(focusOf('d')).toBe('self');
+  });
+
+  it('J and K move focus from the first item in view, and stop at the ends', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    draw(clipList({ keyboardItems: true }));
+    const cells = screen.getAllByTestId('probe.list-cell');
+    expect(cells).toHaveLength(CLIPS.length);
+    see([C, D], CLIPS);
+
+    pressKey('j');
+    expect(flash.scrollToIndex).toHaveBeenLastCalledWith({
+      index: 2,
+      animated: false,
+      viewPosition: 0,
+    });
+    expect(document.activeElement).toBe(cells[2]);
+    pressKey('J');
+    expect(document.activeElement).toBe(cells[3]);
+    // The last loaded item: J does nothing.
+    flash.scrollToIndex.mockClear();
+    pressKey('j');
+    expect(flash.scrollToIndex).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(cells[3]);
+
+    for (const expected of [2, 1, 0]) {
+      pressKey('k');
+      expect(document.activeElement).toBe(cells[expected]);
+    }
+    // The first item: K does nothing.
+    flash.scrollToIndex.mockClear();
+    pressKey('k');
+    expect(flash.scrollToIndex).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(cells[0]);
+  });
+
+  it('an inactive list keeps its cells and answers no key', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    draw(clipList({ keyboardItems: true, keyboardActive: false }));
+    expect(screen.getAllByTestId('probe.list-cell')).toHaveLength(CLIPS.length);
+    pressKey('j');
+    expect(flash.scrollToIndex).not.toHaveBeenCalled();
+  });
+
+  it('without keyboardItems nothing wraps', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const root = draw(clipList());
+    expect(root.querySelectorAll('[data-testid$="-cell"]')).toHaveLength(0);
+    expect(screen.getAllByTestId(/^probe\.playing-/)).toHaveLength(CLIPS.length);
+    pressKey('j');
+    expect(flash.scrollToIndex).not.toHaveBeenCalled();
   });
 });
