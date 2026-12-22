@@ -128,6 +128,32 @@ describe('newFilingCards', () => {
     expect(card?.daysSinceChange).toBeCloseTo(CAPS.newFilingDays - 1, 6);
   });
 
+  it("only elections still to come, by the date in the office's jurisdiction", async () => {
+    // 03:00 UTC on 10 March is still 9 March in Los Angeles.
+    const now = new Date('2031-03-10T03:00:00.000Z');
+    const { viewerId, districtId } = await viewerWithDistrict();
+    const pacific = await insertJurisdiction(db, {
+      state: 'ZZ',
+      timezone: 'America/Los_Angeles',
+    });
+    const office = await insertOffice(db, { jurisdictionId: pacific.id, districtId });
+    const created = new Date(now.getTime() - HOUR_MS);
+    const filedOn = async (electionDate: string): Promise<string> => {
+      const election = await insertElection(db, { officeId: office.id, electionDate });
+      return (await insertCandidacy(db, { electionId: election.id, createdAt: created })).id;
+    };
+    // A first load or a backfill creates today the filings of a contest already held.
+    const held = await filedOn('2031-03-08');
+    const today = await filedOn('2031-03-09');
+    const coming = await filedOn('2031-04-01');
+
+    const keys = keysOf(await cardsFor(viewerId, now));
+    expect(keys).not.toContain(candidacyItemKey(held));
+    expect(keys).toContain(candidacyItemKey(today));
+    expect(keys).toContain(candidacyItemKey(coming));
+    expect(keys).toHaveLength(2);
+  });
+
   it('statuses and reports', async () => {
     const now = new Date();
     const { viewerId, districtId } = await viewerWithDistrict();

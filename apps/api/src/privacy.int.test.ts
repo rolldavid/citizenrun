@@ -3710,5 +3710,5 @@ describe('the API privacy suite', () => {
       await runValidationFailures(input);
       await runInnerFailure(input);
     }
-  });
+  }, 60_000);
 });

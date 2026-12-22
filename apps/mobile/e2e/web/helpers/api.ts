@@ -73,3 +73,14 @@ function originOf(page: Page): string {
 export function apiHeaders(page: Page): Promise<Record<string, string>> {
   return Promise.resolve({ 'X-OS-Client': webClientHeader(), Origin: originOf(page) });
 }
+
+/**
+ * Sends an authenticated DELETE to `path` as the page's account, with the headers the web build
+ * sends on a write; fails unless the API answers 200.
+ */
+export async function apiDelete(page: Page, path: string): Promise<void> {
+  const answer = await page.request.delete(path, { headers: await apiHeaders(page) });
+  if (answer.status() !== 200) {
+    throw new Error(`DELETE ${path} answered ${String(answer.status())}`);
+  }
+}

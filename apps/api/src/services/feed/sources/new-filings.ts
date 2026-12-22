@@ -7,7 +7,7 @@ import {
   people,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
-import { FEED_CONSTANTS, candidacyItemKey } from '@citizenrun/shared';
+import { FALLBACK_TIME_ZONE, FEED_CONSTANTS, candidacyItemKey } from '@citizenrun/shared';
 import type { FeedCandidate } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -18,8 +18,9 @@ import type { ViewerContext } from './viewer-context.ts';
 // S6 of L-feed-sources: new-filing cards. Candidacies created in the last days for elections of
 // the viewer's district offices and the offices the viewer follows or declared (not bookmarked
 // ones), leaving out committee registrations, withdrawn and disqualified candidacies,
-// candidacies with an open report (D-356) and people that activePeople leaves out. Nothing here
-// is logged.
+// candidacies with an open report (D-356) and people that activePeople leaves out. The election is
+// one still to come: its date is today or later in the office's jurisdiction, so a first load or a
+// backfill that creates rows for contests already held makes no card. Nothing here is logged.
 
 const R = FEED_CONSTANTS.relationship;
 const CAPS = FEED_CONSTANTS.sources;
@@ -39,13 +40,16 @@ export async function newFilingCards(
   if (districtIds.length === 0 && relatedIds.length === 0) {
     return [];
   }
-  // index: offices_district; offices_pkey; elections_contest_key (office_id prefix);
-  // candidacies_election; people_pkey; reports_target
+  // index: offices_district; offices_pkey; jurisdictions_pkey; elections_contest_key (office_id
+  // prefix); candidacies_election; people_pkey; reports_target
   const rows = await tx.execute<{ id: string; created_ms: number | string; office_id: string }>(
     sql`select c.id, (extract(epoch from c.created_at) * 1000)::float8 as created_ms,
                ${ne.officeId} as office_id
         from ${offices} ${no}
+        join jurisdictions j on j.id = ${no.jurisdictionId}
         join ${elections} ${ne} on ${ne.officeId} = ${no.id} and ${activeElections(ne)}
+             and ${ne.electionDate} >= (${now.toISOString()}::timestamptz
+                 at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date
         join candidacies c on c.election_id = ${ne.id}
         join ${people} ${np} on ${np.id} = c.person_id
         where (${no.districtId} = any(${sql.param(districtIds)}::uuid[])

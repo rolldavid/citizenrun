@@ -304,7 +304,9 @@ describe('FilingCard', () => {
     expect(header.getAttribute('aria-label')).toBe(`${REASON} ${MATCH}`);
     // The tile and the two lines are the one link, in the header row, before the box.
     expect(headerOf(card).contains(header)).toBe(true);
-    expect(header.textContent).toBe(`${REASON}${MATCH}`);
+    // In the page's text the two lines are two runs of words, as the name says them: a space
+    // stands between the last word of the first line and the first word of the second.
+    expect(header.textContent).toBe(`${REASON} ${MATCH}`);
     expect(header.querySelector('svg')).not.toBeNull();
     expect(before(header, screen.getByTestId('gallery.filing-card-filed-box'))).toBe(true);
     // The screen is told once, before the office's page is opened.
@@ -342,7 +344,7 @@ describe('FilingCard', () => {
       header: { ...STATES.filed.header, position: '2 of 6' },
       note: { handle: 'test_dana_okafor', text: 'A fixture note.' },
     });
-    expect(headerOf(card).textContent).toBe(`${REASON}2 of 6 · ${MATCH}`);
+    expect(headerOf(card).textContent).toBe(`${REASON} 2 of 6 · ${MATCH}`);
     const note = screen.getByTestId('gallery.filing-card-filed-note');
     expect(note.textContent).toContain('A fixture note.');
     expect(before(note, screen.getByTestId('gallery.filing-card-filed-ease'))).toBe(true);
@@ -351,7 +353,7 @@ describe('FilingCard', () => {
       ...STATES.filed,
       header: { ...STATES.filed.header, match: null, position: '2 of 6' },
     });
-    expect(headerOf(alone).textContent).toBe(`${REASON}2 of 6`);
+    expect(headerOf(alone).textContent).toBe(`${REASON} 2 of 6`);
     const bare = draw({ ...STATES.filed, header: { ...STATES.filed.header, match: null } });
     expect(headerOf(bare).textContent).toBe(REASON);
   });

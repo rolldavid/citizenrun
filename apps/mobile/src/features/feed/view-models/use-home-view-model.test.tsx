@@ -17,6 +17,7 @@ import {
   fixtureFeedUuid,
   issueSpotlightItem,
   newFilingItem,
+  officeSuggestion,
   personSuggestion,
   postItem,
   runAgainstItem,
@@ -175,6 +176,94 @@ it('a person follow from the right column records nothing', async () => {
   });
   await waitFor(() => {
     expect(stub.requests.filter((r) => r.path === followPath)).toHaveLength(1);
+  });
+  expect(tracker.record).not.toHaveBeenCalled();
+});
+
+const suggestedOffice = fixtureFeedOffice(81);
+const officeFollowPath = `/v1/offices/${suggestedOffice.id}/follow`;
+const officeFollowCalls = () =>
+  stub.requests.filter((r) => r.path === officeFollowPath).map((r) => r.method);
+
+/** The office entry of the feed's suggestions module. */
+function moduleOffice(data: ReturnType<ReturnType<typeof mount>['data']>) {
+  const row = data.items.find((item) => item.kind === 'suggestions');
+  if (row?.kind !== 'suggestions') throw new Error('missing module');
+  const entry = row.people.find((each) => each.kind === 'office');
+  if (entry?.kind !== 'office') throw new Error('missing office');
+  return { row, entry: entry.entry };
+}
+
+it('an office suggestion in the feed reports one follow', async () => {
+  stub.use([
+    { method: 'POST', path: officeFollowPath, reply: json(200, { following: true }) },
+    { method: 'DELETE', path: officeFollowPath, reply: json(200, { following: false }) },
+  ]);
+  const hook = mount(
+    fixtureFeedPage([
+      suggestedFollowsItem(0, [personSuggestion(candidate), officeSuggestion(suggestedOffice)]),
+    ]),
+  );
+  const { row, entry } = moduleOffice(hook.data());
+  expect(entry.actions.following).toBe(false);
+  act(() => {
+    entry.actions.onToggleFollow();
+  });
+  expect(tracker.record).toHaveBeenCalledExactlyOnceWith({
+    snapshotId: row.item.snapshotId,
+    position: row.item.position,
+    itemKey: 'suggestions',
+    event: 'follow',
+    value: null,
+  });
+  // The module shows the follow from the patched feed.
+  await waitFor(() => {
+    expect(moduleOffice(hook.data()).entry.actions.following).toBe(true);
+  });
+  await waitFor(() => {
+    expect(officeFollowCalls()).toEqual(['POST']);
+  });
+  await waitFor(() => {
+    expect(hook.client.isMutating()).toBe(0);
+  });
+
+  // Now followed: the press unfollows and reports nothing.
+  tracker.record.mockClear();
+  const followed = moduleOffice(hook.data()).entry;
+  expect(followed.actions.following).toBe(true);
+  act(() => {
+    followed.actions.onToggleFollow();
+  });
+  expect(tracker.record).not.toHaveBeenCalled();
+  await waitFor(() => {
+    expect(officeFollowCalls()).toEqual(['POST', 'DELETE']);
+  });
+});
+
+it('an office suggestion in the right column reports nothing', async () => {
+  layout.wide = true;
+  stub.use([
+    {
+      method: 'GET',
+      path: '/v1/suggestions',
+      reply: json(200, { items: [officeSuggestion(suggestedOffice)], nextCursor: null }),
+    },
+    { method: 'GET', path: '/v1/offices', reply: json(200, { items: [], nextCursor: null }) },
+    { method: 'POST', path: officeFollowPath, reply: json(200, { following: true }) },
+  ]);
+  const hook = mount();
+  await waitFor(() => {
+    expect(Array.isArray(hook.data().aside?.suggestions)).toBe(true);
+  });
+  const suggestions = hook.data().aside?.suggestions;
+  const entry = Array.isArray(suggestions) ? suggestions[0] : undefined;
+  if (entry?.kind !== 'office') throw new Error('missing office');
+  expect(entry.reason).toBe('similar_office');
+  act(() => {
+    entry.entry.actions.onToggleFollow();
+  });
+  await waitFor(() => {
+    expect(officeFollowCalls()).toEqual(['POST']);
   });
   expect(tracker.record).not.toHaveBeenCalled();
 });

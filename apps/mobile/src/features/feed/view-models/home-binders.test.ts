@@ -8,6 +8,7 @@ import {
   fixtureFeedUser,
   issueSpotlightItem,
   newFilingItem,
+  officeSuggestion,
   personSuggestion,
   postItem,
   repostItem,
@@ -115,6 +116,30 @@ describe('createHomeBinders', () => {
     const following = withViewer(O1, { following: true });
     binders.office(following, item, null).actions.onToggleFollow();
     expect(log).toEqual([['toggleOfficeFollow', following]]);
+  });
+
+  it('the office binder without an item records nothing', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const entry = binders.office(O1, null, null);
+    entry.actions.onToggleFollow();
+    expect(log).toEqual([['toggleOfficeFollow', O1]]);
+    log.length = 0;
+    entry.actions.onToggleBookmark();
+    expect(log).toEqual([['toggleOfficeBookmark', O1]]);
+    log.length = 0;
+    entry.actions.onRun();
+    expect(log).toEqual([['runOffice', O1, entry.actions.runState]]);
+    expect(entry.actions.runState).toBe('idle');
+
+    // With the module's item, the follow reports one event first.
+    log.length = 0;
+    const module = suggestedFollowsItem(3, [officeSuggestion(O1)]);
+    binders.office(O1, module, null).actions.onToggleFollow();
+    expect(log).toEqual([
+      ['record', module, null, 'follow'],
+      ['toggleOfficeFollow', O1],
+    ]);
   });
 
   it('a carousel office records its page key', () => {
