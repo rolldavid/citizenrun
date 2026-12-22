@@ -356,14 +356,20 @@ describe('Louisiana pilot expansion', () => {
   it('statute pay where the record has it', async () => {
     // Written by hand from the record of the pay sources read for this template.
     const salaries = 'https://legis.la.gov/legis/LawPrint.aspx?d=92688'; // R.S. 36:10
+    const pscSalary = 'https://legis.la.gov/legis/LawPrint.aspx?d=99808'; // R.S. 45:1162
     const members = 'https://legis.la.gov/legis/LawPrint.aspx?d=84089'; // R.S. 24:31.1
-    const statewide: Readonly<Record<string, readonly [number, string] | null>> = {
-      Governor: [13_000_000, 'R.S. 36:10(A)'],
-      'Lieutenant Governor': [11_500_000, 'R.S. 36:10(B)'],
-      'Secretary of State': [11_500_000, 'R.S. 36:10(B)'],
-      'Attorney General': [11_500_000, 'R.S. 36:10(B)'],
-      'State Treasurer': [11_500_000, 'R.S. 36:10(B)'],
-      'Commissioner of Insurance': [11_500_000, 'R.S. 36:10(B)'],
+    const statewide: Readonly<Record<string, readonly [number, string, string] | null>> = {
+      Governor: [13_000_000, 'R.S. 36:10(A)', salaries],
+      'Lieutenant Governor': [11_500_000, 'R.S. 36:10(B)', salaries],
+      'Secretary of State': [11_500_000, 'R.S. 36:10(B)', salaries],
+      'Attorney General': [11_500_000, 'R.S. 36:10(B)', salaries],
+      'State Treasurer': [11_500_000, 'R.S. 36:10(B)', salaries],
+      'Commissioner of Insurance': [11_500_000, 'R.S. 36:10(B)', salaries],
+      'Public Service Commission, District 1': [4_500_000, 'R.S. 45:1162', pscSalary],
+      'Public Service Commission, District 2': [4_500_000, 'R.S. 45:1162', pscSalary],
+      'Public Service Commission, District 3': [4_500_000, 'R.S. 45:1162', pscSalary],
+      'Public Service Commission, District 4': [4_500_000, 'R.S. 45:1162', pscSalary],
+      'Public Service Commission, District 5': [4_500_000, 'R.S. 45:1162', pscSalary],
     };
     const offices = officesOf(run, 'state:LA');
     for (const title of Object.keys(statewide)) {
@@ -372,20 +378,20 @@ describe('Louisiana pilot expansion', () => {
     for (const office of offices) {
       const expected = statewide[office.title] ?? null;
       if (expected === null) {
-        // The Public Service Commission, the elected members of the State Board of Elementary and
-        // Secondary Education, the Supreme Court and the trial courts on county unions: no section
-        // read states a salary in force.
+        // The elected members of the State Board of Elementary and Secondary Education, the
+        // Supreme Court and the trial courts on county unions: no section read states a fixed
+        // salary in force.
         expect(office.pay_kind, office.title).toBeNull();
         expect(office.field_meta['pay_annual_cents'], office.title).toBeUndefined();
         continue;
       }
-      const [amount, citation] = expected;
+      const [amount, citation, sourceUrl] = expected;
       expect(
         [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
         office.title,
       ).toEqual(['salary', amount, 'year', amount]);
       expect(office.field_meta['pay_annual_cents']).toMatchObject({
-        source_url: salaries,
+        source_url: sourceUrl,
         rule_citation: citation,
       });
     }
@@ -395,12 +401,7 @@ describe('Louisiana pilot expansion', () => {
           offices.filter((office) => office.pay_kind === null).map((o) => o.office_type_id),
         ),
       ].sort(),
-    ).toEqual([
-      'state-appellate-judge',
-      'state-education-board',
-      'trial-judge',
-      'utility-commission',
-    ]);
+    ).toEqual(['state-appellate-judge', 'state-education-board', 'trial-judge']);
 
     // Both chambers from stage 2 over the captured state's SLDU and SLDL districts.
     const districts = new Map(
@@ -468,20 +469,20 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
       governor: ['state-legislation', 'state-education-policy'],
       'secretary-of-state': ['election-administration'],
       'attorney-general': ['charging-decisions'],
-      treasurer: ['public-fund-investment'],
+      treasurer: ['public-fund-investment', 'pension-investment'],
       'commissioner-of-insurance': ['insurance-rate-review'],
       'public-service-commission': ['utility-rates'],
       'elementary-secondary-education-board': ['state-education-policy'],
       sheriff: ['jail-and-patrol'],
       'ebr-sheriff': ['jail-and-patrol'],
       'lafayette-sheriff': ['jail-and-patrol'],
-      'clerk-of-court': ['election-administration'],
-      'ebr-clerk-of-court': ['election-administration'],
-      'lafayette-clerk-of-court': ['election-administration'],
+      'clerk-of-court': ['election-administration', 'poll-worker-appointments'],
+      'ebr-clerk-of-court': ['election-administration', 'poll-worker-appointments'],
+      'lafayette-clerk-of-court': ['election-administration', 'poll-worker-appointments'],
       assessor: ['property-assessment'],
       'ebr-assessor': ['property-assessment'],
       'lafayette-assessor': ['property-assessment'],
-      'soil-water-supervisor': ['soil-water-conservation'],
+      'soil-water-supervisor': ['soil-water-conservation', 'public-employee-bargaining'],
       'district-court-21': JUDGE_POWERS,
       'district-court-19-division-b': JUDGE_POWERS,
       'district-court-14-magistrate': ['bail-and-sentencing'],
@@ -501,13 +502,17 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
         expect(power.citation, `${key} ${power.power}`).not.toBe('');
       }
     }
+    // East Baton Rouge Plan of Government powers (brla.gov).
+    expect(byKey.get('ebr-mayor-president')?.powers.map((p) => p.power)).toEqual([
+      'police-jail-budget',
+    ]);
+    expect(byKey.get('ebr-metropolitan-council')?.powers.map((p) => p.power)).toEqual([
+      'local-transport-funding',
+      'property-tax-levy',
+      'utility-rates',
+    ]);
     // The record lists no statute power of these offices among the power list's ids.
-    for (const key of [
-      'lieutenant-governor',
-      'coroner',
-      'ebr-mayor-president',
-      'ebr-metropolitan-council',
-    ]) {
+    for (const key of ['lieutenant-governor', 'coroner']) {
       expect(byKey.get(key)?.powers, key).toEqual([]);
     }
     for (const officeType of ['state-senate', 'state-house'] as const) {

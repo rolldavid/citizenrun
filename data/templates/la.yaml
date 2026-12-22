@@ -124,6 +124,11 @@ government_types:
             source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81558
             quote: 'The clerk of court is the chief election officer of the parish.'
             citation: 'R.S. 18:422'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81559'
+            quote: 'In each parish, the board of election supervisors shall be composed of the registrar of voters, the clerk of court, the chairman of the parish executive committee of each recognized political party or his designee, or an alternate designee if the designee cannot serve, both of whom shall be members of the parish executive committee of the same recognized political party, and one member, or an alternate member if the member cannot serve, appointed by the governor.'
+            citation: 'R.S. 18:423(C)(1); board selects precinct commissioners under R.S. 18:434(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -288,8 +293,14 @@ government_types:
         schedule: la_congressional
         track_set: la_qualifying
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.brla.gov/1266/Chapter-4-Mayor-President'
+            quote: 'He shall have power to appoint and remove, subject to the provisions of Chapter 9, of this Plan of Government, the Director of Finance, Purchasing Agent, Personnel Administrator, the Department heads as listed in Section 5.01 and 5.02 of the Plan of Government, the Chief of the Fire Department and the Chief of Police, and such other officers and employees as the Council may provide by ordinances pursuant to this Plan of Government.'
+            citation: 'Plan of Government of East Baton Rouge Parish and City of Baton Rouge § 4.03'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -340,7 +351,22 @@ government_types:
         schedule: la_congressional
         track_set: la_qualifying
         partisan: null
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://www.brla.gov/1265/Chapter-3-Governing-Bodies-Powers-and-Du'
+            quote: 'Exclusive authority, saving the authority of the State of Louisiana, throughout the Parish, including the City of Baton Rouge, with regard to the constructing, opening, widening, extending, closing, narrowing, improving, grading, paving, repaving, adorning with trees, shrubs and vines, curbing, guttering, cleaning, repairing, and maintaining of streets, highways, boulevards, parkways, bridges, alleys and other public ways, and the grading, improving, constructing and reconstructing of sidewalks, including the authority to assess the whole or part of the cost of any street, alley or sidewalk improvement on the owners of the abutting property.'
+            citation: 'Plan of Government of East Baton Rouge Parish and City of Baton Rouge § 3.01(b)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.brla.gov/1265/Chapter-3-Governing-Bodies-Powers-and-Du'
+            quote: 'The power or duty to perform any service or provide any facility, hereby granted to the Metropolitan Council, shall in all cases carry with it the power to levy taxes and to borrow money within the limits prescribed by this Plan of Government and by the Constitution and general laws of the State.'
+            citation: 'Plan of Government of East Baton Rouge Parish and City of Baton Rouge § 3.04'
+          - power: 'utility-rates'
+            relevance: 2
+            source_url: 'https://www.brla.gov/1265/Chapter-3-Governing-Bodies-Powers-and-Du'
+            quote: 'regulate the rates and conditions of service of any public utility or other person, firm or corporation holding any such franchise or permit;'
+            citation: 'Plan of Government of East Baton Rouge Parish and City of Baton Rouge § 3.01(b)(4)'
         pay:
           kind: salary
           amount_cents: 100000
@@ -450,6 +476,11 @@ government_types:
             source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81558
             quote: 'The clerk of court is the chief election officer of the parish.'
             citation: 'R.S. 18:422'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81559'
+            quote: 'In each parish, the board of election supervisors shall be composed of the registrar of voters, the clerk of court, the chairman of the parish executive committee of each recognized political party or his designee, or an alternate designee if the designee cannot serve, both of whom shall be members of the parish executive committee of the same recognized political party, and one member, or an alternate member if the member cannot serve, appointed by the governor.'
+            citation: 'R.S. 18:423(C)(1); board selects precinct commissioners under R.S. 18:434(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -660,6 +691,11 @@ government_types:
             source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81558
             quote: 'The clerk of court is the chief election officer of the parish.'
             citation: 'R.S. 18:422'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81559'
+            quote: 'In each parish, the board of election supervisors shall be composed of the registrar of voters, the clerk of court, the chairman of the parish executive committee of each recognized political party or his designee, or an alternate designee if the designee cannot serve, both of whom shall be members of the parish executive committee of the same recognized political party, and one member, or an alternate member if the member cannot serve, appointed by the governor.'
+            citation: 'R.S. 18:423(C)(1); board selects precinct commissioners under R.S. 18:434(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1152,6 +1188,11 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206445
         quote: 'The treasurer shall head the department and shall be responsible for the custody, investment, and disbursement of the public funds of the state, except as otherwise provided by this constitution.'
         citation: 'La. Const. art. IV, §9'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=75738'
+        quote: 'The treasurer of the state of Louisiana, ex officio, or his designee.'
+        citation: 'R.S. 11:511(3)'
     pay:
       kind: salary
       amount_cents: 11500000
@@ -1313,7 +1354,13 @@ statewide:
         source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206438
         quote: '(2) Within twelve months after the effective filing date, the commission shall render a full decision on each application, petition, and proposed rate schedule.'
         citation: 'La. Const. art. IV, §21(D)(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4500000
+      period: 'year'
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=99808'
+      quote: 'The salary of each of the members of the Louisiana Public Service Commission shall be forty-five thousand dollars per annum, payable monthly on the warrant of each commissioner.'
+      citation: 'R.S. 45:1162'
     pay_range: null
     benefits: null
     eligibility:
@@ -4316,6 +4363,11 @@ special_districts:
             source_url: https://legis.la.gov/legis/LawPrint.aspx?d=85725
             quote: 'The supervisors of any district shall have authority to formulate regulations governing the use of lands within the district in the interest of conserving soil and soil resources and preventing and controlling soil erosion.'
             citation: 'R.S. 3:1209'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=85723'
+            quote: 'The supervisors may employ such employees and agents, permanent and temporary, as they may require and shall determine their qualifications, duties, and compensation.'
+            citation: 'R.S. 3:1207(D)'
         pay: null
         pay_range: null
         benefits: null

@@ -255,6 +255,16 @@ government_types:
             source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
             quote: 'It is the duty of the board of trustees to determine financial and educational policies and provide for the proper execution of such by selecting competent administrators, instructors, and other personnel for the administration, operation, and maintenance of the institution, to prepare and adopt a budget pursuant to part 1 of article 44 of title 22, C.R.S., to fix tuition and fee rates'
             citation: 'C.R.S. 23-71-123(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+            quote: 'In accordance with the schedule prescribed by section 39-5-128, C.R.S., the district shall certify to the board of county commissioners of the county wherein said district is located the separate amounts necessary, in the judgment of the board of trustees, to be raised from levies against the valuation for assessment of all taxable property'
+            citation: 'C.R.S. 23-71-402(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+            quote: 'Employ a chief executive officer to administer the affairs and the programs of the district, pursuant to a contract;'
+            citation: 'C.R.S. 23-71-122(1)(f)'
         pay: null
         pay_range: null
         benefits: null
@@ -303,6 +313,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -355,6 +370,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -407,6 +427,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -459,6 +484,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -511,6 +541,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -563,6 +598,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -615,6 +655,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -667,6 +712,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -719,6 +769,11 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
         quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
         citation: 'C.R.S. 23-20-112(1)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall have authority and responsibility for all university funds. The board of regents shall designate, pursuant to its statutory authority, those moneys whether received by appropriation, grant, contract, gift, or any other means that shall be credited to said fund together with all interest derived from the deposit and investment of moneys in the fund.'
+        citation: 'C.R.S. 23-20-117.5(1)'
     pay: null
     pay_range: null
     benefits: null

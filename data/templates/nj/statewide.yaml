@@ -227,7 +227,12 @@ statewide:
     schedule: 'nj_pension_board'
     track_set: 'nj_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://pub.njleg.gov/Bills/2010/PL11/78_.HTM'
+        quote: 'Each of the following agencies, namely, the Board of Trustees of the Public Employees'' Retirement System, the Board of Trustees of the Teachers'' Pension and Annuity Fund, and the Board of Trustees of the Police and Firemen''s Retirement System of New Jersey, shall designate one board member elected to serve on the board, to serve as a member of the State Investment Council herein established.'
+        citation: 'N.J.S.A. 52:18A-83(a)(1), P.L. 2011, c. 78, § 28'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -275,7 +280,12 @@ statewide:
     schedule: 'nj_pension_board'
     track_set: 'nj_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://pub.njleg.gov/Bills/2010/PL11/78_.HTM'
+        quote: 'Each of the following agencies, namely, the Board of Trustees of the Public Employees'' Retirement System, the Board of Trustees of the Teachers'' Pension and Annuity Fund, and the Board of Trustees of the Police and Firemen''s Retirement System of New Jersey, shall designate one board member elected to serve on the board, to serve as a member of the State Investment Council herein established.'
+        citation: 'N.J.S.A. 52:18A-83(a)(1), P.L. 2011, c. 78, § 28'
     pay:
       kind: 'none'
       amount_cents: 0
