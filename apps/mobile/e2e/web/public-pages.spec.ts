@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { PostViewPageSchema } from '@citizenrun/shared';
@@ -197,6 +197,19 @@ const LighthouseRecordSchema = z
               })
               .loose(),
           ),
+        })
+        .loose(),
+    ),
+  })
+  .loose();
+
+/** The failed runs of each page of a record, read when the runner exits non-zero. */
+const LighthouseFailuresSchema = z
+  .object({
+    pages: z.array(
+      z
+        .object({
+          failedRuns: z.array(z.object({ run: z.number(), reason: z.string() }).loose()),
         })
         .loose(),
     ),
@@ -696,7 +709,15 @@ test.describe('the public pages are taken over from the server', () => {
         resolveRun(exitCode);
       });
     });
-    expect(code, 'perf:lighthouse exits 0').toBe(0);
+    // A failed run's reason (the end of Lighthouse's error output) names why it exited non-zero.
+    const failed = existsSync(out)
+      ? JSON.stringify(
+          LighthouseFailuresSchema.parse(JSON.parse(readFileSync(out, 'utf8'))).pages.map(
+            (each) => each.failedRuns,
+          ),
+        )
+      : 'no record';
+    expect(code, `perf:lighthouse exits 0; failed runs: ${failed}`).toBe(0);
     await testInfo.attach('lighthouse.json', { path: out, contentType: 'application/json' });
     const record = LighthouseRecordSchema.parse(JSON.parse(readFileSync(out, 'utf8')));
     expect(record.settings).toEqual({

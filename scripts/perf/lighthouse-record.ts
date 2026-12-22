@@ -325,6 +325,40 @@ export function readRunMetrics(report: unknown): RunMetrics {
   };
 }
 
+/** The longest reason a failed run's entry holds. */
+export const FAILURE_REASON_MAX = 300;
+/** The most of the Lighthouse CLI's error output a run keeps for its reason. */
+export const ERROR_OUTPUT_KEEP = 4_000;
+
+/** A terminal color code: the escape character, then `[`, digits and semicolons, then `m`. */
+const COLOR_CODE = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
+/**
+ * The directories of an absolute file path, which name the machine; the file name stays. A URL's
+ * path follows a host or a scheme, and is kept.
+ */
+const DIRECTORIES = /(?<![\w:/])(?:[A-Za-z]:)?(?:[/\\][\w.@+~-]+)+[/\\]/g;
+const FILE_SCHEME = /file:\/\//g;
+
+/**
+ * A failed run's reason: what failed, then the end of the Lighthouse CLI's error output when it
+ * wrote any, with color codes and directories removed and white space collapsed, cut to
+ * FAILURE_REASON_MAX characters by keeping the end of the output.
+ */
+export function failureReason(failure: string, errorOutput: string): string {
+  const tail = errorOutput
+    .replace(COLOR_CODE, '')
+    .replace(FILE_SCHEME, '')
+    .replace(DIRECTORIES, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (tail === '') {
+    return failure.slice(0, FAILURE_REASON_MAX);
+  }
+  const head = `${failure}: `;
+  const room = FAILURE_REASON_MAX - head.length;
+  return room <= 0 ? head.slice(0, FAILURE_REASON_MAX) : head + tail.slice(-room);
+}
+
 /** The median of a list: the middle value, or the mean of the two middle values. */
 export function median(values: readonly number[]): number {
   if (values.length === 0) {

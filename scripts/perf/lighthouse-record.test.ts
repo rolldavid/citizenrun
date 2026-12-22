@@ -2,10 +2,12 @@ import { isAbsolute } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_RUNS,
+  FAILURE_REASON_MAX,
   LIGHTHOUSE_TARGETS,
   LIGHTHOUSE_THROTTLING,
   UsageError,
   buildRecord,
+  failureReason,
   lighthouseCliArgs,
   median,
   parseLighthouseArgs,
@@ -449,5 +451,33 @@ describe('buildRecord', () => {
       results: [{ path: '/office/a', runs: [run(1000, 0)], failedRuns: [] }],
     });
     expect(record.complete).toBe(true);
+  });
+});
+
+describe('failureReason', () => {
+  const ESC = String.fromCharCode(27);
+
+  it('is what failed alone when Lighthouse wrote nothing', () => {
+    expect(failureReason('exit code 1', '')).toBe('exit code 1');
+    expect(failureReason('exit code 1', ' \n ')).toBe('exit code 1');
+  });
+
+  it('keeps the end of the error output, without colors, directories or line breaks', () => {
+    const output =
+      `${ESC}[31mRuntime error encountered:${ESC}[39m The page did not paint any content.\n` +
+      '    at Object.run (/home/runner/work/app/node_modules/lighthouse/core/runner.js:120:11)\n' +
+      '    at file:///Users/someone/project/node_modules/lighthouse/cli/bin.js:9:3\n' +
+      '    while loading http://localhost:8080/office/x-y\n';
+    expect(failureReason('exit code 1', output)).toBe(
+      'exit code 1: Runtime error encountered: The page did not paint any content. ' +
+        'at Object.run (runner.js:120:11) at bin.js:9:3 while loading http://localhost:8080/office/x-y',
+    );
+  });
+
+  it('is cut to its limit from the end of the output', () => {
+    const reason = failureReason('exit code 1', `${'a'.repeat(1000)} the last words`);
+    expect(reason).toHaveLength(FAILURE_REASON_MAX);
+    expect(reason.startsWith('exit code 1: ')).toBe(true);
+    expect(reason.endsWith('the last words')).toBe(true);
   });
 });
