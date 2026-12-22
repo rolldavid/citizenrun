@@ -1271,6 +1271,26 @@ import {
   readSeattleCouncil,
 } from '../sources/state-local-rosters/wa-seattle-council.ts';
 import {
+  IA_IDALS_SWCD_WEBSITES,
+  readIaSwcdWebsites,
+} from '../sources/state-local-rosters/ia-swcd-websites.ts';
+import {
+  MO_DNR_SWCD_WEBSITES,
+  readMoSwcdWebsites,
+} from '../sources/state-local-rosters/mo-swcd-websites.ts';
+import {
+  AR_ARACD_MEETINGS,
+  readArArcdMeetings,
+} from '../sources/state-local-rosters/ar-aracd-meetings.ts';
+import {
+  NY_MONROE_LEGISLATURE,
+  readMonroeLegislature,
+} from '../sources/state-local-rosters/ny-monroe-legislature.ts';
+import {
+  TN_MEMPHIS_COUNCIL,
+  readMemphisCouncil,
+} from '../sources/state-local-rosters/tn-memphis-council.ts';
+import {
   HI_HONOLULU_COUNCIL,
   readHonoluluCouncil,
 } from '../sources/state-local-rosters/hi-honolulu-council.ts';
@@ -1278,6 +1298,42 @@ import {
   DE_SUSSEX_COUNCIL,
   readSussexCouncil,
 } from '../sources/state-local-rosters/de-sussex-council.ts';
+import {
+  HI_KAUAI_COUNCIL,
+  readKauaiCouncil,
+} from '../sources/state-local-rosters/hi-kauai-council.ts';
+import {
+  UT_SLCO_COUNCIL,
+  readSlcoCouncil,
+} from '../sources/state-local-rosters/ut-slco-council.ts';
+import {
+  AK_JUNEAU_ASSEMBLY,
+  readJuneauAssembly,
+} from '../sources/state-local-rosters/ak-juneau-assembly.ts';
+import {
+  AK_MATSU_ASSEMBLY,
+  readMatsuAssembly,
+} from '../sources/state-local-rosters/ak-matsu-assembly.ts';
+import {
+  NJ_JERSEYCITY_COUNCIL,
+  readJerseyCityCouncil,
+} from '../sources/state-local-rosters/nj-jerseycity-council.ts';
+import {
+  GA_DEKALB_COMMISSION,
+  readDeKalbCommission,
+} from '../sources/state-local-rosters/ga-dekalb-commission.ts';
+import {
+  FL_ORLANDO_COUNCIL,
+  readOrlandoCouncil,
+} from '../sources/state-local-rosters/fl-orlando-council.ts';
+import {
+  TX_TRAVIS_COMMISSION,
+  readTravisCommission,
+} from '../sources/state-local-rosters/tx-travis-commission.ts';
+import {
+  TX_DALLAS_COMMISSION,
+  readDallasCommission,
+} from '../sources/state-local-rosters/tx-dallas-commission.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -5720,6 +5776,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   AK: [
     [AK_COUNCILS.key, readAkCouncils],
     [AK_JUDGES.key, readAkJudges],
+    [AK_JUNEAU_ASSEMBLY.key, readJuneauAssembly],
+    [AK_MATSU_ASSEMBLY.key, readMatsuAssembly],
   ],
   AL: [
     [AL_COUNTY_OFFICERS.key, (ctx) => readAlabamaCountyOfficers(ctx)],
@@ -5771,7 +5829,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [DE_SCHOOL_WEBSITES.key, readDeSchoolWebsites],
     [DE_SUSSEX_COUNCIL.key, readSussexCouncil],
   ],
-  HI: [[HI_HONOLULU_COUNCIL.key, readHonoluluCouncil]],
+  HI: [
+    [HI_HONOLULU_COUNCIL.key, readHonoluluCouncil],
+    [HI_KAUAI_COUNCIL.key, readKauaiCouncil],
+  ],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
     [GA_CLERKS.key, readGaClerks],
@@ -5779,6 +5840,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [GA_FULTON_COMMISSION.key, readFultonCommission],
     [GA_APPELLATE_JUDGES.key, readGaAppellateJudges],
     [GA_SWCC_SUPERVISORS.key, readGaSwccSupervisors],
+    [GA_DEKALB_COMMISSION.key, readDeKalbCommission],
   ],
   FL: [
     [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
@@ -5788,6 +5850,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_MIAMI_OFFICIALS.key, readMiamiOfficials],
     [FL_HILLSBOROUGH_COMMISSION.key, readHillsboroughCommission],
     [FL_PALMBEACH_COMMISSION.key, readPalmBeachCommission],
+    [FL_ORLANDO_COUNCIL.key, readOrlandoCouncil],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -5806,6 +5869,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
     [IA_LOCAL_WEBSITES.key, (ctx) => readIowaLocalWebsites(ctx)],
     [IA_APPELLATE_JUDGES.key, readIaAppellateJudges],
+    [IA_IDALS_SWCD_WEBSITES.key, readIaSwcdWebsites],
   ],
   LA: [
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
@@ -5832,6 +5896,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_STLOUIS_OFFICIALS.key, readStLouisOfficials],
     [MO_JACKSON_OFFICIALS.key, readJacksonOfficials],
     [MO_STC_OFFICERS.key, (ctx) => readMoStcCountyOfficers(ctx)],
+    [MO_DNR_SWCD_WEBSITES.key, readMoSwcdWebsites],
   ],
   MS: [[MS_DIRECTORY.key, readMississippi]],
   MT: [
@@ -5873,12 +5938,14 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NY_PUBLIC_AUTHORITIES_WEBSITES.key, readNyAuthoritiesWebsites],
     [NYC_COUNCIL.key, readNycCouncil],
     [NYC_POLICYMAKERS.key, readNycPolicymakers],
+    [NY_MONROE_LEGISLATURE.key, readMonroeLegislature],
   ],
   NJ: [
     [NJ_DCA, readNjMayors],
     [NJ_DOS_COUNTY_CLERKS.key, readNjCountyClerks],
     [SUSSEX_COMMITTEE.key, readSussex],
     [NJ_GOV_WEBSITES.key, readNjWebsites],
+    [NJ_JERSEYCITY_COUNCIL.key, readJerseyCityCouncil],
   ],
   KY: [
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
@@ -5892,6 +5959,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [AR_APPELLATE_JUDGES.key, readArAppellateJudges],
     ...arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
     [AR_SCHOOL_WEBSITES.key, (ctx) => readArSchoolWebsites(ctx)],
+    [AR_ARACD_MEETINGS.key, readArArcdMeetings],
   ],
   OK: [
     ...okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
@@ -5984,6 +6052,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   TN: [
     [TN_COMPTROLLER.key, readTennesseeComptroller],
     [TN_SHERIFFS.key, readTennesseeSheriffs],
+    [TN_MEMPHIS_COUNCIL.key, readMemphisCouncil],
   ],
   TX: [
     [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
@@ -6014,10 +6083,13 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_SAN_ANTONIO_COUNCIL.key, readSanAntonioCouncil],
     [TX_DALLAS_COUNCIL.key, readDallasCouncil],
     [TX_TARRANT_OFFICIALS.key, readTarrantOfficials],
+    [TX_TRAVIS_COMMISSION.key, readTravisCommission],
+    [TX_DALLAS_COMMISSION.key, readDallasCommission],
   ],
   UT: [
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
     [UT_JUDGES.key, readUtJudges],
+    [UT_SLCO_COUNCIL.key, readSlcoCouncil],
   ],
   VA: [
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],

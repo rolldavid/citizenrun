@@ -41791,6 +41791,417 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ia-idals-swcd-websites
+  kind: crawl_host
+  name: 'Iowa Soil and Water Conservation Districts Directory'
+  publisher: 'Iowa Department of Agriculture and Land Stewardship'
+  url: https://costshare.iowaagriculture.gov/districts
+  terms_url: https://www.iowa.gov/policies
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Iowa IDALS statewide directory of all 100 Soil and Water Conservation Districts; State of Iowa website policies state no restriction on automated reading or reuse of public district listings.'
+  licence_spdx: null
+  attribution: 'Iowa Department of Agriculture and Land Stewardship'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IA
+  hosts: [costshare.iowaagriculture.gov]
+  robots_decisions:
+    - {
+        url: 'https://costshare.iowaagriculture.gov/districts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /ecommerce, /accounts/, and /gdpr (Crawl-Delay 5). Single-page read of /districts emits all 100 Iowa SWCD names and official district page URLs with zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-dnr-swcd-websites
+  kind: crawl_host
+  name: 'Missouri Soil and Water Conservation Districts Portal Directory'
+  publisher: 'Missouri Department of Natural Resources'
+  url: https://mosoilandwater.land/
+  terms_url: https://www.mo.gov/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official Missouri Department of Natural Resources portal listing all 114 Missouri Soil and Water Conservation Districts; the linked mo.gov privacy policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Missouri Department of Natural Resources'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MO
+  hosts: [mosoilandwater.land]
+  robots_decisions:
+    - { url: 'https://mosoilandwater.land/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with standard Drupal disallow rules (Crawl-delay 10) allowing the homepage. Single-page read emits all 114 Missouri SWCD official portal websites with zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-aracd-meetings
+  kind: crawl_host
+  name: 'Arkansas Conservation Districts Meeting Schedule'
+  publisher: 'Arkansas Association of Conservation Districts'
+  url: https://aracd.org/events/districtmeetings.htm
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Statewide schedule of regular monthly board meeting days and times for Arkansas Conservation Districts. No terms of use page found in the 2026-12-22 review. Reads only District, Meeting Date, and Time columns.'
+  licence_spdx: null
+  attribution: 'Arkansas Association of Conservation Districts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AR
+  hosts: [aracd.org]
+  robots_decisions:
+    - {
+        url: 'https://aracd.org/events/districtmeetings.htm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with User-agent * Crawl-delay 5 and no disallow rules. Single-page read drops Office Location and street venue columns so zero contact or address data is retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-monroe-legislature
+  kind: crawl_host
+  name: 'Monroe County Legislature Roster'
+  publisher: 'Monroe County, New York'
+  url: https://www.monroecounty.gov/legislature-legislators
+  terms_url: https://www.monroecounty.gov/default-disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official Monroe County, New York roster of all 29 elected County Legislators; the county disclaimer addresses standard privacy and liability notices with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Monroe County, New York'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NY
+  hosts: [www.monroecounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.monroecounty.gov/legislature-legislators',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with no active disallow rules. Streamed without caching; reads only h3.tbox-title district headings with member names and party letters while ignoring bio addresses, phones, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-memphis-council
+  kind: crawl_host
+  name: 'City of Memphis City Council Directory'
+  publisher: 'City of Memphis'
+  url: https://memphistn.gov/city-council/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Memphis roster of all 13 elected City Council Members (Districts 1-7 and Super Districts 8-1..8-3, 9-1..9-3). No terms of use page found in the 2026-12-22 review (/terms-of-use/ and /privacy-policy/ returned 404).'
+  licence_spdx: null
+  attribution: 'City of Memphis'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TN
+  hosts: [memphistn.gov]
+  robots_decisions:
+    - {
+        url: 'https://memphistn.gov/city-council/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only WordPress admin and calendar query parameters (Crawl-delay 10). Streamed without caching; reads only district member anchor text and drops all sibling email links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: hi-honolulu-council
+  kind: crawl_host
+  name: 'Honolulu City Council Members Directory'
+  publisher: 'Honolulu City Council'
+  url: https://www.honolulucitycouncil.org/
+  terms_url: https://www.honolulucitycouncil.org/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Honolulu City Council roster of all nine elected Councilmembers (Districts 1-9); the privacy policy states no restriction on reading or reusing published council member facts.'
+  licence_spdx: null
+  attribution: 'Honolulu City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: HI
+  hosts: [www.honolulucitycouncil.org]
+  robots_decisions:
+    - {
+        url: 'https://www.honolulucitycouncil.org/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing standard crawlers on the homepage. Streamed without caching; reads only district card links with member names, district numbers, and leadership roles.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: hi-kauai-council
+  kind: crawl_host
+  name: 'County of Kauai County Council Members'
+  publisher: 'County of Kauai'
+  url: https://www.kauai.gov/Government/Council/Councilmembers-2026-2028
+  terms_url: https://www.kauai.gov/Disclaimers
+  terms_read_on: 2026-12-22
+  basis: 'Official County of Kauai roster of all seven elected County Councilmembers; the county Disclaimers page contains standard accuracy and external-link notices with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'County of Kauai'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: HI
+  hosts: [www.kauai.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.kauai.gov/Government/Council/Councilmembers-2026-2028',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /Government/Council/Councilmembers-2026-2028. Streamed without caching; reads only elected-official article headers and excludes sibling phones, emails, and clerk staff.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-slco-council
+  kind: crawl_host
+  name: 'Salt Lake County Council Roster'
+  publisher: 'Salt Lake County, Utah'
+  url: https://www.saltlakecounty.gov/council/
+  terms_url: https://www.saltlakecounty.gov/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: 'Official Salt Lake County roster of all nine elected County Council Members (At-Large A-C and Districts 1-6); the county Disclaimer contains standard accuracy notices with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Salt Lake County, Utah'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: UT
+  hosts: [www.saltlakecounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.saltlakecounty.gov/council/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.saltlakecounty.gov answered 404 (every path allowed). Streamed without caching; reads only p.Office and h3.Name while ignoring sibling email paragraphs.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-juneau-assembly
+  kind: crawl_host
+  name: 'City and Borough of Juneau Assembly Members'
+  publisher: 'City and Borough of Juneau'
+  url: https://juneau.org/assembly/assembly-members
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official City and Borough of Juneau roster of the elected Mayor and eight Assembly Members with printed term spans. No restrictive terms of use page found in the 2026-12-22 review.'
+  licence_spdx: null
+  attribution: 'City and Borough of Juneau'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AK
+  hosts: [juneau.org]
+  robots_decisions:
+    - {
+        url: 'https://juneau.org/assembly/assembly-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only WordPress admin/plugin paths. Streamed without caching; reads only section headings, member names, and printed term spans while dropping addresses, phones, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-matsu-assembly
+  kind: crawl_host
+  name: 'Matanuska-Susitna Borough Assembly Roster'
+  publisher: 'Matanuska-Susitna Borough'
+  url: https://matsu.gov/assembly
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Matanuska-Susitna Borough roster of all seven elected Assembly Members (Districts 1-7). No restrictive terms of use page found in the 2026-12-22 review.'
+  licence_spdx: null
+  attribution: 'Matanuska-Susitna Borough'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AK
+  hosts: [matsu.gov]
+  robots_decisions:
+    - {
+        url: 'https://matsu.gov/assembly',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow / and Disallow /private/. Streamed without caching; reads only assembly district card names and district labels.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-jerseycity-council
+  kind: crawl_host
+  name: 'City of Jersey City Municipal Council Roster'
+  publisher: 'City of Jersey City'
+  url: https://www.jerseycitynj.gov/cityhall/CityCouncil
+  terms_url: https://www.jerseycitynj.gov/jobs/privacypolicy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Jersey City roster of all nine elected City Council Members (Wards A-F and three At-Large seats); the privacy policy addresses visitor logging and public access with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Jersey City'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NJ
+  hosts: [www.jerseycitynj.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.jerseycitynj.gov/cityhall/CityCouncil',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /cityhall/CityCouncil. Streamed without caching; reads only City Council member links with ward/at-large seat and Council President role.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-dekalb-commission
+  kind: crawl_host
+  name: 'DeKalb County Board of Commissioners Roster'
+  publisher: 'DeKalb County, Georgia'
+  url: https://dekalbcountyga.gov/government/board-of-commissioners
+  terms_url: https://dekalbcountyga.gov/privacy-statement
+  terms_read_on: 2026-12-22
+  basis: 'Official DeKalb County, Georgia roster of all seven elected County Commissioners (Districts 1-5 and Super Districts 6-7); the Privacy Statement addresses server analytics with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'DeKalb County, Georgia'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: GA
+  hosts: [dekalbcountyga.gov]
+  robots_decisions:
+    - {
+        url: 'https://dekalbcountyga.gov/government/board-of-commissioners',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with standard Drupal disallow rules allowing /government/board-of-commissioners. Streamed without caching; reads only district label and commissioner name while dropping sibling emails and staff contacts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-hillsborough-commission
+  kind: crawl_host
+  name: 'Hillsborough County Board of County Commissioners'
+  publisher: 'Hillsborough County, Florida'
+  url: https://hcfl.gov/government/board-of-county-commissioners
+  terms_url: https://hcfl.gov/about-hillsborough/open-data/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official Hillsborough County, Florida roster of all seven elected County Commissioners (Districts 1-4 and Countywide Districts 5-7); records are public under Florida law and the Privacy Policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Hillsborough County, Florida'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [hcfl.gov]
+  robots_decisions:
+    - {
+        url: 'https://hcfl.gov/government/board-of-county-commissioners',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /government/board-of-county-commissioners. Streamed without caching; reads only commissioner card names, district numbers, Countywide markers, and leadership roles.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-orlando-council
+  kind: crawl_host
+  name: 'City of Orlando Mayor and City Council'
+  publisher: 'City of Orlando'
+  url: https://www.orlando.gov/Our-Government/Mayor-City-Council
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Orlando roster of the elected Mayor and six City Commissioners (Districts 1-6). Records are public under Florida law; the linked legal notices URL returned 404 in the 2026-12-22 review.'
+  licence_spdx: null
+  attribution: 'City of Orlando'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.orlando.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.orlando.gov/Our-Government/Mayor-City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /Our-Government/Mayor-City-Council. Streamed without caching; reads only article header name and office role while ignoring sibling emails and profile text.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-travis-commission
+  kind: crawl_host
+  name: 'Travis County Commissioners Court Roster'
+  publisher: 'Travis County, Texas'
+  url: https://www.traviscountytx.gov/commissioners-court
+  terms_url: https://www.traviscountytx.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official Travis County, Texas roster of the elected County Judge and four Precinct Commissioners; the county disclaimer addresses translation and social-media comments with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Travis County, Texas'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.traviscountytx.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.traviscountytx.gov/commissioners-court',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /commissioners-court. Reads only top-level County Judge and Precinct 1-4 member links; zero contact data on page.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-dallas-commission
+  kind: crawl_host
+  name: 'Dallas County Commissioners Court Roster'
+  publisher: 'Dallas County, Texas'
+  url: https://www.dallascounty.org/government/comcrt/
+  terms_url: https://www.dallascounty.org/about-us/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official Dallas County, Texas roster of the elected County Judge and four District Commissioners; the Privacy Policy addresses standard server analytics with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Dallas County, Texas'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.dallascounty.org]
+  robots_decisions:
+    - {
+        url: 'https://www.dallascounty.org/government/comcrt/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /government/comcrt/. Streamed without caching; reads only Commissioners Court submenu member links while excluding appointed staff.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-denton-republican-precinct-chairs
   kind: crawl_host
   name: 'Precinct Chairs - Denton County GOP'
@@ -43820,32 +44231,6 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
-- id: fl-hillsborough-commission
-  kind: crawl_host
-  name: 'Hillsborough County Board of County Commissioners Directory'
-  publisher: 'Hillsborough County, Florida'
-  url: https://hcfl.gov/government/board-of-county-commissioners
-  terms_url: https://hcfl.gov/about-hillsborough/open-data/privacy
-  terms_read_on: 2026-12-22
-  basis: 'Official Hillsborough County website listing all 7 sitting County Commissioners (Districts 1-4 and Countywide Districts 5-7) with board leadership roles. Privacy and open-data notices impose no restriction on automated reading or reuse.'
-  licence_spdx: null
-  attribution: 'Hillsborough County, Florida'
-  robots_checked_on: 2026-12-22
-  ci_status: unknown
-  state: FL
-  hosts: [hcfl.gov]
-  robots_decisions:
-    - {
-        url: 'https://hcfl.gov/government/board-of-county-commissioners',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-22,
-      }
-  fetch_class: adapter
-  notes: 'Verified 2026-12-22: robots.txt on hcfl.gov answered 200 with no Disallow lines. Reads only commissioner card name, district, countywide indicator, and role; zero contact data.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
 - id: fl-palmbeach-commission
   kind: crawl_host
   name: 'Palm Beach County Board of County Commissioners Directory'
@@ -45373,32 +45758,6 @@
       }
   fetch_class: adapter
   notes: 'Verified 2026-12-22: robots.txt on www.seattle.gov answered 200 with Allow: /. Reads only the seat-summary list (Districts 1-7 and Positions 8-9); phone numbers and email addresses in contact cards are never parsed.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
-- id: hi-honolulu-council
-  kind: crawl_host
-  name: 'Honolulu City Council Members Directory'
-  publisher: 'Honolulu City Council'
-  url: https://www.honolulucitycouncil.org/
-  terms_url: https://www.honolulucitycouncil.org/privacy-policy
-  terms_read_on: 2026-12-22
-  basis: 'Official Honolulu City Council directory listing all 9 sitting elected Councilmembers (Districts I-IX). The Privacy Policy covers site analytics and cookies only and states no restriction on reading or reusing published council rosters.'
-  licence_spdx: null
-  attribution: 'Honolulu City Council'
-  robots_checked_on: 2026-12-22
-  ci_status: unknown
-  state: HI
-  hosts: [www.honolulucitycouncil.org]
-  robots_decisions:
-    - {
-        url: 'https://www.honolulucitycouncil.org/',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-22,
-      }
-  fetch_class: adapter
-  notes: 'Verified 2026-12-22: robots.txt on www.honolulucitycouncil.org answered 200 and allows / for standard crawlers. Reads only district numerals, member names, and Chair / Vice Chair / Floor Leader roles; zero contact data retained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
