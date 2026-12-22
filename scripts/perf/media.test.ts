@@ -676,6 +676,7 @@ function fakeWorld(options: {
       return Promise.resolve();
     },
     mkdir: () => Promise.resolve(),
+    rename: () => Promise.resolve(),
     tmpdir: () => '/fake-tmp',
   };
   return { deps, seen, printed, written, events, violations };
@@ -987,6 +988,60 @@ describe('main', () => {
       'perf:media: the run stopped on an unexpected TypeError',
       'perf:media: deleted 2 of 2 posts made',
     ]);
+  });
+
+  it('a clip cut short by an interrupted encode is made again before the run', async () => {
+    const world = fakeWorld({ mode: 'video' });
+    const clip = '/fake-tmp/citizenrun-perf-media/h264-720p-60s.mp4';
+    // What each path on disk holds: the clip is left cut short until ffmpeg writes a whole one.
+    const files = new Map<string, 'cut' | 'whole'>([[clip, 'cut']]);
+    const encodedTo: string[] = [];
+    const spawn: SpawnFn = (command, args) => {
+      const target = args.at(-1) ?? '';
+      if (command === 'git') {
+        return Promise.resolve({ status: 0, stdout: `${'c'.repeat(40)}\n`, stderr: '' });
+      }
+      if (command.endsWith('ffmpeg')) {
+        encodedTo.push(target);
+        files.set(target, 'whole');
+        return Promise.resolve({ status: 0, stdout: '', stderr: '' });
+      }
+      if (command.endsWith('ffprobe') && files.has(target)) {
+        return Promise.resolve({
+          status: 0,
+          stdout: JSON.stringify({
+            streams: [{ codec_type: 'video', codec_name: 'h264', width: 1280, height: 720 }],
+            format: { duration: files.get(target) === 'whole' ? '60.000000' : '23.400000' },
+          }),
+          stderr: '',
+        });
+      }
+      return Promise.reject(enoent());
+    };
+    const inner = world.deps.readFile;
+    if (inner === undefined) throw new Error('the fake world reads no files');
+    const code = await main(
+      ['video', '--base-url', BASE, '--out', OUT, '--email', 'load_43@example.test'],
+      {
+        ...world.deps,
+        spawn,
+        env: { PERF_REVIEW_CODE: CODE, FFMPEG_PATH: '/x/ffmpeg', FFPROBE_PATH: '/x/ffprobe' },
+        readFile: (path) =>
+          files.has(path) ? Promise.resolve(new Uint8Array(CLIP_BYTES).fill(9)) : inner(path),
+        rename: (from, to) => {
+          const held = files.get(from);
+          if (held === undefined) return Promise.reject(enoent());
+          files.delete(from);
+          files.set(to, held);
+          return Promise.resolve();
+        },
+      },
+    );
+    expect(code).toBe(0);
+    // One encode, written beside the clip and moved into its place only once it probes whole.
+    expect(encodedTo).toHaveLength(1);
+    expect(encodedTo[0]).not.toBe(clip);
+    expect([...files.entries()]).toEqual([[clip, 'whole']]);
   });
 
   it('a post refused for the post limit waits for the next minute and is made then', async () => {

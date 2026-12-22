@@ -10,7 +10,7 @@
 import { spawn as spawnProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, realpathSync, statSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { arch, cpus, platform, tmpdir, totalmem } from 'node:os';
 import { basename, dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -438,6 +438,7 @@ export type MediaDeps = {
   readFile: (path: string) => Promise<Uint8Array>;
   writeFile: (path: string, text: string) => Promise<void>;
   mkdir: (path: string) => Promise<void>;
+  rename: (from: string, to: string) => Promise<void>;
   tmpdir: () => string;
 };
 
@@ -523,24 +524,32 @@ async function prepareFile(mode: MediaMode, deps: MediaDeps): Promise<MediaFile>
   const ffprobe = deps.env.FFPROBE_PATH ?? 'ffprobe';
   const folder = join(deps.tmpdir(), CLIP_FOLDER);
   const path = join(folder, CLIP_NAME);
+  const isContractFile = async (file: string): Promise<boolean> => {
+    const probe = await runTool(
+      deps,
+      ffprobe,
+      ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
+      PROBE_TIMEOUT_MS,
+    );
+    return probe.status === 0 && isContractClip(probe.stdout);
+  };
   let bytes = await readOrNull(deps, path);
-  if (bytes === null) {
+  // A clip that is missing, or that does not probe as the contract clip (an encode cut short),
+  // is made again: encoded beside it and moved into its place only once it probes whole, so an
+  // interrupted encode never leaves a clip behind.
+  if (bytes === null || !(await isContractFile(path))) {
     await deps.mkdir(folder);
-    const made = await runTool(deps, ffmpeg, clipArgs(path), CLIP_TIMEOUT_MS);
+    const part = join(folder, `part-${CLIP_NAME}`);
+    const made = await runTool(deps, ffmpeg, clipArgs(part), CLIP_TIMEOUT_MS);
     if (made.status !== 0) {
       throw new PerfPreconditionError('ffmpeg could not generate the clip');
     }
+    if (!(await isContractFile(part))) {
+      throw new PerfPreconditionError('the generated clip is not the contract clip');
+    }
+    await deps.rename(part, path);
+    bytes = await deps.readFile(path);
   }
-  const probe = await runTool(
-    deps,
-    ffprobe,
-    ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path],
-    PROBE_TIMEOUT_MS,
-  );
-  if (probe.status !== 0 || !isContractClip(probe.stdout)) {
-    throw new PerfPreconditionError('the generated clip is not the contract clip');
-  }
-  bytes ??= await deps.readFile(path);
   if (bytes.byteLength > VIDEO_MAX_BYTES_PHONE) {
     throw new PerfPreconditionError('the clip is larger than the phone video limit');
   }
@@ -752,6 +761,7 @@ function defaultDeps(): MediaDeps {
     mkdir: async (path) => {
       await mkdir(path, { recursive: true });
     },
+    rename: (from, to) => rename(from, to),
     tmpdir,
   };
 }
