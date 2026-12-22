@@ -190,6 +190,24 @@ export const record = {
     newerLines: 'Some lines need a newer version of the app.',
     notFound: { title: 'That page is not available.' },
     section: { title: 'Record', method: 'How this is counted' },
+    lens: { label: 'Show', mine: 'Your issues', all: 'All topics' },
+    committees: { title: 'Committees' },
+    executive: {
+      title: 'Executive actions',
+      all_one: 'See the action',
+      all_other: 'See all {{count, number}} actions',
+    },
+    documents: {
+      title: 'Disclosures and ethics records',
+      open: 'Open the document',
+      quoted: '"{{quote}}"',
+      meta: '{{issuer}} · {{date, date}}',
+      metaYear: '{{issuer}} · {{year}}',
+    },
+    actions: {
+      title: 'Executive actions of {{name}}',
+      empty: 'No executive actions are listed for this person yet.',
+    },
     screen: { title: 'Record' },
     entry: { title: 'Record', subtitle: 'Recorded votes, each with its source.' },
     footer: {
@@ -231,6 +249,7 @@ export const record = {
       receipt: 'Official record · {{host}}',
       receiptOpen: 'Sources for this vote',
       measurePage: 'The measure and its labels',
+      minutesQuote: 'In the minutes',
     },
     option: {
       yes: 'Voted yes',

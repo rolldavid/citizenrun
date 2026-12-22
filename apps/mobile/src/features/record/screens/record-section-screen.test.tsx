@@ -208,7 +208,7 @@ describe('RecordSectionScreenView', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     const names = Object.keys(fixtures);
-    expect(names).toHaveLength(44);
+    expect(names).toHaveLength(54);
     expect(names).toEqual(expect.arrayContaining([...COVERAGE_AND_PRIOR_OFFICE]));
     for (const name of names) {
       const vm = FIXTURES[name] ?? null;
@@ -1018,5 +1018,254 @@ describe('RecordSectionScreenView', () => {
     expect(within(section()).getByRole('heading', { level: 3 }).textContent).toHaveLength(120);
     // The fixed footers are part of every record that has them.
     expect(FOOTERS).toHaveLength(2);
+  });
+
+  it('the lens shows only my topics', () => {
+    const vm = readyOf(fixture('recordLensMine'));
+    const { record, topics } = vm.data;
+    expect(topics.length).toBeGreaterThan(0);
+    expect(topics.length).toBeLessThan(record.topics.length);
+    draw(vm);
+    // The control stands in the section, with the viewer's issues chosen.
+    const lens = within(section()).getByTestId('record.lens');
+    expect(lens.getAttribute('role')).toBe('radiogroup');
+    expect(screen.getByTestId('record.lens-mine').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('record.lens-all').getAttribute('aria-checked')).toBe('false');
+    // Only the viewer's topics are drawn, each at the place it has in the record.
+    const mine = new Set(topics.map((topic) => topic.issueId));
+    record.topics.forEach((topic, n) => {
+      const block = screen.queryByTestId(`record.topic-${String(n)}`);
+      expect(block !== null, topic.topicName).toBe(mine.has(topic.issueId));
+      if (block !== null) {
+        expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(topic.topicName);
+      }
+    });
+    // The lens hides topics and nothing else: the as-of line and the footers stand.
+    expect(screen.getByTestId('record.as-of')).toBeDefined();
+    expect(screen.getByTestId('record.footers')).toBeDefined();
+
+    // "All topics" lists every topic of the record, in the order sent.
+    const all = readyOf(fixture('recordLensAll'));
+    draw(all);
+    expect(screen.getByTestId('record.lens-all').getAttribute('aria-checked')).toBe('true');
+    expect(
+      within(section())
+        .getAllByRole('heading', { level: 3 })
+        .map((node) => node.textContent),
+    ).toEqual(all.data.record.topics.map((topic) => topic.topicName));
+
+    // A press passes the choice to the view-model, which holds it.
+    const onChange = vi.fn<(value: 'mine' | 'all') => void>();
+    draw(withData(all, { lens: { value: 'all', shown: true, onChange } }));
+    fireEvent.click(screen.getByTestId('record.lens-mine'));
+    expect(onChange.mock.calls).toEqual([['mine']]);
+  });
+
+  it('no lens without issues', () => {
+    const vm = readyOf(fixture('recordLensNoIssues'));
+    expect(vm.data.lens.shown).toBe(false);
+    draw(vm);
+    expect(screen.queryByTestId('record.lens')).toBeNull();
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    // Every topic is listed, as sent.
+    expect(
+      within(section())
+        .getAllByRole('heading', { level: 3 })
+        .map((node) => node.textContent),
+    ).toEqual(vm.data.record.topics.map((topic) => topic.topicName));
+    // The same holds for every fixture whose viewer has no issues.
+    draw(fixture('recordDirected'));
+    expect(screen.queryByTestId('record.lens')).toBeNull();
+  });
+
+  it('executive block for a governor only', () => {
+    const governor = readyOf(fixture('recordExecutiveGovernor'));
+    const { executive } = governor.data.record;
+    if (executive === null) {
+      throw new Error('the fixture holds executive actions');
+    }
+    draw(governor);
+    const block = within(section()).getByRole('group', { name: 'Executive actions' });
+    expect(block).toBe(screen.getByTestId('record.executive'));
+    // The yearly sentences as sent, newest first.
+    expect(within(block).getByText('In 2026: 212 signed into law, 9 vetoed.')).toBeDefined();
+    expect(within(block).getByText('In 2025: 305 signed into law, 14 vetoed.')).toBeDefined();
+    // The latest acts in the order sent, each with its official page.
+    const rows = executive.latest.map((_row, n) =>
+      screen.getByTestId(`record.executive-row-${String(n)}`),
+    );
+    expect(rows.map((row) => words(row)[0]?.textContent)).toEqual([
+      'Signed ZZ 141, "An act concerning fixture program 141".',
+      'Vetoed ZZ 139, "An act concerning fixture program 139".',
+      'Issued Executive Order 2026-07, "Fixture order on the state water plan".',
+    ]);
+    executive.latest.forEach((row, n) => {
+      const link = screen.getByTestId(`record.executive-row-${String(n)}-link-0`);
+      expect(link.getAttribute('href')).toBe(row.links[0]?.url);
+    });
+    // A signature and a veto are drawn alike: the same type, and no mark of either.
+    const [signed, vetoed] = rows.map((row) => words(row)[0]);
+    expect(signed?.style.cssText).toBe(vetoed?.style.cssText);
+    expect(block.querySelectorAll('svg:not([aria-hidden="true"] svg)')).toHaveLength(0);
+    // The way to the whole list carries the count the server sent.
+    const all = screen.getByTestId('record.executive-all');
+    expect(all.textContent).toContain('See all 548 actions');
+    expect(governor.data.actionsHref).toBe(executive.href);
+    expect(all.closest('a')?.getAttribute('href') ?? all.getAttribute('href')).toBe(executive.href);
+
+    // A sheriff's office with one agreement on the list: the agreement, and no way on.
+    draw(fixture('recordExecutive287g'));
+    expect(words(screen.getByTestId('record.executive-row-0'))[0]?.textContent).toBe(
+      "The Fixture County Sheriff's Office has a 287(g) agreement with ICE (jail enforcement model), signed Thursday, April 17, 2025.",
+    );
+    expect(screen.queryByTestId('record.executive-all')).toBeNull();
+
+    // An office that takes no executive action has no such block, and no line that says "none".
+    for (const name of ['recordDirected', 'recordListed', 'recordCommittees'] as const) {
+      draw(fixture(name));
+      expect(screen.queryByTestId('record.executive'), name).toBeNull();
+      expect(section().textContent, name).not.toContain('Executive actions');
+    }
+  });
+
+  it('attendance and committees stand under their body', () => {
+    const vm = readyOf(fixture('recordDepthTextScale'));
+    const service = vm.data.service;
+    if (service === null) {
+      throw new Error('the fixture holds committee seats and attendance');
+    }
+    draw(vm);
+    const attendance = screen.getByTestId('record.body-0-attendance');
+    // Attendance is its sentences: the counts stay inside them, and nothing is drawn from them.
+    expect(words(attendance).map((node) => node.textContent)).toEqual([
+      'Voted on 1,182 of 1,190 roll calls held from Monday, January 13, 2025 to Friday, October 30, 2026.',
+      '6 absences were excused.',
+      'legislature.example.org',
+      'Voted on 1,001 of 1,044 roll calls held from Monday, January 9, 2023 to Friday, December 20, 2024.',
+      'legislature.example.org',
+    ]);
+    expect(attendance.textContent).not.toContain('%');
+    expect(
+      attendance.querySelectorAll('svg, canvas, [role="progressbar"], [role="meter"]'),
+    ).toHaveLength(0);
+    // The committees follow, one sentence per seat in the order sent.
+    const committees = screen.getByTestId('record.body-0-committees');
+    expect(follows(attendance, committees)).toBe(true);
+    expect(
+      within(committees)
+        .getAllByRole('listitem')
+        .map((item) => words(item)[0]?.textContent),
+    ).toEqual([
+      'Chair, Fixture Committee on Ways and Means.',
+      'Member, Fixture Committee on Transportation.',
+      'Co-chair, Fixture Subcommittee on Rail.',
+    ]);
+    expect(service.committees).toHaveLength(3);
+    // Both stand in the body's own group, after its as-of line and before the first topic.
+    expect(follows(screen.getByTestId('record.as-of'), attendance)).toBe(true);
+    expect(follows(committees, screen.getByTestId('record.topic-0'))).toBe(true);
+
+    // Each family shows alone where only it was sent.
+    draw(fixture('recordAttendance'));
+    expect(screen.getByTestId('record.body-0-attendance')).toBeDefined();
+    expect(screen.queryByTestId('record.body-0-committees')).toBeNull();
+    draw(fixture('recordCommittees'));
+    expect(screen.getByTestId('record.body-0-committees')).toBeDefined();
+    expect(screen.queryByTestId('record.body-0-attendance')).toBeNull();
+    // A record sent with neither draws neither, and no "none".
+    draw(fixture('recordDirected'));
+    expect(screen.queryByTestId('record.body-0-attendance')).toBeNull();
+    expect(screen.queryByTestId('record.body-0-committees')).toBeNull();
+    expect(section().textContent).not.toContain('Committees');
+  });
+
+  it('documents are listed as themselves, and reported from their row', () => {
+    setViewport(...COMPACT);
+    vi.useFakeTimers();
+    const onOpen = vi.fn<RecordSectionData['report']['onOpen']>();
+    const vm = readyOf(fixture('recordDocuments'));
+    const documents = vm.data.documents;
+    if (documents === null) {
+      throw new Error('the fixture holds documents');
+    }
+    draw(withData(vm, { report: { ...reportFlowStates.reportIdleSignedIn, onOpen } }));
+    const block = within(section()).getByRole('group', { name: 'Disclosures and ethics records' });
+    expect(block).toBe(screen.getByTestId('record.documents'));
+    // The disclosures, then the ethics documents, each family in the order sent.
+    const sent = [...documents.financialDisclosures, ...documents.ethics];
+    sent.forEach((document, n) => {
+      const row = screen.getByTestId(`record.document-${String(n)}`);
+      expect(words(row)[0]?.textContent).toBe(document.title);
+      expect(row.textContent).toContain(document.publisher.name);
+      expect(screen.getByTestId(`record.document-${String(n)}-open`).getAttribute('href')).toBe(
+        document.documentUrl,
+      );
+    });
+    // The ethics letter carries its own words, in quotation marks; a filing carries none.
+    const letter = screen.getByTestId('record.document-2');
+    expect(within(letter).getByText(`"${sent[2]?.quote ?? ''}"`)).toBeDefined();
+    expect(screen.getByTestId('record.document-0').textContent).not.toContain('"');
+    // Nothing counts, rates or marks them.
+    expect(block.textContent).not.toMatch(/\b3 (documents|records)\b|violation|cleared/i);
+    expect(block.querySelectorAll('svg:not(a svg)')).toHaveLength(0);
+    // Report a problem opens the sheet for that document.
+    fireEvent.click(screen.getByTestId('record.document-2-report'));
+    expect(onOpen.mock.calls).toEqual([[{ ...sent[2]?.reportTarget, subject: sent[2]?.title }]]);
+
+    // A held document keeps its title and shows the notice in place of its words and its link.
+    const held = readyOf(fixture('recordDocumentHeld'));
+    draw(held);
+    const heldRow = screen.getByTestId('record.document-2');
+    expect(words(heldRow)[0]?.textContent).toBe(sent[2]?.title);
+    expect(
+      screen.getByTestId('record.document-2-under-review').querySelector('[role="status"]')
+        ?.textContent,
+    ).toBe(UNDER_REVIEW);
+    expect(heldRow.textContent).not.toContain(sent[2]?.quote);
+    expect(screen.queryByTestId('record.document-2-open')).toBeNull();
+    expect(screen.queryByTestId('record.document-2-report')).toBeNull();
+    // The documents around it stand as they were.
+    expect(screen.getByTestId('record.document-0-open')).toBeDefined();
+
+    // While the answer is stale the control is shown and cannot be used.
+    draw({ ...vm, stale: true });
+    const offline = screen.getByTestId('record.document-2-report');
+    expect(offline.textContent).toBe(OFFLINE);
+    expect(
+      offline.getAttribute('aria-disabled') ?? offline.getAttribute('disabled'),
+    ).not.toBeNull();
+    // A reader with no session gets the correction form's link.
+    draw(withData(vm, { report: reportFlowStates.reportLoggedOut }));
+    expect(screen.getByTestId('record.document-2-report').textContent).toBe(REPORT_FORM);
+  });
+
+  it('a line of the depth parts this build has no words for is left out and counted', () => {
+    const vm = readyOf(fixture('recordDepthTextScale'));
+    draw(vm);
+    expect(section().textContent).not.toContain(NEWER);
+    const service = vm.data.service;
+    if (service === null) {
+      throw new Error('the fixture holds committee seats and attendance');
+    }
+    const [first, ...others] = service.committees;
+    if (first === undefined) {
+      throw new Error('the fixture holds a committee seat');
+    }
+    const newer = { ...first, line: { ...first.line, template: 'record.committee_newer' } };
+    draw(
+      withData(vm, {
+        service: { ...service, committees: [newer as typeof first, ...others] },
+      }),
+    );
+    // The seat is left out, the others keep their order, and the one note stands at the foot.
+    expect(
+      within(screen.getByTestId('record.body-0-committees'))
+        .getAllByRole('listitem')
+        .map((item) => words(item)[0]?.textContent),
+    ).toEqual([
+      'Member, Fixture Committee on Transportation.',
+      'Co-chair, Fixture Subcommittee on Rail.',
+    ]);
+    expect(within(screen.getByTestId('record.footers')).getByText(NEWER)).toBeDefined();
   });
 });
