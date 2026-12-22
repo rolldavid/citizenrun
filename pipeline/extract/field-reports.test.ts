@@ -43,6 +43,7 @@ import {
   SHARED_HOSTING_DOMAINS,
   afterFetch,
   decideHost,
+  isPathTenancyHost,
   fieldPlan,
   readFieldReportState,
   registrableDomain,
@@ -213,6 +214,35 @@ describe('the host rule', () => {
       allowed: true,
       basis: 'website',
     });
+  });
+
+  it('host rule: a host shared by path', () => {
+    const site = 'sites.google.com';
+    expect(isPathTenancyHost(site)).toBe(true);
+    expect(rule('https://sites.google.com/view/anyone-can-publish-this/fees', site)).toEqual({
+      allowed: false,
+    });
+    expect(rule('https://sites.google.com/view/cityofzz/fees', site)).toEqual({ allowed: false });
+    expect(rule('https://docs.google.com/document/d/x', site)).toEqual({ allowed: false });
+    expect(rule('https://www.facebook.com/someone.else', 'www.facebook.com')).toEqual({
+      allowed: false,
+    });
+    expect(rule('https://m.facebook.com/someone.else', 'www.facebook.com')).toEqual({
+      allowed: false,
+    });
+    expect(rule('https://s3.amazonaws.com/any-bucket/fees.pdf', 's3.amazonaws.com')).toEqual({
+      allowed: false,
+    });
+    expect(
+      rule('https://www.facebook.com/someone.else', null, new Set(['www.facebook.com'])),
+    ).toEqual({ allowed: false });
+    expect(rule('https://elections.fixture.example.gov/x', site)).toEqual({
+      allowed: true,
+      basis: 'gov',
+    });
+    expect(isPathTenancyHost('cityofzz.wixsite.com')).toBe(false);
+    expect(isPathTenancyHost('bucket.s3.amazonaws.com')).toBe(false);
+    expect(isPathTenancyHost('www.fixturecounty.example')).toBe(false);
   });
 
   it('host rule: .gov', () => {
