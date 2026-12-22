@@ -1,4 +1,5 @@
-import { OFFICE_ART_IDS } from '@citizenrun/cards';
+import { OFFICE_ART_IDS, OFFICE_ART_META } from '@citizenrun/cards';
+import type * as Cards from '@citizenrun/cards';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { describe, expect, it, vi } from 'vitest';
@@ -28,6 +29,24 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+// The set as it is; and, for one case, the set once its last copy is drawn: no drawing names a relative.
+const set = vi.hoisted(() => ({ everyDrawingItsOwn: false }));
+vi.mock('@citizenrun/cards', async (importOriginal) => {
+  const cards = await importOriginal<typeof Cards>();
+  const itsOwn = Object.fromEntries(
+    Object.entries(cards.OFFICE_ART_META).map(([id, meta]) => [
+      id,
+      { ...meta, placeholderOf: null },
+    ]),
+  );
+  return {
+    ...cards,
+    get OFFICE_ART_META(): unknown {
+      return set.everyDrawingItsOwn ? itsOwn : cards.OFFICE_ART_META;
+    },
+  };
+});
+
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const ICON_SIZES = [
   ['small', 16],
@@ -36,16 +55,22 @@ const ICON_SIZES = [
 ] as const;
 const MARKS = ['wordmark-minimum', 'wordmark-app-bar', 'wordmark-rail', 'monogram-rail'] as const;
 
-/** The six drawn offices, with the line the sheet prints for each. */
-const DRAWN = {
-  'county-treasurer': 'county-treasurer · spot 7 by 23',
-  'school-board': 'school-board · spot 12 by 6',
-  'water-district-board': 'water-district-board · spot 24 by 8',
-  'city-council': 'city-council · spot 12 by 21',
-  sheriff: 'sheriff · spot 14 by 8',
-  'utility-commission': 'utility-commission · spot 14 by 24',
+/** The six offices drawn first, with the size of the spot each source declares. */
+const FIRST_SIX = {
+  'county-treasurer': [7, 23],
+  'school-board': [12, 6],
+  'water-district-board': [24, 8],
+  'city-council': [12, 21],
+  sheriff: [14, 8],
+  'utility-commission': [14, 24],
 } as const;
-const DRAWN_IDS = Object.keys(DRAWN);
+/** The drawings that are copies, with the drawing each copies, and the drawings that are their own. */
+const COPIES = OFFICE_ART_IDS.flatMap((id) => {
+  const relative = OFFICE_ART_META[id].placeholderOf;
+  return relative === null ? [] : [{ id, relative }];
+});
+const COPY_IDS: readonly string[] = COPIES.map(({ id }) => id);
+const OWN_IDS = OFFICE_ART_IDS.filter((id) => !COPY_IDS.includes(id));
 /** The three grounds a drawing is shown on: a card's surface, the page, and a white plate on a gradient. */
 const GROUNDS = ['surface', 'page', 'plate'] as const;
 
@@ -405,19 +430,26 @@ describe('ArtScreen', () => {
     press('art.theme-light');
     const light = color.light;
     let { at, drawingAt } = indexed();
-    // 18 specimens: each of the six drawings on three grounds.
-    expect(document.querySelectorAll('[data-testid^="art.office-"]')).toHaveLength(18);
+    // Each drawing of the set on three grounds, one of them the white plate.
+    expect(OFFICE_ART_IDS).toHaveLength(41);
+    expect(document.querySelectorAll('[data-testid^="art.office-"]')).toHaveLength(123);
+    expect(
+      document.querySelectorAll('[data-testid^="art.office-"][data-testid$="-plate"]'),
+    ).toHaveLength(41);
     expect(
       [...document.querySelectorAll('[data-testid^="art.drawn-"]')].map((block) =>
         (block.getAttribute('data-testid') ?? '').slice('art.drawn-'.length),
       ),
-    ).toEqual(DRAWN_IDS);
+    ).toEqual([...OFFICE_ART_IDS]);
     expect(at('art.ground-surface').style.backgroundColor).toBe(written(light.surface));
     expect(at('art.ground-page').style.backgroundColor).toBe(written(light.bg));
     const papers = { surface: light.surface, page: light.bg, plate: light.surface };
-    for (const [id, line] of Object.entries(DRAWN)) {
+    for (const id of OFFICE_ART_IDS) {
       // The id and the size of its spot: a drawing has no crop line.
-      expect(at(`art.drawn-${id}`).textContent, id).toBe(line);
+      const [width, height] = OFFICE_ART_META[id].spot;
+      expect(at(`art.drawn-${id}`).textContent, id).toBe(
+        `${id} · spot ${String(width)} by ${String(height)}`,
+      );
       for (const ground of GROUNDS) {
         const name = `${id} on ${ground}`;
         const specimen = at(`art.office-${id}-${ground}`);
@@ -445,10 +477,22 @@ describe('ArtScreen', () => {
       expect(at(`art.office-${id}-plate`).style.backgroundColor, id).toBe(written(light.surface));
       expect(at(`art.office-${id}-surface`).textContent, id).toBe(id);
     }
-    // No two of the six share a drawing, and no two drawings on the page share a gradient id.
+    // The six drawn first keep the spot their source declares.
+    for (const [id, [width, height]] of Object.entries(FIRST_SIX)) {
+      expect(at(`art.drawn-${id}`).textContent, id).toBe(
+        `${id} · spot ${String(width)} by ${String(height)}`,
+      );
+    }
+    // No two drawings that are their own share an outline, a copy has its relative's, and no two
+    // drawings on the page share a gradient id.
     expect(
-      new Set(DRAWN_IDS.map((id) => outlineOf(drawingAt(`art.office-${id}-surface`)))).size,
-    ).toBe(6);
+      new Set(OWN_IDS.map((id) => outlineOf(drawingAt(`art.office-${id}-surface`)))).size,
+    ).toBe(OWN_IDS.length);
+    for (const { id, relative } of COPIES) {
+      expect(outlineOf(drawingAt(`art.office-${id}-surface`)), id).toBe(
+        outlineOf(drawingAt(`art.office-${relative}-surface`)),
+      );
+    }
     const gradientIds = [...document.querySelectorAll('svg linearGradient')].map((gradient) =>
       gradient.getAttribute('id'),
     );
@@ -494,16 +538,18 @@ describe('ArtScreen', () => {
     const light = color.light;
     const { at, drawingAt } = indexed();
     const specimens = [...document.querySelectorAll('[data-testid^="art.placeholder-"]')];
-    expect(specimens).toHaveLength(35);
-    const ids = specimens.map((specimen) =>
-      (specimen.getAttribute('data-testid') ?? '').slice('art.placeholder-'.length),
-    );
-    // With the six drawn offices they are the whole set, each once.
-    expect([...ids, ...DRAWN_IDS].sort()).toEqual([...OFFICE_ART_IDS].sort());
-    for (const id of ids) {
-      const label = at(`art.placeholder-${id}`).textContent;
-      const relative = DRAWN_IDS.find((drawn) => label === `${id} · copy of ${drawn}`);
-      expect(relative, label).toBeDefined();
+    // One specimen for each drawing that names a relative, and no line that says there is none.
+    expect(COPY_IDS).toEqual(['us-president', 'us-vice-president']);
+    expect(
+      specimens.map((specimen) =>
+        (specimen.getAttribute('data-testid') ?? '').slice('art.placeholder-'.length),
+      ),
+    ).toEqual(COPY_IDS);
+    expect(document.querySelectorAll('[data-testid="art.placeholders-none"]')).toHaveLength(0);
+    for (const { id, relative } of COPIES) {
+      expect(at(`art.placeholder-${id}`).textContent, id).toBe(`${id} · copy of ${relative}`);
+      // A copy copies a drawing that is its own.
+      expect(OWN_IDS, id).toContain(relative);
       const drawing = drawingAt(`art.placeholder-${id}`);
       expect(drawing.getAttribute('width'), id).toBe('96');
       // Its relative's drawing in the same roles: the art tint, never a grey of its own.
@@ -518,14 +564,22 @@ describe('ArtScreen', () => {
         id,
       );
       expect(fillsOf(drawing), id).not.toContain(light.textSecondary);
-      expect(outlineOf(drawing), id).toBe(
-        outlineOf(drawingAt(`art.office-${relative ?? ''}-surface`)),
-      );
+      expect(outlineOf(drawing), id).toBe(outlineOf(drawingAt(`art.office-${relative}-surface`)));
     }
-    // The patrol car stands in for nothing.
-    expect(
-      specimens.filter((specimen) => specimen.textContent.endsWith('copy of sheriff')),
-    ).toHaveLength(0);
+  });
+
+  it('says none under Placeholders once every drawing is its own', () => {
+    set.everyDrawingItsOwn = true;
+    try {
+      draw();
+      expect(document.querySelectorAll('[data-testid^="art.placeholder-"]')).toHaveLength(0);
+      expect(screen.getByTestId('art.placeholders-none').textContent).toBe('none');
+      // The section keeps its heading, and every drawing is still on the sheet.
+      expect(screen.getByRole('heading', { level: 2, name: 'Placeholders' })).toBeDefined();
+      expect(document.querySelectorAll('[data-testid^="art.office-"]')).toHaveLength(123);
+    } finally {
+      set.everyDrawingItsOwn = false;
+    }
   });
 
   it('every glyph as a tile and two pins', () => {
@@ -573,9 +627,12 @@ describe('ArtScreen', () => {
       }
       drawn.push(outlineOf(onTile));
     }
-    // Six glyphs are drawn; every other id shows a copy of one of them.
-    expect(new Set(drawn).size).toBe(6);
-    expect(new Set(DRAWN_IDS.map((id) => drawn[OFFICE_ART_IDS.indexOf(id as never)])).size).toBe(6);
+    // Each drawing that is its own has a glyph of its own; a copy shows its relative's glyph.
+    const glyphOf = (id: string): string | undefined => drawn[OFFICE_ART_IDS.indexOf(id as never)];
+    expect(new Set(OWN_IDS.map(glyphOf)).size).toBe(OWN_IDS.length);
+    for (const { id, relative } of COPIES) {
+      expect(glyphOf(id), id).toBe(glyphOf(relative));
+    }
   });
 
   it('the sheet sends nothing', () => {
