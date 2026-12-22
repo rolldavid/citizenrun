@@ -41491,3 +41491,30 @@
   notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Each county board publishes live current Central Committee Members (category 21) with exact 2020 Census TIGER VTD NAME20 matches in all-actual VTD counties.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-boe-central-committees-batch3
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Elected Officials, Central Committee Members (Batch 3)'
+  publisher: 'Ohio County Boards of Elections (Auglaize, Carroll, Clinton, Fayette, Fulton, Guernsey, Hocking, Holmes, Monroe, Noble, Paulding, Perry, Pike, Seneca, Union, Van Wert, Vinton, Washington)'
+  url: https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public records of sitting elected and appointed county party central committee members (Ohio R.C. 3517.03) published by county boards of elections on lookup.boe.ohio.gov. No terms of use links found on any of the 18 county report screens checked on 2026-12-22.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [officeTitle, seat, holder, party, termStart, termEnd, selection, asOf]
+  notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (absent, all paths allowed). Covers 18 all-actual 2020 TIGER VTD Ohio counties (Auglaize, Carroll, Clinton, Fayette, Fulton, Guernsey, Hocking, Holmes, Monroe, Noble, Paulding, Perry, Pike, Seneca, Union, Van Wert, Vinton, Washington) yielding 646 active sitting committee rows (410 exact 2020 VTD placements) with zero contact fields retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -242,7 +242,7 @@ function ohioCommittee({ state, unit, office, district, seats }: Scope) {
   if (!county) return false;
   return office.startsWith(
     'oh-' +
-      county.toLowerCase() +
+      county.toLowerCase().replace(/\s+/gu, '-') +
       '-county-' +
       party +
       '-party-county-central-committee-member-precinct-',
