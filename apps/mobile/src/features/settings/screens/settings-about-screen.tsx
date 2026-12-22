@@ -41,8 +41,8 @@ type AboutRow = {
 const METHOD_LINKS: ReadonlySet<AboutLink['id']> = new Set(['howWeCount', 'corrections']);
 
 /**
- * A link's row; null for a link that has no row yet, and for a method page's row while its catalog
- * (`method`, null) is still loading.
+ * A link's row: one literal call per title, so the catalog check can read every key. Null for a
+ * method page's row while its catalog (`method`, null) is still loading.
  */
 function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT } | null): AboutRow | null {
   const outside = (title: string, testID: string): AboutRow => ({
@@ -73,12 +73,20 @@ function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT } | null): 
         ? null
         : inside(method.t('method:corrections.title'), 'settings.about-corrections');
     case 'childSafety':
-    case 'dmca':
-    case 'credits':
-    case 'support':
+      return outside(t('settings:about.links.childSafety'), 'settings.about-child-safety');
     case 'deleteAccount':
+      return outside(t('settings:about.links.deleteAccount'), 'settings.about-delete-account');
+    case 'dmca':
+      return outside(t('settings:about.links.dmca'), 'settings.about-dmca');
+    case 'support':
+      return outside(t('settings:about.links.support'), 'settings.about-support');
     case 'reportIntimateImage':
-      return null;
+      return outside(
+        t('settings:about.links.reportIntimateImage'),
+        'settings.about-report-intimate-image',
+      );
+    case 'credits':
+      return outside(t('settings:about.links.credits'), 'settings.about-credits');
     default:
       return assertNever(link.id);
   }
@@ -86,7 +94,8 @@ function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT } | null): 
 
 /**
  * SCR-settings-about: what the app is, the sentence that it is no government's, where its data
- * comes from, and the policies. The page's own title is the screen's heading, so the app bar carries none.
+ * comes from, and the policies and help pages in the order they are given. The page's own title is
+ * the screen's heading, so the app bar carries none.
  */
 export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);

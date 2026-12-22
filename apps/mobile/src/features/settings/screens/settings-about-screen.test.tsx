@@ -30,6 +30,18 @@ const FIXTURES: Readonly<Record<string, SettingsAboutViewModel>> = fixtures;
 
 const ROWS = ['settings.about-privacy', 'settings.about-terms', 'settings.about-content-policy'];
 const METHOD_ROWS = ['settings.about-how-we-count', 'settings.about-corrections'];
+/** The nine information pages in the order of the server pages' footer, each with its row's name. */
+const NINE = [
+  ['settings.about-privacy', 'Privacy policy', '/privacy'],
+  ['settings.about-terms', 'Terms', '/terms'],
+  ['settings.about-content-policy', 'Content policy', '/content-policy'],
+  ['settings.about-child-safety', 'Child safety', '/child-safety'],
+  ['settings.about-delete-account', 'Delete your account', '/delete-account'],
+  ['settings.about-dmca', 'Copyright and DMCA', '/dmca'],
+  ['settings.about-support', 'Contact support', '/support'],
+  ['settings.about-report-intimate-image', 'Report an intimate image', '/report-intimate-image'],
+  ['settings.about-credits', 'Data sources and credits', '/credits'],
+] as const;
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
 function draw(vm: SettingsAboutViewModel): HTMLElement {
@@ -43,6 +55,14 @@ function rowIds(root: HTMLElement): string[] {
   return [...root.querySelectorAll('[data-testid^="settings.about-"]')]
     .map((row) => row.getAttribute('data-testid') ?? '')
     .filter((id) => ROWS.includes(id));
+}
+
+/** The ids of the rows that are pressed to open a page, in the order they are drawn. */
+function pressed(root: HTMLElement): string[] {
+  return within(root)
+    .getAllByRole('button')
+    .map((row) => row.getAttribute('data-testid') ?? '')
+    .filter((id) => id.startsWith('settings.about-'));
 }
 
 describe('SettingsAboutScreenView', () => {
@@ -223,14 +243,73 @@ describe('SettingsAboutScreenView', () => {
     }
   });
 
-  it('a link with no row of its own is not drawn', () => {
+  it('nine links in the footer order', () => {
+    const root = draw(fixtures.aboutM9);
+    const ids: readonly string[] = NINE.map(([id]) => id);
+    expect(pressed(root)).toEqual(ids);
+    for (const [id, name] of NINE) {
+      const row = screen.getByTestId(id);
+      expect(row.textContent, id).toBe(name);
+      expect(within(root).getByRole('button', { name })).toBe(row);
+      // Each leads somewhere, and none is a link: the pages are the server's, no route of the app.
+      expect(row.querySelector('svg'), id).not.toBeNull();
+      expect(row.getAttribute('href'), id).toBeNull();
+      expect(row.querySelector('a'), id).toBeNull();
+      expect(row.closest('a'), id).toBeNull();
+    }
+    // They stand under their heading, after the sources.
+    const policies = within(root).getByRole('heading', { name: 'Policies and help' });
+    const first = screen.getByTestId('settings.about-privacy');
+    expect(policies.compareDocumentPosition(first)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // No method page is listed without its link.
+    for (const id of METHOD_ROWS) {
+      expect(screen.queryByTestId(id), id).toBeNull();
+    }
+  });
+
+  it('a link opens its page', () => {
+    const onOpen = vi.fn();
+    draw({ ...fixtures.aboutM9, onOpen });
+    fireEvent.click(screen.getByTestId('settings.about-dmca'));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenLastCalledWith('/dmca');
+    // Every row hands the opener the address it was given.
+    for (const [id, , url] of NINE) {
+      fireEvent.click(screen.getByTestId(id));
+      expect(onOpen, id).toHaveBeenLastCalledWith(url);
+    }
+    expect(onOpen).toHaveBeenCalledTimes(1 + NINE.length);
+  });
+
+  it('the non-affiliation sentence and the sources are on the screen', () => {
+    const root = draw(fixtures.aboutM9);
+    expect(
+      within(root).getByText(
+        'This app is not affiliated with and does not represent any government or political entity.',
+      ),
+    ).toBeTruthy();
+    expect(fixtures.aboutM9.sources.length).toBeGreaterThan(0);
+    const items = within(root)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    for (const source of fixtures.aboutM9.sources) {
+      expect(items, source.name).toContain(source.name);
+    }
+    expect(
+      within(root)
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Where the data comes from', 'Policies and help']);
+  });
+
+  it('the rows keep the order they are given in', () => {
     const root = draw({
       ...fixtures.aboutM1,
       links: [
-        { id: 'terms', url: 'https://example.test/terms' },
         { id: 'credits', url: 'https://example.test/credits' },
+        { id: 'terms', url: 'https://example.test/terms' },
       ],
     });
-    expect(rowIds(root)).toEqual(['settings.about-terms']);
+    expect(pressed(root)).toEqual(['settings.about-credits', 'settings.about-terms']);
   });
 });

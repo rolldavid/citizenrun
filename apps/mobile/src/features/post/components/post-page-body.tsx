@@ -3,6 +3,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
+import { PublicFooter } from '@/features/nudges';
 import type { PostData, PostViewModel } from '@/features/post/view-models/post.types';
 import { useScreenFocused } from '@/lib/navigation';
 import { List } from '@/ui/components/list';
@@ -11,8 +12,15 @@ import { Screen } from '@/ui/components/screen';
 import { presentPostCard } from '@/ui/present/post-card';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
+import { noSnippet } from '@/ui/web-attrs';
 
-import { CommentListRow, CommentsHeading, PostComposer, TagRows } from './post-comments';
+import {
+  CommentListRow,
+  CommentsHeading,
+  PostComposer,
+  SignInLine,
+  TagRows,
+} from './post-comments';
 import { PostMedia } from './post-media';
 import { PostOverlays, isOverlayOpen, usePostMenu } from './post-menus';
 import type { MenuAnchor } from './post-menus';
@@ -34,6 +42,8 @@ const MENU_ANCHOR: ViewStyle = {
 };
 const TAGS: ViewStyle = { paddingTop: space.x2 };
 const END_ROOM: ViewStyle = { height: space.x6 };
+// The box of the post and its comments fills the screen under the bar: their list scrolls in it.
+const CONTENT: ViewStyle = { flex: 1 };
 
 function keyOf(item: CommentItem): string {
   return item.key;
@@ -76,7 +86,10 @@ function Card({
  * card, its tags and the heading of the comments, and whose rows are the comments with their
  * replies. The composer is the screen's footer. The list is as wide as the column, as the feed's
  * is, so the card stands in it as it does in the feed and nothing cuts it; everything under the
- * card keeps the gutter.
+ * card keeps the gutter. All of it is the words and pictures of accounts, so one view holds it
+ * that search engines are told not to quote (INV-19). For a visitor with no session on the web the
+ * footer is the public footer, and the line that asks to sign in ends the comments, so one bar
+ * stands at the bottom.
  */
 export function PostPageBody({ vm, onBack }: { vm: ReadyPost; onBack: () => void }): JSX.Element {
   const { data } = vm;
@@ -86,6 +99,8 @@ export function PostPageBody({ vm, onBack }: { vm: ReadyPost; onBack: () => void
   const { menu, openPost, openComment, close } = usePostMenu();
   const cardMenu = useRef<HostInstance | null>(null);
   const active = focused && !isOverlayOpen(data, menu);
+  // The public footer is the page's: a post drawn over the page it was opened from has none.
+  const chrome = data.presentation === 'page' ? data.publicPage : null;
 
   const { gutter } = layout;
   const items = useMemo(() => commentItems(data.comments.items), [data.comments.items]);
@@ -123,29 +138,44 @@ export function PostPageBody({ vm, onBack }: { vm: ReadyPost; onBack: () => void
         appBar={{ variant: 'screen', title: t('post:title'), onBack }}
         offline={vm.stale}
         footer={
-          <View style={FOOT_COLUMN}>
-            <PostComposer data={data} />
-          </View>
+          chrome === null ? (
+            <View style={FOOT_COLUMN}>
+              <PostComposer data={data} />
+            </View>
+          ) : (
+            <PublicFooter chrome={chrome} testID="public.footer" />
+          )
         }
         testID="post.screen"
       >
-        <List<CommentItem>
-          items={items}
-          renderItem={renderItem}
-          keyOf={keyOf}
-          typeOf={typeOf}
-          header={header}
-          separator="none"
-          loadingShape="row"
-          status={data.comments.status}
-          end={<View style={END_ROOM} />}
-          onEndReached={data.comments.onEndReached}
-          onRetryMore={data.comments.onRetryMore}
-          onRefresh={data.onRefresh}
-          refreshing={vm.refreshing}
-          restoreKey={`/p/${data.entry.post.id}#comments`}
-          testID="post.comments"
-        />
+        <View style={CONTENT} testID="post.content" {...noSnippet()}>
+          <List<CommentItem>
+            items={items}
+            renderItem={renderItem}
+            keyOf={keyOf}
+            typeOf={typeOf}
+            header={header}
+            separator="none"
+            loadingShape="row"
+            status={data.comments.status}
+            end={
+              chrome !== null && data.composer.mode === 'signedOut' ? (
+                <View>
+                  <SignInLine href={data.composer.signInHref} place="list" />
+                  <View style={END_ROOM} />
+                </View>
+              ) : (
+                <View style={END_ROOM} />
+              )
+            }
+            onEndReached={data.comments.onEndReached}
+            onRetryMore={data.comments.onRetryMore}
+            onRefresh={data.onRefresh}
+            refreshing={vm.refreshing}
+            restoreKey={`/p/${data.entry.post.id}#comments`}
+            testID="post.comments"
+          />
+        </View>
       </Screen>
       <PostOverlays data={data} menu={menu} onCloseMenu={close} shareAnchor={cardMenu} />
     </>

@@ -25,7 +25,8 @@ import type { CommentItem } from './present-comment';
 import { errorSentence, usePostT, usePresentContext } from './use-post-t';
 
 const NONE: ViewStyle = { paddingVertical: space.x2 };
-const SIGN_IN: ViewStyle = { paddingTop: space.x3, borderTopWidth: rule.hairline };
+const SIGN_IN: ViewStyle = { paddingTop: space.x3 };
+const SIGN_IN_BAR: ViewStyle = { borderTopWidth: rule.hairline };
 // The section starts under the card or the tags with the room a section keeps above its head.
 const HEADING: ViewStyle = { paddingTop: space.x6 };
 const ERROR: ViewStyle = { paddingBottom: space.x2 };
@@ -146,15 +147,58 @@ export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
 }
 
 /**
+ * The line that asks a visitor to sign in, where a comment would be written. As a bar it stands at
+ * the foot of the screen or of the pane, over a soft rule and clear of the bottom inset. In the
+ * list it is the last line under the comments: a public page on the web keeps its one bar for the
+ * public footer.
+ */
+export function SignInLine({
+  href,
+  place,
+}: {
+  href: PostData['composer']['signInHref'];
+  place: 'bar' | 'list';
+}): JSX.Element {
+  const { t } = usePostT();
+  const theme = useTheme();
+  const layout = useBreakpoint();
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      style={[
+        SIGN_IN,
+        // The line keeps the gutter wherever it stands.
+        { paddingHorizontal: layout.gutter },
+        place === 'bar'
+          ? [
+              SIGN_IN_BAR,
+              {
+                // The bar keeps the room under it that the composer's bar keeps.
+                paddingBottom: space.x3 + insets.bottom,
+                borderTopColor: theme.color.ruleSoft,
+                backgroundColor: theme.color.bg,
+              },
+            ]
+          : null,
+      ]}
+    >
+      <Text role="caption" tone="secondary">
+        <Link href={href} testID="post.sign-in">
+          {t('post:comments.signIn')}
+        </Link>
+      </Text>
+    </View>
+  );
+}
+
+/**
  * Where a comment is written. What is typed is this component's own: it leaves in the one call
  * that sends it and is dropped when the comment is accepted. A refusal is said above the field.
  * Under a removed post the bar says comments are closed, and a visitor is asked to sign in.
  */
 export function PostComposer({ data }: { data: PostData }): JSX.Element {
   const { t } = usePostT();
-  const theme = useTheme();
   const layout = useBreakpoint();
-  const insets = useSafeAreaInsets();
   const { composer } = data;
   const [value, setValue] = useState('');
   // The field is cleared each time a comment is accepted.
@@ -167,26 +211,7 @@ export function PostComposer({ data }: { data: PostData }): JSX.Element {
   }
 
   if (composer.mode === 'signedOut') {
-    return (
-      <View
-        style={[
-          SIGN_IN,
-          {
-            // The bar keeps the gutter and the room under it that the composer's bar keeps.
-            paddingHorizontal: layout.gutter,
-            paddingBottom: space.x3 + insets.bottom,
-            borderTopColor: theme.color.ruleSoft,
-            backgroundColor: theme.color.bg,
-          },
-        ]}
-      >
-        <Text role="caption" tone="secondary">
-          <Link href={composer.signInHref} testID="post.sign-in">
-            {t('post:comments.signIn')}
-          </Link>
-        </Text>
-      </View>
-    );
+    return <SignInLine href={composer.signInHref} place="bar" />;
   }
 
   const closed = composer.mode === 'closed';

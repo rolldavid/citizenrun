@@ -196,5 +196,13 @@ export const settings = {
     sourcesTitle: 'Where the data comes from',
     check: 'Every figure links to its source.',
     legalTitle: 'Policies and help',
+    links: {
+      childSafety: 'Child safety',
+      deleteAccount: 'Delete your account',
+      dmca: 'Copyright and DMCA',
+      support: 'Contact support',
+      reportIntimateImage: 'Report an intimate image',
+      credits: 'Data sources and credits',
+    },
   },
 } as const;
