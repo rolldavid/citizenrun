@@ -317,7 +317,35 @@ describe('tx results contest map', () => {
       ),
     ).toBe('tx-harris-county-tax-assessor-collector');
 
-    // TLC ordinal-first District Judge & DA, multi-district DA, Co Comm, bare <County> Sheriff, and County Treasurer.
+    // Ordinal-first judicial, multi-district DA, COA, bare county-prefixed, and county-level officer variants.
+    expect(resolveOffice(row('11th District Judge'), PARSE)).toBe('tx-district-judge-11');
+    expect(resolveOffice(row('11th Judicial District Judge - REP'), PARSE)).toBe(
+      'tx-district-judge-11',
+    );
+    expect(resolveOffice(row('Judge, 11th Judicial District Court'), PARSE)).toBe(
+      'tx-district-judge-11',
+    );
+    expect(resolveOffice(row('27th District Attorney'), PARSE)).toBe('tx-district-attorney-27');
+    expect(resolveOffice(row('27th Judicial District Attorney'), PARSE)).toBe(
+      'tx-district-attorney-27',
+    );
+    expect(resolveOffice(row('1st COA Chief'), PARSE)).toBe('tx-coa-1-chief');
+    expect(resolveOffice(row('Court of Appeals 3rd District Place 5'), PARSE)).toBe(
+      'tx-coa-3-place-5',
+    );
+    expect(resolveOffice(row('Harris Sheriff'), txParseContext)).toBe('tx-harris-county-sheriff');
+    expect(resolveOffice(row('Harris Sheriff', { jurisdiction: 'Harris' }), txParseContext)).toBe(
+      'tx-harris-county-sheriff',
+    );
+    expect(resolveOffice(row('Harris Co Comm 2'), txParseContext)).toBe(
+      'tx-harris-county-commissioner-precinct-2',
+    );
+    expect(resolveOffice(row('Harris Co Comm 2', { jurisdiction: 'Harris' }), txParseContext)).toBe(
+      'tx-harris-county-commissioner-precinct-2',
+    );
+
+    const harrisKey =
+      txParseContext.jurisdictions.find((j) => j.name === 'Harris County')?.key ?? 'census:175891';
     const extended: ParseContext = {
       ...PARSE,
       offices: [
@@ -333,30 +361,54 @@ describe('tx results contest map', () => {
           'county-treasurer',
           'Harris County Treasurer',
           'tiger:county:48201',
-          'census:175891',
+          harrisKey,
         ),
+        office(
+          'tx-harris-county-attorney',
+          'district-attorney',
+          'Harris County Attorney',
+          'tiger:county:48201',
+          harrisKey,
+        ),
+        office(
+          'tx-harris-ccl-judge',
+          'trial-judge',
+          'Harris County Court at Law Judge',
+          'tiger:county:48201',
+          harrisKey,
+        ),
+        {
+          ...office(
+            'tx-harris-probate-multi',
+            'trial-judge',
+            'Harris County Probate Court Judge',
+            'tiger:county:48201',
+            harrisKey,
+          ),
+          seats: 4,
+        },
       ],
     };
-    expect(resolveOffice(row('11th District Judge'), extended)).toBe('tx-district-judge-11');
-    expect(resolveOffice(row('11th Judicial District Judge - REP'), extended)).toBe(
-      'tx-district-judge-11',
-    );
-    expect(resolveOffice(row('27th District Attorney'), extended)).toBe('tx-district-attorney-27');
     expect(resolveOffice(row('33rd and 424th Judicial District Attorney'), extended)).toBe(
       'tx-da-33-424',
-    );
-    expect(resolveOffice(row('Harris Co Comm 2', { jurisdiction: 'Harris' }), txParseContext)).toBe(
-      'tx-harris-county-commissioner-precinct-2',
-    );
-    expect(resolveOffice(row('Harris Sheriff', { jurisdiction: 'Harris' }), txParseContext)).toBe(
-      'tx-harris-county-sheriff',
     );
     expect(resolveOffice(row('Harris County Treasurer'), extended)).toBe(
       'tx-harris-county-treasurer',
     );
+    expect(resolveOffice(row('Harris Co Treasurer'), extended)).toBe('tx-harris-county-treasurer');
     expect(resolveOffice(row('Co Treasurer', { jurisdiction: 'Harris' }), extended)).toBe(
       'tx-harris-county-treasurer',
     );
+    expect(resolveOffice(row('County Attorney', { jurisdiction: 'Harris County' }), extended)).toBe(
+      'tx-harris-county-attorney',
+    );
+    expect(
+      resolveOffice(row('County Court at Law Judge', { jurisdiction: 'Harris County' }), extended),
+    ).toBe('tx-harris-ccl-judge');
+    // Multi-seat County Probate Court must not collapse.
+    expect(
+      resolveOffice(row('County Probate Court Judge', { jurisdiction: 'Harris County' }), extended),
+    ).toBeNull();
   });
 
   it('rejects presidential, ballot measures, placeholders, wrong state, and out-of-range seats', () => {

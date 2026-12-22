@@ -343,6 +343,8 @@ const MERGED = join(repoRoot(), 'data', 'templates', 'de');
 const DOVER_CHARTER = 'https://charters.delaware.gov/dover.html';
 const MIDDLETOWN_CHARTER = 'https://charters.delaware.gov/middletown.html';
 const MILFORD_CHARTER = 'https://charters.delaware.gov/milford.html';
+const WILMINGTON_ACFR =
+  'https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf';
 const ZONING = 'https://delcode.delaware.gov/title22/c003/sc01/index.html';
 
 type PowerRow = readonly [power: string, relevance: number, sourceUrl: string | null];
@@ -402,6 +404,12 @@ const MILFORD_COUNCIL: readonly PowerRow[] = byPower([
 
 /** Each fragment entry the pass gave powers, with its rows. */
 const STATUTE_POWERS: Record<string, readonly PowerRow[]> = {
+  'wilmington-mayor': byPower([
+    ['pension-investment', 1, WILMINGTON_ACFR],
+    ['police-jail-budget', 2, WILMINGTON_ACFR],
+    ['property-tax-levy', 2, WILMINGTON_ACFR],
+    ['zoning-land-use', 2, WILMINGTON_ACFR],
+  ]),
   'wilmington-council-president': [STATE_ZONING],
   'wilmington-council-at-large': [STATE_ZONING],
   'wilmington-council-district': [STATE_ZONING],
@@ -484,6 +492,7 @@ describe('Delaware statute pass, municipal', () => {
 
     // The expansion writes each entry's rows, quote and source, in place of the type's defaults.
     for (const [unit, title, key] of [
+      [WILMINGTON, 'Mayor, Wilmington city', 'wilmington-mayor'],
       [
         WILMINGTON,
         'City Council member, Wilmington city District 3',
@@ -532,14 +541,14 @@ describe('Delaware statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Wilmington's mayor (its charter is not on a government host) and treasurer (`city-officer`,
-    // not a core type) keep empty lists, so each keeps its type's national defaults with no quote.
-    expect(entry('wilmington-mayor').powers).toEqual([]);
+    // Wilmington's mayor carries its quoted powers from the FY 2021 ACFR, replacing the national
+    // defaults; Wilmington's treasurer keeps an empty list and retains its type's national default.
     expect(entry('wilmington-treasurer').powers).toEqual([]);
-    expect(powerRows(WILMINGTON, 'Mayor, Wilmington city')).toEqual([
-      ['public-employee-bargaining', 2, null, null],
-      ['rent-tenant-rules', 3, null, null],
-      ['zoning-land-use', 3, null, null],
+    expect(powerRows(WILMINGTON, 'Mayor, Wilmington city').map(([power]) => power)).toEqual([
+      'pension-investment',
+      'police-jail-budget',
+      'property-tax-levy',
+      'zoning-land-use',
     ]);
     expect(powerRows(WILMINGTON, 'City Treasurer, Wilmington city')).toEqual([
       ['public-fund-investment', 2, null, null],

@@ -490,6 +490,7 @@ function partisanTracks(
       track('party_primary', closes, {
         opensOn: computed(period.opens, rule.period),
         fee: assessment(level),
+        signatures: computed({ kind: 'none' }, assessment(level).citation),
         alternatives: [
           {
             kind: 'petition_in_lieu_of_fee',

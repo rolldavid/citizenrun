@@ -1,5 +1,7 @@
 import { join } from 'node:path';
+import ExcelJS from 'exceljs';
 import { describe, expect, it } from 'vitest';
+import { storedZip } from '../../lib/zip.fixtures.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
@@ -151,7 +153,7 @@ describe('al-sos-results data page and downloads', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
-      parserVersion: 1,
+      parserVersion: 2,
     });
   });
 
@@ -211,5 +213,29 @@ describe('al-sos-results data page and downloads', () => {
     expect(requests.at(-1)).toEqual(['download', runoff.url]);
     // The data page and each year's page once.
     expect(requests.filter(([mode]) => mode === 'fetch')).toHaveLength(6);
+  });
+
+  it('parses .xlsx county workbooks with string vote totals, blank rows, and unlabelled filenames', async () => {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Results');
+    ws.addRow(['Contest Title', 'Party', 'Candidate', 'Precinct 1', 'Precinct 2']);
+    ws.addRow(['   ', '', '', '', '']);
+    ws.addRow(['AUTAUGA COUNTY SHERIFF', 'REP', 'Synthetic Alpha', '1,200', '350']);
+    ws.addRow(['AUTAUGA COUNTY SHERIFF', 'DEM', 'Synthetic Beta', '450', '-']);
+    ws.addRow(['AUTAUGA COUNTY SHERIFF', '', 'Write-In', '12', '3']);
+    const xlsxBytes = new Uint8Array(await wb.xlsx.writeBuffer());
+    const zipBytes = storedZip([{ name: 'Autauga.xlsx', data: xlsxBytes }]);
+    const list = await alResults.parse(zipBytes, '2026-11-03');
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      contestName: 'AUTAUGA COUNTY SHERIFF',
+      jurisdictionText: 'Autauga',
+      electionLabel: null,
+      writeInTotal: 15,
+      candidates: [
+        { name: 'Synthetic Alpha', partyText: 'REP', votes: 1550, writeIn: false },
+        { name: 'Synthetic Beta', partyText: 'DEM', votes: 450, writeIn: false },
+      ],
+    });
   });
 });

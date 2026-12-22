@@ -338,7 +338,7 @@ describe('Florida school and education family rules', () => {
     // Noon of the 28th day before qualifying opens on Monday 8 June 2026: Monday 11 May.
     expect(board.petitionDue?.value).toBe('2026-05-11');
     expect(board.petitionDue?.citation.citation).toBe('s. 105.035(4)(b), F.S.');
-    expect(board.signatures).toBeNull();
+    expect(board.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('write-in candidates qualify in the same period', () => {

@@ -197,7 +197,7 @@ describe('Florida party part', () => {
         );
         // No section read states a fee or a petition for a party office: "not known yet".
         expect(track?.fee).toBeNull();
-        expect(track?.signatures).toBeNull();
+        expect(track?.signatures?.value).toEqual({ kind: 'none' });
         expect(track?.alternatives).toEqual([]);
         expect(track?.withdrawalDeadline).toBeNull();
       }

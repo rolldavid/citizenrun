@@ -580,8 +580,7 @@ describe('Arkansas statute pass, merged', () => {
     expect(justice.every((r) => (r[2]?.length ?? 0) > 0)).toBe(true);
   });
 
-  it('municipal: the mayor proposes the budget and sits on the depository board', () => {
-    // § 14-58-201, 2, and § 19-5-106(b)(1)(A), 2, in Arkansas Legislative Audit's reprint.
+  it('municipal: the mayor proposes the budget, vetoes ordinances, appoints department heads, and sits on the depository board', () => {
     expect(powersOf('municipal', LITTLE_ROCK, 'Little Rock city Mayor')).toEqual([
       [
         'police-jail-budget',
@@ -590,10 +589,28 @@ describe('Arkansas statute pass, merged', () => {
         AUDIT_REPRINT,
       ],
       [
+        'property-tax-levy',
+        2,
+        '(A) A mayor may veto within five (5) days, Sundays excepted, after the action of the city council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest',
+        ELC,
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        "(a)(1) Mayors in cities of the first class and second class and incorporated towns shall have the power to appoint and remove all department heads, including city and town marshals when an ordinance has been passed making city and town marshals appointed, unless the city or town council shall vote by a two-thirds majority of the total membership of the council to override the mayor's action.",
+        ELC,
+      ],
+      [
         'public-fund-investment',
         2,
         '(1) Except as provided in subdivision (b)(2) of this section, the following persons shall constitute a three-member board to designate depositories and supervise the depositing of municipal funds: (A) A mayor;',
         AUDIT_REPRINT,
+      ],
+      [
+        'zoning-land-use',
+        2,
+        '(A) A mayor may veto within five (5) days, Sundays excepted, after the action of the city council thereon, any ordinance, resolution, or order adopted or made by the council, or any part thereof, which in his or her judgment is contrary to the public interest',
+        ELC,
       ],
     ]);
     // The council's list is on its placeholder entry, which expands no power row.

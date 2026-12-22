@@ -732,3 +732,161 @@ export function recoveryProbeCandidates(
   );
   return { candidates, coolingDown };
 }
+
+export type ChronicZeroYieldOptions = {
+  readonly day: string;
+  /** Minimum trailing consecutive zero-yield attempts (with zero verified) to cool down a unit (default 3). */
+  readonly minUnitZeroYield?: number;
+  /** Cooldown window in days before retrying a chronically zero-yield unit (default 14). */
+  readonly unitCooldownDays?: number;
+  /** Optional ISO date or per-method map of parser upgrades; lifts cooldowns dated before the upgrade. */
+  readonly parserUpdatedOn?: string | Readonly<Record<string, string>>;
+};
+
+export type ChronicZeroYieldCohortSummary = {
+  readonly state: string;
+  readonly method: string;
+  readonly cooledUnits: number;
+  readonly zeroYieldAttempts: number;
+};
+
+export type ChronicZeroYieldSummary = {
+  readonly totalCooledUnits: number;
+  readonly totalSuppressedZeroYieldAttempts: number;
+  readonly byStateMethod: readonly ChronicZeroYieldCohortSummary[];
+};
+
+export type ChronicZeroYieldReport = {
+  /** Internal unit keys cooled down for routing/ordering (never serialized to logs or markdown). */
+  readonly cooledUnits: ReadonlySet<string>;
+  /** Internal unit keys keyed by `state|method`. */
+  readonly cooledByStateMethod: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Privacy-safe aggregate summary containing only state codes, method tokens, and counts. */
+  readonly summary: ChronicZeroYieldSummary;
+};
+
+/**
+ * Identifies individual units experiencing repeated consecutive zero-yield attempts with zero
+ * verified outcomes, so discovery and crawl ordering automatically stop burning budget on
+ * chronically zero-yield pages and redirect capacity toward untried units and fresh directories.
+ */
+export function chronicZeroYieldUnits(
+  history: readonly Outcome[],
+  opts: ChronicZeroYieldOptions,
+): ChronicZeroYieldReport {
+  if (!ISO_DAY.test(opts.day)) {
+    return {
+      cooledUnits: new Set(),
+      cooledByStateMethod: new Map(),
+      summary: { totalCooledUnits: 0, totalSuppressedZeroYieldAttempts: 0, byStateMethod: [] },
+    };
+  }
+  const dayMs = Date.parse(`${opts.day}T00:00:00Z`);
+  const minUnitZeroYield = Math.max(1, Math.floor(opts.minUnitZeroYield ?? 3));
+  const unitCooldownDays = Math.max(1, Math.floor(opts.unitCooldownDays ?? 14));
+
+  type EditionBucket = { verified: number; zeroYield: number };
+  type UnitSeries = {
+    state: string;
+    unit: string;
+    method: string;
+    editions: Map<string, EditionBucket>;
+  };
+
+  const series = new Map<string, UnitSeries>();
+  for (const row of deduplicate(history)) {
+    if (!ISO_DAY.test(row.edition)) continue;
+    const key = `${row.state}|${row.unit}|${row.method}`;
+    let entry = series.get(key);
+    if (!entry) {
+      entry = { state: row.state, unit: row.unit, method: row.method, editions: new Map() };
+      series.set(key, entry);
+    }
+    const bucket = entry.editions.get(row.edition) ?? { verified: 0, zeroYield: 0 };
+    bucket.verified += row.verified;
+    bucket.zeroYield += row.attempted - row.verified - row.rejected;
+    entry.editions.set(row.edition, bucket);
+  }
+
+  const cooledUnits = new Set<string>();
+  const cooledByStateMethod = new Map<string, Set<string>>();
+  const cohortTotals = new Map<
+    string,
+    { state: string; method: string; units: Set<string>; zeroYieldAttempts: number }
+  >();
+
+  for (const item of series.values()) {
+    const orderedDates = [...item.editions.keys()].sort();
+    const lastAttemptDate = orderedDates.at(-1);
+    if (!lastAttemptDate) continue;
+
+    let consecutiveZeroYield = 0;
+    let lastZeroYieldDate: string | null = null;
+    for (let i = orderedDates.length - 1; i >= 0; i--) {
+      const ed = orderedDates[i];
+      if (!ed) continue;
+      const b = item.editions.get(ed);
+      if (!b || b.verified > 0) break;
+      if (b.zeroYield > 0 && lastZeroYieldDate === null) lastZeroYieldDate = ed;
+      consecutiveZeroYield += b.zeroYield;
+    }
+    if (consecutiveZeroYield < minUnitZeroYield || lastZeroYieldDate === null) continue;
+
+    const daysSinceLastAttempt = Math.max(
+      0,
+      Math.floor((dayMs - Date.parse(`${lastAttemptDate}T00:00:00Z`)) / 86_400_000),
+    );
+    if (daysSinceLastAttempt >= unitCooldownDays) continue;
+
+    const parserDate = resolveParserUpdateDate(opts.parserUpdatedOn, item.method);
+    if (parserDate !== null && parserDate <= opts.day && lastZeroYieldDate < parserDate) {
+      continue;
+    }
+
+    cooledUnits.add(item.unit);
+    const smKey = `${item.state}|${item.method}`;
+    const smSet = cooledByStateMethod.get(smKey) ?? new Set<string>();
+    smSet.add(item.unit);
+    cooledByStateMethod.set(smKey, smSet);
+
+    const agg = cohortTotals.get(smKey) ?? {
+      state: item.state,
+      method: item.method,
+      units: new Set<string>(),
+      zeroYieldAttempts: 0,
+    };
+    agg.units.add(item.unit);
+    agg.zeroYieldAttempts += consecutiveZeroYield;
+    cohortTotals.set(smKey, agg);
+  }
+
+  const byStateMethod: ChronicZeroYieldCohortSummary[] = [...cohortTotals.values()]
+    .map((c) => ({
+      state: c.state,
+      method: c.method,
+      cooledUnits: c.units.size,
+      zeroYieldAttempts: c.zeroYieldAttempts,
+    }))
+    .sort(
+      (a, b) =>
+        b.cooledUnits - a.cooledUnits ||
+        b.zeroYieldAttempts - a.zeroYieldAttempts ||
+        a.state.localeCompare(b.state) ||
+        a.method.localeCompare(b.method),
+    );
+
+  const totalSuppressedZeroYieldAttempts = byStateMethod.reduce(
+    (sum, c) => sum + c.zeroYieldAttempts,
+    0,
+  );
+
+  return {
+    cooledUnits,
+    cooledByStateMethod,
+    summary: {
+      totalCooledUnits: cooledUnits.size,
+      totalSuppressedZeroYieldAttempts,
+      byStateMethod,
+    },
+  };
+}

@@ -329,7 +329,7 @@ describe('FL statewide part', () => {
 
   it('the petition is an alternative', () => {
     const [party] = rules.filingTracks({ office: HOUSE, contest: PRIMARY_2026 });
-    expect(party?.signatures).toBeNull();
+    expect(party?.signatures?.value).toEqual({ kind: 'none' });
     expect(party?.alternatives).toHaveLength(1);
     const [alternative] = party?.alternatives ?? [];
     expect(alternative?.kind).toBe('petition_in_lieu_of_fee');

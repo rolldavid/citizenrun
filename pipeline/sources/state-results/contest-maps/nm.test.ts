@@ -479,5 +479,113 @@ describe('New Mexico results contest map', () => {
     expect(
       mk('Flood Control Authority Board of Directors', 'Albuquerque Metropolitan Arroyo - 3'),
     ).toBe('nm-amafca-3');
+
+    // County row offices where Civera repeats county name in district_text, plus NM courts & term modifiers.
+    const courtParse: ParseContext = {
+      ...richParse,
+      offices: [
+        ...richParse.offices,
+        {
+          slug: 'nm-bernalillo-sheriff',
+          title: 'Bernalillo County Sheriff',
+          jurisdictionKey: 'census:170355',
+          districtKey: 'tiger:county:35001',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-bernalillo-probate',
+          title: 'Bernalillo County Probate Judge',
+          jurisdictionKey: 'census:170355',
+          districtKey: 'tiger:county:35001',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-chaves-magistrate',
+          title: 'Magistrate Judge, Chaves County',
+          jurisdictionKey: 'census:170358',
+          districtKey: 'tiger:county:35005',
+          officeTypeId: 'trial-judge',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-bernalillo-metro',
+          title: 'Metropolitan Court Judge, Bernalillo County',
+          jurisdictionKey: 'census:170355',
+          districtKey: 'tiger:county:35001',
+          officeTypeId: 'trial-judge',
+          seats: 19,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-district-court-2',
+          title: 'Judge of the Second Judicial District Court',
+          jurisdictionKey: 'state:NM',
+          districtKey: 'county_union:NM:judicial-district-2',
+          officeTypeId: 'trial-judge',
+          seats: 27,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-supreme-court',
+          title: 'Justice of the Supreme Court',
+          jurisdictionKey: 'state:NM',
+          districtKey: 'tiger:state:35',
+          officeTypeId: 'state-appellate-judge',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+    const mkCourt = (
+      office_text: string,
+      district_text: string | null,
+      jurisdiction_text: string | null = null,
+      election_date = '2024-11-05',
+    ) =>
+      resolveOffice(
+        {
+          name: 'Synthetic Candidate',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text,
+          jurisdiction_text,
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date,
+          source_url: URL_OF,
+        },
+        courtParse,
+      );
+    // Civera populates district_text === county name on countywide offices.
+    expect(mkCourt('County Clerk', 'Bernalillo', 'Bernalillo')).toBe('nm-bernalillo-clerk');
+    expect(mkCourt('County Sheriff', 'Bernalillo', 'Bernalillo')).toBe('nm-bernalillo-sheriff');
+    expect(mkCourt('County Probate Judge', 'Bernalillo', 'Bernalillo')).toBe(
+      'nm-bernalillo-probate',
+    );
+    expect(mkCourt('County Commissioner', 'District 2', 'Bernalillo')).toBe(
+      'nm-bernalillo-commissioner-2',
+    );
+    expect(mkCourt('Magistrate Judge', 'Chaves - Division 1', 'Chaves')).toBe(
+      'nm-chaves-magistrate',
+    );
+    expect(mkCourt('Metropolitan Court Judge', 'Bernalillo - Division 4', 'Bernalillo')).toBe(
+      'nm-bernalillo-metro',
+    );
+    expect(
+      mkCourt('District Court Judge', '2nd Judicial District - Division 3', 'Bernalillo'),
+    ).toBe('nm-district-court-2');
+    expect(mkCourt('Justice of the Supreme Court', 'Position 1', null)).toBe('nm-supreme-court');
+    expect(mkCourt('City Mayor 4 Year Term', 'Albuquerque', null, '2025-11-04')).toBe(
+      'nm-albuquerque-mayor',
+    );
   });
 });

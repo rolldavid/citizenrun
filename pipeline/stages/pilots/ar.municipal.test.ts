@@ -225,6 +225,10 @@ describe('Arkansas municipal family', () => {
 // Arkansas Legislative Audit's compilation of the municipal finance law reprints.
 const MERGED = join(repoRoot(), 'data', 'templates', 'ar');
 const ALA = 'https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf';
+const ELC =
+  'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf';
+const ACT_203 =
+  'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT203.pdf';
 
 type PowerRow = readonly [power: string, relevance: number, sourceUrl: string | null];
 
@@ -233,15 +237,20 @@ function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]):
   return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
 
-/** The mayor sits on the depository board (19-5-106(b)(1)) and proposes the budget (14-58-201). */
+/** The mayor sits on the depository board, proposes the budget, vetoes ordinances, and appoints department heads. */
 const MAYOR: readonly PowerRow[] = byPower([
   ['public-fund-investment', 2, ALA],
   ['police-jail-budget', 2, ALA],
+  ['zoning-land-use', 2, ELC],
+  ['property-tax-levy', 2, ELC],
+  ['public-employee-bargaining', 2, ELC],
 ]);
-/** Every council adopts the budget (14-58-202(a)) and names one member to the depository board. */
+/** Every council adopts the budget, names a depository-board member, levies property taxes up to five mills, and adopts zoning plans. */
 const COUNCIL: readonly PowerRow[] = byPower([
   ['police-jail-budget', 2, ALA],
   ['public-fund-investment', 1, ALA],
+  ['property-tax-levy', 2, ELC],
+  ['zoning-land-use', 3, ACT_203],
 ]);
 /** A first-class council also fixes the pay of the departments it creates (14-58-301(a)). */
 const FIRST_CLASS_COUNCIL: readonly PowerRow[] = byPower([
@@ -371,14 +380,20 @@ describe('Arkansas statute pass, municipal', () => {
     }
   });
 
-  it('no municipal term start is written without a quoted rule', () => {
-    // Ark. Code 14-42-201(b) is on no government host this pass could read, and no election
-    // authority's publication states it, so every entry's term start stays not known yet.
+  it('municipal terms begin January 1 of the year following election', () => {
     const offices = merged.template.template.government_types
       .filter((t) => t.kind === 'city')
       .flatMap((t) => t.offices);
     expect(offices).toHaveLength(18);
-    expect(offices.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);
+    for (const office of offices) {
+      expect(office.term_start, office.key).toEqual({
+        value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        source_url: ELC,
+        quote:
+          '(b) All municipal officials of the cities and towns of the State of Arkansas shall take office January 1 of the year following their election.',
+        citation: 'Ark. Code § 14-42-201(b)',
+      });
+    }
   });
 
   it('Arkansas has no township government, so no township officer is written', () => {
