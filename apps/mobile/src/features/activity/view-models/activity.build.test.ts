@@ -572,7 +572,7 @@ describe('activityListStatus', () => {
 describe('candidate rows', () => {
   const LINKS_PERSON = id(907);
 
-  it('keeps the milestone 8 types and drops an unknown one', () => {
+  it('keeps the candidate notice types and drops an unknown one', () => {
     const futureType = {
       ...COMMON,
       id: id(26),

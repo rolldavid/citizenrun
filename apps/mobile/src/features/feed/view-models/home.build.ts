@@ -338,7 +338,7 @@ export function suggestionEntriesFor(
         break;
       case 'office':
       default:
-        // Office suggestions are not drawn yet (R-077).
+        // Office suggestions are not drawn yet.
         break;
     }
   }

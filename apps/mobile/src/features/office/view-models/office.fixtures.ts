@@ -1356,7 +1356,7 @@ const SHAW_NO_DATE = filedCandidacy(
   [],
 );
 const FOUR_FILED = [LEE_FILED, ORTIZ_QUALIFIED, PARK_COMMITTEE, REYES_WITHDRAWN];
-// The milestone 4 runner, declared under the filed candidates.
+// A runner who declared in the app, listed under the filed candidates.
 const AMES_RUNNING = declaration(1, fixtureUser(1, 'test_ames', 'Ames Fixture'), dayBefore(2));
 
 /** The ready office with these candidacies sent of `count`, built as the page builds block 15. */
