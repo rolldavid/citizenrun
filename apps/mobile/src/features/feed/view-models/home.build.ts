@@ -20,6 +20,7 @@ import type {
   OfficeEntry,
   PersonEntry,
   PostEntry,
+  ReportTarget,
   SuggestionEntry,
   UserEntry,
 } from '@/lib/view-models/common.types';
@@ -32,7 +33,7 @@ export type ShareTarget =
   { kind: 'office'; office: OfficeSummary } | { kind: 'post'; post: PostView };
 export type MenuTargets = {
   share: ShareTarget | null;
-  report: { type: 'post'; id: string } | null; // a ReportTarget; posts only (SCR-home)
+  report: ReportTarget | null; // a post, or a new filing's candidacy (SCR-home)
   block: { userId: string; handle: string } | null;
   removeTag: { postId: string } | null;
   delete: { postId: string } | null;
@@ -51,7 +52,7 @@ export type HomeBinders = {
   office: (office: OfficeSummary, item: FeedItem, pageOfficeId: string | null) => OfficeEntry;
   post: (post: PostView, item: FeedItem | null) => PostEntry; // null: the viewer's new post, outside the feed
   user: (user: UserSummary, item: FeedItem | null) => UserEntry; // null: the aside, which has no origin
-  person: (person: PersonSummary) => PersonEntry;
+  person: (person: PersonSummary, item: FeedItem | null) => PersonEntry; // null: the aside, which has no origin
   menu: (item: FeedItem, targets: MenuTargets) => ItemMenu;
   pageChange: (item: FeedItem) => (index: number) => void;
   prompt: () => Pick<
@@ -281,11 +282,19 @@ export function menuTargetsFor(item: FeedItem, viewerId: string): MenuTargets {
         sendInMessage,
       };
     }
+    case 'new_filing':
+      // A wrong filing match is reported on its candidacy (D-356).
+      return {
+        ...NO_TARGETS,
+        share: { kind: 'office', office: item.office },
+        report: { type: 'candidacy', id: item.candidacy.id },
+        shareToFollowers: { officeId: item.office.id },
+        sendInMessage: { type: 'office', office: item.office },
+      };
     case 'run_against':
     case 'sleeper_win':
     case 'results':
     case 'deadline':
-    case 'new_filing':
       // No report target for an office (SCR-home); a wrong fact is reported from its page.
       return {
         ...NO_TARGETS,
@@ -321,7 +330,11 @@ export function suggestionEntriesFor(
         }
         break;
       case 'person':
-        entries.push({ kind: 'person', entry: bind.person(view.person), reason: view.reason });
+        entries.push({
+          kind: 'person',
+          entry: bind.person(view.person, item),
+          reason: view.reason,
+        });
         break;
       case 'office':
       default:

@@ -1,4 +1,12 @@
-import type { ExploreItem, OfficeSummary, SearchItem, UserSummary } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  ExploreItem,
+  OfficeSummary,
+  PersonSummary,
+  SearchItem,
+  SearchResult,
+  UserSummary,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -17,6 +25,7 @@ import type { MapSelection } from '../map/office-map.types';
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import {
   activeFilterCount,
+  buildSearchSections,
   cellsOf,
   exploreParams,
   gridSourceOf,
@@ -27,15 +36,79 @@ import {
   officeListParams,
   pagedStatusOf,
   sheetPlaceOf,
+  toExploreCell,
   usersOf,
 } from './explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type { ExploreCell, ExploreFilters } from './explore.types';
 
-/** The office id of an office cell, or the post id of a post cell. */
+/** The office id of an office cell, the post id of a post cell, the candidacy id of a candidate cell. */
 function idOf(cell: ExploreCell | undefined): string | undefined {
   if (cell === undefined) return undefined;
-  return cell.kind === 'office' ? cell.office.office.id : cell.post.id;
+  switch (cell.kind) {
+    case 'office':
+      return cell.office.office.id;
+    case 'post':
+      return cell.post.id;
+    case 'candidate':
+      return cell.candidacy.id;
+  }
+}
+
+const NO_PARTY: PersonSummary['partyLabel'] = {
+  kind: 'unknown',
+  key: null,
+  name: null,
+  lines: [],
+  sourceUrl: null,
+  asOf: null,
+  stale: false,
+  conflict: false,
+};
+
+function person(n: number, changes: Partial<PersonSummary> = {}): PersonSummary {
+  return {
+    id: `01890000-0000-7000-8000-${String(900 + n).padStart(12, '0')}`,
+    slug: `fixture-candidate-${String(n)}`,
+    name: `Fixture Candidate ${String(n)}`,
+    party: null,
+    partyLabel: NO_PARTY,
+    photo: null,
+    photoCredit: null,
+    claimed: false,
+    rosterOnly: false,
+    retiredAt: null,
+    viewer: { following: false },
+    ...changes,
+  };
+}
+
+function candidacy(n: number, who: PersonSummary, summary: OfficeSummary): CandidacyView {
+  return {
+    id: `01890000-0000-7000-8000-${String(950 + n).padStart(12, '0')}`,
+    person: who,
+    office: {
+      id: summary.id,
+      slug: summary.slug,
+      title: summary.title,
+      state: summary.state,
+      jurisdictionName: summary.jurisdiction.name,
+      retiredAt: null,
+    },
+    electionId: '01890000-0000-7000-8000-000000000990',
+    electionDate: '2027-04-06',
+    electionKind: 'general',
+    electionParty: null,
+    party: null,
+    partyLabel: NO_PARTY,
+    status: 'filed',
+    statusHistory: [
+      { status: 'filed', on: '2027-03-02', sourceUrl: 'https://example.test/filings' },
+    ],
+    filedOn: '2027-03-02',
+    sourceUrl: 'https://example.test/filings',
+    campaignLinks: [],
+  };
 }
 
 const D = DEFAULT_EXPLORE_FILTERS;
@@ -153,17 +226,111 @@ describe('officeListParams', () => {
   });
 });
 
+describe('toExploreCell', () => {
+  it('draws a candidate item as a candidate cell', () => {
+    const lee = person(1);
+    const filed = candidacy(1, lee, office(2));
+    const cell = toExploreCell({ kind: 'candidate', candidacy: filed, office: office(2) }, entryOf);
+    expect(cell).toEqual({
+      kind: 'candidate',
+      candidacy: filed,
+      office: office(2),
+      href: '/c/fixture-candidate-1',
+    });
+  });
+
+  it('drops an item kind it does not know', () => {
+    const item = { kind: 'future' } as unknown as ExploreItem;
+    expect(toExploreCell(item, entryOf)).toBeNull();
+  });
+});
+
+describe('buildSearchSections', () => {
+  const lee = person(1);
+  const toggled: PersonSummary[] = [];
+  const deps = {
+    office: entryOf,
+    onToggleFollowPerson: (who: PersonSummary) => {
+      toggled.push(who);
+    },
+    user: (user: UserSummary) => ({ user, href: `/u/${user.handle}`, onToggleFollow: null }),
+  };
+
+  function resultOf(items: SearchResult['items']): SearchResult {
+    return { searchId: null, intent: 'name', powers: [], items };
+  }
+
+  it('puts people between offices and accounts', () => {
+    toggled.length = 0;
+    const account = fixtureUser({ handle: 'test_bell' });
+    const sections = buildSearchSections(
+      resultOf([
+        { kind: 'user', user: account },
+        { kind: 'person', person: lee, office: null },
+        { kind: 'office', office: office(1), via: 'name', powerId: null },
+      ]),
+      deps,
+    );
+    expect(Object.keys(sections)).toEqual(['offices', 'people', 'users']);
+    expect(sections.offices.map((entry) => entry.office.id)).toEqual([office(1).id]);
+    expect(sections.people.map((entry) => entry.person.id)).toEqual([lee.id]);
+    expect(sections.users.map((entry) => entry.user.handle)).toEqual(['test_bell']);
+    expect(sections.people[0]?.href).toBe('/c/fixture-candidate-1');
+    sections.people[0]?.onToggleFollow?.();
+    expect(toggled).toEqual([lee]);
+  });
+
+  it('keeps the people in the order the API sent', () => {
+    const ortiz = person(2);
+    const sections = buildSearchSections(
+      resultOf([
+        { kind: 'person', person: ortiz, office: null },
+        { kind: 'person', person: lee, office: null },
+      ]),
+      deps,
+    );
+    expect(sections.people.map((entry) => entry.person.slug)).toEqual([
+      'fixture-candidate-2',
+      'fixture-candidate-1',
+    ]);
+  });
+
+  it('leaves a roster-only person without a link', () => {
+    const roster = person(3, { rosterOnly: true });
+    const sections = buildSearchSections(
+      resultOf([{ kind: 'person', person: roster, office: null }]),
+      deps,
+    );
+    expect(sections.people[0]?.href).toBeNull();
+    expect(sections.people[0]?.onToggleFollow).not.toBeNull();
+  });
+});
+
 describe('cellsOf', () => {
   it('drops the kinds this build does not draw, and a repeated office', () => {
     const items = [
       { kind: 'office', office: office(1) },
-      { kind: 'candidate', office: office(2) },
+      { kind: 'future', office: office(2) },
       { kind: 'office', office: office(1) },
     ] as unknown as ExploreItem[];
     const cells = cellsOf(items, entryOf);
     expect(cells).toHaveLength(1);
     expect(idOf(cells[0])).toBe(office(1).id);
     expect(cells[0]?.kind).toBe('office');
+  });
+
+  it('candidates join the mixed grid once each', () => {
+    const filed = candidacy(1, person(1), office(2));
+    const items: ExploreItem[] = [
+      { kind: 'office', office: office(1) },
+      { kind: 'candidate', candidacy: filed, office: office(2) },
+      { kind: 'candidate', candidacy: filed, office: office(2) },
+    ];
+    const cells = cellsOf(items, entryOf);
+    expect(cells.map((cell) => [cell.kind, idOf(cell)])).toEqual([
+      ['office', office(1).id],
+      ['candidate', filed.id],
+    ]);
   });
 
   it('posts join the mixed grid as photo cells', () => {

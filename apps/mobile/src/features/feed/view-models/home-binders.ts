@@ -215,10 +215,15 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
           },
   });
 
-  const person: HomeBinders['person'] = (summary): PersonEntry => ({
+  const person: HomeBinders['person'] = (summary, item): PersonEntry => ({
     person: summary,
     href: summary.rosterOnly ? null : `/c/${summary.slug}`,
-    onToggleFollow: null,
+    // Home always has a session. The aside's suggestions have no origin and report nothing.
+    onToggleFollow: () => {
+      const event = feedActionEvent({ action: 'follow', following: summary.viewer.following });
+      if (item !== null && event !== null) input.record(item, null, event);
+      input.toggles.togglePersonFollow(summary);
+    },
   });
 
   const pageChange: HomeBinders['pageChange'] = (item) => (index) => {

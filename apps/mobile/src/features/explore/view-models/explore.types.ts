@@ -1,7 +1,20 @@
 // SCR-explore: the view-model the Explore screen draws.
-import type { ErrorCode, GeoSuggestion, Issue, PostView } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  ErrorCode,
+  GeoSuggestion,
+  Issue,
+  OfficeSummary,
+  PostView,
+} from '@citizenrun/shared';
 
-import type { Href, OfficeEntry, Paged, UserEntry } from '@/lib/view-models/common.types';
+import type {
+  Href,
+  OfficeEntry,
+  Paged,
+  PersonEntry,
+  UserEntry,
+} from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
 import type { OfficeMapProps } from '../map/office-map.types';
@@ -30,7 +43,8 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
 
 export type ExploreCell =
   | { kind: 'office'; office: OfficeEntry } // SCR-explore
-  | { kind: 'post'; post: PostView; href: Href }; // SCR-explore: a post cell, '/p/<id>'
+  | { kind: 'post'; post: PostView; href: Href } // SCR-explore: a post cell, '/p/<id>'
+  | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href }; // SCR-explore: '/c/<slug>'
 
 export type ExploreSearch = {
   active: boolean; // focused || text.trim() !== ''
@@ -38,6 +52,7 @@ export type ExploreSearch = {
   status: 'idle' | 'loading' | 'ready' | 'error';
   places: readonly { id: string; label: string; kind: GeoSuggestion['kind'] }[];
   offices: readonly OfficeEntry[];
+  people: readonly PersonEntry[]; // SCR-explore: the People rows, in the API's order
   users: readonly UserEntry[]; // SCR-explore: the Accounts rows, in the API's order
   onQueryChange: (text: string) => void;
   onFocusChange: (focused: boolean) => void;
