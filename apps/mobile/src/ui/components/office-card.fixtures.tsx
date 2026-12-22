@@ -174,7 +174,7 @@ export const STATES = {
     ease: { name: 'Ease', score: 72, phrase: 'Easier than most', onPress: press },
     impact: { name: 'Impact', score: 45, phrase: 'Medium on Property taxes', onPress: press },
     winLine:
-      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026 · $50 fee · 0 signatures',
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by Friday, November 27, 2026 · $50 fee · 0 signatures',
     costLine: '$50 to file. About $1,200 to run.',
     actions: actions('gallery.office-card-win-line-actions'),
     testID: 'gallery.office-card-win-line',

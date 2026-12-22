@@ -695,7 +695,7 @@ describe('MapSheet', () => {
 
   it('win states', async () => {
     expect(STATES.win.offices.map((office) => office.win)).toEqual([
-      'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · File by November 27, 2026 · $25 fee',
+      'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · File by Friday, November 27, 2026 · $25 fee',
       'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
       null,
       null,

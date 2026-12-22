@@ -214,7 +214,7 @@ export const STATES = {
     offices: [
       {
         ...COUNCIL,
-        win: 'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · File by November 27, 2026 · $25 fee',
+        win: 'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · File by Friday, November 27, 2026 · $25 fee',
       },
       {
         ...TREASURER,

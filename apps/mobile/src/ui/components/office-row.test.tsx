@@ -428,7 +428,7 @@ describe('OfficeRow', () => {
 
   it('win states', () => {
     expect(STATES.win.win).toBe(
-      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026 · $50 fee · 0 signatures',
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by Friday, November 27, 2026 · $50 fee · 0 signatures',
     );
     expect(STATES.winMoney.win).toBe(
       'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',

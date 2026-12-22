@@ -123,7 +123,7 @@ export const STATES = {
   // The win line where the last result stood: what winning took and takes, in whole clauses.
   win: {
     ...KNOWN,
-    win: 'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026 · $50 fee · 0 signatures',
+    win: 'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by Friday, November 27, 2026 · $50 fee · 0 signatures',
     testID: 'gallery.office-row-win',
   },
   // The holder's money beside the last result, as the API sends it (D-948).
