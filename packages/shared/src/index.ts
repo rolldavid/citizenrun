@@ -37,3 +37,4 @@ export * from './realtime/index.ts';
 export * from './gbdt.ts';
 export * from './linear-model.ts';
 export * from './model-file.ts';
+export * from './model-gates.ts';
