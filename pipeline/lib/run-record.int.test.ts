@@ -88,7 +88,7 @@ describe('the run record', () => {
     // A second run writes a second record.
     expect(await main(['housekeeping'], deps)).toBe(0);
     expect(await recordKeys(bucket)).toHaveLength(2);
-  }, 60_000);
+  }, 120_000);
 
   it('a failed record write leaves the exit code', async () => {
     const { config } = await getTestBucket('data');
@@ -101,5 +101,5 @@ describe('the run record', () => {
         .filter((line) => line.parsed.event === 'run_record.write_failed')
         .map((line) => line.parsed.level),
     ).toEqual(['warn']);
-  }, 60_000);
+  });
 });

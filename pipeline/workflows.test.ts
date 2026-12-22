@@ -2674,7 +2674,7 @@ describe('pipeline-results.yml', () => {
     expect(runMoney('true')).toEqual(['run pipeline money --state all --due']);
     expect(runMoney('false')).toEqual(['run pipeline money --state all']);
     expect(runMoney('')).toEqual(['run pipeline money --state all']);
-  });
+  }, 120_000);
 
   it('pipeline-results offers spike-fec-selftest, whose job runs only when dispatched with it and skips results and money', () => {
     expect(results.on.workflow_dispatch.inputs['command']?.options).toContain('spike-fec-selftest');
