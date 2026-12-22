@@ -1,7 +1,7 @@
 // Intake of one local client (PIPE-records-legistar step 1): over the last 365 days, its bodies and
 // main body, its distinct action names with their pass flags, the vote values its votes use with
 // the option each maps to, sample items and the hosts its links use, written to `<out>/intake.json`
-// for the work package that writes the client's action table. With `--save-fixtures` it also saves,
+// for whoever writes the client's action table. With `--save-fixtures` it also saves,
 // for each distinct action name, the newest item whose votes were read, as a case of the client's
 // action table. It writes nothing to the bucket, and no member's name reaches the report.
 import { mkdir, rename, writeFile } from 'node:fs/promises';

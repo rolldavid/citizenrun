@@ -309,7 +309,7 @@ const PLATFORM_FIELDS = [
 
 /**
  * The report but for the platform fields, and but for the conduit counts: an unlisted platform is
- * a rule-1 conduit by milestone 14's rules, a listed one never is.
+ * a rule-1 conduit by PIPE-money-conduits' rules, a listed one never is.
  */
 function withoutPlatformFields(report: Awaited<ReturnType<typeof reportOf>>) {
   return {
@@ -386,7 +386,7 @@ describe('money-conduits writes the platform totals (PIPE-money-platforms)', () 
       [1, 1],
     ]);
 
-    // The same run with no platform listed writes the same milestone 14 files, byte for byte, and
+    // The same run with no platform listed writes the same conduit files, byte for byte, and
     // the same report but for the platform fields.
     const listed = await m14Bytes(bucket);
     const listedReport = withoutPlatformFields(report);
