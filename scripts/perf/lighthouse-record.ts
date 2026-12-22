@@ -251,6 +251,33 @@ function lcpElementOf(details: unknown): RunMetrics['lcpElement'] {
   };
 }
 
+const InsightNodeSchema = z.looseObject({
+  type: z.literal('node'),
+  selector: z.unknown().optional(),
+  snippet: z.unknown().optional(),
+});
+
+/**
+ * The node of the largest paint in Lighthouse 13, whose `lcp-breakdown-insight` replaces the
+ * `largest-contentful-paint-element` audit: the first entry of its list details that is a node.
+ */
+function lcpInsightElementOf(details: unknown): RunMetrics['lcpElement'] {
+  const list = ElementDetailsSchema.safeParse(details);
+  if (!list.success) {
+    return null;
+  }
+  for (const item of list.data.items) {
+    const node = InsightNodeSchema.safeParse(item);
+    if (node.success) {
+      return {
+        selector: stringOrNull(node.data.selector),
+        snippet: stringOrNull(node.data.snippet),
+      };
+    }
+  }
+  return null;
+}
+
 /** Reads one report's two metrics; throws, naming the reason, when the report is not D-165's preset. */
 export function readRunMetrics(report: unknown): RunMetrics {
   const parsed = ReportSchema.safeParse(report);
@@ -288,7 +315,9 @@ export function readRunMetrics(report: unknown): RunMetrics {
   return {
     lcpMs,
     cls,
-    lcpElement: lcpElementOf(data.audits['largest-contentful-paint-element']?.details),
+    lcpElement:
+      lcpElementOf(data.audits['largest-contentful-paint-element']?.details) ??
+      lcpInsightElementOf(data.audits['lcp-breakdown-insight']?.details),
     benchmarkIndex: data.environment.benchmarkIndex ?? null,
     lighthouseVersion: data.lighthouseVersion,
     hostUserAgent: data.environment.hostUserAgent ?? null,

@@ -250,6 +250,24 @@ describe('readRunMetrics', () => {
     });
   });
 
+  it('reads the element from the LCP breakdown insight of Lighthouse 13', () => {
+    const report = lighthouseReportFixture({ node: null });
+    (report.audits as Record<string, unknown>)['lcp-breakdown-insight'] = {
+      id: 'lcp-breakdown-insight',
+      details: {
+        type: 'list',
+        items: [
+          { type: 'table', headings: [], items: [{ subpart: 'timeToFirstByte', duration: 600 }] },
+          { type: 'node', selector: 'div#os-hero > h1', snippet: '<h1 class="os-hero__title">' },
+        ],
+      },
+    };
+    expect(readRunMetrics(report).lcpElement).toEqual({
+      selector: 'div#os-hero > h1',
+      snippet: '<h1 class="os-hero__title">',
+    });
+  });
+
   it('a report without the element gives a null element', () => {
     expect(readRunMetrics(lighthouseReportFixture({ node: null })).lcpElement).toBeNull();
   });
