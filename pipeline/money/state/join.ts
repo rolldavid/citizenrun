@@ -6,7 +6,7 @@ import { nameKey, parseName } from '@citizenrun/shared';
 import { nameTokens } from '../inputs.ts';
 import { cycleOfDate } from '../period.ts';
 import type { StatePerson } from './inputs.ts';
-import { jurisdictionKeyOf, seatLabelKey } from './local.ts';
+import { jurisdictionKeyOf, jurisdictionMatches, seatLabelKey } from './local.ts';
 import type { JurisdictionName } from './local.ts';
 import { STATE_MONEY_FIRST_YEAR, datedCyclesSince } from './scope.ts';
 import type {
@@ -133,7 +133,8 @@ export type LinkProposal = {
   readonly filerId: string;
   readonly cycle: number | null;
   readonly tier: JoinTier;
-  readonly outcome: 'proposed' | 'given_name_disagrees' | 'ambiguous' | 'unique_name_match';
+  readonly outcome:
+    'proposed' | 'given_name_disagrees' | 'office_unconfirmed' | 'ambiguous' | 'unique_name_match';
   readonly evidence: {
     readonly officeText: string | null;
     readonly district: string | null;
@@ -254,6 +255,21 @@ function sameLocalOffice(person: StatePerson, view: FilerView): boolean {
 }
 
 /**
+ * Whether the filer's office, as its texts name it, is the person's own: a local person's office
+ * type, jurisdiction and seat; a legislator's chamber; a statewide person's office type. A filer
+ * whose texts name no office, or another one, does not agree.
+ */
+function officeAgrees(person: StatePerson, view: FilerView): boolean {
+  if (isLocalPerson(person)) {
+    return sameLocalOffice(person, view);
+  }
+  if (person.chamber !== null) {
+    return view.chamber === person.chamber;
+  }
+  return sameStatewideOffice(person, view);
+}
+
+/**
  * The tiers a person is tried on, in the profile's order. A legislator is never tried on
  * office_full_name or jurisdiction_office_full_name; a statewide person only on office_full_name
  * and full_name, or, where the profile matches by name, office and district, on that one tier with
@@ -325,6 +341,28 @@ function agreeingTokens(person: StatePerson, view: FilerView): string[] {
 }
 
 /**
+ * The number of filers whose local office's jurisdiction name matches two or more of
+ * `jurisdictions`: none of them can be placed in a jurisdiction, so none is linked through
+ * jurisdiction_office_full_name.
+ */
+export function ambiguousJurisdictionFilers(input: {
+  filers: readonly StateFiler[];
+  profile: StateAdapterProfile;
+  jurisdictions: readonly JurisdictionName[];
+}): number {
+  const { profile } = input;
+  if (profile.localOfficeOf === undefined) {
+    return 0;
+  }
+  return input.filers.filter((filer) => {
+    const local = profile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null) ?? null;
+    return (
+      local !== null && jurisdictionMatches(local.jurisdictionName, input.jurisdictions).length > 1
+    );
+  }).length;
+}
+
+/**
  * Proposes each person's filer by the profile's tiers, in order; the first tier with a match
  * decides. A local filer's jurisdiction name is resolved among `jurisdictions` (the B-jurisdictions
  * of the scope's state; none by default).
@@ -340,6 +378,10 @@ export function proposeLinks(input: {
 }): { proposals: LinkProposal[]; noFiler: string[] } {
   const { profile, pairs } = input;
   const jurisdictions = input.jurisdictions ?? [];
+  // A scope that covers local offices lists every local campaign beside the state's own, so a
+  // full name alone does not single out the person's campaign: there a full_name match whose filer
+  // names no office, or another office, waits for a hand decision and is never `proposed`.
+  const officeChecked = profile.localOfficeOf !== undefined;
   const views: FilerView[] = [...input.filers]
     .sort((a, b) => byteOrder(a.filerId, b.filerId))
     .map((filer) => {
@@ -454,7 +496,9 @@ export function proposeLinks(input: {
             ? 'ambiguous'
             : rule === 'none'
               ? 'given_name_disagrees'
-              : 'proposed';
+              : tier === 'full_name' && officeChecked && !officeAgrees(person, view)
+                ? 'office_unconfirmed'
+                : 'proposed';
         // A dated filer with no year for a seat held is proposed for every period since the floor.
         const cycles: readonly (number | null)[] =
           view.filer.electionYear === null && datedCycle !== null && !yearRestricted
@@ -515,6 +559,7 @@ export type StateLinkQueueItem = {
   readonly kind:
     | 'state_link_proposed'
     | 'state_given_name_disagrees'
+    | 'state_office_unconfirmed'
     | 'state_ambiguous'
     | 'state_no_filer'
     | 'state_reviewed_filer_absent';
@@ -539,6 +584,7 @@ export const USED_LINK_COUNTS = [
   'link_cycle_invalid',
   'state_link_proposed',
   'state_given_name_disagrees',
+  'state_office_unconfirmed',
   'state_ambiguous',
   'state_no_filer',
   'state_reviewed_filer_absent',
@@ -549,6 +595,7 @@ const QUEUE_KIND: Readonly<
 > = {
   proposed: 'state_link_proposed',
   given_name_disagrees: 'state_given_name_disagrees',
+  office_unconfirmed: 'state_office_unconfirmed',
   ambiguous: 'state_ambiguous',
 };
 

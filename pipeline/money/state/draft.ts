@@ -19,7 +19,7 @@ import type { OrganisationProposal } from '../categories/state.ts';
 import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
 import { loadNicknamePairs, loadScopePersons } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
-import { proposeLinks, usedLinks } from './join.ts';
+import { ambiguousJurisdictionFilers, proposeLinks, usedLinks } from './join.ts';
 import type { LinkProposal, UsedLink } from './join.ts';
 import { classify } from './rows.ts';
 import type { ClassifiedRow } from './rows.ts';
@@ -725,6 +725,7 @@ export async function runMoneyStateDraft(
     proposals: countBy(proposals, (p) => p.outcome, [
       'proposed',
       'given_name_disagrees',
+      'office_unconfirmed',
       'ambiguous',
       'unique_name_match',
     ]),
@@ -732,6 +733,7 @@ export async function runMoneyStateDraft(
     queue: countBy(used.queue, (item) => item.kind, [
       'state_link_proposed',
       'state_given_name_disagrees',
+      'state_office_unconfirmed',
       'state_ambiguous',
       'state_no_filer',
       'state_reviewed_filer_absent',
@@ -831,6 +833,8 @@ export async function runMoneyStateDraft(
     remaining: table.remaining.length,
     partyCaucus: table.partyCaucus.length,
     sponsors: table.sponsors.length,
+    // Filers whose filed jurisdiction name two jurisdictions share, never placed by the local tier.
+    ambiguousJurisdictionFilers: ambiguousJurisdictionFilers({ filers, profile, jurisdictions }),
   });
   return 0;
 }

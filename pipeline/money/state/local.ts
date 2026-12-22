@@ -60,33 +60,48 @@ export function loadLocalOfficeTypes(repoRoot: string): ReadonlySet<string> {
 // ---------------------------------------------------------------------------------------------
 // Jurisdiction names
 
-/** A B-jurisdictions row as the name match reads it. */
-export type JurisdictionName = { readonly source_key: string; readonly name: string };
+/**
+ * A B-jurisdictions row as the name match reads it: its key, its name and its `kind` (a
+ * jurisdiction whose kind is not given is never ruled out by a filed name's kind word).
+ */
+export type JurisdictionName = {
+  readonly source_key: string;
+  readonly name: string;
+  readonly kind?: string;
+};
 
-/** Two-word phrases dropped from a jurisdiction name before it is compared. */
-const DROPPED_PHRASES: readonly (readonly [string, string])[] = [
-  ['CITY', 'OF'],
-  ['TOWN', 'OF'],
-  ['SCHOOL', 'DISTRICT'],
+/**
+ * Two-word phrases dropped from a jurisdiction name before it is compared, with the B-jurisdictions
+ * kinds each names.
+ */
+const DROPPED_PHRASES: readonly (readonly [string, string, readonly string[]])[] = [
+  ['CITY', 'OF', ['city']],
+  ['TOWN', 'OF', ['city', 'township']],
+  ['SCHOOL', 'DISTRICT', ['school_district']],
 ];
 
-/** Single words dropped from a jurisdiction name before it is compared. */
-const DROPPED_WORDS: ReadonlySet<string> = new Set([
-  'COUNTY',
-  'CITY',
-  'TOWN',
-  'VILLAGE',
-  'SD',
-  'NO',
-  'DISTRICT',
+/**
+ * Single words dropped from a jurisdiction name before it is compared, with the B-jurisdictions
+ * kinds each names (none for NO).
+ */
+const DROPPED_WORDS: ReadonlyMap<string, readonly string[] | null> = new Map([
+  ['COUNTY', ['county']],
+  ['CITY', ['city']],
+  ['TOWN', ['city', 'township']],
+  ['VILLAGE', ['city', 'township']],
+  ['SD', ['school_district']],
+  ['NO', null],
+  ['DISTRICT', ['school_district', 'special_district']],
 ]);
 
 /**
- * A jurisdiction name's compared form: NFKD with its combining marks removed, upper case,
- * punctuation as a space, and the words CITY OF, TOWN OF, COUNTY, CITY, TOWN, VILLAGE,
- * SCHOOL DISTRICT, SD, NO and DISTRICT dropped; the remaining words joined by one space.
+ * A jurisdiction name's compared form and the kinds its words name: NFKD with its combining marks
+ * removed, upper case, punctuation as a space, and the words CITY OF, TOWN OF, COUNTY, CITY, TOWN,
+ * VILLAGE, SCHOOL DISTRICT, SD, NO and DISTRICT dropped, the remaining words joined by one space.
+ * The kinds are those of the last dropped word that names one (`Clark County School District` is
+ * a school district), null when none does.
  */
-export function jurisdictionNameKey(name: string): string {
+function comparedName(name: string): { key: string; kinds: readonly string[] | null } {
   const words = name
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
@@ -96,58 +111,95 @@ export function jurisdictionNameKey(name: string): string {
     .split(' ')
     .filter((word) => word !== '');
   const kept: string[] = [];
+  let kinds: readonly string[] | null = null;
   for (let i = 0; i < words.length; i += 1) {
     const word = words[i] ?? '';
     const next = words[i + 1];
-    if (DROPPED_PHRASES.some(([first, second]) => word === first && next === second)) {
+    const phrase = DROPPED_PHRASES.find(([first, second]) => word === first && next === second);
+    if (phrase !== undefined) {
+      kinds = phrase[2];
       i += 1;
       continue;
     }
-    if (!DROPPED_WORDS.has(word)) {
-      kept.push(word);
+    if (DROPPED_WORDS.has(word)) {
+      kinds = DROPPED_WORDS.get(word) ?? kinds;
+      continue;
     }
+    kept.push(word);
   }
-  return kept.join(' ');
+  return { key: kept.join(' '), kinds };
 }
 
-const indexes = new WeakMap<readonly JurisdictionName[], ReadonlyMap<string, string | null>>();
+/**
+ * A jurisdiction name's compared form: NFKD with its combining marks removed, upper case,
+ * punctuation as a space, and the words CITY OF, TOWN OF, COUNTY, CITY, TOWN, VILLAGE,
+ * SCHOOL DISTRICT, SD, NO and DISTRICT dropped; the remaining words joined by one space.
+ */
+export function jurisdictionNameKey(name: string): string {
+  return comparedName(name).key;
+}
 
-/** compared name -> the one jurisdiction key with it, or null when two jurisdictions share it. */
-function nameIndex(jurisdictions: readonly JurisdictionName[]): ReadonlyMap<string, string | null> {
+type Indexed = { readonly sourceKey: string; readonly kind: string | undefined };
+
+const indexes = new WeakMap<readonly JurisdictionName[], ReadonlyMap<string, readonly Indexed[]>>();
+
+/** compared name -> every jurisdiction with it, each key once. */
+function nameIndex(
+  jurisdictions: readonly JurisdictionName[],
+): ReadonlyMap<string, readonly Indexed[]> {
   const known = indexes.get(jurisdictions);
   if (known !== undefined) {
     return known;
   }
-  const index = new Map<string, string | null>();
+  const index = new Map<string, Indexed[]>();
   for (const jurisdiction of jurisdictions) {
     const key = jurisdictionNameKey(jurisdiction.name);
     if (key === '') {
       continue;
     }
-    const seen = index.get(key);
-    if (seen === undefined) {
-      index.set(key, jurisdiction.source_key);
-    } else if (seen !== jurisdiction.source_key) {
-      index.set(key, null);
+    const list = index.get(key) ?? [];
+    if (!list.some((entry) => entry.sourceKey === jurisdiction.source_key)) {
+      list.push({ sourceKey: jurisdiction.source_key, kind: jurisdiction.kind });
     }
+    index.set(key, list);
   }
   indexes.set(jurisdictions, index);
   return index;
 }
 
 /**
+ * The keys of the jurisdictions among `jurisdictions` a filed name may name: those whose compared
+ * form equals its own, narrowed by the kind its dropped word names (`City of Bellevue` is the
+ * city, `Bellevue School District` the school district); none for a missing or empty name.
+ */
+export function jurisdictionMatches(
+  name: string | null,
+  jurisdictions: readonly JurisdictionName[],
+): string[] {
+  if (name === null) {
+    return [];
+  }
+  const filed = comparedName(name);
+  if (filed.key === '') {
+    return [];
+  }
+  const kinds = filed.kinds;
+  return (nameIndex(jurisdictions).get(filed.key) ?? [])
+    .filter((entry) => kinds === null || entry.kind === undefined || kinds.includes(entry.kind))
+    .map((entry) => entry.sourceKey);
+}
+
+/**
  * The jurisdiction a filed name names among `jurisdictions` (the B-jurisdictions of the scope's
- * state): its compared form equal to exactly one jurisdiction's; none, or two, give null.
+ * state): its compared form, and the kind its dropped word names, equal to exactly one
+ * jurisdiction's; none, or two, give null.
  */
 export function jurisdictionKeyOf(
   name: string | null,
   jurisdictions: readonly JurisdictionName[],
 ): string | null {
-  if (name === null) {
-    return null;
-  }
-  const key = jurisdictionNameKey(name);
-  return key === '' ? null : (nameIndex(jurisdictions).get(key) ?? null);
+  const keys = jurisdictionMatches(name, jurisdictions);
+  return keys.length === 1 ? (keys[0] ?? null) : null;
 }
 
 // ---------------------------------------------------------------------------------------------

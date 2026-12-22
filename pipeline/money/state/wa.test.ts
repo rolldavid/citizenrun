@@ -1572,8 +1572,53 @@ describe('the wa-pdc local campaigns', () => {
     ]);
   });
 
+  it('a city and its school district of one name are told apart by their kinds', () => {
+    // Bellevue's city and school district, as PDC files them: each names its own kind.
+    const bellevue: readonly JurisdictionName[] = [
+      { source_key: 'census:fixture-21', name: 'Bellevue city', kind: 'city' },
+      {
+        source_key: 'census:fixture-22',
+        name: 'Bellevue School District',
+        kind: 'school_district',
+      },
+    ];
+    const resolve = (office: string, jurisdiction: string) =>
+      jurisdictionKeyOf(
+        waPdcProfile.localOfficeOf?.(office, jurisdiction)?.jurisdictionName ?? null,
+        bellevue,
+      );
+    expect(resolve('CITY COUNCIL MEMBER', 'CITY OF BELLEVUE')).toBe('census:fixture-21');
+    expect(resolve('SCHOOL DIRECTOR', 'BELLEVUE SD 405')).toBe('census:fixture-22');
+    // With their kinds known, the saved campaigns' city and school district are their own again.
+    const kinds: Readonly<Record<string, string>> = {
+      [CENTRALIA_CITY.source_key]: 'city',
+      [MEDICAL_LAKE_CITY.source_key]: 'city',
+      [MEDICAL_LAKE_SD.source_key]: 'school_district',
+      [CENTRALIA_SD.source_key]: 'school_district',
+      [KING_COUNTY.source_key]: 'county',
+    };
+    const kinded: JurisdictionName[] = SHARED_NAMES.map((row) => {
+      const kind = kinds[row.source_key];
+      return kind === undefined ? row : { ...row, kind };
+    });
+    const holders = [
+      localPerson({ officeTypeId: 'city-council', localDistrict: 'position-2' }),
+      localPerson({
+        personKey: 'roster:fixture-wa-school',
+        officeTypeId: 'school-board',
+        jurisdictionKey: MEDICAL_LAKE_SD.source_key,
+        localDistrict: 'position-3',
+      }),
+    ];
+    expect(proposeLocal(holders, kinded).proposals).toEqual(
+      proposeLocal(holders, OWN_NAMES).proposals,
+    );
+    expect(proposeLocal(holders, kinded).proposals.length).toBeGreaterThan(0);
+  });
+
   it('a filer whose jurisdiction name matches two jurisdictions is not linked', () => {
-    // "CITY OF CENTRALIA" and "MEDICAL LAKE SD 326" each read as both a city and a school district.
+    // With no kind known, "CITY OF CENTRALIA" and "MEDICAL LAKE SD 326" each read as both a city
+    // and a school district.
     for (const filer of localFilers()) {
       const local = waPdcProfile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null);
       expect(jurisdictionKeyOf(local?.jurisdictionName ?? null, SHARED_NAMES)).toBeNull();

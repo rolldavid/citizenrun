@@ -702,7 +702,9 @@ describe('reading the local inputs', () => {
     });
     expect(read.missing).toEqual([]);
     expect(read.localMissing).toEqual(['s02-coops', 's09-people', 's10-derive']);
-    expect(read.jurisdictions).toEqual([{ source_key: place, name: 'City of Fixtureville' }]);
+    expect(read.jurisdictions).toEqual([
+      { source_key: place, name: 'City of Fixtureville', kind: 'city' },
+    ]);
     expect(read.persons.map((p) => [p.personKey, p.jurisdictionKey])).toEqual([
       [ANDREW_KEY, undefined],
       [miaKey, place],

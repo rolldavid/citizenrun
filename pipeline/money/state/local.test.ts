@@ -15,6 +15,7 @@ import {
 import {
   isLocalScope,
   jurisdictionKeyOf,
+  jurisdictionMatches,
   jurisdictionNameKey,
   loadLocalOfficeTypes,
   scopeOrder,
@@ -67,6 +68,66 @@ describe('jurisdictionKeyOf', () => {
     expect(jurisdictionKeyOf('FIXTUREVILLE SD 5', JURISDICTIONS)).toBe('tiger:unsd:9900002');
     expect(jurisdictionNameKey('Town of Fixture-on-Sea')).toBe('FIXTURE ON SEA');
     expect(jurisdictionNameKey('Village')).toBe('');
+  });
+
+  it('a city and its own school district or county of one name resolve by the kind the filed name names', () => {
+    // Real pairs whose compared names are one: BELLEVUE, and LOS ANGELES.
+    const pairs: readonly JurisdictionName[] = [
+      { source_key: 'census:fixture-bellevue-city', name: 'Bellevue city', kind: 'city' },
+      {
+        source_key: 'census:fixture-bellevue-sd',
+        name: 'Bellevue School District',
+        kind: 'school_district',
+      },
+      { source_key: 'census:fixture-la-city', name: 'Los Angeles city', kind: 'city' },
+      { source_key: 'census:fixture-la-county', name: 'Los Angeles County', kind: 'county' },
+    ];
+    expect(jurisdictionKeyOf('CITY OF BELLEVUE', pairs)).toBe('census:fixture-bellevue-city');
+    expect(jurisdictionKeyOf('Bellevue city', pairs)).toBe('census:fixture-bellevue-city');
+    expect(jurisdictionKeyOf('BELLEVUE SCHOOL DISTRICT', pairs)).toBe('census:fixture-bellevue-sd');
+    expect(jurisdictionKeyOf('BELLEVUE SD 405', pairs)).toBeNull(); // the number is a word left over
+    expect(jurisdictionKeyOf('Los Angeles city', pairs)).toBe('census:fixture-la-city');
+    expect(jurisdictionKeyOf('LOS ANGELES COUNTY', pairs)).toBe('census:fixture-la-county');
+    // A name with no kind word names both, and resolves to none.
+    expect(jurisdictionMatches('Bellevue', pairs)).toEqual([
+      'census:fixture-bellevue-city',
+      'census:fixture-bellevue-sd',
+    ]);
+    expect(jurisdictionKeyOf('Bellevue', pairs)).toBeNull();
+    expect(jurisdictionMatches('Los Angeles', pairs)).toHaveLength(2);
+    expect(jurisdictionKeyOf('Los Angeles', pairs)).toBeNull();
+    // The last kind word decides: a county's school district is a school district.
+    const clark: readonly JurisdictionName[] = [
+      { source_key: 'census:fixture-clark-county', name: 'Clark County', kind: 'county' },
+      {
+        source_key: 'census:fixture-clark-sd',
+        name: 'Clark County School District',
+        kind: 'school_district',
+      },
+    ];
+    expect(jurisdictionKeyOf('CLARK COUNTY SCHOOL DISTRICT', clark)).toBe(
+      'census:fixture-clark-sd',
+    );
+    expect(jurisdictionKeyOf('Clark County', clark)).toBe('census:fixture-clark-county');
+    // A town is a city or a township; a district a school or a special district.
+    const towns: readonly JurisdictionName[] = [
+      { source_key: 'census:fixture-town', name: 'Fixture town', kind: 'township' },
+      { source_key: 'census:fixture-county', name: 'Fixture County', kind: 'county' },
+      { source_key: 'census:fixture-port', name: 'Fixture District', kind: 'special_district' },
+    ];
+    expect(jurisdictionKeyOf('Town of Fixture', towns)).toBe('census:fixture-town');
+    expect(jurisdictionKeyOf('FIXTURE DISTRICT', towns)).toBe('census:fixture-port');
+    expect(jurisdictionKeyOf('Fixture', towns)).toBeNull();
+  });
+
+  it('a jurisdiction whose kind is not known is never ruled out by a kind word', () => {
+    const unknown: readonly JurisdictionName[] = [
+      { source_key: 'census:fixture-la-city', name: 'Los Angeles city', kind: 'city' },
+      { source_key: 'census:fixture-la-county', name: 'Los Angeles County' },
+    ];
+    expect(jurisdictionMatches('Los Angeles city', unknown)).toHaveLength(2);
+    expect(jurisdictionKeyOf('Los Angeles city', unknown)).toBeNull();
+    expect(jurisdictionKeyOf('Los Angeles County', unknown)).toBe('census:fixture-la-county');
   });
 
   it('a missing or empty name resolves to none', () => {

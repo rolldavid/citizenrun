@@ -947,7 +947,7 @@ describe('the dc-ocf receipts', () => {
 });
 
 describe('the dc-ocf join', () => {
-  it('a ward campaign links to the ward member through the seat, and an unstated office only by the full name', () => {
+  it('a ward campaign links to the ward member through the seat, and an unstated office only by the full name, for a hand decision', () => {
     const murphy = filerOf('Michael Murphy');
     const taylor = filerOf('Nina Taylor');
     const ward = councilMember('openstates:dc-fixture-1', murphy);
@@ -955,9 +955,47 @@ describe('the dc-ocf join', () => {
     const { proposals } = propose([ward, elsewhere], savedFilers());
     expect(proposals.map((p) => [p.personKey, p.filerId, p.tier, p.outcome])).toEqual([
       [ward.personKey, murphy.filerId, 'chamber_district_family', 'proposed'],
-      [elsewhere.personKey, taylor.filerId, 'full_name', 'proposed'],
+      [elsewhere.personKey, taylor.filerId, 'full_name', 'office_unconfirmed'],
     ]);
     expect(proposals.every((p) => p.cycle === CYCLE)).toBe(true);
+  });
+
+  it("a campaign whose name states no office is not proposed for a Council member's seat through the full name", () => {
+    // The 2018 State Board of Education campaign of the Ward 5 member: its name states no office.
+    const filers = parseFilerGroups(
+      [
+        {
+          COMMITTEENAME: 'Committee to Elect Zachary Parker 2018',
+          CANDIDATENAME: 'Zachary Parker',
+          ELECTIONYEAR: 2018,
+          ROW_COUNT: 3,
+        },
+      ],
+      2026,
+    ).filers;
+    const [campaign] = filers;
+    if (campaign === undefined) throw new Error('no filer');
+    expect(dcChamberOf(campaign.officeText)).toBeNull();
+    const member = councilMember('openstates:dc-fixture-ward-5', campaign, { district: 5 });
+    const { proposals, noFiler } = propose([member], filers);
+    expect(proposals.map((p) => [p.filerId, p.tier, p.outcome, p.cycle])).toEqual([
+      [campaign.filerId, 'full_name', 'office_unconfirmed', 2018],
+    ]);
+    // Queued for a hand decision, and never used as a link.
+    const used = usedLinks({
+      state: 'DC',
+      rule: 'latest_campaign',
+      proposals,
+      noFiler,
+      entries: [],
+      filers: new Map([[campaign.filerId, campaign]]),
+    });
+    expect(used.links).toEqual([]);
+    expect(used.queue.map((entry) => [entry.kind, entry.personKey, entry.evidence.tier])).toEqual([
+      ['state_office_unconfirmed', member.personKey, 'full_name'],
+    ]);
+    expect(used.counts['state_office_unconfirmed']).toBe(1);
+    expect(used.counts['state_link_proposed']).toBe(0);
   });
 
   it('a local filer resolves to its jurisdiction and office type', () => {

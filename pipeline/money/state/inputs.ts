@@ -539,7 +539,7 @@ async function loadLocalRows(
 
 /**
  * The state's jurisdictions a filed jurisdiction name is resolved among: every B-jurisdictions row
- * of the state but `state:<ST>`, each key once.
+ * of the state but `state:<ST>`, each key once, with its kind.
  */
 function stateJurisdictions(state: string, rows: readonly BJurisdiction[]): JurisdictionName[] {
   const own = `state:${state}`;
@@ -550,7 +550,7 @@ function stateJurisdictions(state: string, rows: readonly BJurisdiction[]): Juri
       continue;
     }
     seen.add(row.source_key);
-    out.push({ source_key: row.source_key, name: row.name });
+    out.push({ source_key: row.source_key, name: row.name, kind: row.kind });
   }
   return out.sort((a, b) => byteOrder(a.source_key, b.source_key));
 }

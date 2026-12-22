@@ -22,6 +22,7 @@ import {
   CaLaethicsFieldsChanged,
   FILER_SELECT,
   LAC_CF,
+  LAC_CITY,
   LAC_COLUMNS,
   LAC_CONTRIBUTION_SCHEDULES,
   LAC_METADATA,
@@ -46,9 +47,9 @@ import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import { STATE_ADAPTERS, assertAdapterRegistry, stateAdapterFor } from './adapters.ts';
 import { loadStateReportDates } from './due.ts';
 import type { StatePerson } from './inputs.ts';
-import { proposeLinks, usedLinks } from './join.ts';
+import { ambiguousJurisdictionFilers, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
-import { loadLocalOfficeTypes } from './local.ts';
+import { jurisdictionMatches, loadLocalOfficeTypes } from './local.ts';
 import type { JurisdictionName } from './local.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
@@ -92,14 +93,23 @@ const testScope: StateScopeEntry = {
   local: { jurisdictions: ['census:161174', 'census:101250'] },
 };
 
-/** The jurisdictions of the dataset's offices, with their B-jurisdictions keys and names. */
-const CITY: JurisdictionName = { source_key: 'census:161174', name: 'Los Angeles city' };
+/** The jurisdictions of the dataset's offices, with their B-jurisdictions keys, names and kinds. */
+const CITY: JurisdictionName = {
+  source_key: 'census:161174',
+  name: 'Los Angeles city',
+  kind: 'city',
+};
 const SCHOOL: JurisdictionName = {
   source_key: 'census:101250',
   name: 'Los Angeles Unified School District',
+  kind: 'school_district',
 };
-/** The county shares the city's compared name once CITY and COUNTY are dropped. */
-const COUNTY: JurisdictionName = { source_key: 'census:123085', name: 'Los Angeles County' };
+/** The county shares the city's compared name once CITY and COUNTY are dropped, not its kind. */
+const COUNTY: JurisdictionName = {
+  source_key: 'census:123085',
+  name: 'Los Angeles County',
+  kind: 'county',
+};
 
 type Row = Record<string, unknown>;
 
@@ -666,18 +676,44 @@ describe('the ca-laethics join of local people', () => {
     expect(proposals.every((p) => p.cycle === 2022)).toBe(true);
   });
 
+  it('the city and the county of one name are told apart by their kind', () => {
+    const council = filerOf('City Council Member - District 11', 'Park');
+    const person = localPerson('roster:ca-la-council:fixture-1', council, CITY.source_key);
+    // "Los Angeles city" names the city's kind, so the county of the same name is not a match.
+    expect(jurisdictionMatches(LAC_CITY, [CITY, SCHOOL, COUNTY])).toEqual([CITY.source_key]);
+    const { proposals } = propose([person], savedFilers(), [CITY, SCHOOL, COUNTY]);
+    expect(proposals.map((p) => [p.filerId, p.tier, p.outcome])).toEqual([
+      [council.filerId, 'jurisdiction_office_full_name', 'proposed'],
+    ]);
+  });
+
   it('a filer whose jurisdiction name matches two jurisdictions is not linked', () => {
     const council = filerOf('City Council Member - District 11', 'Park');
     const person = localPerson('roster:ca-la-council:fixture-1', council, CITY.source_key);
-    // With the county among the state's jurisdictions, "Los Angeles" names two of them.
+    // A made-up second city of the same compared name: "Los Angeles city" names two of them.
+    const twin: JurisdictionName = {
+      source_key: 'census:fixture-city',
+      name: 'City of Los Angeles',
+      kind: 'city',
+    };
+    const jurisdictions = [CITY, SCHOOL, COUNTY, twin];
+    expect(
+      ambiguousJurisdictionFilers({
+        filers: [council],
+        profile: caLaethicsProfile,
+        jurisdictions,
+      }),
+    ).toBe(1);
     const onlyTier = { ...caLaethicsProfile, tiers: ['jurisdiction_office_full_name'] as const };
-    expect(propose([person], savedFilers(), [CITY, SCHOOL, COUNTY], onlyTier)).toEqual({
+    expect(propose([person], savedFilers(), jurisdictions, onlyTier)).toEqual({
       proposals: [],
       noFiler: [person.personKey],
     });
-    // The profile's own tiers then try the full name, a proposal the owner reviews.
-    const { proposals } = propose([person], savedFilers(), [CITY, SCHOOL, COUNTY]);
-    expect(proposals.map((p) => p.tier)).toEqual(['full_name']);
+    // The profile's own tiers then try the full name, a proposal held for a hand decision.
+    const { proposals } = propose([person], savedFilers(), jurisdictions);
+    expect(proposals.map((p) => [p.tier, p.outcome])).toEqual([
+      ['full_name', 'office_unconfirmed'],
+    ]);
   });
 
   it('a local person is linked only through jurisdiction_office_full_name or full_name', () => {

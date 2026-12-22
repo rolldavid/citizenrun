@@ -52,7 +52,7 @@ import type { BEntityTopicLink } from '../topics.ts';
 import { STATE_ADAPTERS, adapterScope, stateAdapterFor } from './adapters.ts';
 import { loadNicknamePairs, loadScopePersons, loadStateDonorTable } from './inputs.ts';
 import type { StateDonorTable, StatePerson } from './inputs.ts';
-import { USED_LINK_COUNTS, proposeLinks, usedLinks } from './join.ts';
+import { USED_LINK_COUNTS, ambiguousJurisdictionFilers, proposeLinks, usedLinks } from './join.ts';
 import type { StateLinkQueueItem, UsedLink } from './join.ts';
 import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder } from './local.ts';
 import {
@@ -261,6 +261,7 @@ const QueueItemSchema = z.strictObject({
   kind: z.enum([
     'state_link_proposed',
     'state_given_name_disagrees',
+    'state_office_unconfirmed',
     'state_ambiguous',
     'state_no_filer',
     'state_reviewed_filer_absent',
@@ -582,6 +583,14 @@ async function buildState(
     today: ctx.today,
     jurisdictions,
   });
+  if (profile.localOfficeOf !== undefined) {
+    // Filers whose filed jurisdiction name two jurisdictions share: none is placed, and so none
+    // is linked through the jurisdiction tier.
+    ctx.log.info('money_state.jurisdictions', {
+      state,
+      ambiguousFilers: ambiguousJurisdictionFilers({ filers, profile, jurisdictions }),
+    });
+  }
   const used = usedLinks({
     state,
     rule,
@@ -998,6 +1007,7 @@ async function buildState(
     proposals: countBy(proposals, (p) => p.outcome, [
       'proposed',
       'given_name_disagrees',
+      'office_unconfirmed',
       'ambiguous',
       'unique_name_match',
     ]),
