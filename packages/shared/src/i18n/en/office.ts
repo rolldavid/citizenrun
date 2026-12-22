@@ -6,6 +6,13 @@ export const office = {
       noElection: 'No election scheduled',
       closed: 'Filing closed',
     },
+    nextStep: 'Next step',
+    allSteps_one: 'See the step',
+    allSteps_other: 'See all {{count}} steps',
+    due: 'Due {{date}}',
+    form: 'Official form',
+    afterFiling: 'After you file',
+    afterFilingNone: 'No reports are due after filing for this office.',
   },
   meter: {
     easeName: 'Ease',
@@ -111,6 +118,7 @@ export const office = {
   },
   section: {
     deal: 'The deal',
+    win: 'What it takes to win',
     electoral: 'How it is won',
     where: 'Where it is',
     pay: 'Pay and time',
@@ -120,7 +128,7 @@ export const office = {
     lean: 'How the district votes',
     holders: 'Who holds it',
     board: 'Board control',
-    filing: 'Filing',
+    howToRun: 'How to run',
     effort: 'How hard, how much',
     sources: 'Sources',
     running: 'Who is running',
@@ -375,6 +383,19 @@ export const office = {
   posts: {
     more: 'Show more',
   },
+  person: {
+    open: 'Positions and ways to help',
+    positions: 'On your issues',
+    allPositions: 'See all positions',
+  },
+  support: {
+    title: 'Ways to help',
+    site: 'Campaign site',
+    donate: "Donate on the campaign's site",
+    volunteer: 'Volunteer with the campaign',
+    source: "Links from the campaign's own site, checked {{date}}.",
+    sourceFiling: 'Links from an official filing, checked {{date}}.',
+  },
   actionCard: {
     daysLeft_one: '{{count}} day left to file',
     daysLeft_other: '{{count}} days left to file',
@@ -430,6 +451,7 @@ export const office = {
     },
   },
   impact: {
+    holderRecord: "The holder's record:",
     input: {
       decides: 'This office decides on {{issue}}.',
       shares: 'This office shares decisions on {{issue}}.',
@@ -462,6 +484,15 @@ export const office = {
     filingFeeUnknown: 'Filing fee not known yet',
     notarization: 'Notarization: {{amount}}',
     requiredAds: 'Required ads or notices: {{amount}}',
+  },
+  win: {
+    label: {
+      lastResult: 'Last time',
+      votesToWin: 'To win',
+      money: 'Money',
+      record: 'On your issues',
+      ballot: 'To get on the ballot',
+    },
   },
   winPath: {
     result: {

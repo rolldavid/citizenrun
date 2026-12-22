@@ -11,6 +11,7 @@ import { space } from '@/ui/tokens';
 
 import { FactGrid, ROWS } from './office-facts';
 import { OfficeFundingPointer } from './office-funding-pointer';
+import { OfficePersonDepth } from './office-person-depth';
 import { OfficeRecordPointer } from './office-record-pointer';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
@@ -31,7 +32,9 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
  * source, the row that names it and opens their footing. Under a holder with campaign
  * cash on record, the cash and the day it was reported, which opens the report; under a holder
  * with a funding line, that line, the same words for each. Under them all, the one line that says
- * nobody has run against the holder in years, when that is so.
+ * nobody has run against the holder in years, when that is so. Under a holder's row and the lines
+ * that belong to it, the control that opens their positions on the viewer's issues, where they
+ * have any (D-943).
  */
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
@@ -76,6 +79,16 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
                   </View>
                 )}
                 {source === null ? null : <SourceLink {...source} />}
+                {holder === undefined ? null : (
+                  <OfficePersonDepth
+                    data={data}
+                    t={t}
+                    ctx={ctx}
+                    index={index}
+                    person={holder.person}
+                    href={data.officeholders[index]?.entry.href ?? null}
+                  />
+                )}
                 <OfficeRecordPointer item={holder} slug={holder?.person.slug} t={t} />
                 <OfficeFundingPointer item={holder} slug={holder?.person.slug} t={t} />
                 {reported === null ? null : <FactGrid rows={[reported]} />}
