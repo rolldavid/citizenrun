@@ -68,6 +68,11 @@ export const common = {
     lost: 'Lost',
   },
   notFound: { title: 'Page not found | {{appName}}' },
+  landingPage: {
+    title: '{{appName}}: find an office you could run for',
+    description:
+      'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',
+  },
   legalPages: {
     documentTitle: '{{title}} | {{appName}}',
     contactPending: 'Not published yet.',

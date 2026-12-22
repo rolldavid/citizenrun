@@ -157,4 +157,14 @@ export const profile = {
     creditNoLicense: 'Photo: {{credit}}.',
     creditUnknown: 'Photo credit not known yet.',
   },
+  publicPage: {
+    personTitle: '{{name}} | {{appName}}',
+    personCommittee: '{{name}} registered a campaign committee for {{office}}, {{place}}.',
+    personFiled: '{{name}} filed for {{office}}, {{place}}.',
+    personWon: '{{name}} won the election for {{office}}, {{place}}.',
+    personHolder: '{{name}} holds the office of {{office}}, {{place}}.',
+    personOther: '{{name}}, from public records.',
+    userTitle: '{{displayName}} (@{{handle}}) | {{appName}}',
+    userDescription: 'See posts by @{{handle}} on {{appName}}.',
+  },
 } as const;

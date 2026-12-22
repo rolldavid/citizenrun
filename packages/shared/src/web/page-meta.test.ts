@@ -1,14 +1,33 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import { createI18n } from '../i18n/index.ts';
+import type { CandidacyStatus, OfficeDetail, PersonDetail } from '../schemas/civic.ts';
+import type { PostView } from '../schemas/posts.ts';
+import type { UserProfile } from '../schemas/user-profile.ts';
 import { PublicPageMetaSchema } from '../schemas/web.ts';
 import {
   committeePageMeta,
+  cutAtSentenceEnd,
+  cutAtWord,
+  landingPageMeta,
   measurePageMeta,
   methodPageMeta,
+  notFoundPageMeta,
+  officePageMeta,
+  personPageMeta,
   personRecordLine,
+  postPageMeta,
   recordPageMeta,
   topicRecordLine,
+  userPageMeta,
+} from './page-meta.ts';
+import type {
+  MetaOfficeRef,
+  OfficeMetaInput,
+  PageMetaContext,
+  PersonMetaInput,
+  PostMetaInput,
+  UserMetaInput,
 } from './page-meta.ts';
 
 const ORIGIN = 'https://example.org';
@@ -163,5 +182,254 @@ describe('the record page heads', () => {
     );
     expect(meta.title).toBe('<i>{{appName}}</i>: Measure | Fixture App');
     expect(meta.description).toBe('<i>{{appName}}</i>: {{name}}. Voted January 2, 2025.');
+  });
+});
+
+const APP_ORIGIN = 'https://app.example.test';
+const OFFICE_ID = '0190a5b2-0000-7000-8000-000000000001';
+const PERSON_ID = '0190a5b2-0000-7000-8000-000000000002';
+const USER_ID = '0190a5b2-0000-7000-8000-000000000003';
+const POST_ID = '0190a5b2-0000-7000-8000-000000000004';
+const HASH = '0123456789abcdef';
+const OFFICE: OfficeMetaInput = {
+  id: OFFICE_ID,
+  slug: 'fixture-clerk',
+  title: 'County Clerk',
+  jurisdiction: { name: 'Fixture County', state: 'ZZ' },
+  retiredAt: null,
+};
+const SENTENCES = ['County Clerk, Fixture County.', 'Pays $52,900 a year.', 'About 2,100 votes to win.'];
+
+function ctx(overrides: Partial<PageMetaContext> = {}): PageMetaContext {
+  return { t, origin: APP_ORIGIN, appStoreId: null, image: { hash: HASH, alt: 'A' }, ...overrides };
+}
+
+/** A sentence of exactly `length` characters, ending with a full stop. */
+function sentence(length: number, word = 'word'): string {
+  let text = '';
+  while (text.length < length - 1) {
+    text += text === '' ? word : ` ${word}`;
+  }
+  return `${text.slice(0, length - 1)}.`;
+}
+
+describe('the public page heads', () => {
+  it('the entity reads satisfy the builder inputs', () => {
+    expectTypeOf<OfficeDetail>().toExtend<OfficeMetaInput>();
+    expectTypeOf<PersonDetail>().toExtend<PersonMetaInput>();
+    expectTypeOf<UserProfile>().toExtend<UserMetaInput>();
+    expectTypeOf<PostView>().toExtend<PostMetaInput>();
+  });
+
+  it('office meta follows the template', () => {
+    const meta = officePageMeta(OFFICE, SENTENCES, ctx());
+    expect(meta).toEqual({
+      title: 'County Clerk, Fixture County, ZZ | Fixture App',
+      description: 'Pays $52,900 a year. About 2,100 votes to win.',
+      canonicalUrl: 'https://app.example.test/office/fixture-clerk',
+      robots: 'index',
+      ogType: 'website',
+      image: {
+        url: `https://app.example.test/og/office/${OFFICE_ID}.png?v=0123456789abcdef`,
+        width: 1200,
+        height: 630,
+        alt: 'A',
+      },
+      twitterCard: 'summary_large_image',
+      appleItunesApp: null,
+      locale: 'en_US',
+    });
+    expect(PublicPageMetaSchema.parse(meta)).toEqual(meta);
+  });
+
+  it('the first sentence alone when there is no other', () => {
+    const meta = officePageMeta(OFFICE, SENTENCES.slice(0, 1), ctx());
+    expect(meta.description).toBe('County Clerk, Fixture County.');
+  });
+
+  it('a retired office is noindex', () => {
+    const meta = officePageMeta({ ...OFFICE, retiredAt: '2026-01-01T00:00:00.000Z' }, SENTENCES, ctx());
+    expect(meta.robots).toBe('noindex');
+  });
+
+  it('the description is cut at a sentence end', () => {
+    const rest = [sentence(70, 'pay'), sentence(79, 'vote'), sentence(79, 'date')];
+    expect(rest.join(' ')).toHaveLength(230);
+    const meta = officePageMeta(OFFICE, [SENTENCES[0] ?? '', ...rest], ctx());
+    expect(meta.description).toBe(`${rest[0] ?? ''} ${rest[1] ?? ''}`);
+    expect(meta.description).toHaveLength(150);
+  });
+
+  it('one long sentence is cut at a word', () => {
+    const long = sentence(260, 'clerk');
+    const meta = officePageMeta(OFFICE, [SENTENCES[0] ?? '', long], ctx());
+    expect(meta.description.length).toBeLessThanOrEqual(200);
+    expect(meta.description.endsWith('\u2026')).toBe(true);
+    const head = meta.description.slice(0, -1);
+    expect(long.startsWith(head)).toBe(true);
+    expect(long.charAt(head.length)).toBe(' ');
+  });
+
+  it('no image gives a summary card', () => {
+    const meta = officePageMeta(OFFICE, SENTENCES, ctx({ image: null }));
+    expect(meta.image).toBeNull();
+    expect(meta.twitterCard).toBe('summary');
+  });
+
+  it('the banner carries the store id and the canonical url', () => {
+    const meta = officePageMeta(OFFICE, SENTENCES, ctx({ appStoreId: '1234567890' }));
+    expect(meta.appleItunesApp).toBe(
+      'app-id=1234567890, app-argument=https://app.example.test/office/fixture-clerk',
+    );
+  });
+
+  const HOLDER_OFFICE: MetaOfficeRef = {
+    title: 'County Treasurer',
+    jurisdictionName: 'Fixture County',
+    state: 'ZZ',
+  };
+  const RACE_OFFICE: MetaOfficeRef = {
+    title: 'Mayor',
+    jurisdictionName: 'Fixture City',
+    state: 'ZZ',
+  };
+
+  function person(
+    status: CandidacyStatus | null,
+    seats: PersonMetaInput['seats'] = [],
+  ): PersonMetaInput {
+    return {
+      id: PERSON_ID,
+      slug: 'fixture-person',
+      name: 'Fixture Person',
+      retiredAt: null,
+      candidacies: status === null ? [] : [{ status, office: RACE_OFFICE }],
+      seats,
+    };
+  }
+
+  const PERSON_CASES: ReadonlyArray<readonly [PersonMetaInput, string]> = [
+    [
+      person('committee_registered'),
+      'Fixture Person registered a campaign committee for Mayor, Fixture City, ZZ.',
+    ],
+    [person('filed'), 'Fixture Person filed for Mayor, Fixture City, ZZ.'],
+    [person('qualified'), 'Fixture Person filed for Mayor, Fixture City, ZZ.'],
+    [person('on_ballot'), 'Fixture Person filed for Mayor, Fixture City, ZZ.'],
+    [person('advanced'), 'Fixture Person filed for Mayor, Fixture City, ZZ.'],
+    [person('won'), 'Fixture Person won the election for Mayor, Fixture City, ZZ.'],
+    [
+      person('lost', [
+        { current: false, office: RACE_OFFICE },
+        { current: true, office: HOLDER_OFFICE },
+      ]),
+      'Fixture Person holds the office of County Treasurer, Fixture County, ZZ.',
+    ],
+    [person('withdrawn'), 'Fixture Person, from public records.'],
+    [person(null), 'Fixture Person, from public records.'],
+  ];
+
+  it('person descriptions follow the newest candidacy', () => {
+    for (const [input, expected] of PERSON_CASES) {
+      const meta = personPageMeta(input, ctx());
+      expect(meta.description).toBe(expected);
+      expect(meta.title).toBe('Fixture Person | Fixture App');
+      expect(meta.canonicalUrl).toBe('https://app.example.test/c/fixture-person');
+      expect(meta.image?.url).toBe(`https://app.example.test/og/person/${PERSON_ID}.png?v=${HASH}`);
+      expect(meta.ogType).toBe('profile');
+      expect(meta.robots).toBe('index');
+    }
+    // Only the newest candidacy counts.
+    const older = { status: 'won' as const, office: HOLDER_OFFICE };
+    const newest = { status: 'withdrawn' as const, office: RACE_OFFICE };
+    expect(
+      personPageMeta({ ...person(null), candidacies: [newest, older] }, ctx()).description,
+    ).toBe('Fixture Person, from public records.');
+    const retired = personPageMeta({ ...person('filed'), retiredAt: '2026-01-01T00:00:00.000Z' }, ctx());
+    expect(retired.robots).toBe('noindex');
+  });
+
+  it('no person description uses advocacy words', () => {
+    for (const [input] of PERSON_CASES) {
+      const description = personPageMeta(input, ctx()).description.toLowerCase();
+      for (const words of ['vote for', 'elect ', 'defeat', 'vote against']) {
+        expect(description).not.toContain(words);
+      }
+    }
+  });
+
+  it('user meta never uses the bio', () => {
+    const user = { id: USER_ID, handle: 'test_user', name: null, bio: 'A bio that is never used.' };
+    const meta = userPageMeta(user, ctx());
+    expect(meta.title).toBe('test_user (@test_user) | Fixture App');
+    expect(meta.description).toBe('See posts by @test_user on Fixture App.');
+    expect(meta.robots).toBe('noindex');
+    expect(meta.ogType).toBe('profile');
+    expect(meta.canonicalUrl).toBe('https://app.example.test/u/test_user');
+    expect(meta.image?.url).toBe(`https://app.example.test/og/user/${USER_ID}.png?v=${HASH}`);
+    expect(userPageMeta({ ...user, name: 'Fixture Name' }, ctx()).title).toBe(
+      'Fixture Name (@test_user) | Fixture App',
+    );
+  });
+
+  function post(caption: string | null, status: PostMetaInput['status'] = 'live'): PostMetaInput {
+    return { id: POST_ID, author: { handle: 'test_user' }, caption, status };
+  }
+
+  it('post meta cuts the caption at a word', () => {
+    const caption = sentence(200, 'caption');
+    const meta = postPageMeta(post(caption), ctx());
+    expect(meta.description.length).toBeLessThanOrEqual(160);
+    expect(meta.description.endsWith('\u2026')).toBe(true);
+    expect(caption.startsWith(meta.description.slice(0, -1))).toBe(true);
+    expect(meta.title).toBe('Post by @test_user | Fixture App');
+    expect(meta.ogType).toBe('article');
+    expect(meta.robots).toBe('noindex');
+    expect(meta.canonicalUrl).toBe(`https://app.example.test/p/${POST_ID}`);
+    expect(meta.image?.url).toBe(`https://app.example.test/og/post/${POST_ID}.png?v=${HASH}`);
+    expect(postPageMeta(post('  A short caption.  '), ctx()).description).toBe('A short caption.');
+  });
+
+  it('a post without a shown caption uses the generic description', () => {
+    for (const input of [post('A held caption.', 'held'), post('    '), post(null)]) {
+      expect(postPageMeta(input, ctx()).description).toBe('A post by @test_user on Fixture App.');
+    }
+  });
+
+  it('landing meta', () => {
+    const meta = landingPageMeta(ctx({ image: { hash: HASH, alt: 'See the offices you could run for.' } }));
+    expect(meta.title).toBe('Fixture App: find an office you could run for');
+    expect(meta.description).toBe(
+      'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',
+    );
+    expect(meta.canonicalUrl).toBe('https://app.example.test/');
+    expect(meta.image).toEqual({
+      url: `https://app.example.test/og/default/site.png?v=${HASH}`,
+      width: 1200,
+      height: 630,
+      alt: 'See the offices you could run for.',
+    });
+    expect(meta.robots).toBe('index');
+    expect(meta.ogType).toBe('website');
+    expect(PublicPageMetaSchema.parse(meta)).toEqual(meta);
+  });
+
+  it('not found meta', () => {
+    const meta = notFoundPageMeta({ t, origin: APP_ORIGIN });
+    expect(meta.title).toBe('Page not found | Fixture App');
+    expect(meta.description).toBe('');
+    expect(meta.canonicalUrl).toBe('https://app.example.test/');
+    expect(meta.robots).toBe('noindex');
+    expect(meta.image).toBeNull();
+    expect(meta.twitterCard).toBe('summary');
+    expect(meta.appleItunesApp).toBeNull();
+  });
+
+  it('the cuts keep short text and never exceed the limit', () => {
+    expect(cutAtWord('short', 10)).toBe('short');
+    expect(cutAtSentenceEnd('Short. Text.', 20)).toBe('Short. Text.');
+    expect(cutAtWord('abcdefghijklmnop', 10)).toBe('abcdefghi\u2026');
+    expect(cutAtSentenceEnd('One. Two three four five six.', 12)).toBe('One.');
+    expect(cutAtSentenceEnd('No end here at all and more', 12)).toBe('No end\u2026');
   });
 });

@@ -574,4 +574,7 @@ export const office = {
       signatures_other: '{{count, number}} signatures',
     },
   },
+  publicPage: {
+    title: '{{office}}, {{place}} | {{appName}}',
+  },
 } as const;

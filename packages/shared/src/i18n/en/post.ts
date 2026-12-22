@@ -91,4 +91,8 @@ export const post = {
   notFound: {
     title: 'This post is not available.',
   },
+  publicPage: {
+    title: 'Post by @{{handle}} | {{appName}}',
+    description: 'A post by @{{handle}} on {{appName}}.',
+  },
 } as const;
