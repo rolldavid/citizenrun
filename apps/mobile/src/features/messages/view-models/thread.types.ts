@@ -60,7 +60,7 @@ export type ThreadViewModel = ViewState<{
     pausedMessage: string | null; // Me.flags.dmsOpen.message: the closed line when closedReason is 'dms_paused'; null draws errors:dms_paused
   };
   muted: boolean;
-  unverifiedCandidate: boolean; // always false until help threads exist
+  unverifiedCandidate: boolean; // ConversationView.unverifiedCandidate; false for a pair with no conversation
   zone: string; // the device's time zone, read once from push.deviceTimezone() (PM-push); the thread's stamps are formatted in it
   onToggleMute: () => void; // E-MSG-10
   onDeleteConversation: () => void; // E-MSG-11, after the confirming dialog

@@ -25,6 +25,8 @@ const READY = [
   activityFixtures.activityFollowBack,
   activityFixtures.activityAccountNotices,
   activityFixtures.activityReposts,
+  activityFixtures.activityCandidates,
+  activityFixtures.activityClaimSent,
 ];
 
 describe('the activity fixtures', () => {
@@ -48,6 +50,8 @@ describe('the activity fixtures', () => {
         'activityFollowBack',
         'activityAccountNotices',
         'activityReposts',
+        'activityCandidates',
+        'activityClaimSent',
       ].sort(),
     );
   });
@@ -71,9 +75,12 @@ describe('the activity fixtures', () => {
       for (const row of rows) {
         const n = row.notification;
         expect(isShownInActivity(n), n.type).toBe(true);
-        // Only a single new follower carries an action.
+        // Only a single new follower and an unclaimed person's claim prompt carry an action.
         if (n.type === 'follow' && n.actorCount === 1) {
           expect(row.action?.kind).toBe('follow');
+        } else if (n.type === 'claim_prompt') {
+          expect(n.person.claimed).toBe(false);
+          expect(row.action?.kind).toBe('claim');
         } else {
           expect(row.action).toBeNull();
         }
@@ -113,9 +120,15 @@ describe('the activity fixtures', () => {
     expect(pinned.pinned.map((row) => row.notification.type)).toEqual([
       'deadline_changed',
       'deadline_changed',
+      'claim_prompt',
     ]);
     expect(pinned.pinned.every((row) => row.notification.pinned && !row.notification.read)).toBe(
       true,
+    );
+    // The day groups are activityMixed's: no claim prompt stands in a day.
+    expect(pinned.days.map((day) => day.date)).toEqual(mixed.days.map((day) => day.date));
+    expect(pinned.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual(
+      mixedRows.map((row) => row.notification.id),
     );
 
     const reminders = dataOf(activityFixtures.activityReminders);
@@ -208,6 +221,78 @@ describe('the activity fixtures', () => {
       // A repost row opens the original post.
       expect(row.href).toBe(`/p/${n.post.id}`);
       expect(row.action).toBeNull();
+    }
+  });
+
+  it("pins the unclaimed person's claim prompt after the changed deadlines", () => {
+    const pinned = dataOf(activityFixtures.activityPinned).pinned;
+    const prompt = pinned[2];
+    if (prompt?.notification.type !== 'claim_prompt') throw new Error('a pinned claim prompt');
+    expect(prompt.notification.person.name).toBe('Fixture Candidate Ortiz');
+    expect(prompt.notification.person.claimed).toBe(false);
+    expect(prompt.notification.office.officeTypeId).toBe('county-treasurer');
+    expect(prompt.href).toBe('/c/fixture-candidate-ortiz');
+    expect(prompt.action).toMatchObject({ kind: 'claim', status: 'idle' });
+
+    const sent = dataOf(activityFixtures.activityClaimSent);
+    expect(sent.pinned.map((row) => row.notification.id)).toEqual(
+      pinned.map((row) => row.notification.id),
+    );
+    expect(sent.pinned[2]?.action).toMatchObject({ kind: 'claim', status: 'sent' });
+    expect(sent.pinned.slice(0, 2).every((row) => row.action === null)).toBe(true);
+  });
+
+  it('draws the candidate rows over two days', () => {
+    const today = localDateTimeIn('America/New_York', new Date()).date;
+    const candidates = dataOf(activityFixtures.activityCandidates);
+    expect(candidates.pinned).toEqual([]);
+    expect(candidates.days).toHaveLength(2);
+    expect(candidates.days[0]?.date).toBe(today);
+    const rows = candidates.days.flatMap((day) => day.rows);
+    expect(rows).toHaveLength(9);
+    expect(rows.filter((row) => !row.notification.read)).toHaveLength(2);
+    const kinds = rows.map((row) => {
+      const n = row.notification;
+      if (n.type === 'claim_decision') return `claim_decision:${n.decision}`;
+      if (n.type === 'account_notice') return `account_notice:${n.notice}`;
+      if (n.type === 'help_offer') return `help_offer:${String(n.actorCount)}`;
+      return n.type;
+    });
+    expect([...kinds].sort()).toEqual(
+      [
+        'new_filing',
+        'claim_decision:approved',
+        'claim_decision:rejected',
+        'claim_decision:revoked',
+        'help_offer:3',
+        'help_offer:1',
+        'account_notice:links_approved',
+        'account_notice:links_rejected',
+        'claim_prompt',
+      ].sort(),
+    );
+    const grouped = rows.find(
+      (row) => row.notification.type === 'help_offer' && row.notification.actorCount === 3,
+    );
+    expect(grouped?.notification.count).toBe(3);
+    expect(grouped?.notification.actors).toHaveLength(3);
+
+    // The opened claim prompt stands in yesterday's group, its stored flag kept, with its action.
+    const yesterday = candidates.days[1]?.rows ?? [];
+    const opened = yesterday.find((row) => row.notification.type === 'claim_prompt');
+    expect(opened?.notification).toMatchObject({ pinned: true, read: true });
+    expect(opened?.action).toMatchObject({ kind: 'claim', status: 'idle' });
+
+    for (const row of rows) {
+      const n = row.notification;
+      if (n.type === 'help_offer') expect(row.href).toBe('/profile');
+      if (n.type === 'new_filing' || n.type === 'claim_prompt' || n.type === 'claim_decision') {
+        expect(row.href).toBe(`/c/${n.person.slug}`);
+      }
+      if (n.type === 'account_notice') {
+        expect(n.subjectType).toBe('person');
+        expect(row.href).toBe(`/c/${n.subjectId}`);
+      }
     }
   });
 });

@@ -74,7 +74,16 @@ function modeAndReason(input: {
   return { mode: 'open', closedReason: null };
 }
 
-/** What the composer offers; the first matching row wins. */
+/** "Not verified as a candidate.": a pair with no conversation is not a help thread. */
+export function unverifiedCandidateOf(conversation: ConversationView | null): boolean {
+  if (conversation === null) return false;
+  return conversation.unverifiedCandidate;
+}
+
+/**
+ * What the composer offers; the first matching row wins. An active conversation whose canSend is
+ * false is held by the help gate or a declined request: closed, awaiting_reply.
+ */
 export function composerState(input: {
   suspended: boolean;
   dmsOpen: { enabled: boolean; message: string | null };

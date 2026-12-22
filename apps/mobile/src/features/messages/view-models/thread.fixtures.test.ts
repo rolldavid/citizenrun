@@ -38,6 +38,9 @@ const NAMES = [
   'threadError',
   'threadOffline',
   'threadStale',
+  'threadHelpWaiting',
+  'threadHelpReplied',
+  'threadHelpCandidate',
 ];
 
 // Every key of the API's shapes is present, null where nothing is known.
@@ -148,5 +151,46 @@ describe('the thread fixtures', () => {
     expect(long.other.user.name).toHaveLength(60);
     expect(long.other.user.handle).toHaveLength(30);
     expect(threadFixtures.threadStale).toMatchObject({ status: 'ready', stale: true });
+  });
+
+  it('the help threads', () => {
+    const waiting = dataOf(threadFixtures.threadHelpWaiting);
+    expect(waiting.other.user.handle).toBe('test_rivera');
+    expect(waiting.unverifiedCandidate).toBe(true);
+    expect(waiting.conversation).toMatchObject({
+      state: 'active',
+      canSend: false,
+      linksClickable: false,
+      unverifiedCandidate: true,
+    });
+    expect(waiting.composer).toMatchObject({
+      mode: 'closed',
+      closedReason: 'awaiting_reply',
+      linksAllowed: false,
+    });
+    expect(waiting.messages.items.map((item) => [item.message.isOwn, item.message.body])).toEqual([
+      [true, "I'd like to help with your campaign"],
+    ]);
+
+    const replied = dataOf(threadFixtures.threadHelpReplied);
+    expect(replied.unverifiedCandidate).toBe(true);
+    expect(replied.conversation).toMatchObject({ canSend: true, linksClickable: false });
+    expect(replied.composer).toMatchObject({
+      mode: 'open',
+      closedReason: null,
+      linksAllowed: false,
+    });
+    const reply = replied.messages.items.at(-1)?.message;
+    expect(reply?.isOwn).toBe(false);
+    expect(reply?.body).toContain('https://example.test/volunteer');
+
+    const candidate = dataOf(threadFixtures.threadHelpCandidate);
+    expect(candidate.other.user.handle).toBe('test_ames');
+    expect(candidate.unverifiedCandidate).toBe(false);
+    expect(candidate.conversation).toMatchObject({ canSend: true, linksClickable: true });
+    expect(candidate.composer).toMatchObject({ mode: 'open', linksAllowed: true });
+    expect(candidate.messages.items.map((item) => [item.message.isOwn, item.message.body])).toEqual(
+      [[false, "I'd like to help with your campaign"]],
+    );
   });
 });
