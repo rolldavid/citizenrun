@@ -14,6 +14,7 @@ import {
   presentSeat,
 } from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
+import { PublicFooter } from '@/features/nudges';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { useNow } from '@/lib/now';
@@ -36,6 +37,7 @@ import { presentItemMenu } from '@/ui/present/item-menu';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
+import { noSnippet } from '@/ui/web-attrs';
 
 import { CandidacyTimeline } from './candidacy-timeline';
 import { ClaimDialog } from './claim-dialog';
@@ -56,6 +58,8 @@ type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 const RECORD_ENTRY_TEST_ID = 'person.record-entry';
 
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
+// The box of the posts fills the screen under the bar: their grid scrolls the page.
+const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // The page over the posts that tag the person: the grid's first cells stand a step under it.
 const OVER_POSTS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x2 };
 const POSTS_HEAD: ViewStyle = { paddingBottom: space.x2 };
@@ -281,7 +285,8 @@ const AT = '@';
  * Record and Funding, then the posts that tag the person. One sheet shows the
  * footing of whichever fact was pressed (D-943 item 5). The posts never hold the page back:
  * until their first page answers the page ends at Funding, and from then on their grid scrolls the
- * page. The screen loads this module on demand (D-1058).
+ * page. A visitor with no session on the web finds the public footer under the page at every
+ * width. The screen loads this module on demand (D-1058).
  */
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
   const t = usePersonT();
@@ -428,35 +433,42 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
                   testID: PERSON_TEST_IDS.more,
                 },
         }}
+        {...(data.publicPage === null
+          ? {}
+          : { footer: <PublicFooter chrome={data.publicPage} testID="public.footer" /> })}
         testID={PERSON_TEST_IDS.screen}
       >
         <MenuAnchor anchor={anchor} />
         {posts === null ? (
           <View style={PAGE}>{page}</View>
         ) : (
-          <PostGrid
-            posts={posts}
-            top={
-              <View style={OVER_POSTS}>
-                {page}
-                <View style={[SECTION, POSTS_HEAD]}>
-                  {/* The sentence holds the person's name, so it runs past the four words a
+          // What people posted is theirs: search engines are told not to quote it (INV-19). The
+          // grid scrolls the page, so the one view that holds the posts holds the page over them.
+          <View style={FILL} testID={PERSON_TEST_IDS.posts} {...noSnippet()}>
+            <PostGrid
+              posts={posts}
+              top={
+                <View style={OVER_POSTS}>
+                  {page}
+                  <View style={[SECTION, POSTS_HEAD]}>
+                    {/* The sentence holds the person's name, so it runs past the four words a
                       section header takes: it is drawn as the same line of type. */}
-                  <Text role="eyebrow" tone="brand" heading={2}>
-                    {person.claimed
-                      ? t('profile:person.postsClaimed')
-                      : t('profile:person.posts', { name: person.name })}
-                  </Text>
+                    <Text role="eyebrow" tone="brand" heading={2}>
+                      {person.claimed
+                        ? t('profile:person.postsClaimed')
+                        : t('profile:person.posts', { name: person.name })}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            }
-            empty={<EmptyState art="none" title={t('profile:person.noPosts')} />}
-            t={t}
-            onRefresh={data.onRefresh}
-            refreshing={vm.refreshing}
-            restoreKey={`/c/${person.slug}#grid`}
-            testID={PERSON_TEST_IDS.postGrid}
-          />
+              }
+              empty={<EmptyState art="none" title={t('profile:person.noPosts')} />}
+              t={t}
+              onRefresh={data.onRefresh}
+              refreshing={vm.refreshing}
+              restoreKey={`/c/${person.slug}#grid`}
+              testID={PERSON_TEST_IDS.postGrid}
+            />
+          </View>
         )}
       </Screen>
       <Menu

@@ -1,3 +1,5 @@
+import { personPageMeta } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useImperativeHandle, useState } from 'react';
 import type { JSX, ReactElement, ReactNode, Ref } from 'react';
@@ -5,6 +7,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
+import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadPersonRecord } from '@/features/profile/components/record-parts';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
@@ -13,13 +16,15 @@ import type {
   PersonReadyData,
   PersonViewModel,
 } from '@/features/profile/view-models/person.types';
+import { getI18n } from '@/lib/i18n';
+import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
 import { color } from '@/ui/tokens';
 
-import { PersonScreenView } from './person-screen';
+import { PersonScreen, PersonScreenView } from './person-screen';
 
 /** The two methods of the library's list that the page's grid calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -89,8 +94,19 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+// The route's screen asks its hook for the person: the hook answers what a case hands it.
+const hook = vi.hoisted(() => {
+  const state: { vm: unknown } = { vm: null };
+  return state;
+});
+
+vi.mock('@/features/profile/view-models/use-person-view-model', () => ({
+  usePersonViewModel: (): unknown => hook.vm,
+}));
+
 const FIXTURES: Readonly<Record<string, PersonViewModel>> = fixtures;
 const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
@@ -2110,5 +2126,152 @@ describe('On your issues and the campaign links', () => {
     expect(screen.getByTestId('person.volunteer')).toBeTruthy();
     expect(screen.getByTestId('person.website')).toBeTruthy();
     expect(screen.queryByTestId('person.support')).toBeNull();
+  });
+});
+
+describe('the person page of a visitor with no session on the web', () => {
+  type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
+
+  /** The app's own translate function: a title names the app as this build does. */
+  function appT(): TFunction {
+    // The typed t accepts catalog keys of one namespace; the titles read here are in several.
+    return getI18n().getFixedT('en') as unknown as TFunction;
+  }
+
+  /** The logged-out person with parts of its data replaced. */
+  function loggedOutWith(over: Partial<PersonReadyData>): ReadyPerson {
+    return {
+      status: 'ready',
+      data: { ...dataOf(fixtures.personLoggedOut), ...over },
+      refreshing: false,
+      stale: false,
+    };
+  }
+
+  /** The logged-out person whose chrome tells `onReady`. */
+  function tells(onReady: () => void): ReadyPerson {
+    const chrome = dataOf(fixtures.personLoggedOut).publicPage;
+    if (chrome === null) {
+      throw new Error('the fixture is not a public page');
+    }
+    return loggedOutWith({ publicPage: { ...chrome, onReady } });
+  }
+
+  /** True when `later` comes after `earlier` in the document. */
+  function follows(earlier: Element, later: Element): boolean {
+    return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  it('every fixture renders: the logged-out page is among them', () => {
+    expect(Object.keys(FIXTURES)).toContain('personLoggedOut');
+    setViewport(...COMPACT);
+    draw(fixtures.personLoggedOut);
+    gridAt(PHONE_GRID);
+    expect(screen.getByTestId('person.screen').textContent).not.toContain('{{');
+    expect(screen.getByTestId('public.footer')).toBeTruthy();
+  });
+
+  it('the public footer is drawn at compact, medium and expanded', () => {
+    const { slug } = dataOf(fixtures.personLoggedOut).person;
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(...viewport);
+      draw(fixtures.personLoggedOut);
+      const footer = screen.getByTestId('public.footer');
+      const open = within(footer).getByTestId('public.open-in-app');
+      const signUp = within(footer).getByTestId('public.sign-up');
+      expect(nameOf(open)).toBe('Open in app');
+      expect(nameOf(signUp)).toBe('Sign up');
+      expect(follows(open, signUp)).toBe(true);
+      expect(signUp.getAttribute('href')).toBe(`/sign-in?next=${encodeURIComponent(`/c/${slug}`)}`);
+      // The footer stands under the page, after everything the page draws.
+      expect(follows(screen.getByTestId('person.header'), footer)).toBe(true);
+      expect(footer.closest('[data-nosnippet]')).toBeNull();
+    }
+    // A signed-in viewer, and the phone apps, find no footer.
+    setViewport(...COMPACT);
+    expect(dataOf(fixtures.personUnclaimed).publicPage).toBeNull();
+    draw(fixtures.personUnclaimed);
+    expect(screen.queryByTestId('public.footer')).toBeNull();
+  });
+
+  it('Follow leads where the view-model says', () => {
+    setViewport(...COMPACT);
+    const onToggleFollow = vi.fn();
+    draw(loggedOutWith({ onToggleFollow }));
+    fireEvent.click(screen.getByTestId('person.follow'));
+    expect(onToggleFollow).toHaveBeenCalledTimes(1);
+    // An unclaimed person reads "Created from public filings" by what the person says of itself.
+    expect(dataOf(fixtures.personLoggedOut).person.claimed).toBe(false);
+    expect(screen.getByTestId('person.unclaimed-note')).toBeTruthy();
+  });
+
+  it('posts carry data-nosnippet', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personLoggedOut);
+    const grid = gridAt(PHONE_GRID);
+    const posts = screen.getByTestId('person.posts');
+    expect(posts.getAttribute('data-nosnippet')).toBe('');
+    // The head of the posts and every cell of their grid are in the one view.
+    expect(posts.contains(grid)).toBe(true);
+    const cells = grid.querySelectorAll('[data-cell] [role="link"]');
+    expect(cells).toHaveLength(6);
+    expect(
+      posts.contains(within(posts).getByRole('heading', { name: 'Posts that tag Carol Wynn' })),
+    ).toBe(true);
+
+    // A page whose posts have not answered draws no such view.
+    expect(dataOf(fixtures.personOfficeholder).posts).toBeNull();
+    draw(fixtures.personOfficeholder);
+    expect(screen.queryByTestId('person.posts')).toBeNull();
+    expect(document.querySelector('[data-nosnippet]')).toBeNull();
+  });
+
+  it('onReady runs once', () => {
+    setViewport(...COMPACT);
+    cleanup();
+    const onReady = vi.fn();
+    const vm = tells(onReady);
+    // While the person loads the server's hero stays.
+    const view = renderWithProviders(<PersonScreenView vm={fixtures.personLoading} />);
+    expect(screen.getByTestId('person.loading')).toBeTruthy();
+    expect(onReady).not.toHaveBeenCalled();
+    view.rerender(<PersonScreenView vm={vm} />);
+    expect(screen.getByTestId('person.screen')).toBeTruthy();
+    expect(onReady).toHaveBeenCalledTimes(1);
+    view.rerender(<PersonScreenView vm={vm} />);
+    view.rerender(<PersonScreenView vm={{ ...vm, refreshing: true }} />);
+    view.rerender(<PersonScreenView vm={{ ...vm, data: { ...vm.data } }} />);
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('the document title is the person page title', () => {
+    cleanup();
+    const { person } = dataOf(fixtures.personLoggedOut);
+    renderWithProviders(<PersonDocumentTitle person={person} />);
+    const { title } = personPageMeta(person, {
+      t: appT(),
+      origin: '',
+      appStoreId: null,
+      image: null,
+    });
+    expect(title).toMatch(/^Carol Wynn \| .+$/u);
+    expect(headFake.title()).toBe(title);
+  });
+
+  it('the screen sets one title per status', () => {
+    setViewport(...COMPACT);
+    cleanup();
+    const { person } = dataOf(fixtures.personLoggedOut);
+    hook.vm = fixtures.personLoggedOut;
+    renderWithProviders(<PersonScreen slug={person.slug} />);
+    expect(headFake.title()).toBe(
+      personPageMeta(person, { t: appT(), origin: '', appStoreId: null, image: null }).title,
+    );
+
+    cleanup();
+    hook.vm = fixtures.personLoading;
+    renderWithProviders(<PersonScreen slug={person.slug} />);
+    expect(headFake.title()).toBe(appT()('common:documentTitle', { title: 'Profile' }));
+    hook.vm = null;
   });
 });
