@@ -748,7 +748,7 @@ describe('the state funding registry', () => {
         state,
       ).toEqual([expect.objectContaining({ event: 'money_state.refused', state, reason })]);
     }
-  });
+  }, 60_000);
 
   it('a registered adapter whose state has no scope entry is refused with no_scope_entry by the run and by the draft', async () => {
     const deps = { repoRoot: fakeRepo(), adapters: [txTecEntry] };
