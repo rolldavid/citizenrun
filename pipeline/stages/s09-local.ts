@@ -588,6 +588,63 @@ import {
   readTucsonCouncil,
 } from '../sources/state-local-rosters/az-tucson-council.ts';
 import {
+  AZ_CHANDLER_COUNCIL,
+  readChandlerCouncil,
+} from '../sources/state-local-rosters/az-chandler-council.ts';
+import {
+  AZ_SCOTTSDALE_COUNCIL,
+  readScottsdaleCouncil,
+} from '../sources/state-local-rosters/az-scottsdale-council.ts';
+import {
+  CA_ALAMEDA_SUPERVISORS,
+  readAlamedaSupervisors,
+} from '../sources/state-local-rosters/ca-alameda-supervisors.ts';
+import {
+  CA_RIVERSIDE_COUNCIL,
+  readRiversideCouncil,
+} from '../sources/state-local-rosters/ca-riverside-council.ts';
+import {
+  CA_SANDIEGO_SUPERVISORS,
+  readSanDiegoSupervisors,
+} from '../sources/state-local-rosters/ca-sandiego-supervisors.ts';
+import {
+  DE_SCHOOL_WEBSITES,
+  readDeSchoolWebsites,
+} from '../sources/state-local-rosters/de-school-websites.ts';
+import {
+  FL_HILLSBOROUGH_COMMISSION,
+  readHillsboroughCommission,
+} from '../sources/state-local-rosters/fl-hillsborough-commission.ts';
+import {
+  FL_PALMBEACH_COMMISSION,
+  readPalmBeachCommission,
+} from '../sources/state-local-rosters/fl-palmbeach-commission.ts';
+import {
+  LA_EBR_COUNCILS,
+  readLaEbrCouncils,
+} from '../sources/state-local-rosters/la-ebr-councils.ts';
+import {
+  LA_EBR_SCHOOL_BOARDS,
+  readLaEbrSchoolBoards,
+} from '../sources/state-local-rosters/la-ebr-school-boards.ts';
+import {
+  NY_PUBLIC_AUTHORITIES_WEBSITES,
+  readNyAuthoritiesWebsites,
+} from '../sources/state-local-rosters/ny-authorities-websites.ts';
+import {
+  OR_MULTNOMAH_COMMISSION,
+  readMultnomahCommission,
+} from '../sources/state-local-rosters/or-multnomah-commission.ts';
+import {
+  TX_DALLAS_COUNCIL,
+  readDallasCouncil,
+} from '../sources/state-local-rosters/tx-dallas-council.ts';
+import {
+  TX_TARRANT_OFFICIALS,
+  readTarrantOfficials,
+  txTarrantOfficeTitle,
+} from '../sources/state-local-rosters/tx-tarrant-officials.ts';
+import {
   NV_CLARK_COMMISSION,
   readClarkCommission,
 } from '../sources/state-local-rosters/nv-clark-commission.ts';
@@ -2086,6 +2143,7 @@ const exactTitles = new Map<
   [KY_DOR_PVA.key, kyDorPvaTitle],
   [CA_LONGBEACH_OFFICIALS.key, caLongBeachOfficeTitle],
   [CA_SACRAMENTO_COUNCIL.key, caSacramentoOfficeTitle],
+  [TX_TARRANT_OFFICIALS.key, txTarrantOfficeTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -5340,6 +5398,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   AZ: [
     [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
     [AZ_TUCSON_COUNCIL.key, readTucsonCouncil],
+    [AZ_CHANDLER_COUNCIL.key, readChandlerCouncil],
+    [AZ_SCOTTSDALE_COUNCIL.key, readScottsdaleCouncil],
   ],
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
@@ -5351,6 +5411,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CA_FRESNO_COUNCIL.key, readFresnoCouncil],
     [CA_LONGBEACH_OFFICIALS.key, readLongBeachOfficials],
     [CA_SACRAMENTO_COUNCIL.key, readSacramentoCouncil],
+    [CA_SANDIEGO_SUPERVISORS.key, readSanDiegoSupervisors],
+    [CA_ALAMEDA_SUPERVISORS.key, readAlamedaSupervisors],
+    [CA_RIVERSIDE_COUNCIL.key, readRiversideCouncil],
   ],
   CO: [
     [CO_COURTS.key, readCoCourts],
@@ -5372,6 +5435,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   DE: [
     [DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)],
     [DE_SCHOOL_BOARDS.key, readDeSchoolBoards],
+    [DE_SCHOOL_WEBSITES.key, readDeSchoolWebsites],
   ],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
@@ -5385,6 +5449,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_TAMPA_COUNCIL.key, readTampaCouncil],
     [FL_STPETE_COUNCIL.key, readStPeteCouncil],
     [FL_MIAMI_OFFICIALS.key, readMiamiOfficials],
+    [FL_HILLSBOROUGH_COMMISSION.key, readHillsboroughCommission],
+    [FL_PALMBEACH_COMMISSION.key, readPalmBeachCommission],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -5407,6 +5473,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
     [LA_MUNICIPAL_MAYORS.key, (ctx) => readLouisianaMunicipalMayors(ctx)],
     [LA_LOCAL_OFFICIALS.key, (ctx) => readLaLocalOfficials(ctx)],
+    [LA_EBR_SCHOOL_BOARDS.key, readLaEbrSchoolBoards],
+    [LA_EBR_COUNCILS.key, readLaEbrCouncils],
   ],
   MD: [
     [MD_MANUAL.key, (ctx) => readMarylandManual(ctx)],
@@ -5455,6 +5523,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
     [NY_LOCALITY_WEBSITES.key, (ctx) => readNewYorkLocalityWebsites(ctx)],
+    [NY_PUBLIC_AUTHORITIES_WEBSITES.key, readNyAuthoritiesWebsites],
     [NYC_COUNCIL.key, readNycCouncil],
     [NYC_POLICYMAKERS.key, readNycPolicymakers],
   ],
@@ -5499,6 +5568,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MARION_PCP.key, readMarion],
     [OR_BLUEBOOK_COUNTIES.key, (ctx) => readOregonBlueBookCounties(ctx)],
     [OR_BLUEBOOK_CITIES.key, (ctx) => readOrBlueBookCities(ctx)],
+    [OR_MULTNOMAH_COMMISSION.key, readMultnomahCommission],
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],
@@ -5576,6 +5646,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_APPELLATE_JUDGES.key, readTxAppellateJudges],
     [TX_HOUSTON_COUNCIL.key, readHoustonCouncil],
     [TX_SAN_ANTONIO_COUNCIL.key, readSanAntonioCouncil],
+    [TX_DALLAS_COUNCIL.key, readDallasCouncil],
+    [TX_TARRANT_OFFICIALS.key, readTarrantOfficials],
   ],
   UT: [
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],

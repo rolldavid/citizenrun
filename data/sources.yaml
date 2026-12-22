@@ -43383,3 +43383,395 @@
   notes: 'Verified 2026-12-22: robots.txt on www.miami.gov answered 200 allowing /My-Government/City-Officials. Reads only Mayor and District 1-5 Commissioner labels; omits appointed City Attorney and carries zero personal contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-public-authorities-websites
+  kind: crawl_host
+  name: 'New York Directory of Public Authorities Websites'
+  publisher: 'New York State Authorities Budget Office'
+  url: https://data.ny.gov/resource/4vym-q77x.json?$select=public_authority_name,public_authority_type,website&$where=website%20IS%20NOT%20NULL&$order=public_authority_name&$limit=2000
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-22
+  basis: 'Published on Open NY by the New York State Authorities Budget Office under the OPEN NY Terms of Use; reads only public authority names, types, and official websites for local authorities, IDAs, and LDCs.'
+  licence_spdx: null
+  attribution: 'New York State Authorities Budget Office'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/4vym-q77x.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: api
+  fields: [public_authority_name, public_authority_type, website]
+  notes: 'Verified 2026-12-22: robots.txt on data.ny.gov allows /resource/ with Crawl-delay 1. Excludes State authorities and never requests mailing addresses or coordinates; strict official-host validation applied.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-doe-school-websites
+  kind: crawl_host
+  name: 'Delaware DOE Public and VoTech School Districts Websites'
+  publisher: 'Delaware Department of Education'
+  url: https://data.delaware.gov/resource/npnf-wkvs.json?$select=name,shortname,dist_id,dist_url&$order=shortname&$limit=100
+  terms_url: https://opendatacouncil.delaware.gov/open-data-portal-terms-of-service/
+  terms_read_on: 2026-12-22
+  basis: 'Published on the Delaware Open Data Portal as a public service to enhance open government, transparency, and accountability. Terms contain standard warranty and liability disclaimers with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Delaware Department of Education'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: DE
+  hosts: [data.delaware.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.delaware.gov/resource/npnf-wkvs.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://data.delaware.gov/resource/st6q-2kmy.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: api
+  fields: [name, shortname, dist_id, dist_url]
+  notes: 'Verified 2026-12-22: robots.txt on data.delaware.gov allows /resource/ with Crawl-delay 1. Reads only district name/shortname, dist_id, and dist_url from regular (npnf-wkvs) and VoTech (st6q-2kmy) DOE school district datasets; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-ebr-school-boards
+  kind: crawl_host
+  name: 'East Baton Rouge Parish School Boards Directory'
+  publisher: 'City of Baton Rouge / Parish of East Baton Rouge'
+  url: https://data.brla.gov/resource/xsvu-n9w3.json?$select=school_system,district_no,school_board_mem&$order=district_no&$limit=100
+  terms_url: https://www.brla.gov/174/Website-Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public Domain Socrata dataset (licenseId PUBLIC_DOMAIN in Open Data BR catalog metadata) listing sitting school board members across East Baton Rouge Parish, Baker, Central, and Zachary school systems.'
+  licence_spdx: null
+  attribution: 'City of Baton Rouge / Parish of East Baton Rouge'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [data.brla.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.brla.gov/resource/xsvu-n9w3.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: api
+  fields: [school_system, district_no, school_board_mem]
+  notes: 'Verified 2026-12-22: robots.txt on data.brla.gov allows /resource/ with Crawl-delay 1. Requests only school_system, district_no, and school_board_mem; polygon geometries are omitted and zero contact data exists.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-ebr-councils
+  kind: crawl_host
+  name: 'East Baton Rouge Parish Municipal and Metropolitan Councils Directory'
+  publisher: 'City of Baton Rouge / Parish of East Baton Rouge'
+  url: https://data.brla.gov/resource/xqij-9yqb.json?$select=district_num,council_person&$order=district_num&$limit=50
+  terms_url: https://www.brla.gov/174/Website-Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public Domain Socrata datasets (licenseId PUBLIC_DOMAIN in Open Data BR catalog metadata) listing sitting council members for Baton Rouge, Central, Zachary, and Baker.'
+  licence_spdx: null
+  attribution: 'City of Baton Rouge / Parish of East Baton Rouge'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [data.brla.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.brla.gov/resource/xqij-9yqb.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://data.brla.gov/resource/thdj-c56d.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://data.brla.gov/resource/f3up-4e7c.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://data.brla.gov/resource/cyn7-vpxf.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: api
+  fields: [district_num, council_person, council_member, council_at_large_1, council_at_large_2]
+  notes: 'Verified 2026-12-22: robots.txt on data.brla.gov allows /resource/ with Crawl-delay 1. Reads only district numbers and member names across Baton Rouge (xqij-9yqb), Central (thdj-c56d), Zachary (f3up-4e7c), and Baker (cyn7-vpxf); zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-dallas-council
+  kind: crawl_host
+  name: 'City of Dallas Mayor and City Council Directory'
+  publisher: 'City of Dallas'
+  url: https://dallascityhall.com/government/Pages/default.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Dallas Government page publishing the sitting Mayor and all 14 District City Council Members (Districts 1-14). No terms of use page found in the 2026-12-22 review.'
+  licence_spdx: null
+  attribution: 'City of Dallas'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [dallascityhall.com]
+  robots_decisions:
+    - {
+        url: 'https://dallascityhall.com/government/Pages/default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on dallascityhall.com answered 200 and disallows only SharePoint system paths. Reads only Mayor heading and member-card name, district, and leadership badge; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-tarrant-officials
+  kind: crawl_host
+  name: 'Tarrant County Commissioners Court and Elected Officials Directory'
+  publisher: 'Tarrant County, Texas'
+  url: https://www.tarrantcountytx.gov/en/commissioners-court.html
+  terms_url: https://www.tarrantcountytx.gov/en/county/website-use/privacy-policy.html
+  terms_read_on: 2026-12-22
+  basis: 'Official Tarrant County website publishing sitting Commissioners Court members and countywide elected officials as a public service. Website privacy policy restricts only unauthorized use of the County Seal to imply endorsement.'
+  licence_spdx: null
+  attribution: 'Tarrant County, Texas'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.tarrantcountytx.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.tarrantcountytx.gov/en/commissioners-court.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.tarrantcountytx.gov disallows only /en/search.html. Reads County Judge, Precinct 1-4 Commissioners, County Clerk, District Clerk, Criminal District Attorney, Sheriff, and Tax Assessor-Collector; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sandiego-supervisors
+  kind: crawl_host
+  name: 'San Diego County Board of Supervisors Directory'
+  publisher: 'County of San Diego'
+  url: https://www.sandiegocounty.gov/content/sdc/bos.html
+  terms_url: https://www.sandiegocounty.gov/security-and-privacy-policies/
+  terms_read_on: 2026-12-22
+  basis: 'Official County of San Diego Board of Supervisors page listing all 5 sitting Supervisors (Districts 1-5) and board leadership roles. Security and privacy policies impose no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'County of San Diego'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.sandiegocounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sandiegocounty.gov/content/sdc/bos.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.sandiegocounty.gov disallows only /uploads/wpforms/. Reads only supervisor card name, district, and Chair/Vice Chair/Chair Pro Tem role; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-alameda-supervisors
+  kind: crawl_host
+  name: 'Alameda County Board of Supervisors Directory'
+  publisher: 'Alameda County, California'
+  url: https://bos.alamedacountyca.gov/
+  terms_url: https://www.alamedacountyca.gov/government/legal.htm
+  terms_read_on: 2026-12-22
+  basis: 'Official Alameda County Board of Supervisors website listing all 5 sitting Supervisors (Districts 1-5) and President/Vice President roles. Legal notices impose no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Alameda County, California'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [bos.alamedacountyca.gov]
+  robots_decisions:
+    - {
+        url: 'https://bos.alamedacountyca.gov/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on bos.alamedacountyca.gov disallows only /wp-admin/ and wpforms uploads. Reads only supervisor blurb district, name, and leadership role; footer phone numbers are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-hillsborough-commission
+  kind: crawl_host
+  name: 'Hillsborough County Board of County Commissioners Directory'
+  publisher: 'Hillsborough County, Florida'
+  url: https://hcfl.gov/government/board-of-county-commissioners
+  terms_url: https://hcfl.gov/about-hillsborough/open-data/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official Hillsborough County website listing all 7 sitting County Commissioners (Districts 1-4 and Countywide Districts 5-7) with board leadership roles. Privacy and open-data notices impose no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Hillsborough County, Florida'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [hcfl.gov]
+  robots_decisions:
+    - {
+        url: 'https://hcfl.gov/government/board-of-county-commissioners',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on hcfl.gov answered 200 with no Disallow lines. Reads only commissioner card name, district, countywide indicator, and role; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-palmbeach-commission
+  kind: crawl_host
+  name: 'Palm Beach County Board of County Commissioners Directory'
+  publisher: 'Palm Beach County, Florida'
+  url: https://discover.pbc.gov/countycommissioners/Pages/default.aspx
+  terms_url: https://discover.pbc.gov/Pages/Web-Site-Disclaimer.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Official Palm Beach County website listing all 7 sitting County Commissioners (Districts 1-7), Mayor/Vice Mayor roles, and term end dates. Website disclaimer contains standard public-record and no-warranty notices with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Palm Beach County, Florida'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [discover.pbc.gov]
+  robots_decisions:
+    - {
+        url: 'https://discover.pbc.gov/countycommissioners/Pages/default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on discover.pbc.gov disallows only SharePoint system paths. Reads only h4 district, name, Mayor/Vice Mayor role, and Term ends MM/YYYY; phone and email blocks are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-multnomah-commission
+  kind: crawl_host
+  name: 'Multnomah County Board of County Commissioners Directory'
+  publisher: 'Multnomah County, Oregon'
+  url: https://multco.us/elected/board-county-commissioners
+  terms_url: https://multco.us/info/multnomah-county-website-terms
+  terms_read_on: 2026-12-22
+  basis: 'Official Multnomah County Board of County Commissioners page listing the sitting County Chair and Districts 1-4 County Commissioners. Website terms state standard disclaimers with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Multnomah County, Oregon'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [multco.us]
+  robots_decisions:
+    - {
+        url: 'https://multco.us/elected/board-county-commissioners',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on multco.us disallows only Drupal system/admin paths. Reads only profile card heading and subheading; office address, phone, and email blocks are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-riverside-council
+  kind: crawl_host
+  name: 'City of Riverside City Council Directory'
+  publisher: 'City of Riverside'
+  url: https://riversideca.gov/council
+  terms_url: https://riversideca.gov/website-disclaimer-limit-liability
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Riverside City Council page listing all 7 sitting Ward Councilmembers (Wards 1-7). Website disclaimer states standard limitation of liability language with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Riverside'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [riversideca.gov]
+  robots_decisions:
+    - {
+        url: 'https://riversideca.gov/council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on riversideca.gov allows /council. Reads only Ward 1-7 council cards and omits surname-only Mayor labels; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-chandler-council
+  kind: crawl_host
+  name: 'City of Chandler Mayor and City Council Directory'
+  publisher: 'City of Chandler'
+  url: https://www.chandleraz.gov/government/mayor-and-council
+  terms_url: https://www.chandleraz.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Chandler Mayor and Council page listing the sitting Mayor, Vice Mayor, and 5 at-large Councilmembers with current term dates. Privacy policy addresses visitor privacy and Arizona public records laws with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Chandler'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AZ
+  hosts: [www.chandleraz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.chandleraz.gov/government/mayor-and-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.chandleraz.gov disallows only Drupal system/admin paths. Reads only title/name headings and Current Term start/end months; email links are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-scottsdale-council
+  kind: crawl_host
+  name: 'City of Scottsdale Mayor and City Council Directory'
+  publisher: 'City of Scottsdale'
+  url: https://www.scottsdaleaz.gov/council
+  terms_url: https://www.scottsdaleaz.gov/policies
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Scottsdale Mayor and City Council page listing the sitting Mayor, Vice Mayor, and 5 at-large Councilmembers with term start months. Website policies address visitor privacy and Arizona public records laws with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Scottsdale'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AZ
+  hosts: [www.scottsdaleaz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.scottsdaleaz.gov/council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.scottsdaleaz.gov answered 200 with no Disallow lines. Reads only /council/ member cards and term start months; staff contact details are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
