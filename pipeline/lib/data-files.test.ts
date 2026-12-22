@@ -2386,16 +2386,13 @@ describe('the state, local and lobbying reference files', () => {
     expect(funding.ldaRegistrants).toEqual([]);
     expect(funding.form3lThresholds.length).toBeGreaterThan(0);
     expect([...funding.stateDonors.keys()].sort()).toEqual([
-      'AR',
       'IA',
       'KS',
       'MA',
       'MN',
-      'ND',
       'UT',
       'WA',
       'WI',
-      'WY',
     ]);
     for (const donors of funding.stateDonors.values()) {
       expect(donors.reviewed_on).not.toBeNull();
