@@ -8,8 +8,11 @@ import { RefIdSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { parseYamlWith } from '../../lib/yaml.ts';
 
+/** The unanchored pattern of a state or local money scope, for patterns that embed it. */
+export const MONEY_STATE_SCOPE_SOURCE = '[A-Z]{2}(-[A-Z0-9]{2,8})?';
+
 /** `federal` aside, a money scope: a state code, or `<ST>-<LOCAL>` for a local system. */
-export const MONEY_STATE_SCOPE_PATTERN = /^[A-Z]{2}(-[A-Z0-9]{2,8})?$/;
+export const MONEY_STATE_SCOPE_PATTERN = new RegExp(`^${MONEY_STATE_SCOPE_SOURCE}$`);
 
 /** A local scope: `<ST>-<LOCAL>`, `<LOCAL>` two to eight upper-case letters or digits. */
 export const LOCAL_SCOPE_PATTERN = /^[A-Z]{2}-[A-Z0-9]{2,8}$/;
