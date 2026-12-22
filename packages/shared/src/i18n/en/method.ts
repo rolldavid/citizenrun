@@ -18,6 +18,14 @@ export const method = {
     coverage: 'Coverage by body',
     corrections: 'Corrections',
   },
+  sources: {
+    title: 'How we group donors',
+    body: 'The block "Where the money comes from" groups a campaign\'s itemized contributions from individuals by the employer and the occupation each contributor reported. A published rule places a contribution in an industry or an interest group by those two fields. An AI model proposes a group for the ones the rule cannot place, and the block says when a model was used. A group with fewer than five contributions is not shown. No individual is named: people appear only inside a group\'s share and in totals. Contributions that fit no group are shown as not classified, beside the share that could be classified. The groups are updated when new filings are loaded.',
+  },
+  executive: {
+    title: 'Where executive actions come from',
+    body: "Signatures and vetoes are read from the legislature's own record of each bill's actions. Executive orders are read from the official register that publishes them. A 287(g) agreement is listed only when the list published by U.S. Immigration and Customs Enforcement names the agency. Every action links to its official page. Only what these sources hold is shown, so an action that is missing here may still have been taken.",
+  },
   statements: {
     disclosure:
       'Money is shown here as disclosure, not as a forecast. We tested one committee, AIPAC PAC, on five Israel votes. Among House Democrats, members with more of its money and of the earmarked money it passed on voted for those measures more often. On four of the five votes most of those members still voted no. Among Republicans the money added almost nothing to party. Much of the money arrived after the vote. No other committee was tested.',

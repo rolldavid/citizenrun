@@ -8,7 +8,7 @@ import { rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { FundingFooter } from './funding-footer';
-import { FundingPeriod } from './funding-period';
+import { FundingGroup, FundingPeriod } from './funding-period';
 import type { FundingPeriodProps } from './funding-period';
 import { Link } from './link';
 import { Rule } from './rule';
@@ -27,8 +27,15 @@ export type FundingSectionProps = {
     label: string;
     value: string;
     options: readonly { value: string; label: string }[];
+    /** The system the selected scope is filed with, worded; null when none is named. */
+    system: string | null;
     onChange: (value: string) => void;
   };
+  /**
+   * The reports filed with the state about the person: a group of the scope, not of a period. It
+   * follows the period's groups, and stands alone where no period is drawn.
+   */
+  lobbying?: FundingPeriodProps['groups'][number] | null;
   /** The requested scope is waiting for its periods. */
   periodLoading: boolean;
   /** The one line of a person with no covered period; then no period is drawn. */
@@ -65,6 +72,8 @@ const BLOCK: ViewStyle = { marginTop: space.x4 };
 // At its own width, at the start of the column.
 const CONTROL: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
+// The line under the scope control, as wide as the column whatever the control's own width.
+const SYSTEM: ViewStyle = { alignSelf: 'stretch', marginTop: space.x2 };
 // A polite announcement for a change of period or scope.
 const SAID: ViewStyle = {
   position: 'absolute',
@@ -75,8 +84,9 @@ const SAID: ViewStyle = {
 
 /**
  * C-FundingSection: the frame of a person's Funding section. The heading with the link to how it is
- * counted, the scope, the coverage or seat line, the period control, the selected period, the
- * not-shown line and the fixed footer, in one column. The period control is nothing for one period,
+ * counted, the scope with the system it is filed with, the coverage or seat line, the period
+ * control, the selected period, the scope's own group, the not-shown line and the fixed footer, in
+ * one column. The period control is nothing for one period,
  * cells side by side for two to four, and a list for five or more. Choosing a period moves no focus
  * and is said as a status. The section has no total of its own and never picks a period.
  */
@@ -84,6 +94,7 @@ export function FundingSection({
   title,
   method,
   scope,
+  lobbying,
   periodLoading,
   coverageLine,
   seatLine,
@@ -143,11 +154,19 @@ export function FundingSection({
           {scope.options.length >= 2 &&
           scope.options.length <= MOST_CELLS &&
           scope.options.every(({ label }) => label.length <= CONTROL_LABEL_MAX) ? (
-            <SegmentedControl {...scope} testID={partTestIDs.scope} />
+            <SegmentedControl
+              label={scope.label}
+              value={scope.value}
+              options={scope.options}
+              onChange={scope.onChange}
+              testID={partTestIDs.scope}
+            />
           ) : (
             <View style={SELECT}>
               <Select
-                {...scope}
+                label={scope.label}
+                value={scope.value}
+                options={scope.options}
                 wrapValue={true}
                 placeholder={scope.label}
                 onChange={(value) => {
@@ -156,6 +175,13 @@ export function FundingSection({
                 }}
                 testID={partTestIDs.scope}
               />
+            </View>
+          )}
+          {scope.system === null ? null : (
+            <View style={SYSTEM} testID={`${partTestIDs.scope}-system`}>
+              <Text role="caption" tone="secondary" selectable={true}>
+                {scope.system}
+              </Text>
             </View>
           )}
         </View>
@@ -211,9 +237,18 @@ export function FundingSection({
               </View>
             </View>
           )}
-          {period === null ? null : (
+          {period !== null ? (
             <View style={BLOCK}>
-              <FundingPeriod {...period} />
+              <FundingPeriod
+                {...period}
+                {...(lobbying === null || lobbying === undefined
+                  ? {}
+                  : { scopeGroups: [...(period.scopeGroups ?? []), lobbying] })}
+              />
+            </View>
+          ) : lobbying === null || lobbying === undefined ? null : (
+            <View style={BLOCK}>
+              <FundingGroup group={lobbying} />
             </View>
           )}
           {notShown === null ? null : (

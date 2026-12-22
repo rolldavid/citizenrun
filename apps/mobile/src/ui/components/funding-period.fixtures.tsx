@@ -61,6 +61,22 @@ function row(
   };
 }
 
+/** A row of a filed fact with no comparison: its receipt opens the filing, and a total has none. */
+function filed(
+  state: string,
+  group: string,
+  index: number,
+  line: string,
+  receipt = true,
+): MoneyRowProps {
+  return {
+    ...row(state, group, index, line),
+    receipt: receipt
+      ? { label: 'Filings', accessibilityLabel: 'Filings, for this row', onPress: press }
+      : null,
+  };
+}
+
 function group(state: string, id: string, heading: Group['heading'], over: Partial<Group>): Group {
   return {
     id,
@@ -432,6 +448,76 @@ export const STATES = {
       campaignGroup('platform-total', { rows: campaignRows('platform-total', 2), showAll: null }),
     ],
     testID: 'gallery.funding-period-platform-total',
+  },
+  // How the campaign spent, as filed: each purpose's subtotal begins its payments, with room over
+  // it in place of a rule, and the people paid stand last as one total with no name.
+  spending: {
+    totals: [total('raised', RAISED, { testID: idOf('spending', 'raised') })],
+    coverageLine: null,
+    groups: [
+      group(
+        'spending',
+        'spending',
+        { text: 'How the campaign spent, as filed', sentence: false },
+        {
+          rows: [
+            filed('spending', 'spending', 0, 'Advertising: $15,620 in total.', false),
+            filed(
+              'spending',
+              'spending',
+              1,
+              'Fixture Media Group: $12,500 for Advertising, Monday, September 14, 2026.',
+            ),
+            filed(
+              'spending',
+              'spending',
+              2,
+              'Fixture Print Shop: $3,120 for Advertising, Sunday, August 30, 2026.',
+            ),
+            filed('spending', 'spending', 3, 'Staff, salaries and overhead: $960 in total.', false),
+            filed(
+              'spending',
+              'spending',
+              4,
+              'Fixture Office Leasing: $960 for Staff, salaries and overhead, Tuesday, September 1, 2026.',
+            ),
+            filed('spending', 'spending', 5, 'Payments to people: $18,400.', false),
+          ],
+          parts: [0, 3, 5],
+        },
+      ),
+    ],
+    testID: 'gallery.funding-period-spending',
+  },
+  // A period that is not covered still draws the group that belongs to the scope.
+  scopeGroup: {
+    totals: [],
+    coverageLine: 'Funding for this office is not covered yet.',
+    groups: [],
+    scopeGroups: [
+      group(
+        'scope-group',
+        'lobbying',
+        { text: 'Reported by lobbyists to the state', sentence: false },
+        {
+          rows: [
+            filed(
+              'scope-group',
+              'lobbying',
+              0,
+              'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
+            ),
+            filed(
+              'scope-group',
+              'lobbying',
+              1,
+              'Fixture Utility Company reported spending related to Dana Fixture in 2025.',
+            ),
+          ],
+        },
+      ),
+    ],
+    testID: 'gallery.funding-period-scope-group',
   },
 } satisfies Readonly<Record<string, FundingPeriodProps>>;
 
