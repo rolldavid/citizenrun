@@ -1378,7 +1378,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
         (record) => {
           const filerRaw = record[idxFiler];
           if (filerRaw === undefined) {
-            for (const _target of targets) {
+            for (let t = 0; t < targets.length; t += 1) {
               bump(dropped, 'cover_row_invalid');
             }
             return;
@@ -1390,7 +1390,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
           }
           for (let i = 0; i < requiredIdx.length; i += 1) {
             if (record[requiredIdx[i] ?? -1] === undefined) {
-              for (const _target of filerTargets) {
+              for (let t = 0; t < filerTargets.length; t += 1) {
                 bump(dropped, 'cover_row_invalid');
               }
               return;
@@ -1413,7 +1413,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
             return;
           }
           if ((record[idxInfoOnly] ?? '').trim() === 'Y') {
-            for (const _target of matched) {
+            for (let t = 0; t < matched.length; t += 1) {
               bump(dropped, 'cover_info_only');
             }
             return;

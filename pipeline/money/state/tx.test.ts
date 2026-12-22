@@ -2093,7 +2093,8 @@ describe('the tx-tec expenditures', () => {
 
     // Compare against running each window independently without planWindows: exact parity.
     for (let i = 0; i < windows.length; i += 1) {
-      const w = windows[i]!;
+      const w = windows[i];
+      if (w === undefined) throw new Error(`missing window at ${String(i)}`);
       const soloAdapter = makeTxTecAdapter(RECORDED_SPENDING);
       const soloCtx = context(fakeFetcher(zip));
       const soloContribs = await collect(soloAdapter.contributions(soloCtx, w));

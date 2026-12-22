@@ -909,7 +909,7 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
     url: string,
     consume: (body: Readable) => Promise<void>,
   ): Promise<void> => {
-    let answered = false;
+    const state = { answered: false };
     let result: StreamResult | null = null;
     for (let attempt = 0; attempt <= AZ_TIMEOUT_RETRIES; attempt += 1) {
       if (requests >= maxRequests) {
@@ -919,13 +919,13 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
       result = await ctx.fetcher.stream(
         { url, class: 'dataset', state: AZ_STATE, maxBytes: AZ_MAX_BYTES },
         async (body) => {
-          answered = true;
+          state.answered = true;
           await consume(body);
           return 'done';
         },
       );
       if (
-        answered ||
+        state.answered ||
         result.kind !== 'error' ||
         result.reason !== 'timeout' ||
         attempt === AZ_TIMEOUT_RETRIES
