@@ -348,6 +348,115 @@ describe('co contest map', () => {
     expect(resolveOffice(row('Adams County Clerk and Recorder'), archived)).toBe(
       'co-adams-county-clerk',
     );
+    expect(resolveOffice(row('Adams County Clerk & Recorder - Democratic Party'), archived)).toBe(
+      'co-adams-county-clerk',
+    );
+  });
+
+  it('strips Clarity primary party suffixes and resolves District Attorneys, County Commissioners, and municipalities', () => {
+    const extended: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:08001', name: 'Adams County', kind: 'county', parentKey: 'state:CO' },
+        { key: 'census:08003', name: 'Alamosa County', kind: 'county', parentKey: 'state:CO' },
+        { key: 'census:0820000', name: 'Denver city', kind: 'city', parentKey: 'state:CO' },
+        { key: 'census:0804000', name: 'Aurora city', kind: 'city', parentKey: 'state:CO' },
+      ],
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'co-da-1',
+          title: 'District Attorney, 1st Judicial District',
+          jurisdictionKey: 'state:CO',
+          districtKey: 'county_union:CO:da-1',
+          officeTypeId: 'district-attorney',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-adams-comm-2',
+          title: 'Adams County Commissioner, District 2',
+          jurisdictionKey: 'census:08001',
+          districtKey: 'parent_fallback:census:08001:district-2',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-alamosa-bocc',
+          title: 'Alamosa County Board of County Commissioners',
+          jurisdictionKey: 'census:08003',
+          districtKey: 'tiger:county:08003',
+          officeTypeId: 'county-commission',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'co-denver-mayor',
+          title: 'Denver city Mayor',
+          jurisdictionKey: 'census:0820000',
+          districtKey: 'tiger:place:0820000',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-aurora-ward-iii',
+          title: 'Aurora city Council, Ward III',
+          jurisdictionKey: 'census:0804000',
+          districtKey: 'parent_fallback:census:0804000:ward-iii',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+    // Primary party suffix stripping on statewide, board, DA, and county contests.
+    expect(
+      resolveOffice(row('United States Senator - Democratic Party', '2022-06-28'), extended),
+    ).toBe('co-colorado-u-s-senator-class-3');
+    expect(resolveOffice(row('Governor - Republican Party', '2022-06-28'), extended)).toBe(
+      'co-governor-of-colorado',
+    );
+    expect(
+      resolveOffice(
+        row('Regent of the University of Colorado - At Large - Democratic Party'),
+        extended,
+      ),
+    ).toBe('co-regent-of-the-university-of-colorado-at-large');
+    expect(
+      resolveOffice(row('District Attorney - 1st Judicial District - Democratic Party'), extended),
+    ).toBe('co-da-1');
+    expect(resolveOffice(row('District Attorney - Judicial District 1'), extended)).toBe('co-da-1');
+    expect(
+      resolveOffice(
+        {
+          ...row('County Commissioner - District 2 - Republican Party'),
+          jurisdiction_text: 'Adams',
+        },
+        extended,
+      ),
+    ).toBe('co-adams-comm-2');
+    expect(
+      resolveOffice(
+        { ...row('Alamosa County Commissioner - At Large'), jurisdiction_text: 'Alamosa' },
+        extended,
+      ),
+    ).toBe('co-alamosa-bocc');
+    // Districted contest must never fall back to a whole-county board office.
+    expect(
+      resolveOffice(
+        { ...row('County Commissioner - District 1'), jurisdiction_text: 'Alamosa' },
+        extended,
+      ),
+    ).toBeNull();
+    // Municipal mayor and ward council.
+    expect(resolveOffice(row('Mayor - City of Denver'), extended)).toBe('co-denver-mayor');
+    expect(resolveOffice(row('City of Aurora Council Member - Ward III'), extended)).toBe(
+      'co-aurora-ward-iii',
+    );
   });
 
   it('a contest no rule rewrites gets null', () => {

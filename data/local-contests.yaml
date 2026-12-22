@@ -2305,7 +2305,7 @@
 # --- TX (clarity-enr: a county site names its county's offices alone, a commissioner's seat by its precinct) ---
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Judge|COUNTY JUDGE|EL PASO COUNTY JUDGE)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:County Judge|COUNTY JUDGE|EL PASO COUNTY JUDGE)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-executive
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2315,7 +2315,7 @@
   note: "Read from the El Paso, Fort Bend, Kendall, Montague, Rusk, Tarrant and Victoria County sites' exports of 2018 to 2026 (County Judge, COUNTY JUDGE, County Judge VICTORIA COUNTY). A joint primary names each party's contest alike; its candidates carry the party."
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Clerk|COUNTY CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:County Clerk|COUNTY CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2324,7 +2324,7 @@
   title: 'County Clerk'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:District Clerk|DISTRICT CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:District Clerk|DISTRICT CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2334,7 +2334,7 @@
   match_title: true
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:Sheriff|SHERIFF)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:Sheriff|SHERIFF)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2343,7 +2343,7 @@
   title: 'Sheriff'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:(?:County )?Tax Assessor[- ]Collector|(?:COUNTY )?TAX ASSESSOR[- ]COLLECTOR)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:(?:County )?Tax Assessor[- ]Collector|(?:COUNTY )?TAX ASSESSOR[- ]COLLECTOR)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-assessor
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2352,7 +2352,7 @@
   title: 'Tax Assessor-Collector'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Treasurer|COUNTY TREASURER)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:County Treasurer|COUNTY TREASURER)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2361,7 +2361,7 @@
   title: 'Treasurer'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Commissioner|COUNTY COMMISSIONER)(?:,? (?:Precinct|PRECINCT|Pct\.?|PCT\.?)(?: No\.)?|,? COMMISSIONER, PCT\.| COMM)? (?<seat>[1-4])(?: (?:Precinct|PRECINCT) [1-4])?$'
+  office_pattern: '^(?:County Commissioner|COUNTY COMMISSIONER)(?:,? (?:Precinct|PRECINCT|Pct\.?|PCT\.?)(?: No\.)?|,? COMMISSIONER, PCT\.| COMM)? (?<seat>[1-4])(?: (?:Precinct|PRECINCT) [1-4])?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
