@@ -8,6 +8,8 @@
 //   tsx scripts/ml-proof-data.ts --ease-files --version <v> --out <ml/out/...>
 //   tsx scripts/ml-proof-data.ts --ease-compare --weights <path>
 //   tsx scripts/ml-proof-data.ts --ease-check --phase before|active --state <path>
+//   tsx scripts/ml-proof-data.ts --matcher --part one|two [--decisions <n>]
+//   tsx scripts/ml-proof-data.ts --matcher-replay --phase model|rules --state <path>
 // Every mode takes --base-url (http://localhost:8080 or http://127.0.0.1:8080). The database, the
 // data bucket and the base URL are checked before anything is opened: only citizenrun_e2e on this
 // machine, the e2e-data bucket of the local store and the local API pass.
@@ -16,7 +18,10 @@
 // of new snapshots after a model change; the change itself is made by the admin proof script (D-801),
 // and this file makes no admin call. --ease writes synthetic past general elections, certified
 // results, won candidacies and score snapshots (keys proof:ease:*, names "Fixture Ease ...") drawn
-// from a fixed seed; they describe no real election. Output is one `ml-proof.<event>` line per step, with counts,
+// from a fixed seed; they describe no real election. --matcher writes synthetic decided filings
+// (keys proof:matcher*) drawn from a fixed seed, and --matcher-replay writes the 24 name pairs of
+// L-filing-match-decision as people, offices and one filings bundle of the state ZZ; the names are
+// fixture names and no row describes a real filing or person. Output is one `ml-proof.<event>` line per step, with counts,
 // model names, versions and phase names only (INV-08). Importing this file starts nothing.
 import {
   chmodSync,
@@ -31,8 +36,20 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DeleteObjectsCommand, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
-import { createEnqueue, createPool } from '@citizenrun/db';
 import {
+  createDb,
+  createEnqueue,
+  createPool,
+  filingNameFromRaw,
+  loadNicknamePairs,
+  matchFilings,
+  poolCandidates,
+  readActiveMatcher,
+} from '@citizenrun/db';
+import type { Enqueue } from '@citizenrun/db';
+import {
+  AllowedFilingRowSchema,
+  BFilingSchema,
   EASE_INPUT_KEYS,
   EASE_WEIGHTS,
   EASE_WEIGHT_KEYS,
@@ -44,29 +61,52 @@ import {
   FEED_RANKER_MODELS,
   GbdtModelFileSchema,
   LinearModelFileSchema,
+  MATCHER_FEATURES,
+  MATCHER_GATE_DECISIONS,
+  MATCHER_MODEL_NAME,
   MODEL_MAX_BYTES,
   ParityFileSchema,
+  civicId,
   compileGbdt,
+  decideFilingMatch,
   easeFeatureValues,
   expectedModel,
   featureVector,
+  filingKey,
   isHoldout,
   linearPredict,
   linearRaw,
+  matchFeatures,
+  matcherProbability,
+  middleConflict,
+  nameKey,
   newId,
+  nicknameHit,
+  normaliseRawName,
+  parseName,
   predict,
   predictRaw,
   recomputeEase,
+  suffixConflict,
+  trigramSimilarity,
   validateModel,
 } from '@citizenrun/shared';
 import type {
+  AllowedFilingRow,
+  BFiling,
   EaseInputKey,
   EaseInputRow,
   EaseWeightKey,
   EaseWeights,
   ExpectedModel,
   GbdtNode,
+  LinearModelFile,
+  MatchCandidate,
+  MatchDecision,
+  MatchFeatures,
   ModelRejection,
+  NicknamePairs,
+  Suffix,
   TurnoutClass,
 } from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
@@ -203,9 +243,13 @@ export type ProofDataArgs =
   | { mode: 'ease'; statePath: string; baseUrl: string }
   | { mode: 'ease-files'; version: string; outDir: string; baseUrl: string }
   | { mode: 'ease-compare'; weightsPath: string; baseUrl: string }
-  | { mode: 'ease-check'; phase: EaseCheckPhase; statePath: string; baseUrl: string };
+  | { mode: 'ease-check'; phase: EaseCheckPhase; statePath: string; baseUrl: string }
+  | { mode: 'matcher'; decisions: number; part: MatcherPart; baseUrl: string }
+  | { mode: 'matcher-replay'; phase: ReplayPhase; statePath: string; baseUrl: string };
 
 export type EaseCheckPhase = 'before' | 'active';
+export type MatcherPart = 'one' | 'two';
+export type ReplayPhase = 'model' | 'rules';
 
 type Mode = ProofDataArgs['mode'];
 
@@ -219,6 +263,8 @@ const MODE_FLAGS: Readonly<Record<string, Mode>> = {
   '--ease-files': 'ease-files',
   '--ease-compare': 'ease-compare',
   '--ease-check': 'ease-check',
+  '--matcher': 'matcher',
+  '--matcher-replay': 'matcher-replay',
 };
 /** The options each mode takes, besides --base-url. */
 const MODE_OPTIONS: Readonly<Record<Mode, readonly string[]>> = {
@@ -231,6 +277,8 @@ const MODE_OPTIONS: Readonly<Record<Mode, readonly string[]>> = {
   'ease-files': ['--version', '--out'],
   'ease-compare': ['--weights'],
   'ease-check': ['--phase', '--state'],
+  matcher: ['--decisions', '--part'],
+  'matcher-replay': ['--phase', '--state'],
 };
 const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--base-url',
@@ -246,6 +294,7 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--out',
   '--weights',
   '--phase',
+  '--decisions',
 ]);
 // L-gbdt-format: YYYYMMDD and seven hex of the commit.
 const VERSION_PATTERN = /^[0-9]{8}-[0-9a-f]{7}$/;
@@ -258,6 +307,7 @@ export const PARITY_NAME_GROUPS: readonly (readonly string[])[] = [
   FEED_RANKER_MODELS,
   ['votes_share', 'votes_share_q10', 'votes_share_q90'],
   [EASE_CALIBRATION],
+  [MATCHER_MODEL_NAME],
 ];
 
 function parityNames(raw: string | undefined): string[] {
@@ -273,7 +323,7 @@ function parityNames(raw: string | undefined): string[] {
     names.some((name) => !group.includes(name))
   ) {
     throw new ProofDataUsageError(
-      '--names must be feed models, votes models, or ease_calibration, each once and of one group',
+      '--names must be feed models, votes models, ease_calibration or filing_matcher, each once and of one group',
     );
   }
   return names;
@@ -344,7 +394,7 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
   const [first, second] = modes;
   if (first === undefined) {
     throw new ProofDataUsageError(
-      'one of --feed-scale, --export, --parity, --feed-phase, --clear-models, --ease, --ease-files, --ease-compare or --ease-check is required',
+      'one of --feed-scale, --export, --parity, --feed-phase, --clear-models, --ease, --ease-files, --ease-compare, --ease-check, --matcher or --matcher-replay is required',
     );
   }
   if (second !== undefined) {
@@ -430,6 +480,30 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
       const phase = requireValue(values, '--phase');
       if (phase !== 'before' && phase !== 'active') {
         throw new ProofDataUsageError('--phase must be before or active');
+      }
+      return { mode, phase, statePath: resolve(requireValue(values, '--state')), baseUrl };
+    }
+    case 'matcher': {
+      const part = requireValue(values, '--part');
+      if (part !== 'one' && part !== 'two') {
+        throw new ProofDataUsageError('--part must be one or two');
+      }
+      const raw = values.get('--decisions');
+      let decisions: number = MATCHER_PROOF.defaultDecisions;
+      if (raw !== undefined) {
+        decisions = /^[0-9]{1,4}$/.test(raw) ? Number(raw) : Number.NaN;
+        if (!(decisions >= 1 && decisions <= MATCHER_PROOF.maxDecisions)) {
+          throw new ProofDataUsageError(
+            `--decisions must be an integer from 1 to ${String(MATCHER_PROOF.maxDecisions)}`,
+          );
+        }
+      }
+      return { mode, decisions, part, baseUrl };
+    }
+    case 'matcher-replay': {
+      const phase = requireValue(values, '--phase');
+      if (phase !== 'model' && phase !== 'rules') {
+        throw new ProofDataUsageError('--phase must be model or rules');
       }
       return { mode, phase, statePath: resolve(requireValue(values, '--state')), baseUrl };
     }
@@ -1353,6 +1427,573 @@ export function linearParityReport(
 }
 
 // ---------------------------------------------------------------------------------------------
+// The filing matcher proof: pure parts. Every decision row is a function of its index, and the
+// replay world of its phase and election date.
+
+export const MATCHER_PROOF = {
+  seed: 20270401,
+  defaultDecisions: 520,
+  rejected: 80,
+  firstReading: 499,
+  maxDecisions: 5000,
+} as const;
+
+export type MatcherPattern =
+  | 'exact'
+  | 'middle_added'
+  | 'middle_conflict'
+  | 'suffix_jr'
+  | 'suffix_numbered'
+  | 'typo_first'
+  | 'typo_last'
+  | 'nickname'
+  | 'same_initial_other_first'
+  | 'other_first'
+  | 'other_last'
+  | 'unrelated';
+/** `weight`: the share of decided rows; `matched`: the chance the synthetic admin matched. */
+export const MATCHER_PATTERNS: readonly {
+  readonly pattern: MatcherPattern;
+  readonly weight: number;
+  readonly matched: number;
+}[] = [
+  { pattern: 'exact', weight: 0.22, matched: 0.95 },
+  { pattern: 'middle_added', weight: 0.08, matched: 0.9 },
+  { pattern: 'middle_conflict', weight: 0.05, matched: 0.15 },
+  { pattern: 'suffix_jr', weight: 0.04, matched: 0.6 },
+  { pattern: 'suffix_numbered', weight: 0.04, matched: 0.2 },
+  { pattern: 'typo_first', weight: 0.07, matched: 0.8 },
+  { pattern: 'typo_last', weight: 0.07, matched: 0.75 },
+  { pattern: 'nickname', weight: 0.08, matched: 0.85 },
+  { pattern: 'same_initial_other_first', weight: 0.08, matched: 0.1 },
+  { pattern: 'other_first', weight: 0.09, matched: 0.05 },
+  { pattern: 'other_last', weight: 0.09, matched: 0.05 },
+  { pattern: 'unrelated', weight: 0.09, matched: 0.02 },
+];
+// Fixture names; no row built from them describes a real filing or person.
+export const PROOF_FIRST_NAMES: readonly string[] = [
+  'John',
+  'Mary',
+  'James',
+  'Ann',
+  'Maria',
+  'Christopher',
+  'William',
+  'Katherine',
+  'Robert',
+  'Michael',
+  'Joseph',
+  'Linda',
+  'David',
+  'Susan',
+  'Thomas',
+  'Karen',
+];
+export const PROOF_LAST_NAMES: readonly string[] = [
+  'Smith',
+  'Johnson',
+  'Lee',
+  'Garcia',
+  'Miller',
+  'Rodriguez',
+  'Brown',
+  'Davis',
+  'Wilson',
+  'Moore',
+  'Taylor',
+  'Anderson',
+  'Thomas',
+  'Jackson',
+  'White',
+  'Harris',
+];
+export const PROOF_NICKNAMES: Readonly<Record<string, string>> = {
+  Christopher: 'Chris',
+  William: 'Bill',
+  Katherine: 'Kate',
+  Robert: 'Bob',
+};
+/** The nickname pairs L-filing-match-decision's fixture is decided with. */
+export const PROOF_NICKNAME_PAIRS: NicknamePairs = new Set([
+  'christopher|chris',
+  'william|bill',
+  'katherine|kate',
+  'robert|bob',
+]);
+const PROOF_NICKNAMED = Object.keys(PROOF_NICKNAMES);
+const PROOF_INITIALS = Array.from('ABCDEFGHJKLMNPRSTW');
+const PROOF_FILING_URL = 'https://example.test/proof-filing';
+
+export type ProofNameParts = {
+  first: string;
+  middle: string | null;
+  last: string;
+  suffix: 'jr' | 'iii' | null;
+};
+export type ProofDecisionRow = {
+  filingKey: string;
+  pattern: MatcherPattern;
+  resolution: 'matched' | 'created' | 'rejected';
+  raw: AllowedFilingRow;
+  features: MatchFeatures | null;
+};
+
+/** The candidate L-filing-match-pool would give for the two names, with L-trigram in TypeScript. */
+export function proofCandidate(
+  filing: ProofNameParts,
+  person: ProofNameParts,
+  flags: { sameOffice: boolean; aliasHit: boolean; partyMatch: boolean | null },
+): MatchCandidate {
+  const keys = (n: ProofNameParts) => ({
+    full: nameKey(n.first, n.last) ?? '',
+    last: nameKey(null, n.last) ?? '',
+    first: nameKey(n.first, null) ?? '',
+  });
+  const f = keys(filing);
+  const p = keys(person);
+  return {
+    personId: '00000000-0000-7000-8000-000000000000',
+    sameOffice: flags.sameOffice,
+    sameJurisdiction: true,
+    nameSim: trigramSimilarity(f.full, p.full),
+    lastSim: trigramSimilarity(f.last, p.last),
+    firstSim: trigramSimilarity(f.first, p.first),
+    sameLast: f.last === p.last,
+    sameFirstInitial: f.first.charAt(0) === p.first.charAt(0),
+    nicknameHit: nicknameHit(filing.first, person.first, null, null, PROOF_NICKNAME_PAIRS),
+    suffixConflict: suffixConflict(filing.suffix, person.suffix),
+    middleConflict: middleConflict(filing.middle, person.middle),
+    aliasHit: flags.aliasHit,
+    partyMatch: flags.partyMatch,
+    notSamePerson: false,
+  };
+}
+
+function matcherRng(kind: 'decided' | 'rejected', index: number): () => number {
+  const multiplier = kind === 'decided' ? 0xc2b2ae35 : 0x27d4eb2f;
+  return mulberry32((MATCHER_PROOF.seed ^ Math.imul(index + 1, multiplier)) >>> 0);
+}
+
+type MatcherDraws = {
+  pattern: number;
+  first: number;
+  last: number;
+  hasMiddle: number;
+  initial: number;
+  detail: number;
+  label: number;
+  sameOffice: number;
+  aliasHit: number;
+  partyKnown: number;
+  partyMatch: number;
+};
+
+/** Always the same eleven draws in this order, so a row never depends on what another row used. */
+function matcherDraws(rng: () => number): MatcherDraws {
+  return {
+    pattern: rng(),
+    first: rng(),
+    last: rng(),
+    hasMiddle: rng(),
+    initial: rng(),
+    detail: rng(),
+    label: rng(),
+    sameOffice: rng(),
+    aliasHit: rng(),
+    partyKnown: rng(),
+    partyMatch: rng(),
+  };
+}
+
+function patternOf(u: number): (typeof MATCHER_PATTERNS)[number] {
+  let cumulative = 0;
+  for (const entry of MATCHER_PATTERNS) {
+    cumulative += entry.weight;
+    if (u < cumulative) {
+      return entry;
+    }
+  }
+  return patternNamed('unrelated');
+}
+
+function patternNamed(pattern: MatcherPattern): (typeof MATCHER_PATTERNS)[number] {
+  const entry = MATCHER_PATTERNS.find((p) => p.pattern === pattern);
+  if (entry === undefined) {
+    throw new RangeError('unknown pattern');
+  }
+  return entry;
+}
+
+/** The name without one of its inner letters. */
+function withoutLetter(name: string, u: number): string {
+  const at = 1 + Math.floor(u * (name.length - 2));
+  return name.slice(0, at) + name.slice(at + 1);
+}
+
+/** Another entry of the list than `value`, chosen by `u`. */
+function otherOf(list: readonly string[], value: string, u: number): string {
+  const step = 1 + Math.floor(u * (list.length - 1));
+  return list[(list.indexOf(value) + step) % list.length] ?? value;
+}
+
+function sameInitialOther(first: string, u: number): string {
+  const start = Math.floor(u * PROOF_FIRST_NAMES.length);
+  const scan = [...PROOF_FIRST_NAMES.slice(start), ...PROOF_FIRST_NAMES.slice(0, start)];
+  return (
+    scan.find((name) => name !== first && name.charAt(0) === first.charAt(0)) ??
+    otherOf(PROOF_FIRST_NAMES, first, u)
+  );
+}
+
+/** The filing's name of a pattern, made from the person's. */
+function filingParts(
+  pattern: MatcherPattern,
+  person: ProofNameParts,
+  draws: MatcherDraws,
+): ProofNameParts {
+  const u = draws.detail;
+  switch (pattern) {
+    case 'exact':
+      return { ...person };
+    case 'middle_added':
+      return { ...person, middle: pick(PROOF_INITIALS, draws.initial) };
+    case 'middle_conflict': {
+      const next = (Math.floor(draws.initial * PROOF_INITIALS.length) + 1) % PROOF_INITIALS.length;
+      return { ...person, middle: PROOF_INITIALS[next] ?? null };
+    }
+    case 'suffix_jr':
+      return { ...person, suffix: 'jr' };
+    case 'suffix_numbered':
+      return { ...person, suffix: 'iii' };
+    case 'typo_first':
+      return { ...person, first: withoutLetter(person.first, u) };
+    case 'typo_last':
+      return { ...person, last: withoutLetter(person.last, u) };
+    case 'nickname':
+      return { ...person, first: PROOF_NICKNAMES[person.first] ?? person.first };
+    case 'same_initial_other_first':
+      return { ...person, first: sameInitialOther(person.first, u) };
+    case 'other_first':
+      return { ...person, first: otherOf(PROOF_FIRST_NAMES, person.first, u) };
+    case 'other_last':
+      return { ...person, last: otherOf(PROOF_LAST_NAMES, person.last, u) };
+    case 'unrelated':
+      return {
+        ...person,
+        first: otherOf(PROOF_FIRST_NAMES, person.first, u),
+        last: otherOf(PROOF_LAST_NAMES, person.last, u),
+      };
+  }
+}
+
+const SUFFIX_TEXT = { jr: 'Jr.', iii: 'III' } as const;
+
+function proofRaw(filing: ProofNameParts): AllowedFilingRow {
+  const suffix = filing.suffix === null ? null : SUFFIX_TEXT[filing.suffix];
+  return AllowedFilingRowSchema.parse({
+    name: [filing.first, filing.middle, filing.last, suffix].filter((v) => v !== null).join(' '),
+    first_name: filing.first,
+    middle_name: filing.middle,
+    last_name: filing.last,
+    suffix,
+    office_text: 'Proof Office',
+    district_text: null,
+    jurisdiction_text: 'Proof County',
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: '2027-11-02',
+    source_url: PROOF_FILING_URL,
+  });
+}
+
+function proofNames(
+  pattern: MatcherPattern,
+  draws: MatcherDraws,
+): { filing: ProofNameParts; person: ProofNameParts } {
+  const initial = pick(PROOF_INITIALS, draws.initial);
+  const middle =
+    pattern === 'middle_added'
+      ? null
+      : pattern === 'middle_conflict' || draws.hasMiddle < 0.3
+        ? initial
+        : null;
+  const person: ProofNameParts = {
+    first: pick(pattern === 'nickname' ? PROOF_NICKNAMED : PROOF_FIRST_NAMES, draws.first),
+    middle,
+    last: pick(PROOF_LAST_NAMES, draws.last),
+    suffix: null,
+  };
+  return { filing: filingParts(pattern, person, draws), person };
+}
+
+/** Decided row `index`: the same row whatever the number of rows of the run. */
+export function proofDecisionRow(index: number): ProofDecisionRow {
+  const draws = matcherDraws(matcherRng('decided', index));
+  const { pattern, matched: chance } = patternOf(draws.pattern);
+  const { filing, person } = proofNames(pattern, draws);
+  const matched = draws.label < chance;
+  const candidate = proofCandidate(filing, person, {
+    sameOffice: draws.sameOffice < (matched ? 0.8 : 0.4),
+    aliasHit: draws.aliasHit < (matched ? 0.12 : 0.01),
+    partyMatch: draws.partyKnown < 0.3 ? null : draws.partyMatch < (matched ? 0.9 : 0.5),
+  });
+  return {
+    filingKey: `proof:matcher:${fourDigits(index)}`,
+    pattern,
+    resolution: matched ? 'matched' : 'created',
+    raw: proofRaw(filing),
+    features: matchFeatures(candidate),
+  };
+}
+
+/** Rejected row `index`: a rejection stores no features (E-ADM-56). */
+export function proofRejectedRow(index: number): ProofDecisionRow {
+  const { filing } = proofNames('unrelated', matcherDraws(matcherRng('rejected', index)));
+  return {
+    filingKey: `proof:matcher-rejected:${String(index).padStart(2, '0')}`,
+    pattern: 'unrelated',
+    resolution: 'rejected',
+    raw: proofRaw(filing),
+    features: null,
+  };
+}
+
+/** What the gate report shows for that many admin decisions (TEST-ml-gates). */
+export function expectedMatcherGate(decisions: number): { decisions: number; passes: 0 | 1 } {
+  return { decisions, passes: decisions >= MATCHER_GATE_DECISIONS ? 1 : 0 };
+}
+
+export type ReplayPair = {
+  row: number;
+  filing: string;
+  people: readonly string[];
+  setup: 'same_office' | 'other_office' | 'split' | 'empty';
+  expected: 'match' | 'queue' | 'new';
+};
+/** The 24 name pairs of L-filing-match-decision, with the decision the launch rules give. */
+export const REPLAY_PAIRS: readonly ReplayPair[] = (
+  [
+    ['Smith, John', ['John Smith'], 'same_office', 'match'],
+    ['John A. Smith', ['John Smith'], 'same_office', 'match'],
+    ['John Smith Jr.', ['John Smith'], 'same_office', 'match'],
+    ['John Smith III', ['John Smith'], 'same_office', 'queue'],
+    ['Mary Jo Kopechne', ['Mary Kopechne'], 'same_office', 'match'],
+    ['Anne Lee', ['Ann Lee'], 'same_office', 'queue'],
+    ['Garcia Lopez, Maria', ['Maria Garcia'], 'same_office', 'queue'],
+    ['Chris Rodriguez', ['Christopher Rodriguez'], 'same_office', 'queue'],
+    ['John Allen Smith', ['John Smith'], 'same_office', 'match'],
+    ['James Milner', ['James Miller'], 'same_office', 'queue'],
+    ['Jon Smith', ['John Smith'], 'same_office', 'queue'],
+    ['John Smyth', ['John Smith'], 'same_office', 'new'],
+    ['Joan Smith', ['John Smith'], 'same_office', 'queue'],
+    ['Michelle Johnson', ['Michael Johnson'], 'same_office', 'queue'],
+    ['Michelle Johnson', ['Michael Johnson'], 'other_office', 'new'],
+    ['Jose Hernandez', ['José Hernández'], 'same_office', 'match'],
+    ['Bill Johnson', ['William Johnson'], 'same_office', 'queue'],
+    ['Kate OBrien', ["Katherine O'Brien"], 'same_office', 'queue'],
+    ['Bob Smith', ['Robert Smith'], 'same_office', 'queue'],
+    ['John Smith', ['John Smith'], 'other_office', 'queue'],
+    ['John Smith', ['John Smith'], 'split', 'new'],
+    ['John Smith', ['John Smith', 'John Smith'], 'same_office', 'queue'],
+    ['Smith, John Sr.', ['John Smith Jr.'], 'same_office', 'queue'],
+    ['Pat Doe', [], 'empty', 'new'],
+  ] as const
+).map(([filing, people, setup, expected], index) => ({
+  row: index + 1,
+  filing,
+  people,
+  setup,
+  expected,
+}));
+/** The pairs whose first names are a nickname pair: they never auto-match (D-635). */
+const REPLAY_NICKNAME_ROWS: readonly number[] = [8, 17, 18, 19];
+/** The pair an earlier split tells apart. */
+const REPLAY_SPLIT_ROW = 21;
+
+export type ReplayOutcome = {
+  decision: 'match' | 'queue' | 'new';
+  personId: string | null;
+  confidence: number | null;
+  suggested: readonly { personId: string; score: number; reasons: readonly string[] }[];
+};
+
+/** The first field the two outcomes differ in, or null; numbers are equal within `tolerance`. */
+export function compareOutcome(
+  expected: ReplayOutcome,
+  actual: ReplayOutcome,
+  tolerance: number,
+): string | null {
+  const close = (a: number | null, b: number | null): boolean =>
+    a === null || b === null ? a === b : Math.abs(a - b) <= tolerance;
+  if (expected.decision !== actual.decision) {
+    return 'decision';
+  }
+  if (expected.personId !== actual.personId) {
+    return 'personId';
+  }
+  if (!close(expected.confidence, actual.confidence)) {
+    return 'confidence';
+  }
+  if (expected.suggested.length !== actual.suggested.length) {
+    return 'suggested.length';
+  }
+  for (const [index, a] of expected.suggested.entries()) {
+    const b = actual.suggested[index];
+    if (a.personId !== b?.personId) {
+      return 'personId';
+    }
+    if (!isDeepStrictEqual([...a.reasons], [...b.reasons])) {
+      return 'reasons';
+    }
+    if (!close(a.score, b.score)) {
+      return 'score';
+    }
+  }
+  return null;
+}
+
+function outcomeOfDecision(d: MatchDecision): ReplayOutcome {
+  switch (d.decision) {
+    case 'match':
+      return {
+        decision: 'match',
+        personId: d.personId,
+        confidence: d.confidence,
+        suggested: [],
+      };
+    case 'queue':
+      return { decision: 'queue', personId: null, confidence: null, suggested: d.suggested };
+    case 'new':
+      return { decision: 'new', personId: null, confidence: null, suggested: [] };
+  }
+}
+
+export type ReplayPerson = {
+  id: string;
+  sourceKey: string;
+  slug: string;
+  name: string;
+  firstName: string | null;
+  middleName: string | null;
+  lastName: string | null;
+  suffix: Suffix | null;
+};
+export type ReplayOffice = { id: string; sourceKey: string; slug: string; title: string };
+export type ReplayWorldRow = {
+  row: number;
+  jurisdiction: { id: string; sourceKey: string; name: string };
+  district: { id: string; sourceKey: string; name: string };
+  officeA: ReplayOffice;
+  officeB: ReplayOffice | null;
+  election: { id: string; sourceKey: string; electionDate: string };
+  people: readonly ReplayPerson[];
+  holders: readonly {
+    id: string;
+    sourceKey: string;
+    officeId: string;
+    personId: string;
+    seatLabel: string | null;
+  }[];
+  split: {
+    fromPersonId: string;
+    toPersonId: string;
+    moved: {
+      candidacy_ids: string[];
+      officeholder_ids: string[];
+      aliases: string[];
+      follower_ids: string[];
+      tag_post_ids: string[];
+      claim_id: null;
+    };
+  } | null;
+};
+
+/** One jurisdiction per name pair, so no pair's pool sees another's people; a phase has its own world. */
+export function planReplayWorld(
+  phase: ReplayPhase,
+  electionDate: string,
+): readonly ReplayWorldRow[] {
+  const title = phase === 'model' ? 'Model' : 'Rules';
+  return REPLAY_PAIRS.map((pair): ReplayWorldRow => {
+    const k = String(pair.row);
+    const key = `proof:matcher-replay:${phase}:${k}`;
+    const slug = `proof-matcher-${phase}-${k}`;
+    const office = (letter: 'a' | 'b'): ReplayOffice => ({
+      id: civicId('offices', `${key}:office-${letter}`),
+      sourceKey: `${key}:office-${letter}`,
+      slug: `${slug}-${letter}`,
+      title: `Proof Office ${title} ${k}${letter === 'b' ? ' B' : ''}`,
+    });
+    const officeA = office('a');
+    const officeB = pair.setup === 'other_office' ? office('b') : null;
+    const names = pair.setup === 'split' ? [...pair.people, ...pair.people] : pair.people;
+    const people = names.map((name, index): ReplayPerson => {
+      const n = String(index + 1);
+      const parts = parseName(name, 'first_last');
+      return {
+        id: civicId('people', `${key}:person-${n}`),
+        sourceKey: `${key}:person-${n}`,
+        slug: `${slug}-person-${n}`,
+        name,
+        firstName: parts.first,
+        middleName: parts.middle,
+        lastName: parts.last,
+        suffix: parts.suffix,
+      };
+    });
+    const holding = pair.setup === 'split' ? people.slice(0, 1) : people;
+    const [from, to] = people;
+    return {
+      row: pair.row,
+      jurisdiction: {
+        id: civicId('jurisdictions', `${key}:jurisdiction`),
+        sourceKey: `${key}:jurisdiction`,
+        name: `Proof Matcher ${title} ${k}`,
+      },
+      district: {
+        id: civicId('districts', `${key}:district`),
+        sourceKey: `${key}:district`,
+        name: `Proof District ${title} ${k}`,
+      },
+      officeA,
+      officeB,
+      election: {
+        id: civicId('elections', `${key}:election`),
+        sourceKey: `${key}:election`,
+        electionDate,
+      },
+      people,
+      holders: holding.map((person, index) => {
+        const n = String(index + 1);
+        return {
+          id: civicId('officeholders', `${key}:holder-${n}`),
+          sourceKey: `${key}:holder-${n}`,
+          officeId: (officeB ?? officeA).id,
+          personId: person.id,
+          seatLabel: holding.length > 1 ? n : null,
+        };
+      }),
+      split:
+        pair.setup === 'split' && from !== undefined && to !== undefined
+          ? {
+              fromPersonId: from.id,
+              toPersonId: to.id,
+              moved: {
+                candidacy_ids: [],
+                officeholder_ids: [],
+                aliases: [normaliseRawName(pair.filing)],
+                follower_ids: [],
+                tag_post_ids: [],
+                claim_id: null,
+              },
+            }
+          : null,
+    };
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
 // The side effects: the database, the bucket, the queue and the API.
 
 let currentStep = 'args';
@@ -1373,8 +2014,8 @@ type Pool = ReturnType<typeof createPool>;
 const connectClient = (pool: Pool) => pool.connect();
 type Client = Awaited<ReturnType<typeof connectClient>>;
 
-function openPool(p: ProofEnv): Pool {
-  return createPool(p.databaseUrl, { max: 2, applicationName: 'ml-proof-data' });
+function openPool(p: ProofEnv, max = 2): Pool {
+  return createPool(p.databaseUrl, { max, applicationName: 'ml-proof-data' });
 }
 
 async function inTransaction<T>(pool: Pool, body: (client: Client) => Promise<T>): Promise<T> {
@@ -1705,7 +2346,8 @@ function exportIdOf(pointer: unknown): string | null {
   return typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id) ? id : null;
 }
 
-async function runExport(p: ProofEnv): Promise<void> {
+/** Runs J-ml.export once, prints its files and answers the new pointer. */
+async function runExport(p: ProofEnv): Promise<unknown> {
   currentStep = 'export';
   const store = dataStore(p);
   const before = exportIdOf(await readPointer(store));
@@ -1744,7 +2386,7 @@ async function runExport(p: ProofEnv): Promise<void> {
           emit('export_file', { name, rows, bytes });
         }
       }
-      return;
+      return pointer;
     }
     if (Date.now() - started >= EXPORT_WAIT_MS) {
       throw new ProofFailure({ step: 'export', reason: 'timeout' });
@@ -1831,6 +2473,16 @@ async function runParity(
   }
 }
 
+function linearChecksHold(report: LinearParityReport): boolean {
+  return (
+    report.validate === null &&
+    report.maxRawDiff <= PARITY_TOLERANCE &&
+    report.maxPredictionDiff <= PARITY_TOLERANCE &&
+    report.rows === PARITY_ROWS &&
+    report.bytes < MODEL_MAX_BYTES
+  );
+}
+
 /** Prints the linear-v1 parity line (L-model-parity) and answers whether every check holds. */
 function linearParityPasses(
   name: string,
@@ -1842,6 +2494,26 @@ function linearParityPasses(
 ): boolean {
   const report = linearParityReport(model, metrics, parity, expected);
   const m = parseJsonOrUndefined(metrics);
+  if (name === MATCHER_MODEL_NAME) {
+    emit('parity', {
+      name,
+      version,
+      format: 'linear-v1',
+      bytes: report.bytes,
+      features: report.features,
+      rows: report.rows,
+      max_raw_diff: report.maxRawDiff,
+      max_prediction_diff: report.maxPredictionDiff,
+      validate: report.validate ?? 'ok',
+      rows_train: numberAt(m, ['rows', 'train']),
+      rows_valid: numberAt(m, ['rows', 'valid']),
+      valid_logloss: numberAt(m, ['eval', 'valid_logloss']),
+      valid_auc: numberAt(m, ['eval', 'valid_auc']),
+      decisions: numberAt(m, ['gate', 'decisions']),
+      decisions_gate: recordOf(recordOf(m)?.gate)?.decisions_gate === true,
+    });
+    return linearChecksHold(report) && report.features === MATCHER_FEATURES.length;
+  }
   const clampedValue = recordOf(recordOf(m)?.gate)?.clamped;
   const clamped = Array.isArray(clampedValue)
     ? clampedValue.filter((v): v is string => typeof v === 'string' && MODEL_NAME_PATTERN.test(v))
@@ -1863,11 +2535,7 @@ function linearParityPasses(
     clamped: clamped.length === 0 ? 'none' : clamped.join(','),
   });
   return (
-    report.validate === null &&
-    report.maxRawDiff <= PARITY_TOLERANCE &&
-    report.maxPredictionDiff <= PARITY_TOLERANCE &&
-    report.rows === PARITY_ROWS &&
-    report.bytes < MODEL_MAX_BYTES &&
+    linearChecksHold(report) &&
     (name !== EASE_CALIBRATION || report.features === EASE_WEIGHT_KEYS.length)
   );
 }
@@ -2839,6 +3507,662 @@ async function runEaseCheck(
 }
 
 // ---------------------------------------------------------------------------------------------
+// The filing matcher proof: the database, the export and the match.
+
+const PROOF_DECISIONS_LIKE = 'proof:matcher%';
+const PROOF_DECIDED_LIKE = 'proof:matcher:%';
+const PROOF_FILING_SOURCE = 'proof-matcher';
+const MATCHER_FILE = 'matcher.ndjson.gz'; // J-ml.export
+const MINUTE_MS = 60_000;
+
+/** The rows' columns as one array parameter each. */
+function columnsOf(rows: readonly (readonly unknown[])[], count: number): unknown[][] {
+  return Array.from({ length: count }, (_, c) => rows.map((row) => row[c]));
+}
+
+const INSERT_DECISIONS = `insert into unmatched_filings (id, filing_key, kind, source, state, raw, reason, suggested,
+                               features, resolution, office_id, person_id, decided_by, resolved_at, created_at)
+select x.id, x.filing_key, 'filing', 'proof-matcher', 'ZZ', x.raw::jsonb, 'queue', null, x.features::jsonb,
+       x.resolution, null, null, $7::uuid, x.resolved_at, x.resolved_at - interval '1 day'
+from unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::text[], $6::timestamptz[])
+  as x(id, filing_key, raw, features, resolution, resolved_at)
+on conflict (filing_key) do nothing`;
+
+async function insertDecisions(
+  pool: Pool,
+  adminId: string,
+  rows: readonly { row: ProofDecisionRow; resolvedAt: Date }[],
+): Promise<void> {
+  if (rows.length === 0) {
+    return;
+  }
+  const values = rows.map(({ row, resolvedAt }) => [
+    civicId('unmatched_filings', row.filingKey),
+    row.filingKey,
+    JSON.stringify(row.raw),
+    row.features === null ? null : JSON.stringify(row.features),
+    row.resolution,
+    resolvedAt.toISOString(),
+  ]);
+  const inserted = await inTransaction(pool, (client) =>
+    client.query(INSERT_DECISIONS, [...columnsOf(values, 6), adminId]),
+  );
+  if (inserted.rowCount !== rows.length) {
+    throw new ProofFailure({ step: 'matcher', reason: 'rows_missing' });
+  }
+}
+
+function decidedRows(
+  from: number,
+  to: number,
+  now: Date,
+): { row: ProofDecisionRow; resolvedAt: Date }[] {
+  return Array.from({ length: Math.max(0, to - from) }, (_, offset) => {
+    const index = from + offset;
+    return {
+      row: proofDecisionRow(index),
+      resolvedAt: new Date(now.getTime() - (1000 - index) * MINUTE_MS),
+    };
+  });
+}
+
+function expectMatcherGate(decisions: number): void {
+  const expected = expectedMatcherGate(decisions);
+  emit('expect', {
+    key: 'gate_filing_matcher',
+    row: MATCHER_MODEL_NAME,
+    decisions: expected.decisions,
+    decisions_needed: MATCHER_GATE_DECISIONS,
+    passes: expected.passes,
+  });
+}
+
+/** The gate counts every decided filing, so only this script's rows may be decided on the stack. */
+async function assertOnlyProofDecisions(pool: Pool): Promise<void> {
+  const result = await pool.query(
+    `select count(*)::int as n from unmatched_filings
+     where resolved_at is not null and filing_key not like $1`,
+    [PROOF_DECISIONS_LIKE],
+  );
+  if (countOf(result.rows, 'n') !== 0) {
+    throw new ProofFailure({ step: 'matcher', reason: 'stack_not_fresh' });
+  }
+}
+
+/** The seed admin's id: the synthetic decisions are recorded as its decisions. No sign-in. */
+async function seedAdminId(pool: Pool): Promise<string> {
+  const found = await pool.query<{ id: string }>(`select id from users where email = $1`, [
+    'admin@example.test',
+  ]);
+  const admin = found.rows[0];
+  if (admin === undefined) {
+    throw new ProofFailure({ step: 'matcher', reason: 'no_admin' });
+  }
+  return admin.id;
+}
+
+function exportedRows(pointer: unknown, file: string): number | null {
+  const files = recordOf(pointer)?.files;
+  for (const entry of Array.isArray(files) ? files : []) {
+    const record = recordOf(entry);
+    if (record?.name === file && typeof record.rows === 'number') {
+      return record.rows;
+    }
+  }
+  return null;
+}
+
+async function runMatcher(
+  args: Extract<ProofDataArgs, { mode: 'matcher' }>,
+  p: ProofEnv,
+): Promise<void> {
+  const n = args.decisions;
+  const firstEnd = Math.min(n, MATCHER_PROOF.firstReading);
+  const pool = openPool(p);
+  try {
+    await assertOnlyProofDecisions(pool);
+    if (args.part === 'one') {
+      const cleared = await pool.query('delete from unmatched_filings where filing_key like $1', [
+        PROOF_DECISIONS_LIKE,
+      ]);
+      emit('matcher_cleared', { rows: cleared.rowCount ?? 0 });
+      const adminId = await seedAdminId(pool);
+      const now = new Date();
+      await insertDecisions(pool, adminId, [
+        ...decidedRows(0, firstEnd, now),
+        ...Array.from({ length: MATCHER_PROOF.rejected }, (_, r) => ({
+          row: proofRejectedRow(r),
+          resolvedAt: new Date(now.getTime() - (2000 - r) * MINUTE_MS),
+        })),
+      ]);
+      expectMatcherGate(firstEnd);
+      return;
+    }
+    const written = await pool.query(
+      'select count(*)::int as n from unmatched_filings where filing_key like $1',
+      [PROOF_DECIDED_LIKE],
+    );
+    if (countOf(written.rows, 'n') !== firstEnd) {
+      throw new ProofFailure({ step: 'matcher', reason: 'part_one_missing' });
+    }
+    const adminId = await seedAdminId(pool);
+    await insertDecisions(pool, adminId, decidedRows(firstEnd, n, new Date()));
+    expectMatcherGate(n);
+  } finally {
+    await pool.end();
+  }
+  const rows = exportedRows(await runExport(p), MATCHER_FILE);
+  currentStep = args.mode;
+  const expected = n + MATCHER_PROOF.rejected;
+  if (rows !== expected) {
+    throw new ProofFailure({
+      step: 'matcher',
+      reason: 'export_rows',
+      matcher_rows: rows,
+      expected,
+    });
+  }
+  emit('matcher_export', { matcher_rows: rows, expected });
+  const decided = Array.from({ length: n }, (_, index) => proofDecisionRow(index));
+  emit('matcher_data', {
+    decisions: n,
+    matched: decided.filter((row) => row.resolution === 'matched').length,
+    created: decided.filter((row) => row.resolution === 'created').length,
+    rejected: MATCHER_PROOF.rejected,
+    patterns: new Set(decided.map((row) => row.pattern)).size,
+  });
+}
+
+const REPLAY_ELECTION_DAYS = 120; // the Election factory's distance (TEST-harness-factories)
+const REPLAY_TOLERANCE = 1e-12;
+const CIVIC_LOCK_KEY = 7310004; // the civic lock the bundle and score jobs share
+const CIVIC_LOCK_TRIES = 30;
+const CIVIC_LOCK_WAIT_MS = 10_000;
+
+/** The replay world's rows; every column not named keeps its default, geometry included. */
+async function insertReplayWorld(pool: Pool, plan: readonly ReplayWorldRow[]): Promise<void> {
+  const offices = plan.flatMap((w) =>
+    (w.officeB === null ? [w.officeA] : [w.officeA, w.officeB]).map((o) => [
+      o.id,
+      o.sourceKey,
+      o.slug,
+      o.title,
+      w.jurisdiction.id,
+      w.district.id,
+    ]),
+  );
+  const people = plan.flatMap((w) =>
+    w.people.map((person) => [
+      person.id,
+      person.sourceKey,
+      person.slug,
+      person.name,
+      person.firstName,
+      person.middleName,
+      person.lastName,
+      person.suffix,
+    ]),
+  );
+  const holders = plan.flatMap((w) =>
+    w.holders.map((h) => [h.id, h.sourceKey, h.officeId, h.personId, h.seatLabel]),
+  );
+  const splits = plan.flatMap((w) =>
+    w.split === null
+      ? []
+      : [[newId(), w.split.fromPersonId, w.split.toPersonId, JSON.stringify(w.split.moved)]],
+  );
+  await inTransaction(pool, async (client) => {
+    await client.query(
+      `insert into jurisdictions (id, source_key, name, kind, state)
+       select x.id, x.source_key, x.name, 'county', 'ZZ'
+       from unnest($1::uuid[], $2::text[], $3::text[]) as x(id, source_key, name)`,
+      columnsOf(
+        plan.map((w) => [w.jurisdiction.id, w.jurisdiction.sourceKey, w.jurisdiction.name]),
+        3,
+      ),
+    );
+    await client.query(
+      `insert into districts (id, source_key, name, jurisdiction_id, level, geometry_quality)
+       select x.id, x.source_key, x.name, x.jurisdiction_id, 'county', 'parent_fallback'
+       from unnest($1::uuid[], $2::text[], $3::text[], $4::uuid[])
+         as x(id, source_key, name, jurisdiction_id)`,
+      columnsOf(
+        plan.map((w) => [w.district.id, w.district.sourceKey, w.district.name, w.jurisdiction.id]),
+        4,
+      ),
+    );
+    await client.query(
+      `insert into offices (id, source_key, slug, title, jurisdiction_id, district_id, office_type_id, state)
+       select x.id, x.source_key, x.slug, x.title, x.jurisdiction_id, x.district_id,
+              (select id from office_types order by id limit 1), 'ZZ'
+       from unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::uuid[], $6::uuid[])
+         as x(id, source_key, slug, title, jurisdiction_id, district_id)`,
+      columnsOf(offices, 6),
+    );
+    await client.query(
+      `insert into elections (id, source_key, office_id, election_date, kind, party, turnout_class)
+       select x.id, x.source_key, x.office_id, x.election_date, 'general', null, 'standalone_local'
+       from unnest($1::uuid[], $2::text[], $3::uuid[], $4::date[])
+         as x(id, source_key, office_id, election_date)`,
+      columnsOf(
+        plan.map((w) => [
+          w.election.id,
+          w.election.sourceKey,
+          w.officeA.id,
+          w.election.electionDate,
+        ]),
+        4,
+      ),
+    );
+    await client.query(
+      `insert into people (id, source_key, slug, name, first_name, middle_name, last_name, suffix)
+       select x.id, x.source_key, x.slug, x.name, x.first_name, x.middle_name, x.last_name, x.suffix
+       from unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[])
+         as x(id, source_key, slug, name, first_name, middle_name, last_name, suffix)`,
+      columnsOf(people, 8),
+    );
+    await client.query(
+      `insert into officeholders (id, source_key, office_id, person_id, seat_label)
+       select x.id, x.source_key, x.office_id, x.person_id, x.seat_label
+       from unnest($1::uuid[], $2::text[], $3::uuid[], $4::uuid[], $5::text[])
+         as x(id, source_key, office_id, person_id, seat_label)`,
+      columnsOf(holders, 5),
+    );
+    await client.query(
+      `insert into person_merges (id, kind, from_person_id, to_person_id, moved, admin_id)
+       select x.id, 'split', x.from_person_id, x.to_person_id, x.moved::jsonb, null
+       from unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::text[])
+         as x(id, from_person_id, to_person_id, moved)`,
+      columnsOf(splits, 4),
+    );
+  });
+}
+
+type ReplayFiling = { row: number; world: ReplayWorldRow; pair: ReplayPair; filing: BFiling };
+
+function replayFilings(plan: readonly ReplayWorldRow[]): ReplayFiling[] {
+  return plan.map((world, index) => {
+    const pair = REPLAY_PAIRS[index];
+    if (pair?.row !== world.row) {
+      throw new ProofFailure({ step: 'replay', reason: 'bad_plan' });
+    }
+    const parts = parseName(pair.filing, pair.filing.includes(',') ? 'last_first' : 'first_last');
+    const key = filingKey({
+      state: 'ZZ',
+      source: PROOF_FILING_SOURCE,
+      electionDate: world.election.electionDate,
+      officeText: world.officeA.title,
+      rawName: pair.filing,
+    });
+    const filing = BFilingSchema.parse({
+      source_key: key,
+      filing_key: key,
+      source: PROOF_FILING_SOURCE,
+      state: 'ZZ',
+      election_kind: 'general',
+      office_hint: world.officeA.slug,
+      raw: {
+        name: pair.filing,
+        first_name: parts.first,
+        middle_name: parts.middle,
+        last_name: parts.last,
+        suffix: parts.suffix,
+        office_text: world.officeA.title,
+        district_text: null,
+        jurisdiction_text: world.jurisdiction.name,
+        party: null,
+        filed_on: null,
+        status: 'filed',
+        election_date: world.election.electionDate,
+        source_url: PROOF_FILING_URL,
+      },
+    });
+    return { row: world.row, world, pair, filing };
+  });
+}
+
+type DryRun = {
+  outcome: ReplayOutcome;
+  candidates: { personId: string; nameSim: number; probability: number | null }[];
+};
+
+/** What decideFilingMatch gives for each filing over the same pool the match will read. */
+async function replayDryRun(
+  pool: Pool,
+  filings: readonly ReplayFiling[],
+  model: LinearModelFile | null,
+): Promise<DryRun[]> {
+  return createDb(pool).transaction(
+    async (tx) => {
+      const pairs = await loadNicknamePairs(tx);
+      const runs: DryRun[] = [];
+      for (const { world, filing } of filings) {
+        const name = await filingNameFromRaw(tx, filing.raw);
+        const candidates = await poolCandidates(tx, { officeId: world.officeA.id, name, pairs });
+        runs.push({
+          outcome: outcomeOfDecision(decideFilingMatch(candidates, model)),
+          candidates: candidates.map((c) => ({
+            personId: c.personId,
+            nameSim: c.nameSim,
+            probability: model === null ? null : matcherProbability(model, c),
+          })),
+        });
+      }
+      return runs;
+    },
+    { accessMode: 'read only' },
+  );
+}
+
+/** One loaded filings bundle, its rows staged as the loader stages them. */
+async function insertReplayBundle(pool: Pool, filings: readonly ReplayFiling[]): Promise<string> {
+  const bundleId = newId();
+  const version = `${new Date()
+    .toISOString()
+    .replace(/\.[0-9]{3}Z$/, 'Z')
+    .replace(/[-:]/g, '')}-filings`;
+  const staged: unknown[][] = filings.map(({ filing }, line) => [
+    'filings',
+    line,
+    civicId('candidacies', filing.filing_key),
+    filing.source_key,
+    JSON.stringify(filing),
+  ]);
+  // A `none` snapshot: a missing row can never be read as a withdrawal (D-328).
+  staged.push([
+    'filing_sources',
+    0,
+    null,
+    `${PROOF_FILING_SOURCE}|ZZ`,
+    JSON.stringify({
+      source: PROOF_FILING_SOURCE,
+      state: 'ZZ',
+      snapshot: 'none',
+      fetched_at: null,
+      rows: filings.length,
+    }),
+  ]);
+  await inTransaction(pool, async (client) => {
+    await client.query(
+      `insert into data_bundles (id, version, kind, status, stats, loaded_at)
+       values ($1, $2, 'filings', 'loaded', '{}'::jsonb, now())`,
+      [bundleId, version],
+    );
+    await client.query(
+      `insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+       select $6::uuid, x.file, x.line, x.id, x.source_key, x.data::jsonb
+       from unnest($1::text[], $2::int[], $3::uuid[], $4::text[], $5::text[])
+         as x(file, line, id, source_key, data)`,
+      [...columnsOf(staged, 5), bundleId],
+    );
+  });
+  return bundleId;
+}
+
+/** Runs `body` holding the civic lock on a connection of its own, as J-filings.match holds it. */
+async function withCivicLock<T>(pool: Pool, body: () => Promise<T>): Promise<T> {
+  const client = await connectClient(pool);
+  try {
+    for (let attempt = 1; ; attempt += 1) {
+      const answer = await client.query<{ locked: boolean }>(
+        'select pg_try_advisory_lock($1) as locked',
+        [CIVIC_LOCK_KEY],
+      );
+      if (answer.rows[0]?.locked === true) {
+        break;
+      }
+      if (attempt >= CIVIC_LOCK_TRIES) {
+        throw new ProofFailure({ step: 'replay', reason: 'civic_lock_busy' });
+      }
+      await delay(CIVIC_LOCK_WAIT_MS);
+    }
+    try {
+      return await body();
+    } finally {
+      await client.query('select pg_advisory_unlock($1)', [CIVIC_LOCK_KEY]);
+    }
+  } finally {
+    client.release();
+  }
+}
+
+/** What the match wrote for each filing, by its key. */
+async function replayOutcomes(
+  pool: Pool,
+  filings: readonly ReplayFiling[],
+): Promise<ReplayOutcome[]> {
+  const keys = filings.map(({ filing }) => filing.filing_key);
+  const queued = await pool.query<{
+    filing_key: string;
+    reason: string | null;
+    suggested: unknown;
+  }>(
+    'select filing_key, reason, suggested from unmatched_filings where filing_key = any($1::text[])',
+    [keys],
+  );
+  const attached = await pool.query<{
+    filing_key: string;
+    person_id: string;
+    person_key: string;
+    match_confidence: string | number | null;
+  }>(
+    `select f.filing_key, c.person_id, p.source_key as person_key, c.match_confidence
+     from candidacy_filings f
+     join candidacies c on c.id = f.candidacy_id
+     join people p on p.id = c.person_id
+     where f.filing_key = any($1::text[])`,
+    [keys],
+  );
+  const queueOf = new Map(queued.rows.map((row) => [row.filing_key, row]));
+  const attachedOf = new Map(attached.rows.map((row) => [row.filing_key, row]));
+  return filings.map(({ row, filing }): ReplayOutcome => {
+    const open = queueOf.get(filing.filing_key);
+    if (open !== undefined) {
+      if (open.reason !== 'queue') {
+        throw new ProofFailure({ step: 'replay', reason: 'not_decided', row });
+      }
+      const entries: unknown[] = Array.isArray(open.suggested) ? open.suggested : [];
+      return {
+        decision: 'queue',
+        personId: null,
+        confidence: null,
+        suggested: entries.map((entry) => {
+          const value = recordOf(entry);
+          const reasons: unknown[] = Array.isArray(value?.reasons) ? value.reasons : [];
+          return {
+            personId: String(value?.person_id),
+            score: Number(value?.score),
+            reasons: reasons.map(String),
+          };
+        }),
+      };
+    }
+    const made = attachedOf.get(filing.filing_key);
+    if (made === undefined) {
+      throw new ProofFailure({ step: 'replay', reason: 'outcome_missing', row });
+    }
+    return made.person_key === `filing:${filing.filing_key}`
+      ? { decision: 'new', personId: null, confidence: null, suggested: [] }
+      : {
+          decision: 'match',
+          personId: made.person_id,
+          confidence: made.match_confidence === null ? null : Number(made.match_confidence),
+          suggested: [],
+        };
+  });
+}
+
+type ReplayPhaseState = {
+  bundleId: string;
+  matcher: { status: string; version: string | null };
+  rows: {
+    row: number;
+    officeId: string;
+    personIds: string[];
+    outcome: ReplayOutcome;
+    candidates: DryRun['candidates'];
+  }[];
+};
+/** Ids and figures only, never a name or a filing key. */
+type ReplayState = {
+  format: 'matcher-replay-state-v1';
+  phases: Partial<Record<ReplayPhase, ReplayPhaseState>>;
+};
+
+function readReplayState(path: string): ReplayState {
+  if (!existsSync(path)) {
+    return { format: 'matcher-replay-state-v1', phases: {} };
+  }
+  const value = recordOf(parseJsonOrUndefined(readFileSync(path, 'utf8')));
+  if (value?.format !== 'matcher-replay-state-v1' || recordOf(value.phases) === null) {
+    throw new ProofFailure({ step: 'replay', reason: 'state_invalid' });
+  }
+  return value as ReplayState;
+}
+
+function reasonsOf(outcome: ReplayOutcome): string {
+  const reasons = [...new Set(outcome.suggested.flatMap((s) => s.reasons))];
+  return reasons.length === 0 ? 'none' : reasons.join('+');
+}
+
+async function runMatcherReplay(
+  args: Extract<ProofDataArgs, { mode: 'matcher-replay' }>,
+  p: ProofEnv,
+): Promise<void> {
+  const { phase } = args;
+  currentStep = 'replay';
+  const state = readReplayState(args.statePath);
+  // One connection holds the civic lock while the match uses the others.
+  const pool = openPool(p, 4);
+  try {
+    const db = createDb(pool);
+    const active = await readActiveMatcher(db);
+    if (active.status === 'unusable') {
+      throw new ProofFailure({ step: 'replay', reason: 'matcher_unusable' });
+    }
+    if (phase === 'model' && active.status !== 'active') {
+      throw new ProofFailure({ step: 'replay', reason: 'matcher_not_active' });
+    }
+    if (phase === 'rules' && active.status !== 'none') {
+      throw new ProofFailure({ step: 'replay', reason: 'matcher_still_active' });
+    }
+    const model = active.status === 'active' ? active.model : null;
+    const version = active.status === 'active' ? active.version : null;
+    const earlier = await pool.query('select count(*)::int as n from offices where slug like $1', [
+      `proof-matcher-${phase}-%`,
+    ]);
+    if (countOf(earlier.rows, 'n') > 0) {
+      throw new ProofFailure({ step: 'replay', reason: 'phase_done' });
+    }
+    const pairs = [...PROOF_NICKNAME_PAIRS].map((pair) => pair.split('|'));
+    await pool.query(
+      `insert into given_name_aliases (canonical, alias, source)
+       select x.canonical, x.alias, 'admin' from unnest($1::text[], $2::text[]) as x(canonical, alias)
+       on conflict do nothing`,
+      columnsOf(pairs, 2),
+    );
+    const electionDate = addDays(new Date().toISOString().slice(0, 10), REPLAY_ELECTION_DAYS);
+    const plan = planReplayWorld(phase, electionDate);
+    await insertReplayWorld(pool, plan);
+    const filings = replayFilings(plan);
+    const expected = await replayDryRun(pool, filings, model);
+
+    const bundleId = await insertReplayBundle(pool, filings);
+    const notices: string[] = [];
+    // Records the notice kinds the match would send; nothing reaches the queue.
+    const enqueue: Enqueue = (_name, payload) => {
+      const event = recordOf(payload)?.event;
+      notices.push(typeof event === 'string' ? event : 'other');
+      return Promise.resolve(null);
+    };
+    const result = await withCivicLock(pool, () =>
+      matchFilings(db, bundleId, { approved: true, now: new Date(), enqueue }),
+    );
+    const outcomes = await replayOutcomes(pool, filings);
+
+    const wanted = phase === 'model' ? 'active' : 'none';
+    if (result.matcher.status !== wanted || result.matcher.version !== version) {
+      throw new ProofFailure({ step: 'replay', reason: 'matcher_mismatch' });
+    }
+    const rows: ReplayPhaseState['rows'] = [];
+    for (const [index, { row, world, pair }] of filings.entries()) {
+      const dry = expected[index];
+      const actual = outcomes[index];
+      if (dry === undefined || actual === undefined) {
+        throw new ProofFailure({ step: 'replay', reason: 'outcome_missing', row });
+      }
+      const field = compareOutcome(dry.outcome, actual, REPLAY_TOLERANCE);
+      if (field !== null) {
+        throw new ProofFailure({ step: 'replay', reason: 'outcome_mismatch', row, field });
+      }
+      if (phase === 'rules' && actual.decision !== pair.expected) {
+        throw new ProofFailure({ step: 'replay', reason: 'launch_outcome', row });
+      }
+      if (phase === 'model' && REPLAY_NICKNAME_ROWS.includes(row) && actual.decision === 'match') {
+        throw new ProofFailure({ step: 'replay', reason: 'nickname_matched', row });
+      }
+      if (row === REPLAY_SPLIT_ROW && actual.personId === world.split?.fromPersonId) {
+        throw new ProofFailure({ step: 'replay', reason: 'split_matched', row });
+      }
+      rows.push({
+        row,
+        officeId: world.officeA.id,
+        personIds: world.people.map((person) => person.id),
+        outcome: actual,
+        candidates: dry.candidates,
+      });
+      emit('matcher_pair', {
+        phase,
+        row,
+        decision: actual.decision,
+        reasons: reasonsOf(actual),
+        top: actual.confidence ?? actual.suggested[0]?.score ?? null,
+        expected: pair.expected,
+      });
+    }
+    const count = (decision: ReplayOutcome['decision']): number =>
+      outcomes.filter((outcome) => outcome.decision === decision).length;
+    emit('matcher_replay', {
+      phase,
+      matcher: result.matcher.status,
+      version: version ?? 'none',
+      auto: count('match'),
+      queue: count('queue'),
+      new: count('new'),
+      known: result.match.known,
+      matched: result.match.matched,
+      created: result.match.created,
+      queued: result.match.queued,
+      gone: result.match.gone,
+      results_closed: result.match.results_closed,
+      notices: notices.filter((event) => event === 'new_candidacy').length,
+    });
+    const modelPhase = state.phases.model;
+    if (phase === 'rules' && modelPhase !== undefined) {
+      const changed = rows.filter((now) => {
+        const before = modelPhase.rows.find((entry) => entry.row === now.row)?.outcome;
+        return (
+          before?.decision !== now.outcome.decision || reasonsOf(before) !== reasonsOf(now.outcome)
+        );
+      });
+      emit('matcher_diff', {
+        rows_changed: changed.length,
+        rows: changed.length === 0 ? 'none' : changed.map(({ row }) => String(row)).join('+'),
+      });
+    }
+    state.phases[phase] = {
+      bundleId,
+      matcher: { status: result.matcher.status, version },
+      rows,
+    };
+    mkdirSync(dirname(args.statePath), { recursive: true });
+    writeFileSync(args.statePath, `${JSON.stringify(state, null, 2)}\n`);
+  } finally {
+    await pool.end();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 
 export async function main(argv: readonly string[], env: Env = process.env): Promise<number> {
   try {
@@ -2873,6 +4197,12 @@ export async function main(argv: readonly string[], env: Env = process.env): Pro
         break;
       case 'ease-check':
         await runEaseCheck(args, p);
+        break;
+      case 'matcher':
+        await runMatcher(args, p);
+        break;
+      case 'matcher-replay':
+        await runMatcherReplay(args, p);
         break;
     }
     return 0;

@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import {
+  AllowedFilingRowSchema,
   EASE_INPUT_KEYS,
   EASE_WEIGHTS,
   EaseInputsSchema,
   FEATURE_CODES,
   FEED_FEATURE_NAMES,
   ITEM_KEY_PATTERN,
+  civicId,
   easeFeatureValues,
   isHoldout,
   linearPredict,
@@ -25,19 +27,24 @@ import {
   EASE_PROOF_HOLDER_UNTIL,
   EASE_PROOF_SEED,
   FEED_PHASES,
+  MATCHER_PATTERNS,
+  MATCHER_PROOF,
   ProofDataUsageError,
   ProofGuardError,
+  REPLAY_PAIRS,
   armMatches,
   assertLocalProofTarget,
   changeTime,
   addDays,
   chooseProbes,
+  compareOutcome,
   easeFixtureComparison,
   easeOfficeCount,
   easeProofInputs,
   easeStableWindow,
   expectedActive,
   expectedGateCounts,
+  expectedMatcherGate,
   feedScaleRow,
   isOutsideRoot,
   linearParityReport,
@@ -46,16 +53,26 @@ import {
   parityReport,
   parseProofDataArgs,
   planEaseProof,
+  planReplayWorld,
+  proofCandidate,
+  proofDecisionRow,
   proofEnv,
   proofHandle,
   proofLine,
   proofNow,
+  proofRejectedRow,
   proofSnapshot,
   proofUserRows,
   rankerVersionString,
   snapshotUserOrdinal,
 } from './ml-proof-data.ts';
-import type { EaseProofOffice, EaseProofPlan, ProbeCandidate } from './ml-proof-data.ts';
+import type {
+  EaseProofOffice,
+  EaseProofPlan,
+  ProbeCandidate,
+  ProofNameParts,
+  ReplayOutcome,
+} from './ml-proof-data.ts';
 
 const NOW = new Date('2027-03-16T12:00:00.000Z');
 const DAY = 86_400_000;
@@ -948,5 +965,313 @@ describe('the Ease calibration proof', () => {
       bytes: 0,
     });
     expect(empty.validate).not.toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The filing matcher proof.
+
+const FEATURE_KEYS = [
+  'name_sim',
+  'same_office',
+  'same_place',
+  'alias_hit',
+  'party_match',
+  'last_sim',
+  'first_sim',
+  'nickname_hit',
+  'suffix_conflict',
+];
+
+function range(count: number): number[] {
+  return Array.from({ length: count }, (_, i) => i);
+}
+
+function named(first: string, last: string, suffix: ProofNameParts['suffix'] = null) {
+  return { first, middle: null, last, suffix };
+}
+
+const FLAGS = { sameOffice: true, aliasHit: false, partyMatch: null };
+
+describe('the filing matcher proof', () => {
+  it('parses the matcher modes', () => {
+    expect(parseProofDataArgs(['--matcher', '--part', 'one'])).toEqual({
+      mode: 'matcher',
+      decisions: 520,
+      part: 'one',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--matcher', '--part', 'two', '--decisions', '499'])).toEqual({
+      mode: 'matcher',
+      decisions: 499,
+      part: 'two',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    for (const phase of ['model', 'rules']) {
+      expect(
+        parseProofDataArgs(['--matcher-replay', '--phase', phase, '--state', 's.json']),
+      ).toEqual({
+        mode: 'matcher-replay',
+        phase,
+        statePath: resolve('s.json'),
+        baseUrl: DEFAULT_BASE_URL,
+      });
+    }
+    expect(
+      parseProofDataArgs(['--parity', '--versions', EV, '--names', 'filing_matcher']),
+    ).toMatchObject({ mode: 'parity', versions: [EV], names: ['filing_matcher'] });
+  });
+
+  it('refuses bad matcher arguments', () => {
+    const cases: { argv: string[]; flag: string }[] = [
+      { argv: ['--matcher', '--part', 'one', '--decisions', '0'], flag: '--decisions' },
+      { argv: ['--matcher', '--part', 'one', '--decisions', '5001'], flag: '--decisions' },
+      { argv: ['--matcher', '--part', 'one', '--decisions', '2.5'], flag: '--decisions' },
+      { argv: ['--matcher-replay', '--phase', 'model'], flag: '--state' },
+      { argv: ['--matcher-replay', '--phase', 'both', '--state', 's.json'], flag: '--phase' },
+      {
+        argv: ['--parity', '--versions', EV, '--names', 'filing_matcher,feed_engage'],
+        flag: '--names',
+      },
+      { argv: ['--matcher'], flag: '--part' },
+      { argv: ['--matcher', '--part', 'three'], flag: '--part' },
+      {
+        argv: ['--matcher', '--part', 'one', '--session-file', '/tmp/s'],
+        flag: '--session-file is not a flag',
+      },
+    ];
+    for (const entry of cases) {
+      expect(usageMessage(entry.argv)).toContain(entry.flag);
+    }
+  });
+
+  it('decision rows are a function of their index', () => {
+    const decided = range(600).map(proofDecisionRow);
+    expect(range(600).map(proofDecisionRow)).toEqual(decided);
+    expect(range(600).reverse().map(proofDecisionRow).reverse()).toEqual(decided);
+    const rejected = range(80).map(proofRejectedRow);
+    expect(range(80).map(proofRejectedRow)).toEqual(rejected);
+    expect(range(80).reverse().map(proofRejectedRow).reverse()).toEqual(rejected);
+  });
+
+  it('patterns follow their weights', () => {
+    expect(MATCHER_PATTERNS.reduce((sum, p) => sum + p.weight, 0)).toBeCloseTo(1, 12);
+    const counts = new Map<string, number>();
+    for (const i of range(5000)) {
+      const { pattern } = proofDecisionRow(i);
+      counts.set(pattern, (counts.get(pattern) ?? 0) + 1);
+    }
+    for (const { pattern, weight } of MATCHER_PATTERNS) {
+      expect(Math.abs((counts.get(pattern) ?? 0) / 5000 - weight), pattern).toBeLessThan(0.02);
+    }
+    expect(new Set(range(520).map((i) => proofDecisionRow(i).pattern)).size).toBe(12);
+  });
+
+  it('both labels and every flag occur', () => {
+    const rows = range(520).map(proofDecisionRow);
+    expect(rows.filter((r) => r.resolution === 'matched').length).toBeGreaterThanOrEqual(150);
+    expect(rows.filter((r) => r.resolution === 'created').length).toBeGreaterThanOrEqual(150);
+    const values = (key: 'same_office' | 'alias_hit' | 'party_match') =>
+      new Set(rows.map((r) => r.features?.[key]));
+    expect(values('same_office')).toEqual(new Set([true, false]));
+    expect(values('alias_hit').has(true)).toBe(true);
+    expect(values('party_match')).toEqual(new Set([null, true, false]));
+  });
+
+  it('features are the nine stored values', () => {
+    for (const i of range(520)) {
+      const { features } = proofDecisionRow(i);
+      if (features === null) throw new Error('a decided row has no features');
+      expect(Object.keys(features)).toEqual(FEATURE_KEYS);
+      for (const key of ['name_sim', 'last_sim', 'first_sim'] as const) {
+        const value = features[key];
+        expect(value).toBeGreaterThanOrEqual(0);
+        expect(value).toBeLessThanOrEqual(1);
+        expect(Number(value.toFixed(4))).toBe(value);
+      }
+      for (const key of [
+        'same_office',
+        'same_place',
+        'alias_hit',
+        'nickname_hit',
+        'suffix_conflict',
+      ] as const) {
+        expect(typeof features[key]).toBe('boolean');
+      }
+      expect([null, true, false]).toContain(features.party_match);
+    }
+    for (const r of range(80)) {
+      expect(proofRejectedRow(r)).toMatchObject({ features: null, resolution: 'rejected' });
+    }
+  });
+
+  it('candidates follow the measured pairs', () => {
+    const john = named('John', 'Smith');
+    expect(proofCandidate(john, john, FLAGS).nameSim).toBe(1);
+    expect(proofCandidate(named('John', 'Smith', 'iii'), john, FLAGS).suffixConflict).toBe(true);
+    const bill = proofCandidate(named('Bill', 'Johnson'), named('William', 'Johnson'), FLAGS);
+    expect(bill.nicknameHit).toBe(true);
+    expect(bill.nameSim).toBeCloseTo(0.45, 2);
+    const joan = proofCandidate(named('Joan', 'Smith'), john, FLAGS);
+    expect(joan.nameSim).toBeCloseTo(0.5714, 4);
+    expect(joan.sameFirstInitial).toBe(true);
+  });
+
+  it('raw rows are allow-listed', () => {
+    const rows = [...range(520).map(proofDecisionRow), ...range(80).map(proofRejectedRow)];
+    for (const { raw } of rows) {
+      expect(AllowedFilingRowSchema.parse(raw)).toEqual(raw);
+      for (const [key, value] of Object.entries(raw)) {
+        expect(value ?? '').not.toContain('@');
+        if (key !== 'election_date' && key !== 'source_url') {
+          expect(value ?? '').not.toMatch(/[0-9]/);
+        }
+      }
+    }
+  });
+
+  it('filing keys are proof keys', () => {
+    const decided = range(520).map((i) => proofDecisionRow(i).filingKey);
+    const rejected = range(80).map((r) => proofRejectedRow(r).filingKey);
+    expect(decided).toEqual(range(520).map((i) => `proof:matcher:${String(i).padStart(4, '0')}`));
+    expect(rejected).toEqual(
+      range(80).map((r) => `proof:matcher-rejected:${String(r).padStart(2, '0')}`),
+    );
+    expect(new Set([...decided, ...rejected]).size).toBe(600);
+  });
+
+  it('the gate expectation', () => {
+    expect(expectedMatcherGate(MATCHER_PROOF.firstReading)).toEqual({ decisions: 499, passes: 0 });
+    expect(expectedMatcherGate(500).passes).toBe(1);
+    expect(expectedMatcherGate(MATCHER_PROOF.defaultDecisions)).toEqual({
+      decisions: 520,
+      passes: 1,
+    });
+  });
+
+  it('the replay table is the fixture table', () => {
+    expect(REPLAY_PAIRS.map((p) => p.row)).toEqual(range(24).map((i) => i + 1));
+    const rowsWhere = (test: (p: (typeof REPLAY_PAIRS)[number]) => boolean) =>
+      REPLAY_PAIRS.filter(test).map((p) => p.row);
+    expect(rowsWhere((p) => p.expected === 'match')).toEqual([1, 2, 3, 5, 9, 16]);
+    expect(rowsWhere((p) => p.expected === 'new')).toEqual([12, 15, 21, 24]);
+    expect(rowsWhere((p) => p.setup === 'other_office')).toEqual([15, 20]);
+    expect(rowsWhere((p) => p.setup === 'split')).toEqual([21]);
+    expect(rowsWhere((p) => p.setup === 'empty')).toEqual([24]);
+    expect(rowsWhere((p) => p.people.length === 2)).toEqual([22]);
+    expect(rowsWhere((p) => p.people.length === 0)).toEqual([24]);
+  });
+
+  it('outcomes compare', () => {
+    const queued = (score: number, reasons: string[]): ReplayOutcome => ({
+      decision: 'queue',
+      personId: null,
+      confidence: null,
+      suggested: [{ personId: 'p', score, reasons }],
+    });
+    const base = queued(0.7, ['a', 'b']);
+    expect(compareOutcome(base, queued(0.7, ['a', 'b']), 1e-12)).toBeNull();
+    const fresh: ReplayOutcome = {
+      decision: 'new',
+      personId: null,
+      confidence: null,
+      suggested: [],
+    };
+    expect(compareOutcome(base, fresh, 1e-12)).toBe('decision');
+    expect(compareOutcome(base, queued(0.7 + 2e-12, ['a', 'b']), 1e-12)).toBe('score');
+    expect(compareOutcome(base, queued(0.7 + 5e-13, ['a', 'b']), 1e-12)).toBeNull();
+    expect(compareOutcome(base, queued(0.7, ['b', 'a']), 1e-12)).toBe('reasons');
+    expect(compareOutcome(base, { ...base, suggested: [] }, 1e-12)).toBe('suggested.length');
+    const match = (personId: string, confidence: number | null): ReplayOutcome => ({
+      decision: 'match',
+      personId,
+      confidence,
+      suggested: [],
+    });
+    expect(compareOutcome(match('p', 0.95), match('q', 0.95), 1e-12)).toBe('personId');
+    expect(compareOutcome(match('p', 0.95), match('p', null), 1e-12)).toBe('confidence');
+  });
+
+  it('the replay world is one plan', () => {
+    const date = '2027-06-01';
+    const plan = planReplayWorld('model', date);
+    expect(planReplayWorld('model', date)).toEqual(plan);
+    expect(plan.map((w) => w.row)).toEqual(range(24).map((i) => i + 1));
+
+    const keys: string[] = [];
+    const slugs: string[] = [];
+    for (const w of [...plan, ...planReplayWorld('rules', date)]) {
+      const offices = w.officeB === null ? [w.officeA] : [w.officeA, w.officeB];
+      const tables = [
+        ['jurisdictions', [w.jurisdiction]],
+        ['districts', [w.district]],
+        ['offices', offices],
+        ['elections', [w.election]],
+        ['people', w.people],
+        ['officeholders', w.holders],
+      ] as const;
+      for (const [table, rows] of tables) {
+        for (const row of rows) {
+          expect(row.id).toBe(civicId(table, row.sourceKey));
+          keys.push(row.sourceKey);
+        }
+      }
+      slugs.push(...offices.map((o) => o.slug), ...w.people.map((p) => p.slug));
+    }
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) {
+      expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(slug.length).toBeLessThanOrEqual(120);
+    }
+
+    for (const w of plan) {
+      expect(w.election.electionDate).toBe(date);
+      expect(w.officeB !== null).toBe(w.row === 15 || w.row === 20);
+      if (w.officeB !== null) {
+        expect(w.holders.map((h) => h.officeId)).toEqual([w.officeB.id]);
+      } else {
+        expect(w.holders.every((h) => h.officeId === w.officeA.id)).toBe(true);
+      }
+      if (w.row === 21) {
+        const [from, to] = w.people;
+        expect(w.people.map((p) => p.name)).toEqual(['John Smith', 'John Smith']);
+        expect(w.holders).toMatchObject([{ personId: from?.id, seatLabel: null }]);
+        expect(w.split).toEqual({
+          fromPersonId: from?.id,
+          toPersonId: to?.id,
+          moved: {
+            candidacy_ids: [],
+            officeholder_ids: [],
+            aliases: ['John Smith'],
+            follower_ids: [],
+            tag_post_ids: [],
+            claim_id: null,
+          },
+        });
+      } else {
+        expect(w.split).toBeNull();
+        expect(w.holders.map((h) => h.seatLabel)).toEqual(
+          w.row === 22 ? ['1', '2'] : w.row === 24 ? [] : [null],
+        );
+        expect(w.holders.map((h) => h.personId)).toEqual(w.people.map((p) => p.id));
+      }
+    }
+    expect(plan[23]?.people).toEqual([]);
+    expect(plan[22]?.people[0]?.suffix).toBe('jr');
+  });
+
+  it('lines carry no names', () => {
+    expect(
+      proofLine('matcher_pair', {
+        phase: 'model',
+        row: 4,
+        decision: 'queue',
+        reasons: 'name_similar_in_jurisdiction+conflict_on_exact_match',
+      }),
+    ).toBe(
+      'ml-proof.matcher_pair phase=model row=4 decision=queue reasons=name_similar_in_jurisdiction+conflict_on_exact_match',
+    );
+    expect(() => proofLine('matcher_pair', { person: 'John Smith' })).toThrow(RangeError);
   });
 });
