@@ -4,6 +4,7 @@ import type { JSX, ReactElement, RefObject } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
+import { PublicFooter } from '@/features/nudges';
 import type { PostViewModel } from '@/features/post/view-models/post.types';
 import { useScreenFocused } from '@/lib/navigation';
 import { ActionRow } from '@/ui/components/action-row';
@@ -20,6 +21,7 @@ import { presentPostActions } from '@/ui/present/post-card';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
+import { noSnippet } from '@/ui/web-attrs';
 
 import { CommentListRow, CommentsHeading, PostComposer, TagRows } from './post-comments';
 import { PostMedia } from './post-media';
@@ -260,18 +262,27 @@ export function PostDialog({ vm }: { vm: ReadyPost }): JSX.Element {
   );
 }
 
-/** The post loaded by its own address at expanded: the same two panes as a page. */
+/**
+ * The post loaded by its own address at expanded: the same two panes as a page. The panes hold the
+ * words and pictures of accounts, so the view round them is one search engines are told not to
+ * quote (INV-19). A visitor with no session on the web finds the public footer under the page; the
+ * line that asks to sign in stays at the foot of the pane.
+ */
 export function PostPanesPage({ vm, onBack }: { vm: ReadyPost; onBack: () => void }): JSX.Element {
   const { t } = usePostT();
+  const chrome = vm.data.publicPage;
   return (
     <Screen
       width="profile"
       scroll={false}
       appBar={{ variant: 'screen', title: t('post:title'), onBack }}
       offline={vm.stale}
+      {...(chrome === null
+        ? {}
+        : { footer: <PublicFooter chrome={chrome} testID="public.footer" /> })}
       testID="post.screen"
     >
-      <View style={PAGE}>
+      <View style={PAGE} testID="post.content" {...noSnippet()}>
         <Panes vm={vm} />
       </View>
     </Screen>

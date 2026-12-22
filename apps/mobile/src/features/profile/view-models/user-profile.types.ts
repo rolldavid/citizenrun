@@ -1,5 +1,7 @@
 import type { ErrorCode, PostView, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
 
+import type { PublicPageChrome } from '@/features/nudges';
+
 import type {
   BlockFlow,
   Href,
@@ -32,7 +34,7 @@ export type PostCell = { post: PostView; href: Href };
 
 export type UserProfileViewModel = ViewState<{
   profile: UserProfile;
-  onToggleFollow: (() => void) | null; // null when isSelf and with no session
+  onToggleFollow: (() => void) | null; // null when isSelf; with no session it leads to sign-in
   messageHref: Href | null; // when profile.canMessage: the existing conversation, else '/messages/to-<id>'
   help: {
     offered: boolean;
@@ -53,6 +55,6 @@ export type UserProfileViewModel = ViewState<{
   menu: ItemMenu;
   report: ReportFlow;
   block: BlockFlow;
-  // SCR-u-handle: publicPage arrives with the public pages
+  publicPage: PublicPageChrome | null; // not null for a web visitor with no session
   onRefresh: () => void;
 }>;

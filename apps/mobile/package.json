@@ -93,6 +93,7 @@
         "expo-dev-client",
         "expo-file-system",
         "expo-image",
+        "expo-linking",
         "expo-location",
         "expo-network",
         "expo-notifications",

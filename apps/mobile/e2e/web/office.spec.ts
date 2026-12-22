@@ -18,9 +18,10 @@ import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-office: the office page of a seeded office with a known deadline, its sources, Follow and
 // Bookmark, an office whose pay is not known, and Run in the action bar beside Follow and Bookmark,
-// as seed user 01 in all four projects.
+// as seed user 01 in all four projects; then the same page for a visitor with no session.
 
-const { office } = SELECTORS;
+const { office, appbar } = SELECTORS;
+const publicIds = SELECTORS.public;
 
 const JOURNEY_TIMEOUT_MS = 90_000;
 /** How soon a press shows its done state: before the server has answered (00 section 8.7). */
@@ -28,6 +29,8 @@ const OPTIMISTIC_MS = 1_000;
 /** The seed user every step is signed in as, and the one client address it sends (TC-26). */
 const SEED_USER = { handle: 'seed_user_01', email: 'seed_user_01@example.test' } as const;
 const SEED_USER_ADDRESS = '198.51.100.101';
+/** The one client address of a visitor with no session. */
+const VISITOR_ADDRESS = '198.51.100.200';
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
@@ -421,4 +424,43 @@ test('step 5: Run stands in the action bar before Follow and Bookmark', async ({
   const name = (await run.getAttribute('aria-label')) ?? '';
   expect([runLong, `${running}. ${runLong}`], 'Run is named for the office').toContain(name);
   await expectNoA11yViolations(page);
+});
+
+test('step 6: a visitor with no session sees the public footer', async ({ browser }, testInfo) => {
+  const { officeWithDeadline } = seedFacts();
+  const path = `/office/${officeWithDeadline}`;
+  // A new context with no session stands in for logging out, which would end the stored session
+  // the other journeys reuse.
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: { 'x-real-ip': VISITOR_ADDRESS },
+  });
+  try {
+    const page = await context.newPage();
+    await freezeClock(page);
+    await page.goto(path);
+    await expect(page.getByTestId(office.dealLine)).toBeVisible();
+    await expect(page.locator('#os-hero')).toHaveCount(0);
+    // The sticky "Open in app" and "Sign up" footer, and the announcement bar.
+    const footer = page.getByTestId(office.publicFooter);
+    await expect(footer).toBeVisible();
+    await expect(footer.getByTestId(publicIds.openInApp)).toBeVisible();
+    await expect(footer.getByTestId(publicIds.signUp)).toBeVisible();
+    await expect(page.getByTestId(appbar.close)).toBeVisible();
+    const desktop = testInfo.project.name.startsWith('desktop');
+    // On a desktop the action card stays in the right column beside the footer.
+    const follow = page.getByTestId(office.followButton).filter({ visible: true });
+    if (desktop) {
+      await expect(follow).toHaveCount(1);
+    }
+    await expectNoA11yViolations(page);
+    await shot(page, 'office-public');
+    if (desktop) {
+      await follow.click();
+      await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
+      expect(new URL(page.url()).searchParams.get('next')).toBe(path);
+    }
+  } finally {
+    await context.close();
+  }
 });

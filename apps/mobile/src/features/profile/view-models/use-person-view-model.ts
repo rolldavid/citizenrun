@@ -1,6 +1,7 @@
 import { useMapStyle } from '../data/use-map-style';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
+import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import {
@@ -14,15 +15,19 @@ import {
 } from '@/lib/navigation';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
+import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
+import { useViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 
 import { helpPressEvent } from '../data/help-offer';
+import { personPlaceholderFromPage } from '../data/person-page-data';
 import { usePersonPostPages } from '../data/person-posts';
 import { useClaimPerson } from '../data/use-claim-person';
 import { useHelpOffer } from '../data/use-help-offer';
 import { usePerson } from '../data/use-person';
+import { usePersonPageAnswer } from '../data/use-person-page-answer';
 import { useTogglePersonFollow } from '../data/use-person-follow';
 import { useSavePersonLinks } from '../data/use-person-links';
 import { usePersonPhoto } from '../data/use-person-photo';
@@ -56,10 +61,21 @@ const NO_ISSUES: readonly ViewerIssue[] = [];
 
 /** SCR-c-slug. */
 export function usePersonViewModel(slug: string): PersonViewModel {
+  // The page's own data and the public footer, asked for on every render and every platform; only
+  // their results are gated.
+  const answer = usePersonPageAnswer(slug);
+  const chrome = usePublicPageChrome(`/c/${slug}`);
+  const presence = useViewerPresence();
+  // While the session is not known yet the visitor counts as having none.
+  const publicPage = links.appPromotionSupported && presence !== 'signedIn' ? chrome : null;
+  const placeholder = useMemo(
+    () => (answer === null ? null : personPlaceholderFromPage(answer)),
+    [answer],
+  );
   // The feed item this page was opened from, if any: the share menu, Follow and "I'll help" report to it.
   const feed = useFeedOriginReporter(`/c/${slug}`);
   const feedOrigin = feed.origin;
-  const person = usePerson(slug);
+  const person = usePerson(slug, placeholder);
   const detail = person.data;
   const currentSeat = detail?.seats.find((seat) => seat.current) ?? null;
   const seatSlug = currentSeat?.office.slug ?? null;
@@ -222,6 +238,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
           offered: offer.offered,
           sending: offer.sending,
           errorCode: offer.errorCode,
+          // With no session useHelpOffer leads to sign-in and sends nothing.
           onToggle: () => {
             // Reported at the press that makes the offer, before it is sent; it stands when the
             // server refuses it.
@@ -249,14 +266,16 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         };
 
   const onToggleFollow =
-    detail !== undefined && signedIn && !isOwner
-      ? () => {
-          // Reported at the press that follows, from the person as it stood at the press.
-          const event = personFollowEvent(detail);
-          if (event !== null) feed.report(event);
-          toggleFollow();
-        }
-      : null;
+    detail === undefined || isOwner
+      ? null
+      : signedIn
+        ? () => {
+            // Reported at the press that follows, from the person as it stood at the press.
+            const event = personFollowEvent(detail);
+            if (event !== null) feed.report(event);
+            toggleFollow();
+          }
+        : signInHere;
 
   const view = viewStateOf<PersonReadyData | null>(
     [querySource(person)],
@@ -304,14 +323,23 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             report,
             block,
             messageHref,
+            publicPage,
           },
     online,
   );
+  let vm: PersonViewModel;
   if (view.status !== 'ready') {
-    return view;
+    vm = view;
+  } else if (view.data === null) {
+    vm = { status: 'loading' };
+  } else {
+    // The page's placeholder is shown while its request runs.
+    vm = { ...view, data: view.data, refreshing: view.refreshing || person.isPlaceholderData };
   }
-  if (view.data === null) {
-    return { status: 'loading' };
-  }
-  return { ...view, data: view.data };
+  usePublicHeroRemoval({
+    tookPageData: answer !== null,
+    chromeShown: publicPage !== null,
+    ready: vm.status === 'ready',
+  });
+  return vm;
 }

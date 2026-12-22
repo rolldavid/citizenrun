@@ -49,7 +49,11 @@ export type FeedAction =
 /** What a press on an item does before its link navigates (SCR-home). */
 export type OpenAction = { path: Href; origin: FeedOrigin; reportOpen: boolean };
 export type HomeBinders = {
-  office: (office: OfficeSummary, item: FeedItem, pageOfficeId: string | null) => OfficeEntry;
+  office: (
+    office: OfficeSummary,
+    item: FeedItem | null,
+    pageOfficeId: string | null,
+  ) => OfficeEntry; // null: the aside, which has no origin
   post: (post: PostView, item: FeedItem | null) => PostEntry; // null: the viewer's new post, outside the feed
   user: (user: UserSummary, item: FeedItem | null) => UserEntry; // null: the aside, which has no origin
   person: (person: PersonSummary, item: FeedItem | null) => PersonEntry; // null: the aside, which has no origin
@@ -314,11 +318,11 @@ export function menuTargetsFor(item: FeedItem, viewerId: string): MenuTargets {
   }
 }
 
-/** Suggested users and people, in order; office targets and blocked users left out. */
+/** Suggested users, people and offices, in order; blocked users and retired offices left out. */
 export function suggestionEntriesFor(
   views: readonly SuggestionView[],
   blockedUserIds: ReadonlySet<string>,
-  bind: Pick<HomeBinders, 'user' | 'person'>,
+  bind: Pick<HomeBinders, 'user' | 'person' | 'office'>,
   item: FeedItem | null,
 ): SuggestionEntry[] {
   const entries: SuggestionEntry[] = [];
@@ -337,8 +341,16 @@ export function suggestionEntriesFor(
         });
         break;
       case 'office':
+        if (view.office.retiredAt === null) {
+          entries.push({
+            kind: 'office',
+            entry: bind.office(view.office, item, null),
+            reason: 'similar_office',
+          });
+        }
+        break;
       default:
-        // Office suggestions are not drawn yet.
+        // The value came from the API: a target type added later is left out.
         break;
     }
   }

@@ -896,7 +896,8 @@ describe('the landing page and the public pages', () => {
       `/u/${author.handle ?? ''}`,
       `/p/${post.id}`,
     ];
-    // As committed, the summary is held back and the page data is written.
+    // With the summary switched off, it is held back and the page data is still written.
+    summary.on = false;
     for (const path of paths) {
       const response = await send(testApp, 'GET', path);
       expect(response.status, path).toBe(200);
@@ -905,7 +906,8 @@ describe('the landing page and the public pages', () => {
       expect(html, path).not.toContain(PUBLIC_HERO_CSS);
       expect(html, path).toContain('id="os-page-data"');
     }
-    summary.on = true;
+    // As committed, the summary is written with the page data.
+    summary.on = null;
     for (const path of paths) {
       const response = await send(testApp, 'GET', path);
       expect(response.status, path).toBe(200);

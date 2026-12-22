@@ -6,6 +6,7 @@ import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { linksFake } from '@/test/platform/links';
 
 import {
+  createScreenHandOff,
   publicPageDataRoute,
   resetPublicPageDataForTests,
   takePublicPageData,
@@ -95,5 +96,49 @@ describe('public page data', () => {
     expect(takePublicPageData('post', { id: 'x' })).toBe(POST);
     resetPublicPageDataForTests();
     expect(takePublicPageData('post', { id: 'x' })).toBe(POST);
+  });
+});
+
+describe('a screen hand-off', () => {
+  const office = (): PublicPageData | null =>
+    takePublicPageData('office', { slug: 'wren-county-clerk' });
+  const isOffice = (held: PublicPageData): boolean => held.route === 'office';
+
+  it('keeps the data for a render that was thrown away', () => {
+    linksFake.scriptPublicPageData(OFFICE);
+    const handOff = createScreenHandOff<PublicPageData>();
+    expect(handOff.take(isOffice, office)).toBe(OFFICE);
+    // The same screen's next try, before any screen holding it was drawn.
+    expect(handOff.take(isOffice, office)).toBe(OFFICE);
+  });
+
+  it('gives nothing once a drawn screen claimed it', () => {
+    linksFake.scriptPublicPageData(OFFICE);
+    const handOff = createScreenHandOff<PublicPageData>();
+    const held = handOff.take(isOffice, office);
+    expect(held).toBe(OFFICE);
+    handOff.claim(OFFICE);
+    expect(handOff.take(isOffice, office)).toBeNull();
+  });
+
+  it('kept data for another page is not given', () => {
+    linksFake.scriptPublicPageData(OFFICE);
+    const handOff = createScreenHandOff<PublicPageData>();
+    expect(handOff.take(isOffice, office)).toBe(OFFICE);
+    expect(
+      handOff.take(
+        (held) => held.route === 'post',
+        () => null,
+      ),
+    ).toBeNull();
+  });
+
+  it('the reset seam forgets kept data', () => {
+    linksFake.scriptPublicPageData(OFFICE);
+    const handOff = createScreenHandOff<PublicPageData>();
+    expect(handOff.take(isOffice, office)).toBe(OFFICE);
+    resetPublicPageDataForTests();
+    linksFake.scriptPublicPageData(null);
+    expect(handOff.take(isOffice, office)).toBeNull();
   });
 });

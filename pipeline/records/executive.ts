@@ -2,12 +2,14 @@
 // --scope <US|ST,...|all> [--daily] [--checks-only]`. Scope `US` reads the President's bill actions
 // (BILLSTATUS), executive orders (the Federal Register) and the Vice President's tie-breaking
 // votes (the Senate roll-call XML); a state reads its governor's bill actions (the Open States
-// dump), its sheriffs' 287(g) agreements (ICE's list) and its mayors' vetoes (Legistar). One scope
-// is one part. A source that fails, or that a run does not read, keeps its rows of the last
-// complete part, each with the holder on its date resolved again against the newest full bundle
-// (R1) and its own `checked_at`; a daily run never drops the month's rows. `--checks-only` asks
-// ICE's list and each Legistar client's veto matters whether they changed, and writes a part only
-// where a changed source changed its rows. No money row is read; logs carry counts only.
+// dump), its governor's executive orders (the governor's own list, where a feed is registered), its
+// sheriffs' 287(g) agreements (ICE's list) and its mayors' and county executives' vetoes
+// (Legistar). One scope is one part. A source that fails, or that a run does not read, keeps its
+// rows of the last complete part, each with the holder on its date resolved again against the
+// newest full bundle (R1) and its own `checked_at`; a daily run never drops the month's rows.
+// `--checks-only` asks ICE's list and each Legistar client's veto matters whether they changed,
+// reads the governor's orders of the lookback, and writes a part only where a source changed its
+// rows. No money row is read; logs carry counts only.
 import { STATE_CODES } from '@citizenrun/shared';
 import { parseExecutiveActionKey } from '@citizenrun/shared/record';
 import { z } from 'zod';
@@ -67,12 +69,32 @@ import type {
   HolderConflictEntry,
 } from './executive-types.ts';
 import { readRecordsRows } from './io.ts';
+import {
+  REGULATORY_FEEDS,
+  REGULATORY_FROM,
+  buildCountyExecutiveVetoes,
+  buildRegulatoryOutput,
+  countyExecutiveView,
+  readRegulatoryFeeds,
+} from './regulatory.ts';
+import type { FeedRead } from './regulatory.ts';
 import { RECORDS_INGEST_FILES } from './rows.ts';
 
 /** The state scopes of `--scope all`: the 50 states and DC, in the rules table's order. */
 export const EXECUTIVE_STATE_SCOPES: readonly string[] = STATE_CODES.slice(0, 51);
 /** Every scope `--scope all` runs: `US`, then each state scope. */
 export const EXECUTIVE_SCOPES: readonly string[] = ['US', ...EXECUTIVE_STATE_SCOPES];
+
+/**
+ * The governors' executive order feeds. The other regulatory feeds (utility commissions' orders,
+ * attorneys general's opinions and releases) have no T-executive_actions kind and are not read here.
+ */
+export const GOVERNOR_ORDER_FEEDS = REGULATORY_FEEDS.filter(
+  (feed) => feed.family === 'governor_executive_order',
+);
+
+/** A daily or checks run reads the governor's orders dated this many days before its last part. */
+export const GOVERNOR_ORDERS_LOOKBACK_DAYS = 31;
 
 /** The office types of the national acts (data/office-types.yaml). */
 export const PRESIDENT_OFFICE_TYPE = 'us-president';
@@ -138,6 +160,17 @@ export type ExecutiveReaders = {
       readonly clients: LegistarClientsFile;
     },
   ) => Promise<{ output: ExecutiveOutput; read: LocalVetoRead }>;
+  /** The county executives' vetoes of the clients given, read as the mayors' are. */
+  readonly countyVetoes: (
+    ctx: RunContext,
+    input: {
+      readonly scope: string;
+      readonly index: HolderIndex;
+      readonly clients: LegistarClientsFile;
+    },
+  ) => Promise<{ output: ExecutiveOutput; read: LocalVetoRead }>;
+  /** The scope's governor's executive orders dated `from` on, one read a feed; [] with no feed. */
+  readonly governorOrders: (ctx: RunContext, scope: string, from: string) => Promise<FeedRead[]>;
   /** True when a client's veto matters changed since `since`; throws what the reads answered. */
   readonly legistarChanged: (
     ctx: RunContext,
@@ -235,8 +268,29 @@ export function defaultExecutiveReaders(): ExecutiveReaders {
     ice: (ctx, conditional) => readIceAgencies(ctx, conditional === null ? {} : { conditional }),
     legistarClients: () => loadRecordsFiles(repoRoot()).legistarClients ?? [],
     localVetoes: buildLocalExecutive,
+    countyVetoes: buildCountyExecutiveVetoes,
+    governorOrders: (ctx, scope, from) =>
+      GOVERNOR_ORDER_FEEDS.some((feed) => feed.state === scope)
+        ? readRegulatoryFeeds(ctx, { scope, feeds: GOVERNOR_ORDER_FEEDS, from })
+        : Promise.resolve([]),
     legistarChanged: legistarVetoesChanged,
   };
+}
+
+/**
+ * The first day of the governor's orders a run reads: the window's first day in a full run or with
+ * no last part, else the lookback before the day the last part was written.
+ */
+export function governorOrdersFrom(
+  mode: 'full' | 'daily' | 'checks',
+  last: { readonly meta: { readonly finished_at: string } } | null,
+): string {
+  if (mode === 'full' || last === null) return REGULATORY_FROM;
+  const day = Date.parse(`${last.meta.finished_at.slice(0, 10)}T00:00:00.000Z`);
+  const from = new Date(day - GOVERNOR_ORDERS_LOOKBACK_DAYS * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  return from < REGULATORY_FROM ? REGULATORY_FROM : from;
 }
 
 export type RecordsExecutiveOptions = {
@@ -553,6 +607,26 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       kept.add('governors');
     }
 
+    // The governor's executive orders from the governor's own list: a full run reads back to the
+    // window's first day, a daily or checks run the lookback and keeps the last part's other
+    // orders, and a feed whose read stopped keeps them all.
+    if (mode !== 'full') kept.add('orders');
+    const orderReads = await readers.governorOrders(ctx, scope, governorOrdersFrom(mode, last));
+    let ordersRead = 0;
+    if (orderReads.length > 0) {
+      const built = buildRegulatoryOutput(index, {
+        scope,
+        reads: orderReads,
+        checkedAt: ctx.now.toISOString(),
+      });
+      fresh.push(built.executive);
+      ordersRead = built.executive.rows.length;
+      for (const read of orderReads) {
+        if (read.stop === 'done') polled.add(read.feed.id);
+        else kept.add('orders');
+      }
+    }
+
     // The sheriffs: ICE's list, read once for the run.
     const list = await ice();
     if (list.kind === 'ok') {
@@ -570,23 +644,36 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
       if (list.kind === 'failed') counters[list.counter] = 1;
     }
 
-    // The mayors: every client of the state with the key, or in a checks run those whose veto
-    // matters changed.
+    // The mayors and the county executives: every client of the state with the key, or in a
+    // checks run those whose veto matters changed. A client whose jurisdiction has no mayor office
+    // is read again at its county's executive office.
     let clients = readers.legistarClients();
     if (mode === 'checks') {
       const changed = await changedClients(ctx, scope, index, clients);
       clients = clients.filter((entry) => changed.has(entry.client));
     }
-    let done = new Set<string>();
+    const done = new Set<string>();
     if (clients.some((entry) => entry.executive_actions !== undefined)) {
       const local = await readers.localVetoes(ctx, { scope, index, clients });
       fresh.push(local.output);
-      done = new Set(local.read.done);
-      for (const client of local.read.done) checkedClients.add(client);
-      if (local.read.done.length > 0) polled.add('legistar');
+      const reads = [local.read];
+      const noMayor = new Set(placeVetoClients(index, clients).noMayor.map((e) => e.client));
+      const countyClients = clients.filter((entry) => noMayor.has(entry.client));
+      if (countyClients.length > 0) {
+        const county = await readers.countyVetoes(ctx, { scope, index, clients: countyClients });
+        fresh.push(county.output);
+        reads.push(county.read);
+      }
+      for (const read of reads) {
+        for (const client of read.done) {
+          done.add(client);
+          checkedClients.add(client);
+        }
+        if (read.done.length > 0) polled.add('legistar');
+      }
     }
 
-    if (mode === 'checks' && list.kind !== 'ok' && done.size === 0) {
+    if (mode === 'checks' && list.kind !== 'ok' && done.size === 0 && ordersRead === 0) {
       return 'unchanged';
     }
     const keep = (row: ExecutiveRow): boolean => {
@@ -617,7 +704,12 @@ export function createRecordsExecutiveStage(opts: RecordsExecutiveOptions): Reco
   ): Promise<Set<string>> {
     const stored = (await checks()).legistar;
     const out = new Set<string>();
-    for (const placed of placeVetoClients(index, clients).placed) {
+    // A county client is placed at its county's executive office, a city client at its mayor's.
+    const placements = [
+      ...placeVetoClients(index, clients).placed,
+      ...placeVetoClients(countyExecutiveView(index), clients).placed,
+    ];
+    for (const placed of placements) {
       if (placed.state !== scope) continue;
       const since = stored[placed.client]?.checked_at ?? null;
       if (since === null) {

@@ -1,4 +1,4 @@
-import type { FeedItem, PostView } from '@citizenrun/shared';
+import type { FeedItem, OfficeSummary, PostView } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -181,8 +181,21 @@ describe('home.build', () => {
   });
 
   it('drops an empty suggestions module', () => {
-    const offices = suggestedFollowsItem(0, [officeSuggestion(O1), officeSuggestion(O2)]);
-    expect(buildHomeItems([offices], VIEWER_ID, NO_BLOCKS, BINDERS)).toEqual([]);
+    const office = suggestedFollowsItem(0, [officeSuggestion(O1)]);
+    const built = buildHomeItems([office], VIEWER_ID, NO_BLOCKS, BINDERS);
+    expect(built).toHaveLength(1);
+    const module = built[0];
+    if (module?.kind !== 'suggestions') throw new Error('expected the suggestions module');
+    expect(module.item).toBe(office);
+    expect(module.people.map((each) => [each.kind, each.reason])).toEqual([
+      ['office', 'similar_office'],
+    ]);
+    expect(module.people[0]?.kind === 'office' && module.people[0].entry.office).toBe(O1);
+
+    const retired = suggestedFollowsItem(0, [
+      officeSuggestion({ ...O1, retiredAt: '2026-11-01T00:00:00.000Z' }),
+    ]);
+    expect(buildHomeItems([retired], VIEWER_ID, NO_BLOCKS, BINDERS)).toEqual([]);
   });
 
   it('box links', () => {
@@ -443,10 +456,19 @@ describe('home.build', () => {
     );
     expect(entries.map((each) => [each.kind, each.reason])).toEqual([
       ['user', 'co_follow'],
+      ['office', 'similar_office'],
       ['person', 'candidate_in_district'],
     ]);
     expect(entries[0]?.kind === 'user' && entries[0].entry.user).toBe(user);
-    expect(entries[1]?.kind === 'person' && entries[1].entry.person).toBe(person);
+    const office = entries[1];
+    if (office?.kind !== 'office') throw new Error('expected the office entry');
+    expect(office.entry).toMatchObject({
+      href: `/office/${O1.slug}`,
+      itemKey: `office:${O1.id}`,
+      actions: { following: false, bookmarked: false, runState: 'idle' },
+    });
+    expect(office.entry.office).toBe(O1);
+    expect(entries[2]?.kind === 'person' && entries[2].entry.person).toBe(person);
 
     // The binders receive the module item, or null for the right column.
     const bound: [string, FeedItem | null][] = [];
@@ -459,6 +481,7 @@ describe('home.build', () => {
         bound.push(['person', item]);
         return BINDERS.person(summary, item);
       },
+      office: BINDERS.office,
     };
     const module = suggestedFollowsItem(3, [userSuggestion(user), personSuggestion(person)]);
     suggestionEntriesFor(module.suggestions, NO_BLOCKS, bind, module);
@@ -471,6 +494,37 @@ describe('home.build', () => {
     expect(bound).toEqual([
       ['user', null],
       ['person', null],
+    ]);
+  });
+
+  it('an office entry comes from the office binder', () => {
+    const calls: [OfficeSummary, FeedItem | null, string | null][] = [];
+    const bind = {
+      user: BINDERS.user,
+      person: BINDERS.person,
+      office: (summary: OfficeSummary, item: FeedItem | null, pageOfficeId: string | null) => {
+        calls.push([summary, item, pageOfficeId]);
+        return BINDERS.office(summary, item, pageOfficeId);
+      },
+    };
+    const module = suggestedFollowsItem(3, [
+      officeSuggestion(O1),
+      userSuggestion(fixtureFeedUser(26)),
+      officeSuggestion(O2),
+    ]);
+    const entries = suggestionEntriesFor(module.suggestions, NO_BLOCKS, bind, module);
+    expect(calls).toEqual([
+      [O1, module, null],
+      [O2, module, null],
+    ]);
+    expect(entries.map((each) => each.kind)).toEqual(['office', 'user', 'office']);
+
+    // The right column passes no item.
+    calls.length = 0;
+    suggestionEntriesFor(module.suggestions, NO_BLOCKS, bind, null);
+    expect(calls).toEqual([
+      [O1, null, null],
+      [O2, null, null],
     ]);
   });
 

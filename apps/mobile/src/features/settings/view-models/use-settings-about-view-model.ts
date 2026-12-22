@@ -1,32 +1,25 @@
 import { SOURCE_CREDITS } from '@citizenrun/shared';
 
-import { publicPageUrl } from '@/lib/navigation';
-import { links } from '@/platform/links';
 import { session } from '@/platform/session';
 
 import { useCorrectionsProbe } from '../data/corrections-probe';
 
+import { DOCUMENT_ORDER, documentUrl, openDocument } from './document-links';
 import { aboutLinks } from './settings-about.build';
 import type { SettingsAboutViewModel } from './settings-about.types';
 
-function onOpen(url: string): void {
-  void links.openExternal(url);
-}
-
-/** SCR-settings-about: one request, the probe of the method pages. */
+/** SCR-settings-about: the nine server pages (L-legal-docs), then the method pages once their probe answers. */
 export function useSettingsAboutViewModel(): SettingsAboutViewModel {
   const probe = useCorrectionsProbe();
+  // Absolute on phones, '' on the web; read here, never at module scope (PM-session).
+  const origin = session.apiOrigin;
   return {
     appVersion: session.client.appVersion,
     sources: SOURCE_CREDITS,
     links: aboutLinks(
-      [
-        { id: 'privacy', url: publicPageUrl('/privacy') },
-        { id: 'terms', url: publicPageUrl('/terms') },
-        { id: 'contentPolicy', url: publicPageUrl('/content-policy') },
-      ],
+      DOCUMENT_ORDER.map((id) => ({ id, url: documentUrl(id, origin) })),
       probe.status,
     ),
-    onOpen,
+    onOpen: openDocument,
   };
 }

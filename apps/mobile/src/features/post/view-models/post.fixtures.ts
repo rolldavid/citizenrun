@@ -20,6 +20,8 @@ import {
 import type { PostEntry } from '@/lib/view-models/common.types';
 import { userHref } from '@/lib/view-models/user-href';
 
+import type { PublicPageChrome } from '@/features/nudges';
+
 import { tagEntries } from './post.build';
 import type { CommentEntry, PostData, PostViewModel } from './post.types';
 import type { RepostFlow } from './repost-flow.types';
@@ -180,6 +182,7 @@ function ready(post: PostView, overrides: Partial<PostData> = {}): Ready {
       notice: null,
       report: fixtureReportFlow(),
       block: fixtureBlockFlow(),
+      publicPage: null,
       presentation: 'page',
       onClose: noop,
       onRefresh: noop,
@@ -311,6 +314,22 @@ export const postReplying = withComposer(postComments, {
   replyingTo: { commentId: commentId(2), handle: 'test_cruz' },
 }) satisfies PostViewModel;
 
+/** The public footer of a web visitor with no session; the store records are not known yet. */
+const loggedOutChrome = (path: string): PublicPageChrome => ({
+  signUpHref: '/sign-in?next=' + encodeURIComponent(path),
+  onOpenInApp: () => {},
+  qr: {
+    open: false,
+    matrix: null,
+    appStoreUrl: null,
+    playStoreUrl: null,
+    onOpenStore: () => {},
+    onClose: () => {},
+  },
+  onReady: () => {},
+});
+
+// Web, no session: the closed composer leads to sign-in, only Share, no repost, the public footer.
 export const postSignedOut = withComposer(
   ready(PHOTO_POST, {
     entry: entryOf(PHOTO_POST, fixtureItemMenu({ onShare: noop })),
@@ -320,6 +339,9 @@ export const postSignedOut = withComposer(
       onEndReached: noop,
       onRetryMore: noop,
     },
+    repost: null,
+    presentation: 'page',
+    publicPage: loggedOutChrome(`/p/${PHOTO_POST.id}`),
   }),
   { mode: 'signedOut' },
 ) satisfies PostViewModel;

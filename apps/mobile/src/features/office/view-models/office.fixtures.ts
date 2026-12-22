@@ -38,6 +38,7 @@ import {
 } from '@/lib/view-models/__fixtures__/civic';
 import { runStateFor } from '@/lib/view-models/run-state';
 
+import type { PublicPageChrome } from '@/features/nudges';
 import type { RepostFlow } from '@/features/post';
 
 import { buildCandidates, declaredRunnerEntry, officeWinOf } from './office.build';
@@ -708,6 +709,8 @@ const officeReadyData: OfficeReadyData = {
   report: fixtureReportFlow(),
   block: fixtureBlockFlow(),
   repostFlow: REPOST_CLOSED,
+  publicPage: null,
+  userContentPending: false,
   onOpenSource: noop,
   onRefresh: noop,
 };
@@ -1507,6 +1510,74 @@ export const officePosts: OfficeViewModel = ready({
     onRetryMore: noop,
   },
 });
+
+/** The public footer of a web visitor with no session; the store records are not known yet. */
+const loggedOutChrome = (path: string): PublicPageChrome => ({
+  signUpHref: '/sign-in?next=' + encodeURIComponent(path),
+  onOpenInApp: () => {},
+  qr: {
+    open: false,
+    matrix: null,
+    appStoreUrl: null,
+    playStoreUrl: null,
+    onOpenStore: () => {},
+    onClose: () => {},
+  },
+  onReady: () => {},
+});
+
+const SINGLE_ISSUE_DATA = dataOf(officeSingleIssue);
+
+const LOGGED_OUT_RUNNERS: readonly PublicDeclarationView[] = [
+  declaration(1, fixtureUser(1, 'test_ames', 'Ames Fixture'), dayBefore(2)),
+  declaration(2, fixtureUser(2, 'test_bell', null), dayBefore(9)),
+];
+
+/** The page a web visitor with no session sees: single-issue mode, the public footer, the runners and posts. */
+const loggedOutData: OfficeReadyData = {
+  ...SINGLE_ISSUE_DATA,
+  office: {
+    ...SINGLE_ISSUE_DATA.office,
+    viewer: { following: false, bookmarked: false, running: false, declarationId: null },
+    declaredRunners: [...LOGGED_OUT_RUNNERS],
+    declaredRunnersCount: LOGGED_OUT_RUNNERS.length,
+  },
+  actions: { ...SINGLE_ISSUE_DATA.actions, following: false, bookmarked: false },
+  signedIn: false,
+  fieldReport: null,
+  repostFlow: null,
+  declaredRunners: {
+    entries: LOGGED_OUT_RUNNERS.map(declaredRunnerEntry),
+    total: LOGGED_OUT_RUNNERS.length,
+    onShowAll: null,
+  },
+  posts: {
+    items: OFFICE_POSTS.map((post) => ({ post, href: `/p/${post.id}` })),
+    status: 'ready',
+    onEndReached: noop,
+    onRetryMore: noop,
+  },
+  publicPage: loggedOutChrome(`/office/${OFFICE.slug}`),
+  userContentPending: false,
+};
+
+// Web, no session: the public footer in place of the action row, the runners and the posts grid.
+export const officeLoggedOut: OfficeViewModel = ready(loggedOutData);
+
+// Web, no session, before the request answers: the page's own data, the declared runners waiting.
+export const officeLoggedOutPlaceholder: OfficeViewModel = {
+  status: 'ready',
+  data: dataOf(
+    ready({
+      ...loggedOutData,
+      office: { ...loggedOutData.office, declaredRunners: [], declaredRunnersCount: 0 },
+      declaredRunners: { entries: [], total: 0, onShowAll: null },
+      userContentPending: true,
+    }),
+  ),
+  refreshing: true,
+  stale: false,
+};
 
 // The report sheet open on a declared runner, chosen from the runner's row.
 export const officeReportSheet: OfficeViewModel = (() => {

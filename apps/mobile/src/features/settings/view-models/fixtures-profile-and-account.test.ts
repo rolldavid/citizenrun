@@ -36,6 +36,11 @@ describe('the settings fixtures of the list, profile, issues, account and appear
       supportEmail: null,
       onContactSupport: null,
     });
+    for (const fixture of Object.values(settingsFixtures)) {
+      if (fixture.status === 'ready') {
+        expect(fixture.data.legal.support).toBe('/support');
+      }
+    }
     expect(dataOf(settingsFixtures.settingsSupport).supportEmail).toBe('support@example.test');
     expect(dataOf(settingsFixtures.settingsSupport).onContactSupport).not.toBeNull();
     expect(dataOf(settingsFixtures.settingsLoggingOut).logoutStatus).toBe('sending');

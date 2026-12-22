@@ -96,6 +96,8 @@ export {
 } from './turnout.ts';
 export type { ElectionKind, TurnoutClass } from './turnout-class.ts';
 export { stageResults, votesToWin } from './votes.ts';
+export { VOTES_MODEL_CODES, VOTES_MODEL_FEATURES } from './votes-model.ts';
+export type { VotesModelFeature } from './votes-model.ts';
 export type {
   MeasuredTurnout,
   ScoringResult,

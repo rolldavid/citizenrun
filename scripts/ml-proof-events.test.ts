@@ -1,13 +1,44 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { repoRoot } from './lib/repo-root.ts';
 import {
   chunk,
+  FEED_MODEL_NAMES,
   feedRowsOf,
+  isLocalBaseUrl,
   parseProofArgs,
   planProofEvents,
   ProofUsageError,
   proofVersion,
+  readKnownModelNames,
 } from './ml-proof-events.ts';
 import type { ServedItem } from './ml-proof-events.ts';
+
+const KNOWN_NAMES = [
+  'feed_engage',
+  'feed_deep',
+  'feed_hide',
+  'votes_share',
+  'votes_share_q10',
+  'votes_share_q90',
+  'ease_calibration',
+  'filing_matcher',
+] as const;
+
+/** The reason of the ProofUsageError that parsing `argv` throws. */
+function reasonOf(argv: readonly string[], knownNames: readonly string[] = KNOWN_NAMES): string {
+  try {
+    parseProofArgs(argv, knownNames);
+  } catch (error) {
+    if (error instanceof ProofUsageError) {
+      return error.reason;
+    }
+    throw error;
+  }
+  throw new Error(`no usage error for ${argv.join(' ')}`);
+}
 
 function items(count: number): ServedItem[] {
   return Array.from({ length: count }, (_, position) => ({
@@ -23,11 +54,19 @@ describe('ml-proof-events', () => {
       baseUrl: 'http://localhost:8080',
       databaseUrl: 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
       version: null,
+      names: ['feed_engage', 'feed_deep', 'feed_hide'],
     });
-    expect(parseProofArgs(['--register', '--version', '20270104-abcdef0'])).toMatchObject({
+    expect(parseProofArgs(['--register', '--version', '20270104-abcdef0'])).toEqual({
       mode: 'register',
+      baseUrl: 'http://localhost:8080',
+      databaseUrl: 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
       version: '20270104-abcdef0',
+      names: ['feed_engage', 'feed_deep', 'feed_hide'],
     });
+    expect(reasonOf(['--export', '--version', '20270104-abcdef0'])).toBe(
+      'version_without_register',
+    );
+    expect(reasonOf(['--register', '--version', '2027-01-04'])).toBe('bad_version');
     for (const argv of [
       [],
       ['--export', '--register'],
@@ -97,5 +136,89 @@ describe('ml-proof-events', () => {
     expect(feedRowsOf({ files: [{ name: 'votes.ndjson.gz', rows: 3 }] })).toBeNull();
     expect(feedRowsOf('latest')).toBeNull();
     expect(feedRowsOf({ files: [{ name: 'feed.ndjson.gz', rows: '61' }] })).toBeNull();
+  });
+
+  it('register takes a list of names', () => {
+    expect(
+      parseProofArgs(
+        ['--register', '--names', 'votes_share,votes_share_q10,votes_share_q90'],
+        KNOWN_NAMES,
+      ).names,
+    ).toEqual(['votes_share', 'votes_share_q10', 'votes_share_q90']);
+    expect(
+      parseProofArgs(['--register', '--names', 'filing_matcher,feed_hide'], KNOWN_NAMES).names,
+    ).toEqual(['filing_matcher', 'feed_hide']);
+    expect(parseProofArgs(['--register'], KNOWN_NAMES).names).toEqual([...FEED_MODEL_NAMES]);
+    expect(reasonOf(['--register', '--names', 'votes_point'])).toBe('unknown_model');
+    expect(reasonOf(['--register', '--names', 'Votes_share'])).toBe('unknown_model');
+    expect(reasonOf(['--register', '--names', 'votes_share,'])).toBe('unknown_model');
+    expect(reasonOf(['--register', '--names', 'votes_share,votes_share'])).toBe('duplicate_model');
+    expect(reasonOf(['--register', '--names', ''])).toBe('empty_list');
+    expect(reasonOf(['--export', '--names', 'votes_share'])).toBe('names_without_register');
+    // The default known names are the feed models only.
+    expect(() => parseProofArgs(['--register', '--names', 'votes_share'])).toThrow(ProofUsageError);
+  });
+
+  it('exactly one mode', () => {
+    expect(reasonOf([])).toBe('one_mode');
+    expect(reasonOf(['--export', '--register'])).toBe('one_mode');
+    expect(reasonOf(['--names', 'votes_share'])).toBe('one_mode');
+  });
+
+  it('no model action here', () => {
+    for (const argv of [
+      ['--activate', 'feed_engage@20280101-abcdef0'],
+      ['--rollback', 'feed_engage'],
+      ['--deactivate', 'feed_engage'],
+      // The admin proof script's session flag, written in parts so no admin flag is spelled here.
+      ['--register', ['--session', 'file'].join('-'), '/tmp/x'],
+      ['--export', '--verbose'],
+    ]) {
+      expect(reasonOf(argv)).toBe('unknown_flag');
+    }
+  });
+
+  it('only a local stack', () => {
+    expect(isLocalBaseUrl('http://localhost:8080')).toBe(true);
+    expect(isLocalBaseUrl('http://127.0.0.1:8080')).toBe(true);
+    for (const url of [
+      'https://staging.example.test',
+      'http://localhost.example.test',
+      'http://localhost:3000',
+      'https://localhost:8080',
+      'http://localhost:8080/v1',
+      'http://user@localhost:8080',
+      'not a url',
+    ]) {
+      expect(isLocalBaseUrl(url)).toBe(false);
+    }
+    expect(reasonOf(['--register', '--base-url', 'https://staging.example.test'])).toBe(
+      'not_local',
+    );
+    expect(parseProofArgs(['--export', '--base-url', 'http://127.0.0.1:8080/']).baseUrl).toBe(
+      'http://127.0.0.1:8080',
+    );
+  });
+
+  it('known names come from the specs file', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ml-proof-events-'));
+    try {
+      const folder = join(root, 'packages', 'shared', 'src');
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(
+        join(folder, 'model-specs.json'),
+        JSON.stringify({ format: 1, models: { zeta_model: {}, alpha_model: {} } }),
+      );
+      expect(readKnownModelNames(root)).toEqual(['zeta_model', 'alpha_model']);
+      expect(
+        parseProofArgs(['--register', '--names', 'alpha_model'], FEED_MODEL_NAMES, root).names,
+      ).toEqual(['alpha_model']);
+      expect(() =>
+        parseProofArgs(['--register', '--names', 'feed_engage'], FEED_MODEL_NAMES, root),
+      ).toThrow(ProofUsageError);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+    expect(readKnownModelNames(repoRoot())).toEqual(expect.arrayContaining([...KNOWN_NAMES]));
   });
 });

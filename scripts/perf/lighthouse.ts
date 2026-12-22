@@ -1,0 +1,180 @@
+// The public pages' paint and layout-shift measurement (TEST-perf-lighthouse, BUD-public-lcp,
+// BUD-public-cls, D-165):
+//   pnpm perf:lighthouse --base-url <url> --paths </office/slug,...> --environment <local|staging|ci>
+//     --out <file> [--runs <n>]
+// Each run spawns the pinned Lighthouse CLI with D-165's mobile preset and error reporting off
+// (D-599). CHROME_PATH passes through unchanged. The record holds metrics, element selectors and
+// labels, and for a failed run the end of Lighthouse's error output with directories removed;
+// nothing of the environment is printed.
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cpus, tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { repoRoot } from '../lib/repo-root.ts';
+import {
+  ERROR_OUTPUT_KEEP,
+  FAILURE_REASON_MAX,
+  UsageError,
+  buildRecord,
+  failureReason,
+  lighthouseCliArgs,
+  parseLighthouseArgs,
+  readRunMetrics,
+} from './lighthouse-record.ts';
+import type { LighthouseArgs, LighthouseRecord, RunMetrics } from './lighthouse-record.ts';
+
+const USAGE =
+  'usage: pnpm perf:lighthouse --base-url <url> --paths </office/slug,...> --environment <local|staging|ci> --out <file> [--runs <n>]';
+const READY_TIMEOUT_MS = 10_000;
+const RUN_TIMEOUT_MS = 180_000;
+const GIT_SHA = /^[0-9a-f]{40}$/;
+
+function reasonOf(text: string): string {
+  return text.slice(0, FAILURE_REASON_MAX);
+}
+
+/** Runs one Lighthouse run; resolves to null when it exited 0, otherwise to the reason. */
+function runLighthouse(url: string, outputPath: string): Promise<string | null> {
+  return new Promise((resolvePromise) => {
+    const child = spawn(
+      'pnpm',
+      [
+        'exec',
+        'lighthouse',
+        ...lighthouseCliArgs(url, outputPath, { noSandbox: process.getuid?.() === 0 }),
+      ],
+      {
+        cwd: repoRoot(),
+        env: process.env,
+        stdio: ['ignore', 'ignore', 'pipe'],
+        timeout: RUN_TIMEOUT_MS,
+        killSignal: 'SIGKILL',
+      },
+    );
+    // The child's error output is kept only for a failed run's reason, and only its end.
+    let errorOutput = '';
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk: string) => {
+      errorOutput = (errorOutput + chunk).slice(-ERROR_OUTPUT_KEEP);
+    });
+    child.on('error', (error) => {
+      resolvePromise(reasonOf(`could not start lighthouse: ${error.name}`));
+    });
+    child.on('close', (code, signal) => {
+      if (code === 0) {
+        resolvePromise(null);
+      } else if (signal !== null) {
+        resolvePromise(
+          failureReason(`stopped by ${signal} (timeout ${String(RUN_TIMEOUT_MS)} ms)`, errorOutput),
+        );
+      } else {
+        resolvePromise(failureReason(`exit code ${String(code)}`, errorOutput));
+      }
+    });
+  });
+}
+
+function gitSha(): string | null {
+  const fromEnv = process.env.GIT_SHA;
+  if (fromEnv !== undefined && GIT_SHA.test(fromEnv)) {
+    return fromEnv;
+  }
+  const result = spawnSync('git', ['rev-parse', 'HEAD'], {
+    cwd: repoRoot(),
+    encoding: 'utf8',
+    timeout: READY_TIMEOUT_MS,
+  });
+  const sha = result.stdout.trim();
+  return result.status === 0 && GIT_SHA.test(sha) ? sha : null;
+}
+
+async function isReady(baseUrl: string): Promise<boolean> {
+  try {
+    const response = await fetch(`${baseUrl}/readyz`, {
+      signal: AbortSignal.timeout(READY_TIMEOUT_MS),
+    });
+    return response.status === 200;
+  } catch {
+    return false;
+  }
+}
+
+function formatLine(page: LighthouseRecord['pages'][number], runs: number): string {
+  const lcp =
+    page.medianLcpMs === null
+      ? 'lcp - ms -'
+      : `lcp ${String(Math.round(page.medianLcpMs))} ms ${page.lcpUnderTarget === true ? 'under' : 'over'}`;
+  const cls =
+    page.medianCls === null
+      ? 'cls - -'
+      : `cls ${page.medianCls.toFixed(3)} ${page.clsUnderTarget === true ? 'under' : 'over'}`;
+  return `${page.path}  ${lcp}  ${cls}  runs ${String(page.runs.length)}/${String(runs)}`;
+}
+
+async function measure(args: LighthouseArgs, tmp: string): Promise<LighthouseRecord> {
+  const results: {
+    path: string;
+    runs: RunMetrics[];
+    failedRuns: { run: number; reason: string }[];
+  }[] = [];
+  for (const [index, path] of args.paths.entries()) {
+    const runs: RunMetrics[] = [];
+    const failedRuns: { run: number; reason: string }[] = [];
+    for (let run = 1; run <= args.runs; run += 1) {
+      const outputPath = join(tmp, `${String(index)}-${String(run)}.json`);
+      const failed = await runLighthouse(args.baseUrl + path, outputPath);
+      if (failed !== null) {
+        failedRuns.push({ run, reason: failed });
+        continue;
+      }
+      try {
+        runs.push(readRunMetrics(JSON.parse(await readFile(outputPath, 'utf8'))));
+      } catch (error) {
+        failedRuns.push({
+          run,
+          reason: reasonOf(error instanceof Error ? error.message : 'the report could not be read'),
+        });
+      }
+    }
+    results.push({ path, runs, failedRuns });
+  }
+  return buildRecord({
+    args,
+    date: new Date().toISOString(),
+    gitSha: gitSha(),
+    hostPlatform: `${process.platform}/${process.arch}`,
+    hostCpu: cpus()[0]?.model ?? null,
+    results,
+  });
+}
+
+async function main(argv: readonly string[]): Promise<number> {
+  let args: LighthouseArgs;
+  try {
+    args = parseLighthouseArgs(argv);
+  } catch (error) {
+    if (error instanceof UsageError) {
+      process.stderr.write(`${USAGE}\n${error.message}\n`);
+      return 2;
+    }
+    throw error;
+  }
+  if (!(await isReady(args.baseUrl))) {
+    process.stderr.write(`not ready: ${args.baseUrl}/readyz\n`);
+    return 2;
+  }
+  const tmp = await mkdtemp(join(tmpdir(), 'lighthouse-'));
+  try {
+    const record = await measure(args, tmp);
+    await mkdir(dirname(args.out), { recursive: true });
+    await writeFile(args.out, `${JSON.stringify(record, null, 2)}\n`);
+    for (const page of record.pages) {
+      process.stdout.write(`${formatLine(page, args.runs)}\n`);
+    }
+    return record.complete ? 0 : 1;
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+}
+
+process.exitCode = await main(process.argv.slice(2));

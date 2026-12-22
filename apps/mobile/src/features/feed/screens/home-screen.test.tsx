@@ -13,6 +13,8 @@ import { motion } from '@/ui/motion';
 import type { Row } from '../components/feed-items';
 import {
   homeExpandedAside,
+  homeExpandedAsideOffice,
+  homeFeedOfficeSuggestion,
   homeItemSuggestions,
   homeNewFilingMenu,
   homeNewFilingReport,
@@ -68,6 +70,7 @@ type Ready = Extract<HomeViewModel, { status: 'ready' }>;
 
 const PHONE = [430, 932] as const;
 const SMALL_PHONE = [360, 740] as const;
+const TABLET = [820, 1180] as const;
 const DESKTOP = [1440, 900] as const;
 
 function draw(
@@ -80,10 +83,15 @@ function draw(
   return renderWithProviders(<HomeScreenView vm={vm} />, options).container;
 }
 
-/** The people a module or the right column is given, with what each row shows. */
+/** The people and offices a module or the right column is given, with what each row shows. */
 function shown(people: readonly SuggestionEntry[]) {
   return people.flatMap((person) => {
-    if (person.kind === 'office' || person.entry.href === null) return [];
+    if (person.kind === 'office') {
+      const { office, actions } = person.entry;
+      const name = `${office.title}, ${office.jurisdiction.name}`;
+      return [{ id: office.id, name, following: actions.following }];
+    }
+    if (person.entry.href === null) return [];
     const target = person.kind === 'user' ? person.entry.user : person.entry.person;
     return [{ id: target.id, name: target.name ?? '', following: target.viewer.following }];
   });
@@ -101,6 +109,25 @@ function expectFollowButtons(testID: string, people: readonly SuggestionEntry[])
       `${row.following ? 'Following' : 'Follow'} ${row.name}`,
     );
   }
+}
+
+/** The two modules that hold an office row: in the feed on a phone, and in the right column. */
+const OFFICE_MODULES = [
+  [homeFeedOfficeSuggestion, PHONE, 'feed.suggestions'],
+  [homeExpandedAsideOffice, DESKTOP, 'feed.aside-people'],
+] as const;
+
+/** The rows of one of those modules, each with the line under its name. */
+function shownOffices(vm: Ready, testID: 'feed.suggestions' | 'feed.aside-people') {
+  const people = testID === 'feed.suggestions' ? moduleOf(vm) : asideOf(vm);
+  const lines = {
+    office: 'Like offices you follow or bookmark',
+    user: 'Followed by people you follow',
+    person: 'Candidate for an office near you',
+  };
+  const rows = shown(people);
+  expect(rows).toHaveLength(people.length);
+  return rows.map((row, index) => ({ ...row, line: lines[people[index]?.kind ?? 'user'] }));
 }
 
 function moduleOf(vm: Ready): readonly SuggestionEntry[] {
@@ -146,6 +173,8 @@ describe('HomeScreenView, suggested candidates and a reported filing', () => {
       homeItemSuggestions,
       homeNoFollows,
       homeExpandedAside,
+      homeFeedOfficeSuggestion,
+      homeExpandedAsideOffice,
     };
     for (const [name, vm] of Object.entries(fixtures)) {
       for (const [viewport, theme] of [
@@ -213,6 +242,93 @@ describe('HomeScreenView, suggested candidates and a reported filing', () => {
     const aside = asideOf(homeExpandedAside);
     expect(aside.map((person) => person.kind)).toEqual(['user', 'user', 'person']);
     expectFollowButtons('feed.aside-people', aside);
+  });
+
+  it('homeFeedOfficeSuggestion draws an office among people under "Suggested follows"', () => {
+    for (const [viewport, theme, textScale] of [
+      [SMALL_PHONE, 'light', 1.3],
+      [PHONE, 'dark', 1],
+      [TABLET, 'light', 1],
+    ] as const) {
+      draw(homeFeedOfficeSuggestion, viewport, { theme, textScale });
+      const people = moduleOf(homeFeedOfficeSuggestion);
+      expect(people.map((person) => person.kind)).toEqual(['office', 'user', 'person']);
+      expectFollowButtons('feed.suggestions', people);
+      const module = screen.getByTestId('feed.suggestions');
+      expect(within(module).getByRole('heading', { name: 'Suggested follows' })).toBeTruthy();
+      expect(module.textContent).toContain('Fixture Town Council, Fixture Second County');
+      expect(module.textContent).toContain('Like offices you follow or bookmark');
+      expect(screen.queryByTestId('feed.right-column')).toBeNull();
+    }
+  });
+
+  it('homeExpandedAsideOffice draws two offices and an account in the right column', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      draw(homeExpandedAsideOffice, DESKTOP, { theme });
+      const people = asideOf(homeExpandedAsideOffice);
+      expect(people.map((person) => person.kind)).toEqual(['office', 'office', 'user']);
+      expectFollowButtons('feed.aside-people', people);
+      const aside = screen.getByTestId('feed.aside-people');
+      expect(within(aside).getByRole('heading', { name: 'Suggested follows' })).toBeTruthy();
+      expect(
+        within(aside)
+          .getAllByRole('button')
+          .map((button) => button.textContent),
+      ).toEqual(['Follow', 'Following', 'Follow']);
+      // The module stands in the one right column, and the feed draws no second one.
+      expect(screen.getByTestId('feed.right-column').contains(aside)).toBe(true);
+      expect(screen.getAllByTestId('feed.aside-people')).toHaveLength(1);
+    }
+  });
+
+  it('has a label and a role', () => {
+    for (const [vm, viewport, testID] of OFFICE_MODULES) {
+      draw(vm, viewport);
+      const module = screen.getByTestId(testID);
+      // The title is a heading; a row is one link named by its name and its line; its button is a
+      // separate target that names the office with its place.
+      expect(within(module).getAllByRole('heading')).toHaveLength(1);
+      const targets = [...module.querySelectorAll<HTMLElement>('a, button, [role], [tabindex]')]
+        .filter((part) => part.getAttribute('aria-hidden') !== 'true')
+        .filter((part) => part.getAttribute('role') !== 'heading');
+      expect(targets.length, testID).toBe(6);
+      for (const target of targets) {
+        expect(['link', 'button'], testID).toContain(target.getAttribute('role'));
+        expect(target.getAttribute('aria-label') ?? '', testID).not.toBe('');
+      }
+      expect(
+        within(module)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('aria-label')),
+        testID,
+      ).toEqual(shownOffices(vm, testID).map((row) => `${row.name}. ${row.line}`));
+      // Nothing that is drawn only to be seen is announced: a tile has no name of its own.
+      expect(within(module).queryAllByRole('img'), testID).toEqual([]);
+    }
+  });
+
+  it('has a testID', () => {
+    for (const [vm, viewport, testID] of OFFICE_MODULES) {
+      draw(vm, viewport);
+      const module = screen.getByTestId(testID);
+      const ids = [...module.querySelectorAll('[data-testid]')].map((part) =>
+        String(part.getAttribute('data-testid')),
+      );
+      expect(ids, testID).toEqual(
+        shownOffices(vm, testID).flatMap((row) => [
+          `${testID}-row-${row.id}`,
+          `${testID}-${row.id}`,
+        ]),
+      );
+      for (const id of [testID, ...ids]) expect(id, testID).toMatch(/^[a-z0-9-]+\.[a-z0-9-]+$/);
+      // Every target of the module is reached by its id.
+      for (const target of within(module).getAllByRole('link')) {
+        expect(ids, testID).toContain(target.getAttribute('data-testid'));
+      }
+      for (const target of within(module).getAllByRole('button')) {
+        expect(ids, testID).toContain(target.getAttribute('data-testid'));
+      }
+    }
   });
 
   it.each([SMALL_PHONE, DESKTOP])(

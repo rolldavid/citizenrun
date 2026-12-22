@@ -46,6 +46,7 @@ const ROWS = [
   'settings.row-terms',
   'settings.row-privacy-policy',
   'settings.row-content-policy',
+  'settings.row-support',
 ];
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
@@ -147,7 +148,7 @@ describe('SettingsScreenView', () => {
     expect(calendar.getAttribute('href')).toBe('/settings/calendar');
   });
 
-  it('legal rows open the URLs', () => {
+  it('the three legal rows use the same opener', () => {
     const onOpenLegal = vi.fn();
     draw(withData({ onOpenLegal }));
     const { legal } = fixtures.settingsDefault.data;
@@ -159,6 +160,18 @@ describe('SettingsScreenView', () => {
     fireEvent.click(screen.getByTestId('settings.row-content-policy'));
     expect(onOpenLegal).toHaveBeenLastCalledWith(legal.contentPolicy);
     expect(onOpenLegal).toHaveBeenCalledTimes(3);
+    // The pages are the server's and no route of the app: a row is never a link to one.
+    for (const id of [
+      'settings.row-terms',
+      'settings.row-privacy-policy',
+      'settings.row-content-policy',
+      'settings.row-support',
+    ]) {
+      const row = screen.getByTestId(id);
+      expect(row.getAttribute('href'), id).toBeNull();
+      expect(row.querySelector('a'), id).toBeNull();
+      expect(row.closest('a'), id).toBeNull();
+    }
   });
 
   it('log out', () => {
@@ -182,20 +195,26 @@ describe('SettingsScreenView', () => {
     expect(waiting).not.toHaveBeenCalled();
   });
 
-  it('support only with an address', () => {
-    draw(fixtures.settingsDefault);
-    expect(screen.queryByTestId('settings.row-support')).toBeNull();
-
+  it('Contact support opens /support', () => {
+    expect(fixtures.settingsDefault.data.legal.support).toBe('/support');
+    // The row is drawn whether or not a support address is set, and never writes a mail.
     const onContactSupport = vi.fn();
-    const root = draw({
-      ...fixtures.settingsSupport,
-      data: { ...fixtures.settingsSupport.data, onContactSupport },
-    });
-    expect(rowIds(root)).toEqual([...ROWS, 'settings.row-support']);
-    const row = screen.getByTestId('settings.row-support');
-    expect(row.textContent).toBe('Contact support');
-    fireEvent.click(row);
-    expect(onContactSupport).toHaveBeenCalledTimes(1);
+    for (const data of [
+      { supportEmail: null, onContactSupport: null },
+      { supportEmail: fixtures.settingsSupport.data.supportEmail, onContactSupport },
+    ]) {
+      const onOpenLegal = vi.fn();
+      const root = draw(withData({ ...data, onOpenLegal }));
+      expect(rowIds(root)).toEqual(ROWS);
+      const row = screen.getByTestId('settings.row-support');
+      expect(row.textContent).toBe('Contact support');
+      // The last row of its group, with the chevron of a row that leads somewhere.
+      expect(row.querySelector('svg')).not.toBeNull();
+      fireEvent.click(row);
+      expect(onOpenLegal).toHaveBeenCalledTimes(1);
+      expect(onOpenLegal).toHaveBeenLastCalledWith('/support');
+    }
+    expect(onContactSupport).not.toHaveBeenCalled();
   });
 
   it('appearance shows the choice', () => {
