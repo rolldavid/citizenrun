@@ -152,7 +152,18 @@ describe('the post fixtures', () => {
     }
     expect(dataOf(postFixtures.postRemoved).composer.mode).toBe('closed');
     expect(dataOf(postFixtures.postFailed).onRetryMedia).not.toBeNull();
-    expect(dataOf(postFixtures.postSignedOut).composer.mode).toBe('signedOut');
+    const signedOut = dataOf(postFixtures.postSignedOut);
+    expect(signedOut.composer.mode).toBe('signedOut');
+    expect(signedOut.repost).toBeNull();
+    expect(signedOut.presentation).toBe('page');
+    expect(signedOut.comments.items.length).toBeGreaterThanOrEqual(2);
+    expect(signedOut.publicPage?.signUpHref).toBe(
+      `/sign-in?next=${encodeURIComponent(`/p/${signedOut.entry.post.id}`)}`,
+    );
+    for (const [name, state] of Object.entries(postFixtures)) {
+      if (name === 'postSignedOut' || state.status !== 'ready') continue;
+      expect(state.data.publicPage, name).toBeNull();
+    }
     expect(dataOf(postFixtures.postComposerError).composer.errorCode).toBe('links_not_allowed');
     expect(dataOf(postFixtures.postDialog).presentation).toBe('dialog');
     expect(postFixtures.postNotFound).toMatchObject({ status: 'error', code: 'not_found' });

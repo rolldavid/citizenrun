@@ -171,18 +171,18 @@ export function SettingsScreenView({ vm }: { vm: SettingsViewModel }): JSX.Eleme
               onPress={() => {
                 data.onOpenLegal(data.legal.contentPolicy);
               }}
-              divider={data.onContactSupport !== null}
               testID="settings.row-content-policy"
             />
-            {data.onContactSupport === null ? null : (
-              <ListRow
-                title={t('settings:row.support')}
-                trailing={CHEVRON}
-                onPress={data.onContactSupport}
-                divider={false}
-                testID="settings.row-support"
-              />
-            )}
+            {/* The support page publishes its own contacts, so the row needs no address. */}
+            <ListRow
+              title={t('settings:row.support')}
+              trailing={CHEVRON}
+              onPress={() => {
+                data.onOpenLegal(data.legal.support);
+              }}
+              divider={false}
+              testID="settings.row-support"
+            />
           </SettingsGroup>
           <View style={WAY_OUT}>
             <Button

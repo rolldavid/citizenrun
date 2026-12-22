@@ -61,8 +61,7 @@ const DEPLOYED_FIXTURE_VALUES = {
 };
 
 // The summary switch through its module seam: null reads it as committed. The cases read the pages
-// with the summary on, as they are written once the app removes it after it takes over;
-// `the summary is held back by default` reads them as committed.
+// with the summary on, as committed; `the summary is written by default` also reads them with it off.
 const summary = vi.hoisted(() => ({ on: null as boolean | null }));
 
 vi.mock('./public-pages/summary.ts', async (importOriginal) => {
@@ -313,7 +312,7 @@ describe('the office page', () => {
     expect(metaContent(result.html, 'property', 'og:image:alt')).toBe(escapeHtml(image?.alt ?? ''));
     expect(head).not.toContain('apple-itunes-app');
     expect(head).toContain(
-      `<link rel="preload" as="image" href="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image?.shareLightHash ?? ''}" fetchpriority="high">`,
+      `<link rel="preload" as="image" href="/og/office/${office.id}.webp?format=share&amp;theme=light&amp;v=${image?.shareLightHash ?? ''}" type="image/webp" fetchpriority="high">`,
     );
     expect(head).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
   });
@@ -374,7 +373,11 @@ describe('the office page', () => {
     expect(hero).toContain('<h1 class="os-hero__title">County Clerk</h1>');
     expect(hero).toContain('<p class="os-hero__subtitle">Fixture County, ZZ</p>');
     expect(hero).toContain(
-      `<picture class="os-hero__media os-hero__media--card"><source media="(prefers-color-scheme: dark)" srcset="/og/office/${office.id}.png?format=share&amp;theme=dark&amp;v=${image.shareDarkHash}">`,
+      `<picture class="os-hero__media os-hero__media--card">` +
+        `<source type="image/webp" media="(prefers-color-scheme: dark)" srcset="/og/office/${office.id}.webp?format=share&amp;theme=dark&amp;v=${image.shareDarkHash}">` +
+        `<source type="image/webp" srcset="/og/office/${office.id}.webp?format=share&amp;theme=light&amp;v=${image.shareLightHash}">` +
+        `<source media="(prefers-color-scheme: dark)" srcset="/og/office/${office.id}.png?format=share&amp;theme=dark&amp;v=${image.shareDarkHash}">` +
+        `<img src="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image.shareLightHash}"`,
     );
     expect(hero).toContain(
       `<img src="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image.shareLightHash}" width="1080" height="1350" alt="${escapeHtml(image.alt)}" fetchpriority="high" decoding="async">`,
@@ -814,10 +817,10 @@ describe('the post page', () => {
 });
 
 describe('every page', () => {
-  it('the summary is held back by default', async () => {
+  it('the summary is written by default', async () => {
     const committed = await vi.importActual<typeof Summary>('./public-pages/summary.ts');
-    expect(committed.PUBLIC_HERO_SUMMARY_ON).toBe(false);
-    summary.on = null;
+    expect(committed.PUBLIC_HERO_SUMMARY_ON).toBe(true);
+    summary.on = false;
     const db = testApp.deps.db;
     const { office } = await liveOffice();
     const { person } = await candidateOf('filed', {
@@ -853,7 +856,7 @@ describe('every page', () => {
       metaContent((await page(`/office/${office.slug}`)).html, 'property', 'og:image'),
     ).toMatch(new RegExp(`^${ORIGIN}/og/office/${office.id}\\.png\\?v=[0-9a-f]{16}$`));
 
-    summary.on = true;
+    summary.on = null;
     for (const [path, route] of paths) {
       const shown = await page(path);
       expect(shown.status, path).toBe(200);

@@ -1,0 +1,211 @@
+diff --git a/lib/esm/feeds.js b/lib/esm/feeds.js
+index df0210a0cc0bb720d8488d31c17ccaa6be4d971a..4dd4a83afb0d9f0fc5b149802087fa944a2a32d1 100644
+--- a/lib/esm/feeds.js
++++ b/lib/esm/feeds.js
+@@ -26,7 +26,7 @@ function getAtomFeed(feedRoot) {
+     const childs = feedRoot.children;
+     const feed = {
+         type: "atom",
+-        items: getElementsByTagName("entry", childs).map((item) => {
++        items: getOutermostElements("entry", childs).map((item) => {
+             var _a;
+             const { children } = item;
+             const entry = { media: getMediaElements(children) };
+@@ -73,7 +73,7 @@ function getRssFeed(feedRoot) {
+     const feed = {
+         type: feedRoot.name.substr(0, 3),
+         id: "",
+-        items: getElementsByTagName("item", feedRoot.children).map((item) => {
++        items: getOutermostElements("item", feedRoot.children).map((item) => {
+             const { children } = item;
+             const entry = { media: getMediaElements(children) };
+             addConditionally(entry, "id", "guid", children);
+@@ -180,4 +180,27 @@ function addConditionally(obj, prop, tagName, where, recurse = false) {
+ function isValidFeed(value) {
+     return value === "rss" || value === "feed" || value === "rdf:RDF";
+ }
++/** The outermost elements of a name below a list of nodes, in document order; one nested in another is part of it. */
++function getOutermostElements(name, roots) {
++    var found = [];
++    var lists = [roots];
++    var indices = [0];
++    while (lists.length > 0) {
++        var top = lists.length - 1;
++        if (indices[top] >= lists[top].length) {
++            lists.pop();
++            indices.pop();
++            continue;
++        }
++        var node = lists[top][indices[top]++];
++        if ((node.type === "tag" || node.type === "script" || node.type === "style") && node.name === name) {
++            found.push(node);
++        }
++        else if (Array.isArray(node.children)) {
++            lists.push(node.children);
++            indices.push(0);
++        }
++    }
++    return found;
++}
+ //# sourceMappingURL=feeds.js.map
+\ No newline at end of file
+diff --git a/lib/esm/helpers.js b/lib/esm/helpers.js
+index f3a90d99bb125a689c723d61d082beec22c4a444..ee17a8c0d77d12c9b0d96c58f1646e8b35edc4f5 100644
+--- a/lib/esm/helpers.js
++++ b/lib/esm/helpers.js
+@@ -8,29 +8,29 @@ import { hasChildren } from "domhandler";
+  * @returns Remaining nodes that aren't contained by other nodes.
+  */
+ export function removeSubsets(nodes) {
+-    let idx = nodes.length;
+-    /*
+-     * Check if each node (or one of its ancestors) is already contained in the
+-     * array.
+-     */
+-    while (--idx >= 0) {
+-        const node = nodes[idx];
+-        /*
+-         * Remove the node if it is not unique.
+-         * We are going through the array from the end, so we only
+-         * have to check nodes that preceed the node under consideration in the array.
+-         */
+-        if (idx > 0 && nodes.lastIndexOf(node, idx - 1) >= 0) {
+-            nodes.splice(idx, 1);
+-            continue;
++    // A single node cannot be inside another member.
++    if (nodes.length < 2) return nodes;
++    // Iterating the set also drops repeats, keeping the first occurrence.
++    const members = new Set(nodes);
++    // Ancestors already walked, and whether they are inside a member.
++    const known = new Map();
++    let kept = 0;
++    for (const node of members) {
++        let ancestor = node.parent;
++        while (ancestor && !members.has(ancestor) && !known.has(ancestor)) {
++            ancestor = ancestor.parent;
+         }
+-        for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
+-            if (nodes.includes(ancestor)) {
+-                nodes.splice(idx, 1);
+-                break;
+-            }
++        const isContained = Boolean(ancestor) &&
++            (members.has(ancestor) || known.get(ancestor) === true);
++        for (let walked = node.parent; walked && walked !== ancestor; walked = walked.parent) {
++            known.set(walked, isContained);
++        }
++        if (!isContained) {
++            if (nodes[kept] !== node) nodes[kept] = node;
++            kept++;
+         }
+     }
++    if (kept !== nodes.length) nodes.length = kept;
+     return nodes;
+ }
+ /**
+diff --git a/lib/feeds.js b/lib/feeds.js
+index 62867ec3c920b6bfb7f9ba00802fa1824706848b..01fdf52df93e02b39c9b772b73220a0087bba645 100644
+--- a/lib/feeds.js
++++ b/lib/feeds.js
+@@ -29,7 +29,7 @@ function getAtomFeed(feedRoot) {
+     var childs = feedRoot.children;
+     var feed = {
+         type: "atom",
+-        items: (0, legacy_js_1.getElementsByTagName)("entry", childs).map(function (item) {
++        items: getOutermostElements("entry", childs).map(function (item) {
+             var _a;
+             var children = item.children;
+             var entry = { media: getMediaElements(children) };
+@@ -76,7 +76,7 @@ function getRssFeed(feedRoot) {
+     var feed = {
+         type: feedRoot.name.substr(0, 3),
+         id: "",
+-        items: (0, legacy_js_1.getElementsByTagName)("item", feedRoot.children).map(function (item) {
++        items: getOutermostElements("item", feedRoot.children).map(function (item) {
+             var children = item.children;
+             var entry = { media: getMediaElements(children) };
+             addConditionally(entry, "id", "guid", children);
+@@ -187,4 +187,27 @@ function addConditionally(obj, prop, tagName, where, recurse) {
+ function isValidFeed(value) {
+     return value === "rss" || value === "feed" || value === "rdf:RDF";
+ }
++/** The outermost elements of a name below a list of nodes, in document order; one nested in another is part of it. */
++function getOutermostElements(name, roots) {
++    var found = [];
++    var lists = [roots];
++    var indices = [0];
++    while (lists.length > 0) {
++        var top = lists.length - 1;
++        if (indices[top] >= lists[top].length) {
++            lists.pop();
++            indices.pop();
++            continue;
++        }
++        var node = lists[top][indices[top]++];
++        if ((node.type === "tag" || node.type === "script" || node.type === "style") && node.name === name) {
++            found.push(node);
++        }
++        else if (Array.isArray(node.children)) {
++            lists.push(node.children);
++            indices.push(0);
++        }
++    }
++    return found;
++}
+ //# sourceMappingURL=feeds.js.map
+\ No newline at end of file
+diff --git a/lib/helpers.js b/lib/helpers.js
+index 4aec318580cbb8a141763c91697ff79c2beb65fa..c976eb8272da600225ee106f078be7f926741f7a 100644
+--- a/lib/helpers.js
++++ b/lib/helpers.js
+@@ -14,29 +14,29 @@ var domhandler_1 = require("domhandler");
+  * @returns Remaining nodes that aren't contained by other nodes.
+  */
+ function removeSubsets(nodes) {
+-    var idx = nodes.length;
+-    /*
+-     * Check if each node (or one of its ancestors) is already contained in the
+-     * array.
+-     */
+-    while (--idx >= 0) {
+-        var node = nodes[idx];
+-        /*
+-         * Remove the node if it is not unique.
+-         * We are going through the array from the end, so we only
+-         * have to check nodes that preceed the node under consideration in the array.
+-         */
+-        if (idx > 0 && nodes.lastIndexOf(node, idx - 1) >= 0) {
+-            nodes.splice(idx, 1);
+-            continue;
++    // A single node cannot be inside another member.
++    if (nodes.length < 2) return nodes;
++    // Iterating the set also drops repeats, keeping the first occurrence.
++    var members = new Set(nodes);
++    // Ancestors already walked, and whether they are inside a member.
++    var known = new Map();
++    var kept = 0;
++    members.forEach(function (node) {
++        var ancestor = node.parent;
++        while (ancestor && !members.has(ancestor) && !known.has(ancestor)) {
++            ancestor = ancestor.parent;
+         }
+-        for (var ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
+-            if (nodes.includes(ancestor)) {
+-                nodes.splice(idx, 1);
+-                break;
+-            }
++        var isContained = Boolean(ancestor) &&
++            (members.has(ancestor) || known.get(ancestor) === true);
++        for (var walked = node.parent; walked && walked !== ancestor; walked = walked.parent) {
++            known.set(walked, isContained);
+         }
+-    }
++        if (!isContained) {
++            if (nodes[kept] !== node) nodes[kept] = node;
++            kept++;
++        }
++    });
++    if (kept !== nodes.length) nodes.length = kept;
+     return nodes;
+ }
+ /**

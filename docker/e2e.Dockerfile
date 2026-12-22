@@ -15,6 +15,7 @@ RUN npm install -g pnpm@${PNPM_VERSION}
 RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 RUN pnpm fetch
 # The classifier files of D-279 in their own layer, so a source change does not fetch them again.
 COPY apps/worker/models/models.json apps/worker/models/models.json

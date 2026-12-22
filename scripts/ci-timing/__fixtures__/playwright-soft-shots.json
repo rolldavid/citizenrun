@@ -1,0 +1,122 @@
+{
+  "suites": [
+    {
+      "title": "journey.spec.ts",
+      "specs": [
+        {
+          "title": "only a screenshot differs",
+          "file": "journey.spec.ts",
+          "tests": [
+            {
+              "projectName": "phone-light",
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  116313 pixels (ratio 1.00 of all image pixels) are different.\n\n  Snapshot: only-differs.png\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveScreenshot(only-differs.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - 116313 pixels (ratio 1.00 of all image pixels) are different.\u001b[22m\n\u001b[2m  - waiting 100ms before taking screenshot\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - captured a stable screenshot\u001b[22m\n\u001b[2m  - 116313 pixels (ratio 1.00 of all image pixels) are different.\u001b[22m\n\n\n   at shot.ts:10\n\n   8 |   });\n   9 |   if (name === 'settle') await page.getByTestId('map-settled').waitFor({ timeout: 300 });\n> 10 |   await expect.soft(page).toHaveScreenshot(`${name}.png`, { fullPage: true });\n     |                           ^\n  11 | }\n  12 |\n    at shot (/__w/citizenrun/citizenrun/apps/mobile/e2e/web/shot.ts:10:27)\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:10:3"
+                    }
+                  ]
+                },
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  116313 pixels (ratio 1.00 of all image pixels) are different.\n\n  Snapshot: only-differs.png\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveScreenshot(only-differs.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - 116313 pixels (ratio 1.00 of all image pixels) are different.\u001b[22m\n\u001b[2m  - waiting 100ms before taking screenshot\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - captured a stable screenshot\u001b[22m\n\u001b[2m  - 116313 pixels (ratio 1.00 of all image pixels) are different.\u001b[22m\n\n\n   at shot.ts:10\n\n   8 |   });\n   9 |   if (name === 'settle') await page.getByTestId('map-settled').waitFor({ timeout: 300 });\n> 10 |   await expect.soft(page).toHaveScreenshot(`${name}.png`, { fullPage: true });\n     |                           ^\n  11 | }\n  12 |\n    at shot (/__w/citizenrun/citizenrun/apps/mobile/e2e/web/shot.ts:10:27)\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:10:3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "a screenshot differs and a later step fails",
+          "file": "journey.spec.ts",
+          "tests": [
+            {
+              "projectName": "phone-light",
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  116313 pixels (ratio 1.00 of all image pixels) are different.\n\n  Snapshot: differs-then-fails.png\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveScreenshot(differs-then-fails.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - 116313 pixels (ratio 1.00 of all image pixels) are different.\u001b[22m\n\u001b[2m  - waiting 100ms before taking screenshot\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - captured a stable screenshot\u001b[22m\n\u001b[2m  - 116313 pixels (ratio 1.00 of all image pixels) are different.\u001b[22m\n\n\n   at shot.ts:10\n\n   8 |   });\n   9 |   if (name === 'settle') await page.getByTestId('map-settled').waitFor({ timeout: 300 });\n> 10 |   await expect.soft(page).toHaveScreenshot(`${name}.png`, { fullPage: true });\n     |                           ^\n  11 | }\n  12 |\n    at shot (/__w/citizenrun/citizenrun/apps/mobile/e2e/web/shot.ts:10:27)\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:16:3"
+                    },
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('explore-candidate-cell')\nExpected: visible\nTimeout: 300ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByTestId('explore-candidate-cell') with timeout 300ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('explore-candidate-cell')\u001b[22m\n\n\n  15 |   await page.setContent(page_());\n  16 |   await shot(page, 'differs-then-fails');\n> 17 |   await expect(page.getByTestId('explore-candidate-cell')).toBeVisible({ timeout: 300 });\n     |                                                            ^\n  18 | });\n  19 |\n  20 | test('a baseline is missing', async ({ page }) => {\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:17:60"
+                    }
+                  ]
+                },
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveScreenshot\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\n  116313 pixels (ratio 1.00 of all image pixels) are different.\n\n  Snapshot: differs-then-fails.png\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveScreenshot(differs-then-fails.png)\" with timeout 5000ms\u001b[22m\n\u001b[2m    - verifying given screenshot expectation\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - 116313 pixels (ratio 1.00 of all image pixels) are different.\u001b[22m\n\u001b[2m  - waiting 100ms before taking screenshot\u001b[22m\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - captured a stable screenshot\u001b[22m\n\u001b[2m  - 116313 pixels (ratio 1.00 of all image pixels) are different.\u001b[22m\n\n\n   at shot.ts:10\n\n   8 |   });\n   9 |   if (name === 'settle') await page.getByTestId('map-settled').waitFor({ timeout: 300 });\n> 10 |   await expect.soft(page).toHaveScreenshot(`${name}.png`, { fullPage: true });\n     |                           ^\n  11 | }\n  12 |\n    at shot (/__w/citizenrun/citizenrun/apps/mobile/e2e/web/shot.ts:10:27)\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:16:3"
+                    },
+                    {
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('explore-candidate-cell')\nExpected: visible\nTimeout: 300ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByTestId('explore-candidate-cell') with timeout 300ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('explore-candidate-cell')\u001b[22m\n\n\n  15 |   await page.setContent(page_());\n  16 |   await shot(page, 'differs-then-fails');\n> 17 |   await expect(page.getByTestId('explore-candidate-cell')).toBeVisible({ timeout: 300 });\n     |                                                            ^\n  18 | });\n  19 |\n  20 | test('a baseline is missing', async ({ page }) => {\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:17:60"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "a baseline is missing",
+          "file": "journey.spec.ts",
+          "tests": [
+            {
+              "projectName": "phone-light",
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "Error: A snapshot doesn't exist at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/__screenshots__/phone-light/journey.spec.ts/new-picture.png, writing actual.\n\n   at shot.ts:10\n\n   8 |   });\n   9 |   if (name === 'settle') await page.getByTestId('map-settled').waitFor({ timeout: 300 });\n> 10 |   await expect.soft(page).toHaveScreenshot(`${name}.png`, { fullPage: true });\n     |   ^\n  11 | }\n  12 |\n    at shot (/__w/citizenrun/citizenrun/apps/mobile/e2e/web/shot.ts:10:3)\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:22:3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "a step inside shot fails before the comparison",
+          "file": "journey.spec.ts",
+          "tests": [
+            {
+              "projectName": "phone-light",
+              "status": "unexpected",
+              "results": [
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "TimeoutError: locator.waitFor: Timeout 300ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('map-settled') to be visible\u001b[22m\n\n\n   at shot.ts:9\n\n   7 |     await document.fonts.ready;\n   8 |   });\n>  9 |   if (name === 'settle') await page.getByTestId('map-settled').waitFor({ timeout: 300 });\n     |                                                                ^\n  10 |   await expect.soft(page).toHaveScreenshot(`${name}.png`, { fullPage: true });\n  11 | }\n  12 |\n    at shot (/__w/citizenrun/citizenrun/apps/mobile/e2e/web/shot.ts:9:64)\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:28:3"
+                    }
+                  ]
+                },
+                {
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "TimeoutError: locator.waitFor: Timeout 300ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('map-settled') to be visible\u001b[22m\n\n\n   at shot.ts:9\n\n   7 |     await document.fonts.ready;\n   8 |   });\n>  9 |   if (name === 'settle') await page.getByTestId('map-settled').waitFor({ timeout: 300 });\n     |                                                                ^\n  10 |   await expect.soft(page).toHaveScreenshot(`${name}.png`, { fullPage: true });\n  11 | }\n  12 |\n    at shot (/__w/citizenrun/citizenrun/apps/mobile/e2e/web/shot.ts:9:64)\n    at /__w/citizenrun/citizenrun/apps/mobile/e2e/web/journey.spec.ts:28:3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "suites": []
+    }
+  ],
+  "errors": [],
+  "stats": {}
+}

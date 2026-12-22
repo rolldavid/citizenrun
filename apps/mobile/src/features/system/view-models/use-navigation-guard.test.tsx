@@ -100,7 +100,7 @@ describe('useNavigationGuard', () => {
     });
   });
 
-  it('follows next after sign-in', async () => {
+  it('follows next after sign-in, dismissing the sign-in screens back to it', async () => {
     setBoot('ready');
     signedIn();
     setRoute('/sign-in', { next: '/settings/export' });
@@ -108,7 +108,33 @@ describe('useNavigationGuard', () => {
       useNavigationGuard();
     });
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/settings/export' }]);
+      expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/settings/export' }]);
+    });
+  });
+
+  // The landing page's sign-up button pushes the sign-in screen over the visitor's Home, so a
+  // replace at the end of onboarding would leave a second Home in the stack under the new one.
+  it('ends sign-up by dismissing back to Home, not by stacking a second Home', async () => {
+    setBoot('ready');
+    signedIn(fixtureMe({ onboardingStep: 'done' }));
+    setRoute('/onboarding/location');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
+    });
+  });
+
+  it('still replaces within the sign-in flow', async () => {
+    setBoot('ready');
+    signedIn(fixtureMe({ onboardingStep: 'handle' }));
+    setRoute('/sign-in');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/onboarding/handle' }]);
     });
   });
 

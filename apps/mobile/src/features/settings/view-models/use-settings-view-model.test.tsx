@@ -7,6 +7,7 @@ import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import type { ViewState } from '@/lib/view-state';
+import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
@@ -70,6 +71,7 @@ beforeEach(() => {
 
 afterEach(() => {
   brandDouble.supportEmail = null;
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -79,6 +81,13 @@ afterEach(() => {
 function dataOf<D>(view: ViewState<D>): D {
   if (view.status !== 'ready') throw new Error(`expected ready, got ${view.status}`);
   return view.data;
+}
+
+/** The ready data's members that are not functions. */
+function dataOnly(value: object): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, member]) => typeof member !== 'function'),
+  );
 }
 
 function mount() {
@@ -98,6 +107,7 @@ describe('useSettingsViewModel', () => {
       terms: 'http://api.test/terms',
       privacyPolicy: 'http://api.test/privacy',
       contentPolicy: 'http://api.test/content-policy',
+      support: 'http://api.test/support',
     });
     expect(data.logoutStatus).toBe('idle');
     expect(stub.requests).toEqual([]);
@@ -137,7 +147,7 @@ describe('useSettingsViewModel', () => {
     expect(sessionFake.calls).toContainEqual({ op: 'endLocal', reason: 'logout' });
   });
 
-  it('opens a legal page outside the app', () => {
+  it('opens an absolute legal URL outside the app', () => {
     const hook = mount();
     const { legal, onOpenLegal } = dataOf(hook.result.current);
 
@@ -146,6 +156,54 @@ describe('useSettingsViewModel', () => {
     });
 
     expect(linksFake.calls).toEqual([{ op: 'openExternal', url: 'http://api.test/privacy' }]);
+  });
+
+  it('Contact support targets /support', () => {
+    sessionFake.setApiOrigin('');
+    const onWeb = mount();
+    expect(dataOf(onWeb.result.current).legal.support).toBe('/support');
+    onWeb.unmount();
+
+    sessionFake.setApiOrigin('https://api.example.test');
+    const onPhone = mount();
+    expect(dataOf(onPhone.result.current).legal.support).toBe('https://api.example.test/support');
+  });
+
+  it('a legal path loads the server page in this tab', () => {
+    sessionFake.setApiOrigin('');
+    const hook = mount();
+    const { legal, onOpenLegal } = dataOf(hook.result.current);
+
+    act(() => {
+      onOpenLegal(legal.terms);
+    });
+
+    expect(linksFake.calls).toEqual([{ op: 'followAppTarget', href: '/terms' }]);
+  });
+
+  it('a failed open shows nothing', async () => {
+    sessionFake.setApiOrigin('https://api.example.test');
+    const open = vi.spyOn(links, 'openExternal').mockResolvedValueOnce('failed');
+    const hook = mount();
+    const before = dataOnly(dataOf(hook.result.current));
+    const { legal, onOpenLegal } = dataOf(hook.result.current);
+
+    let answer: unknown = 'not called';
+    act(() => {
+      const open: (url: string) => unknown = onOpenLegal;
+      answer = open(legal.support);
+    });
+    expect(answer).toBeUndefined();
+    await act(async () => {
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith('https://api.example.test/support');
+    await expect(open.mock.results[0]?.value).resolves.toBe('failed');
+    expect(dataOnly(dataOf(hook.result.current))).toEqual(before);
   });
 
   it("offers no support mail without the owner's address", () => {

@@ -4,6 +4,7 @@ import type { PositionView, SupportLinks } from '@/lib/view-models/win.types';
 import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 
 import type { FundingSectionModel } from '@/features/funding';
+import type { PublicPageChrome } from '@/features/nudges';
 import type { RecordSectionModel, RecordSectionPerson } from '@/features/record';
 import type {
   BlockFlow,
@@ -90,7 +91,7 @@ export type PersonReadyData = {
   depth: PersonDepth; // personDepthOf(person, the current seat's office): party, seats and facts with their proofs (D-944)
   showParty: boolean; // the current office is partisan and the party is known
   claimedProfile: { bio: string | null; link: string | null; linkDomain: string | null } | null; // SCR-c-slug: the owner's bio and link from E-USR-01; null while that read loads or fails
-  onToggleFollow: (() => void) | null; // null with no session and for the owner
+  onToggleFollow: (() => void) | null; // null for the owner; with no session it leads to sign-in
   claim: PersonClaim | null; // null when person.tools.claims is false or the viewer is the owner
   help: PersonHelp | null; // null without person.help or a shown owner
   owner: PersonOwner | null; // not null when person.viewer.isOwner
@@ -111,6 +112,7 @@ export type PersonReadyData = {
   menu: ItemMenu; // Share; Report when signed in
   report: ReportFlow;
   block: BlockFlow; // a person is not a user until a claim: nothing offers it yet
+  publicPage: PublicPageChrome | null; // not null for a web visitor with no session
   messageHref: Href | null; // '/messages/to-<claimedBy.id>' when the owner's canMessage is true; null otherwise and for the owner
   onRefresh: () => void;
 };
@@ -127,6 +129,7 @@ export type PersonSocialKey =
   | 'claimedProfile'
   | 'claim'
   | 'help'
-  | 'owner';
+  | 'owner'
+  | 'publicPage';
 
 export type PersonViewModel = ViewState<PersonReadyData>;
