@@ -10,11 +10,11 @@
   folder: ca
   save_as: ca-sco-home.pdf
   also_named: []
-  name_pattern: ^ca-sco-[a-z0-9-]+\.pdf$
+  name_pattern: ^ca-sco-[a-z0-9-]+\.(pdf|html)$
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ca-cde-superintendent
   state: CA
   title: "California Department of Education: the Superintendent's page and its terms"
@@ -22,11 +22,11 @@
   folder: ca
   save_as: ca-cde-superintendent.pdf
   also_named: []
-  name_pattern: ^ca-cde-[a-z0-9-]+\.pdf$
+  name_pattern: ^ca-cde-[a-z0-9-]+\.(pdf|html)$
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ca-leginfo-sections
   state: CA
   title: California code sections cited by the California offices
@@ -50,7 +50,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ca-riverside-calendar
   state: CA
   title: "Riverside County: the elections office's candidate calendar"
@@ -127,7 +127,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: co-municipal-election-calendars
   state: CO
   title: 'Colorado towns and cities: municipal election calendars with petition dates'
@@ -223,7 +223,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ma-sec-candidate-guides
   state: MA
   title: 'Massachusetts Secretary of the Commonwealth: the candidate guides, the county election calendar and the party pages'
@@ -265,7 +265,7 @@
   seed:
     kind: none
   consumer: { workflow: pipeline-base.yml, job: pay }
-  closed: false
+  closed: true
 - id: mo-register-elected-salaries
   state: MO
   title: 'Missouri Secretary of State, December 1, 2026, FY27 salary schedules'
@@ -277,7 +277,7 @@
   seed:
     kind: none
   consumer: { workflow: pipeline-base.yml, job: pay }
-  closed: false
+  closed: true
 - id: mo-sos-county-officials
   state: MO
   title: 'Missouri Secretary of State, Official Manual 2025–2026, county officials'
@@ -289,7 +289,7 @@
   seed:
     kind: none
   consumer: { workflow: pipeline-local.yml, job: local-bodies }
-  closed: false
+  closed: true
 - id: mo-stlouis-city-pages
   state: MO
   title: "City of St. Louis: the Board of Aldermen and the election board's candidate filing page"
@@ -342,7 +342,7 @@
   seed:
     kind: none
   consumer: { workflow: pipeline-base.yml, job: pay }
-  closed: false
+  closed: true
 - id: ne-candidate-list
   state: NE
   title: 'Nebraska Secretary of State: the statewide candidate filing list'
@@ -526,7 +526,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: oh-sos-candidate-lists
   state: OH
   title: 'Ohio Secretary of State: the certified candidate lists'
@@ -588,7 +588,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: oh-charter-cleveland
   state: OH
   title: "Cleveland: the city charter's council sections"
@@ -649,7 +649,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: pa-pittsburgh-school-board
   state: PA
   title: 'Pittsburgh Public Schools: the Board of Directors page'
@@ -765,7 +765,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: tn-sos-general-candidate-lists
   state: TN
   title: 'Tennessee Secretary of State: the November 2026 candidate lists'
@@ -801,7 +801,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: tn-sos-calendar-and-qualifying
   state: TN
   title: 'Tennessee Secretary of State: the elections calendar and the qualifying procedures'
@@ -924,7 +924,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: wv-charleston-charter
   state: WV
   title: 'Charleston, West Virginia: the City Charter (2009, scanned)'
@@ -1164,7 +1164,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: il-cook-county-clerk-elections
   state: IL
   title: 'Cook County Clerk: the election calendars and candidate pages'
@@ -1368,7 +1368,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: la-jpclerkofcourt
   state: LA
   title: 'jpclerkofcourt.us: the election office pages'
@@ -1404,7 +1404,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: il-marshallcountyillinois
   state: IL
   title: 'marshallcountyillinois.gov: the election office pages'
@@ -1428,7 +1428,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: fl-wcsoe
   state: FL
   title: 'wcsoe.gov: the election office pages'
@@ -1440,7 +1440,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: il-calhouncountyil
   state: IL
   title: 'www.calhouncountyil.gov: the election office pages'
@@ -1572,7 +1572,7 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true
 - id: ne-nadc-forms
   state: NE
   title: 'Nebraska Accountability and Disclosure Commission: the campaign finance forms page'

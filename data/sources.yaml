@@ -15858,7 +15858,7 @@
   attribution: 'City of St. Louis'
   robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the City charter (its articles IV and XVI among others) and the aldermen and election pages the Missouri template cites, and the 2020 Wards layer (maps8.stlouis-mo.gov). Live check on 2026-12-22 confirmed robots.txt (200) allows all cited paths and pages answer 200 over plain HTTP."
+  notes: 'Serves the City charter (its articles IV and XVI among others) and the aldermen and election pages the Missouri template cites, and the 2020 Wards layer (maps8.stlouis-mo.gov). Live check on 2026-12-22 confirmed robots.txt (200) allows all cited paths and pages answer 200 over plain HTTP.'
   hosts: [www.stlouis-mo.gov, maps8.stlouis-mo.gov, static.stlouis-mo.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -41073,22 +41073,33 @@
 
 - id: ca-la-officials
   kind: crawl_host
-  name: 'City of Los Angeles Elected Officials Directory'
+  name: 'City of Los Angeles LAHub Boundaries — Council & Supervisors'
   publisher: 'City of Los Angeles'
-  url: https://lacity.gov/directory
+  url: https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/13/query?where=1%3D1&outFields=NAME,District,District_Name&returnGeometry=false&f=json
   terms_url: https://disclaimer.lacity.gov/disclaimer.htm
   terms_read_on: 2026-12-22
-  basis: 'Official City of Los Angeles portal; the City disclaimer (disclaimer.lacity.gov) limits liability and places no restriction on automated reading of public directories.'
+  basis: 'Official City of Los Angeles LAHub ArcGIS REST service; the City disclaimer (disclaimer.lacity.gov) limits liability and places no restriction on automated reading of public open-data services.'
   licence_spdx: null
   attribution: 'City of Los Angeles'
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: CA
-  hosts: [lacity.gov]
+  hosts: [maps.lacity.org]
   robots_decisions:
-    - { url: 'https://lacity.gov/directory', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - {
+        url: 'https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/13/query?where=1%3D1&outFields=NAME,District,District_Name&returnGeometry=false&f=json',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://maps.lacity.org/lahub/rest/services/Boundaries/MapServer/4/query?where=1%3D1&outFields=NAME,District,District_Name,Effective&returnGeometry=false&f=json',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
   fetch_class: adapter
-  notes: 'Sitting Los Angeles Mayor, City Attorney, City Controller, and City Council Members (Districts 1-15) streamed without caching from lacity.gov/directory; sibling email and phone columns are never parsed or retained.'
+  notes: 'Verified live 2026-12-22: maps.lacity.org/robots.txt answers 404 (absent, all paths allowed). Reads sitting Los Angeles City Council Members (Districts 1-15, Layer 13) and Los Angeles County Supervisors (Districts 1-5, Layer 4) over plain HTTP JSON requesting only NAME, District, District_Name and Effective with returnGeometry=false; zero contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
