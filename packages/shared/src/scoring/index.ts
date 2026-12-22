@@ -18,7 +18,18 @@ export type {
   HolderFactProof,
   HolderUpNextProofs,
 } from './ease-inputs.ts';
-export { EASE_WEIGHTS, EaseWeightsSchema } from './ease-weights.ts';
+export {
+  clampedWeightKeys,
+  EASE_CALIBRATION_MODEL,
+  EASE_WEIGHT_KEYS,
+  EASE_WEIGHT_SIGNS,
+  EaseCalibrationError,
+  easeFeatureValues,
+  easeWeightsFromModel,
+  recomputeEase,
+} from './ease-calibration.ts';
+export type { EaseCalibrationErrorReason, EaseWeightKey } from './ease-calibration.ts';
+export { EASE_WEIGHTS, EASE_WEIGHTS_VERSION_PATTERN, EaseWeightsSchema } from './ease-weights.ts';
 export type { EaseWeights } from './ease-weights.ts';
 export { effort, EffortSchema } from './effort.ts';
 export { ELECTORAL_OFFICE_TYPES, electoralVotesToWin, isElectoralOfficeType } from './electoral.ts';
