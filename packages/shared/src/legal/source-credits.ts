@@ -139,6 +139,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'U.S. Fire Administration, National Fire Department Registry', url: 'https://apps.usfa.fema.gov/' },
   { name: 'Minnesota Campaign Finance and Public Disclosure Board', url: 'https://cfb.mn.gov/' },
   { name: 'Iowa Ethics and Campaign Disclosure Board', url: 'https://data.iowa.gov/' },
+  { name: 'Iowa Ethics and Campaign Disclosure Board', url: 'https://data.iowa.gov/' },
   { name: 'Arizona Secretary of State', url: 'https://seethemoney.az.gov/' },
   { name: 'Arkansas Secretary of State', url: 'https://ethics-disclosures.sos.arkansas.gov/' },
   { name: 'Kansas Secretary of State', url: 'https://www.kssos.org/' },

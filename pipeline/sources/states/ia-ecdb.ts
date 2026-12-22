@@ -55,7 +55,8 @@ import type {
 } from '../../money/state/types.ts';
 
 export const IA_DATASET_ID = 'ia-ecdb-cf';
-export const SOURCE_IDS = ['ia-ecdb-cf'] as const;
+export const IA_COMMITTEES_DATASET_ID = 'ia-ecdb-committees';
+export const SOURCE_IDS = [IA_DATASET_ID, IA_COMMITTEES_DATASET_ID] as const;
 const IA_STATE = 'IA';
 
 /** The data hub page of the contributions received (dataset 917). */
@@ -248,7 +249,7 @@ export const iaEcdbProfile: StateAdapterProfile = {
   reportUrl: () => null,
   nameFormat: 'first_last',
   stateNameTokens: ['IOWA', 'IA'],
-  datasets: [IA_DATASET_ID],
+  datasets: [IA_DATASET_ID, IA_COMMITTEES_DATASET_ID],
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -808,35 +809,46 @@ export function makeIaEcdbAdapter(deps: IaAdapterDeps = {}): IaEcdbAdapter {
   let today: string | null = null;
   let exports: Promise<{ contributions: Uint8Array; committees: Uint8Array }> | null = null;
   let index: Promise<Index> | null = null;
-  let cleared: Promise<SourceEntry> | null = null;
+  let cleared: Promise<{ contributions: SourceEntry; committees: SourceEntry }> | null = null;
   let countReadable: boolean | null = null;
 
+  const assertRecordedFields = (
+    datasetId: string,
+    recorded: readonly string[] | undefined,
+    required: readonly string[],
+  ): void => {
+    const listed = new Set(recorded ?? []);
+    for (const column of required) {
+      if (!listed.has(column)) {
+        throw new IaFieldsChanged(datasetId, column);
+      }
+    }
+  };
+
   /**
-   * The register's entry, read once: a missing, forbidden or link-only entry opens no session. A
-   * column read that the entry's recorded field list lacks is logged by name; the header check
-   * of every file decides whether a read goes on, and the ZIP code is read only when recorded.
+   * Both register entries (datasets 917 and 704), read once: a missing, forbidden or link-only
+   * entry opens no session, and any required column missing from either entry's recorded fields
+   * fails closed before opening a session.
    */
-  const clearance = (ctx: RunContext): Promise<SourceEntry> => {
+  const clearance = (): Promise<{ contributions: SourceEntry; committees: SourceEntry }> => {
     cleared ??= (async () => {
-      const entry = (await loadRegister()).find((item) => item.id === IA_DATASET_ID);
-      if (entry === undefined) {
+      const entries = await loadRegister();
+      const contributions = entries.find((item) => item.id === IA_DATASET_ID);
+      const committees = entries.find((item) => item.id === IA_COMMITTEES_DATASET_ID);
+      if (contributions === undefined || committees === undefined) {
         throw new IaSourceNotCleared('not_registered');
       }
-      if (entry.forbidden || entry.link_only === true) {
+      if (
+        contributions.forbidden ||
+        contributions.link_only === true ||
+        committees.forbidden ||
+        committees.link_only === true
+      ) {
         throw new IaSourceNotCleared('forbidden');
       }
-      const recorded = entry.fields ?? null;
-      const unrecorded =
-        recorded === null
-          ? [...IA_CONTRIBUTION_COLUMNS]
-          : IA_CONTRIBUTION_COLUMNS.filter((column) => !recorded.includes(column));
-      if (unrecorded.length > 0) {
-        ctx.log.info('ia_ecdb.fields_unrecorded', {
-          datasetId: IA_DATASET_ID,
-          columns: unrecorded,
-        });
-      }
-      return entry;
+      assertRecordedFields(IA_DATASET_ID, contributions.fields, IA_CONTRIBUTION_COLUMNS);
+      assertRecordedFields(IA_COMMITTEES_DATASET_ID, committees.fields, IA_COMMITTEE_COLUMNS);
+      return { contributions, committees };
     })();
     return cleared;
   };
@@ -846,7 +858,7 @@ export function makeIaEcdbAdapter(deps: IaAdapterDeps = {}): IaEcdbAdapter {
     ctx: RunContext,
   ): Promise<{ contributions: Uint8Array; committees: Uint8Array }> => {
     exports ??= (async () => {
-      await clearance(ctx);
+      await clearance();
       today = ctx.today;
       const session = await openSession(ctx);
       try {
@@ -884,7 +896,7 @@ export function makeIaEcdbAdapter(deps: IaAdapterDeps = {}): IaEcdbAdapter {
     ctx: RunContext,
     onRecord: (record: readonly string[], cols: Columns) => void,
   ): Promise<void> => {
-    const entry = await clearance(ctx);
+    const { contributions: entry } = await clearance();
     const { contributions } = await exported(ctx);
     const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
     const files = await eachExportFile(contributions, async (_name, body) => {
@@ -938,7 +950,7 @@ export function makeIaEcdbAdapter(deps: IaAdapterDeps = {}): IaEcdbAdapter {
         },
       );
       if (missing !== null) {
-        throw new IaFieldsChanged(IA_DATASET_ID, missing);
+        throw new IaFieldsChanged(IA_COMMITTEES_DATASET_ID, missing);
       }
     });
     if (files === 0) {
@@ -1072,6 +1084,11 @@ export function makeIaEcdbAdapter(deps: IaAdapterDeps = {}): IaEcdbAdapter {
           edition: today,
           downloaded_on: today,
           source_url: IA_CONTRIBUTIONS_PAGE,
+        };
+        datasets[IA_COMMITTEES_DATASET_ID] = {
+          edition: today,
+          downloaded_on: today,
+          source_url: IA_COMMITTEES_PAGE,
         };
       }
       return {

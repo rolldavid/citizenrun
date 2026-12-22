@@ -1278,9 +1278,9 @@ describe('the la-ethics expenditures', () => {
     const out = spendingOf(run.reads, NO_PURPOSE_MAP);
     expect(out.payees).toEqual([]);
     const line = out.lines.find((l) => l.state_filer_id === '90003');
-    // Four distinct recipients of filer 90003: fewer than five, so their total is withheld.
+    // No payee entity field: payees are unclassified, so individual totals are null and not few.
     expect(line?.individual_payees_cents).toBeNull();
-    expect(line?.individual_payees_few).toBe(true);
+    expect(line?.individual_payees_few).toBe(false);
   });
 
   it('a recipient ZIP code the register does not record is not read', async () => {

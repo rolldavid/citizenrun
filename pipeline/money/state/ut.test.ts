@@ -374,18 +374,77 @@ describe('the ut-ltgov parsers', () => {
     expect(result.report.rowsRead).toBe(rows.length);
   });
 
-  it("a report's superseded amendment adds no row, and a transaction repeated in a later year's file counts once", async () => {
+  it("a report's superseded amendment adds no row, a repeated transaction keeps its latest filing, and unfiled or self-referencing rows never wipe out a filed contribution", async () => {
     const row = rowWhere((r) => kept(r), 'filed contribution');
     const original = { ...row, TRAN_ID: 'FIXTURE-801', TRAN_AMT: '100' };
     const amendment = { ...row, TRAN_ID: 'FIXTURE-802', TRAN_AMT: '150', AMENDS: 'FIXTURE-801' };
-    const repeat = { ...row, TRAN_ID: 'FIXTURE-803', TRAN_AMT: '40' };
+    const repeatOld = { ...row, TRAN_ID: 'FIXTURE-803', TRAN_AMT: '40' };
+    const repeatNew = { ...row, TRAN_ID: 'FIXTURE-803', TRAN_AMT: '65' };
+    // Unfiled draft amendment and unfiled expenditure must NOT supersede the filed original.
+    const keptOriginal = { ...row, TRAN_ID: 'FIXTURE-804', TRAN_AMT: '75' };
+    const unfiledDraft = {
+      ...row,
+      TRAN_ID: 'FIXTURE-805',
+      FILED: '',
+      TRAN_AMT: '99',
+      AMENDS: 'FIXTURE-804',
+    };
+    const keptOriginal2 = { ...row, TRAN_ID: 'FIXTURE-806', TRAN_AMT: '30' };
+    const unfiledExp = {
+      ...row,
+      TRAN_ID: 'FIXTURE-807',
+      FILED: '',
+      TRAN_TYPE: 'Expenditure',
+      TRAN_AMT: '-30',
+      AMENDS: 'FIXTURE-806',
+    };
+    // Chain of amendments (808 -> 809 -> 810): only 810 counts.
+    const chain1 = { ...row, TRAN_ID: 'FIXTURE-808', TRAN_AMT: '10' };
+    const chain2 = { ...row, TRAN_ID: 'FIXTURE-809', TRAN_AMT: '20', AMENDS: 'FIXTURE-808' };
+    const chain3 = { ...row, TRAN_ID: 'FIXTURE-810', TRAN_AMT: '35', AMENDS: 'FIXTURE-809' };
+    // Self-referencing AMENDS does not wipe itself out.
+    const selfRef = { ...row, TRAN_ID: 'FIXTURE-811', TRAN_AMT: '15', AMENDS: 'FIXTURE-811' };
+    // Filed zero-amount amendment and filed loan reclassification DO supersede their originals.
+    const zeroedOrig = { ...row, TRAN_ID: 'FIXTURE-812', TRAN_AMT: '50' };
+    const zeroedAmend = {
+      ...row,
+      TRAN_ID: 'FIXTURE-813',
+      TRAN_AMT: '0',
+      AMENDS: 'FIXTURE-812',
+    };
+    const loanOrig = { ...row, TRAN_ID: 'FIXTURE-814', TRAN_AMT: '80' };
+    const loanAmend = {
+      ...row,
+      TRAN_ID: 'FIXTURE-815',
+      LOAN: 'X',
+      TRAN_AMT: '80',
+      AMENDS: 'FIXTURE-814',
+    };
     const years = {
-      [FILE_YEAR - 1]: encode({ header: HEADER, rows: [original, repeat] }),
-      [FILE_YEAR]: encode({ header: HEADER, rows: [amendment, repeat] }),
+      [FILE_YEAR - 1]: encode({
+        header: HEADER,
+        rows: [original, repeatOld, keptOriginal, keptOriginal2, chain1, zeroedOrig, loanOrig],
+      }),
+      [FILE_YEAR]: encode({
+        header: HEADER,
+        rows: [
+          amendment,
+          repeatNew,
+          unfiledDraft,
+          unfiledExp,
+          chain2,
+          chain3,
+          selfRef,
+          zeroedAmend,
+          loanAmend,
+        ],
+      }),
     };
     const result = await run({ fetcher: fakeFetcher({ years }) });
-    expect(result.rows.reduce((sum, r) => sum + r.amountCents, 0)).toBe(19000);
-    expect(result.report.duplicatesRemoved).toBe(2);
+    // Surviving: 802 (150) + 803 latest (65) + 804 (75) + 806 (30) + 810 (35) + 811 (15) = 370.00
+    expect(result.rows.reduce((sum, r) => sum + r.amountCents, 0)).toBe(37000);
+    // Removed: 801 (superseded), 803 earlier (replaced), 808 & 809 (superseded), 812 & 814 (superseded) = 6
+    expect(result.report.duplicatesRemoved).toBe(6);
     expect(utLtgovProfile.duplicateRule).toBe('superseded_original');
   });
 
@@ -479,6 +538,16 @@ describe('the ut-ltgov parsers', () => {
     );
     expect(utOfficeForName(alias, key, 2020)).toEqual({ officeText: 'Senate', district: '10' });
     expect(utOfficeForName(index(), key, 2020)).toBeNull();
+    // In the real fixture folder list, a candidate's closed prior-office folder with $0.00
+    // contributions in 2026 yields to their open 2026 Senate folder, while 2024 resolves to House.
+    expect(utOfficeForName(FOLDERS, utNameKey('Fiefia, Douglas'), 2026)).toEqual({
+      officeText: 'Utah Senator',
+      district: '18',
+    });
+    expect(utOfficeForName(FOLDERS, utNameKey('Fiefia, Douglas'), 2024)).toEqual({
+      officeText: 'House',
+      district: '48',
+    });
   });
 });
 
@@ -488,14 +557,13 @@ describe('the ut-ltgov filers', () => {
     expect(filers.map((f) => f.filerId)).toEqual(FILER_IDS);
     for (const filer of filers) {
       expect(filer.electionYear).toBeNull();
-      if (filer.officeText === null) {
-        expect(filer.filerId.startsWith('N:')).toBe(true);
-        expect(filer.district).toBeNull();
-      } else {
-        expect(filer.district).toMatch(/^[1-9][0-9]*$/u);
-      }
+      expect(filer.officeText).not.toBeNull();
+      expect(filer.district).toMatch(/^[1-9][0-9]*$/u);
     }
-    expect(filers.some((f) => f.officeText === null)).toBe(true);
+    expect(filers.find((f) => f.filerId === 'S18:FIEFIA.DOUGLAS')).toMatchObject({
+      officeText: 'Utah Senator',
+      district: '18',
+    });
   });
 
   it('a statewide filer is resolved to its office type and a legislative one is not', async () => {

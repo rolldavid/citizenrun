@@ -580,11 +580,11 @@ describe('Ohio statute pass, municipal', () => {
       ['charging-decisions', 3, `${RC}733.52`],
     ]);
     expectQuotesOf(CELINA_CITY, 'Celina city Director of Law', 'city-director-of-law');
-    // The clerk and auditor have no entry powers: the city-officer default stays, with no quote
-    // (D-319).
-    expect(
-      powersOf(CELINA_CITY, 'Celina city Auditor').map((p) => [p.power_id, p.relevance, p.quote]),
-    ).toEqual([['public-fund-investment', 2, null]]);
+    // The city auditor serves on the municipal treasury investment board (R.C. 731.57).
+    expect(ids(CELINA_CITY, 'Celina city Auditor')).toEqual([
+      ['public-fund-investment', 2, `${RC}731.57`],
+    ]);
+    expectQuotesOf(CELINA_CITY, 'Celina city Auditor', 'city-auditor');
     // The fiscal officer performs treasury functions (R.C. 135.01(M)), and
     // sets assistants' compensation within the budget (R.C. 507.021(A)–(B)).
     const fiscal = 'Black Creek township Fiscal Officer';

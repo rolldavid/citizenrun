@@ -61,6 +61,9 @@ export const MN_DOWNLOADS_PAGE =
   'https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/';
 /** The only host a download link may point to. */
 export const MN_DOWNLOADS_HOST = 'cfb.mn.gov';
+/** The only path a download link may point to. */
+export const MN_DOWNLOADS_PATH = '/reports-and-data/self-help/data-downloads/campaign-finance/';
+const DOWNLOAD_ID = /^[0-9]+$/u;
 /** The page's heading over the table of contributions received. */
 export const MN_DOWNLOADS_SECTION = 'Itemized contributions received of over $200';
 /** The first cell of the table row whose link is the candidates' file. */
@@ -401,7 +404,16 @@ export function extractMnDownloadLink(
   } catch {
     return null;
   }
-  return url.protocol === 'https:' && url.host === MN_DOWNLOADS_HOST ? url.href : null;
+  if (
+    url.protocol !== 'https:' ||
+    url.host !== MN_DOWNLOADS_HOST ||
+    url.pathname !== MN_DOWNLOADS_PATH
+  ) {
+    return null;
+  }
+  const params = [...url.searchParams.entries()];
+  const download = params.length === 1 && params[0]?.[0] === 'download' ? params[0][1] : '';
+  return DOWNLOAD_ID.test(download) ? url.href : null;
 }
 
 /** A file's column positions; the first named column the header lacks, or null. */
@@ -580,6 +592,7 @@ export type MnRowOutcome =
       counted: boolean;
     }
   | { kind: 'drop'; reason: string }
+  | { kind: 'outside' }
   | { kind: 'skip' };
 
 /**
@@ -608,7 +621,7 @@ export function parseMnRow(
     return { kind: 'drop', reason: 'row_invalid' };
   }
   if (date < window.from || date > window.to) {
-    return { kind: 'skip' };
+    return { kind: 'outside' };
   }
   const receiptType = cell(record, cols.at('Receipt type'));
   if (!MN_CONTRIBUTION_RECEIPT_TYPES.includes(receiptType)) {
@@ -804,6 +817,8 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
   /** Every candidate committee's expenditure rows, read once per run. */
   let spendRows: Promise<StateExpenditureRow[]> | null = null;
   const dropped: Record<string, number> = {};
+  const matchedRows = new Set<number>();
+  const outsideRows = new Set<number>();
   let rowsRead = 0;
   let requests = 0;
   let filers: StateFiler[] | null = null;
@@ -1044,11 +1059,18 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
     const named: StateContributionRow[] = [];
     const sums = new IndividualSums(tally, byteOrder);
     let rows = 0;
+    let recordIndex = 0;
     await readFile(ctx, recorded, (record, cols, reader) => {
+      recordIndex += 1;
       const outcome = parseMnRow(record, cols, window, wanted, reader);
       if (outcome.kind === 'skip') {
         return;
       }
+      if (outcome.kind === 'outside') {
+        outsideRows.add(recordIndex);
+        return;
+      }
+      matchedRows.add(recordIndex);
       rows += 1;
       switch (outcome.kind) {
         case 'drop':
@@ -1132,12 +1154,19 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
           source_url: link,
         };
       }
+      let outsideCount = 0;
+      for (const idx of outsideRows) {
+        if (!matchedRows.has(idx)) {
+          outsideCount += 1;
+        }
+      }
+      const allDropped = outsideCount > 0 ? { ...dropped, outside_window: outsideCount } : dropped;
       return {
         datasets,
         rowsRead,
         requests,
         duplicatesRemoved: 0,
-        rowsDropped: Object.entries(dropped)
+        rowsDropped: Object.entries(allDropped)
           .filter(([, count]) => count > 0)
           .sort(([a], [b]) => byteOrder(a, b))
           .map(([reason, count]) => ({ reason, count })),

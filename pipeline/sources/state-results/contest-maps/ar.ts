@@ -195,7 +195,7 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   {
     id: 'supreme-court-chief-justice',
     test: rx(
-      String.raw`(?:(?:state )?supreme court chief justice|chief justice of the (?:arkansas )?supreme court)`,
+      String.raw`(?:(?:state )?supreme court chief justice|chief justice of the (?:arkansas )?supreme court)(?:,? (?:position|pos\.?) 1)?`,
     ),
     resolve: (_m, row, parse) =>
       pickOne(
@@ -339,7 +339,7 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
     // Justice of the Peace, District <n>`.
     id: 'justice-of-the-peace',
     test: rx(
-      String.raw`justice of (?:the )?peace district (?<number>\d{1,2})(?: district \d{1,2})?`,
+      String.raw`justice of (?:the )?peace,? district 0*(?<number>\d{1,2})(?: (?:district|dist\.?) \d{1,2})?`,
     ),
     resolve: (m, row, parse) => {
       const county = countyOf(row);
@@ -355,12 +355,17 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   {
     id: 'municipal-mayor',
     test: rx(
-      String.raw`(?:(?<cityA>[a-z][a-z .'-]*?) mayor|mayor(?:,| of)? (?:city|town) of (?<cityB>[a-z][a-z .'-]*?))`,
+      String.raw`(?:(?:city|town) of (?<cityA>[a-z][a-z .'-]*?),? mayor|(?:city )?mayor(?:,| of(?: the)?)? (?:(?:city|town) of )?(?<cityB>[a-z][a-z .'-]*?)|(?<cityC>[a-z][a-z .'-]*?) mayor)`,
     ),
     resolve: (m, row, parse) => {
-      const city = group(m, 'cityA') || group(m, 'cityB');
-      if (city === '') return null;
-      const key = arUnitKey(parse, 'city', city, ['city', 'town']);
+      const rawCity = group(m, 'cityA') || group(m, 'cityB') || group(m, 'cityC');
+      if (rawCity === '') return null;
+      // Strip a duplicated trailing place phrase (e.g. `Beaver City of Beaver`, `Nimmons nimmons`).
+      const cleaned = rawCity
+        .replace(/^(?<p>.+?) (?:(?:city|town) of )?\k<p>$/u, '$<p>')
+        .replace(/^(?<p>.+?) (?:city|town) of [a-z .'-]+$/u, '$<p>')
+        .trim();
+      const key = arUnitKey(parse, 'city', cleaned, ['city', 'town']);
       return key === null
         ? null
         : pickOne(
@@ -373,25 +378,36 @@ export const AR_CONTEST_RULES: readonly ArContestRule[] = [
   {
     id: 'municipal-officer',
     test: rx(
-      String.raw`(?<city>[a-z][a-z .'-]*?) (?<role>city clerk|city treasurer|city attorney|town attorney|recorder[-/ ]treasurer|clerk[-/ ]treasurer)`,
+      String.raw`(?:(?:city|town) of (?<cityA>[a-z][a-z .'-]*?),? (?<roleA>city clerk|city treasurer|city attorney|town attorney|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|clerk\s*[-/]\s*recorder\s*[-/]\s*treasurer)(?: (?:city|town) of .+)?|(?<roleB>city clerk|city treasurer|city attorney|town attorney|city clerk\s*\/\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer)(?:,| of)? (?:(?:city|town) of )?(?<cityB>[a-z][a-z .'-]*?)|(?<cityC>[a-z][a-z .'-]*?) (?<roleC>city clerk|city treasurer|city attorney|town attorney|city recorder\s*[-/]\s*treasurer|recorder\s*[-/]\s*treasurer|treasurer\s*[-/]\s*recorder|clerk\s*[-/]\s*treasurer|clerk\s*[-/]\s*recorder\s*[-/]\s*treasurer|treasurer)(?: (?:(?:city|town) of [a-z .'-]+|\k<cityC>))?)`,
     ),
     resolve: (m, row, parse) => {
-      const key = arUnitKey(parse, 'city', group(m, 'city'), ['city', 'town']);
+      const rawCity = group(m, 'cityA') || group(m, 'cityB') || group(m, 'cityC');
+      const rawRole = group(m, 'roleA') || group(m, 'roleB') || group(m, 'roleC');
+      if (rawCity === '' || rawRole === '') return null;
+      const city = rawCity
+        .replace(/^(?<p>.+?) (?:(?:city|town) of )?\k<p>$/u, '$<p>')
+        .replace(/^(?<p>.+?) (?:city|town) of [a-z .'-]+$/u, '$<p>')
+        .trim();
+      const key = arUnitKey(parse, 'city', city, ['city', 'town']);
       if (key === null) return null;
-      const role = group(m, 'role').replace(/[/ ]/gu, '-');
-      const token =
-        role === 'recorder-treasurer'
-          ? 'recorder-treasurer'
-          : role === 'clerk-treasurer'
-            ? 'clerk-treasurer'
-            : group(m, 'role');
+      const role = rawRole.replace(/\s*[-/]\s*/gu, '-');
+      const tokens: readonly string[] =
+        role === 'recorder-treasurer' ||
+        role === 'treasurer-recorder' ||
+        role === 'city recorder-treasurer' ||
+        role === 'clerk-recorder-treasurer'
+          ? ['recorder-treasurer', 'clerk-treasurer']
+          : role === 'clerk-treasurer' || role === 'city clerk-treasurer'
+            ? ['clerk-treasurer', 'recorder-treasurer']
+            : role === 'treasurer'
+              ? ['city treasurer', 'treasurer or clerk-treasurer']
+              : [rawRole];
       return pickOne(
-        parse.offices.filter(
-          (o) =>
-            o.jurisdictionKey === key &&
-            o.officeTypeId === 'city-officer' &&
-            normaliseOfficeText(o.title).includes(token),
-        ),
+        parse.offices.filter((o) => {
+          if (o.jurisdictionKey !== key || o.officeTypeId !== 'city-officer') return false;
+          const title = normaliseOfficeText(o.title);
+          return tokens.some((token) => title.includes(token));
+        }),
         row,
         parse,
       );

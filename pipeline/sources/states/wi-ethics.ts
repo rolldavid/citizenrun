@@ -24,7 +24,9 @@
 import { pipeline } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
-import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../../lib/bucket.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -416,6 +418,31 @@ function daysBetween(from: string, to: string): number {
   );
 }
 
+/** The calendar months of one two-year cycle (`cycle - 1` and `cycle`), capped at `today`. */
+export function wiCycleMonthRanges(cycle: number, today: string): { from: string; to: string }[] {
+  const ranges: { from: string; to: string }[] = [];
+  for (let year = cycle - 1; year <= cycle; year += 1) {
+    for (let month = 1; month <= 12; month += 1) {
+      const from = `${String(year)}-${String(month).padStart(2, '0')}-01`;
+      if (from > today) {
+        return ranges;
+      }
+      const next =
+        month === 12
+          ? `${String(year + 1)}-01-01`
+          : `${String(year)}-${String(month + 1).padStart(2, '0')}-01`;
+      const end = addDays(next, -1);
+      ranges.push({ from, to: end < today ? end : today });
+    }
+  }
+  return ranges;
+}
+
+/** True once a two-year cycle is past its following-year first-quarter filing window. */
+export function wiCycleClosed(cycle: number, today: string): boolean {
+  return today >= `${String(cycle + 1)}-04-01`;
+}
+
 /** The calendar months from WI_FIRST_YEAR to `today`, the last ending on `today`. */
 export function wiMonthRanges(today: string): { from: string; to: string }[] {
   const ranges: { from: string; to: string }[] = [];
@@ -455,6 +482,7 @@ export async function readWiCsv(
   onHeader: (header: readonly string[]) => string | null,
   onRecord: (record: readonly string[]) => void,
 ): Promise<{ missing: string | null; records: number }> {
+  const startErrors = counts.csvErrors;
   const parser = parse({
     bom: true,
     skip_empty_lines: true,
@@ -486,7 +514,8 @@ export async function readWiCsv(
     }
     onRecord(record);
   }
-  return { missing: width < 0 ? 'header' : null, records: read };
+  const skipped = counts.csvErrors - startErrors;
+  return { missing: width < 0 ? 'header' : null, records: width < 0 ? 0 : read + skipped };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -673,7 +702,7 @@ export function parseWiRow(
   }
   const filedName = optional(record, cols.at(CONTRIBUTOR_NAME));
   const organisationName =
-    filedName === null || looksPersonal(filedName) ? null : oneSpace(filedName);
+    filedName === null || !wiOrganisationNamed(filedName) ? null : oneSpace(filedName);
   return {
     kind: 'part',
     part: {
@@ -685,6 +714,21 @@ export function parseWiRow(
   };
 }
 
+/**
+ * Whether a non-individual's filed name may be named and classified: never a related-payer pair
+ * containing ` -> `, an address, a phone number or an email, nor a name with a person's
+ * `LAST, FIRST` shape and no organisation word.
+ */
+export function wiOrganisationNamed(filedName: string): boolean {
+  const collapsed = oneSpace(filedName);
+  return (
+    collapsed !== '' &&
+    !collapsed.includes(' -> ') &&
+    !looksPersonal(collapsed) &&
+    !looksLikePersonName(collapsed)
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 // The adapter
 
@@ -692,7 +736,56 @@ export type WiAdapterDeps = {
   readonly sources?: () => Promise<readonly SourceEntry[]>;
   /** The run's classifier pass; one that classifies nothing when absent. */
   readonly classifier?: StateClassifier;
+  /** Override for the download row cap in tests; defaults to WI_EXPORT_ROW_CAP. */
+  readonly rowCap?: number;
 };
+
+const WI_CYCLE_CACHE_EDITION = 'cycle-cache-v1';
+
+const WiCachedRowSchema = z.strictObject({
+  filerId: z.string(),
+  reportId: z.string(),
+  date: z.string(),
+  amountCents: z.int(),
+  contributorClass: z.string(),
+  organisationName: z.string().nullable(),
+  industryKey: z.string().nullable(),
+  contributorsCapped: z.int().nullable(),
+});
+
+const WiCycleCacheSchema = z.strictObject({
+  version: z.literal(1),
+  cycle: z.int(),
+  recordedFields: z.array(z.string()).nullable(),
+  named: z.array(WiCachedRowSchema),
+  individuals: z.array(WiCachedRowSchema),
+  seenFilerIds: z.array(z.string()),
+  rowsRead: z.int().min(0),
+  dropped: z.record(z.string(), z.int().min(0)),
+  categoryCents: z.strictObject({
+    rule: z.int(),
+    model: z.int(),
+    none: z.int(),
+  }),
+});
+
+function wiCycleCacheKey(cycle: number): string {
+  return bucketKeys.dataset(WI_DATASET_ID, WI_CYCLE_CACHE_EDITION, `cycle-${String(cycle)}.json`);
+}
+
+function sameRecordedFields(a: readonly string[] | null, b: readonly string[] | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.length === b.length && a.every((value, i) => value === b[i]);
+}
+
+function addCachedTally(
+  tally: CategoryCentsTally,
+  cents: { readonly rule: number; readonly model: number; readonly none: number },
+): void {
+  if (cents.rule !== 0) tally.add({ code: null, method: 'rule' }, cents.rule);
+  if (cents.model !== 0) tally.add({ code: null, method: 'model' }, cents.model);
+  if (cents.none !== 0) tally.add(NO_CATEGORY, cents.none);
+}
 
 type WiEthicsAdapter = StateMoneyAdapter & { report(): AdapterReport };
 
@@ -715,6 +808,7 @@ type Index = {
 export function makeWiEthicsAdapter(deps: WiAdapterDeps = {}): WiEthicsAdapter {
   const loadRegister = deps.sources ?? (() => loadSources());
   const classifier = deps.classifier ?? unclassifiedStateClassifier();
+  const rowCap = deps.rowCap ?? WI_EXPORT_ROW_CAP;
   const tally = new CategoryCentsTally();
   const dropped: Record<string, number> = {};
   let rowsRead = 0;
@@ -790,136 +884,201 @@ export function makeWiEthicsAdapter(deps: WiAdapterDeps = {}): WiEthicsAdapter {
     if (read.missing !== null) {
       throw new WiFieldsChanged(WI_DATASET_ID, read.missing);
     }
+    if (read.records >= rowCap) {
+      throw new WiExportFailed('row_cap_reached');
+    }
     bump(dropped, 'committee_malformed_line', counts.malformed + counts.csvErrors);
     return found;
   };
 
-  /** One pass over every month's contributions: the parts of covered filers. */
+  /** Streams every month of a cycle, splitting ranges that hit the download row cap. */
+  const readCycle = async (
+    ctx: RunContext,
+    cycle: number,
+    recorded: readonly string[] | null,
+    ids: ReadonlySet<string>,
+  ): Promise<{
+    parts: WiPart[];
+    rowsRead: number;
+    dropped: Record<string, number>;
+  }> => {
+    const parts: WiPart[] = [];
+    const localDroppedAll: Record<string, number> = {};
+    const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
+    let cycleRowsRead = 0;
+    const ranges = wiCycleMonthRanges(cycle, ctx.today);
+    while (ranges.length > 0) {
+      const range = ranges.shift();
+      if (range === undefined) break;
+      const local: WiPart[] = [];
+      const localDropped: Record<string, number> = {};
+      const localCounts: CsvCounts = { malformed: 0, csvErrors: 0 };
+      const read = { missing: null as string | null, records: 0 };
+      let rows = 0;
+      await stream(ctx, wiTransactionsUrl(range.from, range.to), WI_MAX_BYTES, async (body) => {
+        let cols: Columns | null = null;
+        let reader: WiReader | null = null;
+        Object.assign(
+          read,
+          await readWiCsv(
+            body,
+            localCounts,
+            (header) => {
+              cols = columnsOf(header, WI_CONTRIBUTION_COLUMNS);
+              const present = new Set(header);
+              reader = {
+                classifier,
+                count:
+                  countColumnReadable(CONTRIBUTOR_NAME, present, recorded) &&
+                  countColumnReadable(WI_COUNT_COLUMNS.zip, present, recorded),
+                text: textColumnReadable(WI_TEXT_COLUMNS.occupation, present, recorded),
+              };
+              return cols.missing;
+            },
+            (record) => {
+              if (cols === null || reader === null) return;
+              const outcome = parseWiRow(record, cols, reader, ids);
+              if (outcome.kind === 'skip') return;
+              rows += 1;
+              if (outcome.kind === 'drop') {
+                bump(localDropped, outcome.reason);
+                return;
+              }
+              local.push(outcome.part);
+            },
+          ),
+        );
+      });
+      if (read.missing !== null) {
+        throw new WiFieldsChanged(WI_DATASET_ID, read.missing);
+      }
+      if (read.records >= rowCap) {
+        // The download stopped at its cap: read the range again in two halves.
+        const span = daysBetween(range.from, range.to);
+        if (span < 1) {
+          throw new WiExportFailed('row_cap_reached');
+        }
+        const middle = addDays(range.from, Math.floor(span / 2));
+        ranges.unshift(
+          { from: range.from, to: middle },
+          { from: addDays(middle, 1), to: range.to },
+        );
+        ctx.log.info('wi_ethics.range_split', { from: range.from, to: range.to });
+        continue;
+      }
+      parts.push(...local);
+      cycleRowsRead += rows;
+      for (const [reason, count] of Object.entries(localDropped)) {
+        bump(localDroppedAll, reason, count);
+      }
+      counts.malformed += localCounts.malformed;
+      counts.csvErrors += localCounts.csvErrors;
+    }
+    bump(localDroppedAll, 'malformed_line', counts.malformed);
+    bump(localDroppedAll, 'csv_error', counts.csvErrors);
+    return { parts, rowsRead: cycleRowsRead, dropped: localDroppedAll };
+  };
+
+  /** One pass over every cycle's contributions, reusing personal-data-free caches for closed cycles. */
   const indexed = (ctx: RunContext): Promise<Index> => {
     index ??= (async () => {
       const entry = await clearance();
       today = ctx.today;
       const recorded = entry.fields ?? null;
+      const recordedKey = recorded === null ? null : [...recorded].sort(byteOrder);
       const covered = await registrations(ctx);
       const ids = new Set(covered.keys());
-      const parts: WiPart[] = [];
-      const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
-      const ranges = wiMonthRanges(ctx.today);
-      while (ranges.length > 0) {
-        const range = ranges.shift();
-        if (range === undefined) break;
-        const local: WiPart[] = [];
-        const localDropped: Record<string, number> = {};
-        const localCounts: CsvCounts = { malformed: 0, csvErrors: 0 };
-        const read = { missing: null as string | null, records: 0 };
-
-        let rows = 0;
-        await stream(ctx, wiTransactionsUrl(range.from, range.to), WI_MAX_BYTES, async (body) => {
-          let cols: Columns | null = null;
-          let reader: WiReader | null = null;
-          Object.assign(
-            read,
-            await readWiCsv(
-              body,
-              localCounts,
-              (header) => {
-                cols = columnsOf(header, WI_CONTRIBUTION_COLUMNS);
-                const present = new Set(header);
-                reader = {
-                  classifier,
-                  count:
-                    countColumnReadable(CONTRIBUTOR_NAME, present, recorded) &&
-                    countColumnReadable(WI_COUNT_COLUMNS.zip, present, recorded),
-                  text: textColumnReadable(WI_TEXT_COLUMNS.occupation, present, recorded),
-                };
-                return cols.missing;
-              },
-              (record) => {
-                if (cols === null || reader === null) return;
-                const outcome = parseWiRow(record, cols, reader, ids);
-                if (outcome.kind === 'skip') return;
-                rows += 1;
-                if (outcome.kind === 'drop') {
-                  bump(localDropped, outcome.reason);
-                  return;
-                }
-                local.push(outcome.part);
-              },
-            ),
-          );
-        });
-        if (read.missing !== null) {
-          throw new WiFieldsChanged(WI_DATASET_ID, read.missing);
-        }
-        if (read.records >= WI_EXPORT_ROW_CAP) {
-          // The download stopped at its cap: read the range again in two halves.
-          const span = daysBetween(range.from, range.to);
-          if (span < 1) {
-            throw new WiExportFailed('row_cap_reached');
-          }
-          const middle = addDays(range.from, Math.floor(span / 2));
-          ranges.unshift(
-            { from: range.from, to: middle },
-            { from: addDays(middle, 1), to: range.to },
-          );
-          ctx.log.info('wi_ethics.range_split', { from: range.from, to: range.to });
-          continue;
-        }
-        parts.push(...local);
-        rowsRead += rows;
-        for (const [reason, count] of Object.entries(localDropped)) bump(dropped, reason, count);
-        counts.malformed += localCounts.malformed;
-        counts.csvErrors += localCounts.csvErrors;
-      }
-      bump(dropped, 'malformed_line', counts.malformed);
-      bump(dropped, 'csv_error', counts.csvErrors);
-      const named = new Map<number, StateContributionRow[]>();
-      const sums = new Map<number, IndividualSums>();
+      const cycles = new Map<number, CycleRows>();
       const seen = new Set<string>();
-      for (const part of parts) {
-        seen.add(part.filerId);
-        const cycle = cycleOfDate(part.date);
-        if (part.kind === 'named') {
-          if (part.organisationName === null) {
-            bump(dropped, 'entity_unnamed');
+      const firstCycle = cycleOfYear(STATE_MONEY_FIRST_YEAR);
+      const lastCycle = cycleOfDate(ctx.today);
+      for (let cycle = firstCycle; cycle <= lastCycle; cycle += 2) {
+        const closed = wiCycleClosed(cycle, ctx.today);
+        if (closed) {
+          const cached = await ctx.bucket.readIndexFile(wiCycleCacheKey(cycle), WiCycleCacheSchema);
+          if (
+            cached !== null &&
+            cached.cycle === cycle &&
+            sameRecordedFields(cached.recordedFields, recordedKey)
+          ) {
+            cycles.set(cycle, {
+              named: [...cached.named],
+              individuals: [...cached.individuals],
+            });
+            for (const filerId of cached.seenFilerIds) seen.add(filerId);
+            rowsRead += cached.rowsRead;
+            for (const [reason, count] of Object.entries(cached.dropped)) {
+              bump(dropped, reason, count);
+            }
+            addCachedTally(tally, cached.categoryCents);
+            ctx.log.info('wi_ethics.cycle_cached', { cycle, rows_read: cached.rowsRead });
+            continue;
           }
-          const list = named.get(cycle) ?? [];
-          list.push({
+        }
+        const read = await readCycle(ctx, cycle, recorded, ids);
+        const cycleNamed: StateContributionRow[] = [];
+        const cycleTally = new CategoryCentsTally();
+        const cycleSums = new IndividualSums(cycleTally, byteOrder);
+        const cycleSeen = new Set<string>();
+        const cycleDropped: Record<string, number> = { ...read.dropped };
+        for (const part of read.parts) {
+          cycleSeen.add(part.filerId);
+          seen.add(part.filerId);
+          if (part.kind === 'named') {
+            if (part.organisationName === null) {
+              bump(cycleDropped, 'entity_unnamed');
+            }
+            cycleNamed.push({
+              filerId: part.filerId,
+              reportId: part.reportId,
+              date: part.date,
+              amountCents: part.amountCents,
+              contributorClass: part.contributorClass,
+              organisationName: part.organisationName,
+              industryKey: part.industryKey,
+              contributorsCapped: null,
+            });
+            continue;
+          }
+          cycleSums.add({
             filerId: part.filerId,
+            contributorClass: part.contributorClass,
             reportId: part.reportId,
             date: part.date,
             amountCents: part.amountCents,
-            contributorClass: part.contributorClass,
-            organisationName: part.organisationName,
-            industryKey: part.industryKey,
-            contributorsCapped: null,
+            category: part.category,
+            classified: part.classified,
+            contributor: part.contributor,
+            counted: part.counted,
           });
-          named.set(cycle, list);
-          continue;
         }
-        let sum = sums.get(cycle);
-        if (sum === undefined) {
-          sum = new IndividualSums(tally, byteOrder);
-          sums.set(cycle, sum);
+        const cycleIndividuals = cycleSums.rows();
+        const cycleCategoryCents = cycleTally.snapshot();
+        cycles.set(cycle, { named: cycleNamed, individuals: cycleIndividuals });
+        rowsRead += read.rowsRead;
+        for (const [reason, count] of Object.entries(cycleDropped)) {
+          bump(dropped, reason, count);
         }
-        sum.add({
-          filerId: part.filerId,
-          contributorClass: part.contributorClass,
-          reportId: part.reportId,
-          date: part.date,
-          amountCents: part.amountCents,
-          category: part.category,
-          classified: part.classified,
-          contributor: part.contributor,
-          counted: part.counted,
-        });
-      }
-      const cycles = new Map<number, CycleRows>();
-      for (const cycle of new Set([...named.keys(), ...sums.keys()])) {
-        cycles.set(cycle, {
-          named: named.get(cycle) ?? [],
-          individuals: sums.get(cycle)?.rows() ?? [],
-        });
+        addCachedTally(tally, cycleCategoryCents);
+        if (closed) {
+          await ctx.bucket.putJson(
+            wiCycleCacheKey(cycle),
+            {
+              version: 1,
+              cycle,
+              recordedFields: recordedKey,
+              named: cycleNamed,
+              individuals: cycleIndividuals,
+              seenFilerIds: [...cycleSeen].sort(byteOrder),
+              rowsRead: read.rowsRead,
+              dropped: Object.fromEntries(
+                Object.entries(cycleDropped).filter(([, count]) => count > 0),
+              ),
+              categoryCents: cycleCategoryCents,
+            },
+            WiCycleCacheSchema,
+          );
+        }
       }
       // Filers: the covered registrations with a contribution read, with no election year (a
       // committee files through every period it stays open).

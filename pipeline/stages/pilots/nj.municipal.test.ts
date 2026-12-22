@@ -598,16 +598,36 @@ describe('New Jersey statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // A borough's mayor votes only to break a tie and holds a veto that names no matter
-    // (40A:60-5(c), (d)); Jersey City's plan and Paterson's mayor's powers were not read. Their
-    // offices keep the national defaults with no quote.
-    const MAYOR_DEFAULTS: readonly PowerRow[] = [
-      ['zoning-land-use', 3, null],
-      ['rent-tenant-rules', 3, null],
-      ['public-employee-bargaining', 2, null],
+    // Borough mayors hold statutory ordinance veto power (N.J.S.A. 40A:60-5(d)); Jersey City and
+    // Paterson mayors hold Faulkner Act budget and ordinance veto powers (N.J.S.A. 40:69A-40(e),
+    // 40:69A-41(a)).
+    const BOROUGH_MAYOR_URL =
+      'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0';
+    const FAULKNER_BUDGET_URL =
+      'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0';
+    const FAULKNER_VETO_URL =
+      'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0';
+    const BOROUGH_MAYOR_POWERS: readonly PowerRow[] = [
+      ['local-transport-funding', 2, BOROUGH_MAYOR_URL],
+      ['police-jail-budget', 2, BOROUGH_MAYOR_URL],
+      ['property-tax-levy', 2, BOROUGH_MAYOR_URL],
+      ['public-employee-bargaining', 2, BOROUGH_MAYOR_URL],
+      ['tax-abatements', 2, BOROUGH_MAYOR_URL],
+      ['zoning-land-use', 2, BOROUGH_MAYOR_URL],
     ];
+    const FAULKNER_MAYOR_POWERS: readonly PowerRow[] = [
+      ['local-transport-funding', 2, FAULKNER_BUDGET_URL],
+      ['police-jail-budget', 2, FAULKNER_BUDGET_URL],
+      ['property-tax-levy', 2, FAULKNER_BUDGET_URL],
+      ['public-employee-bargaining', 2, FAULKNER_VETO_URL],
+      ['zoning-land-use', 2, FAULKNER_VETO_URL],
+    ];
+    const boroughMayorRows = powersOf(EAST_NEWARK, 'East Newark borough Mayor');
+    expect(
+      boroughMayorRows.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]).sort(byPower),
+    ).toEqual([...BOROUGH_MAYOR_POWERS].sort(byPower));
+    expect(boroughMayorRows.every((p) => p.quote !== null)).toBe(true);
     for (const [key, title] of [
-      [EAST_NEWARK, 'East Newark borough Mayor'],
       [JERSEY_CITY, 'Jersey City city Mayor'],
       [PATERSON, 'Paterson city Mayor'],
     ] as const) {
@@ -615,11 +635,11 @@ describe('New Jersey statute pass, municipal', () => {
       expect(
         rows.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]).sort(byPower),
         title,
-      ).toEqual([...MAYOR_DEFAULTS].sort(byPower));
+      ).toEqual([...FAULKNER_MAYOR_POWERS].sort(byPower));
       expect(
-        rows.map((p) => p.quote),
+        rows.every((p) => p.quote !== null),
         title,
-      ).toEqual([null, null, null]);
+      ).toBe(true);
     }
     const council = powersOf(JERSEY_CITY, 'Jersey City city Council Member at Large');
     expect(council.map((p) => p.power_id).sort()).toEqual([

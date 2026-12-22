@@ -81,10 +81,10 @@ import {
   windowsFor,
 } from './scope.ts';
 import {
-  NO_PURPOSE_MAP,
   StateSpendingAgreementQueueSchema,
   StateSpendingReportSchema,
   buildStateSpendingLines,
+  loadStatePurposeMap,
 } from './spending.ts';
 import type { PurposeMapLookup, WindowExpenditures } from './spending.ts';
 import { StateTopicMatchReportSchema, matchReport } from './topics-match.ts';
@@ -119,8 +119,8 @@ export type MoneyStateDeps = {
   /** Rule P's topic files (PIPE-money-topics step 2b); the repository's by default. */
   readonly topicFiles?: (repoRoot: string) => StateTopicFiles;
   /**
-   * The reviewed spending purpose map's lookup (DATA-funding-spending-purposes); none by default,
-   * so every expenditure without a mapped state code is `not_categorised`.
+   * The reviewed spending purpose map's lookup; loads `data/funding/spending-purposes.yaml` by
+   * default when present in `repoRoot`.
    */
   readonly purposeMap?: () => PurposeMapLookup;
 };
@@ -175,12 +175,13 @@ export const STATE_TOPIC_QUEUE_FILE = 'queue-state-topics.json';
 export const STATE_TOPIC_MATCH_FILE = 'report-topic-match.json';
 
 function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps {
+  const repoRoot = deps?.repoRoot ?? defaultRepoRoot();
   return {
-    repoRoot: deps?.repoRoot ?? defaultRepoRoot(),
+    repoRoot,
     adapters: deps?.adapters ?? STATE_ADAPTERS,
     categoryFiles: deps?.categoryFiles ?? (() => loadCategoryFiles()),
     topicFiles: deps?.topicFiles ?? loadStateTopicFiles,
-    purposeMap: deps?.purposeMap ?? (() => NO_PURPOSE_MAP),
+    purposeMap: deps?.purposeMap ?? (() => loadStatePurposeMap(repoRoot)),
   };
 }
 
@@ -1143,7 +1144,7 @@ function makeStage(
         opts,
         ready,
         deps.categoryFiles ?? (() => loadCategoryFiles()),
-        (deps.purposeMap ?? (() => NO_PURPOSE_MAP))(),
+        (deps.purposeMap ?? (() => loadStatePurposeMap(deps.repoRoot)))(),
       );
       onResult(result);
       return result;

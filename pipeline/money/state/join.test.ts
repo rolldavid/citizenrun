@@ -620,15 +620,60 @@ describe('the join of statewide persons', () => {
       proposals: [],
       noFiler: [GWEN.personKey],
     });
+    // A statewide person is never matched to a legislative filer through full_name,
+    // and a legislator is never matched to a statewide filer through full_name.
     const withFullName = statewideProfile(['chamber_full_name', 'full_name']);
+    expect(propose([GWEN], gwenHouse, { profile: withFullName })).toEqual({
+      proposals: [],
+      noFiler: [GWEN.personKey],
+    });
+    const janeGov = [officeFiler('F9', 'Jane Fixture', 'Governor')];
+    expect(propose([legislator], janeGov, { profile: withFullName })).toEqual({
+      proposals: [],
+      noFiler: [legislator.personKey],
+    });
+    // A filer with no office text can still be matched on full_name for either office group,
+    // unless the profile declares statewideOnly.
+    const noOffice = [
+      {
+        filerId: 'F5',
+        officeText: null,
+        district: null,
+        candidateName: 'Gwen Fixtureholt',
+        electionYear: 2026,
+      },
+    ];
     expect(
-      propose([GWEN], gwenHouse, { profile: withFullName }).proposals.map((p) => [
+      propose([GWEN], noOffice, { profile: withFullName }).proposals.map((p) => [
         p.filerId,
         p.tier,
       ]),
-    ).toEqual([['F4', 'full_name']]);
+    ).toEqual([['F5', 'full_name']]);
+    const statewideOnlyProfile = statewideProfile(['full_name'], {
+      statewideOfficeOf: () => null,
+      statewideOnly: true,
+    });
+    const noOfficeLeg = [
+      {
+        filerId: 'F6',
+        officeText: null,
+        district: null,
+        candidateName: 'Jane Fixture',
+        electionYear: 2026,
+      },
+    ];
+    expect(propose([legislator], noOfficeLeg, { profile: statewideOnlyProfile })).toEqual({
+      proposals: [],
+      noFiler: [legislator.personKey],
+    });
+    expect(
+      propose([GWEN], noOffice, { profile: statewideOnlyProfile }).proposals.map((p) => [
+        p.filerId,
+        p.tier,
+      ]),
+    ).toEqual([['F5', 'full_name']]);
     // office_full_name comes first, unless the profile lists it after full_name.
-    const both = [...gwenHouse, officeFiler('F1', 'Gwen Fixtureholt', 'Governor')];
+    const both = [...noOffice, officeFiler('F1', 'Gwen Fixtureholt', 'Governor')];
     for (const tiers of [
       ['full_name'],
       ['full_name', 'office_full_name'],
@@ -639,7 +684,7 @@ describe('the join of statewide persons', () => {
         tiers[0] === 'full_name' && tiers.length === 2
           ? [
               ['F1', 'full_name'],
-              ['F4', 'full_name'],
+              ['F5', 'full_name'],
             ]
           : [['F1', 'office_full_name']],
       );
@@ -984,9 +1029,21 @@ describe('the join of local persons', () => {
       proposals: [],
       noFiler: [NORA.personKey],
     });
+    // full_name never crosses into a known legislative office; a filer naming no office is tried.
     const withFullName = localProfile(['chamber_district_family', 'full_name']);
+    expect(proposeLocal([NORA], legislative, { profile: withFullName })).toEqual({
+      proposals: [],
+      noFiler: [NORA.personKey],
+    });
+    const unstated: StateFiler = {
+      filerId: 'N1',
+      officeText: null,
+      district: null,
+      candidateName: 'Nora Fixturelane',
+      electionYear: 2025,
+    };
     expect(
-      proposeLocal([NORA], legislative, { profile: withFullName }).proposals.map((p) => p.tier),
+      proposeLocal([NORA], [unstated], { profile: withFullName }).proposals.map((p) => p.tier),
     ).toEqual(['full_name']);
     // A legislator is never tried on the local tier, even when the profile lists it first.
     const jane = person('openstates:ocd-person/zz-jane', 'Jane', 'Fixture');

@@ -635,7 +635,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://comptroller.tn.gov/office-functions/pa/property-taxes/assessment-vs-taxation.html'
+            quote: 'Assessor of Property appraises and classifies the property and then applies the statutory percentages to appraisals to determine assessments'
+            citation: 'Tennessee Comptroller of the Treasury, Division of Property Assessments (Tenn. Code Ann. Title 67, Ch. 5)'
         pay:
           local: true
         pay_range: null
@@ -750,7 +755,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://comptroller.tn.gov/office-functions/pa/property-taxes/assessment-vs-taxation.html'
+            quote: 'Assessor of Property appraises and classifies the property and then applies the statutory percentages to appraisals to determine assessments'
+            citation: 'Tennessee Comptroller of the Treasury, Division of Property Assessments (Tenn. Code Ann. Title 67, Ch. 5)'
         pay:
           local: true
         pay_range: null
@@ -1422,7 +1432,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://comptroller.tn.gov/office-functions/pa/property-taxes/assessment-vs-taxation.html'
+            quote: 'Assessor of Property appraises and classifies the property and then applies the statutory percentages to appraisals to determine assessments'
+            citation: 'Tennessee Comptroller of the Treasury, Division of Property Assessments (Tenn. Code Ann. Title 67, Ch. 5)'
         pay:
           local: true
         pay_range: null

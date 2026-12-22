@@ -218,6 +218,8 @@ export type StateAdapterProfile = {
     readonly jurisdictionName: string;
     readonly district: string | null;
   } | null;
+  /** True when the source covers statewide filers only, so legislators are never proposed or matched. */
+  readonly statewideOnly?: boolean;
   /** Applied inside the adapter before a row is yielded. */
   readonly duplicateRule: DuplicateRule;
   /** Null: the row links to the scope's state_site_url (D-583). */
@@ -230,7 +232,7 @@ export type StateAdapterProfile = {
   readonly datasets: readonly string[];
   /** The state's own expenditure codes and their purposes, by code only; any other code has none. */
   readonly purposeClasses?: Readonly<Record<string, SpendingPurpose>>;
-  /** The state's own payee entity codes; absent, every payee counts as an individual. */
+  /** The state's own payee entity codes; absent, payees are unclassified and individual totals are null. */
   readonly payeeEntityClasses?: Readonly<Record<string, 'organisation' | 'individual'>>;
 };
 

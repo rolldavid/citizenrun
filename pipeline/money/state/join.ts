@@ -283,6 +283,9 @@ function tiersFor(person: StatePerson, profile: StateAdapterProfile): readonly J
       : ['jurisdiction_office_full_name'];
   }
   if (person.chamber !== null) {
+    if (profile.statewideOnly === true) {
+      return [];
+    }
     return profile.tiers.filter(
       (tier) => tier !== 'office_full_name' && tier !== 'jurisdiction_office_full_name',
     );
@@ -311,6 +314,9 @@ function satisfiesTier(
         person.chamber !== null && view.chamber === person.chamber && fullNameMatch(person, view)
       );
     case 'full_name':
+      // Never cross office groups when the filer's office group is known.
+      if (person.chamber !== null && view.officeType !== null) return false;
+      if (person.chamber === null && view.chamber !== null) return false;
       return fullNameMatch(person, view);
     case 'name_office_district_unique':
       return (

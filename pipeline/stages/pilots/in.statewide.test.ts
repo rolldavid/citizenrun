@@ -290,12 +290,12 @@ describe('Indiana statute pass, statewide', () => {
     expect(powersOf('Indiana Secretary of State').map((p) => p.power_id)).toEqual([
       'election-administration',
     ]);
-    // The Governor and the Treasurer have no readable statute, so they keep their type's defaults
-    // at low with no quote (in power id order); the Lieutenant Governor's and the Comptroller's type
-    // has none.
+    // The Governor carries Ind. Const. art. 5, sec. 14 (bill approval and veto); the Treasurer
+    // keeps its type's defaults at low with no quote (in power id order); the Lieutenant
+    // Governor's and the Comptroller's type has none.
     expect(
-      powersOf('Governor of Indiana').map((p) => [p.power_id, p.relevance, p.quote, p.confidence]),
-    ).toEqual([['state-legislation', 2, null, 'low']]);
+      powersOf('Governor of Indiana').map((p) => [p.power_id, p.relevance, p.quote !== null]),
+    ).toEqual([['state-legislation', 2, true]]);
     expect(
       powersOf('Indiana Treasurer of State').map((p) => [p.power_id, p.relevance, p.quote]),
     ).toEqual([
@@ -305,9 +305,12 @@ describe('Indiana statute pass, statewide', () => {
     expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
     expect(powersOf('Indiana State Comptroller')).toEqual([]);
     expect(powersOf('Lieutenant Governor of Indiana')).toEqual([]);
-    // Each chamber keeps its national defaults: no section read grants it a power beyond lawmaking.
+    // Each legislative chamber carries Ind. Const. art. 4, sec. 1.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.powers, chamber.office_type).toEqual([]);
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance, p.citation]),
+        chamber.office_type,
+      ).toEqual([['state-legislation', 3, 'Ind. Const. art. 4, sec. 1']]);
     }
   });
 

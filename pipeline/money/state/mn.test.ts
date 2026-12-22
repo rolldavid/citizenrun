@@ -472,7 +472,7 @@ describe('the mn-cfb parsers', () => {
     expect(again.report.duplicatesRemoved).toBe(0);
   });
 
-  it('loans and miscellaneous income are dropped and counted, and rows outside the window add no row', async () => {
+  it('loans, miscellaneous income and rows dated outside every window are dropped and counted', async () => {
     const template = ORGANISATION_TEMPLATE;
     const file: Table = {
       header: CONTRIBUTIONS.header,
@@ -496,9 +496,36 @@ describe('the mn-cfb parsers', () => {
       { reason: 'loan', count: 1 },
       { reason: 'miscellaneous', count: 1 },
       { reason: 'miscellaneous_income', count: 1 },
+      { reason: 'outside_window', count: 1 },
       { reason: 'receipt_type_other', count: 1 },
       { reason: 'row_invalid', count: 2 },
     ]);
+
+    // Across two windows, a row inside one window is not counted as outside every window,
+    // while a row dated outside both windows is counted once.
+    const reg = template['Recipient reg num'] ?? '';
+    const multiFile: Table = {
+      header: CONTRIBUTIONS.header,
+      rows: [
+        { ...template, Amount: '100.0000', 'Receipt date': `${String(PERIOD.cycle)}-06-01` },
+        { ...template, Amount: '200.0000', 'Receipt date': `${String(PERIOD.cycle - 2)}-06-01` },
+        { ...template, Amount: '300.0000', 'Receipt date': `${String(PERIOD.cycle - 5)}-06-01` },
+      ],
+    };
+    const fetcher = fakeFetcher({ file: encodeCsv(multiFile) });
+    const adapter = makeMnCfbAdapter(RECORDED);
+    const ctx = context(fetcher);
+    const prevWindow: StateWindow = {
+      ...window([reg]),
+      cycle: PERIOD.cycle - 2,
+      from: `${String(PERIOD.cycle - 3)}-01-01`,
+      to: `${String(PERIOD.cycle - 2)}-12-31`,
+    };
+    const r1 = await collect(adapter.contributions(ctx, window([reg])));
+    const r2 = await collect(adapter.contributions(ctx, prevWindow));
+    expect(r1.reduce((sum, r) => sum + r.amountCents, 0)).toBe(10_000);
+    expect(r2.reduce((sum, r) => sum + r.amountCents, 0)).toBe(20_000);
+    expect(adapter.report().rowsDropped).toEqual([{ reason: 'outside_window', count: 1 }]);
   });
 
   it('the fixture rows of loans and miscellaneous income are dropped by their reason', async () => {
@@ -877,6 +904,18 @@ describe('the mn-cfb header checks and the source', () => {
       'href="https://fixture.example/?download=',
     );
     expect(extractMnDownloadLink(offHost, MN_DOWNLOADS_PAGE)).toBeNull();
+    // Same host but wrong path, non-numeric download id, or extra query parameter are rejected.
+    const wrongPath = PAGE.toString('utf8').replace(
+      /href="\/reports-and-data\/self-help\/data-downloads\/campaign-finance\/\?download=/gu,
+      'href="/other-path/?download=',
+    );
+    expect(extractMnDownloadLink(wrongPath, MN_DOWNLOADS_PAGE)).toBeNull();
+    const badId = PAGE.toString('utf8').replace(/\?download=2"/gu, '?download=abc"');
+    expect(extractMnDownloadLink(badId, MN_DOWNLOADS_PAGE)).toBeNull();
+    const extraParam = PAGE.toString('utf8').replace(/\?download=2"/gu, '?download=2&extra=1"');
+    expect(extractMnDownloadLink(extraParam, MN_DOWNLOADS_PAGE)).toBeNull();
+    const missingParam = PAGE.toString('utf8').replace(/\?download=2"/gu, '?other=2"');
+    expect(extractMnDownloadLink(missingParam, MN_DOWNLOADS_PAGE)).toBeNull();
   });
 
   it('a timeout before the answer is asked again once, and a second timeout fails the read', async () => {

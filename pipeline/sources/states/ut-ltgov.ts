@@ -313,6 +313,10 @@ export type UtFolder = {
   readonly officeText: string | null;
   readonly district: string | null;
   readonly years: readonly number[];
+  /** True when the folder's listed title carries a `[CLOSED]` marker. */
+  readonly closed?: boolean;
+  /** True when the folder list row shows zero contributions (`C: $0.00`) in the listed year. */
+  readonly zeroContributions?: boolean;
 };
 
 /** A folder's name as listed: the candidate's name, then the office it was opened for. */
@@ -330,6 +334,15 @@ export function parseUtFolderName(
   return seat === null
     ? { name, officeText: label, district: null }
     : { name, officeText: oneSpace(seat[1] ?? ''), district: String(Number(seat[2])) };
+}
+
+const CONTRIB_CELL = /\bC:\s*\$([0-9,]+(?:\.\d{2})?)/gu;
+
+function rowHasOnlyZeroContributions(rowHtml: string): boolean {
+  const amounts = [...rowHtml.matchAll(CONTRIB_CELL)].map((match) =>
+    Number((match[1] ?? '').replace(/,/gu, '')),
+  );
+  return amounts.length > 0 && amounts.every((value) => value === 0);
 }
 
 /** One page of the folder list: its folders, and whether the pager links a page after `page`. */
@@ -355,10 +368,15 @@ export function parseUtFolderPage(
         years.add(Number(link[2]));
       }
     }
+    const listedTitle = anchor[2] ?? '';
+    const closed = CLOSED.test(listedTitle);
+    const zeroContributions = rowHasOnlyZeroContributions(row);
     folders.push({
       folderId,
-      ...parseUtFolderName(anchor[2] ?? ''),
+      ...parseUtFolderName(listedTitle),
       years: [...years].sort((a, b) => a - b),
+      ...(closed ? { closed: true } : {}),
+      ...(zeroContributions ? { zeroContributions: true } : {}),
     });
   }
   return { folders, hasNext: html.includes(`setPage(${String(page + 1)})`) };
@@ -444,6 +462,21 @@ export function utOfficeForName(
   if (chosen.length === 0) {
     const latest = Math.max(...all.map((folder) => folder.years.at(-1) ?? 0));
     chosen = latest === 0 ? [...all] : all.filter((folder) => folder.years.at(-1) === latest);
+  }
+  // When a candidate transitioned offices and closed an older folder (leaving only $0.00
+  // contribution rows or a [CLOSED] marker in the overlap year), prefer active folders that took
+  // contributions over closed/zero-contribution ones; genuinely active two-office overlaps stay null.
+  if (new Set(chosen.map(seatOf)).size > 1) {
+    const withContributions = chosen.filter((folder) => folder.zeroContributions !== true);
+    if (withContributions.length > 0 && withContributions.length < chosen.length) {
+      chosen = withContributions;
+    }
+  }
+  if (new Set(chosen.map(seatOf)).size > 1) {
+    const open = chosen.filter((folder) => folder.closed !== true);
+    if (open.length > 0 && open.length < chosen.length) {
+      chosen = open;
+    }
   }
   const seats = new Set(chosen.map(seatOf));
   const [first] = chosen;
@@ -552,8 +585,12 @@ export type UtRowOutcome =
  * transaction the row amends, which is superseded whatever the row itself is.
  */
 export function parseUtRow(record: readonly string[], cols: Columns, year: number): UtRowOutcome {
+  const filed = cell(record, cols.at('FILED')).toUpperCase() === UT_FLAG;
+  const transactionId = cell(record, cols.at('TRAN_ID'));
   const amendsText = cell(record, cols.at('AMENDS'));
-  const amends = amendsText === '' ? null : amendsText;
+  // Only a filed row amending another transaction supersedes its original; unfiled drafts and
+  // self-referencing rows never wipe out a filed contribution.
+  const amends = filed && amendsText !== '' && amendsText !== transactionId ? amendsText : null;
   const type = cell(record, cols.at('TRAN_TYPE'));
   if (UT_NOT_RECEIPT_TYPES.includes(type)) {
     return { kind: 'skip', amends };
@@ -564,8 +601,8 @@ export function parseUtRow(record: readonly string[], cols: Columns, year: numbe
   if (cell(record, cols.at('LOAN')).toUpperCase() === UT_FLAG) {
     return { kind: 'drop', reason: 'loan', amends };
   }
-  if (cell(record, cols.at('FILED')).toUpperCase() !== UT_FLAG) {
-    return { kind: 'drop', reason: 'not_filed', amends };
+  if (!filed) {
+    return { kind: 'drop', reason: 'not_filed', amends: null };
   }
   const candidateName = oneSpace(cell(record, cols.at('PCC')).replace(/"/gu, '')).replace(
     /\s+,/gu,
@@ -574,7 +611,6 @@ export function parseUtRow(record: readonly string[], cols: Columns, year: numbe
   const nameKey = utNameKey(candidateName);
   const date = parseUtDate(cell(record, cols.at('TRAN_DATE')));
   const amountCents = centsOf(cell(record, cols.at('TRAN_AMT')));
-  const transactionId = cell(record, cols.at('TRAN_ID'));
   if (nameKey === '' || date === null || amountCents === null || transactionId === '') {
     return { kind: 'drop', reason: 'row_invalid', amends };
   }
@@ -793,15 +829,21 @@ export function makeUtLtgovAdapter(deps: UtAdapterDeps = {}): UtLtgovAdapter {
       bump(dropped, 'csv_error', counts.csvErrors);
       const seen = new Map<string, FilerSeen>();
       const sums = new Map<number, IndividualSums>();
-      const transactions = new Set<string>();
-      let nameOnly = 0;
+      // Keep each transaction's latest filing by transaction ID, then drop any superseded original.
+      const latestByTransaction = new Map<string, UtPart>();
       for (const part of parts) {
-        // A superseded original and a repeated transaction add nothing (superseded_original).
-        if (amended.has(part.transactionId) || transactions.has(part.transactionId)) {
+        if (latestByTransaction.has(part.transactionId)) {
+          duplicatesRemoved += 1;
+        }
+        latestByTransaction.delete(part.transactionId);
+        latestByTransaction.set(part.transactionId, part);
+      }
+      let nameOnly = 0;
+      for (const part of latestByTransaction.values()) {
+        if (amended.has(part.transactionId)) {
           duplicatesRemoved += 1;
           continue;
         }
-        transactions.add(part.transactionId);
         const office = utOfficeForName(folders, part.nameKey, part.year);
         const filer = utFilerOf(part.candidateName, office);
         if (filer === null) {

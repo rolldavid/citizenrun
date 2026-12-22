@@ -788,6 +788,7 @@ export type VaAdapterDeps = {
 
 type KnownReport = {
   readonly filerId: string;
+  readonly startDate: string;
   readonly endDate: string;
   readonly month: string;
   readonly superseded: boolean;
@@ -919,6 +920,7 @@ export function makeVaElectAdapter(
         if (listed.has(report.committeeCode)) {
           known.set(report.reportId, {
             filerId: report.committeeCode,
+            startDate: report.startDate,
             endDate: report.endDate,
             month: report.month,
             superseded: isSuperseded,
@@ -1125,25 +1127,39 @@ export function makeVaElectAdapter(
       today = ctx.today;
       const known = await ensureReports(ctx);
       const wanted = new Set(window.filerIds);
-      const inWindow = new Set<string>();
+      const overlapping = new Map<string, KnownReport>();
       for (const [reportId, report] of known) {
-        if (
-          wanted.has(report.filerId) &&
-          !report.superseded &&
-          report.endDate >= window.from &&
-          report.endDate <= window.to
-        ) {
-          inWindow.add(reportId);
+        if (!wanted.has(report.filerId) || report.superseded) continue;
+        const overlaps =
+          report.startDate <= report.endDate
+            ? report.startDate <= window.to && report.endDate >= window.from
+            : report.endDate >= window.from && report.endDate <= window.to;
+        if (overlaps) {
+          overlapping.set(reportId, report);
         }
       }
-      if (inWindow.size === 0) {
+      if (overlapping.size === 0) {
         return;
       }
       const tail = plusMonths(window.to, VA_SCHEDULE_A_TAIL_MONTHS);
       const last = tail < ctx.today ? tail : ctx.today;
-      for (const month of monthsBetween(window.from, last)) {
+      const months = new Set(monthsBetween(window.from, last));
+      for (const report of overlapping.values()) {
+        months.add(report.month);
+      }
+      for (const month of [...months].sort(byteOrder)) {
         for (const row of await expenditureMonth(ctx, month, known)) {
-          if (inWindow.has(row.reportId)) yield row;
+          const report = overlapping.get(row.reportId);
+          if (report === undefined) continue;
+          if (row.date === '') {
+            if (report.endDate >= window.from && report.endDate <= window.to) {
+              yield row;
+            }
+            continue;
+          }
+          if (row.date >= window.from && row.date <= window.to) {
+            yield row;
+          }
         }
       }
     },

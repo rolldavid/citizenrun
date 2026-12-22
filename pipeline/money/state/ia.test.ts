@@ -12,7 +12,7 @@ import { createLogger, looksPersonal } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
-import { SourceEntrySchema } from '../../lib/data-files.ts';
+import { SourceEntrySchema, loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { FormExportError } from '../../lib/fetch/form-export.ts';
 import type { FormSession, FormStep } from '../../lib/fetch/form-export.ts';
@@ -22,6 +22,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   IA_CHAMBER_TYPES,
   IA_CLASS,
+  IA_COMMITTEES_DATASET_ID,
   IA_COMMITTEES_PAGE,
   IA_COMMITTEE_COLUMNS,
   IA_CONTRIBUTIONS_PAGE,
@@ -343,17 +344,19 @@ function context(fetcher: Fetcher = fakeFetcher()): RunContext {
   return fixtureContext({ bucket: createMemoryBucket(), fetcher, now: NOW, log });
 }
 
-/** A fixture `ia-ecdb-cf` register entry with the recorded field list given. */
+/** A fixture `ia-ecdb-cf` or `ia-ecdb-committees` register entry with the recorded field list given. */
 function sourceEntry(
   fields: readonly string[] | null,
   extra: Partial<Record<'forbidden' | 'link_only', boolean>> = {},
+  id: string = IA_DATASET_ID,
+  url: string = id === IA_DATASET_ID ? IA_CONTRIBUTIONS_PAGE : IA_COMMITTEES_PAGE,
 ): SourceEntry {
   return SourceEntrySchema.parse({
-    id: IA_DATASET_ID,
+    id,
     kind: 'dataset',
     name: 'Fixture dataset',
     publisher: 'Fixture publisher',
-    url: IA_CONTRIBUTIONS_PAGE,
+    url,
     terms_url: null,
     terms_read_on: null,
     basis: 'Fixture',
@@ -367,8 +370,17 @@ function sourceEntry(
   });
 }
 
-function recorded(fields: readonly string[] | null = CONTRIBUTIONS.header): IaAdapterDeps {
-  return { sources: () => Promise.resolve([sourceEntry(fields)]) };
+function recorded(
+  fields: readonly string[] | null = CONTRIBUTIONS.header,
+  committeeFields: readonly string[] | null = COMMITTEES.header,
+): IaAdapterDeps {
+  return {
+    sources: () =>
+      Promise.resolve([
+        sourceEntry(fields),
+        sourceEntry(committeeFields, {}, IA_COMMITTEES_DATASET_ID, IA_COMMITTEES_PAGE),
+      ]),
+  };
 }
 
 async function collect<T>(iterable: AsyncIterable<T>): Promise<T[]> {
@@ -1033,10 +1045,38 @@ describe('the ia-ecdb exports and the source', () => {
             rows: COMMITTEES.rows,
           },
         }),
-      ).rejects.toMatchObject({ name: 'IaFieldsChanged', datasetId: IA_DATASET_ID, column });
+      ).rejects.toMatchObject({
+        name: 'IaFieldsChanged',
+        datasetId: IA_COMMITTEES_DATASET_ID,
+        column,
+      });
     }
     for (const column of IA_CONTRIBUTION_COLUMNS) expect(CONTRIBUTIONS.header).toContain(column);
     for (const column of IA_COMMITTEE_COLUMNS) expect(COMMITTEES.header).toContain(column);
+  });
+
+  it('an unrecorded column or absent field list fails closed before opening a session', async () => {
+    for (const [deps, datasetId, column] of [
+      [recorded(CONTRIBUTIONS.header.filter((c) => c !== 'amount')), IA_DATASET_ID, 'amount'],
+      [recorded(null), IA_DATASET_ID, IA_CONTRIBUTION_COLUMNS[0]],
+      [
+        recorded(
+          CONTRIBUTIONS.header,
+          COMMITTEES.header.filter((c) => c !== 'committee_number'),
+        ),
+        IA_COMMITTEES_DATASET_ID,
+        'committee_number',
+      ],
+      [recorded(CONTRIBUTIONS.header, null), IA_COMMITTEES_DATASET_ID, IA_COMMITTEE_COLUMNS[0]],
+    ] as const) {
+      const session = fakeSession();
+      await expect(run({ session, deps })).rejects.toMatchObject({
+        name: 'IaFieldsChanged',
+        datasetId,
+        column,
+      });
+      expect(session.opened()).toBe(0);
+    }
   });
 
   it('a page whose Download control is gone fails with IaFieldsChanged naming the control', async () => {
@@ -1068,10 +1108,37 @@ describe('the ia-ecdb exports and the source', () => {
   });
 
   it('a register entry that is missing, forbidden or link only opens no session', async () => {
+    const okContrib = sourceEntry(CONTRIBUTIONS.header);
+    const okCommittees = sourceEntry(
+      COMMITTEES.header,
+      {},
+      IA_COMMITTEES_DATASET_ID,
+      IA_COMMITTEES_PAGE,
+    );
     for (const entries of [
       [],
-      [sourceEntry(CONTRIBUTIONS.header, { forbidden: true })],
-      [sourceEntry(CONTRIBUTIONS.header, { link_only: true })],
+      [okContrib],
+      [okCommittees],
+      [sourceEntry(CONTRIBUTIONS.header, { forbidden: true }), okCommittees],
+      [sourceEntry(CONTRIBUTIONS.header, { link_only: true }), okCommittees],
+      [
+        okContrib,
+        sourceEntry(
+          COMMITTEES.header,
+          { forbidden: true },
+          IA_COMMITTEES_DATASET_ID,
+          IA_COMMITTEES_PAGE,
+        ),
+      ],
+      [
+        okContrib,
+        sourceEntry(
+          COMMITTEES.header,
+          { link_only: true },
+          IA_COMMITTEES_DATASET_ID,
+          IA_COMMITTEES_PAGE,
+        ),
+      ],
     ]) {
       const session = fakeSession();
       await expect(
@@ -1110,6 +1177,11 @@ describe('the ia-ecdb exports and the source', () => {
     expect(fetcher.calls()).toBe(0);
     expect(adapter.report().datasets).toEqual({
       [IA_DATASET_ID]: { edition: TODAY, downloaded_on: TODAY, source_url: IA_CONTRIBUTIONS_PAGE },
+      [IA_COMMITTEES_DATASET_ID]: {
+        edition: TODAY,
+        downloaded_on: TODAY,
+        source_url: IA_COMMITTEES_PAGE,
+      },
     });
   });
 });
@@ -1289,8 +1361,22 @@ describe('the ia-ecdb entry, the saved files and the report dates', () => {
       'chamber_full_name',
       'full_name',
     ]);
-    expect(iaEcdbProfile.datasets).toEqual([IA_DATASET_ID]);
+    expect(iaEcdbProfile.datasets).toEqual([IA_DATASET_ID, IA_COMMITTEES_DATASET_ID]);
     expect(iaEcdbProfile.reportUrl('2024', '1234')).toBeNull();
+  });
+
+  it('data/sources.yaml records dataset 917 with amount and dataset 704 with committee columns', async () => {
+    const sources = await loadSources();
+    const contributions = sources.find((entry) => entry.id === IA_DATASET_ID);
+    const committees = sources.find((entry) => entry.id === IA_COMMITTEES_DATASET_ID);
+    expect(contributions?.url).toBe(IA_CONTRIBUTIONS_PAGE);
+    expect(committees?.url).toBe(IA_COMMITTEES_PAGE);
+    for (const column of IA_CONTRIBUTION_COLUMNS) {
+      expect(contributions?.fields, column).toContain(column);
+    }
+    for (const column of IA_COMMITTEE_COLUMNS) {
+      expect(committees?.fields, column).toContain(column);
+    }
   });
 
   it('every saved file has a sidecar of the six allowed keys, the file a cut and redacted original', async () => {

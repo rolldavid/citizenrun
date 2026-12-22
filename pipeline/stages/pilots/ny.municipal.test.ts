@@ -569,6 +569,31 @@ const VILLAGE_BOARD: readonly PowerRow[] = [
   ['tax-abatements', 2],
 ];
 
+const GENERAL_CITY_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['public-employee-bargaining', 2],
+  ['public-health-programs', 2],
+];
+
+const ROCHESTER_COUNCIL_KEYS = [
+  'rochester-council-at-large',
+  'rochester-council-northeast',
+  'rochester-council-east',
+  'rochester-council-south',
+  'rochester-council-northwest',
+];
+
+const YONKERS_COUNCIL_KEYS = [
+  'yonkers-council-president',
+  'yonkers-council-district-1',
+  'yonkers-council-district-2',
+  'yonkers-council-district-3',
+  'yonkers-council-district-4',
+  'yonkers-council-district-5',
+  'yonkers-council-district-6',
+];
+
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'nyc-mayor': [['zoning-land-use', 2]],
   // The wave's own rows, from Charter §§ 93 and 94.
@@ -584,10 +609,12 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'village-trustees': VILLAGE_BOARD,
   'buffalo-comptroller': [['public-fund-investment', 3]],
   ...Object.fromEntries(BUFFALO_DISTRICTS.map((d) => [`buffalo-council-${d}`, BUFFALO_COUNCIL])),
+  ...Object.fromEntries(ROCHESTER_COUNCIL_KEYS.map((k) => [k, GENERAL_CITY_COUNCIL])),
   'syracuse-council-president': SYRACUSE_LEVY,
   'syracuse-councilors-at-large': SYRACUSE_LEVY,
   'syracuse-council': SYRACUSE_LEVY,
   'albany-treasurer': [['public-fund-investment', 3]],
+  ...Object.fromEntries(YONKERS_COUNCIL_KEYS.map((k) => [k, GENERAL_CITY_COUNCIL])),
   'town-supervisor': [
     ['zoning-land-use', 3],
     ['public-fund-investment', 3],
