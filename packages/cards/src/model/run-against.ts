@@ -1,7 +1,9 @@
-import { FEED_CONSTANTS, assertNever, formatDate } from '@citizenrun/shared';
+import { FEED_CONSTANTS, assertNever, formatDate, winLineText } from '@citizenrun/shared';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '../art/office-art.tsx';
+import { CANVAS } from '../canvas.ts';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
+import { measureText } from '../layout-text.ts';
 import { officeSourceLines } from '../text/source-line.ts';
 import { electoralVotesIn, moneyText, payUpTo } from './figures.ts';
 import { filingCount, officeFigures, officePay } from './office-facts.ts';
@@ -34,7 +36,46 @@ export type RunAgainstModel = {
   big: BigNumberModel;
   facts: [FactModel, FactModel];
   sources: SourceLines;
+  /**
+   * The win line (L-win-path; D-943, D-948), in whole clauses that fit the measure on one line;
+   * null, or left out, when the office has none.
+   */
+  winLine?: string | null;
 };
+
+/** The face and size of the win line: the source lines'. */
+export const WIN_LINE_STYLE = { face: 'regular', size: CANVAS.type.small } as const;
+
+/** The clauses a line wider than the measure leaves out, in order: whole, from the end. */
+const LEFT_OUT_FROM_END = ['ballot', 'record', 'money', 'votes', 'turnout'] as const;
+
+/**
+ * The win line of an office as a canvas draws it: the clauses the API sends, worded by L-win-path,
+ * on one line. A line wider than the measure leaves out whole clauses from the end, so no figure
+ * is cut; a clause the API sends null is never drawn, and one clause too wide to stand alone
+ * leaves the canvas without a line.
+ */
+function winLineOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const fits = (text: string): boolean => measureText(text, WIN_LINE_STYLE) <= CANVAS.measure;
+  let line = office.winLine;
+  let text = winLineText(line, office.seats, t, ctx.locale);
+  for (const clause of LEFT_OUT_FROM_END) {
+    if (text === null || fits(text)) {
+      break;
+    }
+    if (line[clause] === null) {
+      continue;
+    }
+    const shorter = { ...line, [clause]: null };
+    const said = winLineText(shorter, office.seats, t, ctx.locale);
+    if (said === null) {
+      break;
+    }
+    line = shorter;
+    text = said;
+  }
+  return text !== null && fits(text) ? text : null;
+}
 
 /** The most source lines a canvas has room for. */
 const SOURCE_LINES_MAX = 2;
@@ -132,6 +173,7 @@ export function buildRunAgainstModel(
     big,
     facts,
     sources: canvasSourceLines(office, t, ctx),
+    winLine: winLineOf(office, t, ctx),
   };
 }
 
