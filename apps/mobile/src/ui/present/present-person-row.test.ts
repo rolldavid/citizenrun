@@ -438,4 +438,57 @@ describe('presentPersonRow', () => {
     // An account that owns no person carries no status, whatever is passed.
     expect(tagOf(AMES, 'filed')).toBeNull();
   });
+
+  it('a bare person gives a name-only row', () => {
+    const row = presentPersonRow(
+      { kind: 'person', entry: entryOf(), testID: 'probe.person' },
+      t,
+      ctx,
+    );
+    expect(row).toEqual({
+      image: null,
+      name: 'Carol Wynn',
+      handle: null,
+      line: null,
+      tag: null,
+      action: null,
+      href: '/c/carol-wynn',
+      testID: 'probe.person',
+    });
+
+    // The photo, where the person has one; a person with no page of their own is no link.
+    const withPhoto = presentPersonRow(
+      {
+        kind: 'person',
+        entry: entryOf(
+          {
+            rosterOnly: true,
+            photo: {
+              kind: 'image',
+              key: 'people/fixture/carol-wynn.jpg',
+              url: 'https://media.example/people/fixture/carol-wynn.jpg',
+              width: 640,
+              height: 640,
+              blurhash: null,
+              thumb: null,
+              poster: null,
+              durationMs: null,
+            },
+          },
+          null,
+        ),
+        testID: 'probe.person',
+      },
+      t,
+      ctx,
+    );
+    expect(withPhoto.image).toEqual({
+      key: 'people/fixture/carol-wynn.jpg',
+      url: 'https://media.example/people/fixture/carol-wynn.jpg',
+    });
+    expect(withPhoto.href).toBeNull();
+    // A party is known of this person, and the row still carries no tag: a result says no party.
+    expect(withPhoto.tag).toBeNull();
+    expect(withPhoto.line).toBeNull();
+  });
 });
