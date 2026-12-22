@@ -23,6 +23,15 @@ export {
 } from './members.ts';
 export type { FindingTarget, SentenceField } from './sentences.ts';
 export { termFromText, writtenDate } from './terms.ts';
+export { fingerprintDirectory, rankDirectoryCandidates } from './directory-fingerprint.ts';
+export type {
+  DirectoryFingerprintInput,
+  DirectoryFingerprintResult,
+  DirectoryPlatform,
+  DomainConfidenceTier,
+  RejectionReason,
+  UniversalParser,
+} from './directory-fingerprint.ts';
 
 /** A grounded value a page's sentence states, in its canonical form (PIPE-grounding step 6). */
 export type BodyFinding = {
