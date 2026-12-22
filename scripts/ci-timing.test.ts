@@ -30,7 +30,13 @@ import {
 import type { PlanInput } from './ci-timing/plan.ts';
 import { isPlanRecord, isResultRecord } from './ci-timing/records.ts';
 import type { PlanRecord, ResultRecord } from './ci-timing/records.ts';
-import { buildInfoName, tscConfigs, typecheckSteps } from './ci-timing/typecheck.ts';
+import {
+  buildInfoName,
+  stepEnv,
+  tscConfigs,
+  tscHeap,
+  typecheckSteps,
+} from './ci-timing/typecheck.ts';
 import { verdict } from './ci-timing/verdict.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
@@ -927,6 +933,32 @@ describe('the cached typecheck', () => {
     ]);
     expect(tscConfigs('tsc -p tsconfig.json --noEmit')).toBeNull();
     expect(tscConfigs('vue-tsc -p tsconfig.json')).toBeNull();
+  });
+
+  it('reads a heap exported before the tsc steps, and no other export', () => {
+    const script =
+      'export NODE_OPTIONS="$NODE_OPTIONS --max-old-space-size=7168" && tsc -p tsconfig.json';
+    expect(tscConfigs(script)).toEqual(['tsconfig.json']);
+    expect(tscHeap(script)).toBe('--max-old-space-size=7168');
+    expect(tscHeap('tsc -p tsconfig.json')).toBeNull();
+    expect(tscConfigs('export NODE_OPTIONS="--inspect" && tsc -p tsconfig.json')).toBeNull();
+  });
+
+  it("gives a step its package's heap after the options already set", () => {
+    const step = { dir: 'pipeline', config: 'tsconfig.json', heap: '--max-old-space-size=7168' };
+    expect(stepEnv(step, { A: 'b' })).toEqual({ A: 'b', NODE_OPTIONS: step.heap });
+    expect(stepEnv(step, { NODE_OPTIONS: '--max-old-space-size=4096' })['NODE_OPTIONS']).toBe(
+      '--max-old-space-size=4096 --max-old-space-size=7168',
+    );
+    const plain = { A: 'b' };
+    expect(stepEnv({ dir: '.', config: 'tsconfig.json' }, plain)).toBe(plain);
+  });
+
+  it('the pipeline type check states a heap above the Node default of 4 GiB', () => {
+    const steps = (typecheckSteps(ROOT) ?? []).filter((step) => step.dir === 'pipeline');
+    expect(steps).toHaveLength(1);
+    const heap = /^--max-old-space-size=(\d+)$/.exec(steps[0]?.heap ?? '');
+    expect(Number(heap?.[1])).toBeGreaterThanOrEqual(7168);
   });
 
   it('covers every package typecheck and the root, each with its own build info file', () => {
