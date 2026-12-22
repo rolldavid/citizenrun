@@ -2,13 +2,15 @@
 //   tsx scripts/e2e-stack.ts [--up] [--build] [--stand-in]
 // Without --stand-in it is the seeded end-to-end stack on citizenrun_e2e, which it drops and
 // seeds at every start; with --stand-in it is the local stand-in for staging on
-// citizenrun_standin, which it creates once and never drops, truncates or seeds (D-559, TC-55).
+// citizenrun_standin, which it creates once and never drops, truncates or seeds (D-559, TC-55),
+// and SIGUSR2 restarts its API process alone.
 // Importing this file starts nothing.
 import type { ChildProcess } from 'node:child_process';
 import { spawn } from 'node:child_process';
 import { randomInt } from 'node:crypto';
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +43,9 @@ const ORIGIN = 'http://localhost:8080';
 const READY_URL = `${ORIGIN}/readyz`;
 const READY_POLL_MS = 500;
 const READY_LIMIT_MS = 120_000;
+const NOT_READY_MESSAGE = 'e2e-stack: /readyz did not answer 200 within 120 seconds';
+/** How long a restarted API process may drain before it is killed. */
+const API_STOP_LIMIT_MS = 45_000;
 /** How often the seeded stack reads the queues and the tile versions while it waits. */
 const STACK_WAIT_POLL_MS = 1_000;
 /** The fixture base map's port and folder (TEST-e2e-map-fixtures). */
@@ -872,10 +877,72 @@ function start(root: string, file: string, env: Record<string, string>, prefix: 
   return { child, exited };
 }
 
-function stop(running: Running): void {
+function stop(running: { child: Pick<ChildProcess, 'exitCode' | 'signalCode' | 'kill'> }): void {
   if (running.child.exitCode === null && running.child.signalCode === null) {
     running.child.kill('SIGTERM');
   }
+}
+
+/** Stops a child with SIGTERM, and with SIGKILL when it has not exited `limitMs` later. */
+export async function stopWithin(
+  running: {
+    child: Pick<ChildProcess, 'exitCode' | 'signalCode' | 'kill'>;
+    exited: Promise<unknown>;
+  },
+  limitMs: number,
+): Promise<void> {
+  stop(running);
+  const timer = setTimeout(() => {
+    running.child.kill('SIGKILL');
+  }, limitMs);
+  try {
+    await running.exited;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Where the stand-in writes its process id, the target of the SIGUSR2 that restarts its API. */
+export function standInPidFile(): string {
+  return join(tmpdir(), 'citizenrun-standin.pid');
+}
+
+/** Writes this process's id and nothing else, readable by this user only, over a leftover file. */
+export function writePidFile(file: string): void {
+  rmSync(file, { force: true });
+  writeFileSync(file, String(process.pid), { mode: 0o600, flag: 'wx' });
+}
+
+export type ApiRestarter = { restart(): Promise<'restarted' | 'already_restarting' | 'failed'> };
+
+/** Restarts the API process: stop, start, wait until ready; one restart at a time. */
+export function createApiRestarter(deps: {
+  stopApi: () => Promise<void>;
+  startApi: () => Promise<void>;
+  waitReady: () => Promise<boolean>;
+  print: (line: string) => void;
+}): ApiRestarter {
+  let restarting = false;
+  return {
+    async restart() {
+      if (restarting) {
+        return 'already_restarting';
+      }
+      restarting = true;
+      try {
+        deps.print('e2e-stack: api restart started');
+        await deps.stopApi();
+        await deps.startApi();
+        if (!(await deps.waitReady())) {
+          return 'failed';
+        }
+        deps.print('e2e-stack: api restart done');
+        return 'restarted';
+      } finally {
+        restarting = false;
+      }
+    },
+  };
 }
 
 /** Polls the readiness route until it answers 200; false at the limit or when `stopped` says so. */
@@ -1083,6 +1150,8 @@ export async function main(argv: readonly string[]): Promise<number> {
   let api: Running | null = args.mode === 'seeded' ? null : startApi();
 
   let stopping = false;
+  /** The API process a restart is replacing; its exit is not a crash. */
+  let replaced: Running | null = null;
   let fixturesClosed: Promise<void> = Promise.resolve();
   const running = (): Running[] => (api === null ? [worker] : [worker, api]);
   const stopAll = (): void => {
@@ -1114,7 +1183,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     // A child that exits by itself stops the other; the stack exits with that child's code.
     const watch = (child: Running): void => {
       void child.exited.then((code) => {
-        if (stopping) {
+        if (stopping || child === replaced) {
           return;
         }
         stopAll();
@@ -1157,17 +1226,72 @@ export async function main(argv: readonly string[]): Promise<number> {
       );
     }
 
+    /** Lets SIGUSR2 restart the API process; the worker keeps running. */
+    const allowApiRestart = (): void => {
+      const restarter = createApiRestarter({
+        stopApi: async () => {
+          if (api !== null) {
+            replaced = api;
+            await stopWithin(api, API_STOP_LIMIT_MS);
+          }
+        },
+        startApi: () => {
+          // A stop signal during the drain ends the stack instead.
+          if (!stopping) {
+            api = startApi();
+            watch(api);
+          }
+          return Promise.resolve();
+        },
+        waitReady: () => waitUntilReady(() => stopping),
+        print: (line) => {
+          console.log(line);
+        },
+      });
+      process.on('SIGUSR2', () => {
+        if (stopping) {
+          return;
+        }
+        void restarter.restart().then(
+          (outcome) => {
+            if (outcome === 'failed' && !stopping) {
+              fail(NOT_READY_MESSAGE);
+            }
+          },
+          () => {
+            if (!stopping) {
+              fail('e2e-stack: restarting the API failed');
+            }
+          },
+        );
+      });
+      const pidFile = standInPidFile();
+      process.on('exit', () => {
+        try {
+          rmSync(pidFile, { force: true });
+        } catch {
+          // The next start replaces it.
+        }
+      });
+      try {
+        writePidFile(pidFile);
+      } catch {
+        fail('e2e-stack: the process id file could not be written');
+      }
+    };
+
     if (args.mode === 'standIn') {
       void waitUntilReady(() => stopping).then((ready) => {
         if (stopping) {
           return;
         }
         if (!ready) {
-          fail('e2e-stack: /readyz did not answer 200 within 120 seconds');
+          fail(NOT_READY_MESSAGE);
           return;
         }
         console.log(`PERF_BASE_URL=${ORIGIN}`);
         console.log(`PERF_REVIEW_CODE=${reviewCode ?? ''}`);
+        allowApiRestart();
       });
     }
   });
