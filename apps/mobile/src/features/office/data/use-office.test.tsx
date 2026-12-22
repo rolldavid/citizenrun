@@ -38,9 +38,12 @@ afterEach(() => {
 describe('useOffice', () => {
   it('keeps the shown office only while its own query changes, never for another office', async () => {
     const first: Choice = { slug: FIRST.slug, issueId: null };
-    const hook = renderHookWithClient((props: Choice) => useOffice(props.slug, props.issueId), {
-      initialProps: first,
-    });
+    const hook = renderHookWithClient(
+      (props: Choice) => useOffice(props.slug, props.issueId, null),
+      {
+        initialProps: first,
+      },
+    );
     await waitFor(() => {
       expect(hook.result.current.data?.id).toBe(FIRST.id);
     });

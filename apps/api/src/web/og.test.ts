@@ -15,6 +15,7 @@ describe('parseOgRequest', () => {
       kind: 'ok',
       params: { type: 'office', id: ID, format: 'share', theme: 'light', locale: 'en' },
       v: null,
+      encoding: 'png',
     });
     expect(
       parseOgRequest('office', FILE, {
@@ -27,6 +28,7 @@ describe('parseOgRequest', () => {
       kind: 'ok',
       params: { type: 'office', id: ID, format: 'share', theme: 'dark', locale: 'en' },
       v: '0123456789abcdef',
+      encoding: 'png',
     });
   });
 
@@ -44,6 +46,11 @@ describe('parseOgRequest', () => {
       ['office', FILE, { format: 'share', v: '0123456789ABCDEF' }],
       ['person', FILE, { format: 'share' }],
       ['post', FILE, { format: 'share' }],
+      // A WebP is the office share alone.
+      ['office', `${ID}.webp`, {}],
+      ['office', `${ID}.webp`, { format: 'preview' }],
+      ['person', `${ID}.webp`, {}],
+      ['office', `${ID}.WEBP`, { format: 'share' }],
     ];
     for (const [type, file, query] of bad) {
       expect(parseOgRequest(type, file, query), `${type} ${file} ${JSON.stringify(query)}`).toEqual(
@@ -52,21 +59,34 @@ describe('parseOgRequest', () => {
     }
   });
 
+  it("parses the office share's WebP", () => {
+    expect(parseOgRequest('office', `${ID}.webp`, { format: 'share', theme: 'dark' })).toEqual({
+      kind: 'ok',
+      params: { type: 'office', id: ID, format: 'share', theme: 'dark', locale: 'en' },
+      v: null,
+      encoding: 'webp',
+    });
+    expect(parseOgRequest('default', 'site.webp', {})).toEqual({ kind: 'notServed' });
+  });
+
   it('every type is served', () => {
     expect(parseOgRequest('office', FILE, {})).toEqual({
       kind: 'ok',
       params: { type: 'office', id: ID, format: 'preview', theme: 'light', locale: 'en' },
       v: null,
+      encoding: 'png',
     });
     expect(parseOgRequest('person', FILE, {})).toEqual({
       kind: 'ok',
       params: { type: 'person', id: ID, format: 'preview', theme: 'light', locale: 'en' },
       v: null,
+      encoding: 'png',
     });
     expect(parseOgRequest('default', 'site.png', {})).toEqual({
       kind: 'ok',
       params: { type: 'default', id: 'site', format: 'preview', theme: 'light', locale: 'en' },
       v: null,
+      encoding: 'png',
     });
   });
 });
@@ -127,6 +147,20 @@ describe('ogCacheKey', () => {
       }),
     ).toBe(
       `og/office/${ID}/${String(PREVIEW_TEMPLATE_VERSION)}-share-light-en-none-0123456789abcdef.png`,
+    );
+    expect(
+      ogCacheKey({
+        type: 'office',
+        id: ID,
+        format: 'share',
+        theme: 'light',
+        locale: 'en',
+        bundleVersion: 'none',
+        dataHash: '0123456789abcdef',
+        encoding: 'webp',
+      }),
+    ).toBe(
+      `og/office/${ID}/${String(PREVIEW_TEMPLATE_VERSION)}-share-light-en-none-0123456789abcdef.webp`,
     );
   });
 });

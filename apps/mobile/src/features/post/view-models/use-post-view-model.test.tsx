@@ -1,12 +1,20 @@
-import type { CommentView, CommentViewPage, Me, PostView } from '@citizenrun/shared';
+import type {
+  CommentView,
+  CommentViewPage,
+  Me,
+  PostView,
+  PublicPageData,
+} from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { setSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
 import {
   FIXTURE_AMES_ID,
   FIXTURE_BELL_ID,
@@ -21,6 +29,7 @@ import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
+import { linksFake } from '@/test/platform/links';
 import { setViewport } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
@@ -29,6 +38,13 @@ import type { PostData, PostViewModel } from './post.types';
 import { usePostViewModel } from './use-post-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+// The page's inlined data, as a test scripts it; the id check is the screen's own.
+const page = vi.hoisted((): { answer: PublicPageData | null } => ({ answer: null }));
+vi.mock('@/lib/public-page-data', async (importOriginal) => ({
+  ...(await importOriginal<typeof PublicPageDataModule>()),
+  takePublicPageData: (route: string): PublicPageData | null =>
+    page.answer !== null && page.answer.route === route ? page.answer : null,
+}));
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
 // The system feature's index also exports its screens. react-native-safe-area-context 5.11.1 and
@@ -112,6 +128,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  page.answer = null;
+  resetViewerPresenceForTests();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -633,5 +651,116 @@ describe('usePostViewModel', () => {
       expect(dataOf(visitor.result.current).shareMenu.open).toBe(true);
     });
     expect(dataOf(visitor.result.current).shareMenu.extraItems).toEqual([]);
+  });
+});
+
+/** The post page's own data for this post (E-WEB-18). */
+function postPage(post: PostView): PublicPageData {
+  return { v: 1, route: 'post', params: { id: post.id }, mode: 'initial', data: post };
+}
+
+function nextOf(href: string): string | null {
+  return new URL(href, 'http://app.test').searchParams.get('next');
+}
+
+function heroRemovals(): number {
+  return linksFake.calls.filter((call) => call.op === 'removePublicHero').length;
+}
+
+/** Lets the answers and the effects that follow them arrive. */
+async function settle(): Promise<void> {
+  for (let round = 0; round < 8; round += 1) {
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+  }
+}
+
+describe('usePostViewModel on a public page', () => {
+  it('initial data renders ready with no post request on mount', async () => {
+    page.answer = postPage(BELL_POST);
+    routes();
+    const hook = await loaded({ me: null });
+    expect(hook.result.current.status === 'ready' && hook.result.current.refreshing).toBe(false);
+    expect(dataOf(hook.result.current).entry.post.id).toBe(FIXTURE_POST_ID);
+    expect(requests('GET', POST_PATH)).toEqual([]);
+    hook.rerender();
+    await settle();
+    expect(requests('GET', POST_PATH)).toEqual([]);
+  });
+
+  it('the comments still load', async () => {
+    page.answer = postPage(BELL_POST);
+    routes();
+    const hook = renderHookWithClient(() => usePostViewModel({ id: FIXTURE_POST_ID }));
+    // The post is there at once; the screen waits for the comments.
+    expect(hook.result.current.status).toBe('loading');
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(requests('GET', COMMENTS_PATH)).toHaveLength(1);
+    expect(dataOf(hook.result.current).comments.items.map((entry) => entry.comment.id)).toEqual([
+      commentId(1),
+    ]);
+  });
+
+  it('an answer for another post is ignored', async () => {
+    page.answer = postPage({ ...BELL_POST, id: '01890000-0000-7000-8000-000000009999' });
+    routes();
+    await loaded();
+    expect(requests('GET', POST_PATH)).toHaveLength(1);
+  });
+
+  it('signed out: composer signedOut with signInHref next /p/<id>; publicPage set on the web', async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedOut');
+    page.answer = postPage(BELL_POST);
+    routes();
+    const hook = await loaded({ me: null });
+    const data = dataOf(hook.result.current);
+    expect(data.composer.mode).toBe('signedOut');
+    expect(nextOf(data.composer.signInHref)).toBe(`/p/${FIXTURE_POST_ID}`);
+    expect(data.repost).toBeNull();
+    expect(data.publicPage).not.toBeNull();
+    expect(nextOf(data.publicPage?.signUpHref ?? '')).toBe(`/p/${FIXTURE_POST_ID}`);
+    // The footer's own onReady removes the hero, not the hook.
+    expect(heroRemovals()).toBe(0);
+  });
+
+  it('publicPage is null when signed in and in the phone apps', async () => {
+    routes();
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    const signedIn = await loaded();
+    expect(dataOf(signedIn.result.current).publicPage).toBeNull();
+    signedIn.unmount();
+
+    linksFake.appPromotionSupported = false;
+    setViewerPresence('signedOut');
+    const phone = await loaded({ me: null });
+    expect(dataOf(phone.result.current).publicPage).toBeNull();
+  });
+
+  it("a signed-in visitor's hero is removed once on the first ready render", async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    page.answer = postPage(BELL_POST);
+    routes();
+    setSessionPresence('present');
+    writeMeToCache(queryClient.get(), fixtureMe(ESTABLISHED));
+    const hook = renderHookWithClient(() => usePostViewModel({ id: FIXTURE_POST_ID }));
+    // The hero stays until the comments make the screen ready.
+    expect(hook.result.current.status).toBe('loading');
+    expect(heroRemovals()).toBe(0);
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(heroRemovals()).toBe(1);
+    hook.rerender();
+    await settle();
+    expect(heroRemovals()).toBe(1);
+    expect(requests('GET', POST_PATH)).toEqual([]);
   });
 });

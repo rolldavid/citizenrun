@@ -146,6 +146,8 @@ export const SELECTORS = {
     keep: 'post.keep',
     // The post page, and its dialog form at expanded.
     card: 'post.card',
+    // The whole content of the post page.
+    content: 'post.content',
     // The author row of the post page's side pane at expanded; its line under the name holds the age.
     author: 'post.author',
     media: 'post.media',
@@ -200,6 +202,8 @@ export const SELECTORS = {
     reportSheet: 'office.report-sheet',
     reportSend: 'office.report-send',
     actionCard: 'office.action-card',
+    // The "Open in app" and "Sign up" footer a visitor with no session sees in place of the actions.
+    publicFooter: 'office.public-footer',
     results: 'office.results',
     lean: 'office.lean',
     leanPrimaryDecides: 'office.lean-primary-decides',
@@ -428,6 +432,8 @@ export const SELECTORS = {
     screen: 'profile.screen',
     settings: 'profile.settings',
     header: 'profile.header',
+    // The whole content of another user's page.
+    content: 'profile.content',
     edit: 'profile.edit',
     // One tab of C-Tabs per value: Posts, Running and Bookmarks.
     tab: derived('profile.tab', (tab: 'posts' | 'running' | 'bookmarks') => 'profile.tab-' + tab),
@@ -467,6 +473,8 @@ export const SELECTORS = {
     ),
     screen: 'person.screen',
     menu: 'person.menu',
+    // The posts block of a person's page, and its grid.
+    posts: 'person.posts',
     postGrid: 'person.post-grid',
     // The fixed row that opens the person's Funding where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
@@ -573,6 +581,8 @@ export const SELECTORS = {
     aboutContentPolicy: 'settings.about-content-policy',
     aboutHowWeCount: 'settings.about-how-we-count',
     aboutCorrections: 'settings.about-corrections',
+    // "Contact support" among About's information links.
+    aboutSupport: 'settings.about-support',
     locationDevice: 'settings.location-device',
     locationAddress: 'settings.location-address',
     locationFind: 'settings.location-find',

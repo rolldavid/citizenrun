@@ -3656,6 +3656,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-logged-out',
+    path: '/dev/screens/office-slug/officeLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-logged-out-placeholder',
+    path: '/dev/screens/office-slug/officeLoggedOutPlaceholder',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-long-name',
     path: '/dev/screens/office-slug/officeLongName',
     auth: 'none',
@@ -4522,6 +4532,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-about-about-method-rows',
     path: '/dev/screens/settings-about/aboutMethodRows',
+    auth: 'none',
+  },
+  {
+    id: 'settings-about-about-m9',
+    path: '/dev/screens/settings-about/aboutM9',
     auth: 'none',
   },
   {
@@ -6637,6 +6652,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'u-handle-user-signed-out', path: '/dev/screens/u-handle/userSignedOut', auth: 'none' },
+  { id: 'u-handle-user-logged-out', path: '/dev/screens/u-handle/userLoggedOut', auth: 'none' },
   { id: 'u-handle-user-report-open', path: '/dev/screens/u-handle/userReportOpen', auth: 'none' },
   {
     id: 'u-handle-user-report-sending',
@@ -6766,6 +6782,7 @@ export const SCREENS: ScreenEntry[] = [
   },
   // A candidate's page: unclaimed, claimed, the owner's and the claim dialog.
   { id: 'c-slug-person-unclaimed', path: '/dev/screens/c-slug/personUnclaimed', auth: 'none' },
+  { id: 'c-slug-person-logged-out', path: '/dev/screens/c-slug/personLoggedOut', auth: 'none' },
   { id: 'c-slug-person-claimed', path: '/dev/screens/c-slug/personClaimed', auth: 'none' },
   {
     id: 'c-slug-person-claimed-offered',

@@ -4,12 +4,15 @@ import {
   useGetPost,
   useListCommentsInfinite,
 } from '@citizenrun/shared/api';
+import type { getPost } from '@citizenrun/shared/api';
 import { useQueries } from '@tanstack/react-query';
 import type { InfiniteData } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
 import { querySource, readApiFailure } from '@/lib/view-models/query';
 import type { QuerySource } from '@/lib/view-models/query';
+
+import type { PostPage } from './use-post-page-answer';
 
 /** One page of comments or replies (E-CMT-01, E-CMT-04). */
 export const COMMENT_PAGE_LIMIT = 20;
@@ -21,13 +24,30 @@ export type PostQuery = {
   refetch: () => void;
 };
 
+/** E-POST-02's answer as the generated client types it. */
+type PostAnswer = Awaited<ReturnType<typeof getPost>>;
+
 /**
  * The post (E-POST-02). Read again when a screen mounts and when the app regains focus (the client's
- * defaults), which is how an author's processing post becomes live: nothing polls.
+ * defaults), which is how an author's processing post becomes live: nothing polls. `page` is the
+ * page's own data (E-WEB-18), the query's initial data as of the page's load time: it is not asked
+ * again on mount, and focus still reads it again.
  */
-export function usePostQuery(id: string): PostQuery {
-  // Typed as the shared PostView, the response's schema.
-  const query = useGetPost<PostView, Error>(id, { query: { refetchOnWindowFocus: true } });
+export function usePostQuery(id: string, page: PostPage | null = null): PostQuery {
+  // Typed as the shared PostView, the response's schema; the page's data is the same body
+  // E-POST-02 sends.
+  const query = useGetPost<PostView, Error>(id, {
+    query:
+      page === null
+        ? { refetchOnWindowFocus: true }
+        : {
+            refetchOnWindowFocus: true,
+            initialData: page.answer.data as unknown as PostAnswer,
+            initialDataUpdatedAt: page.takenAt,
+            // Data updated at the load time is stale at once: without this the query asks again on mount.
+            refetchOnMount: false,
+          },
+  });
   const { refetch } = query;
   const refetchPost = useCallback(() => {
     void refetch();

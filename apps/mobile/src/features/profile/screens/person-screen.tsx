@@ -3,9 +3,11 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { usePersonPage } from '@/features/profile/components/person-page-loader';
 import { PERSON_TEST_IDS } from '@/features/profile/components/person-test-ids';
 import { errorSentence, usePersonT } from '@/features/profile/components/use-person-t';
+import { useTakeOver } from '@/features/profile/components/use-take-over';
 import type { PersonViewModel } from '@/features/profile/view-models/person.types';
 import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
 import { goBack } from '@/lib/navigation';
@@ -95,6 +97,12 @@ function PersonStates({ vm }: { vm: PersonViewModel }): JSX.Element {
   const t = usePersonT();
   // What draws a loaded person arrives on demand, asked for while the person is on the way.
   const page = usePersonPage();
+  // The server's #os-hero stays while the loading blocks stand under it, and leaves in the commit
+  // that first draws the person, or the sentence that says the page's code could not be fetched.
+  useTakeOver(
+    vm.status === 'ready' ? vm.data.publicPage : null,
+    vm.status === 'ready' && (page.parts !== null || page.failed),
+  );
   switch (vm.status) {
     case 'loading':
       return <PersonLoading />;
@@ -181,10 +189,16 @@ function PersonStates({ vm }: { vm: PersonViewModel }): JSX.Element {
 export function PersonScreen({ slug }: PersonScreenProps): JSX.Element {
   const t = usePersonT();
   const vm = usePersonViewModel(slug);
-  const title = vm.status === 'ready' ? vm.data.person.name : t('profile:person.documentTitle');
   return (
     <>
-      <head.Title>{t('common:documentTitle', { title })}</head.Title>
+      {/* One title a status: the title of the person's public page once the person is known. */}
+      {vm.status === 'ready' ? (
+        <PersonDocumentTitle person={vm.data.person} />
+      ) : (
+        <head.Title>
+          {t('common:documentTitle', { title: t('profile:person.documentTitle') })}
+        </head.Title>
+      )}
       <PersonScreenView vm={vm} />
     </>
   );

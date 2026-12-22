@@ -1,6 +1,7 @@
 import { SOURCE_CREDITS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
+import { DOCUMENT_ORDER, documentUrl } from './document-links';
 import * as aboutFixtures from './settings-about.fixtures';
 import * as blockedFixtures from './settings-blocked.fixtures';
 import * as deleteFixtures from './settings-delete-account.fixtures';
@@ -217,7 +218,9 @@ describe('the privacy and data fixtures', () => {
   });
 
   it('about fixtures are the forms with and without the sources', () => {
-    expect(namesOf(aboutFixtures)).toEqual(['aboutM1', 'aboutSources', 'aboutMethodRows'].sort());
+    expect(namesOf(aboutFixtures)).toEqual(
+      ['aboutM1', 'aboutSources', 'aboutMethodRows', 'aboutM9'].sort(),
+    );
     expect(aboutFixtures.aboutSources.sources).toBe(SOURCE_CREDITS);
     expect(aboutFixtures.aboutSources.links).toEqual(aboutFixtures.aboutM1.links);
     expect(aboutFixtures.aboutM1.sources).toEqual([]);
@@ -229,6 +232,13 @@ describe('the privacy and data fixtures', () => {
     for (const link of aboutFixtures.aboutM1.links) {
       expect(link.url.startsWith('https://example.test/')).toBe(true);
     }
+  });
+
+  it('the nine pages fixture is the sources form with every server page as a same-origin path', () => {
+    expect(aboutFixtures.aboutM9.sources).toBe(SOURCE_CREDITS);
+    expect(aboutFixtures.aboutM9.links).toEqual(
+      DOCUMENT_ORDER.map((id) => ({ id, url: documentUrl(id, '') })),
+    );
   });
 
   it('the method rows fixture is the sources form with the two internal rows after the others', () => {
