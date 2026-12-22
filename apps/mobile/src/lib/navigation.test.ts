@@ -146,6 +146,41 @@ describe('resolveGuard', () => {
     expect(guard({ path: '/', landingPageSupported: true })).toEqual(STAY);
   });
 
+  it('row 3: a phone sends a visitor at / to welcome', () => {
+    expect(guard({ path: '/', landingPageSupported: false })).toEqual(to('/welcome'));
+  });
+
+  it('row 4: the web keeps a visitor on the landing page', () => {
+    expect(guard({ path: '/', landingPageSupported: true })).toEqual(STAY);
+  });
+
+  it('row 4: public pages stay either way', () => {
+    for (const landingPageSupported of [false, true]) {
+      expect(
+        guard({ path: '/office/wren-county-clerk', landingPageSupported }),
+        String(landingPageSupported),
+      ).toEqual(STAY);
+    }
+  });
+
+  it('row 6 is unchanged', () => {
+    for (const landingPageSupported of [false, true]) {
+      expect(
+        guard({ path: '/explore', landingPageSupported }),
+        String(landingPageSupported),
+      ).toEqual(to('/sign-in?next=%2Fexplore'));
+    }
+  });
+
+  it('a session at / stays', () => {
+    for (const landingPageSupported of [false, true]) {
+      expect(
+        guard({ path: '/', session: ready('done'), landingPageSupported }),
+        String(landingPageSupported),
+      ).toEqual(STAY);
+    }
+  });
+
   it('lets a visitor with no session read public and sign-in pages', () => {
     for (const path of ['/office/fixture-office', '/welcome', '/sign-in']) {
       expect(guard({ path }), path).toEqual(STAY);

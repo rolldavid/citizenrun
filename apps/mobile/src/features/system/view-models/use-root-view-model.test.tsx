@@ -34,6 +34,7 @@ import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
 
 import { resetCreateDialog } from './create-dialog-store';
+import { useGuardState } from './guard-state';
 import { resetSuspensionVisit } from './suspension-visit';
 import { useNavigationGuard } from './use-navigation-guard';
 import { useRootViewModel } from './use-root-view-model';
@@ -45,6 +46,18 @@ const constants = vi.hoisted(() => ({ extra: { variant: 'development' } }));
 const splash = vi.hoisted(() => ({ hidden: 0 }));
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+// The root view-model reads the nudges feature, whose pieces import the module builds of the
+// safe-area and svg libraries; the test resolver would pick their CommonJS builds, which load the
+// phone files. Nothing here loads an asset.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('nothing here loads an asset');
+  },
+}));
 vi.mock('expo-constants', () => ({ default: { expoConfig: { extra: constants.extra } } }));
 vi.mock('expo-splash-screen', () => ({
   hideAsync: () => {
@@ -513,6 +526,35 @@ describe('useRootViewModel', () => {
     });
     await settle();
     expect(peekRememberedNext()).toBe('/settings');
+  });
+
+  it('row 3 reads the platform member', async () => {
+    const renderGuarded = () =>
+      renderHookWithClient(() => {
+        useNavigationGuard();
+        return { guard: useGuardState().result, vm: useRootViewModel() };
+      });
+
+    sessionFake.scriptPresence('absent');
+    linksFake.appPromotionSupported = false;
+    const phone = renderGuarded();
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
+    });
+    phone.unmount();
+    resetRouterMock();
+    resetNavigationState();
+    resetSessionPresence();
+
+    sessionFake.scriptPresence('absent');
+    linksFake.appPromotionSupported = true;
+    const web = renderGuarded();
+    await waitFor(() => {
+      expect(web.result.current.vm.boot).toBe('ready');
+    });
+    await settle();
+    expect(web.result.current.guard).toEqual({ kind: 'stay' });
+    expect(routerCalls).toEqual([]);
   });
 
   it('redirects nothing by itself', async () => {

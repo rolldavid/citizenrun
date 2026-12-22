@@ -7324,4 +7324,40 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/landing/landingFontsPending',
     auth: 'none',
   },
+  // The get-the-app pieces, each alone.
+  { id: 'nudges-nudge-after-run', path: '/dev/screens/nudges/nudgeAfterRun', auth: 'none' },
+  {
+    id: 'nudges-nudge-after-follow-office',
+    path: '/dev/screens/nudges/nudgeAfterFollowOffice',
+    auth: 'none',
+  },
+  {
+    id: 'nudges-nudge-messages-inbox',
+    path: '/dev/screens/nudges/nudgeMessagesInbox',
+    auth: 'none',
+  },
+  { id: 'nudges-nudge-after-post', path: '/dev/screens/nudges/nudgeAfterPost', auth: 'none' },
+  {
+    id: 'nudges-nudge-activity-empty',
+    path: '/dev/screens/nudges/nudgeActivityEmpty',
+    auth: 'none',
+  },
+  { id: 'nudges-nudge-public-page', path: '/dev/screens/nudges/nudgePublicPage', auth: 'none' },
+  { id: 'nudges-nudge-right-rail', path: '/dev/screens/nudges/nudgeRightRail', auth: 'none' },
+  { id: 'nudges-nudge-held-by-bar', path: '/dev/screens/nudges/nudgeHeldByBar', auth: 'none' },
+  { id: 'nudges-nudge-dismissed', path: '/dev/screens/nudges/nudgeDismissed', auth: 'none' },
+  { id: 'nudges-nudge-qr-open', path: '/dev/screens/nudges/nudgeQrOpen', auth: 'none' },
+  { id: 'nudges-nudge-phone-browser', path: '/dev/screens/nudges/nudgePhoneBrowser', auth: 'none' },
+  { id: 'nudges-get-app-bar-showing', path: '/dev/screens/nudges/getAppBarShowing', auth: 'none' },
+  { id: 'nudges-get-app-bar-qr-open', path: '/dev/screens/nudges/getAppBarQrOpen', auth: 'none' },
+  { id: 'nudges-get-app-bar-narrow', path: '/dev/screens/nudges/getAppBarNarrow', auth: 'none' },
+  {
+    id: 'nudges-get-app-bar-reserved-slot',
+    path: '/dev/screens/nudges/getAppBarReservedSlot',
+    auth: 'none',
+  },
+  // The landing page live from the seeded sample, with the announcement bar and the footer.
+  { id: 'landing-live', path: '/', auth: 'none' },
+  // The announcement bar above the signed-in shell.
+  { id: 'app-bar-home-live', path: '/', auth: 'user' },
 ];

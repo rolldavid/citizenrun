@@ -31,6 +31,7 @@ import {
 } from '@/features/messages/fixtures';
 import { CorrectionsScreenView, HowWeCountScreenView } from '@/features/method';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
+import { NudgesSpecimenScreenView, nudgesFixtures } from '@/features/nudges/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
 import { OfficeScreenView } from '@/features/office/preview';
 import { CreateScreenView, PostScreenView } from '@/features/post';
@@ -578,4 +579,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     { mode: 'app', active: 'home' },
     { now: OFFICE_FIXTURE_TIME },
   ),
+  // The get-the-app pieces, each alone: the inline nudges, the announcement bar, the right-rail card
+  // and the public footer.
+  nudges: defineScreen(NudgesSpecimenScreenView, nudgesFixtures, { mode: 'app', active: null }),
 };
