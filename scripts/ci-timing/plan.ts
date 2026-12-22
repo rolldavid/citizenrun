@@ -72,6 +72,7 @@ export const IMAGE_PREFIXES: readonly string[] = [
   'packages/ai/',
   'packages/cards/',
   'docker/',
+  'patches/',
   '.github/actions/',
 ];
 

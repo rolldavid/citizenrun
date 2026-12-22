@@ -12,13 +12,18 @@ export type ShotOptions = { mask?: readonly (string | Locator)[] };
  * adds. The pointer leaves the page first, so the control a step last clicked is drawn at rest, not
  * in its hover state. The tolerance, the animation setting and the snapshot path come from the
  * configuration.
+ *
+ * The comparison is soft (D-1039): a differing or missing picture is recorded as a failure and the
+ * journey runs on, so every later step still checks behaviour. CI's verdict
+ * (scripts/ci-timing/e2e-verdict.ts) forgives a test whose only errors are screenshot comparisons
+ * and fails any other error.
  */
 export async function shot(page: Page, name: string, options: ShotOptions = {}): Promise<void> {
   await page.mouse.move(-1, -1);
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  await expect(page).toHaveScreenshot(`${name}.png`, {
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, {
     fullPage: true,
     mask: [
       page.locator('[data-testid$="-live"]'),

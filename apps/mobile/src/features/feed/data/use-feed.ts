@@ -18,12 +18,13 @@ async function firstPage(signal: AbortSignal, params?: GetFeedParams): Promise<F
   return (await getFeed(params, { signal })) as FeedPage;
 }
 
-/** E-FEED-01 as an infinite query that refetches only when asked (D-179). */
-function useFeedInfiniteQuery() {
+/** E-FEED-01 as an infinite query that refetches only when asked (D-179); nothing is asked while disabled. */
+function useFeedInfiniteQuery(enabled: boolean) {
   const client = useQueryClient();
   return useGetFeedInfinite<FeedInfiniteData>(undefined, {
     query: {
       queryKey: feedQueryKey(),
+      enabled,
       initialPageParam: undefined,
       // Merge at cache commit, before observers can see an unpatched initial or cursor page.
       structuralSharing: (previous, incoming) => {
@@ -59,10 +60,13 @@ export type FeedQuery = {
   reload: () => void;
 };
 
-/** The one hook over E-FEED-01: the snapshot's pages, paging, pull-to-refresh and a first-page reload (D-179, D-533). */
-export function useFeed(): FeedQuery {
+/**
+ * The one hook over E-FEED-01: the snapshot's pages, paging, pull-to-refresh and a first-page reload
+ * (D-179, D-533). With `enabled` false it asks for no first page until it turns true.
+ */
+export function useFeed({ enabled = true }: { enabled?: boolean } = {}): FeedQuery {
   const client = useQueryClient();
-  const query = useFeedInfiniteQuery();
+  const query = useFeedInfiniteQuery(enabled);
   const [refreshing, setRefreshing] = useState(false);
   const [reloading, setReloading] = useState(false);
   const [refreshErrorCode, setRefreshErrorCode] = useState<ErrorCode | null>(null);

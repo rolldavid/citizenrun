@@ -1,5 +1,7 @@
 import type { CommentView, ErrorCode, TagRef } from '@citizenrun/shared';
 
+import type { PublicPageChrome } from '@/features/nudges';
+
 import type {
   BlockFlow,
   ConfirmDelete,
@@ -61,7 +63,7 @@ export type PostData = {
   notice: Notice<'tagRemoved' | 'error'>; // SCR-p-id: 'tagRemoved' when E-POST-06 succeeds, 'error' with its code when it is refused
   report: ReportFlow;
   block: BlockFlow;
-  // publicPage: the public-page take-over is not built yet
+  publicPage: PublicPageChrome | null; // not null for a web visitor with no session
   presentation: 'page' | 'dialog';
   onClose: () => void; // the dialog's close: router.back()
   onRefresh: () => void;
