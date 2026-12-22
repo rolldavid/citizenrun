@@ -6,7 +6,7 @@ import type { ApiEnv } from '../../env.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { getPost } from '../../services/posts/get-post.ts';
 import { escapeHtml } from '../escape.ts';
-import { buildPublicPageData, renderDataBlock, renderHeadTags } from '../inject.ts';
+import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
 import { previewImageMeta } from '../og.ts';
 import { pageContextOf } from './context.ts';
@@ -95,10 +95,6 @@ export async function postPage(
     image,
   });
   const media = live ? heroMedia(post, t) : null;
-  const head = renderHeadTags(meta, ctx.appName, {
-    preloadSrc: media?.src ?? null,
-    heroCss: true,
-  });
   const handle = post.author.handle;
   const author = `${post.author.name ?? `@${handle}`} · @${handle}`;
   const caption = post.caption?.trim() ?? '';
@@ -112,6 +108,12 @@ export async function postPage(
     `<p class="os-hero__author">${escapeHtml(author)}</p>` +
     captionLine +
     '</div>';
-  const data = buildPublicPageData({ route: 'post', id: post.id, data: post });
-  return { kind: 'page', head, body: hero + renderDataBlock(data), noindexHeader: true };
+  return publicPageResult({
+    meta,
+    appName: ctx.appName,
+    hero,
+    preloadSrc: media?.src ?? null,
+    data: buildPublicPageData({ route: 'post', id: post.id, data: post }),
+    noindexHeader: true,
+  });
 }

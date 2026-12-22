@@ -8,12 +8,14 @@ import type { PublicPageMeta } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   buildPublicPageData,
+  publicPageResult,
   renderDataBlock,
   renderHeadTags,
   renderNotFoundHead,
 } from './inject.ts';
 import { officeDetailFixture, personDetailFixture } from './public-pages/__fixtures__/details.ts';
 import { pageTranslator } from './public-pages/context.ts';
+import { PUBLIC_HERO_SUMMARY_ON } from './public-pages/summary.ts';
 
 const META: PublicPageMeta = {
   title: 'County Clerk, Fixture County, ZZ | Fixture App',
@@ -93,6 +95,58 @@ describe('the head and the data block', () => {
     expect(renderHeadTags(META, 'Fixture App', { preloadSrc: null, heroCss: false })).not.toContain(
       '<style>',
     );
+  });
+
+  it('the visible summary is held back by default and written when switched on', () => {
+    expect(PUBLIC_HERO_SUMMARY_ON).toBe(false);
+    const hero = '<div id="os-hero" class="os-hero os-hero--office"><h1>County Clerk</h1></div>';
+    const preloadSrc = '/og/office/x.png?format=share&theme=light&v=0123456789abcdef';
+    const data = buildPublicPageData({
+      route: 'office',
+      slug: officeDetailFixture.slug,
+      data: officeDetailFixture,
+    });
+    const parts = {
+      meta: META,
+      appName: 'Fixture App',
+      hero,
+      preloadSrc,
+      data,
+      noindexHeader: true,
+    };
+    const block = renderDataBlock(data);
+    const withSummary = renderHeadTags(META, 'Fixture App', { preloadSrc, heroCss: true });
+    const withoutSummary = renderHeadTags(META, 'Fixture App', {
+      preloadSrc: null,
+      heroCss: false,
+    });
+
+    const held = publicPageResult(parts);
+    expect(held).toEqual({
+      kind: 'page',
+      head: withoutSummary,
+      body: block,
+      noindexHeader: true,
+    });
+    expect(publicPageResult(parts, false)).toEqual(held);
+    if (held.kind !== 'page') {
+      throw new Error('a page was built');
+    }
+    expect(held.head).toContain('<title>County Clerk, Fixture County, ZZ | Fixture App</title>');
+    expect(held.head).toContain('<link rel="canonical" href="https://app.example.test/office/');
+    expect(held.head).toContain('<meta property="og:image" content="');
+    expect(held.head).not.toContain('<style>');
+    expect(held.head).not.toContain('rel="preload"');
+    expect(held.body).not.toContain('os-hero');
+
+    expect(publicPageResult(parts, true)).toEqual({
+      kind: 'page',
+      head: withSummary,
+      body: hero + block,
+      noindexHeader: true,
+    });
+    expect(withSummary.endsWith(`<style>${PUBLIC_HERO_CSS}</style>`)).toBe(true);
+    expect(withSummary).toContain('rel="preload"');
   });
 
   it('office data drops every user-content key', () => {

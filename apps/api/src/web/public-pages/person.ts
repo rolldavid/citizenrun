@@ -6,7 +6,7 @@ import type { ApiEnv } from '../../env.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
 import { loadPersonDetail } from '../../services/people/get-person.ts';
 import { escapeHtml } from '../escape.ts';
-import { buildPublicPageData, renderDataBlock, renderHeadTags } from '../inject.ts';
+import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
 import { previewImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
@@ -86,10 +86,6 @@ export async function personPage(
     image,
   });
   const figure = photoFigure(detail, t);
-  const head = renderHeadTags(meta, ctx.appName, {
-    preloadSrc: figure?.src ?? null,
-    heroCss: true,
-  });
 
   let subtitle = '';
   const office = subtitleOffice(detail);
@@ -124,6 +120,12 @@ export async function personPage(
     timeline +
     link +
     '</div>';
-  const data = buildPublicPageData({ route: 'person', slug: detail.slug, data: detail });
-  return { kind: 'page', head, body: hero + renderDataBlock(data), noindexHeader: false };
+  return publicPageResult({
+    meta,
+    appName: ctx.appName,
+    hero,
+    preloadSrc: figure?.src ?? null,
+    data: buildPublicPageData({ route: 'person', slug: detail.slug, data: detail }),
+    noindexHeader: false,
+  });
 }

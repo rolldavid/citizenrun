@@ -24,7 +24,7 @@ import {
 } from '@citizenrun/shared';
 import type { PublicPageData } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app.ts';
 import { sha256Source } from '../config/csp.ts';
 import { defineRoute, registerRoute } from '../router.ts';
@@ -33,6 +33,7 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
+import type * as Summary from './public-pages/summary.ts';
 import {
   BODY_MARKER,
   HEAD_MARKER,
@@ -61,9 +62,22 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 // The app's route files, read from disk; nothing is imported from the app.
 const MOBILE_APP_DIR = fileURLToPath(new URL('../../../mobile/app/', import.meta.url));
 
+// The public pages' summary switch through its module seam: null reads it as committed.
+const summary = vi.hoisted(() => ({ on: null as boolean | null }));
+
+vi.mock('./public-pages/summary.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof Summary>();
+  return {
+    get PUBLIC_HERO_SUMMARY_ON(): boolean {
+      return summary.on ?? actual.PUBLIC_HERO_SUMMARY_ON;
+    },
+  };
+});
+
 let temporaryDirs: string[] = [];
 
 afterEach(() => {
+  summary.on = null;
   for (const dir of temporaryDirs) {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -876,16 +890,28 @@ describe('the landing page and the public pages', () => {
     await insertCandidacy(db, { personId: person.id, electionId: election.id });
     const author = await insertUser(db);
     const post = await insertPost(db, { authorId: author.id });
-    for (const path of [
+    const paths = [
       `/office/${office.slug}`,
       `/c/${person.slug}`,
       `/u/${author.handle ?? ''}`,
       `/p/${post.id}`,
-    ]) {
+    ];
+    // As committed, the summary is held back and the page data is written.
+    for (const path of paths) {
+      const response = await send(testApp, 'GET', path);
+      expect(response.status, path).toBe(200);
+      const html = await response.text();
+      expect(html, path).not.toContain('id="os-hero"');
+      expect(html, path).not.toContain(PUBLIC_HERO_CSS);
+      expect(html, path).toContain('id="os-page-data"');
+    }
+    summary.on = true;
+    for (const path of paths) {
       const response = await send(testApp, 'GET', path);
       expect(response.status, path).toBe(200);
       const html = await response.text();
       expect(html, path).toContain('id="os-hero"');
+      expect(html, path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
       expect(html, path).toContain('id="os-page-data"');
     }
     expectRedirect(await send(testApp, 'GET', '/explore'), '/?next=%2Fexplore');

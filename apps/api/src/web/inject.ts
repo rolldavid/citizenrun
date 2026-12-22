@@ -16,6 +16,7 @@ import type {
   UserProfile,
 } from '@citizenrun/shared';
 import { escapeHtml, isSafeHref, jsonForScript } from './escape.ts';
+import { PUBLIC_HERO_SUMMARY_ON } from './public-pages/summary.ts';
 
 /** What a public page's data block is built from (L-public-page-data). */
 export type PublicPageSource =
@@ -156,4 +157,33 @@ export function renderNotFoundHead(meta: PublicPageMeta): string {
 /** The data block (INV-55): JSON only through jsonForScript, never executed. */
 export function renderDataBlock(data: PublicPageData): string {
   return `<script type="application/json" id="os-page-data">${jsonForScript(data)}</script>`;
+}
+
+/** What one of the four public pages is filled from. */
+export type PublicPageParts = {
+  meta: PublicPageMeta;
+  appName: string;
+  /** The `#os-hero` block, every value in it already escaped. */
+  hero: string;
+  /** The hero's largest image, preloaded with the hero; null without one. */
+  preloadSrc: string | null;
+  data: PublicPageData;
+  noindexHeader: boolean;
+};
+
+/**
+ * A public page's filled parts: the head tags and the data block always; the visible summary (the
+ * `#os-hero` block, `PUBLIC_HERO_CSS` and the hero image's preload) only when `summaryOn`, which is
+ * `PUBLIC_HERO_SUMMARY_ON` unless given.
+ */
+export function publicPageResult(
+  parts: PublicPageParts,
+  summaryOn: boolean = PUBLIC_HERO_SUMMARY_ON,
+): PublicPageResult {
+  const head = renderHeadTags(parts.meta, parts.appName, {
+    preloadSrc: summaryOn ? parts.preloadSrc : null,
+    heroCss: summaryOn,
+  });
+  const body = (summaryOn ? parts.hero : '') + renderDataBlock(parts.data);
+  return { kind: 'page', head, body, noindexHeader: parts.noindexHeader };
 }

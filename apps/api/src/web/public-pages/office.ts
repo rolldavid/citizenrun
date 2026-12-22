@@ -4,7 +4,7 @@ import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { loadOfficeDetail } from '../../services/offices/get-office.ts';
 import { escapeHtml } from '../escape.ts';
-import { buildPublicPageData, renderDataBlock, renderHeadTags } from '../inject.ts';
+import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
 import { officeImageMeta } from '../og.ts';
 import type { OfficeImageMeta } from '../og.ts';
@@ -75,10 +75,6 @@ export async function officePage(
     appStoreId: ctx.appStoreId,
     image: image === null ? null : { hash: image.previewHash, alt: image.alt },
   });
-  const head = renderHeadTags(meta, ctx.appName, {
-    preloadSrc: image === null ? null : shareSrc(detail.id, 'light', image.shareLightHash),
-    heroCss: true,
-  });
   const facts = officeFacts(detail, t)
     .map((fact) => `<dt>${escapeHtml(fact.term)}</dt><dd>${fact.definition}</dd>`)
     .join('');
@@ -91,6 +87,12 @@ export async function officePage(
     `<dl>${facts}</dl>` +
     `<p class="os-hero__note">${escapeHtml(t('common:confirmBeforeFiling'))}</p>` +
     '</section></div>';
-  const data = buildPublicPageData({ route: 'office', slug: detail.slug, data: detail });
-  return { kind: 'page', head, body: hero + renderDataBlock(data), noindexHeader: false };
+  return publicPageResult({
+    meta,
+    appName: ctx.appName,
+    hero,
+    preloadSrc: image === null ? null : shareSrc(detail.id, 'light', image.shareLightHash),
+    data: buildPublicPageData({ route: 'office', slug: detail.slug, data: detail }),
+    noindexHeader: false,
+  });
 }

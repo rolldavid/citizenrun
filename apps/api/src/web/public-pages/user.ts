@@ -6,7 +6,7 @@ import type { ApiEnv } from '../../env.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { getUserProfile } from '../../services/users/profile.ts';
 import { escapeHtml } from '../escape.ts';
-import { buildPublicPageData, renderDataBlock, renderHeadTags } from '../inject.ts';
+import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
 import { previewImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
@@ -80,16 +80,18 @@ export async function userPage(
           t('profile:publicPage.avatarAlt', { handle: profile.handle }),
           'os-hero__avatar',
         );
-  const head = renderHeadTags(meta, ctx.appName, {
-    preloadSrc: avatar === null ? null : avatarSrc,
-    heroCss: true,
-  });
   const hero =
     '<div id="os-hero" class="os-hero os-hero--user" data-nosnippet>' +
     (avatar ?? '') +
     `<h1 class="os-hero__title">${escapeHtml(profile.name ?? `@${profile.handle}`)}</h1>` +
     `<p class="os-hero__subtitle">${escapeHtml(`@${profile.handle}`)}</p>` +
     '</div>';
-  const data = buildPublicPageData({ route: 'user', handle: profile.handle, data: profile });
-  return { kind: 'page', head, body: hero + renderDataBlock(data), noindexHeader: true };
+  return publicPageResult({
+    meta,
+    appName: ctx.appName,
+    hero,
+    preloadSrc: avatar === null ? null : avatarSrc,
+    data: buildPublicPageData({ route: 'user', handle: profile.handle, data: profile }),
+    noindexHeader: true,
+  });
 }

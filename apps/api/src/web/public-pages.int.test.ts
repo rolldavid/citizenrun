@@ -19,13 +19,14 @@ import {
 import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
 import { PUBLIC_HERO_CSS, PublicPageDataSchema, formatDate } from '@citizenrun/shared';
 import type { PublicPageData } from '@citizenrun/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { escapeHtml, isSafeHref } from './escape.ts';
 import { officeImageMeta } from './og.ts';
 import { pageContextOf } from './public-pages/context.ts';
+import type * as Summary from './public-pages/summary.ts';
 
 // The int:api half of TEST-public-pages (E-WEB-15 to E-WEB-18): every civic row is a factory row
 // with a `Fixture` jurisdiction, every user a `test_` handle at example.test.
@@ -59,10 +60,25 @@ const DEPLOYED_FIXTURE_VALUES = {
   ADMIN_EMAILS: 'admin@example.test',
 };
 
+// The summary switch through its module seam: null reads it as committed. The cases read the pages
+// with the summary on, as they are written once the app removes it after it takes over;
+// `the summary is held back by default` reads them as committed.
+const summary = vi.hoisted(() => ({ on: null as boolean | null }));
+
+vi.mock('./public-pages/summary.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof Summary>();
+  return {
+    get PUBLIC_HERO_SUMMARY_ON(): boolean {
+      return summary.on ?? actual.PUBLIC_HERO_SUMMARY_ON;
+    },
+  };
+});
+
 let testApp: TestApp;
 let nextHost = 1;
 
 beforeEach(async () => {
+  summary.on = true;
   testApp = await createTestApp();
   testApp.fakes.clock.set(START);
 });
@@ -798,6 +814,56 @@ describe('the post page', () => {
 });
 
 describe('every page', () => {
+  it('the summary is held back by default', async () => {
+    const committed = await vi.importActual<typeof Summary>('./public-pages/summary.ts');
+    expect(committed.PUBLIC_HERO_SUMMARY_ON).toBe(false);
+    summary.on = null;
+    const db = testApp.deps.db;
+    const { office } = await liveOffice();
+    const { person } = await candidateOf('filed', {
+      photoKey: 'people/fixture-photo.jpg',
+      photoWidth: 400,
+      photoHeight: 500,
+    });
+    const author = await insertUser(db, { avatarKey: 'avatars/fixture-avatar/320.jpg' }, ctx());
+    const post = await insertPost(db, { authorId: author.id }, ctx());
+    await insertPostMedia(db, { postId: post.id });
+    const paths: [string, PublicPageData['route']][] = [
+      [`/office/${office.slug}`, 'office'],
+      [`/c/${person.slug}`, 'person'],
+      [`/u/${author.handle ?? ''}`, 'user'],
+      [`/p/${post.id}`, 'post'],
+    ];
+    for (const [path, route] of paths) {
+      const held = await page(path);
+      expect(held.status, path).toBe(200);
+      const head = headOf(held.html);
+      expect(head, path).toMatch(/<title>[^<]+<\/title>/);
+      expect(metaContent(held.html, 'name', 'description'), path).not.toBeNull();
+      expect(head, path).toContain(`<link rel="canonical" href="${ORIGIN}${path}">`);
+      expect(metaContent(held.html, 'property', 'og:title'), path).not.toBeNull();
+      expect(metaContent(held.html, 'property', 'og:url'), path).toBe(`${ORIGIN}${path}`);
+      expect(metaContent(held.html, 'name', 'twitter:card'), path).not.toBeNull();
+      expect(dataOf(held.html).route, path).toBe(route);
+      expect(held.html, path).not.toContain('os-hero');
+      expect(held.html, path).not.toContain(PUBLIC_HERO_CSS);
+      expect(head, path).not.toContain('<link rel="preload" as="image"');
+    }
+    expect(
+      metaContent((await page(`/office/${office.slug}`)).html, 'property', 'og:image'),
+    ).toMatch(new RegExp(`^${ORIGIN}/og/office/${office.id}\\.png\\?v=[0-9a-f]{16}$`));
+
+    summary.on = true;
+    for (const [path, route] of paths) {
+      const shown = await page(path);
+      expect(shown.status, path).toBe(200);
+      expect(heroOf(shown.html), path).toMatch(/^<div id="os-hero" class="os-hero os-hero--/);
+      expect(headOf(shown.html), path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
+      expect(headOf(shown.html), path).toContain('<link rel="preload" as="image"');
+      expect(dataOf(shown.html).route, path).toBe(route);
+    }
+  });
+
   it('every written url is safe', async () => {
     const db = testApp.deps.db;
     const { office } = await liveOffice();
