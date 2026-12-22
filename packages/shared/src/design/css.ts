@@ -3,6 +3,7 @@
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
 import { motion } from './motion.ts';
 import {
+  breakpoints,
   color,
   elevation,
   fixed,
@@ -314,6 +315,62 @@ function documentPageRules(): string[] {
 /** The stylesheet of the legal and public information pages the API writes (DS-css). */
 export const DOCUMENT_PAGE_CSS: string =
   FONT_FACE_CSS + '\n' + tokensCss() + '\n' + documentPageRules().join('\n');
+
+/**
+ * The rules of the hero the server writes into a public page, one per line. The block mirrors the
+ * app's public page at each breakpoint: the band at its top is where the announcement bar and the
+ * app bar will stand, and its column is where the app's content column stands.
+ */
+function publicHeroRules(): string[] {
+  const title = `font:${cssFont('title')};letter-spacing:${String(typeRoles.title.tracking)}em`;
+  const meta = cssFont('meta');
+  const label = cssFont('label');
+  const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
+  const narrow = px(gutter.narrow);
+  const regular = px(gutter.regular);
+  const fromRegular = `@media (min-width:${px(gutter.narrowBelow)})`;
+  const fromMedium = `@media (min-width:${px(breakpoints.medium)})`;
+  const fromExpanded = `@media (min-width:${px(breakpoints.expanded)})`;
+  // At medium: the icon rail, then the feed column centred in what is left.
+  const railIcon = px(size.railIcon);
+  const mediumSide = `(100vw - ${railIcon} - ${px(size.feedColumn)})/2`;
+  // At expanded: the content's own margin, then the rail and the gap before the column.
+  const expandedSide = `max(0px,(100vw - ${px(size.contentMax)})/2)`;
+  return [
+    `#os-hero{box-sizing:border-box;margin:0;padding:${px(size.getAppBar + size.appBar + space.x4)} ${narrow} ${px(space.x6)};background:var(--bg);color:var(--text);font:${cssFont('body')};display:flex;flex-direction:column;gap:${px(space.x2)};min-height:100vh}`,
+    '#os-hero *{box-sizing:border-box;margin:0}',
+    `${fromRegular}{#os-hero{padding-left:${regular};padding-right:${regular}}}`,
+    `${fromMedium}{#os-hero{padding-left:calc(${railIcon} + ${mediumSide});padding-right:calc(${mediumSide})}}`,
+    `${fromExpanded}{#os-hero{padding-left:calc(${expandedSide} + ${px(size.rail + size.columnGap)});padding-right:calc(${expandedSide} + ${px(size.columnGap)});max-width:none}#os-hero>*{max-width:${px(size.officeContent)}}}`,
+    `.os-hero__media{order:-1;margin:0 ${px(-gutter.narrow)} ${px(space.x2)};background:var(--surface)}`,
+    `${fromRegular}{.os-hero__media{margin-left:${px(-gutter.regular)};margin-right:${px(-gutter.regular)}}}`,
+    `${fromMedium}{.os-hero__media{margin-left:0;margin-right:0;border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--shadow-card)}}`,
+    '.os-hero__media img{display:block;width:100%;height:auto}',
+    '.os-hero__media--card{aspect-ratio:4/5}',
+    '.os-hero__media--photo{background:none;max-width:320px;box-shadow:none}',
+    `.os-hero__media--photo img{border:${hairline}}`,
+    `.os-hero__credit{font:${meta};color:var(--text-secondary);padding-top:${px(space.x1)}}`,
+    `.os-hero__avatar{order:-1;width:${px(size.avatar.xl)};height:${px(size.avatar.xl)};border-radius:50%;background:var(--well);object-fit:cover}`,
+    `.os-hero__title{${title}}`,
+    `.os-hero__subtitle,.os-hero__author{font:${cssFont('caption')};color:var(--text-secondary)}`,
+    `.os-hero__lines{list-style:none;padding:${px(space.x2)} 0 0;${title}}`,
+    `.os-hero__caption{padding-top:${px(space.x2)}}`,
+    `.os-hero__timeline{list-style:none;padding:${px(space.x2)} 0 0;font:${label}}`,
+    `.os-hero__timeline li{padding:${px(space.x2)} 0;border-top:${hairline}}`,
+    `.os-hero__link a,.os-hero__source{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:${px(rule.underline)};text-underline-offset:${LINK_UNDERLINE_OFFSET}}`,
+    `.os-hero__facts{margin-top:${px(space.x6)};border-top:${hairline};padding-top:${px(space.x3)}}`,
+    `.os-hero__facts dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 ${px(space.x4)}}`,
+    `.os-hero__facts dt,.os-hero__facts dd{padding:${px(space.x3)} 0;border-top:${hairline}}`,
+    '.os-hero__facts dt{color:var(--text-secondary)}',
+    `.os-hero__facts dd{font-weight:${String(FONT_CSS.semibold.weight)};text-align:right}`,
+    '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
+    `.os-hero__confidence,.os-hero__source{display:block;font:${meta};color:var(--text-secondary);text-align:right}`,
+    `.os-hero__note{padding-top:${px(space.x3)};font:${label}}`,
+  ];
+}
+
+/** The stylesheet of the server-written #os-hero on the four public pages (DS-css). */
+export const PUBLIC_HERO_CSS: string = tokensCss() + '\n' + publicHeroRules().join('\n');
 
 const EMAIL_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
