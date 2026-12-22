@@ -1,5 +1,5 @@
 // Every state and the District of Columbia has a registered rules module whose fixtures carry the
-// published 2024 and 2026 calendars (R-099). The per-state test files run the full suite on each;
+// published 2024 and 2026 calendars. The per-state test files run the full suite on each;
 // this file guards that all 51 exist, are registered and carry both cycles. Fixtures are found
 // through Vite's glob import, which Vitest transforms at load time, so the pattern stays a literal.
 import { STATE_CODES, TERRITORY_BOUNDS } from '@citizenrun/shared';
