@@ -1410,6 +1410,83 @@ import {
   TX_DALLAS_COMMISSION,
   readDallasCommission,
 } from '../sources/state-local-rosters/tx-dallas-commission.ts';
+import {
+  OH_OPAA_PROSECUTORS,
+  ohOpaaProsecutorTitle,
+  readOhOpaaProsecutors,
+} from '../sources/state-local-rosters/oh-opaa-prosecutors.ts';
+import {
+  OH_CAAO_AUDITORS,
+  ohCaaoAuditorTitle,
+  readOhCaaoAuditors,
+} from '../sources/state-local-rosters/oh-caao-auditors.ts';
+import {
+  MI_PAAM_PROSECUTORS,
+  miPaamProsecutorTitle,
+  readMiPaamProsecutors,
+} from '../sources/state-local-rosters/mi-paam-prosecutors.ts';
+import {
+  PA_PDAA_ATTORNEYS,
+  paPdaaAttorneyTitle,
+  readPaPdaaAttorneys,
+} from '../sources/state-local-rosters/pa-pdaa-attorneys.ts';
+import {
+  FL_FSA_SHERIFFS,
+  flFsaSheriffTitle,
+  readFlFsaSheriffs,
+} from '../sources/state-local-rosters/fl-fsa-sheriffs.ts';
+import {
+  FL_FSE_SUPERVISORS,
+  flFseSupervisorTitle,
+  readFlFseSupervisors,
+} from '../sources/state-local-rosters/fl-fse-supervisors.ts';
+import {
+  NC_NCSA_SHERIFFS,
+  ncNcsaSheriffTitle,
+  readNcNcsaSheriffs,
+} from '../sources/state-local-rosters/nc-ncsa-sheriffs.ts';
+import {
+  NY_NYSSA_SHERIFFS,
+  nyNyssaSheriffTitle,
+  readNyNyssaSheriffs,
+} from '../sources/state-local-rosters/ny-nyssa-sheriffs.ts';
+import {
+  CA_CDAA_ATTORNEYS,
+  caCdaaAttorneyTitle,
+  readCaCdaaAttorneys,
+} from '../sources/state-local-rosters/ca-cdaa-attorneys.ts';
+import {
+  CA_CAA_OFFICERS,
+  caCaaOfficerTitle,
+  readCaCaaOfficers,
+} from '../sources/state-local-rosters/ca-caa-officers.ts';
+import {
+  IA_ICAA_ATTORNEYS,
+  iaIcaaAttorneyTitle,
+  readIaIcaaAttorneys,
+} from '../sources/state-local-rosters/ia-icaa-attorneys.ts';
+import {
+  SC_SCSA_SHERIFFS,
+  readScScsaSheriffs,
+  scScsaSheriffTitle,
+} from '../sources/state-local-rosters/sc-scsa-sheriffs.ts';
+import {
+  AZ_ASA_SHERIFFS,
+  azAsaSheriffTitle,
+  readAzAsaSheriffs,
+} from '../sources/state-local-rosters/az-asa-sheriffs.ts';
+import {
+  UT_USBE_SCHOOL_WEBSITES,
+  readUtUsbeSchoolWebsites,
+} from '../sources/state-local-rosters/ut-usbe-school-websites.ts';
+import {
+  GA_ACCG_COUNTY_WEBSITES,
+  readGaAccgCountyWebsites,
+} from '../sources/state-local-rosters/ga-accg-county-websites.ts';
+import {
+  CA_CACTTC_COUNTY_WEBSITES,
+  readCaCacttcCountyWebsites,
+} from '../sources/state-local-rosters/ca-cacttc-county-websites.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -2475,6 +2552,19 @@ const exactTitles = new Map<
   [CA_LONGBEACH_OFFICIALS.key, caLongBeachOfficeTitle],
   [CA_SACRAMENTO_COUNCIL.key, caSacramentoOfficeTitle],
   [TX_TARRANT_OFFICIALS.key, txTarrantOfficeTitle],
+  [OH_OPAA_PROSECUTORS.key, ohOpaaProsecutorTitle],
+  [OH_CAAO_AUDITORS.key, ohCaaoAuditorTitle],
+  [MI_PAAM_PROSECUTORS.key, miPaamProsecutorTitle],
+  [PA_PDAA_ATTORNEYS.key, paPdaaAttorneyTitle],
+  [FL_FSA_SHERIFFS.key, flFsaSheriffTitle],
+  [FL_FSE_SUPERVISORS.key, flFseSupervisorTitle],
+  [NC_NCSA_SHERIFFS.key, ncNcsaSheriffTitle],
+  [NY_NYSSA_SHERIFFS.key, nyNyssaSheriffTitle],
+  [CA_CDAA_ATTORNEYS.key, caCdaaAttorneyTitle],
+  [CA_CAA_OFFICERS.key, caCaaOfficerTitle],
+  [IA_ICAA_ATTORNEYS.key, iaIcaaAttorneyTitle],
+  [SC_SCSA_SHERIFFS.key, scScsaSheriffTitle],
+  [AZ_ASA_SHERIFFS.key, azAsaSheriffTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -2723,7 +2813,14 @@ export function placeDirectoryRows(input: {
     ? municipalMayorSeats(input)
     : null;
   const mta = input.rows.some((r) => isMta(r.directory)) ? mtaSeats(input, directSites) : null;
-  const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
+  const iowa = input.rows.some(
+    (row) =>
+      row.directory.startsWith('ia-') &&
+      row.directory !== IA_LOCAL_WEBSITES.key &&
+      row.directory !== IA_ICAA_ATTORNEYS.key,
+  )
+    ? iowaSeats(input)
+    : null;
   const texasOffices = input.rows.some((r) => txChairSource(r.directory))
     ? txChairOffices(input.refs)
     : null;
@@ -2907,7 +3004,9 @@ export function placeDirectoryRows(input: {
         row.directory === rockIsland.key ||
         isIllinoisTownship(row.directory) ||
         wiTownBook(row.directory) ||
-        (row.directory.startsWith('ia-') && row.directory !== IA_LOCAL_WEBSITES.key) ||
+        (row.directory.startsWith('ia-') &&
+          row.directory !== IA_LOCAL_WEBSITES.key &&
+          row.directory !== IA_ICAA_ATTORNEYS.key) ||
         row.directory.startsWith('sc-masc-') ||
         row.directory === NJ_DCA ||
         isSiteKey(row.directory) ||
@@ -5952,6 +6051,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [AZ_SCOTTSDALE_COUNCIL.key, readScottsdaleCouncil],
     [AZ_APPELLATE_JUDGES.key, readAzAppellateJudges],
     [AZ_MARICOPA_JUDGES.key, readAzMaricopaJudges],
+    [AZ_ASA_SHERIFFS.key, readAzAsaSheriffs],
   ],
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
@@ -5966,6 +6066,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CA_SANDIEGO_SUPERVISORS.key, readSanDiegoSupervisors],
     [CA_ALAMEDA_SUPERVISORS.key, readAlamedaSupervisors],
     [CA_RIVERSIDE_COUNCIL.key, readRiversideCouncil],
+    [CA_CDAA_ATTORNEYS.key, readCaCdaaAttorneys],
+    [CA_CAA_OFFICERS.key, readCaCaaOfficers],
+    [CA_CACTTC_COUNTY_WEBSITES.key, readCaCacttcCountyWebsites],
   ],
   CO: [
     [CO_COURTS.key, readCoCourts],
@@ -6002,6 +6105,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [GA_APPELLATE_JUDGES.key, readGaAppellateJudges],
     [GA_SWCC_SUPERVISORS.key, readGaSwccSupervisors],
     [GA_DEKALB_COMMISSION.key, readDeKalbCommission],
+    [GA_ACCG_COUNTY_WEBSITES.key, readGaAccgCountyWebsites],
   ],
   FL: [
     [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
@@ -6014,6 +6118,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_ORLANDO_COUNCIL.key, readOrlandoCouncil],
     [FL_BROWARD_DEMOCRATIC_COMMITTEE.key, readBrowardDemocraticCommittee],
     [FL_BROWARD_REPUBLICAN_COMMITTEE.key, readBrowardRepublicanCommittee],
+    [FL_FSA_SHERIFFS.key, readFlFsaSheriffs],
+    [FL_FSE_SUPERVISORS.key, readFlFseSupervisors],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -6033,6 +6139,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [IA_LOCAL_WEBSITES.key, (ctx) => readIowaLocalWebsites(ctx)],
     [IA_APPELLATE_JUDGES.key, readIaAppellateJudges],
     [IA_IDALS_SWCD_WEBSITES.key, readIaSwcdWebsites],
+    [IA_ICAA_ATTORNEYS.key, readIaIcaaAttorneys],
   ],
   LA: [
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
@@ -6049,7 +6156,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MD_FREDERICK_PARTY.key, readFrederickParty],
     [MD_ANNE_ARUNDEL_PARTY.key, readAnneArundelParty],
   ],
-  MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
+  MI: [
+    [MI_SOS.key, () => Promise.resolve(readMichiganSos())],
+    [MI_PAAM_PROSECUTORS.key, readMiPaamProsecutors],
+  ],
   MN: [
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
     ...mnTownships.map((s): DirectoryReader => [s.key, (ctx) => readTownships(ctx, s)]),
@@ -6086,6 +6196,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NC_BOE_WEBSITES.key, (ctx) => readNcBoeWebsites(ctx)],
     [NC_SWCD_SUPERVISORS.key, readNcSwcdSupervisors],
     [NC_CHARLOTTE_COUNCIL.key, readCharlotteCouncil],
+    [NC_NCSA_SHERIFFS.key, readNcNcsaSheriffs],
   ],
   NE: [[NE_DOR_ASSESSORS.key, readNeDorAssessors]],
   NM: [
@@ -6104,6 +6215,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NYC_COUNCIL.key, readNycCouncil],
     [NYC_POLICYMAKERS.key, readNycPolicymakers],
     [NY_MONROE_LEGISLATURE.key, readMonroeLegislature],
+    [NY_NYSSA_SHERIFFS.key, readNyNyssaSheriffs],
   ],
   NJ: [
     [NJ_DCA, readNjMayors],
@@ -6140,6 +6252,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OH_CLEVELAND_COUNCIL.key, readClevelandCouncil],
     [OH_CINCINNATI_COUNCIL.key, (ctx) => readCincinnatiCouncil(ctx)],
     [OH_COLUMBUS_COUNCIL.key, readColumbusCouncil],
+    [OH_OPAA_PROSECUTORS.key, readOhOpaaProsecutors],
+    [OH_CAAO_AUDITORS.key, readOhCaaoAuditors],
     ...ohioCommitteeSources.map((s): DirectoryReader => [
       s.key,
       (ctx) => readOhioCommittee(ctx, s),
@@ -6188,6 +6302,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [PA_PHILADELPHIA_COUNCIL.key, readPhiladelphiaCouncil],
     [PA_LANCASTER_REPUBLICAN_COMMITTEE.key, readLancasterRepublicanCommittee],
     [PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key, readChesterDemocraticStateCommittee],
+    [PA_PDAA_ATTORNEYS.key, readPaPdaaAttorneys],
   ],
   IL: [
     ...illinoisTownships.map((s): DirectoryReader => [
@@ -6214,6 +6329,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
     [SC_DIRECTORY.key, readScDirectory],
     [SC_DNR.key, readScDnr],
+    [SC_SCSA_SHERIFFS.key, readScScsaSheriffs],
   ],
   SD: [
     [SD_MANUAL.key, readSouthDakotaManual],
@@ -6267,6 +6383,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
     [UT_JUDGES.key, readUtJudges],
     [UT_SLCO_COUNCIL.key, readSlcoCouncil],
+    [UT_USBE_SCHOOL_WEBSITES.key, readUtUsbeSchoolWebsites],
   ],
   VA: [
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],

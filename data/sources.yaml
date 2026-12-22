@@ -46368,3 +46368,414 @@
   notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /home/leadership-3/. Reads sitting central committee member names and district designations from the leadership table.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-opaa-prosecutors
+  kind: crawl_host
+  name: 'Ohio Prosecuting Attorneys Association Roster of Elected Prosecutors'
+  publisher: 'Ohio Prosecuting Attorneys Association'
+  url: https://www.ohiopa.org/roster.html
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public roster of sitting elected Ohio county prosecuting attorneys (ORC § 309.01) published by OPAA. No terms of use page found in the 2026-12-22 review; robots.txt contains only a sitemap directive. Reads only county names and prosecutor names (skipping acting/vacant entries); addresses, phones, faxes, and emails are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Ohio Prosecuting Attorneys Association'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohiopa.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ohiopa.org/roster.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.ohiopa.org lists only Sitemap:http://ohiopa.org/sitemap.xml (every path allowed). Single-page roster across all 88 Ohio counties; reads only county name and prosecutor name.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-caao-auditors
+  kind: crawl_host
+  name: "County Auditors' Association of Ohio Directory of County Auditors"
+  publisher: "County Auditors' Association of Ohio"
+  url: https://caao.org/auditors-directory/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected Ohio county auditors (ORC § 319.01) published by CAAO. No terms of use page found in the 2026-12-22 review; robots.txt disallows only /wp-admin/. Reads only county name and auditor name from each directory card; addresses, phones, faxes, and emails are never parsed or retained.'
+  licence_spdx: null
+  attribution: "County Auditors' Association of Ohio"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [caao.org]
+  robots_decisions:
+    - {
+        url: 'https://caao.org/auditors-directory/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on caao.org disallows only /wp-admin/. Paginated public directory across Ohio counties; reads only county and auditor names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-paam-prosecutors
+  kind: crawl_host
+  name: 'Prosecuting Attorneys Association of Michigan Prosecutor Directory'
+  publisher: 'Prosecuting Attorneys Association of Michigan'
+  url: https://michiganprosecutor.org/about-us/prosecutor-directory/
+  terms_url: https://michiganprosecutor.org/terms-of-service/
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected Michigan county prosecuting attorneys (Mich. Const. art. VII, § 4) published by PAAM. The Terms of Service page states no restriction on automated reading or reuse of published public prosecutor listings. Reads only county and prosecutor names; addresses, PO boxes, phones, and faxes are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Prosecuting Attorneys Association of Michigan'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MI
+  hosts: [michiganprosecutor.org]
+  robots_decisions:
+    - {
+        url: 'https://michiganprosecutor.org/about-us/prosecutor-directory/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on michiganprosecutor.org blocks specific SEO/job bots and disallows only /wp-content/uploads/wc-logs/ for *. Single-page directory of all 83 Michigan counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-pdaa-attorneys
+  kind: crawl_host
+  name: 'Pennsylvania District Attorneys Association Directory'
+  publisher: 'Pennsylvania District Attorneys Association'
+  url: https://www.pdaa.org/da-directory/
+  terms_url: https://www.pdaa.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected Pennsylvania district attorneys (Pa. Const. art. IX, § 4) published by PDAA. The Privacy Policy addresses visitor privacy with no restriction on automated reading or reuse of published directory listings. Reads only county and district attorney names; addresses and phone numbers are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Pennsylvania District Attorneys Association'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [www.pdaa.org]
+  robots_decisions:
+    - {
+        url: 'https://www.pdaa.org/da-directory/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.pdaa.org has User-agent: * with empty Disallow (every path allowed). Seven paginated pages covering all 67 Pennsylvania counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-fsa-sheriffs
+  kind: crawl_host
+  name: 'Florida Sheriffs Association Directory of Sheriffs'
+  publisher: 'Florida Sheriffs Association'
+  url: https://flsheriffs.org/staff-type/sheriff/
+  terms_url: https://flsheriffs.org/privacy-refund-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected Florida county sheriffs (Fla. Const. art. VIII, § 1(d)) published by the Florida Sheriffs Association. The Privacy and Refund Policy states no restriction on automated reading or reuse of published sheriff listings. Reads only county and sheriff names.'
+  licence_spdx: null
+  attribution: 'Florida Sheriffs Association'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [flsheriffs.org]
+  robots_decisions:
+    - {
+        url: 'https://flsheriffs.org/staff-type/sheriff/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on flsheriffs.org has User-agent: * with empty Disallow (every path allowed) and Crawl-delay: 10. Single-page directory of all 67 Florida county sheriffs.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-fse-supervisors
+  kind: crawl_host
+  name: 'Florida Supervisors of Elections Directory'
+  publisher: 'Florida Supervisors of Elections, Inc.'
+  url: https://www.myfloridaelections.com/find-your-county-s-supervisor-of-elections
+  terms_url: https://www.myfloridaelections.com/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected Florida county Supervisors of Elections (Fla. Const. art. VIII, § 1(d)) published by Florida Supervisors of Elections, Inc. The Privacy Policy states no restriction on automated reading or reuse of published supervisor listings. Reads only county names, supervisor names, and official office URLs.'
+  licence_spdx: null
+  attribution: 'Florida Supervisors of Elections, Inc.'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.myfloridaelections.com]
+  robots_decisions:
+    - {
+        url: 'https://www.myfloridaelections.com/find-your-county-s-supervisor-of-elections',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.myfloridaelections.com explicitly states Allow: / for User-agent: *. Single-page directory of all 67 Florida counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-ncsa-sheriffs
+  kind: crawl_host
+  name: "North Carolina Sheriffs' Association Directory"
+  publisher: "North Carolina Sheriffs' Association"
+  url: https://ncsheriffs.org/find-a-sheriff
+  terms_url: https://ncsheriffs.org/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected North Carolina county sheriffs (N.C. Const. art. VII, § 2) published by NCSA. The Privacy Policy addresses visitor privacy with no restriction on automated reading or reuse of published sheriff listings. Reads only county names and sheriff names.'
+  licence_spdx: null
+  attribution: "North Carolina Sheriffs' Association"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NC
+  hosts: [ncsheriffs.org]
+  robots_decisions:
+    - {
+        url: 'https://ncsheriffs.org/find-a-sheriff',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on ncsheriffs.org disallows only /wp-admin/. Single-page directory of all 100 North Carolina counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-nyssa-sheriffs
+  kind: crawl_host
+  name: "New York State Sheriffs' Association Directory"
+  publisher: "New York State Sheriffs' Association"
+  url: https://nysheriffs.org/sheriffs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected New York county sheriffs (N.Y. Const. art. XIII, § 13) published by NYSSA. No terms of use page found in the 2026-12-22 review; robots.txt disallows only /wp-admin/. Excludes the five NYC boroughs (appointed sheriff) and reads only county name, sheriff name, and official office URL.'
+  licence_spdx: null
+  attribution: "New York State Sheriffs' Association"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NY
+  hosts: [nysheriffs.org]
+  robots_decisions:
+    - {
+        url: 'https://nysheriffs.org/sheriffs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on nysheriffs.org disallows only /wp-admin/. Single-page directory covering the 57 elected New York county sheriffs outside NYC.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-cdaa-attorneys
+  kind: crawl_host
+  name: 'California District Attorneys Association Offices Directory'
+  publisher: 'California District Attorneys Association'
+  url: https://www.cdaa.org/CDAAweb/About-Us/California-District-Attorney-Offices.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: "Public directory of sitting elected California county district attorneys (Cal. Gov't Code § 24000) published by CDAA. No terms of use page found in the 2026-12-22 review; robots.txt disallows only internal iMIS/search endpoints. Filters to the 58 counties (skipping city attorneys) and reads only county name, district attorney name, and official office URL."
+  licence_spdx: null
+  attribution: 'California District Attorneys Association'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.cdaa.org]
+  robots_decisions:
+    - {
+        url: 'https://www.cdaa.org/CDAAweb/About-Us/California-District-Attorney-Offices.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.cdaa.org allows /CDAAweb/About-Us/California-District-Attorney-Offices.aspx. Single-page directory covering all 58 California counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-caa-officers
+  kind: crawl_host
+  name: "California Assessors' Association County Officers Directory"
+  publisher: "California Assessors' Association"
+  url: https://www.calassessor.org/california-assessors
+  terms_url: https://www.calassessor.org/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: "Public statewide directory of California county Assessors, Auditors, and Tax Collectors (Cal. Gov't Code § 24000) published by CAA. The Privacy Policy addresses visitor privacy with no restriction on automated reading or reuse of published officer listings. Reads only county names, officer names, and official office URLs; paired telephone rows are never parsed or retained."
+  licence_spdx: null
+  attribution: "California Assessors' Association"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.calassessor.org]
+  robots_decisions:
+    - {
+        url: 'https://www.calassessor.org/california-assessors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.calassessor.org allows /california-assessors with Crawl-delay: 10. Single-page table covering Assessors, Auditors, and Tax Collectors across all 58 California counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-icaa-attorneys
+  kind: crawl_host
+  name: 'Iowa County Attorneys Association Roster'
+  publisher: 'Iowa County Attorneys Association'
+  url: https://iowa-icaa.com/Roster/@RosterOfCA&ACAs.pdf
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide PDF roster of sitting elected Iowa county attorneys (Iowa Code § 39.17) published by ICAA. No terms of use page found in the 2026-12-22 review; robots.txt disallows only /wp-admin/. Reads only county headings and the County Attorney column; addresses, phones, faxes, emails, and assistant prosecutor names are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Iowa County Attorneys Association'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IA
+  hosts: [iowa-icaa.com]
+  robots_decisions:
+    - {
+        url: 'https://iowa-icaa.com/Roster/@RosterOfCA&ACAs.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on iowa-icaa.com disallows only /wp-admin/. Single PDF roster covering all 99 Iowa counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-scsa-sheriffs
+  kind: crawl_host
+  name: "South Carolina Sheriffs' Association Directory"
+  publisher: "South Carolina Sheriffs' Association"
+  url: https://sheriffsc.org/find-a-sheriff/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected South Carolina county sheriffs (S.C. Const. art. V, § 24) published by SCSA. No terms of use page found in the 2026-12-22 review; robots.txt disallows only WooCommerce log paths. Reads only county and sheriff names from SVG map path aria-label attributes.'
+  licence_spdx: null
+  attribution: "South Carolina Sheriffs' Association"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SC
+  hosts: [sheriffsc.org]
+  robots_decisions:
+    - {
+        url: 'https://sheriffsc.org/find-a-sheriff/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on sheriffsc.org allows /find-a-sheriff/. Single-page interactive map directory of South Carolina county sheriffs.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-asa-sheriffs
+  kind: crawl_host
+  name: "Arizona Sheriffs' Association Directory"
+  publisher: "Arizona Sheriffs' Association"
+  url: https://www.azsheriffs.org/sheriffs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public directory of sitting elected Arizona county sheriffs (Ariz. Const. art. XII, § 3) published by ASA. No terms of use page found in the 2026-12-22 review; robots.txt explicitly states Allow: /. Reads only county and sheriff names.'
+  licence_spdx: null
+  attribution: "Arizona Sheriffs' Association"
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AZ
+  hosts: [www.azsheriffs.org]
+  robots_decisions:
+    - {
+        url: 'https://www.azsheriffs.org/sheriffs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.azsheriffs.org explicitly allows /. Single-page directory of sitting Arizona county sheriffs.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-usbe-school-websites
+  kind: crawl_host
+  name: 'Utah State Board of Education Schools Directory API (Public School District Websites)'
+  publisher: 'Utah State Board of Education'
+  url: https://cactus.schools.utah.gov/api/legacy/schools
+  terms_url: https://schools.utah.gov/policy/index
+  terms_read_on: 2026-12-22
+  basis: 'Official public school directory JSON endpoint published by the Utah State Board of Education. USBE web policies place no restriction on automated reading or reuse of published public school directory records. Excludes closed, charter, and private schools and derives only official public school district root website origins; personal names, emails, phones, and street addresses are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Utah State Board of Education'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: UT
+  hosts: [cactus.schools.utah.gov]
+  robots_decisions:
+    - {
+        url: 'https://cactus.schools.utah.gov/api/legacy/schools',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on cactus.schools.utah.gov answered 404 (every path allowed). Single JSON endpoint yielding all 41 open Utah public school district websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-accg-county-websites
+  kind: crawl_host
+  name: 'Association County Commissioners of Georgia County Directory (Websites)'
+  publisher: 'Association County Commissioners of Georgia'
+  url: https://www.accg.org/about_counties2.php
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide directory of official Georgia county websites published by ACCG. No terms of use page found in the 2026-12-22 review; robots.txt answered 404 (every path allowed). Reads only county names and validated official county website root origins; street addresses and phone numbers are never parsed or retained.'
+  licence_spdx: null
+  attribution: 'Association County Commissioners of Georgia'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: GA
+  hosts: [www.accg.org]
+  robots_decisions:
+    - {
+        url: 'https://www.accg.org/about_counties2.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.accg.org answered 404 (every path allowed). Single-page directory covering official websites for Georgia counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-cacttc-county-websites
+  kind: crawl_host
+  name: 'California Association of County Treasurers and Tax Collectors County Links (Websites)'
+  publisher: 'California Association of County Treasurers and Tax Collectors'
+  url: https://www.cacttc.org/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public statewide directory of California county government links published by CACTTC. No terms of use page found in the 2026-12-22 review; robots.txt allows /. Reads only California county names and validated official county root website origins (excluding tax-only subdomains).'
+  licence_spdx: null
+  attribution: 'California Association of County Treasurers and Tax Collectors'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.cacttc.org]
+  robots_decisions:
+    - { url: 'https://www.cacttc.org/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.cacttc.org allows / with Crawl-delay: 10. Single-page statewide directory of California county websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
