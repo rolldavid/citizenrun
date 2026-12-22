@@ -1,5 +1,6 @@
-import { ISSUE_IDS } from '@citizenrun/shared';
+import { ISSUE_IDS, newId } from '@citizenrun/shared';
 import type { MemberVoteOption } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import {
@@ -23,6 +24,7 @@ import {
   insertPositionSummary,
   insertRecordBody,
   insertRecordHold,
+  insertRecordOverride,
   insertRollCall,
 } from '../testing/index.ts';
 import type { FamilyRef, RecordRef } from '../testing/index.ts';
@@ -128,6 +130,59 @@ function familyOf(s: Setup, issueId: string): FamilyRef {
   return family;
 }
 
+/**
+ * Three bills of the body labelled on the family's issue, each signed by the person as a federal
+ * executive: one plain (the oldest), one under an active hold and one an active override withdraws.
+ */
+async function signedActs(
+  s: Setup,
+  family: FamilyRef,
+): Promise<{ plain: string; held: string; withdrawn: string }> {
+  const office = await insertOffice(s.db, { officeTypeId: 'us-president' });
+  const signed = async (date: string): Promise<{ id: string; key: string }> => {
+    const measure = await insertMeasure(s.db, { bodyId: s.body.id });
+    const version = await insertMeasureVersion(s.db, {
+      measure: { id: measure.id, sourceKey: measure.sourceKey },
+    });
+    await insertMeasureLabel(s.db, {
+      version: { id: version.id, sourceKey: version.sourceKey, measureId: measure.id },
+      family,
+    });
+    const id = newId();
+    const key = `exec:US:bill_signed:${measure.sourceKey}`;
+    await s.db.execute(
+      sql`insert into executive_actions (
+            id, source_key, kind, scope, office_id, person_id, holder_basis, holder_conflict,
+            measure_key, measure_id, identifier, title, action_date, action_text, source_url,
+            checked_at)
+          values (
+            ${id}::uuid, ${key}, 'bill_signed', 'US', ${office.id}::uuid, ${s.person.id}::uuid,
+            'term_dates', false, ${measure.sourceKey}, ${measure.id}::uuid, null,
+            'Fixture act', ${date}::date, 'Fixture words', 'https://fixture.example.gov/acts/',
+            '2026-12-01T12:00:00Z'::timestamptz)`,
+    );
+    return { id, key };
+  };
+  const plain = await signed('2025-01-10');
+  const held = await signed('2025-02-10');
+  const withdrawn = await signed('2025-03-10');
+  await insertRecordHold(s.db, {
+    targetType: 'executive_action',
+    targetKey: held.key,
+    targetId: held.id,
+    personId: s.person.id,
+  });
+  await insertRecordOverride(s.db, {
+    targetType: 'executive_action',
+    targetKey: withdrawn.key,
+    targetId: withdrawn.id,
+    personId: s.person.id,
+    action: 'withdraw',
+    value: { target_type: 'executive_action', action: 'withdraw' },
+  });
+  return { plain: plain.key, held: held.key, withdrawn: withdrawn.key };
+}
+
 describe('winPathRecordRows', () => {
   it('latest votes per issue, newest first, limited', async () => {
     const s = await setup();
@@ -194,6 +249,18 @@ describe('winPathRecordRows', () => {
       limit: 3,
     });
     expect(held.latest.map((row) => row.date)).toEqual(['2025-03-10', '2025-02-10', '2025-01-10']);
+  });
+
+  it('an executive act under a hold or a withdrawal is left out of the newest rows', async () => {
+    const s = await setup();
+    await signedActs(s, familyOf(s, ISSUE_A));
+    const rows = await winPathRecordRows(s.db, {
+      people: [{ ...personOf(s), executiveScopes: ['US'] }],
+      issueIds: [ISSUE_A],
+      limit: 3,
+    });
+    // Only the plain act, the oldest of the three, is among the newest rows.
+    expect(rows.latest.map((row) => [row.kind, row.date])).toEqual([['executive', '2025-01-10']]);
   });
 
   it('listed count per issue', async () => {
@@ -432,6 +499,20 @@ describe('winPathSummaryRows', () => {
       quote: quote.quote,
       sourceUrl: quote.sourceUrl,
     });
+  });
+
+  it('a cited executive act under a hold or a withdrawal does not resolve', async () => {
+    const s = await setup();
+    const acts = await signedActs(s, familyOf(s, ISSUE_A));
+    await insertPositionSummary(s.db, {
+      person: s.person,
+      issueId: ISSUE_A,
+      cites: [acts.plain, acts.held, acts.withdrawn],
+    });
+    const rows = await winPathSummaryRows(s.db, { personId: s.person.id, issueIds: [ISSUE_A] });
+    expect(rows[0]?.cites.map((cite) => [cite.key, cite.kind, cite.scope])).toEqual([
+      [acts.plain, 'executive', 'US'],
+    ]);
   });
 
   it('a person with no office and no race has no tier, and no issue reads nothing', async () => {

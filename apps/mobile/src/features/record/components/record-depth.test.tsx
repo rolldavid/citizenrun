@@ -105,6 +105,7 @@ const SEATS: CommitteeListProps = {
         },
       ],
       report: null,
+      underReview: null,
     },
     {
       key: 'zz-senate-transportation-rail:1',
@@ -115,6 +116,7 @@ const SEATS: CommitteeListProps = {
         { host: 'roster.example.org', url: 'https://roster.example.org/members' },
       ],
       report: null,
+      underReview: null,
     },
   ],
   testID: 'record.body-0-committees',
@@ -181,6 +183,28 @@ describe('CommitteeList', () => {
     }
     // Only the form that opens the sheet answers a press.
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('a held seat is the notice and nothing of the seat', () => {
+    const first = SEATS.seats[0] as CommitteeListProps['seats'][number];
+    const props: CommitteeListProps = {
+      ...SEATS,
+      seats: [
+        { ...first, line: UNDER_REVIEW, parent: null, sources: [], underReview: UNDER_REVIEW },
+        SEATS.seats[1] as CommitteeListProps['seats'][number],
+      ],
+    };
+    draw(<CommitteeList {...props} />, SEATS.testID);
+    const notice = screen.getByTestId(`${SEATS.testID}-seat-0-under-review`);
+    expect(notice.querySelector('[role="status"]')?.textContent).toBe(UNDER_REVIEW);
+    const seat = screen.getByTestId(`${SEATS.testID}-seat-0`);
+    expect(seat.textContent).toBe(UNDER_REVIEW);
+    expect(within(seat).queryByRole('link')).toBeNull();
+    expect(within(seat).queryByRole('button')).toBeNull();
+    // The other seat is drawn as before.
+    expect(screen.getByTestId(`${SEATS.testID}-seat-1`).textContent).toContain(
+      'Co-chair, Fixture Subcommittee on Rail.',
+    );
   });
 });
 

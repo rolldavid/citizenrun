@@ -156,9 +156,49 @@ describe('RecordActionsScreenView', () => {
     const [signed, vetoed] = rows.map((row) => words(row)[0]);
     expect(signed?.style.cssText).toBe(vetoed?.style.cssText);
     expect(screen.getByTestId('actions.list').querySelectorAll('svg, img, canvas')).toHaveLength(0);
-    // An act is sent with no report target, so no row offers a report.
-    expect(within(screen.getByTestId('actions.list')).queryByRole('button')).toBeNull();
+    // Each act offers a report on its own target, and that is the only control in the list.
+    items.items.forEach((_row, n) => {
+      expect(screen.getByTestId(`actions.row-${String(n)}-report`).textContent).toBe(
+        'Report a problem',
+      );
+    });
+    expect(within(screen.getByTestId('actions.list')).getAllByRole('button')).toHaveLength(
+      items.items.length,
+    );
     expect(screen.queryByTestId('actions.empty')).toBeNull();
+  });
+
+  it('a report opens the sheet on the act it was pressed on', () => {
+    const vm = readyOf(fixtures.recordActionsReady);
+    const onOpen = vi.fn<RecordActionsReadyData['report']['onOpen']>();
+    draw(withData(vm, { report: { ...vm.data.report, onOpen } }));
+    fireEvent.click(screen.getByTestId('actions.row-1-report'));
+    const sent = vm.data.items.items[1];
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith({
+      targetType: 'executive_action',
+      targetKey: sent?.key,
+      subject: sent?.title,
+    });
+  });
+
+  it('a held act is the notice alone, with no report control', () => {
+    const vm = readyOf(fixtures.recordActionsReady);
+    const [first, ...rest] = vm.data.items.items;
+    if (first === undefined) {
+      throw new Error('the fixture has no act');
+    }
+    const held: typeof first = {
+      ...first,
+      underReview: true,
+      line: { template: 'record.under_review', values: {} },
+    };
+    draw(withData(vm, { items: { ...vm.data.items, items: [held, ...rest] } }));
+    const row = screen.getByTestId('actions.row-0');
+    expect(row.textContent).toBe('Under review');
+    expect(screen.getByTestId('actions.row-0-under-review')).toBeDefined();
+    expect(screen.queryByTestId('actions.row-0-report')).toBeNull();
+    expect(screen.getByTestId('actions.row-1-report')).toBeDefined();
   });
 
   it('the list asks for more at its end, and offers another try when that fails', () => {

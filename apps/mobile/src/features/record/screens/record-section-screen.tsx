@@ -114,14 +114,16 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
   const { record: t, report: reportT, ctx } = useRecordWords();
   const { record, reply, quoteHistory } = data;
 
-  // A seat and an executive act are sent with no report target, so neither carries the control.
+  // A seat, an executive act and a document each carry the control on their own target.
   const service = presentRecordService(data.service, record.bodies, t, ctx, {
-    seatReport: () => null,
+    seatReport: (seat) => reportControl(data.report, seat.reportTarget, seat.name, reportT, stale),
   });
   const executive =
     record.executive === null
       ? null
-      : presentExecutive(record.executive, t, ctx, { report: () => null });
+      : presentExecutive(record.executive, t, ctx, {
+          report: (row) => reportControl(data.report, row.reportTarget, row.title, reportT, stale),
+        });
   const documents =
     data.documents === null
       ? null

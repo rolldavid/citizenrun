@@ -61,6 +61,10 @@ type SeatInput = {
   rank?: number | null;
   parent?: CommitteeSeatView['parent'];
   conflict?: boolean;
+  /** Whose seat it is, for its report target (default Dana). */
+  person?: FixturePerson;
+  /** Held: sent as the under-review line. */
+  underReview?: boolean;
 };
 
 /** A seat's sentence as the server words it: one `record.committee_*` line by its role. */
@@ -101,7 +105,12 @@ export function committeeSeat(o: SeatInput): CommitteeSeatView {
     sources: [{ sourceId: 'zz-legislature', url }],
     conflict: o.conflict ?? false,
     checkedAt: DEPTH_CHECKED_AT,
-    line: seatLine(o),
+    line: o.underReview === true ? line('record.under_review', {}) : seatLine(o),
+    underReview: o.underReview === true,
+    reportTarget: {
+      targetType: 'committee_assignment',
+      targetKey: `${o.committeeKey}|${(o.person ?? DANA).key}`,
+    },
   };
 }
 
@@ -213,6 +222,8 @@ type ActionInput = {
   person?: FixturePerson;
   office?: { id: string; title: string };
   agreementModel?: NonNullable<ExecutiveActionRow['agreementModel']>;
+  /** Held: sent as the under-review line. */
+  underReview?: boolean;
 };
 
 /** The act's sentence as the server words it: one `record.exec_*` line by its kind. */
@@ -295,7 +306,10 @@ export function executiveRow(o: ActionInput): ExecutiveActionRow {
       : null,
     links,
     checkedAt: DEPTH_CHECKED_AT,
-    line: actionLine(o, identifier, number),
+    line:
+      o.underReview === true ? line('record.under_review', {}) : actionLine(o, identifier, number),
+    underReview: o.underReview === true,
+    reportTarget: { targetType: 'executive_action', targetKey: `exec:ZZ:${o.kind}:${String(o.n)}` },
   };
 }
 

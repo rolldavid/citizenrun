@@ -7,6 +7,7 @@ import type { CommitteeSeatViewRole } from './committeeSeatViewRole.ts';
 import type { CommitteeSeatViewSide } from './committeeSeatViewSide.ts';
 import type { CommitteeSeatViewSourcesItem } from './committeeSeatViewSourcesItem.ts';
 import type { RenderedLine } from './renderedLine.ts';
+import type { ReportTarget } from './reportTarget.ts';
 
 export interface CommitteeSeatView {
   /**
@@ -44,4 +45,6 @@ export interface CommitteeSeatView {
   conflict: boolean;
   checkedAt: string;
   line: RenderedLine;
+  underReview: boolean;
+  reportTarget: ReportTarget;
 }

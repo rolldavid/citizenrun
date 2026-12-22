@@ -247,7 +247,7 @@ describe('streamIndiv in money-conduits', () => {
           'recipient_counts',
         ].map((name) => `${prefix}${name}_${String(cycle)}.ndjson.gz`),
       ),
-      // From milestone 16 each cycle's platform totals and campaigns read (PIPE-money-platforms),
+      // Each cycle's platform totals and campaigns read (PIPE-money-platforms),
       // written with no platform listed too.
       ...[2024, 2026].flatMap((cycle) => [
         `${prefix}${platformFiles(cycle).totals}.ndjson.gz`,

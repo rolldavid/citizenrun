@@ -174,4 +174,13 @@ export function holdRecordVotes(
     },
     { cancelRefetch: false },
   );
+  if (source !== 'report') return;
+  // A confirmed hold also reads again the affected person's summary that no view shows now,
+  // while the reader is still online, so a later offline visit never counts the held row.
+  const confirmed = new Set<unknown>(paths);
+  if (personId) confirmed.add(getGetPersonRecordQueryKey(personId)[0]);
+  void client.refetchQueries(
+    { type: 'inactive', predicate: (query) => confirmed.has(query.queryKey[0]) },
+    { cancelRefetch: false },
+  );
 }

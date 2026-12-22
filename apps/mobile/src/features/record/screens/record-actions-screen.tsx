@@ -13,10 +13,11 @@ import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { presentExecActionRow } from '@/ui/present/present-record';
+import { reportControl } from '@/ui/present/present-report-sheet';
 import { size, space } from '@/ui/tokens';
 
 import { ExecActionRow } from '../components/exec-action-row';
-import { errorSentence, useRecordWords } from '../components/report-sheet-host';
+import { ReportSheetHost, errorSentence, useRecordWords } from '../components/report-sheet-host';
 import type { RecordActionsViewModel } from '../view-models/record-actions.types';
 import { useRecordActions } from '../view-models/use-record-actions';
 
@@ -34,6 +35,9 @@ const ACTIONS_TEST_IDS = {
   notFound: 'actions.not-found',
   notFoundAction: 'actions.not-found-action',
 } as const;
+
+/** The report sheet has one id on every screen that draws it. */
+const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
 const LOADING_ROWS = 3;
 
@@ -125,13 +129,13 @@ function RecordActionsLoading(): JSX.Element {
  * nothing here counts, sorts or filters the list.
  */
 function RecordActionsPage({ vm }: { vm: ReadyActions }): JSX.Element {
-  const { t, record: recordT, ctx } = useRecordWords();
-  const { person, items } = vm.data;
+  const { t, record: recordT, report: reportT, ctx } = useRecordWords();
+  const { person, items, report } = vm.data;
 
-  // An act is sent with no report target, so no row carries the control.
+  // Each act carries the control on its own target; a held one is the notice alone.
   const presented = items.items.map((row, index) =>
     presentExecActionRow(row, recordT, ctx, {
-      report: null,
+      report: reportControl(report, row.reportTarget, row.title, reportT, vm.stale),
       testID: `${ACTIONS_TEST_IDS.row}-${String(index)}`,
     }),
   );
@@ -196,6 +200,7 @@ function RecordActionsPage({ vm }: { vm: ReadyActions }): JSX.Element {
           testID={ACTIONS_TEST_IDS.list}
         />
       </View>
+      <ReportSheetHost flow={report} testID={REPORT_SHEET_TEST_ID} />
     </Frame>
   );
 }
