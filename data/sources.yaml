@@ -8885,9 +8885,9 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Texas Legislative Council'
-  robots_checked_on: 2026-11-27
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the Election Code, Local Government Code and Constitution sections the Texas template and rules module cite, and the statute pass's pages: Agriculture Code ch. 11; Natural Resources Code ch. 81; Utilities Code chs. 33 and 102; Government Code chs. 43, 44, 45, 403, 601 and 815; Code of Criminal Procedure chs. 2A and 44; Local Government Code chs. 102, 116, 211, 214 and 326; Tax Code chs. 26 and 312; Health and Safety Code ch. 121; Transportation Code ch. 311; Education Code chs. 7, 11, 43 and 45; Water Code chs. 49, 51, 53, 54 and 56. No terms page found on 2026-11-28: the host's home page answered 404."
+  notes: "Serves the Election Code, Local Government Code, Constitution articles (including Appendix Note 1 at /resources/CN/htm/CN.AP.htm) and statutory chapters cited by the Texas template and rules module: Agriculture Code ch. 11; Natural Resources Code ch. 81; Utilities Code chs. 33 and 102; Government Code chs. 43, 44, 45, 403, 601 and 815; Code of Criminal Procedure chs. 2A and 44; Local Government Code chs. 102, 116, 211, 214 and 326; Tax Code chs. 26 and 312; Health and Safety Code ch. 121; Transportation Code ch. 311; Education Code chs. 7, 11, 43 and 45; Water Code chs. 49, 51, 53, 54 and 56. /robots.txt answered 404 (absent, all paths allowed) on 2026-12-22. No terms page found on 2026-11-28: the host's home page answered 404."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -25037,12 +25037,24 @@
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: "Registered for browser collection (D-1005). Page: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5. The page draws its content with scripts, so the plain HTTP client reads no content; the plain PDFs under /files/pdf/ (the Constitution of 2022, /files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf, and enrolled Acts, /files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) redirect to the same path on alaleg.gov and are read as original files by the browser path's reviewed PDF reader. The Alabama template's statute pass cites the Constitution PDF, the enrolled Act 2026 (HB475), and the code section pages /code-of-alabama?section= 11-3-10, 11-3-11, 11-14-10, 11-24-2, 11-43-5, 11-43-7, 11-43-81, 11-45-4, 11-45-8, 11-50-1, 11-52-76, 12-11-30, 12-12-32, 12-17-184, 14-6-1, 16-8-8, 16-9-21, 17-1-3, 17-6-4, 17-8-1, 17-11-2, 35-9A-461, 36-3-5, 36-3-6, 40-7-1, 40-9B-5, 45-22-100, 45-22-100.03, besides the wave's pages. The mode is provisional until the probe settles it."
+  robots_decisions:
+    - {
+        url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'alison.legislature.state.al.us permanently redirects (308) to alaleg.gov, whose /robots.txt answers 404 (absent, all paths allowed). Plain HTTP reads the Constitution PDF (/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf) and enrolled Act PDFs (/files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) directly, and reads Code of Alabama sections (/code-of-alabama?section=<id>) through the public GraphQL endpoint at https://alaleg.gov/graphql.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: tx-statutes-capitol-texas-gov
@@ -26671,22 +26683,29 @@
 - id: al-alaleg-gov
   kind: crawl_host
   name: 'Alabama Legislature: Constitution of Alabama'
-  publisher: 'The site at alaleg.gov'
+  publisher: 'Alabama Legislature'
   url: https://alaleg.gov/constitution
   terms_url: https://alaleg.gov/privacy-statement
   terms_read_on: 2026-12-22
   basis: "Public constitution and statute text of the Legislature, quoted with a link to the page. The site's only policy page is its privacy statement; it states no restriction on automated access to or reuse of the published laws."
   licence_spdx: null
-  attribution: null
+  attribution: 'Alabama Legislature'
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/constitution. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - { url: 'https://alaleg.gov/graphql', decision: absent, rule: null, checked_on: 2026-12-22 }
+    - {
+        url: 'https://alaleg.gov/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'alaleg.gov /robots.txt answers 404 (absent, all paths allowed). Plain HTTP reads the 2022 Constitution PDF (/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf), enrolled Act PDFs, and Code of Alabama sections via https://alaleg.gov/graphql.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: ga-sos-ga-gov
@@ -26918,16 +26937,17 @@
   terms_read_on: 2026-12-22
   basis: "Public pages of the Legislature, quoted with a link to the page. The site's only policy page is its privacy statement; it states no restriction on automated access to or reuse of its public pages."
   licence_spdx: null
-  attribution: null
+  attribution: 'Alabama Legislature'
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - { url: 'https://alaleg.gov/graphql', decision: absent, rule: null, checked_on: 2026-12-22 }
+  notes: 'alaleg.gov /robots.txt answers 404 (absent, all paths allowed). Public Code of Alabama sections are read via https://alaleg.gov/graphql and legislative PDFs under /files/pdf/ over plain HTTP.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: az-az-gov
