@@ -560,6 +560,85 @@ describe('CA run plans', () => {
     );
   });
 
+  it('county, school and appellate court filers are told their offices are nonpartisan', () => {
+    const ballotLine = (officeTypeId: string, on: string) =>
+      caRules
+        .runPlan(officeTypeId, 'nonpartisan', on)
+        ?.steps.find((s) => s.id === 'choose_ballot_line')?.note;
+    const voterNominated = caRules.runPlan('state-house', 'nonpartisan', '2026-02-09');
+
+    // A county supervisor, in the 2026 primary's nomination window (art. II, § 6(a)).
+    const supervisor = caRules.runPlan('county-commission', 'nonpartisan', '2026-02-09');
+    expect(supervisor).not.toBeNull();
+    if (supervisor === null) {
+      return;
+    }
+    assertRunPlanTemplate(supervisor, 'CA');
+    const line = supervisor.steps.find((s) => s.id === 'choose_ballot_line')?.note;
+    expect(line?.ruleCitation).toBe('Cal. Const. art. II, § 6(a)');
+    expect(line?.quote).toContain('All judicial, school, county, and city offices');
+    expect(line?.quote).not.toContain('voter-nomination');
+    // Only the ballot line differs from the voter-nominated filer's plan.
+    expect(supervisor.steps.filter((s) => s.id !== 'choose_ballot_line')).toEqual(
+      voterNominated?.steps.filter((s) => s.id !== 'choose_ballot_line'),
+    );
+
+    // A Court of Appeal justice, in the retention declaration's month (art. VI, § 16(d)(1)).
+    const justice = caRules.runPlan('state-appellate-judge', 'nonpartisan', '2026-08-01');
+    expect(justice).not.toBeNull();
+    if (justice !== null) {
+      assertRunPlanTemplate(justice, 'CA');
+    }
+    expect(ballotLine('state-appellate-judge', '2026-08-01')).toEqual(line);
+
+    // Every other county office type and the county superintendent of schools, likewise.
+    for (const officeTypeId of [
+      'county-executive',
+      'sheriff',
+      'district-attorney',
+      'county-assessor',
+      'county-clerk',
+      'county-treasurer',
+      'county-row-other',
+      'school-superintendent',
+      'state-education-board',
+    ]) {
+      expect(ballotLine(officeTypeId, '2026-02-09'), officeTypeId).toEqual(line);
+    }
+    // No judicial, school, county or city filer is told the voter-nominated primary's section.
+    for (const officeTypeId of [
+      'trial-judge',
+      'school-board',
+      'community-college-board',
+      'city-council',
+      'mayor',
+      'city-officer',
+    ]) {
+      expect(ballotLine(officeTypeId, '2026-02-09')?.ruleCitation, officeTypeId).not.toBe(
+        'Cal. Const. art. II, § 5(a)',
+      );
+    }
+
+    // Congress, the Legislature and the state constitutional officers other than the Superintendent
+    // keep the voter-nominated primary's section (art. II, § 5(a)).
+    for (const officeTypeId of [
+      'us-senate',
+      'us-house',
+      'state-senate',
+      'state-house',
+      'governor',
+      'statewide-executive-other',
+      'attorney-general',
+      'secretary-of-state',
+      'state-treasurer',
+      'insurance-commissioner',
+    ]) {
+      const kept = ballotLine(officeTypeId, '2026-02-09');
+      expect(kept?.ruleCitation, officeTypeId).toBe('Cal. Const. art. II, § 5(a)');
+      expect(kept?.quote, officeTypeId).toContain('voter-nomination primary election');
+    }
+  });
+
   it('run plan for a county central committee filer', () => {
     const t = caRules.runPlan('party-committee', 'party_primary', '2026-02-09');
     expect(t).not.toBeNull();
