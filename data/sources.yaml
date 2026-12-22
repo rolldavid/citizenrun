@@ -41845,3 +41845,315 @@
   notes: 'Verified live on 2026-12-22: gisdata-csj.opendata.arcgis.com/robots.txt answers 200 and allows /api/download/v1/items/. Lists all 10 sitting San Jose City Councilmembers by district (updated through 2026-02-24). Retains only district number, Councilmember name, district page URL and last-updated date; discards PHONE and GIS/census columns at parse.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: al-dor-county-officers
+  kind: crawl_host
+  name: 'Alabama Department of Revenue County Offices Directory'
+  publisher: 'Alabama Department of Revenue'
+  url: https://www.revenue.alabama.gov/property-tax/county-offices-appraisal-assessment-records/
+  terms_url: https://www.revenue.alabama.gov/tax-policy/open-records-request-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official Alabama Department of Revenue public county tax and revenue offices directory across all 67 counties. No site terms of use restriction found in the 2026-12-22 review; public records directory.'
+  licence_spdx: null
+  attribution: 'Alabama Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AL
+  hosts: [www.revenue.alabama.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.revenue.alabama.gov/property-tax/county-offices-appraisal-assessment-records/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.revenue.alabama.gov disallows only /wp-admin/. Reads sitting elected Revenue Commissioners, Tax Assessors, Tax Collectors, and License Commissioners plus official non-vendor county websites across all 67 counties; drops street addresses, PO boxes, phones, and faxes at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-dor-county-assessors
+  kind: crawl_host
+  name: 'Nebraska Department of Revenue County Assessors Directory'
+  publisher: 'Nebraska Department of Revenue'
+  url: https://revenue.nebraska.gov/PAD/county-assessors-and-parcel-search
+  terms_url: https://revenue.nebraska.gov/about/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Nebraska Department of Revenue Property Assessment Division directory of sitting County Assessors (Neb. Rev. Stat. § 32-519) and county websites across all 93 counties. Privacy Policy states site information is intended to allow immediate access to public information with no reuse restriction.'
+  licence_spdx: null
+  attribution: 'Nebraska Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NE
+  hosts: [revenue.nebraska.gov]
+  robots_decisions:
+    - {
+        url: 'https://revenue.nebraska.gov/PAD/county-assessors-and-parcel-search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on revenue.nebraska.gov allows /PAD/county-assessors-and-parcel-search. Reads only county assessor names and official county website root origins (unwrapping SafeLinks wrappers) across all 93 counties; addresses, phone numbers, and third-party GIS/tax portals are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-dac-district-attorneys
+  kind: crawl_host
+  name: 'Oklahoma District Attorneys Council District Attorneys Directory'
+  publisher: 'Oklahoma District Attorneys Council'
+  url: https://oklahoma.gov/dac/district-attorneys.html
+  terms_url: https://oklahoma.gov/about/policy-disclaimers.html
+  terms_read_on: 2026-12-22
+  basis: 'Official directory of all 27 elected Oklahoma District Attorneys (19 O.S. § 215.1) covering all 77 counties. Oklahoma.gov Policy Disclaimers state no restriction on automated reading or reuse of public records.'
+  licence_spdx: null
+  attribution: 'Oklahoma District Attorneys Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OK
+  hosts: [oklahoma.gov]
+  robots_decisions:
+    - {
+        url: 'https://oklahoma.gov/dac/district-attorneys.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on oklahoma.gov answers Allow: /. Reads only District number, sitting District Attorney name, and Counties Served from the directory table; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-municipal-websites
+  kind: crawl_host
+  name: 'Vermont Open Data Portal — Vermont Municipalities (Websites)'
+  publisher: 'State of Vermont'
+  url: https://data.vermont.gov/resource/pb3d-fw8g.json?$select=town_name,county,type,url&$limit=1000
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Vermont Open Data Portal dataset (pb3d-fw8g) of Vermont municipalities; state portal policies place no restriction on reading or reusing public municipal records.'
+  licence_spdx: null
+  attribution: 'State of Vermont'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: VT
+  hosts: [data.vermont.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.vermont.gov/resource/pb3d-fw8g.json?$select=town_name,county,type,url&$limit=1000',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on data.vermont.gov allows /resource/ (Crawl-delay: 1; fetched at most weekly). Queries strictly town_name, county, type, and url so clerk contact columns are never fetched.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-municipal-websites
+  kind: crawl_host
+  name: 'Texas Open Data Portal — Local Hotel Occupancy Tax Municipal Websites'
+  publisher: 'Texas Comptroller of Public Accounts'
+  url: https://data.texas.gov/resource/vmy5-jctb.json?$select=local_government_type,muni_name,www&$where=www%20IS%20NOT%20NULL&$limit=5000
+  terms_url: https://dir.texas.gov/site-policies
+  terms_read_on: 2026-12-22
+  basis: 'Official Texas Comptroller dataset (vmy5-jctb) published on data.texas.gov; Texas DIR site policies contain standard public-service disclaimers with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Texas Comptroller of Public Accounts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [data.texas.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.texas.gov/resource/vmy5-jctb.json?$select=local_government_type,muni_name,www&$where=www%20IS%20NOT%20NULL&$limit=5000',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on data.texas.gov allows /resource/ (Crawl-delay: 1; fetched at most weekly). Extracts official city and town root website origins, skipping counties and third-party hosts; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-san-antonio-council
+  kind: crawl_host
+  name: 'City of San Antonio Mayor & City Council Directory'
+  publisher: 'City of San Antonio'
+  url: https://www.sa.gov/Directory/Departments/Mayor-Council
+  terms_url: https://www.sa.gov/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official City of San Antonio Mayor & City Council directory; Privacy Policy & Disclaimer contains standard disclaimers with no restriction on reading or reusing published elected official rosters.'
+  licence_spdx: null
+  attribution: 'City of San Antonio'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.sa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sa.gov/Directory/Departments/Mayor-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.sa.gov allows /Directory/Departments/Mayor-Council. Reads only the Mayor and District 1-10 Biography links; staff and contact pages are never read.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-las-vegas-council
+  kind: crawl_host
+  name: 'City of Las Vegas Mayor & City Council Directory'
+  publisher: 'City of Las Vegas'
+  url: https://www.lasvegasnevada.gov/Government/Mayor-City-Council
+  terms_url: https://www.lasvegasnevada.gov/Government/Departments/City-Attorney/Privacy-Policy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Las Vegas Mayor & City Council directory; Privacy Policy addresses Nevada public records handling with no restriction on reading or reusing published official rosters.'
+  licence_spdx: null
+  attribution: 'City of Las Vegas'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NV
+  hosts: [www.lasvegasnevada.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.lasvegasnevada.gov/Government/Mayor-City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.lasvegasnevada.gov allows /Government/Mayor-City-Council. Reads only the sitting Mayor and Wards 1-6 member cards with Mayor Pro Tem leadership role; zero contact data on cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-fresno-council
+  kind: crawl_host
+  name: 'City of Fresno City Council Directory'
+  publisher: 'City of Fresno'
+  url: https://www.fresno.gov/citycouncil/
+  terms_url: https://www.fresno.gov/internet-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Fresno City Council directory; Internet Policy prohibits only unauthorized site modifications and places no restriction on reading or reusing published council listings.'
+  licence_spdx: null
+  attribution: 'City of Fresno'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.fresno.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.fresno.gov/citycouncil/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.fresno.gov disallows only /wp-admin/ (Crawl-delay: 10; fetched at most weekly). Reads only Councilmember name, District 1-7, and Council President role; phone and fax numbers are discarded at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-tampa-council
+  kind: crawl_host
+  name: 'City of Tampa City Council Directory'
+  publisher: 'City of Tampa'
+  url: https://www.tampa.gov/city-council
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Tampa City Council directory; Florida Chapter 119 public records with no site terms of use restriction found in the 2026-12-22 review.'
+  licence_spdx: null
+  attribution: 'City of Tampa'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.tampa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.tampa.gov/city-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.tampa.gov allows /city-council. Reads all 7 sitting Council Members (Districts 1-3 At-Large and Districts 4-7) plus Chair leadership role; zero contact data on cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-cleveland-council-members
+  kind: crawl_host
+  name: 'Cleveland City Council Members Directory'
+  publisher: 'Cleveland City Council'
+  url: https://www.clevelandcitycouncil.gov/council/council-members
+  terms_url: https://www.clevelandcitycouncil.gov/privacy-security-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Cleveland City Council directory; Privacy & Security Policy addresses Ohio public records law with no restriction on reading or reusing published ward council rosters.'
+  licence_spdx: null
+  attribution: 'Cleveland City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.clevelandcitycouncil.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.clevelandcitycouncil.gov/council/council-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.clevelandcitycouncil.gov allows /council/council-members. Reads all 15 sitting Ward Council Members (Wards 1-15); zero contact data on cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-stpaul-council
+  kind: crawl_host
+  name: 'City of Saint Paul City Council Directory'
+  publisher: 'City of Saint Paul'
+  url: https://www.stpaul.gov/department/city-council
+  terms_url: https://www.stpaul.gov/website-policies
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Saint Paul City Council directory; Website Policies cover privacy, accessibility, and Minnesota Government Data Practices public records with no restriction on reading or reusing council listings.'
+  licence_spdx: null
+  attribution: 'City of Saint Paul'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MN
+  hosts: [www.stpaul.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.stpaul.gov/department/city-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.stpaul.gov allows /department/city-council. Reads only Ward 1-7 Councilmember navigation labels; legislative aides, phones, faxes, and emails are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-stpete-council
+  kind: crawl_host
+  name: 'City of St. Petersburg City Council Directory'
+  publisher: 'City of St. Petersburg'
+  url: https://www.stpete.org/government/mayor___city_council/city_council/index.php
+  terms_url: https://www.stpete.org/government/transparency/privacy_policy.php
+  terms_read_on: 2026-12-22
+  basis: 'Official City of St. Petersburg City Council directory; Privacy & Non-Discrimination Policy notes Florida Chapter 119 public records disclosure with no restriction on reading or reusing published council rosters.'
+  licence_spdx: null
+  attribution: 'City of St. Petersburg'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.stpete.org]
+  robots_decisions:
+    - {
+        url: 'https://www.stpete.org/government/mayor___city_council/city_council/index.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.stpete.org returned 404 (every path allowed). Reads all 8 sitting Council Members (Districts 1-8) from the district navigation list; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
