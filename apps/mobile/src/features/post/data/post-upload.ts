@@ -4,6 +4,7 @@ import { getGetPostQueryKey } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 
+import { requestNudge } from '@/features/nudges';
 import { getSessionPresence, subscribeSessionPresence } from '@/lib/session-state';
 import { failureCode } from '@/lib/view-models/query';
 import type { ApiFailure } from '@/lib/view-models/query';
@@ -286,6 +287,8 @@ async function createPost(current: Running, files: readonly PreparedFile[]): Pro
     return;
   }
   if (answer.ok) {
+    // E-POST-01's 201, or the 200 of a repeat of the same id: the one publication's first answer here.
+    requestNudge('after_post', '/create');
     current.client.setQueryData(getGetPostQueryKey(current.job.postId), answer.value);
     succeed(current);
     return;

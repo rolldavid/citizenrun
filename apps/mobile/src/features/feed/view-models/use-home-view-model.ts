@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useUnreadMessageCounts } from '@/features/messages';
+import { useGetAppCard } from '@/features/nudges';
 import {
   postShareRequest,
   usePostUpload,
@@ -75,6 +76,9 @@ function runPlanPath(office: { slug: string }): string {
 
 /** SCR-home: the feed, from the feed hooks and the pure builder and binders. */
 export function useHomeViewModel(): HomeViewModel {
+  // C-GetAppCard's rule, read on every render; the aside uses it only while the right column shows.
+  const getAppCard = useGetAppCard();
+
   // 1. The viewer.
   const { me } = useMe();
   const viewerId = me?.id ?? '';
@@ -483,8 +487,8 @@ export function useHomeViewModel(): HomeViewModel {
       suggestionsList.status === 'ready'
         ? suggestionEntriesFor(suggestionsList.items, blockedUserIds, binders, null)
         : suggestionsList.status;
-    return { deadlines, suggestions, showGetAppCard: false };
-  }, [showsRightColumn, deadlinesList, suggestionsList, blockedUserIds, binders]);
+    return { deadlines, suggestions, showGetAppCard: getAppCard.show };
+  }, [showsRightColumn, deadlinesList, suggestionsList, blockedUserIds, binders, getAppCard.show]);
 
   // 18. The upload row and the viewer's new post until a loaded item holds it.
   const newest = own.posts[0];

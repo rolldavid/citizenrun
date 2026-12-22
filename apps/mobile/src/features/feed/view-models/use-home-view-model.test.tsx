@@ -28,7 +28,10 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { resetNudgeVisitForTests } from '@/test/nudges';
+import { linksFake } from '@/test/platform/links';
 import { locationFake } from '@/test/platform/location';
+import { storageFake } from '@/test/platform/storage';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -580,4 +583,40 @@ it('attributes a card replaced at a visible place to its own snapshot and key', 
   expect(tracker.visibleChanged).toHaveBeenLastCalledWith([
     { id: replacement.id, snapshotId, position: 0, itemKey: replacement.key },
   ]);
+});
+
+it('the card follows the registry', async () => {
+  resetNudgeVisitForTests();
+  linksFake.appPromotionSupported = true;
+  stub.use([
+    {
+      method: 'GET',
+      path: '/v1/suggestions',
+      reply: json(200, { items: [], nextCursor: null }),
+    },
+    { method: 'GET', path: '/v1/offices', reply: json(200, { items: [], nextCursor: null }) },
+  ]);
+  const closedAt = new Date().toISOString();
+
+  // Expanded, the bar closed and no inline nudge showing: the card stands in the right column.
+  layout.wide = true;
+  storageFake.seed({ 'appBar.closedAt': closedAt });
+  const closed = mount();
+  await waitFor(() => {
+    expect(closed.data().aside?.showGetAppCard).toBe(true);
+  });
+  closed.unmount();
+
+  // The bar showing: no card (rule 4).
+  storageFake.reset();
+  const showing = mount();
+  expect(showing.data().aside).not.toBeNull();
+  expect(showing.data().aside?.showGetAppCard).toBe(false);
+  showing.unmount();
+
+  // Not expanded: no right column, whatever the registry answers.
+  layout.wide = false;
+  storageFake.seed({ 'appBar.closedAt': closedAt });
+  const narrow = mount();
+  expect(narrow.data().aside).toBeNull();
 });
