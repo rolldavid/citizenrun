@@ -7,6 +7,7 @@ import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 
 import { buildLanding } from './landing.build';
 import type { LandingInput } from './landing.build';
+import { LANDING_OFFICES } from './__fixtures__/landing-offices';
 import * as fixtures from './landing.fixtures';
 
 // The navigation helpers load expo-router and expo-constants, which a unit test cannot import.
@@ -142,8 +143,6 @@ describe('buildLanding', () => {
 });
 
 describe('the landing fixtures', () => {
-  const { LANDING_OFFICES } = fixtures;
-
   it('are twelve distinct offices the page data would carry', () => {
     expect(LANDING_OFFICES).toHaveLength(12);
     expect(new Set(LANDING_OFFICES.map((office) => office.id)).size).toBe(12);
