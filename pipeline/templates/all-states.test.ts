@@ -1,6 +1,6 @@
 // Every state and the District of Columbia is a complete state unit in the repository: a template
 // that validates, a time-zone entry, a filing adapter or a recorded reason, a rules test with
-// fixtures, a forms list and run-plan templates (R-087, R-099). It also guards the registered
+// fixtures, a forms list and run-plan templates. It also guards the registered
 // adapters' personal-data tests (INV-22), the redaction of their saved pages, the absence of
 // computed dates from the rules fixtures (D-380) and of forbidden sources from the templates (D-331).
 import { existsSync } from 'node:fs';
@@ -14,6 +14,7 @@ import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import type { FilingAdapter } from '../filings/types.ts';
 import { formsFileSchemaFor } from '../forms/collect.ts';
 import { loadSources, loadWaveDates, sourceHosts } from '../lib/data-files.ts';
+import type { SourceEntry } from '../lib/data-files.ts';
 import { dataDir, repoRoot } from '../lib/paths.ts';
 import { loadTimezoneRegister } from '../lib/timezones.ts';
 import { parseYamlWith } from '../lib/yaml.ts';
@@ -97,6 +98,26 @@ const CASE_START = /\bit(?:\.each\([^)]*\))?\(\s*(['"`])(.*?)\1/g;
 const LONG = 120_000;
 
 const SOURCES = await loadSources();
+
+/**
+ * The hosts a template may not cite: those of sources whose terms forbid automated collection or
+ * reuse (D-331 rule 6). A host that only forbidden rows read from the owner's saved copies (mode
+ * `manual` with an `owner_item`) may be cited, because a value grounded on a saved copy cites its
+ * original page (D-989, D-990); the fetcher still refuses it. A host that any other forbidden row
+ * names stays uncitable. A link-only source, which the fetcher also refuses, is one the app links
+ * to, so it may be cited.
+ */
+function uncitableHosts(
+  rows: readonly Pick<SourceEntry, 'forbidden' | 'mode' | 'owner_item' | 'hosts' | 'url'>[],
+): readonly string[] {
+  const forbidden = rows.filter((row) => row.forbidden);
+  const ownerSaved = (row: (typeof forbidden)[number]): boolean =>
+    row.mode === 'manual' && row.owner_item !== undefined;
+  const hostsOf = (row: (typeof forbidden)[number]): readonly string[] =>
+    sourceHosts(row as SourceEntry);
+  const refused = new Set(forbidden.filter((row) => !ownerSaved(row)).flatMap(hostsOf));
+  return [...refused];
+}
 const REFERENCE = await loadReferenceIds(ROOT);
 const TEMPLATE_PATHS = new Map(
   (await listTemplateFiles(defaultTemplatesDir())).map((file) => [file.state, file.path]),
@@ -376,9 +397,7 @@ describe('every state and the District of Columbia is a complete state unit', ()
   it(
     'no template cites a forbidden source',
     async () => {
-      // The hosts of sources whose terms forbid automated collection or reuse (D-331 rule 6). A
-      // link-only source, which the fetcher also refuses, is one the app links to, so it may be cited.
-      const forbidden = [...new Set(SOURCES.filter((row) => row.forbidden).flatMap(sourceHosts))];
+      const forbidden = uncitableHosts(SOURCES);
       expect(forbidden.length).toBeGreaterThan(0);
       const problems: string[] = [];
       for (const state of JURISDICTIONS_51) {
@@ -405,6 +424,29 @@ describe('every state and the District of Columbia is a complete state unit', ()
     },
     LONG,
   );
+
+  it('a forbidden host is citable only when every forbidden row naming it reads owner saves', () => {
+    const row = (url: string, extra: Partial<SourceEntry>) =>
+      ({ url, forbidden: true, mode: 'http', ...extra }) as SourceEntry;
+    const rows = [
+      // Read only from the owner's saved copies: citable.
+      row('https://saved.example.gov/a', { mode: 'manual', owner_item: 'saved-pages' }),
+      // Manual with no owner item: never read, so not citable.
+      row('https://manual.example.gov/a', { mode: 'manual' }),
+      // Terms refused, not saved: not citable.
+      row('https://refused.example.gov/a', {}),
+      // A host one owner-saved row and one refused row share: not citable.
+      row('https://shared.example.gov/a', { mode: 'manual', owner_item: 'shared-pages' }),
+      row('https://shared.example.gov/b', {}),
+      // A link-only or allowed row is no forbidden row.
+      { ...row('https://linked.example.gov/a', {}), forbidden: false, link_only: true },
+    ];
+    expect([...uncitableHosts(rows)].sort()).toEqual([
+      'manual.example.gov',
+      'refused.example.gov',
+      'shared.example.gov',
+    ]);
+  });
 
   it('every finance adapter belongs to one of the 51 and has a terms entry', () => {
     const known = new Set<string>(JURISDICTIONS_51);
