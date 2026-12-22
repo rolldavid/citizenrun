@@ -601,6 +601,29 @@ describe('CA run plans', () => {
     expect(caRules.runPlan('trial-judge', 'nonpartisan', '2020-03-03')).toBeNull();
   });
 
+  it('the Superintendent of Public Instruction is told the office is nonpartisan, not voter-nominated', () => {
+    const t = caRules.runPlan('state-education-board', 'nonpartisan', '2026-02-09');
+    expect(t).not.toBeNull();
+    if (t === null) {
+      return;
+    }
+    assertRunPlanTemplate(t, 'CA');
+    expect(t.steps.map((s) => s.id)).toEqual(GENERIC);
+    const line = t.steps.find((s) => s.id === 'choose_ballot_line')?.note;
+    expect(line?.ruleCitation).toBe('Cal. Const. art. II, § 6(a)');
+    expect(line?.quote).toContain('including the Superintendent of Public Instruction');
+    expect(line?.quote).not.toContain('voter-nomination');
+    // Every other step is the statewide filer's (§ 8020's nomination papers by the 88th day).
+    const statewide = caRules.runPlan('statewide-executive-other', 'nonpartisan', '2026-02-09');
+    expect(t.steps.filter((s) => s.id !== 'choose_ballot_line')).toEqual(
+      statewide?.steps.filter((s) => s.id !== 'choose_ballot_line'),
+    );
+    // A voter-nominated statewide office keeps the voter-nominated primary's section.
+    expect(statewide?.steps.find((s) => s.id === 'choose_ballot_line')?.note?.ruleCitation).toBe(
+      'Cal. Const. art. II, § 5(a)',
+    );
+  });
+
   it('no template before the cited text and none for an unknown track', () => {
     expect(caRules.runPlan('state-house', 'nonpartisan', '2023-12-31')).toBeNull();
     expect(caRules.runPlan('state-house', 'independent', '2026-02-09')).toBeNull();
