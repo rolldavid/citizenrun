@@ -6637,6 +6637,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'u-handle-user-signed-out', path: '/dev/screens/u-handle/userSignedOut', auth: 'none' },
+  { id: 'u-handle-user-logged-out', path: '/dev/screens/u-handle/userLoggedOut', auth: 'none' },
   { id: 'u-handle-user-report-open', path: '/dev/screens/u-handle/userReportOpen', auth: 'none' },
   {
     id: 'u-handle-user-report-sending',

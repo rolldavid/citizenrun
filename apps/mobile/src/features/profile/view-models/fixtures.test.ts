@@ -35,6 +35,7 @@ describe("a user's profile fixtures", () => {
         'userFollowing',
         'userFollowingOwner',
         'userSignedOut',
+        'userLoggedOut',
         'userReportOpen',
         'userReportSending',
         'userReportSent',
@@ -143,6 +144,24 @@ describe("a user's profile fixtures", () => {
     expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     expect(data.menu.onShare).not.toBeNull();
+  });
+
+  it('a web visitor with no session gets the public footer, Share and Follow to sign-in', () => {
+    const data = userData(userFixtures.userLoggedOut);
+    expect(data.onToggleFollow).not.toBeNull();
+    expect(data.onOpenFollowers).toBeNull();
+    expect(data.onOpenFollowing).toBeNull();
+    expect(data.followList).toBeNull();
+    expect(data.messageHref).toBeNull();
+    expect(data.help).toBeNull();
+    expect(data.editHref).toBeNull();
+    expect(data.menu.onReport).toBeNull();
+    expect(data.publicPage?.signUpHref).toBe(`/sign-in?next=${encodeURIComponent('/u/test_bell')}`);
+    expect(data.publicPage?.qr).toMatchObject({ appStoreUrl: null, playStoreUrl: null });
+    for (const [name, state] of Object.entries(USER_STATES)) {
+      if (name === 'userLoggedOut' || state.status !== 'ready') continue;
+      expect(state.data.publicPage, name).toBeNull();
+    }
   });
 
   it('the overlays over the ready profile, one flow at a time', () => {

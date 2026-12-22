@@ -1,12 +1,15 @@
-import type { Page, PostView, UserProfile, UserSummary } from '@citizenrun/shared';
+import type { Page, PostView, PublicPageData, UserProfile, UserSummary } from '@citizenrun/shared';
+import { getGetUserQueryKey } from '@citizenrun/shared/api';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { resetSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, recipientFor, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
 import {
   FIXTURE_BELL_ID,
   fixturePost,
@@ -16,6 +19,7 @@ import {
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubRoute } from '@/test/api-stub';
+import { linksFake } from '@/test/platform/links';
 import { queryClientFake } from '@/test/platform/query-client';
 import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -28,6 +32,20 @@ import type { UserProfileViewModel } from './user-profile.types';
 import { useUserProfileViewModel } from './use-user-profile-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+// The page's inlined data, as a test scripts it; the handle check is the screen's own. `onTake`
+// runs as the answer is handed out.
+const page = vi.hoisted((): { answer: PublicPageData | null; onTake: (() => void) | null } => ({
+  answer: null,
+  onTake: null,
+}));
+vi.mock('@/lib/public-page-data', async (importOriginal) => ({
+  ...(await importOriginal<typeof PublicPageDataModule>()),
+  takePublicPageData: (route: string): PublicPageData | null => {
+    if (page.answer === null || page.answer.route !== route) return null;
+    page.onTake?.();
+    return page.answer;
+  },
+}));
 vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
 }));
@@ -114,6 +132,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  page.answer = null;
+  page.onTake = null;
+  resetViewerPresenceForTests();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -306,14 +328,17 @@ describe('useUserProfileViewModel', () => {
     });
   });
 
-  it('a visitor gets no lists and no follow', async () => {
+  it('a visitor gets no lists, and Follow sends nothing', async () => {
     stub.use(profileRoutes());
     const hook = await mount({ signedIn: false });
     const data = dataOf(hook.result.current);
     expect(data.onOpenFollowers).toBeNull();
     expect(data.onOpenFollowing).toBeNull();
     expect(data.followList).toBeNull();
-    expect(data.onToggleFollow).toBeNull();
+    act(() => {
+      data.onToggleFollow?.();
+    });
+    expect(requestsTo(FOLLOW_PATH, 'POST')).toEqual([]);
     expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     expect(data.menu.onShare).not.toBeNull();
@@ -458,5 +483,150 @@ describe('useUserProfileViewModel', () => {
       expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
       expect(dataOf(hook.result.current).shareMenu.extraItems).toEqual([]);
     });
+  });
+});
+
+/** The user page's own data for this profile (E-WEB-17). */
+function userPage(profile: UserProfile, handle = profile.handle): PublicPageData {
+  return { v: 1, route: 'user', params: { handle }, mode: 'initial', data: profile };
+}
+
+function nextOf(href: string): string | null {
+  return new URL(href, 'http://app.test').searchParams.get('next');
+}
+
+function heroRemovals(): number {
+  return linksFake.calls.filter((call) => call.op === 'removePublicHero').length;
+}
+
+describe('useUserProfileViewModel on a public page', () => {
+  it('initial data renders ready with no request on mount', async () => {
+    page.answer = userPage(BELL);
+    stub.use(profileRoutes());
+    const hook = await mount();
+    expect(hook.result.current.status).toBe('ready');
+    expect(hook.result.current.status === 'ready' && hook.result.current.refreshing).toBe(false);
+    expect(dataOf(hook.result.current).profile).toEqual(BELL);
+    expect(requestsTo(POSTS_PATH)).toHaveLength(1);
+    expect(requestsTo(PROFILE_PATH)).toEqual([]);
+    hook.rerender();
+    await settle();
+    expect(requestsTo(PROFILE_PATH)).toEqual([]);
+  });
+
+  it('initialDataUpdatedAt is the load time', async () => {
+    const loadedAt = Date.parse('2026-03-02T15:04:05.000Z');
+    // The clock reads the load time as the answer is taken and has moved on by the time the query
+    // is made in the same render.
+    vi.setSystemTime(loadedAt);
+    const clock: { restore: (() => void) | null } = { restore: null };
+    page.onTake = () => {
+      const spy = vi
+        .spyOn(Date, 'now')
+        .mockImplementationOnce(() => loadedAt)
+        .mockImplementation(() => loadedAt + 90_000);
+      clock.restore = () => {
+        spy.mockRestore();
+      };
+    };
+    page.answer = userPage(BELL);
+    stub.use(profileRoutes());
+    const hook = renderHookWithClient(() => useUserProfileViewModel({ handle: HANDLE }));
+    expect(clock.restore).not.toBeNull();
+    clock.restore?.();
+    await settle();
+    expect(hook.result.current.status).toBe('ready');
+    const state = queryClient.get().getQueryState(getGetUserQueryKey(HANDLE));
+    expect(state?.dataUpdatedAt).toBe(loadedAt);
+    expect(requestsTo(PROFILE_PATH)).toEqual([]);
+  });
+
+  it('without an answer the profile loads as before', async () => {
+    stub.use(profileRoutes());
+    const hook = renderHookWithClient(() => useUserProfileViewModel({ handle: HANDLE }));
+    expect(hook.result.current.status).toBe('loading');
+    await settle();
+    expect(requestsTo(PROFILE_PATH)).toHaveLength(1);
+    expect(dataOf(hook.result.current).profile).toEqual(BELL);
+    expect(heroRemovals()).toBe(0);
+  });
+
+  it('an answer for another handle is ignored', async () => {
+    page.answer = userPage({ ...BELL, handle: 'test_cruz' });
+    stub.use(profileRoutes());
+    const hook = renderHookWithClient(() => useUserProfileViewModel({ handle: HANDLE }));
+    expect(hook.result.current.status).toBe('loading');
+    await settle();
+    expect(requestsTo(PROFILE_PATH)).toHaveLength(1);
+    expect(dataOf(hook.result.current).profile.handle).toBe(HANDLE);
+  });
+
+  it('logged out: Follow leads to sign-in, lists are not openable', async () => {
+    setViewerPresence('signedOut');
+    stub.use(profileRoutes());
+    const hook = await mount({ signedIn: false });
+    const data = dataOf(hook.result.current);
+    expect(data.onToggleFollow).not.toBeNull();
+    expect(data.onOpenFollowers).toBeNull();
+    expect(data.onOpenFollowing).toBeNull();
+    expect(data.messageHref).toBeNull();
+    expect(data.followList).toBeNull();
+    act(() => {
+      data.onToggleFollow?.();
+    });
+    expect(routerCalls.at(-1)?.op).toBe('push');
+    const path = routerCalls.at(-1)?.path ?? '';
+    expect(path.startsWith('/sign-in?')).toBe(true);
+    expect(nextOf(path)).toBe(`/u/${HANDLE}`);
+    expect(requestsTo(FOLLOW_PATH, 'POST')).toEqual([]);
+  });
+
+  it('publicPage set without a session on the web, null when signed in and in the phone apps', async () => {
+    stub.use(profileRoutes());
+
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedOut');
+    const web = await mount({ signedIn: false });
+    const publicPage = dataOf(web.result.current).publicPage;
+    expect(publicPage).not.toBeNull();
+    expect(nextOf(publicPage?.signUpHref ?? '')).toBe(`/u/${HANDLE}`);
+    web.unmount();
+
+    setViewerPresence('signedIn');
+    const signedIn = await mount();
+    expect(dataOf(signedIn.result.current).publicPage).toBeNull();
+    signedIn.unmount();
+
+    linksFake.appPromotionSupported = false;
+    setViewerPresence('signedOut');
+    const phone = await mount({ signedIn: false });
+    expect(dataOf(phone.result.current).publicPage).toBeNull();
+  });
+
+  it("a signed-in visitor's hero is removed once on the first ready render", async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    page.answer = userPage(BELL);
+    stub.use(profileRoutes());
+    writeMeToCache(queryClient.get(), fixtureMe());
+    const hook = renderHookWithClient(() => useUserProfileViewModel({ handle: HANDLE }));
+    // The hero stays until the grid's first page makes the screen ready.
+    if (hook.result.current.status !== 'ready') expect(heroRemovals()).toBe(0);
+    await settle();
+    expect(hook.result.current.status).toBe('ready');
+    expect(heroRemovals()).toBe(1);
+    hook.rerender();
+    await settle();
+    expect(heroRemovals()).toBe(1);
+  });
+
+  it('no hero removal from the hook for a visitor with no session', async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedOut');
+    page.answer = userPage(BELL);
+    stub.use(profileRoutes());
+    const hook = await mount({ signedIn: false });
+    expect(dataOf(hook.result.current).publicPage).not.toBeNull();
+    expect(heroRemovals()).toBe(0);
   });
 });
