@@ -1053,6 +1053,36 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-get-app-bar',
+    path: '/dev/gallery?only=get-app-bar',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-nudge',
+    path: '/dev/gallery?only=nudge',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-qr-code',
+    path: '/dev/gallery?only=qr-code',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-qr-popover',
+    path: '/dev/gallery?only=qr-popover',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-store-badges',
+    path: '/dev/gallery?only=store-badges',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-get-app-card',
     path: '/dev/gallery?only=get-app-card',
     auth: 'none',
@@ -2011,6 +2041,36 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-calendar-list-x130',
     path: '/dev/gallery?only=calendar-list&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-get-app-bar-x130',
+    path: '/dev/gallery?only=get-app-bar&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-nudge-x130',
+    path: '/dev/gallery?only=nudge&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-qr-code-x130',
+    path: '/dev/gallery?only=qr-code&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-qr-popover-x130',
+    path: '/dev/gallery?only=qr-popover&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-store-badges-x130',
+    path: '/dev/gallery?only=store-badges&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
