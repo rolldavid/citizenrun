@@ -653,20 +653,35 @@ describe('Missouri statute pass, school', () => {
       stLouis.pay_max_period,
     ]).toEqual(['none', 0, 'year', 0, null, null]);
     for (const key of SEVEN_DIRECTOR_KEYS) {
-      expect(mergedEntry('school-district', key).pay, key).toBeNull();
+      expect(mergedEntry('school-district', key).pay, key).toMatchObject({
+        kind: 'none',
+        amount_cents: 0,
+        period: 'year',
+        source_url: `${RSMO}162.013`,
+        citation: 'RSMo § 162.013',
+      });
     }
     expect(mergedEntry('community-college-district', 'board-of-trustees').pay).toBeNull();
     expect(mergedEntry('special-school-district', 'special-board-of-education').pay).toBeNull();
-    for (const title of [
+    const leesSummit = officeTitled(
+      mergedMetro,
       "Lee's Summit R-VII School District Board of Education",
-      'St Charles Co Cmty College Board of Trustees',
-    ]) {
-      const office = officeTitled(mergedMetro, title);
-      expect(
-        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
-        title,
-      ).toEqual([null, null, null, null]);
-    }
+    );
+    expect([
+      leesSummit.pay_kind,
+      leesSummit.pay_amount_cents,
+      leesSummit.pay_period,
+      leesSummit.pay_annual_cents,
+      leesSummit.pay_max_cents,
+      leesSummit.pay_max_period,
+    ]).toEqual(['none', 0, 'year', 0, null, null]);
+    const stCharlesCc = officeTitled(mergedMetro, 'St Charles Co Cmty College Board of Trustees');
+    expect([
+      stCharlesCc.pay_kind,
+      stCharlesCc.pay_amount_cents,
+      stCharlesCc.pay_max_cents,
+      stCharlesCc.pay_max_period,
+    ]).toEqual([null, null, null, null]);
   });
 
   it('Missouri elects no superintendent, regent or state board', () => {

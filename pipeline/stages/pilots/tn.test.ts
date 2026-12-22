@@ -733,7 +733,7 @@ describe('Tennessee statute pass, merged', () => {
     );
   });
 
-  it("municipal: Bartlett's board levies the tax; Germantown's mayor keeps the unquoted defaults", () => {
+  it("municipal: Bartlett's board levies the tax; Germantown's mayor carries general-law powers", () => {
     const r = capture('municipal');
     // Bartlett Charter art. II, sec. 2(1) with art. III, sec. 8.
     expect(
@@ -741,11 +741,10 @@ describe('Tennessee statute pass, merged', () => {
         ([id]) => id === 'property-tax-levy',
       ),
     ).toEqual(['property-tax-levy', 3, BARTLETT_CHARTER, true]);
-    // Germantown's charter is unread: the mayor type's three defaults, no quote.
+    // Tenn. Code Ann. § 6-3-106: executive and temporary-appointment powers, quoted.
     expect(powers(r, GERMANTOWN, 'Germantown city Mayor')).toEqual([
-      ['public-employee-bargaining', 2, null, false],
-      ['rent-tenant-rules', 3, null, false],
-      ['zoning-land-use', 3, null, false],
+      ['police-jail-budget', 2, RELEASE_76('06'), true],
+      ['public-employee-bargaining', 2, RELEASE_76('06'), true],
     ]);
     // Millington Charter sec. 4.02: aldermen elected on 3 November 2026 take office on 1 January
     // 2027.

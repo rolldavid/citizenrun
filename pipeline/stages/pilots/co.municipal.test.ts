@@ -318,6 +318,10 @@ type PowerRow = [power: string, relevance: number];
 const CRS = 'https://olls.info/crs/';
 const DENVER_CHARTER =
   'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf';
+const DENVER_GOV =
+  'https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works';
+const COLORADO_SPRINGS_GOV =
+  'https://coloradosprings.gov/mayors-office/page/mayor-council-form-government';
 const MERGED = join(repoRoot(), 'data', 'templates', 'co');
 
 const GOVERNING_BODY: readonly PowerRow[] = [
@@ -358,6 +362,14 @@ function expectedPowers(): Record<string, readonly PowerRow[]> {
     'denver-mayor': DENVER_MAYOR,
     'denver-council-district': DENVER_COUNCIL,
     'denver-council-at-large': DENVER_COUNCIL,
+    'denver-auditor': [
+      ['labor-law-enforcement', 3],
+      ['public-fund-investment', 2],
+    ],
+    'colorado-springs-mayor': [
+      ['police-jail-budget', 2],
+      ['public-employee-bargaining', 2],
+    ],
     'statutory-city-mayor': GOVERNING_BODY,
     'statutory-city-clerk': [['election-administration', 2]],
     'statutory-city-treasurer': [['public-fund-investment', 2]],
@@ -455,9 +467,13 @@ describe('Colorado statute pass, municipal', () => {
       for (const p of o.powers) {
         expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
         expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
-        expect(p.source_url.startsWith(CRS) || p.source_url === DENVER_CHARTER, p.source_url).toBe(
-          true,
-        );
+        expect(
+          p.source_url.startsWith(CRS) ||
+            p.source_url === DENVER_CHARTER ||
+            p.source_url === DENVER_GOV ||
+            p.source_url === COLORADO_SPRINGS_GOV,
+          p.source_url,
+        ).toBe(true);
       }
     }
     expect(found).toEqual(expectedPowers());
@@ -525,21 +541,29 @@ describe('Colorado statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Colorado Springs' mayor does not sit on the council and its charter was not read, and a
-    // clerk, treasurer or auditor (`city-officer`) is no core type: each keeps its type's national
-    // defaults (data/relevance-defaults.yaml), with no quote.
-    expect(entry('colorado-springs-mayor').powers).toEqual([]);
-    expect(powerRows(mergedCharter, COLORADO_SPRINGS, 'Colorado Springs city Mayor')).toEqual([
-      ['public-employee-bargaining', 2, null, null],
-      ['rent-tenant-rules', 3, null, null],
-      ['zoning-land-use', 3, null, null],
+    // Colorado Springs' mayor and Denver's auditor carry their published official powers in place
+    // of their types' unquoted national defaults; rent-tenant-rules is not carried.
+    expect(
+      entry('colorado-springs-mayor').powers.map((p) => [p.power, p.relevance, p.source_url]),
+    ).toEqual([
+      ['police-jail-budget', 2, COLORADO_SPRINGS_GOV],
+      ['public-employee-bargaining', 2, COLORADO_SPRINGS_GOV],
     ]);
+    expect(powerRows(mergedCharter, COLORADO_SPRINGS, 'Colorado Springs city Mayor')).toEqual(
+      entryRows('colorado-springs-mayor'),
+    );
     expect(powerRows(mergedStatutory, FORT_LUPTON, 'Fort Lupton city Clerk')).toEqual(
       entryRows('statutory-city-clerk'),
     );
-    expect(powerRows(mergedStatutory, DENVER, 'Denver city Auditor')).toEqual([
-      ['public-fund-investment', 2, null, null],
-    ]);
+    expect(entry('denver-auditor').powers.map((p) => [p.power, p.relevance, p.source_url])).toEqual(
+      [
+        ['labor-law-enforcement', 3, DENVER_GOV],
+        ['public-fund-investment', 2, DENVER_GOV],
+      ],
+    );
+    expect(powerRows(mergedStatutory, DENVER, 'Denver city Auditor')).toEqual(
+      entryRows('denver-auditor'),
+    );
   });
 
   it('terms start as the law says', () => {

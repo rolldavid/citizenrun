@@ -992,14 +992,13 @@ describe('Arizona statute pass, merged', () => {
       ['public-hospital-governance', 3, ARS('48/01907')],
     ]);
     expect(payOf(sd, CENTRAL_YAVAPAI_HOSPITAL, hospital)).toEqual(['none', 0, 'year', null]);
-    // A.R.S. 48-5541(5) and 48-5565(A); 48-5505(3) allows a meeting per diem up to a ceiling, so
-    // no pay figure and no maximum on the office.
+    // A.R.S. 48-5541(5) and 48-5565(A); 48-5505: the directors serve without compensation.
     const health = 'Maricopa County Special Health Care District Board of Directors';
     expect(sourcesOf(sd, MARICOPA_HEALTH, health)).toEqual([
       ['property-tax-levy', 2, ARS('48/05565')],
       ['public-hospital-governance', 3, ARS('48/05541')],
     ]);
-    expect(payOf(sd, MARICOPA_HEALTH, health)).toEqual([null, null, null, null]);
+    expect(payOf(sd, MARICOPA_HEALTH, health)).toEqual(['none', 0, 'year', null]);
     // A placeholder office takes no powers.
     expect(powersOf(sd, DAISY_MOUNTAIN_FIRE, 'Daisy Mountain Fire District')).toEqual([]);
   });

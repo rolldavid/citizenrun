@@ -712,7 +712,7 @@ describe('Georgia statute pass, merged', () => {
     ]);
   });
 
-  it("special districts: a supervisor's powers wait on the Commission, and the pay is not known", () => {
+  it("special districts: a supervisor's powers wait on the Commission, and the office is unpaid", () => {
     const title = 'Altamaha Soil and Water Conservation District Supervisor, Appling County';
     // O.C.G.A. §§ 2-6-32(a) and 2-6-33(8), each with the Commission's approval: 2.
     expect(powersOf(capture('special-districts'), ALTAMAHA, title)).toEqual([
@@ -729,12 +729,13 @@ describe('Georgia statute pass, merged', () => {
         TITLES_1_TO_3,
       ],
     ]);
-    // The wave's "unpaid" against § 2-6-31(e)'s per diem: a conflict, so no pay is written.
+    // Georgia Soil and Water Conservation Commission Election FAQ Sheet (under O.C.G.A.
+    // § 2-6-31): district supervisors are unpaid state officials.
     const office = officeByTitle(capture('special-districts'), ALTAMAHA, title);
     expect([office.pay_kind, office.pay_amount_cents, office.pay_annual_cents]).toEqual([
-      null,
-      null,
-      null,
+      'none',
+      0,
+      0,
     ]);
   });
 

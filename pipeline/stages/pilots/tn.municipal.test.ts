@@ -340,16 +340,23 @@ describe('Tennessee statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Germantown's charter was not read: its mayor keeps the national defaults, unquoted.
-    expect(entry('germantown-mayor')?.powers).toEqual([]);
-    expect(powerRows(GERMANTOWN, 'mayor')).toEqual([
-      { power: 'public-employee-bargaining', relevance: 2, source_url: null, quote: null },
-      { power: 'rent-tenant-rules', relevance: 3, source_url: null, quote: null },
-      { power: 'zoning-land-use', relevance: 3, source_url: null, quote: null },
+    // Germantown's mayor carries general-law executive and temporary-appointment powers under
+    // Tenn. Code Ann. § 6-3-106, replacing the unquoted mayor defaults.
+    const title06 =
+      'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html';
+    expect(
+      entry('germantown-mayor')?.powers.map((p) => [p.power, p.relevance, p.source_url]),
+    ).toEqual([
+      ['police-jail-budget', 2, title06],
+      ['public-employee-bargaining', 2, title06],
     ]);
-    // The governing body each charter sizes for itself stays a placeholder with no powers at all
-    // (PIPE-expand step 2), and its entry gains none.
-    expect(entry('municipal-governing-body')?.powers).toEqual([]);
+    expect(powerRows(GERMANTOWN, 'mayor')).toEqual(quoted('germantown-mayor'));
+    // The governing body placeholder entry records general-law zoning and property-tax powers,
+    // while Memphis's expanded placeholder office emits no power rows.
+    expect(entry('municipal-governing-body')?.powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['zoning-land-use', 3],
+      ['property-tax-levy', 3],
+    ]);
     expect(powerRows(MEMPHIS, 'city-council')).toEqual([]);
   });
 
