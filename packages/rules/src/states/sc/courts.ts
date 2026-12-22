@@ -53,6 +53,7 @@ const NOMINATIONS = `${CODE}/t07c011`;
 const ELECTIONS = `${CODE}/t07c013`;
 const CANVASS = `${CODE}/t07c017.php`;
 const PROBATE_COURTS = `${CODE}/t14c023.php`;
+const SEC_CANDIDATES = 'https://scvotes.gov/candidates/';
 
 function cite(
   citation: string,
@@ -63,6 +64,13 @@ function cite(
 ): Citation {
   return { citation, sourceUrl, quote, validFrom, validTo };
 }
+
+const PETITION_NO_FEE = cite(
+  'South Carolina Election Commission, Candidates',
+  SEC_CANDIDATES,
+  'Generally, there are no filing fees for petition candidates. However, it is possible for a local jurisdiction, such as a municipality, to require a filing fee in addition to a petition.',
+  FIRST_SERVED_DATE,
+);
 
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
@@ -327,6 +335,7 @@ function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackO
       { kind: 'percent_of_annual_pay', percent: PROBATE_TERM_YEARS, minimumCents: 10_000 },
       fee,
     ),
+    signatures: computed({ kind: 'none' }, period),
     whereToFile: computed(COUNTY_BOARD, PRIMARY_WHERE),
   };
 }
@@ -338,6 +347,7 @@ function petitionTrack(contest: ContestRef): TrackOut {
     ...emptyTrack('independent', due),
     closesTime: computed(NOON, PETITION_DUE),
     petitionDue: due,
+    fee: computed({ kind: 'none' }, PETITION_NO_FEE),
     signatures: computed({ kind: 'percent_of_registered', percent: 5 }, PETITION_SIGNATURES),
     whereToFile: computed(COUNTY_BOARD, PETITION_WHERE),
     withdrawalDeadline: computed(addDays(contest.date, -30), WITHDRAWAL),

@@ -234,6 +234,7 @@ describe('UT statewide part', () => {
       // 65 days is Sunday 3 September, so Friday 1 September.
       const t = only(house, general('2028-11-07'), 'write_in');
       expect([t.closesOn.value, t.closesTime?.value]).toEqual(['2028-09-01', '17:00']);
+      expect(t.signatures?.value).toEqual({ kind: 'none' });
       // 2022: 4 September (Sunday) moved past Labor Day to 6 September by the 2019 text.
       expect(only(house, general('2022-11-08'), 'write_in').closesOn.value).toBe('2022-09-06');
     });

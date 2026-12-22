@@ -352,6 +352,7 @@ function retentionTrack(general: IsoDate): TrackOut {
   const due = nthWeekdayOfMonth(yearOf(general), 8, TUESDAY, 1);
   return {
     ...emptyTrack('incumbent', { value: due, citation: RETENTION_REQUEST }),
+    signatures: { value: { kind: 'none' }, citation: RETENTION_REQUEST },
     whereToFile: { value: SECRETARY_OF_STATE, citation: RETENTION_REQUEST },
   };
 }

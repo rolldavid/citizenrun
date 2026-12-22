@@ -583,7 +583,7 @@ function declarationTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
     fee: associate
       ? computed({ kind: 'fixed', cents: FEE_COUNTY_CENTS }, COUNTY_FEE)
       : computed({ kind: 'fixed', cents: FEE_CIRCUIT_CENTS }, CIRCUIT_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, closes),
     alternatives: [OTHER_WAIVER],
     whereToFile: associate
       ? computed('the county election authority', WHERE_ASSOCIATE)
@@ -627,7 +627,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the proper election authority', WRITE_IN),
     withdrawalDeadline: null,

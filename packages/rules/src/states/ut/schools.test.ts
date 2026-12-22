@@ -393,6 +393,10 @@ describe('UT school and education rules', () => {
     expect(dates(localGeneral).map((t) => [t.track, t.closesOn])).toEqual([
       ['write_in', '2026-08-28'],
     ]);
+    expect(localGeneral[0]?.fee?.value).toEqual({ kind: 'fixed', cents: 5000 });
+    expect(localGeneral[0]?.fee?.citation.citation).toBe(
+      'Utah Code 20A-9-601(4)(a), 20A-9-201(8)(a)(i)',
+    );
     expect(localGeneral[0]?.signatures?.value).toEqual({ kind: 'none' });
     expect(localGeneral[0]?.whereToFile?.value).toBe('the county clerk');
     expect(localGeneral[0]?.whereToFile?.citation.citation).toBe('Utah Code 20A-9-101(6)(c)');

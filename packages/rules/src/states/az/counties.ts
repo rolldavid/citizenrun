@@ -415,7 +415,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, citation),
     alternatives: [],
     whereToFile: computed(COUNTY_ELECTIONS_OFFICER, WRITE_IN_MANNER),
     withdrawalDeadline: null,

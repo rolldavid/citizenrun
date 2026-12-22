@@ -260,7 +260,8 @@ describe('South Carolina counties family rules', () => {
       minimumCents: 10_000,
     });
     expect(track.fee?.citation.citation).toBe('S.C. Code § 7-13-40');
-    expect([track.signatures, track.withdrawalDeadline]).toEqual([null, null]);
+    expect(track.signatures?.value).toEqual({ kind: 'none' });
+    expect(track.withdrawalDeadline).toBeNull();
     // A solicitor files with the State Election Commission.
     const solicitor = trackOf(
       SOLICITOR_13,
@@ -285,6 +286,8 @@ describe('South Carolina counties family rules', () => {
       track.withdrawalDeadline?.value,
     ]).toEqual(['2026-07-15', '2026-07-15', '12:00', null, '2026-10-04']);
     expect(track.closesOn.citation.citation).toBe('S.C. Code § 7-13-351');
+    expect(track.fee?.value).toEqual({ kind: 'none' });
+    expect(track.fee?.citation.sourceUrl).toBe('https://scvotes.gov/candidates/');
     expect(track.whereToFile?.citation.citation).toBe('S.C. Code § 7-11-70');
     expect(track.withdrawalDeadline?.citation.citation).toBe('S.C. Code § 7-13-390');
     // Worked by hand from 7-13-351: Saturday, July 15, 2028 moves to Monday, July 17, and

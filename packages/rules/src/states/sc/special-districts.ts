@@ -64,6 +64,11 @@ const WITHDRAWAL = cite(
   'S.C. Code § 7-13-390',
   'After the proper officer, board of voter registration and elections or other authority has been notified of the nomination, as hereinbefore specified, of any candidate for office, he shall not withdraw such nomination unless upon the written request of the candidate so nominated made at least thirty days before the day of election.',
 );
+const PETITION_NO_FEE = cite(
+  'https://scvotes.gov/candidates/',
+  'South Carolina Election Commission, Candidates',
+  'Generally, there are no filing fees for petition candidates. However, it is possible for a local jurisdiction, such as a municipality, to require a filing fee in addition to a petition.',
+);
 
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
@@ -115,7 +120,7 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
       closesTime: computed('12:00', PETITION_DUE),
       petitionOpens: null,
       petitionDue: due,
-      fee: null,
+      fee: computed({ kind: 'none' }, PETITION_NO_FEE),
       // One hundred signatures or one percent of the district's registered electors, whichever is
       // lesser: no signature rule expresses the lesser of the two, so the count is not given.
       signatures: null,
