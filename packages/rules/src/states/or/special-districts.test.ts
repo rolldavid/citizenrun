@@ -168,9 +168,9 @@ describe('OR special-district rules', () => {
     expect(weekdayOf('2025-03-20')).toBe(THURSDAY);
     expect(track?.opensOn?.value).toBe('2025-02-08');
     expect(weekdayOf('2025-02-08')).toBe(SATURDAY);
-    expect(track?.closesTime).toBeNull();
+    expect(track?.closesTime?.value).toBe('17:00');
     expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 1000 });
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.withdrawalDeadline?.value).toBe('2025-03-20');
     expect(track?.closesOn.citation.citation).toBe('ORS 255.235(2)(a)');
   });

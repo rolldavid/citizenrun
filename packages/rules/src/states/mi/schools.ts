@@ -309,7 +309,7 @@ function boardPetition(office: OfficeRef, election: IsoDate, holidays: StateHoli
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, BOARD_FEE),
     alternatives:
       petition === null ? [] : [{ kind: 'petition_in_lieu_of_fee', signatures: petition }],
     whereToFile: BOARD_WHERE,

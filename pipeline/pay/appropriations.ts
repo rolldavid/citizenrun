@@ -9,6 +9,7 @@ import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { isWestVirginiaCourt, westVirginiaSalary } from './west-virginia-salary.ts';
 import { vermontPayInForce } from './vermont-salary.ts';
 import { WA_ADJUSTMENT, servicePeriod } from './washington-service.ts';
+import { MI_SBE_FY27 } from './michigan-service.ts';
 import { nhCredit, nhSurveys, NH_CURRENT, NH_NEXT } from './new-hampshire-county.ts';
 import { riIssues, riRate } from './rhode-island.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
@@ -226,6 +227,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [KY_CLERKS_FY27, { from: '2026-07-01', through: '2027-06-30' }],
   // Michigan House Fiscal Agency, November 2026 Fiscal Snapshot.
   [MI_SALARY_ISSUE, { from: '2026-10-01', through: '2027-09-30' }],
+  // Michigan Public Act 21 of 2026, Article 3, § 351 (FY 2026-27 Department of Education appropriations).
+  [MI_SBE_FY27, { from: '2026-10-01', through: '2027-09-30' }],
   // The Michigan Manual states a rate for the 2025–2026 session only.
   [
     'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',

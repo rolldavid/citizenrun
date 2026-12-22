@@ -47,10 +47,11 @@ import {
 import type {
   CompiledVotesModels,
   EaseInputRow,
+  EaseWeights,
   OfficeScores,
   TurnoutClass,
 } from '@citizenrun/shared';
-import { FakeClock } from '@citizenrun/shared/testing';
+import { FakeClock, LAUNCH_EASE_WEIGHTS } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCivicLock } from '../../lib/civic-lock.ts';
@@ -432,14 +433,15 @@ describe('J-score.offices', () => {
     expect(withoutTime(stored)).toEqual(
       asStored(scoreOffice(entry.input, EASE_WEIGHTS, clock.now())),
     );
+    const launch = scoreOffice(entry.input, LAUNCH_EASE_WEIGHTS, clock.now());
 
-    expect(stored.ease).toBe(46);
+    expect(launch.ease).toBe(46);
     expect(stored.ease_confidence).toBe('high');
     expect(stored.votes_to_win).toBe(4_523);
     expect(stored.votes_estimated).toBe(false);
     expect(stored.effort?.hours).toBe(1_151);
     expect(stored.effort?.dollars).toBe(692_760);
-    expect(stored.rank_base).toBeCloseTo(0.345, 12);
+    expect(launch.rankBase).toBeCloseTo(0.345, 12);
     expect(stored.decided_in).toBe('general');
     expect(stored.entrenched).toBe(false);
     expect(stored.next_election_id).toBe(electionIds[0]);
@@ -725,7 +727,8 @@ describe('J-score.offices', () => {
     await runJob(scoreOffices, NIGHTLY, { clock });
     const stored = await storedScores(scored.officeId);
     const twinStored = await storedScores(twin.officeId);
-    expect(stored.ease).toBe(46);
+    expect(stored.ease).toBe((await expectedScores(scored.officeId, clock)).ease);
+    expect((await launchScores(scored.officeId, clock)).ease).toBe(46);
     expect({ ...withoutTime(stored), next_election_id: null }).toEqual({
       ...withoutTime(twinStored),
       next_election_id: null,
@@ -767,7 +770,8 @@ describe('J-score.offices', () => {
       changed_at: '2026-06-01T00:00:00',
     });
     await runJob(scoreOffices, NIGHTLY, { clock });
-    expect((await storedScores(officeId)).ease).toBe(46);
+    expect((await storedScores(officeId)).ease).toBe((await expectedScores(officeId, clock)).ease);
+    expect((await launchScores(officeId, clock)).ease).toBe(46);
     expect(await read()).toEqual({
       search: "'fixture':1 'words':2",
       changed_at: '2026-06-01T00:00:00',
@@ -907,7 +911,8 @@ describe('J-score.offices', () => {
       expect.objectContaining({ offices: 5, updated: 5, snapshots: 0, batches: 3 }),
     ]);
     for (const id of ids) {
-      expect((await storedScores(id)).ease, id).toBe(46);
+      expect((await storedScores(id)).ease, id).toBe((await expectedScores(id, clock)).ease);
+      expect((await launchScores(id, clock)).ease, id).toBe(46);
     }
   });
 
@@ -1138,10 +1143,11 @@ function olderOf(cashAsOf: string, checkedAt: string): string {
   return Date.parse(cash) <= Date.parse(checkedAt) ? cash : checkedAt;
 }
 
-/** The scores scoreOffice gives for the office's batch input now. */
-async function expectedScores(
+/** The scores scoreOffice gives for the office's batch input now, with the given weights and votes models. */
+async function scoresWith(
   officeId: string,
   clock: FakeClock,
+  weights: EaseWeights,
   votesModels: CompiledVotesModels | null = null,
 ): Promise<OfficeScores> {
   const batch = await getTestDb().transaction((tx) =>
@@ -1151,7 +1157,30 @@ async function expectedScores(
   if (entry === undefined) {
     throw new Error('The batch holds no input for the office.');
   }
-  return scoreOffice(entry.input, EASE_WEIGHTS, clock.now());
+  return scoreOffice(entry.input, weights, clock.now());
+}
+
+/** The scores the job stores: those of the published weights. */
+async function expectedScores(
+  officeId: string,
+  clock: FakeClock,
+  votesModels: CompiledVotesModels | null = null,
+): Promise<OfficeScores> {
+  return scoresWith(officeId, clock, EASE_WEIGHTS, votesModels);
+}
+
+/** The scores under the launch weights, the weights the hand-worked values are worked with. */
+async function launchScores(officeId: string, clock: FakeClock): Promise<OfficeScores> {
+  return scoresWith(officeId, clock, LAUNCH_EASE_WEIGHTS);
+}
+
+/** One Ease input row of computed scores. */
+function inputRow(scores: OfficeScores, key: string): EaseInputRow {
+  const found = scores.easeInputs?.find((input) => input.key === key);
+  if (found === undefined) {
+    throw new Error(`No ${key} row.`);
+  }
+  return found;
 }
 
 describe('J-score.offices on every field', () => {
@@ -1416,11 +1445,17 @@ describe('J-score.offices on every field', () => {
     const unscored = await insertScoredOffice(db, {});
     await runJob(scoreOffices, NIGHTLY, { clock });
     const stored = await storedScores(officeId);
-    expect(stored.rank_base).toBeCloseTo(0.345, 12);
+    expect(withoutTime(stored)).toEqual(asStored(await expectedScores(officeId, clock)));
+    const launch = await launchScores(officeId, clock);
+    expect(launch.rankBase).toBeCloseTo(0.345, 12);
     const factor = payFactor({ cents: 17_400_000, basis: 'annual' });
     expect(stored.pay_factor).toBeCloseTo(factor, 12);
     expect(stored.confidence_factor).toBe(CONFIDENCE_FACTOR.record_activity);
-    expect(stored.overall_base).toBeCloseTo(0.345 * factor * CONFIDENCE_FACTOR.record_activity, 12);
+    expect(launch.overallBase).toBeCloseTo(0.345 * factor * CONFIDENCE_FACTOR.record_activity, 12);
+    expect(stored.overall_base).toBeCloseTo(
+      (stored.rank_base ?? Number.NaN) * factor * CONFIDENCE_FACTOR.record_activity,
+      12,
+    );
     // With no rank_base there is no overall_base; pay and relevance are still stored.
     expect(await storedScores(unscored.officeId)).toMatchObject({
       rank_base: null,
@@ -1449,7 +1484,8 @@ describe('J-score.offices on every field', () => {
     });
     await runJob(scoreOffices, NIGHTLY, { clock });
     const before = withoutTime(await storedScores(officeId));
-    expect(before.ease).toBe(46);
+    expect(before.ease).toBe((await expectedScores(officeId, clock)).ease);
+    expect((await launchScores(officeId, clock)).ease).toBe(46);
     await db.execute(
       sql`update member_votes set option = 'no'
           where roll_call_id = ${vote.rollCallId}::uuid and person_id = ${holder.id}::uuid`,
@@ -1479,7 +1515,9 @@ describe('J-score.offices on every field', () => {
       checked_at: olderOf(days.daysAgo(46), CHECKED_AT),
     });
     expect(cash.note).toBeUndefined();
-    expect(cash.contribution).toBeCloseTo(-0.075, 12);
+    expect(
+      inputRow(await launchScores(officeId, clock), 'cash_advantage').contribution,
+    ).toBeCloseTo(-0.075, 12);
     expect(withoutTime(stored)).toEqual(asStored(await expectedScores(officeId, clock)));
   });
 
@@ -1501,7 +1539,9 @@ describe('J-score.offices on every field', () => {
     await runJob(scoreOffices, NIGHTLY, { clock });
     const cash = row(await storedScores(officeId), 'cash_advantage');
     expect(cash).toMatchObject({ value: 2_500, known: true, note: 'benchmark_national' });
-    expect(cash.contribution).toBeCloseTo(-0.0375, 12);
+    expect(
+      inputRow(await launchScores(officeId, clock), 'cash_advantage').contribution,
+    ).toBeCloseTo(-0.0375, 12);
   });
 
   it('funding_on off leaves cash_advantage unknown', async () => {
@@ -1580,8 +1620,10 @@ describe('J-score.offices on every field', () => {
       const cash = row(await storedScores(id), 'cash_advantage');
       expect(cash.value, id).toBe(each.rBp);
       expect(cash.known, id).toBe(true);
-      expect(cash.contribution, id).toBeCloseTo(each.contribution, 12);
+      const launch = inputRow(await launchScores(id, clock), 'cash_advantage');
+      expect(launch.contribution, id).toBeCloseTo(each.contribution, 12);
       expect(Object.is(cash.contribution, -0), id).toBe(false);
+      expect(Object.is(launch.contribution, -0), id).toBe(false);
     }
   });
 });

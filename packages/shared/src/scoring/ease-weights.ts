@@ -1,10 +1,13 @@
 import { z } from 'zod';
 import easeWeightsFile from './ease-weights.json' with { type: 'json' };
 
+/** A launch version, or a published calibration named after its model version (L-ease-calibration). */
+export const EASE_WEIGHTS_VERSION_PATTERN = /^(launch-[0-9]+|calibrated-[0-9]{8}-[0-9a-f]{7})$/;
+
 /** The shape of the Ease weights file (L-scoring-constants); run in tests, never at module load. */
 export const EaseWeightsSchema = z
   .object({
-    version: z.string().regex(/^launch-[0-9]+$/),
+    version: z.string().regex(EASE_WEIGHTS_VERSION_PATTERN),
     intercept: z.number(),
     weights: z
       .object({

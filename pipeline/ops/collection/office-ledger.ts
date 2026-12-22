@@ -202,6 +202,10 @@ const OFFICIAL_PAGE_FIELDS: ReadonlySet<string> = new Set([
 export type LedgerBuildOptions = {
   /** Bounded parser-recovery probe allowance per method for this state. */
   readonly recoveryProbes?: ReadonlyMap<string, number>;
+  /** Methods actively in demotion cooldown for this state; shifted behind healthier alternatives. */
+  readonly coolingDownMethods?: ReadonlySet<string>;
+  /** Unit keys experiencing chronic consecutive zero-yield; suppressed from steady-state priority boosts. */
+  readonly chronicZeroYieldUnits?: ReadonlySet<string>;
 };
 
 export function buildLedger(
@@ -306,6 +310,7 @@ export function buildLedger(
           : flat >= 2
             ? rotateMethods(spec.methods, flat)
             : spec.methods;
+      let probeSelected = false;
       if (!priority && missing && !lost && opts.recoveryProbes && opts.recoveryProbes.size > 0) {
         const probeCandidate = spec.methods.find((m) => {
           const allowance = opts.recoveryProbes?.get(m) ?? 0;
@@ -314,12 +319,24 @@ export function buildLedger(
           return (used?.has(unit) ?? false) || (used?.size ?? 0) < allowance;
         });
         if (probeCandidate !== undefined) {
+          probeSelected = true;
           const used = probeUnitsByMethod.get(probeCandidate) ?? new Set<string>();
           used.add(unit);
           probeUnitsByMethod.set(probeCandidate, used);
           if (methods[0] !== probeCandidate) {
             methods = [probeCandidate, ...methods.filter((m) => m !== probeCandidate)];
           }
+        }
+      }
+      if (
+        !priority &&
+        !probeSelected &&
+        opts.coolingDownMethods &&
+        opts.coolingDownMethods.size > 0
+      ) {
+        const active = methods.filter((m) => !opts.coolingDownMethods?.has(m));
+        if (active.length > 0 && active.length < methods.length) {
+          methods = [...active, ...methods.filter((m) => opts.coolingDownMethods?.has(m))];
         }
       }
       let conflicts = 0,
@@ -371,10 +388,12 @@ export function buildLedger(
         const checkOn = change?.due ?? stagger(start, office, field, days);
         countRefresh(refresh, day, checkOn, verified !== undefined);
         routes.note(row, field, primaryMethod, checkOn, i === undefined, missing, lost);
+        const isCooledUnit = opts.chronicZeroYieldUnits?.has(unit) ?? false;
         const isUntriedOfficial =
           checkOn <= day &&
           missing &&
           !lost &&
+          !isCooledUnit &&
           !triedPrimary &&
           old?.clock?.verified === undefined &&
           primaryLane !== 'source-review' &&
@@ -419,19 +438,23 @@ export function buildLedger(
       }
       program.push(id);
       if (missing && (field === 'sourcedRoster' || field === 'contact' || field === 'bodyPage')) {
+        const isCooledUnit = opts.chronicZeroYieldUnits?.has(unit) ?? false;
         const preferred = primaryMethod === 'body-page' || primaryMethod === 'roster-page';
         const untriedOfficialBoost =
           !lost &&
+          !isCooledUnit &&
           !triedPrimary &&
           hasOfficialPage &&
           (prior === undefined || flat === 0 || newlyPaged);
         const value = lost
           ? 3
-          : preferred && flat >= 2
-            ? 2
-            : (preferred && eligible) || untriedOfficialBoost
-              ? 1
-              : 0;
+          : isCooledUnit
+            ? 0
+            : preferred && flat >= 2
+              ? 2
+              : (preferred && eligible) || untriedOfficialBoost
+                ? 1
+                : 0;
         if (value > 0) scores.set(unit, Math.max(value, scores.get(unit) ?? 0));
       }
     }

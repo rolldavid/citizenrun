@@ -611,10 +611,20 @@ describe('Oklahoma statute pass, county', () => {
     const rule = mergedEntry('county-treasurer').term_start?.value;
     expect(rule === undefined ? null : termStartDate(rule, 2026)).toBe('2027-07-05');
     expect(rule === undefined ? null : termStartDate(rule, 2022)).toBe('2023-07-03');
+    // 19 O.S. § 215.20: each district attorney's term begins on the first Monday in January after
+    // the election, confirmed in the State Election Board's Terms of Office table.
+    const daStart = mergedEntry('district-attorney-district-7').term_start;
+    expect(daStart).toEqual({
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      source_url:
+        'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf',
+      quote: 'District Attorney (27) 4 2026 1st Monday in January January 4, 2027 (e)',
+      citation: '19 O.S. § 215.20 (State Election Board, 2024 Terms of Office)',
+    });
+    expect(daStart === null ? null : termStartDate(daStart.value, 2026)).toBe('2027-01-04');
+    expect(daStart === null ? null : termStartDate(daStart.value, 2022)).toBe('2023-01-02');
     // Every other county officer begins "on the first business day in January following" the
-    // election (§ 131(A), (B), (C)), which neither a fixed day nor a weekday of the month states,
-    // and the district attorney's term start (§ 215.20) is printed across a page break of the
-    // title: none is written.
+    // election (§ 131(A), (B), (C)), which neither a fixed day nor a weekday of the month states.
     for (const key of [
       'county-commissioner-district-1',
       'county-commissioner-district-2',
@@ -623,7 +633,6 @@ describe('Oklahoma statute pass, county', () => {
       'county-clerk',
       'court-clerk',
       'county-assessor',
-      'district-attorney-district-7',
     ]) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }

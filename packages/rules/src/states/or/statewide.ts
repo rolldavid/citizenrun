@@ -322,7 +322,7 @@ function declaration(ctx: FilingContext, track: TrackKind, incumbent: boolean): 
     petitionOpens: null,
     petitionDue: null,
     fee: FEES.get(ctx.office.officeTypeId) ?? null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, FEES.get(ctx.office.officeTypeId)?.citation ?? closing),
     alternatives: [],
     whereToFile: computed('the Secretary of State', WITH_SECRETARY),
     withdrawalDeadline: computed(

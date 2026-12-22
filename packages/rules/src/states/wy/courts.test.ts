@@ -242,7 +242,7 @@ describe('Wyoming courts part', () => {
     const [track] = tracks;
     // No fee, signature, petition, place or withdrawal day is set by any section read.
     expect(track?.fee).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();
     expect(track?.whereToFile).toBeNull();
     expect(track?.withdrawalDeadline).toBeNull();

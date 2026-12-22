@@ -448,7 +448,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     // with it: KRS 118.255(1) sets fifty dollars at the Secretary of State and KRS 64.012 another
     // at the county clerk.
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, text.opens),
     alternatives: [],
     whereToFile: null,
     withdrawalDeadline: null,

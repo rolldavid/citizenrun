@@ -364,5 +364,15 @@ describe('source channels in office ledgers', () => {
     });
     expect(read(withProbe.book, 'sourcedRoster', 0)?.methods[0]).toBe('roster-page');
     expect(read(withProbe.book, 'sourcedRoster', 1)?.methods[0]).toBe('body-page');
+
+    // Actively cooling-down methods shift behind healthy alternatives, and chronic zero-yield units lose steady-state boosts.
+    const cooled = buildLedger(first, data(paged), null, undefined, {
+      coolingDownMethods: new Set(['roster-page']),
+      chronicZeroYieldUnits: new Set([office.unit]),
+    });
+    LedgerSchema.parse(cooled.book);
+    expect(read(cooled.book, 'sourcedRoster')?.methods).toEqual(['body-page', 'roster-page']);
+    expect(cooled.scores.get(office.unit)).toBeUndefined();
+    expect(cooled.untriedByRoute.size).toBe(0);
   });
 });
