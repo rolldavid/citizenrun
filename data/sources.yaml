@@ -42158,3 +42158,279 @@
   notes: 'Verified 2026-12-22: robots.txt on www.stpete.org returned 404 (every path allowed). Reads all 8 sitting Council Members (Districts 1-8) from the district navigation list; zero contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-boe-central-committees-batch5
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Central Committee Reports (Belmont, Logan, Madison, Ross, Tuscarawas, Warren, Wayne)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public government records of sitting county central committee members (Ohio R.C. § 3517.03) published by Ohio county boards of elections on lookup.boe.ohio.gov. No terms of use page found in the 2026-12-22 review. Reads only precinct, party, member name, and term dates; drops all contact fields at parse.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/belmont/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/logan/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/madison/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/ross/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/wayne/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Each listed county has all-actual 2020 Census TIGER VTDs and publishes live current Central Committee Members (category 21, or category 19 for Wayne Democratic Central Committee) with reviewed precinct crosswalks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-bexar-republican-precinct-chairs
+  kind: crawl_host
+  name: 'County Precinct Chairs - Republican Party of Bexar County'
+  publisher: 'Republican Party of Bexar County'
+  url: https://bexargop.org/our-county-party/county-precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party roster of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published in the 2026-12-22 review. Reads only Precinct and Precinct Chair columns; omits email and map links.'
+  licence_spdx: null
+  attribution: 'Republican Party of Bexar County'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [bexargop.org]
+  robots_decisions:
+    - {
+        url: 'https://bexargop.org/our-county-party/county-precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with User-Agent * allow /. Reads four HTML commissioner-precinct tables and drops all email and map columns at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-brazos-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Republican Party of Brazos County'
+  publisher: 'Republican Party of Brazos County'
+  url: https://brazosgop.org/PrecinctChairs
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party roster of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use restriction found; brazosgop.org robots.txt explicitly welcomes automated readers. Reads only precinct_number, chair_name, and status from the backing public sheet.'
+  licence_spdx: null
+  attribution: 'Republican Party of Brazos County'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [brazosgop.org, docs.google.com]
+  robots_decisions:
+    - {
+        url: 'https://brazosgop.org/PrecinctChairs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://docs.google.com/spreadsheets/d/18pQw3XXsdMmEA87hQ4gvNwlsX65HVI_9zl9bD0Zuo2M/gviz/tq?sheet=PrecinctChairs&tq=select%20A%2CB%2CE&tqx=out:csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on brazosgop.org answered 200 with Allow /. Queries only columns A, B, and E (precinct_number, chair_name, status) so contact columns are never requested.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-smith-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs – Smith County Republican Party'
+  publisher: 'Smith County Republican Party'
+  url: https://smithcountytxgop.com/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published in the 2026-12-22 review. Reads only Name and 2026 Election Precinct number; drops City, Email, county officers, and Vacant rows.'
+  licence_spdx: null
+  attribution: 'Smith County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [smithcountytxgop.com]
+  robots_decisions:
+    - {
+        url: 'https://smithcountytxgop.com/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only wp-admin and wpforms uploads. Reads only Name and 2026 Election Precinct columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-ellis-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precincts - Ellis County GOP'
+  publisher: 'Ellis County Republican Party'
+  url: https://elliscountygop.org/precincts
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published in the 2026-12-22 review. Reads only precinct number and chair name before the contact delimiter; drops emails, vice chairs, and vacant entries.'
+  licence_spdx: null
+  attribution: 'Ellis County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [elliscountygop.org]
+  robots_decisions:
+    - {
+        url: 'https://elliscountygop.org/precincts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only /404. Extracts precinct codes and chair names while stripping all contact text and vice chair lines.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-randall-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs – Randall County GOP'
+  publisher: 'Randall County Republican Party'
+  url: https://randallcountygop.com/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published in the 2026-12-22 review. Reads only precinct number and chair name from directory cards; skips Currently Open entries.'
+  licence_spdx: null
+  attribution: 'Randall County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [randallcountygop.com]
+  robots_decisions:
+    - {
+        url: 'https://randallcountygop.com/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and allows /precinct-chairs/. Requires exact agreement between card link precinct number and card heading; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-kendall-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs — Kendall County Republican Party'
+  publisher: 'Kendall County Republican Party'
+  url: https://www.kcrptx.com/precinct-chairs
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published in the 2026-12-22 review. Reads only chair name and Precinct number; ignores email paragraphs and VACANT entries.'
+  licence_spdx: null
+  attribution: 'Kendall County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.kcrptx.com]
+  robots_decisions:
+    - {
+        url: 'https://www.kcrptx.com/precinct-chairs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and User-agent * allows /precinct-chairs. Reads only title and first description paragraph; drops email lines at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-macon-democratic-committeepersons
+  kind: crawl_host
+  name: 'Committeepersons – Macon County Democratic Central Committee'
+  publisher: 'Macon County Democratic Central Committee'
+  url: https://maconcountydemocrats.com/about/committeepersons/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party roster of sitting Democratic precinct committeepersons (10 ILCS 5/7-8). No terms of use page published in the 2026-12-22 review. Page lists only precinct titles and member names with zero personal contact data.'
+  licence_spdx: null
+  attribution: 'Macon County Democratic Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [maconcountydemocrats.com]
+  robots_decisions:
+    - {
+        url: 'https://maconcountydemocrats.com/about/committeepersons/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and allows /about/committeepersons/. Maps all reviewed Macon County (17115) 2020 VTDs and skips Vacant cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-winnebago-republican-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons – Winnebago County GOP'
+  publisher: 'Winnebago County Republican Central Committee'
+  url: https://winnebagogop.com/precinct-committeepersons/
+  terms_url: https://winnebagogop.com/terms-of-use/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party roster of sitting Republican precinct committeepersons (10 ILCS 5/7-8). Terms of use explicitly permit sharing public content for noncommercial civic use with credit. Table contains only precinct names and sitting member names with zero contact data.'
+  licence_spdx: null
+  attribution: 'Winnebago County Republican Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [winnebagogop.com]
+  robots_decisions:
+    - {
+        url: 'https://winnebagogop.com/precinct-committeepersons/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and allows /precinct-committeepersons/. Reads only the county township precinct table matching 1-to-1 with reviewed 2020 VTDs in Winnebago County (17201) and omits the City of Rockford ward table.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

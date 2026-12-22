@@ -450,6 +450,14 @@ import {
   readOhioCommittee,
 } from '../sources/state-local-rosters/oh-committee.ts';
 import {
+  ohioBatch5District,
+  ohioBatch5Source,
+  ohioBatch5Sources,
+  ohioBatch5Title,
+  ohioBatch5Unit,
+  readOhioBatch5,
+} from '../sources/state-local-rosters/oh-committee-batch5.ts';
+import {
   SANGAMON_COMMITTEE,
   readSangamon,
   sangamonTitle,
@@ -462,6 +470,22 @@ import {
   mchenryUnit,
   readMcHenryDemocraticPcs,
 } from '../sources/state-local-rosters/il-mchenry.ts';
+import {
+  MACON_DEMOCRATIC_PCS,
+  maconDistrict,
+  maconPeriod,
+  maconTitle,
+  maconUnit,
+  readMaconDemocraticPcs,
+} from '../sources/state-local-rosters/il-macon.ts';
+import {
+  WINNEBAGO_REPUBLICAN_PCS,
+  winnebagoDistrict,
+  winnebagoPeriod,
+  winnebagoTitle,
+  winnebagoUnit,
+  readWinnebagoRepublicanPcs,
+} from '../sources/state-local-rosters/il-winnebago.ts';
 import {
   NEZ_PERCE_COMMITTEE,
   nezPerceDistrict,
@@ -681,6 +705,20 @@ import {
   TX_COMAL_DEMOCRATIC_CHAIRS,
   readComalParty,
 } from '../sources/state-local-rosters/tx-comal-party.ts';
+import {
+  TX_BEXAR_REPUBLICAN_CHAIRS,
+  TX_BRAZOS_REPUBLICAN_CHAIRS,
+  TX_ELLIS_REPUBLICAN_CHAIRS,
+  TX_KENDALL_REPUBLICAN_CHAIRS,
+  TX_RANDALL_REPUBLICAN_CHAIRS,
+  TX_SMITH_REPUBLICAN_CHAIRS,
+  readBexarGopParty,
+  readBrazosGopParty,
+  readEllisGopParty,
+  readKendallGopParty,
+  readRandallGopParty,
+  readSmithGopParty,
+} from '../sources/state-local-rosters/tx-party-batch2.ts';
 import {
   VA_CIRCUIT,
   vaCircuitPeriod,
@@ -1885,6 +1923,7 @@ const exactTitles = new Map<
   [CA_LA_OFFICIALS.key, laCityOfficeTitle],
   [GA_FULTON_COMMISSION.key, fultonCommissionOfficeTitle],
   ...ohioCommitteeSources.map((s) => [s.key, ohioCommitteeTitle] as const),
+  ...ohioBatch5Sources.map((s) => [s.key, ohioBatch5Title] as const),
   [DC_ANC.key, (_unitName, title) => title],
   [MO_MANUAL.key, manualOfficeTitle],
   [TN_COMPTROLLER.key, tennesseeOfficeTitle],
@@ -1895,6 +1934,8 @@ const exactTitles = new Map<
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
   [MCHENRY_DEMOCRATIC_PCS.key, mchenryTitle],
+  [MACON_DEMOCRATIC_PCS.key, maconTitle],
+  [WINNEBAGO_REPUBLICAN_PCS.key, winnebagoTitle],
   [NEZ_PERCE_COMMITTEE.key, nezPerceTitle],
   [BINGHAM_COMMITTEE.key, binghamTitle],
   [HENRY_OH_COMMITTEE.key, henryTitle],
@@ -1949,6 +1990,14 @@ const numberedPrecincts = new Map([
   [NEZ_PERCE_COMMITTEE.key, { fips: '16069', district: nezPerceDistrict, unit: nezPerceUnit }],
   [BINGHAM_COMMITTEE.key, { fips: '16011', district: binghamDistrict, unit: binghamUnit }],
   [HENRY_OH_COMMITTEE.key, { fips: '39069', district: henryDistrict, unit: henryUnit }],
+  ...ohioBatch5Sources.map(
+    (s) => [s.key, { fips: s.fips, district: ohioBatch5District, unit: ohioBatch5Unit }] as const,
+  ),
+  [MACON_DEMOCRATIC_PCS.key, { fips: '17115', district: maconDistrict, unit: maconUnit }],
+  [
+    WINNEBAGO_REPUBLICAN_PCS.key,
+    { fips: '17201', district: winnebagoDistrict, unit: winnebagoUnit },
+  ],
   [CLALLAM_PCOS.key, { fips: '53009', district: clallamDistrict, unit: clallamUnit }],
   [CLARK_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
   [CLARK_DEMOCRATIC_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
@@ -2235,7 +2284,9 @@ export function placeDirectoryRows(input: {
           ) ||
           row.read_on > input.today ||
           (row.as_of !== undefined && row.as_of > row.read_on) ||
-          (row.as_of === undefined && ohioCommitteeSource(row.directory) !== undefined) ||
+          (row.as_of === undefined &&
+            (ohioCommitteeSource(row.directory) !== undefined ||
+              ohioBatch5Source(row.directory) !== undefined)) ||
           !(
             Date.parse(input.today) - Date.parse(row.as_of ?? row.read_on) <=
             ROSTER_REFRESH_DAYS * 86400000
@@ -2697,7 +2748,10 @@ export function placeDirectoryRows(input: {
       row.directory === NEZ_PERCE_COMMITTEE.key ||
       row.directory === BINGHAM_COMMITTEE.key ||
       row.directory === HENRY_OH_COMMITTEE.key ||
+      ohioBatch5Source(row.directory) !== undefined ||
       row.directory === MCHENRY_DEMOCRATIC_PCS.key ||
+      row.directory === MACON_DEMOCRATIC_PCS.key ||
+      row.directory === WINNEBAGO_REPUBLICAN_PCS.key ||
       txCountyPartyConfig(row.directory) !== undefined ||
       divisions?.has(row) ||
       sussex?.has(row) ||
@@ -2793,7 +2847,10 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     row.directory === NEZ_PERCE_COMMITTEE.key ||
     row.directory === BINGHAM_COMMITTEE.key ||
     row.directory === HENRY_OH_COMMITTEE.key ||
+    ohioBatch5Source(row.directory) !== undefined ||
     row.directory === MCHENRY_DEMOCRATIC_PCS.key ||
+    row.directory === MACON_DEMOCRATIC_PCS.key ||
+    row.directory === WINNEBAGO_REPUBLICAN_PCS.key ||
     txCountyPartyConfig(row.directory) !== undefined ||
     oregonCommittee(row.directory)
       ? row.party
@@ -4058,6 +4115,10 @@ async function runRosters(
             stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined ||
             (mchenryPeriod(ctx.today) &&
               stored.payload.outcomes[MCHENRY_DEMOCRATIC_PCS.key] === undefined) ||
+            (maconPeriod(ctx.today) &&
+              stored.payload.outcomes[MACON_DEMOCRATIC_PCS.key] === undefined) ||
+            (winnebagoPeriod(ctx.today) &&
+              stored.payload.outcomes[WINNEBAGO_REPUBLICAN_PCS.key] === undefined) ||
             stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
         (state === 'AK' &&
@@ -4071,6 +4132,8 @@ async function runRosters(
           stored?.payload.outcomes[OH_COURTS.key] === undefined) ||
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'OH' &&
+          ohioBatch5Sources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'OH' &&
           henryPeriod(ctx.today) &&
           stored?.payload.outcomes[HENRY_OH_COMMITTEE.key] === undefined) ||
@@ -5084,12 +5147,15 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   ...illinoisTownships.map((s) => s.key),
   SANGAMON_COMMITTEE.key,
   MCHENRY_DEMOCRATIC_PCS.key,
+  MACON_DEMOCRATIC_PCS.key,
+  WINNEBAGO_REPUBLICAN_PCS.key,
   KANE_COMMITTEE.key,
   NYC_COUNCIL.key,
   AK_COUNCILS.key,
   IN_AIM.key,
   OH_COURTS.key,
   ...ohioCommitteeSources.map((s) => s.key),
+  ...ohioBatch5Sources.map((s) => s.key),
   HENRY_OH_COMMITTEE.key,
   ...idRegisters.map((s) => s.key),
   TWIN_FALLS.key,
@@ -5260,6 +5326,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       s.key,
       (ctx) => readOhioCommittee(ctx, s),
     ]),
+    ...ohioBatch5Sources.map((s): DirectoryReader => [s.key, (ctx) => readOhioBatch5(ctx, s)]),
     [HENRY_OH_COMMITTEE.key, readHenryCommittee],
   ],
   OR: [
@@ -5302,6 +5369,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [rockIsland.key, (ctx) => readIllinoisRegister(ctx, rockIsland)],
     [SANGAMON_COMMITTEE.key, readSangamon],
     [MCHENRY_DEMOCRATIC_PCS.key, readMcHenryDemocraticPcs],
+    [MACON_DEMOCRATIC_PCS.key, readMaconDemocraticPcs],
+    [WINNEBAGO_REPUBLICAN_PCS.key, readWinnebagoRepublicanPcs],
     [KANE_COMMITTEE.key, readKane],
   ],
   RI: [[RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)]],
@@ -5322,6 +5391,12 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_MCLENNAN_REPUBLICAN_CHAIRS.key, readMcLennanParty],
     [TX_BASTROP_REPUBLICAN_CHAIRS.key, readBastropParty],
     [TX_COMAL_DEMOCRATIC_CHAIRS.key, readComalParty],
+    [TX_BEXAR_REPUBLICAN_CHAIRS.key, readBexarGopParty],
+    [TX_BRAZOS_REPUBLICAN_CHAIRS.key, readBrazosGopParty],
+    [TX_SMITH_REPUBLICAN_CHAIRS.key, readSmithGopParty],
+    [TX_ELLIS_REPUBLICAN_CHAIRS.key, readEllisGopParty],
+    [TX_RANDALL_REPUBLICAN_CHAIRS.key, readRandallGopParty],
+    [TX_KENDALL_REPUBLICAN_CHAIRS.key, readKendallGopParty],
     [TX_COURTS, readTexasCountyCourts],
     [TX_DISTRICT, readTexasDistrictJudges],
     [TX_STATUTORY, readTexasStatutoryJudges],
