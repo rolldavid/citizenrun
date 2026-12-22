@@ -1,4 +1,4 @@
-import { encodeQr } from '@citizenrun/shared';
+import { encodeQr } from '@citizenrun/shared/qr';
 import { describe, expect, it } from 'vitest';
 
 import { getAppBarQrOpen, nudgeQrOpen } from './__fixtures__/nudges.fixtures';
