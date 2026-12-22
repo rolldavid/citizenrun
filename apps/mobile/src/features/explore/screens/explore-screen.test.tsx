@@ -528,7 +528,7 @@ describe('ExploreScreenView', () => {
 
     const root = draw(fixtures.exploreGridFiltered, EXPANDED);
     expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen))).toBe('Filters 2');
-    expect(root.textContent).toContain('Sorted by ease');
+    expect(root.textContent).toContain('Sorted by: easiest');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
       '38 offices in your districts',
     );
@@ -1201,6 +1201,135 @@ describe('ExploreScreenView', () => {
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.filter)).toBeNull();
     fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen));
     expect(onOpenFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('three sort chips', () => {
+    draw(fixtures.exploreGrid);
+    const row = screen.getByTestId(EXPLORE_TEST_IDS.sortChips);
+    const chips = within(row).getAllByRole('radio');
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      'Easiest',
+      'Most impact on my issues',
+      'Most pay',
+    ]);
+    expect(chips.map((chip) => chip.getAttribute('data-testid'))).toEqual([
+      'explore.sort-chip-ease',
+      'explore.sort-chip-impact',
+      'explore.sort-chip-pay',
+    ]);
+    // One group named for what it sets, with no chip chosen in the default order.
+    expect(row.getAttribute('role')).toBe('radiogroup');
+    expect(row.getAttribute('aria-label')).toBe('Sort by');
+    expect(chips.map((chip) => chip.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'false',
+      'false',
+    ]);
+    // The row stands under the issue chips and over the results bar.
+    const issues = screen.getByTestId(EXPLORE_TEST_IDS.chips);
+    const sentence = screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence);
+    expect(before(issues, row)).toBe(true);
+    expect(before(row, sentence)).toBe(true);
+    // A chip is a plain chip: it carries no issue tile and no color of Run.
+    for (const chip of chips) {
+      expect(chip.querySelector('svg')).toBeNull();
+    }
+    // The map has no order to change: its screen draws no sort chip.
+    draw(fixtures.exploreMap);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.sortChips)).toBeNull();
+  });
+
+  it('choosing a chip sorts and names the sort', () => {
+    const onSelect = vi.fn<(sort: 'ease' | 'impact' | 'pay') => void>();
+    draw(withData(fixtures.exploreGrid, { sortChip: { selected: null, onSelect } }));
+    fireEvent.click(screen.getByTestId('explore.sort-chip-ease'));
+    expect(onSelect).toHaveBeenLastCalledWith('ease');
+    fireEvent.click(screen.getByTestId('explore.sort-chip-impact'));
+    expect(onSelect).toHaveBeenLastCalledWith('impact');
+    fireEvent.click(screen.getByTestId('explore.sort-chip-pay'));
+    expect(onSelect).toHaveBeenLastCalledWith('pay');
+    expect(onSelect).toHaveBeenCalledTimes(3);
+
+    // Each sorted grid shows its chip chosen, and every office the unsorted list holds.
+    const cases = [
+      [fixtures.exploreSortEasiest, 'ease', 'Sorted by: easiest'],
+      [fixtures.exploreSortImpact, 'impact', 'Sorted by: most impact on your issues'],
+      [fixtures.exploreSortPay, 'pay', 'Sorted by: most pay'],
+    ] as const;
+    for (const [vm, sort, line] of cases) {
+      const ready = readyOf(vm);
+      expect(ready.data.filters.sort).toBe(sort);
+      draw(vm);
+      for (const each of ['ease', 'impact', 'pay'] as const) {
+        expect(
+          screen.getByTestId(`explore.sort-chip-${each}`).getAttribute('aria-checked'),
+          `${sort} ${each}`,
+        ).toBe(String(each === sort));
+      }
+      // A sort changes the order and never the offices: no filter is counted.
+      expect(ready.data.activeFilterCount, sort).toBeLessThanOrEqual(1);
+      expect(ready.data.grid.items.length, sort).toBeGreaterThan(0);
+      // The chosen chip, pressed again, asks for the same sort: the view-model gives the default back.
+      const again = vi.fn<(sort: 'ease' | 'impact' | 'pay') => void>();
+      draw(withData(vm, { sortChip: { selected: sort, onSelect: again } }));
+      fireEvent.click(screen.getByTestId(`explore.sort-chip-${sort}`));
+      expect(again).toHaveBeenCalledExactlyOnceWith(sort);
+      // A desktop names the sort beside the scope sentence.
+      const wide = draw(vm, EXPANDED);
+      expect(within(wide).getByText(line), sort).toBeTruthy();
+    }
+    expect(
+      within(draw(fixtures.exploreGrid, EXPANDED)).getByText('Sorted by opportunity'),
+    ).toBeTruthy();
+  });
+
+  it('the chip and the sheet agree', () => {
+    // The sheet's radios and the chips read the one sort.
+    for (const sort of ['ease', 'impact', 'pay'] as const) {
+      const sorted = withData(fixtures.exploreFiltersOpen, {
+        filters: { ...DEFAULT_EXPLORE_FILTERS, sort },
+        sortChip: { selected: sort, onSelect: () => undefined },
+      });
+      draw(sorted);
+      expect(screen.getByTestId(`explore.sort-${sort}`).getAttribute('aria-checked'), sort).toBe(
+        'true',
+      );
+      expect(
+        screen.getByTestId(`explore.sort-chip-${sort}`).getAttribute('aria-checked'),
+        sort,
+      ).toBe('true');
+    }
+    // The sheet words the three sorts as the chips do.
+    const words = (id: string): string => screen.getByTestId(id).textContent;
+    expect(words('explore.sort-ease')).toBe(words('explore.sort-chip-ease'));
+    expect(words('explore.sort-impact')).toBe(words('explore.sort-chip-impact'));
+    expect(words('explore.sort-pay')).toBe(words('explore.sort-chip-pay'));
+    // A sort only the sheet offers leaves every chip unchosen.
+    draw(
+      withData(fixtures.exploreFiltersOpen, {
+        filters: { ...DEFAULT_EXPLORE_FILTERS, sort: 'deadline' },
+        sortChip: { selected: null, onSelect: () => undefined },
+      }),
+    );
+    expect(screen.getByTestId('explore.sort-deadline').getAttribute('aria-checked')).toBe('true');
+    for (const sort of ['ease', 'impact', 'pay'] as const) {
+      expect(
+        screen.getByTestId(`explore.sort-chip-${sort}`).getAttribute('aria-checked'),
+        sort,
+      ).toBe('false');
+    }
+  });
+
+  it('no issues: Most impact', () => {
+    draw(fixtures.exploreSortImpactNoIssues);
+    const chip = screen.getByTestId('explore.sort-chip-impact');
+    expect(chip.textContent).toBe('Most impact');
+    expect(chip.getAttribute('aria-checked')).toBe('true');
+    // With issues of the viewer's own, the chip names them.
+    draw(fixtures.exploreSortImpact);
+    expect(screen.getByTestId('explore.sort-chip-impact').textContent).toBe(
+      'Most impact on my issues',
+    );
   });
 
   it('says what is not known, never a guess', () => {
