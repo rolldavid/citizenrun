@@ -3100,6 +3100,12 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/onboarding-reveal/revealApproximate',
     auth: 'none',
   },
+  // The reveal held mid-sequence: six districts drawn, six rows, no closing line yet.
+  {
+    id: 'onboarding-reveal-reveal-sequence',
+    path: '/dev/screens/onboarding-reveal/revealSequence',
+    auth: 'none',
+  },
   // Welcome, sign-in and the two screens that stand in place of sign-in. A code fixture counts its
   // wait from the fixtures' own time, so its capture is taken at that time.
   {

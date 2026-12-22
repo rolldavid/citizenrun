@@ -1,9 +1,17 @@
-// MAP-district-reveal: which of a person's districts the reveal draws, and in what order. Pure
-// but for the hook; the districts stay in memory and nothing here is stored or logged.
-import { outlineBoxArea } from '@citizenrun/shared';
+// MAP-district-reveal: which of a person's districts the reveal draws, in what order, and how many
+// of them are drawn so far. Pure but for the hook and the pin; the districts stay in memory and
+// nothing here is stored or logged.
+import { mercatorBoundsToLngLat, outlineBoxArea } from '@citizenrun/shared';
 import type { Level } from '@citizenrun/shared';
-import { useMemo } from 'react';
+import { createContext, createElement, useContext, useEffect, useMemo, useState } from 'react';
+import type { JSX, ReactNode } from 'react';
 
+import type { LngLatBounds, MapPadding } from '@/platform/map';
+import { motion } from '@/ui/motion';
+import { space } from '@/ui/tokens';
+
+import { unionBounds } from './camera';
+import { AUTO_MAX_ZOOM } from './map-constants';
 import type { MapViewerDistrict } from './office-map.types';
 
 export type DistrictReveal = {
@@ -50,11 +58,115 @@ export function revealState(districts: readonly MapViewerDistrict[]): DistrictRe
   return { order, shown: order.length, done: true, stepMs: 0 };
 }
 
-/** sequence and ready are reserved for the stepped form (MAP-district-reveal-sequence). */
+/** The room kept around the outlines on every side. */
+export const REVEAL_PADDING: MapPadding = {
+  top: space.x6,
+  right: space.x6,
+  bottom: space.x6,
+  left: space.x6,
+};
+
+/** The union, in degrees, of the outline bounds of the first `count` districts of `order`; null when count < 1 or order is empty. */
+export function revealBounds(
+  order: readonly MapViewerDistrict[],
+  count: number,
+): LngLatBounds | null {
+  if (count < 1) return null;
+  return unionBounds(
+    order
+      .slice(0, count)
+      .flatMap((district) =>
+        district.outline === null ? [] : [mercatorBoundsToLngLat(district.outline.bbox)],
+      ),
+  );
+}
+
+/** The camera move of one step: fit the districts drawn so far, never above AUTO_MAX_ZOOM (INV-48); null when nothing is drawn. */
+export function revealFit(
+  order: readonly MapViewerDistrict[],
+  shown: number,
+  stepMs: number,
+): {
+  bounds: LngLatBounds;
+  opts: { durationMs: number; padding: MapPadding; maxZoom: number };
+} | null {
+  const bounds = revealBounds(order, shown);
+  if (bounds === null) return null;
+  // INV-48
+  return { bounds, opts: { durationMs: stepMs, padding: REVEAL_PADDING, maxZoom: AUTO_MAX_ZOOM } };
+}
+
+/** The step a fixture holds the reveal at; null in the app. */
+const DistrictRevealPinContext = createContext<number | null>(null);
+
+/** Development fixtures only: freezes every useDistrictReveal below it at `shown` districts. The app never mounts it. */
+export function DistrictRevealPin(props: { shown: number; children: ReactNode }): JSX.Element {
+  return createElement(DistrictRevealPinContext.Provider, { value: props.shown }, props.children);
+}
+
+/**
+ * MAP-district-reveal-sequence. Without `sequence`, every district at once. With it, nothing until
+ * `ready`, then one district every motion.duration.revealStep, smallest first. A map that is not
+ * ready within motion.duration.cameraFly, and a `sequence` that turns false after having been
+ * true, give every district at once for the rest of the hook's life: a sequence never starts twice.
+ * The interval alone paces the steps; no step waits for the camera.
+ */
 export function useDistrictReveal(
   districts: readonly MapViewerDistrict[],
   sequence: boolean,
   ready: boolean,
 ): DistrictReveal {
-  return useMemo(() => revealState(districts), [districts]);
+  const pin = useContext(DistrictRevealPinContext);
+  const order = useMemo(() => revealOrder(districts), [districts]);
+  const total = order.length;
+  // A sequence is asked for: there is something to draw and no fixture holds the step.
+  const wanted = pin === null && sequence && total > 0;
+  const [began, setBegan] = useState(false);
+  const [fallen, setFallen] = useState(false);
+  const [started, setStarted] = useState(false);
+  /** How many steps the interval has counted since the first district was drawn. */
+  const [steps, setSteps] = useState(0);
+
+  // State that follows the arguments is set while rendering, so no frame shows the step before.
+  if (wanted && !began) setBegan(true);
+  if (!wanted && began && !fallen) setFallen(true);
+  const waiting = wanted && !fallen && !started;
+  if (waiting && ready) setStarted(true);
+  const running = wanted && !fallen && started;
+
+  // The ready deadline: counted from the first run that waits, and cleared when the wait ends.
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const deadline = setTimeout(() => {
+      setFallen(true);
+    }, motion.duration.cameraFly);
+    return () => {
+      clearTimeout(deadline);
+    };
+  }, [waiting]);
+
+  // The first district is drawn when the map is ready; the interval draws each one after it.
+  useEffect(() => {
+    if (!running || total < 2) return undefined;
+    let drawn = 1;
+    const interval = setInterval(() => {
+      drawn += 1;
+      setSteps(drawn - 1);
+      if (drawn >= total) clearInterval(interval);
+    }, motion.duration.revealStep);
+    return () => {
+      clearInterval(interval);
+    };
+  }, [running, total]);
+
+  return useMemo(() => {
+    if (pin !== null) {
+      return { order, shown: Math.min(Math.max(pin, 0), total), done: pin >= total, stepMs: 0 };
+    }
+    if (!sequence || fallen || total === 0) {
+      return { order, shown: total, done: true, stepMs: 0 };
+    }
+    const shown = started ? Math.min(steps + 1, total) : 0;
+    return { order, shown, done: shown === total, stepMs: motion.duration.sheet };
+  }, [pin, order, total, sequence, fallen, started, steps]);
 }
