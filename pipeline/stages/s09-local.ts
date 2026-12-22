@@ -248,6 +248,15 @@ import {
   readCaCountyElections,
 } from '../sources/state-local-rosters/ca-county-elections.ts';
 import {
+  CA_SANJOSE_COUNCIL,
+  readSanJoseCouncil,
+} from '../sources/state-local-rosters/ca-sanjose-council.ts';
+import {
+  CO_DENVER_COURTS,
+  readDenverCourtJudges,
+} from '../sources/state-local-rosters/co-denver-courts.ts';
+import { coDenverSeats } from './local/co-denver-courts.ts';
+import {
   laSources,
   readLaOfficials,
   laPeriod,
@@ -2117,6 +2126,7 @@ export function placeDirectoryRows(input: {
       row.directory === AR_CIRCUITS.key ||
       row.directory === OH_COURTS.key ||
       row.directory === CO_COURTS.key ||
+      row.directory === CO_DENVER_COURTS.key ||
       row.directory === WV_COURTS.key ||
       idRegister(row.directory) ||
       row.directory === SC_DNR.key ||
@@ -4034,7 +4044,8 @@ async function runRosters(
           stored?.payload.outcomes[LANE_PCP.key] === undefined) ||
         (state === 'CO' &&
           coPeriod(ctx.today) &&
-          stored?.payload.outcomes[CO_COURTS.key] === undefined) ||
+          (stored?.payload.outcomes[CO_COURTS.key] === undefined ||
+            stored.payload.outcomes[CO_DENVER_COURTS.key] === undefined)) ||
         (state === 'WV' &&
           wvOfficeDay(ctx.today) &&
           wvOffices.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -4508,9 +4519,7 @@ async function runRosters(
     template?.state === state &&
     template.template.state === state
   ) {
-    const found = { AR: arCircuitSeats, WV: wvSeats, CO: coSeats, OH: ohSeats, KY: kyCourtSeats }[
-      state
-    ]({
+    const courtInput = {
       read: directories.read,
       now: ctx.now,
       units,
@@ -4525,7 +4534,11 @@ async function runRosters(
           .map((h) => h.office_key),
         ...holdings.map((h) => h.officeKey),
       ]),
-    });
+    };
+    const found =
+      state === 'CO'
+        ? [...coSeats(courtInput), ...coDenverSeats(courtInput)]
+        : { AR: arCircuitSeats, WV: wvSeats, OH: ohSeats, KY: kyCourtSeats }[state](courtInput);
     counts[state.toLowerCase() + '_courts_supplemental'] = found.length;
     appendAll(holdings, found);
   }
@@ -5031,6 +5044,7 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   MARION_PCP.key,
   LANE_PCP.key,
   CO_COURTS.key,
+  CO_DENVER_COURTS.key,
   WV_COURTS.key,
   PA_PLEAS.key,
   ALLEGHENY_COMMITTEE.key,
@@ -5066,12 +5080,14 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     [CA_COUNTY_ELECTIONS.key, (ctx) => readCaCountyElections(ctx)],
+    [CA_SANJOSE_COUNCIL.key, (ctx) => readSanJoseCouncil(ctx)],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
     [CA_SF_OFFICIALS.key, readSfOfficials],
     [CA_LA_OFFICIALS.key, readLaCityOfficials],
   ],
   CO: [
     [CO_COURTS.key, readCoCourts],
+    [CO_DENVER_COURTS.key, readDenverCourtJudges],
     [CO_DOLA_WEBSITES.key, readCoDolaWebsites],
     [CO_DENVER_COUNCIL.key, readDenverCouncil],
   ],

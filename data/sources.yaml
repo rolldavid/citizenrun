@@ -9442,15 +9442,22 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'California Legislative Counsel'
-  robots_checked_on: 2026-12-02
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: 'Serves the code sections and constitution articles the California template and rules module cite. leginfo.legislature.ca.gov answered its robots.txt with a Cloudflare challenge (403) on 2026-11-29 and 2026-12-02, so no page and no terms were read there; every quote was read from the bulk export pubinfo_2025.zip on downloads.leginfo.legislature.ca.gov, whose robots.txt answers 404 (every path allowed). Terms: not read on 2026-12-05 either; no request goes to a host that answered a challenge (D-331), so the terms page waits with the statute pages for OI-local-fetches.'
+  notes: 'Serves the code sections and constitution articles the California template and rules module cite. Re-checked 2026-12-22: robots.txt answered 200 with "User-agent: * Disallow: /" and the home page answered a Cloudflare 403 challenge, so no pages or terms are fetched from this host; quotes come from the bulk export on downloads.leginfo.legislature.ca.gov (ca-leginfo-pubinfo).'
   hosts: [leginfo.legislature.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://leginfo.legislature.ca.gov/',
+        decision: disallowed,
+        rule: '/',
+        checked_on: 2026-12-22,
+      }
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser
   mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: ca-leginfo-pubinfo
@@ -9668,7 +9675,8 @@
   notes: "Serves the Superintendent of Public Instruction's page the California template cites as the roster. Re-verified 2026-12-22: robots.txt (200) allows /eo/, https://www.cde.ca.gov/eo/ answers 200 plain HTML with no challenge, and https://www.cde.ca.gov/re/di/ws/privacypolicy.asp (200) imposes no automated access restriction."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
-  mode: http
+  mode: browser
+  mode_reason: refused_plain_client
 
 - id: ca-sco
   kind: crawl_host
@@ -10726,16 +10734,29 @@
   basis: 'public records, terms do not restrict automated access or reuse'
   licence_spdx: null
   attribution: 'Arkansas Secretary of State'
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-22'
   ci_status: unknown
   state: AR
-  notes: "Search page whose rows are filled in by scripts, with a search form by candidate name, position or office and party, and no whole-list export. Covers the 2026 Preferential Primary and Nonpartisan Judicial General Election as its heading says. Cadence not stated. Columns: Candidate Name, Position/Office, Party Affiliation, Filing Date. Personal-data columns: an address field in each candidate's details. Class (b), and (c) for local offices: county, township, school and municipal candidates file with the county clerk. On 2026-12-12 and 2026-12-13 the scheduled snapshot runs pressed Submit in the headless browser and the results table never filled, so the list is collected on the owner's machine (D-1005). No adapter until a copy exists: on 2026-12-14 no copy was stored under raw/filings/AR/ and no owner save; neither a challenge nor a 403 was seen. A follow-up builds the adapter from the first stored copy (OI-local-fetches)."
+  robots_decisions:
+    - {
+        url: 'https://candidates.arkansas.gov/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://candidates.arkansas.gov/wp-json/metl/v1/all',
+        decision: disallowed,
+        rule: '/wp-json/',
+        checked_on: 2026-12-22,
+      }
+  notes: 'Search page whose DataTables grid loads rows via /wp-json/metl/v1/all, which robots.txt explicitly disallows (re-checked 2026-12-22: User-agent * Disallow: /wp-json/). Columns: Candidate Name, Position/Office, Party Affiliation, Filing Date (plus personal address in candidate details). Left on manual/local collection because automated access must respect robots.txt.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No copy of this candidate list is stored yet; the owner collects it (D-1005).'
+    none: 'robots.txt disallows the /wp-json/ endpoint backing the candidate table; left on local collection.'
   mode: browser-local
   mode_reason: script_rendered
-  mode_checked_on: 2026-12-13
+  mode_checked_on: 2026-12-22
   owner_item: ar-sos-candidate-list
   recipe: ar-sos-candidates
 
@@ -11542,22 +11563,26 @@
   publisher: Montana Secretary of State
   url: https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx
   terms_url: https://mt.gov/discover/disclaimer
-  terms_read_on: '2026-12-08'
+  terms_read_on: '2026-12-22'
   basis: 'Public records; the state disclaimer says nothing about copying or automated access. The list page notes that MCA 2-6-1017 prohibits using the lists for unsolicited mass mailings, house calls, distributions and telephone calls, a use the product never makes.'
   licence_spdx: null
   attribution: Montana Secretary of State
-  robots_checked_on: '2026-12-08'
+  robots_checked_on: '2026-12-22'
   ci_status: unknown
   state: MT
-  notes: "Adapter class form_driven, state, legislative, judicial and federal offices only: one paged grid per election (CandidateList.aspx?e=<election id>, 450002928 FEDERAL PRIMARY 2026 and 450002987 FEDERAL GENERAL 2026), each with an Export to CSV control. Columns: Status, District Type, District, Race, Term Type, Term Length, Name, Mailing Address, Email/Web Address, Phone, Filing Date, Party Preference, Ballot Order. Personal-data columns: Mailing Address, Email/Web Address, Phone; the adapter drops them when it combines the exports, so the stored snapshot never holds them. Status labels: NOMINATED (won the primary) advanced, FILED and PENDING PETITION filed, WITHDRAWN withdrawn, REMOVED disqualified. The election dates come from the Secretary of State's 2026 calendar (primary June 2, 2026; general November 3, 2026). robots.txt 404. The page served to the pipeline's agent lacks the ASP.NET postback script, so no grid control works for it; the owner's exports of 2026-12-08 are stored with pnpm run pipeline filings seed and read by filings --from-archive. County, municipal and single-county district candidates file with the county election administrator (MCA 13-10-201(2)(b))."
+  robots_decisions:
+    - {
+        url: 'https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Adapter class form_driven, state, legislative, judicial and federal offices only: one ASP.NET WebForms grid per election (CandidateList.aspx?e=<election id>, e.g., 450002928 FEDERAL PRIMARY 2026 and 450002987 FEDERAL GENERAL 2026), each exporting CSV via stateless HTTP postback (__EVENTTARGET=ctl00$ContentPlaceHolder1$grdCandidates$ctl00$ctl02$ctl00$ExportToCsvButton). Verified live on 2026-12-22: robots.txt answers 404 (every path allowed), mt.gov/discover/disclaimer states no reuse restriction, and plain HTTP GET + POST returns HTTP 200 text/csv (382 rows for primary). Personal-data columns (Mailing Address, Email/Web Address, Phone) are stripped in memory by combineMtParts before storing any snapshot. County, municipal and single-county district candidates file with the county election administrator (MCA 13-10-201(2)(b)).'
   hosts: [candidatefiling.mt.gov]
   cadence: hourly_in_filing_window
-  schedule:
-    by_hand: "The portal's grid does not work for the pipeline's agent, so the lists arrive only as owner-saved exports stored with pnpm run pipeline filings seed (OI-local-fetches)."
-  mode: browser-local
-  mode_reason: postback_export
-  mode_checked_on: 2026-12-13
-  owner_item: mt-sos-candidate-lists
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  mode: http
+  mode_checked_on: 2026-12-22
   recipe: mt-sos-export
 
 - id: nd-sos
@@ -16602,17 +16627,27 @@
   kind: crawl_host
   name: 'Denver County Court'
   publisher: 'County Court of the City and County of Denver'
-  url: https://www.denvercountycourt.org/
-  terms_url: null
-  terms_read_on: null
-  basis: "Public government records: the court's own pages, quoted with a link to the page."
+  url: https://www.denvercountycourt.org/judicial-officers/
+  terms_url: https://www.denvercountycourt.org/privacy/
+  terms_read_on: 2026-12-22
+  basis: "Public government records: the court's own pages, quoted with a link to the page. Privacy policy states no restriction on automated reading or public-record reuse."
   licence_spdx: null
   attribution: 'Denver County Court'
-  robots_checked_on: 2026-12-09
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the home page (the court's judgeship count) and the Judicial Officers page (roster) that the Colorado courts template cites for the Denver County Court. robots.txt disallows nothing. Terms page not read."
-  cadence: daily
-  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+  state: CO
+  hosts: [www.denvercountycourt.org]
+  robots_decisions:
+    - {
+        url: 'https://www.denvercountycourt.org/judicial-officers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Serves the home page (19-judge count) and the Judicial Officers page (/judicial-officers/) read weekly by the Denver County Court roster adapter. Verified live on 2026-12-22: robots.txt answers 200 with empty Disallow, /privacy/ states no reuse restriction, and /judicial-officers/ lists all 19 sitting County Court Judges (including Presiding Judge) cleanly separated from appointed Magistrates. No contact data is read.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: in-iga
   kind: crawl_host
@@ -22341,7 +22376,7 @@
 - id: co-dola-colorado-gov
   kind: crawl_host
   name: 'Local Government Information System'
-  publisher: 'The site at dola.colorado.gov'
+  publisher: 'Colorado Department of Local Affairs'
   url: https://dola.colorado.gov/dlg_lgis_ui_pu/
   terms_url: https://dola.colorado.gov/dlg_lgis_ui_pu/publicTerms.jsf
   terms_read_on: 2026-12-22
@@ -22360,7 +22395,10 @@
       }
   notes: 'Verified 2026-12-22: robots.txt answered 404, and /dlg_lgis_ui_pu/publicTerms.jsf requires interactive Terms of Use acceptance and a reCAPTCHA challenge, which the pipeline never bypasses.'
   cadence: weekly
-  schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
+  schedule:
+    {
+      by_hand: 'Read by hand: LGIS gates interactive search behind click-through terms acceptance.',
+    }
   mode: manual
   mode_reason: login_or_captcha
   mode_checked_on: 2026-12-22
@@ -24039,7 +24077,7 @@
 - id: pa-apps-dced-pa-gov
   kind: crawl_host
   name: 'DCED Municipal Statistics: County / Municipal Demographic report'
-  publisher: 'The site at apps.dced.pa.gov'
+  publisher: 'Pennsylvania Department of Community and Economic Development'
   url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=CountyMuniDemo_Excel
   terms_url: https://www.pa.gov/privacy-policy
   terms_read_on: 2026-12-22
@@ -31408,14 +31446,22 @@
   publisher: 'Pennsylvania Department of Community and Economic Development'
   url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel
   terms_url: https://dced.pa.gov/privacy-policy/
-  terms_read_on: 2026-12-14
+  terms_read_on: 2026-12-22
   basis: 'Published by the state government itself: "Information provided on the Commonwealth''s websites is intended to allow for access to public information."'
   licence_spdx: null
   attribution: 'Pennsylvania Department of Community and Economic Development'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: PA
-  notes: 'On 2026-12-20 the visible statewide report link offered a same-origin WebForms download (ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel). The browser submits the displayed action and reads the XLS in memory only. A job without a browser defers this read. DCED reports nightly updates of annual filings. Keep only dated second-class township and borough office evidence. Withhold tax collectors in Indiana County and Lycoming County and Lycoming supervisor and auditor groups pending review of county report conflicts. No contact or sex fields are retained (D-084). A county-only review can still request the CSV.'
+  hosts: [apps.dced.pa.gov]
+  robots_decisions:
+    - {
+        url: 'https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified live on 2026-12-22: robots.txt answers 200 and disallows only /lguda/ paths (allowing /munstats-public/). The visible statewide report link offers a same-origin WebForms download (ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel). The browser submits the displayed action and reads the XLS in memory only. A job without a browser defers this read. DCED reports nightly updates of annual filings. Keep only dated second-class township and borough office evidence. Withhold tax collectors in Indiana County and Lycoming County and Lycoming supervisor and auditor groups pending review of county report conflicts. No contact or sex fields are retained. A county-only review can still request the CSV.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -41772,3 +41818,30 @@
   notes: 'Verified 2026-12-22: robots.txt (200) allows /members, /CouncilRules and /frequently-asked-questions; pages answer 200 plain HTML and /privacy-policy imposes no automated access restriction.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
+
+- id: ca-sanjose-council
+  kind: crawl_host
+  name: 'City of San Jose Council Districts (Open Data)'
+  publisher: 'City of San Jose'
+  url: https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/001373893c8347d4b36cf15a6103f78c/csv?layers=120
+  terms_url: https://data.sanjoseca.gov/about
+  terms_read_on: 2026-12-22
+  basis: 'Official open-data CSV published by the City of San Jose; the Open Data Portal states everyone receives free access to public City data in open, machine-readable formats with no restriction on public reuse.'
+  licence_spdx: null
+  attribution: 'City of San Jose'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [gisdata-csj.opendata.arcgis.com]
+  robots_decisions:
+    - {
+        url: 'https://gisdata-csj.opendata.arcgis.com/api/download/v1/items/001373893c8347d4b36cf15a6103f78c/csv?layers=120',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [DISTRICT, COUNCILMEMBER, DISTRICTURL, LASTUPDATE]
+  notes: 'Verified live on 2026-12-22: gisdata-csj.opendata.arcgis.com/robots.txt answers 200 and allows /api/download/v1/items/. Lists all 10 sitting San Jose City Councilmembers by district (updated through 2026-02-24). Retains only district number, Councilmember name, district page URL and last-updated date; discards PHONE and GIS/census columns at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
