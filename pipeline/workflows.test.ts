@@ -4619,8 +4619,10 @@ describe('the jobs that run the GitHub CLI', () => {
       missing.push(...found.missing);
     }
     expect(missing).toEqual([]);
-    // The money chain's hand-off and the Railway config jobs of both environments, each on the runner.
+    // The job that re-enables schedules, the money chain's hand-off and the Railway config jobs of both
+    // environments, each on the runner.
     expect(calls).toEqual([
+      'keepalive.yml enable',
       'pipeline-money.yml hand-off',
       'railway-config.yml plan-staging',
       'railway-config.yml plan-production',
