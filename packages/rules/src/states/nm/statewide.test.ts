@@ -248,6 +248,20 @@ describe('NM statewide part', () => {
         { kind: 'percent_of_votes', percent: 2, base: 'last_governor' },
         'NMSA 1978, § 1-8-51(C)',
       ]);
+      expect(t.withdrawalDeadline?.value).toBe('2026-04-07');
+      expect(t.withdrawalDeadline?.citation.citation).toBe('NMSA 1978, § 1-8-44');
+      expect(indep.withdrawalDeadline?.value).toBe('2026-08-25');
+      expect(indep.withdrawalDeadline?.citation.citation).toBe('NMSA 1978, § 1-10-6(D)');
+      const genWriteIn = only(treasurer, general('2026-11-03'), 'write_in');
+      expect(genWriteIn.petitionDue?.value).toBe('2026-06-25');
+      expect(genWriteIn.signatures?.value).toEqual({
+        kind: 'percent_of_votes',
+        percent: 1,
+        base: 'last_governor',
+      });
+      expect(genWriteIn.withdrawalDeadline?.value).toBe('2026-08-25');
+      const primWriteIn = only(governor, primary('2026-06-02', 'republican'), 'write_in');
+      expect(primWriteIn.withdrawalDeadline?.value).toBe('2026-04-07');
       // The 2023 text is the one read: no signature rule before it.
       expect(
         only(house, primary('2020-06-02', 'democratic'), 'party_primary').signatures,

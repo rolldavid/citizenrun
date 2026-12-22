@@ -583,9 +583,19 @@ describe('Maryland statute pass, statewide', () => {
     // The Comptroller's default public-fund-investment is not carried: art. VI gives the deposit
     // of State money to the Treasurer, whom the General Assembly chooses.
     expect(entry('comptroller').powers.map((p) => p.power)).toEqual(['pension-investment']);
-    // The chambers keep their national defaults: art. III grants no power an id names beyond
-    // lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their constitutional lawmaking powers with quotes.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

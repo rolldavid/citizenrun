@@ -83,6 +83,21 @@ describe('party inventory', () => {
         [unit],
       ),
     ).toEqual(stats);
+    expect(
+      compareWaSchedule(
+        csv(
+          a
+            .replace('Private marker', '')
+            .replace(
+              'Precinct Committee Officer – Democratic',
+              'Democratic Precinct Committee Officer',
+            ),
+        ),
+        [office],
+        [unit],
+      ),
+    ).toEqual(stats);
+    expect(compareWaSchedule(csv(a.replace('–', '—')), [office], [unit])).toEqual(stats);
     expect(compareWaSchedule(csv(a.replace('Private marker', 'Vacant')), [office], [unit])).toEqual(
       stats,
     );

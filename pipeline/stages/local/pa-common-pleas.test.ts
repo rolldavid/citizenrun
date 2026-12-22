@@ -80,6 +80,10 @@ describe('Pennsylvania statewide Common Pleas register', () => {
         row(
           'Philadelphia County 01',
           'Court of Common Pleas - Criminal Division Honorable Alex Test',
+        ) +
+        row(
+          'Philadelphia County 01',
+          'Court of Common Pleas - Orphans’ Court Division Honorable Morgan "Mo" Sample, V',
         ),
     );
     const result = paPleasRows(html, today);
@@ -87,6 +91,7 @@ describe('Pennsylvania statewide Common Pleas register', () => {
       'Avery Sample',
       'Reese Example',
       'Alex Test',
+      'Morgan "Mo" Sample, V',
     ]);
     expect(JSON.stringify(result)).not.toMatch(/@|Ignore Another Name/);
     for (const label of [

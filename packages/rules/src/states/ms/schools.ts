@@ -395,7 +395,7 @@ function schoolTracks(
       closesOn,
       closesTime: computed('17:00', window.closesTime),
       petitionOpens: null,
-      petitionDue: null,
+      petitionDue: closesOn,
       fee: null,
       signatures: computed({ kind: 'fixed', count: 50 }, filing.signatures),
       alternatives: [],

@@ -519,7 +519,17 @@ legislature:
       citation: 'Idaho Legislature, Idaho’s Citizen Legislature, member salary excluding allowances and leadership pay'
     schedule: 'id_legislature'
     track_set: 'id_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect1/'
+        quote: 'The legislative power of the state shall be vested in a senate and house of representatives.'
+        citation: 'Idaho Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect1/'
+        quote: 'The legislative power of the state shall be vested in a senate and house of representatives.'
+        citation: 'Idaho Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'
@@ -587,7 +597,17 @@ legislature:
       citation: 'Idaho Legislature, Idaho’s Citizen Legislature, member salary excluding allowances and leadership pay'
     schedule: 'id_legislature'
     track_set: 'id_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect1/'
+        quote: 'The legislative power of the state shall be vested in a senate and house of representatives.'
+        citation: 'Idaho Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect1/'
+        quote: 'The legislative power of the state shall be vested in a senate and house of representatives.'
+        citation: 'Idaho Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

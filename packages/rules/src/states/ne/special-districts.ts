@@ -116,6 +116,11 @@ const WITHDRAWAL = cite(
   'Neb. Rev. Stat. 32-622(1)',
   'If any person who has filed for elective office pursuant to subsection (1) of section 32-606 notifies the filing officer in writing duly acknowledged by March 1 before the primary election that he or she declines to be a candidate, the name shall not be printed on the primary election ballot, but no declination shall be effective after such date.',
 );
+const FIVE_PM = cite(
+  '32-206',
+  'Neb. Rev. Stat. 32-206(3)',
+  'any filing or other act required to be performed by a specified day shall be performed by 5 p.m. of such day, except that if such day falls upon a Saturday, Sunday, or legal holiday, performance shall be required on the next business day.',
+);
 const WITH_SECRETARY_OF_STATE = cite(
   '32-607',
   'Neb. Rev. Stat. 32-607(2)(a)',
@@ -248,6 +253,7 @@ function writeInTrack(election: IsoDate, filing: Filing | undefined, holidays: S
   const secondFriday = daysBefore(election, 11);
   return track('write_in', computed(lastDay(secondFriday, holidays), WRITE_IN), {
     opensOn: computed(`${String(yearOf(election))}-01-05`, WRITE_IN),
+    closesTime: computed('17:00', FIVE_PM),
     whereToFile: filing?.whereToFile ?? null,
     fee: filing?.fee ?? null,
   });
@@ -273,6 +279,7 @@ function nonpartisanTracks(
   const opens = computed(`${String(year)}-01-05`, FILING_OPENS);
   const shared = {
     opensOn: opens,
+    closesTime: computed('17:00', FIVE_PM),
     whereToFile: filing?.whereToFile ?? null,
     fee: filing?.fee ?? null,
   };

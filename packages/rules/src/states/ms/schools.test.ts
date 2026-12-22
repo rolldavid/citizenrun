@@ -151,6 +151,7 @@ describe('MS school and education rules', () => {
     for (const track of [county, trustee]) {
       expect(track?.opensOn?.value).toBe('2027-07-20');
       expect(track?.closesOn.value).toBe('2027-08-19');
+      expect(track?.petitionDue?.value).toBe('2027-08-19');
       expect(track?.closesTime?.value).toBe('17:00');
       expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
       expect(track?.fee).toBeNull();

@@ -49,6 +49,27 @@ describe('Wisconsin circuit clerks', () => {
       html.replace('Sample, Taylor', 'Other, Taylor'),
     ])
       expect(readWisconsinCircuitTable(changed, today, digest).kind).toBe('format');
+    const pairsWithSuffix = Array.from({ length: 72 }, (_, i): [string, string] => [
+      ['Adams', 'Kewaunee', 'Monroe'][i] ??
+        'Sample' + String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)),
+      i === 0 ? 'Sample, Taylor, Jr.' : i === 3 ? 'Sample, Taylor, Esq.' : 'Sample, Taylor',
+    ]);
+    const suffixHtml =
+      '<h1>Circuit courts</h1><h2>Clerk contact information</h2><table><thead><tr><th>County</th><th>Clerk</th><th>Contact</th></tr></thead><tbody>' +
+      pairsWithSuffix
+        .map(
+          ([county, name]) =>
+            '<tr><td>' + county + '</td><td>' + name + '</td><td>Ignore this field</td></tr>',
+        )
+        .join('') +
+      '</tbody></table>';
+    const suffixDigest = createHash('sha256').update(JSON.stringify(pairsWithSuffix)).digest('hex');
+    const suffixRead = readWisconsinCircuitTable(suffixHtml, today, suffixDigest);
+    expect(suffixRead.kind === 'ok' && suffixRead.rows).toHaveLength(69);
+    expect(suffixRead.kind === 'ok' && suffixRead.rows[0]?.holder).toMatchObject({
+      full: 'Taylor Sample, Jr.',
+      suffix: 'jr',
+    });
   });
   it('permits exactly one non-placeholder circuit seat and rejects stale or substituted evidence', () => {
     const { html, digest } = sample();

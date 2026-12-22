@@ -1,0 +1,12 @@
+{
+  "url": "https://www.kssos.org/elections/cfr_viewer/cfr_examiner_contribution.aspx",
+  "fetchedAt": "2026-12-21T10:52:27.109Z",
+  "sha256": "348e54006e3628bc7ff5b2885ec3d4ba0cbfec1334f126caeec94480424dbe4c",
+  "contentType": "text/html",
+  "originalSha256": "3adf6de17db0c3d851a9f16f9bae49fe131ba0088e8dc9c0f43abe273d0cceab",
+  "transformations": [
+    "cut to 18 rows of two candidates in 2026: each candidate's tenders and an in-kind row",
+    "redacted: every contributor's name, address, city, state, ZIP code, occupation and industry replaced by fixture values, and each in-kind description",
+    "candidates, dates, tenders, amounts and periods as filed; the export's table head and markup as sent, its lines ending in LF"
+  ]
+}

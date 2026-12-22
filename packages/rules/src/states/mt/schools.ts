@@ -343,17 +343,19 @@ function trusteeTracks(
   }
   const rule = selectVersion(TRUSTEE_RULES, contest.date);
   const college = office.officeTypeId === 'community-college-board';
+  const closes = rule.closes(contest.date);
+  const writeInCloses = rule.writeIn(contest.date, holidays);
   return [
     {
       track: 'nonpartisan',
       opensOn: rule.opens(contest.date),
-      closesOn: rule.closes(contest.date),
+      closesOn: closes,
       // 20-3-305(2)(a) states no hour for the declaration itself.
       closesTime: null,
       petitionOpens: null,
       petitionDue: null,
       fee: rule.fee,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, closes.citation),
       alternatives: [],
       whereToFile: college
         ? computed('the county election administrator', COLLEGE_FILES_WITH_ADMINISTRATOR)
@@ -363,12 +365,12 @@ function trusteeTracks(
     {
       track: 'write_in',
       opensOn: null,
-      closesOn: rule.writeIn(contest.date, holidays),
+      closesOn: writeInCloses,
       closesTime: computed(FIVE_PM, rule.writeInTime),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
-      signatures: null,
+      fee: rule.fee,
+      signatures: computed({ kind: 'none' }, rule.writeInTime),
       alternatives: [],
       whereToFile: college ? null : rule.writeInWhereToFile,
       withdrawalDeadline: null,
@@ -445,6 +447,24 @@ const PARTISAN_WRITE_IN = cite(
   'the declaration must be filed no later than 5 p.m. on the 90th day before the election',
   PARTISAN_FROM,
 );
+const PARTISAN_DECLARATION_ONLY = cite(
+  'MCA 13-10-201(3)',
+  URL_13_10_201,
+  '(3) Each candidate shall sign the declaration and send with it the required filing fee or, in the case of an indigent candidate, send with it the documents required by 13-10-203.',
+  PARTISAN_FROM,
+);
+const PARTISAN_INDIGENT_PETITION = cite(
+  'MCA 13-10-203(2)(b)',
+  `${MCA}title_0130/chapter_0100/part_0020/section_0030/0130-0100-0020-0030.html`,
+  '(2) from a candidate for nomination, a statement that the candidate is unable to pay the filing fee and a written petition for nomination as a candidate that meets the following requirements: ... (b) the petition contains signatures numbering 5% or more of the total vote cast for the successful candidate for the same office at the last general election;',
+  PARTISAN_FROM,
+);
+const PARTISAN_WITHDRAWAL = cite(
+  'MCA 13-10-325(1)(b)',
+  `${MCA}title_0130/chapter_0100/part_0030/section_0250/0130-0100-0030-0250.html`,
+  '(b) A candidate may not withdraw after the candidate filing deadline established in 13-10-201(7).',
+  PARTISAN_FROM,
+);
 
 type Level = {
   readonly fee: Computed<FeeRule>;
@@ -477,7 +497,7 @@ function writeInTrack(contest: ContestRef, level: Level): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: level.fee,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, PARTISAN_WRITE_IN),
     alternatives: [],
     whereToFile: level.whereToFile,
     withdrawalDeadline: null,
@@ -508,10 +528,18 @@ function partisanTracks(
         petitionOpens: null,
         petitionDue: null,
         fee: level.fee,
-        signatures: null,
-        alternatives: [],
+        signatures: computed({ kind: 'none' }, PARTISAN_DECLARATION_ONLY),
+        alternatives: [
+          {
+            kind: 'petition_in_lieu_of_fee',
+            signatures: computed(
+              { kind: 'percent_of_votes', percent: 5, base: 'last_same_office' },
+              PARTISAN_INDIGENT_PETITION,
+            ),
+          },
+        ],
         whereToFile: level.whereToFile,
-        withdrawalDeadline: null,
+        withdrawalDeadline: computed(closes.value, PARTISAN_WITHDRAWAL),
       },
       writeInTrack(contest, level),
     ];

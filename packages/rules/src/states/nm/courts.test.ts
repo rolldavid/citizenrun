@@ -545,6 +545,18 @@ describe('New Mexico courts part', () => {
     expect(rules.certificationDate({ office: appeals, contest: GENERAL_2026 })?.value).toBe(
       '2026-11-24',
     );
+    const primaryWriteIn = tracks(firstDistrict, {
+      date: '2026-06-02',
+      kind: 'primary',
+      party: 'democratic',
+    }).find((t) => t.track === 'write_in');
+    expect(primaryWriteIn?.withdrawalDeadline?.value).toBe('2026-04-07');
+    expect(primaryWriteIn?.withdrawalDeadline?.citation.citation).toBe('NMSA 1978, § 1-8-44');
+    const generalTracks = tracks(firstDistrict, GENERAL_2026);
+    expect(generalTracks.map((t) => [t.track, t.withdrawalDeadline?.value])).toEqual([
+      ['independent', '2026-08-25'],
+      ['write_in', '2026-08-25'],
+    ]);
     expect(
       rules.certificationDate({
         office: firstDistrict,

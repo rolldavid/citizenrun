@@ -116,6 +116,17 @@ describe('Louisiana Office exports', () => {
       full: "Taylor 'Tay' Sample",
     });
     expect(d.kind === 'ok' && d.rows[0]?.quote).toContain("Taylor 'Tay'");
+    const curly = parseLaOfficials(sheriff, csv().replace('Taylor', 'Taylor ‘Tay’'), today);
+    expect(curly.kind === 'ok' && curly.rows[0]?.holder?.nickname).toBe('Tay');
+    const particle = parseLaOfficials(sheriff, csv().replace('"Sample"', '"St. Pierre"'), today);
+    expect(particle.kind === 'ok' && particle.rows[0]?.holder).toMatchObject({
+      first: 'Taylor',
+      last: 'St. Pierre',
+      full: 'Taylor St. Pierre',
+    });
+    expect(parseLaOfficials(sheriff, csv().replace('"Sample"', '"Smith Jones"'), today).kind).toBe(
+      'format',
+    );
     expect(parseLaOfficials(sheriff, csv().replace('Taylor', "'Tay'"), today).kind).toBe('format');
   });
   it('rejects drift, partial files, wrong offices, unknown and duplicate parishes', () => {
@@ -151,6 +162,16 @@ describe('Louisiana Office exports', () => {
     const f = csv().replace('ACADIA', 'SWAP').replace('DESOTO', 'ACADIA').replace('SWAP', 'DESOTO');
     const d = parseLaOfficials(sheriff, f, today);
     expect(d.kind === 'ok' && d.rows[0]?.unit.name).toBe('De Soto');
+    const saintVariant = parseLaOfficials(
+      sheriff,
+      csv()
+        .replace('ACADIA', 'SWAP')
+        .replace('ST. BERNARD', 'ACADIA')
+        .replace('SWAP', 'SAINT BERNARD')
+        .replace('LASALLE', 'LA SALLE'),
+      today,
+    );
+    expect(saintVariant.kind === 'ok' && saintVariant.rows[0]?.unit.name).toBe('St. Bernard');
     for (const name of ['LAFAYETTE', 'ORLEANS', 'TERREBONNE', 'EAST BATON ROUGE'])
       expect(
         parseLaOfficials(

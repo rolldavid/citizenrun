@@ -238,6 +238,7 @@ describe('Idaho courts part', () => {
       'Idaho Code § 34-626(c)',
     );
     expect(districtTrack?.whereToFile?.value).toBe('the Secretary of State');
+    expect(districtTrack?.signatures?.value).toEqual({ kind: 'none' });
     // The court of appeals' fee is not stated in the sections read.
     const [appealsTrack] = rules.filingTracks({ office: appeals, contest: at });
     expect([appealsTrack?.fee, appealsTrack?.alternatives]).toEqual([null, []]);
@@ -288,6 +289,7 @@ describe('Idaho courts part', () => {
       '2030-08-30',
     ]);
     expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 4_000 });
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.whereToFile?.value).toBe('the county clerk');
     expect(
       rules.filingTracks({

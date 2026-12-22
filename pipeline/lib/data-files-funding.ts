@@ -128,6 +128,8 @@ const StateScopeSchema = z
     official_hosts: z.array(HostPatternSchema).min(1).max(20),
     totals_as_filed: z.boolean(),
     state_site_url: HttpsUrlSchema,
+    // The scope also covers the state's elected statewide offices (PIPE-money "Who is covered").
+    statewide: z.boolean().default(false),
   })
   .superRefine((entry, ctx) => {
     // A state entry has no cycles: its windows come from PIPE-money-state.

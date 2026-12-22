@@ -404,7 +404,7 @@ function nonpartisanTracks(office: OfficeRef, contest: ContestRef): readonly Tra
       closesOn: papers.closesOn,
       closesTime: papers.closesTime,
       petitionOpens: papers.petitionOpens,
-      petitionDue: null,
+      petitionDue: papers.closesOn,
       fee: null,
       signatures: signatures(office, contest.date),
       alternatives: [],

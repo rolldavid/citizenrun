@@ -427,6 +427,90 @@ describe('buildExtractOutputs', () => {
     expect(out.facts).toEqual([]);
   });
 
+  it('cleans titled holder names, deduplicates name variants, filters disqualified/expired entries and shields roster pages from notice contamination', () => {
+    const mayorRef: QueueEntry = fixtureEntry({
+      refs: [
+        { ref: 'o1', kind: 'office', key: 'fixture-mayor', label: 'Mayor, Fixture City, 1 seat' },
+      ],
+      fields: ['holder_name', 'holder_seat', 'holder_term_end'],
+    });
+    const uRoster = unit('mayor-roster', { page_kind: 'roster' });
+    const uNotice = unit('mayor-notice', {
+      url: 'https://fixture.example.gov/zz/election-notice',
+      page_kind: 'notice',
+    });
+    const offices = new Map<string, OfficeSeats>([
+      ['fixture-mayor', { seats: 1, seats_up_next: 1 }],
+    ]);
+    const out = buildExtractOutputs(
+      input(
+        [uRoster, uNotice],
+        [
+          {
+            ...fixtureFindingsFile({ ...mayorRef, text_sha256: uRoster.unit_sha256 }, [
+              finding(
+                'holder_name',
+                'Mayor Avery Quill',
+                'Mayor Avery Quill, term ends 2028-12-31',
+              ),
+              finding('holder_term_end', '2028-12-31', 'Mayor Avery Quill, term ends 2028-12-31'),
+              finding('holder_name', 'Avery A. Quill', 'Avery A. Quill serves as Mayor'),
+              finding('holder_name', 'Blake Marrow', 'Mayor Pro Tem: Blake Marrow'),
+              finding('holder_name', 'Vacant Seat', 'Vacant Seat'),
+              finding('holder_name', 'Casey Old', 'Casey Old, term ends 2024-12-31'),
+              finding('holder_term_end', '2024-12-31', 'Casey Old, term ends 2024-12-31'),
+            ]),
+          },
+          {
+            ...fixtureFindingsFile({ ...mayorRef, text_sha256: uNotice.unit_sha256 }, [
+              finding('holder_name', 'Morgan Challenger', 'Morgan Challenger filed for Mayor'),
+            ]),
+          },
+        ],
+        [],
+        [],
+        [],
+        offices,
+      ),
+    );
+    expect(out.holders).toHaveLength(1);
+    expect(out.holders[0]).toMatchObject({
+      office_key: 'fixture-mayor',
+      name: 'Avery Quill',
+      term_end: '2028-12-31',
+    });
+    expect(out.counts).toMatchObject({
+      holder_name_invalid: 1,
+      holder_quote_disqualified: 1,
+      holder_term_expired: 1,
+      holder_notice_over_seats: 1,
+    });
+
+    // Two conflicting roster pages are NEVER resolved by guess (both stay for roster_page_ambiguous).
+    const uRoster2 = unit('mayor-roster-2', {
+      url: 'https://fixture.example.gov/zz/council-roster',
+      page_kind: 'roster',
+    });
+    const conflict = buildExtractOutputs(
+      input(
+        [uRoster, uRoster2],
+        [
+          fixtureFindingsFile({ ...mayorRef, text_sha256: uRoster.unit_sha256 }, [
+            finding('holder_name', 'Avery Quill', 'Mayor: Avery Quill'),
+          ]),
+          fixtureFindingsFile({ ...mayorRef, text_sha256: uRoster2.unit_sha256 }, [
+            finding('holder_name', 'Dana Rival', 'Mayor: Dana Rival'),
+          ]),
+        ],
+        [],
+        [],
+        [],
+        offices,
+      ),
+    );
+    expect(conflict.holders.map((h) => h.name)).toEqual(['Avery Quill', 'Dana Rival']);
+  });
+
   it('a crawl re-check refreshes checked_at', () => {
     const u = unit('recheck');
     const row: PageIndexRow = {

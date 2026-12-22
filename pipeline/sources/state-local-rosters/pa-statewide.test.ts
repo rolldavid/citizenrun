@@ -535,3 +535,97 @@ it('binds the reviewed DCED borough ID to its exact Census office and only place
   expect(placeDirectoryRows({ ...m, today: '2026-12-29' }).holdings).toHaveLength(0);
   expect(placeDirectoryRows({ ...m, rows: m.rows.slice(1) }).holdings).toHaveLength(0);
 });
+
+it('retains officers with valid comma roles or ALL-CAPS suffixes and normalizes unit punctuation and South New Castle CDP', () => {
+  const auditors = [
+    entry('23', 'Chair, Auditors', 'JANE DOE, CHAIRMAN', 2030),
+    entry('24', 'Secretary, Auditors', 'JOHN SMITH, JR., Secretary', 2032),
+    entry('25', 'Elected Auditor', 'MARY JONES, Treasurer', 2028),
+  ];
+  const parsed = paSheet(report(auditors), today);
+  expect(parsed).toHaveLength(3);
+  expect(parsed?.map((r) => [r.holder?.full, r.role])).toEqual([
+    ['JANE DOE', 'CHAIRMAN'],
+    ['JOHN SMITH JR.', 'Secretary'],
+    ['MARY JONES', 'Treasurer'],
+  ]);
+  for (const badName of [
+    'JANE DOE, ACTING CHAIR',
+    'Borough Secretary',
+    'Township Treasurer',
+    'Vacant, Secretary',
+  ]) {
+    expect(paSheet(report([entry('20', 'Tax Collector', badName, 2030)]), today)).toBeNull();
+  }
+  const county = jurisdiction('census:991001', {
+    kind: 'county',
+    name: 'Alpha County',
+    state: 'PA',
+    census_active: true,
+  });
+  const countyRef = officeRef('pa-norm-county', {
+    jurisdiction_key: county.source_key,
+    jurisdiction_kind: 'county',
+    county_geoid: '42001',
+    district_key: 'tiger:county:42001',
+  });
+  for (const [dcedUnit, censusName, isTown] of [
+    ['ST CLAIR TWP', 'St. Clair township', true],
+    ['MT PLEASANT BORO', 'Mount Pleasant borough', false],
+    ['OHARA TWP', "O'Hara township", true],
+    ['VALLEY HI BORO', 'Valley-Hi borough', false],
+    ['SOUTH NEW CASTLE BORO', 'South New Castle CDP', false],
+  ] as const) {
+    const u = jurisdiction('census:991002', {
+      kind: isTown ? 'township' : 'city',
+      name: censusName,
+      state: 'PA',
+      census_active: true,
+    });
+    const o = office('pa-norm-tax', {
+      jurisdiction_key: u.source_key,
+      district_key: isTown ? 'tiger:cousub:4200100001' : 'tiger:place:4200001',
+      title: censusName + ' Tax Collector',
+      office_type_id: isTown ? 'township-officer' : 'city-officer',
+      seats: 1,
+    });
+    const ref = officeRef(o.slug, {
+      jurisdiction_key: u.source_key,
+      jurisdiction_kind: isTown ? 'township' : 'city',
+      county_geoid: '42001',
+      district_key: o.district_key,
+      office_type_id: o.office_type_id,
+      seats: 1,
+    });
+    const row = [
+      'ALPHA',
+      isTown ? '010015' : '010013',
+      dcedUnit,
+      isTown ? 'Second Class Townships' : 'Boroughs',
+      '20',
+      'Tax Collector',
+      'Riley Sample',
+      'Republican',
+      2030,
+      date + 0.5,
+      'Private',
+      'private@example.org',
+      'Private',
+    ];
+    const rows = (paSheet(report([row]), today) ?? [])
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    expect(
+      placeDirectoryRows({
+        rows,
+        units: [county, u],
+        refs: [countyRef, ref],
+        records: new Map([[o.slug, o]]),
+        offices: [bodyOfficeOf(o)],
+        today,
+        checkedAt,
+      }).holdings,
+      dcedUnit,
+    ).toHaveLength(1);
+  }
+});

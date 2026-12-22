@@ -106,6 +106,13 @@ it('requires a unique link in the public index with one exact organization and c
     index.replace(line, line + line.replaceAll('Example', 'Other')),
   ])
     expect(leagueProfiles(changed, [target])).toEqual([]);
+  const mtTarget = { ...target, city: 'Mount Example' };
+  const mtIndex = index.replaceAll('Example', 'Mt. Example');
+  expect(leagueProfiles(mtIndex, [mtTarget])).toEqual([{ target: mtTarget, url }]);
+  expect(
+    leagueMayor(html.replace('>Example</h1>', '>Mt. Example</h1>'), mtTarget, url, today)?.holder
+      ?.full,
+  ).toBe('Robin Fixture');
 });
 
 it('requires a single named mayor in the correct government form and ignores contact and council rows', () => {
@@ -133,6 +140,12 @@ it('requires a single named mayor in the correct government form and ignores con
     ['Robin Fixture', '<a>Robin Fixture</a>'],
   ] as const)
     expect(leagueMayor(html.replace(a, b), target, url, today)).toBeNull();
+  expect(
+    leagueMayor(html.replace('Robin Fixture', 'Robin Fixture, Jr.'), target, url, today)?.holder,
+  ).toMatchObject({ full: 'Robin Fixture, Jr.', suffix: 'jr' });
+  expect(
+    leagueMayor(html.replace('Robin Fixture', 'Fixture, Robin'), target, url, today),
+  ).toBeNull();
   expect(leagueMayor(html, target, url, '2027-11-01')).toBeNull();
 });
 

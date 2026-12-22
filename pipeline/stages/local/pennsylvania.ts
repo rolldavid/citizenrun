@@ -9,6 +9,17 @@ import type { DirectoryHolder } from './state.ts';
 
 type Target = { unit: string; slug: string; size: number };
 type Candidate = Target & { district: string; county: string };
+
+function paUnitKey(name: string) {
+  return name
+    .toUpperCase()
+    .replace(/['’]/gu, '')
+    .replace(/[.-]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(/\bST\b/gu, 'SAINT')
+    .replace(/\bMT\b/gu, 'MOUNT');
+}
 export function pennsylvaniaSeats(input: {
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -61,7 +72,8 @@ export function pennsylvaniaSeats(input: {
     const county = counties.get(fips);
     if (!county) continue;
     const town = u.kind === 'township' && u.name.endsWith(' township');
-    const borough = u.kind === 'city' && u.name.endsWith(' borough');
+    const borough =
+      u.kind === 'city' && (u.name.endsWith(' borough') || u.name === 'South New Castle CDP');
     if (
       town
         ? !/^tiger:cousub:42\d{8}$/.test(ref.district_key) ||
@@ -87,7 +99,8 @@ export function pennsylvaniaSeats(input: {
               ? 'township-board'
               : null;
     if (record.title !== u.name + ' ' + expected || ref.office_type_id !== type) continue;
-    const key = county + '|' + record.title.toUpperCase();
+    const unitName = u.name === 'South New Castle CDP' ? 'South New Castle borough' : u.name;
+    const key = county + '|' + paUnitKey(unitName) + '|' + expected.toUpperCase();
     targets.set(
       key,
       targets.has(key)
@@ -134,7 +147,11 @@ export function pennsylvaniaSeats(input: {
     )
       continue;
     const target = targets.get(
-      e.county + '|' + [row.unit_name, row.unit_kind, e.role].join(' ').toUpperCase(),
+      e.county +
+        '|' +
+        paUnitKey([row.unit_name, row.unit_kind].join(' ')) +
+        '|' +
+        e.role.toUpperCase(),
     );
     if (!target || target.size !== e.seats) continue;
     if (

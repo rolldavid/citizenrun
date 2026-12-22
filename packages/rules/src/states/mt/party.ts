@@ -227,23 +227,35 @@ function isPrimary(contest: ContestRef): boolean {
   return contest.kind === 'primary' && primaryDate(yearOf(contest.date)) === contest.date;
 }
 
+const DECLARATION_ONLY = cite(
+  'MCA 13-10-201(3)',
+  mca(13, 10, 2, 1),
+  '(3) Each candidate shall sign the declaration and send with it the required filing fee or, in the case of an indigent candidate, send with it the documents required by 13-10-203.',
+);
+const WITHDRAWAL = cite(
+  'MCA 13-10-325(1)(b)',
+  mca(13, 10, 3, 25),
+  '(b) A candidate may not withdraw after the candidate filing deadline established in 13-10-201(7).',
+);
+
 /**
  * The declaration for nomination, in the window of 13-10-201(7). Both texts count whole weeks and
  * days back from a Tuesday, so each date falls on one weekday every year.
  */
 function declarationTrack(rule: WindowRule, primary: IsoDate): TrackOut {
+  const closes = addDays(primary, -rule.closesDays);
   return {
     track: 'party_primary',
     opensOn: computed(addDays(primary, -rule.opensDays), rule.window),
-    closesOn: computed(addDays(primary, -rule.closesDays), rule.window),
+    closesOn: computed(closes, rule.window),
     closesTime: computed(FIVE_PM, rule.window),
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, DECLARATION_ONLY),
     alternatives: [],
     whereToFile: computed('the county election administrator', WHERE_TO_FILE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(closes, WITHDRAWAL),
   };
 }
 
@@ -257,7 +269,7 @@ function writeInTrack(deadline: Citation, primary: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, deadline),
     alternatives: [],
     whereToFile: computed('the county election administrator', COUNTY_INTENT),
     withdrawalDeadline: null,

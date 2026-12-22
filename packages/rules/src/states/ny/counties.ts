@@ -97,8 +97,85 @@ const BOROUGH_PRESIDENT_SIGNERS: Computed<SignatureRule> = computed(
   ),
 );
 
-function signersOf(office: OfficeRef): Computed<SignatureRule> | null {
-  return office.templateKey.startsWith('nyc-borough-president-') ? BOROUGH_PRESIDENT_SIGNERS : null;
+const ELN_PDF = 'https://legislation.nysenate.gov/pdf/laws/ELN';
+const DESIGNATING_SIGNERS_OPENING =
+  '2. All other petitions must be signed by not less than five per centum, as determined by the preceding enrollment, of the then enrolled voters of the party residing within the political unit in which the office or position is to be voted for (excluding voters in inactive status), provided, however, that for the following public offices the number of signatures need not exceed the following limits:';
+const DESIGNATING_CITY_COUNTY = cite(
+  'N.Y. Election Law § 6-136(2)(b)',
+  `${ELN_PDF}6-136/`,
+  `${DESIGNATING_SIGNERS_OPENING} … (b) For any office to be filled by all the voters of any county or borough within the city of New York, four thousand signatures;`,
+);
+const DESIGNATING_LARGE_COUNTY = cite(
+  'N.Y. Election Law § 6-136(2)(d)',
+  `${ELN_PDF}6-136/`,
+  `${DESIGNATING_SIGNERS_OPENING} … (d) For any office to be filled by all the voters of cities or counties, except the city of New York and counties therein, containing more than two hundred fifty thousand inhabitants according to the last preceding federal enumeration, two thousand signatures;`,
+);
+const DESIGNATING_MIDDLE_COUNTY = cite(
+  'N.Y. Election Law § 6-136(2)(e)',
+  `${ELN_PDF}6-136/`,
+  `${DESIGNATING_SIGNERS_OPENING} … (e) For any office to be filled by all the voters of cities or counties containing more than twenty-five thousand and not more than two hundred fifty thousand inhabitants, according to the last preceding federal enumeration, one thousand signatures;`,
+);
+const DESIGNATING_SMALL_COUNTY = cite(
+  'N.Y. Election Law § 6-136(2)(f)',
+  `${ELN_PDF}6-136/`,
+  `${DESIGNATING_SIGNERS_OPENING} … (f) For any office to be filled by all the voters of any other city or county, or of a councilmanic district in any city other than the city of New York, five hundred signatures;`,
+);
+const INDEPENDENT_SIGNERS_OPENING =
+  '2. An independent nominating petition for the nomination of candidates for an office to be filled by the voters of any other political unit must be signed by voters numbering five per centum of the total number of votes cast for governor at the last gubernatorial election in such unit, excluding blank and void votes, except that not more than three thousand five hundred signatures shall be required upon any such petition for any office to be filled in any political subdivision of the state wholly outside the city of New York, and not more than the following numbers of signatures shall be required upon any such petition for the following public offices respectively:';
+const INDEPENDENT_COUNTY = cite(
+  'N.Y. Election Law § 6-142(2)(a)',
+  `${ELN_PDF}6-142/`,
+  `${INDEPENDENT_SIGNERS_OPENING} (a) for any office to be filled in any county or portion thereof outside the city of New York, one thousand five hundred;`,
+);
+const INDEPENDENT_CITY_COUNTY = cite(
+  'N.Y. Election Law § 6-142(2)(c)',
+  `${ELN_PDF}6-142/`,
+  `${INDEPENDENT_SIGNERS_OPENING} … (c) for any office to be filled by all the voters of any county or borough in such city, four thousand;`,
+);
+
+/** County-wide offices outside New York City (excluding districted county legislatures). */
+const COUNTYWIDE_KEYS: ReadonlySet<string> = new Set([
+  'sheriff',
+  'district-attorney',
+  'county-clerk',
+  'county-treasurer-1',
+  'county-treasurer-2',
+  'county-executive',
+]);
+
+function designatingSignersOf(office: OfficeRef): Computed<SignatureRule> | null {
+  if (office.templateKey.startsWith('nyc-borough-president-')) {
+    return BOROUGH_PRESIDENT_SIGNERS;
+  }
+  if (office.templateKey.startsWith('nyc-district-attorney-')) {
+    return computed({ kind: 'fixed', count: 4000 }, DESIGNATING_CITY_COUNTY);
+  }
+  if (
+    office.jurisdictionKind !== 'county' ||
+    !COUNTYWIDE_KEYS.has(office.templateKey) ||
+    office.population === null
+  ) {
+    return null;
+  }
+  if (office.population > 250_000) {
+    return computed({ kind: 'fixed', count: 2000 }, DESIGNATING_LARGE_COUNTY);
+  }
+  return office.population > 25_000
+    ? computed({ kind: 'fixed', count: 1000 }, DESIGNATING_MIDDLE_COUNTY)
+    : computed({ kind: 'fixed', count: 500 }, DESIGNATING_SMALL_COUNTY);
+}
+
+function independentSignersOf(office: OfficeRef): Computed<SignatureRule> | null {
+  if (office.templateKey.startsWith('nyc-borough-president-')) {
+    return BOROUGH_PRESIDENT_SIGNERS;
+  }
+  if (office.templateKey.startsWith('nyc-district-attorney-')) {
+    return computed({ kind: 'fixed', count: 4000 }, INDEPENDENT_CITY_COUNTY);
+  }
+  if (office.jurisdictionKind === 'county') {
+    return computed({ kind: 'fixed', count: 1500 }, INDEPENDENT_COUNTY);
+  }
+  return null;
 }
 
 const AS_ERIE_2025 =
@@ -516,12 +593,12 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
   const board = countyBoard(office, contest);
   if (contest.kind === 'primary') {
     return [
-      designatingTrack(year, primary, signersOf(office), board),
+      designatingTrack(year, primary, designatingSignersOf(office), board),
       opportunityTrack(year, primary, board),
     ];
   }
   if (contest.kind === 'general') {
-    return [independentTrack(primary, signersOf(office), board)];
+    return [independentTrack(primary, independentSignersOf(office), board)];
   }
   return [];
 }

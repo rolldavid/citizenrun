@@ -97,6 +97,8 @@ it('accepts only an intact current roster with one exact county and an explicit 
     expect(extensionRows(altered, source, today)?.length ?? 0).toBe(0);
   expect(extensionRows(original, source, '2027-01-08')).toEqual([]);
   expect(extensionRows(original.replaceAll('2026', '2030'), source, '2027-01-08')).toHaveLength(9);
+  for (const pos of ['Vice-Chair', 'Chairman', 'Chairperson', 'Secretary/Treasurer', 'Member'])
+    expect(extensionRows(original.replace('Chair', pos), source, today), pos).toHaveLength(9);
   expect(extensionDay('2028-11-01')).toBeUndefined();
 });
 it('requires exact group, page, period, title, and matching current unoccupied council', () => {

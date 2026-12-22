@@ -244,6 +244,9 @@ describe('Nebraska counties family rules', () => {
     expect(others.closesOn.citation.quote).toContain('January 5 and March 1');
     expect(incumbent.closesTime?.value).toBe('17:00');
     expect(incumbent.closesTime?.citation.citation).toBe('Neb. Rev. Stat. 32-206(3)');
+    expect(incumbent.withdrawalDeadline?.value).toBe('2026-03-02');
+    expect(incumbent.withdrawalDeadline?.citation.citation).toBe('Neb. Rev. Stat. 32-622(1)');
+    expect(others.withdrawalDeadline?.value).toBe('2026-03-02');
   });
 
   it('the 2026 deadlines rolled and 2024 did not', () => {

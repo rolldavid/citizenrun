@@ -19,6 +19,11 @@ import {
   partyRows,
   statePartyLabels,
 } from './assemble.ts';
+import {
+  bexarHeading,
+  bexarChairs,
+  txChairPage,
+} from '../sources/state-local-rosters/tx-precinct-scope.ts';
 import { VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
 import { integrityCheck } from './checks.ts';
 import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
@@ -63,6 +68,40 @@ function inputs(state: StateInputs): BundleInputs {
 }
 
 describe('assemble', () => {
+  it('expires current Texas party chairs even when an older stage is reused', () => {
+    const key = 'fixture';
+    const checked = (day: string) => ({
+      person: proof({
+        source_url: txChairPage(bexarChairs),
+        quote: bexarHeading + '9.3.2026 … Chairs … 1001 … Avery Example … ELECTED',
+        checked_at: day + 'T04:00:00Z',
+      }),
+    });
+    const input = inputs({
+      ...stateInputs({ state: 'TX', expand: { offices: [office(key)] } }),
+      local: {
+        meta: stageMeta('s09-local', 'TX'),
+        people: ['a', 'b', 'c', 'd'].map((k) => person(k)),
+        person_aliases: [],
+        assets: [],
+        facts: [],
+        officeholders: [
+          holder(key, 'a', { field_meta: checked('2026-12-24') }),
+          holder(key, 'b', { field_meta: checked('2026-12-29') }),
+          holder(key, 'c', { field_meta: checked('2026-12-24'), until: '2026-12-25' }),
+          holder(key, 'd'),
+        ],
+      },
+    });
+    expect(assemble(input, '2026-12-30').states[0]?.rows.officeholders).toHaveLength(4);
+    expect(
+      assemble(input, '2026-12-31').states[0]?.rows.officeholders.map((h) => h.person_key),
+    ).toEqual(['b', 'c', 'd']);
+    const expired = assemble(input, '2027-01-02').states[0];
+    expect(expired?.rows.officeholders.map((h) => h.person_key)).toEqual(['c', 'd']);
+    expect(expired?.counts['tx_precinct_chairs_expired']).toBe(2);
+    expect(expired?.counts['holder_office_missing']).toBe(0);
+  });
   it('expires only serving VT register links in a cached S09 after the term boundary', () => {
     const key = 'vt-justice';
     const fields = { person: proof({ source_url: VT_JP_URL }) };

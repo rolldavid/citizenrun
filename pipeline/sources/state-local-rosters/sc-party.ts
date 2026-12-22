@@ -152,9 +152,10 @@ export function parseSouthCarolinaDemocraticChairs(html: string, today: string):
       !/^(?:County )?Chair$/u.test(words(role)) ||
       words(detail.find('strong').first().text()) !== words(role) ||
       words(listed)
-        .replace(/^NAME: */u, '')
-        .replace(/[“”]/gu, '"') !== name ||
-      /\b(?:acting|and|appointed|chair|chairman|county|deputy|disputed|elect|former|interim|office|open|party|pending|position|resigned|temporary|unknown|vacant|vacancy|vice|not available)\b|[,/&]/iu.test(
+        .replace(/^NAME:\s*/iu, '')
+        .replace(/[‘’]/gu, "'")
+        .replace(/[“”]/gu, '"') !== name.replace(/[‘’]/gu, "'").replace(/[“”]/gu, '"') ||
+      /(?:,(?! (?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI)$))|[/&]|\b(?:acting|and|appointed|chair|chairman|county|deputy|disputed|elect|former|interim|office|open|party|pending|position|resigned|temporary|unknown|vacant|vacancy|vice|not available)\b/iu.test(
         name,
       )
     ) {

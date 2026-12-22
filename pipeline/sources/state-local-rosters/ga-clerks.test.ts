@@ -132,6 +132,36 @@ describe('Georgia Superior Court Clerks', () => {
       ]),
     ])
       expect(parseGaClerks(raw, stamp, today).kind).toBe('format');
+    const suffixed = book();
+    if (suffixed[0]) {
+      suffixed[0] = {
+        ...suffixed[0],
+        name: 'Sample, Jr., Taylor M.',
+        main_information: {
+          ...suffixed[0].main_information,
+          clerk_last: 'Sample, Jr.',
+          display_clerk_name: 'Taylor M. Sample, Jr.',
+        },
+      };
+    }
+    const parsedSuffix = parseGaClerks(suffixed, stamp, today);
+    expect(parsedSuffix.kind === 'ok' && parsedSuffix.rows[0]?.holder).toMatchObject({
+      full: 'Taylor M. Sample, Jr.',
+      suffix: 'jr',
+    });
+    const badSuffix = book();
+    if (badSuffix[0]) {
+      badSuffix[0] = {
+        ...badSuffix[0],
+        name: 'Sample, Esq., Taylor M.',
+        main_information: {
+          ...badSuffix[0].main_information,
+          clerk_last: 'Sample, Esq.',
+          display_clerk_name: 'Taylor M. Sample, Esq.',
+        },
+      };
+    }
+    expect(parseGaClerks(badSuffix, stamp, today).kind).toBe('format');
   });
   it('revalidates the exact court, geography, dates and direct evidence on replay', () => {
     const { input, r, o, ref, u } = fixture();

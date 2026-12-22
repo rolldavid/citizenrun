@@ -20,6 +20,7 @@ import {
   MONDAY,
   TUESDAY,
   addDays,
+  daysBefore,
   firstWeekdayAfter,
   novemberElectionDay,
   nthWeekdayOfMonth,
@@ -301,6 +302,10 @@ const WITHDRAWAL = cite(
   'NMSA 1978, § 1-8-44',
   'A candidate seeking to withdraw from a primary election shall withdraw no later than the first Tuesday in April before that primary election by filing a signed and notarized statement of withdrawal with the proper filing officer.',
 );
+const GENERAL_WITHDRAWAL = cite(
+  'NMSA 1978, § 1-10-6(D)',
+  "A candidate's name shall not be printed on the ballot if at least seventy days before a general election, sixty-three days before a primary election or regular local election or seven days after the filing day for declarations of candidacy for any other election:",
+);
 const COUNTY_FEE_OR_PETITION = cite(
   'NMSA 1978, § 1-8-21(C)',
   'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.',
@@ -454,7 +459,7 @@ function primaryWriteInTrack(contest: ContestRef): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, FILING_OFFICER),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(nthWeekdayOfMonth(year, 4, TUESDAY, 1), WITHDRAWAL),
   };
 }
 
@@ -472,7 +477,7 @@ function independentTrack(contest: ContestRef): TrackOut {
     closesOn: day,
     closesTime: computed(FIVE_PM, INDEPENDENT_DAY),
     petitionOpens: null,
-    petitionDue: null,
+    petitionDue: day,
     fee: null,
     signatures:
       contest.date >= CH_39_FROM
@@ -483,7 +488,7 @@ function independentTrack(contest: ContestRef): TrackOut {
         : null,
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, FILING_OFFICER),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(daysBefore(contest.date, 70), GENERAL_WITHDRAWAL),
   };
 }
 
@@ -496,7 +501,7 @@ function generalWriteInTrack(contest: ContestRef): TrackOut {
     closesOn: day,
     closesTime: computed(FIVE_PM, WRITE_IN_GENERAL),
     petitionOpens: null,
-    petitionDue: null,
+    petitionDue: contest.date >= CH_39_FROM ? day : null,
     fee: null,
     signatures:
       contest.date >= CH_39_FROM
@@ -507,7 +512,7 @@ function generalWriteInTrack(contest: ContestRef): TrackOut {
         : null,
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, FILING_OFFICER),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(daysBefore(contest.date, 70), GENERAL_WITHDRAWAL),
   };
 }
 

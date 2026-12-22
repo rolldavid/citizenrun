@@ -148,3 +148,60 @@ it('replays only the earlier successful statewide extract whose reader omitted c
   expect(directorySchedule({ ...stored('ok', 1), state: 'NJ' }, now, 7).due).toBe(false);
   expect(directorySchedule(stored('ok', 2), new Date('2026-12-28T04:00:00Z'), 7).due).toBe(true);
 });
+
+it('reopens an unsuccessful or empty-ok ca-roster read once under revision 1 without touching refusals', () => {
+  const key = 'ca-roster';
+  const now = new Date('2026-12-20T04:05:00Z');
+  const prior = (status: string, extra: Partial<StoredDirectories> = {}) => ({
+    ...batch({ [key]: status, 'ca-cssa-sheriffs': 'ok' }, extra),
+    state: 'CA',
+  });
+  for (const status of ['fetch_error', 'failed', 'format', 'not_found', 'ok']) {
+    expect(directorySchedule(prior(status), now, 7)).toEqual({
+      due: true,
+      retry: new Set([key]),
+      skip: new Set(['ca-cssa-sheriffs']),
+    });
+    const checked = prior(status, { reader_checks: { [key]: { revision: 1, cloud: true } } });
+    expect(directorySchedule(checked, now, 7).due).toBe(false);
+  }
+  // A cloud fetch_error still gets one reviewed local attempt after revision 1 was recorded in cloud.
+  const cloudFailed = prior('fetch_error', {
+    retried_on: { [key]: '2026-12-20' },
+    reader_checks: { [key]: { revision: 1, cloud: true } },
+  });
+  expect(directorySchedule(cloudFailed, now, 7, false).retry).toEqual(new Set([key]));
+  // An ok read that already carries ca-roster rows stays on weekly cadence.
+  const populated = prior('ok', {
+    rows: [
+      {
+        directory: key,
+        unit_name: 'Adelanto',
+        unit_kind: 'city',
+        office_title: 'Mayor',
+        body_name: null,
+        seat: null,
+        name: 'Gabriel Reyes',
+        first: 'Gabriel',
+        middle: null,
+        last: 'Reyes',
+        suffix: null,
+        role: null,
+        term_start: null,
+        term_end: null,
+        term_years: null,
+        body_size: null,
+        meeting_schedule: null,
+        unit_site: null,
+        body_page: null,
+        source_url: 'https://admin.cdn.sos.ca.gov/ca-roster/2026/cities-towns.pdf',
+        quote: 'Mayor: Gabriel Reyes',
+        read_on: '2026-12-20',
+      },
+    ],
+  });
+  expect(directorySchedule(populated, now, 7).due).toBe(false);
+  for (const status of ['refused', 'terms_refused', 'ok_partly_refused']) {
+    expect(directorySchedule(prior(status), now, 7, false).due).toBe(false);
+  }
+});

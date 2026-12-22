@@ -240,6 +240,7 @@ describe('Mississippi municipal family', () => {
     ]);
     expect(party?.closesOn.citation.citation).toBe('Miss. Code Ann. 23-15-309(1)');
     expect(party?.fee?.value).toEqual({ kind: 'fixed', cents: 1000 });
+    expect(party?.signatures?.value).toEqual({ kind: 'none' });
     expect(party?.whereToFile?.value).toBe('the clerk of the municipality');
     const independent = trackOf(MAYOR, GENERAL_2025, 'independent');
     expect([independent?.closesOn.value, independent?.petitionDue?.value]).toEqual([

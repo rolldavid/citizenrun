@@ -600,7 +600,17 @@ legislature:
       citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Legislators, annual base salary, January 2026 and January 2027 columns.'
     schedule: 'az_legislature'
     track_set: 'az_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p1.htm'
+        quote: 'The legislative authority of the state shall be vested in the legislature, consisting of a senate and a house of representatives,'
+        citation: 'Ariz. Const. art. IV, pt. 1, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p1.htm'
+        quote: 'The legislative authority of the state shall be vested in the legislature, consisting of a senate and a house of representatives,'
+        citation: 'Ariz. Const. art. IV, pt. 1, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -667,7 +677,17 @@ legislature:
       citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Legislators, annual base salary, January 2026 and January 2027 columns.'
     schedule: 'az_legislature'
     track_set: 'az_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p1.htm'
+        quote: 'The legislative authority of the state shall be vested in the legislature, consisting of a senate and a house of representatives,'
+        citation: 'Ariz. Const. art. IV, pt. 1, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p1.htm'
+        quote: 'The legislative authority of the state shall be vested in the legislature, consisting of a senate and a house of representatives,'
+        citation: 'Ariz. Const. art. IV, pt. 1, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '25'

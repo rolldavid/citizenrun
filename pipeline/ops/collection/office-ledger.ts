@@ -8,12 +8,13 @@ import {
   exceptionsSchema,
   refreshCounts,
   stagger,
+  VERIFIED_CHECK_FIELDS,
   verifiedChecks,
 } from './refresh.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
 import { bit, fields } from './engine.ts';
 import type { Plan } from './engine.ts';
-import { dispatchFor, DispatchSchema, dispatchKey } from './dispatch.ts';
+import { dispatchFor, dispatchHealth, DispatchSchema, dispatchKey } from './dispatch.ts';
 import { isBodyTarget } from './discovery.ts';
 import { outcomes } from './feedback.ts';
 import type { Observation } from './feedback.ts';
@@ -116,7 +117,7 @@ export const LedgerSchema = z
           !rule ||
           (clock.verified &&
             (clock.verified > l.day ||
-              !['bodyPage', 'contact', 'sourcedRoster'].includes(field))) ||
+              !(VERIFIED_CHECK_FIELDS as readonly string[]).includes(field))) ||
           Date.parse(clock.due) > Date.parse(l.day) + rule.days * 86400000
         )
           invalid();
@@ -188,11 +189,27 @@ function stateMemory(previous: Ledger | null, plan: Plan) {
   return new Map(previous.offices.map((row) => [row.office, row]));
 }
 
+const OFFICIAL_PAGE_FIELDS: ReadonlySet<string> = new Set([
+  'sourcedRoster',
+  'withHolder',
+  'contact',
+  'bodyPage',
+  'hours',
+  'meetings',
+  'schedule',
+]);
+
+export type LedgerBuildOptions = {
+  /** Bounded parser-recovery probe allowance per method for this state. */
+  readonly recoveryProbes?: ReadonlyMap<string, number>;
+};
+
 export function buildLedger(
   plan: Plan,
   inventory: ReadonlyMap<string, Observation>,
   previous: Ledger | null,
   capacity?: ReadonlyMap<string, CapacityCheck>,
+  opts: LedgerBuildOptions = {},
 ) {
   const { state, version, day } = plan;
   const base = stateMemory(previous, plan);
@@ -224,6 +241,8 @@ export function buildLedger(
   const ruleIds = new Map<string, number>(),
     programIds = new Map<string, number>();
   const scores = new Map<string, number>();
+  const untriedRouteUnits = new Map<string, Set<string>>();
+  const probeUnitsByMethod = new Map<string, Set<string>>();
   const signals = new Map<string, number>(fields.map((f, i) => [f, i]));
   for (const office of [...inventory.keys()].sort()) {
     const o = inventory.get(office);
@@ -280,13 +299,29 @@ export function buildLedger(
       const eligible =
         history.length > 0 &&
         spec.methods.some((m) => methodsByType.has([type, field, m].join('|')));
-      const methods = priority
+      let methods = priority
         ? spec.methods
         : eligible
           ? rank(query, spec.methods)
           : flat >= 2
             ? rotateMethods(spec.methods, flat)
             : spec.methods;
+      if (!priority && missing && !lost && opts.recoveryProbes && opts.recoveryProbes.size > 0) {
+        const probeCandidate = spec.methods.find((m) => {
+          const allowance = opts.recoveryProbes?.get(m) ?? 0;
+          if (allowance <= 0) return false;
+          const used = probeUnitsByMethod.get(m);
+          return (used?.has(unit) ?? false) || (used?.size ?? 0) < allowance;
+        });
+        if (probeCandidate !== undefined) {
+          const used = probeUnitsByMethod.get(probeCandidate) ?? new Set<string>();
+          used.add(unit);
+          probeUnitsByMethod.set(probeCandidate, used);
+          if (methods[0] !== probeCandidate) {
+            methods = [probeCandidate, ...methods.filter((m) => m !== probeCandidate)];
+          }
+        }
+      }
       let conflicts = 0,
         rejected = 0;
       if (local.length)
@@ -309,6 +344,12 @@ export function buildLedger(
             ? 'identity'
             : 'free';
       const days = lost || due ? 1 : spec.refreshDays;
+      const primaryMethod = methods[0] ?? 'review';
+      const primaryLane = routeFor(primaryMethod);
+      const triedPrimary = local.some((t) => t.field === field && t.method === primaryMethod);
+      const newlyPaged =
+        prior !== undefined && !(prior.hits & bit('bodyPage')) && Boolean(hits & bit('bodyPage'));
+      const hasOfficialPage = o.page || Boolean(hits & bit('bodyPage'));
       if (tracked(row, field)) {
         const near = field.startsWith('near');
         const start = (near ? row.windowStart : row.start) ?? day;
@@ -329,7 +370,24 @@ export function buildLedger(
         if (change) (row.changes ??= {})[field] = change;
         const checkOn = change?.due ?? stagger(start, office, field, days);
         countRefresh(refresh, day, checkOn, verified !== undefined);
-        routes.note(row, field, methods[0] ?? 'review', checkOn, i === undefined, missing, lost);
+        routes.note(row, field, primaryMethod, checkOn, i === undefined, missing, lost);
+        const isUntriedOfficial =
+          checkOn <= day &&
+          missing &&
+          !lost &&
+          !triedPrimary &&
+          old?.clock?.verified === undefined &&
+          primaryLane !== 'source-review' &&
+          (newlyPaged ||
+            (hasOfficialPage &&
+              OFFICIAL_PAGE_FIELDS.has(field) &&
+              (prior === undefined || flat === 0)));
+        if (isUntriedOfficial) {
+          const routeKey = `${primaryLane}|${primaryMethod}|${field}`;
+          const units = untriedRouteUnits.get(routeKey) ?? new Set<string>();
+          units.add(unit);
+          untriedRouteUnits.set(routeKey, units);
+        }
       }
       // A flat metric or a unit-wide receipt cannot establish that this office tried every method.
       const exhausted =
@@ -339,7 +397,7 @@ export function buildLedger(
         review === 'search-review' &&
         rejected === methods.length;
       const key = [
-        sourceOrder(field, methods[0] ?? '')[0],
+        sourceOrder(field, primaryMethod)[0],
         spec.rule,
         days,
         review,
@@ -354,15 +412,26 @@ export function buildLedger(
           rule: spec.rule,
           days,
           methods,
-          lane: routeFor(methods[0] ?? ''),
+          lane: primaryLane,
           channels: sourceChannels(field, methods, exhausted),
           review,
         });
       }
       program.push(id);
       if (missing && (field === 'sourcedRoster' || field === 'contact' || field === 'bodyPage')) {
-        const preferred = methods[0] === 'body-page' || methods[0] === 'roster-page';
-        const value = lost ? 3 : preferred && flat >= 2 ? 2 : preferred && eligible ? 1 : 0;
+        const preferred = primaryMethod === 'body-page' || primaryMethod === 'roster-page';
+        const untriedOfficialBoost =
+          !lost &&
+          !triedPrimary &&
+          hasOfficialPage &&
+          (prior === undefined || flat === 0 || newlyPaged);
+        const value = lost
+          ? 3
+          : preferred && flat >= 2
+            ? 2
+            : (preferred && eligible) || untriedOfficialBoost
+              ? 1
+              : 0;
         if (value > 0) scores.set(unit, Math.max(value, scores.get(unit) ?? 0));
       }
     }
@@ -375,7 +444,9 @@ export function buildLedger(
     row.program = id;
     book.offices.push(row);
   }
-  return { book, scores, refresh, ...routes.finish(book.offices.length) };
+  const untriedByRoute = new Map<string, number>();
+  for (const [routeKey, units] of untriedRouteUnits) untriedByRoute.set(routeKey, units.size);
+  return { book, scores, refresh, untriedByRoute, ...routes.finish(book.offices.length) };
 }
 
 // Expand a single office lazily, including conditional checks that have no measuring
@@ -422,29 +493,46 @@ export async function publishLedger(
   plan: Plan,
   offices: ReadonlyMap<string, Observation>,
   capacity?: ReadonlyMap<string, CapacityCheck>,
+  opts: LedgerBuildOptions = {},
 ) {
   const key = ledgerKey(plan.state);
   const previous = await readLedger(bucket, plan.state);
-  const { book, scores, refresh, dispatch, order, body, roster } = buildLedger(
+  const { book, scores, refresh, dispatch, order, body, roster, untriedByRoute } = buildLedger(
     plan,
     offices,
     previous,
     capacity,
+    opts,
   );
   await bucket.putJson(key, book, LedgerSchema);
   await bucket.putJson(dispatchKey(plan.state), dispatch, DispatchSchema);
   // Only actual link losses on the same office can re-open a crawl priority.
   // A high score alone may reflect a different field or a neighboring office.
   const linkLosses = new Map<string, string | null>();
+  const partyRoutes = new Set<string>();
   const links = bit('bodyPage') | bit('contact');
   let losses = 0;
   for (const row of book.offices) {
+    if (row.type === 'party-precinct-committee' || row.type === 'party-committee') {
+      const program = book.programs[row.program];
+      if (program) {
+        for (let i = 0; i < book.fields.length; i++) {
+          const rule = book.rules[program[i] ?? -1];
+          const field = book.fields[i];
+          const primaryMethod = rule?.methods[0];
+          if (rule && field && primaryMethod) {
+            partyRoutes.add(`${book.state}|${rule.lane}|${primaryMethod}|${field}`);
+          }
+        }
+      }
+    }
     if (!row.lost) continue;
     losses++;
     if (!(row.lost & links) || !isBodyTarget(row)) continue;
     const due = linkLosses.get(row.unit);
     if (!due || (row.due && row.due < due)) linkLosses.set(row.unit, row.due);
   }
+  const health = dispatchHealth(dispatch);
   return {
     linkLosses,
     order,
@@ -452,6 +540,10 @@ export async function publishLedger(
     roster,
     refresh,
     scores,
+    health,
+    dispatch,
+    partyRoutes,
+    untriedByRoute,
     offices: book.offices.length,
     paths: book.fields.length,
     losses,

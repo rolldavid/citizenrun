@@ -126,6 +126,7 @@ function stateOfficials(pages: readonly (readonly PdfItem[])[], counties: Readon
 const normalize = (s: string) =>
   words(s)
     .toLowerCase()
+    .replace(/,?\s+(jr|sr|ii|iii|iv|v)\.?$/iu, ' $1')
     .replace(/\.(?= |$)/g, '');
 function treasury(html: string) {
   const $ = load(html);
@@ -200,7 +201,10 @@ export function parseWiCountyMembers(
         !segments[0]?.endsWith(role === 'County Clerk' ? ' Contacts' : '| ')
       )
         continue;
-      const name = /^([A-Za-z.'’ -]+?)\s*(?=\||\(?\d{3}[-.) ])/.exec(part)?.[1];
+      const name =
+        /^([A-Za-z.'’ -]+?(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?)\s*(?=\||\(?\d{3}[-.) ])/i.exec(
+          part,
+        )?.[1];
       if (!name || !text.includes(role + ' ' + name) || normalize(name) !== normalize(printed))
         continue;
       if (role === 'Treasurer' && normalize(treasuryNames.get(county) ?? '') !== normalize(name))

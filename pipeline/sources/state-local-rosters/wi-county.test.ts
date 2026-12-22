@@ -78,6 +78,33 @@ describe('Three-source Wisconsin county officers', () => {
     });
     expect(JSON.stringify(read)).not.toMatch(/555|excluded|\(I\)/);
     expect(wiCountyTitle('Waupaca County', 'County Clerk')).toBeNull();
+    const suffixedPages = pages.map((page) =>
+      page.map((item) =>
+        item.str === 'Casey Sample (I)' ? { ...item, str: 'Casey Sample Jr. (I)' } : item,
+      ),
+    );
+    const suffixedRead = parseWiCountyMembers(
+      html.replace('County Clerk Casey Sample', 'County Clerk Casey Sample, Jr.'),
+      treasury,
+      suffixedPages,
+      today,
+    );
+    expect(suffixedRead.kind === 'ok' && suffixedRead.rows[0]?.holder).toMatchObject({
+      full: 'Casey Sample, Jr.',
+      suffix: 'jr',
+    });
+    const badSuffixRead = parseWiCountyMembers(
+      html.replace('County Clerk Casey Sample', 'County Clerk Casey Sample, Esq.'),
+      treasury,
+      pages,
+      today,
+    );
+    expect(
+      badSuffixRead.kind === 'ok' &&
+        badSuffixRead.rows.some(
+          (r) => r.unit.name === 'Adams County' && r.officeTitle === 'County Clerk',
+        ),
+    ).toBe(false);
   });
 
   it('holds truncated, disputed, deputy or ambiguous entries, and rejects a changed or incomplete index', () => {

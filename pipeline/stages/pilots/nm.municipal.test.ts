@@ -491,7 +491,10 @@ describe('New Mexico statute pass, municipal', () => {
         );
       }
     }
-    expect(found).toEqual(Object.fromEntries(GOVERNING_BODY_KEYS.map((k) => [k, GOVERNING_BODY])));
+    expect(found).toEqual({
+      ...Object.fromEntries(GOVERNING_BODY_KEYS.map((k) => [k, GOVERNING_BODY])),
+      ...Object.fromEntries(MAYOR_KEYS.map((k) => [k, [['police-jail-budget', 2]]])),
+    });
 
     // Albuquerque's, Rio Rancho's and Las Cruces's district councilors carry their entries' quoted
     // rows in place of the city-council defaults.
@@ -551,19 +554,23 @@ describe('New Mexico statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The mayor entries write no powers, so each mayor keeps the type's national defaults
-    // (data/relevance-defaults.yaml), each with no quote.
+    // Under NMSA 1978, § 3-11-4, the mayor is chief executive officer and exercises peace-keeping
+    // authority through police personnel, replacing the mayor national defaults with quoted law.
     for (const key of MAYOR_KEYS) {
-      expect(entry(key).powers, key).toEqual([]);
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual([['police-jail-budget', 2]]);
     }
-    const defaults = [
-      ['public-employee-bargaining', 2, null, null],
-      ['rent-tenant-rules', 3, null, null],
-      ['zoning-land-use', 3, null, null],
-    ];
-    expect(powerRows(merged, ALBUQUERQUE, 'Albuquerque city Mayor')).toEqual(defaults);
-    expect(powerRows(merged, RIO_RANCHO, 'Rio Rancho city Mayor')).toEqual(defaults);
-    expect(powerRows(mergedLasCruces, LAS_CRUCES, 'Las Cruces city Mayor')).toEqual(defaults);
+    expect(powerRows(merged, ALBUQUERQUE, 'Albuquerque city Mayor')).toEqual(
+      entryRows('mayor-local-2025-1'),
+    );
+    expect(powerRows(merged, RIO_RANCHO, 'Rio Rancho city Mayor')).toEqual(
+      entryRows('mayor-officer-2026-1'),
+    );
+    expect(powerRows(mergedLasCruces, LAS_CRUCES, 'Las Cruces city Mayor')).toEqual(
+      entryRows('mayor-local-2027-2'),
+    );
   });
 
   it('terms start as the law says', () => {

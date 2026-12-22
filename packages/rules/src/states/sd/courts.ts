@@ -211,6 +211,7 @@ const NEW_DEADLINE_FROM: IsoDate = '2026-07-01';
 type Deadline = {
   readonly day: (year: number) => IsoDate;
   readonly citation: Citation;
+  readonly withdrawal: Citation;
 };
 
 const PETITION_DEADLINE: readonly Versioned<Deadline>[] = [
@@ -226,6 +227,13 @@ const PETITION_DEADLINE: readonly Versioned<Deadline>[] = [
         FIRST_SERVED_DATE,
         addDays(NEW_DEADLINE_FROM, -1),
       ),
+      withdrawal: cite(
+        'SDCL 12-6-8.1 (before SL 2026, ch 35)',
+        SL_2026_CH_35,
+        'not later than two days after the last Tuesday in March at five p.m.',
+        FIRST_SERVED_DATE,
+        addDays(NEW_DEADLINE_FROM, -1),
+      ),
     },
   },
   {
@@ -236,6 +244,11 @@ const PETITION_DEADLINE: readonly Versioned<Deadline>[] = [
       citation: code(
         '12-6-4',
         "unless a petition has been filed on the candidate's behalf after December thirty-first, but before five p.m. local time on the third Tuesday of March before the date of the primary election.",
+        NEW_DEADLINE_FROM,
+      ),
+      withdrawal: code(
+        '12-6-8.1',
+        'before five p.m. local time, on the first Thursday after the deadline for filing a nominating petition.',
         NEW_DEADLINE_FROM,
       ),
     },
@@ -330,6 +343,7 @@ function circuitTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
     petitionDue: due,
     signatures: { value: { kind: 'fixed', count: 50 }, citation: JUDICIAL_PETITION },
     whereToFile: { value: SECRETARY_OF_STATE, citation: JUDICIAL_PETITION },
+    withdrawalDeadline: lastDay(addDays(due.value, 2), deadline.withdrawal, holidays),
   };
 }
 

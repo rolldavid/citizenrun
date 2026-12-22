@@ -44,7 +44,7 @@ export function ohJudge(county: string, court: string, code: string, full: strin
   if (
     !ohCourtPeriod(day) ||
     transition.has(court) ||
-    !/^[A-Za-z]+ County$/.test(county) ||
+    !/^[A-Za-z]+(?: [A-Za-z]+)* County$/.test(county) ||
     !/^[A-Za-z .-]+(?:Court|Court of Appeals)$/.test(court) ||
     !/^(?:CA|MC|CC|CP[1-5]|J1|DR1|P1)$/.test(code)
   )
@@ -55,7 +55,7 @@ export function ohJudge(county: string, court: string, code: string, full: strin
     !p.last ||
     p.full !== full ||
     !nameKey(p.first, p.last) ||
-    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
     /\b(?:elect|vacan\w*|senior|retir\w*|deceased|assigned|temporary|interim|acting|former|magistrate|appointed|resigned|judge|chief|honorable|court|unknown|pending|contact|office|assistant|staff|tbd)\b/iu.test(
       full,
     )

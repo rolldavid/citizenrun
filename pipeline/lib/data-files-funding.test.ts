@@ -324,6 +324,30 @@ describe('the funding files', () => {
     expect(problemsOf(root)).toEqual([]);
   });
 
+  it("a state scope entry's statewide key is false when absent, true when given, and must be a boolean", async () => {
+    const stateOf = (root: string) =>
+      loadFundingFiles(root).scopes.find((scope) => scope.scope === 'ZZ');
+    const absent = await fixtureRoot({ 'scopes.yaml': STATE_SCOPE('*.fixture.example') });
+    expect(stateOf(absent)).toMatchObject({ scope: 'ZZ', statewide: false });
+    const given = await fixtureRoot({
+      'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}  statewide: true\n`,
+    });
+    expect(stateOf(given)).toMatchObject({ scope: 'ZZ', statewide: true });
+    const text = await fixtureRoot({
+      'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}  statewide: 'yes'\n`,
+    });
+    // The entry matches neither the federal nor the state form.
+    expect(problemsOf(text).join('\n')).toContain('scopes.yaml: [1]');
+    // A federal entry has no statewide key.
+    const federal = await fixtureRoot({
+      'scopes.yaml': STATE_SCOPE('*.fixture.example').replace(
+        '  cycles: [2024, 2026]\n',
+        '  cycles: [2024, 2026]\n  statewide: true\n',
+      ),
+    });
+    expect(problemsOf(federal).length).toBeGreaterThan(0);
+  });
+
   it('scopes need exactly one federal entry and ascending cycles', async () => {
     const none = await fixtureRoot({ 'scopes.yaml': '[]\n' });
     expect(problemsOf(none).length).toBeGreaterThan(0);

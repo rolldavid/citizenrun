@@ -86,16 +86,16 @@ function fireTracks(contestRef: ContestRef): readonly TrackOut[] {
   if (contestRef.kind !== 'general') {
     return [];
   }
+  const due = computed(daysBefore(contestRef.date, PETITION_DAYS), PETITION);
   return [
     {
       track: 'nonpartisan',
       opensOn: null,
-      closesOn: computed(daysBefore(contestRef.date, PETITION_DAYS), PETITION),
+      closesOn: due,
       // The section states no hour (LR-2).
       closesTime: null,
       petitionOpens: null,
-      // The petition is the filing itself: its day is closesOn.
-      petitionDue: null,
+      petitionDue: due,
       fee: null,
       signatures: computed<SignatureRule>({ kind: 'fixed', count: SIGNERS }, PETITION),
       alternatives: [],

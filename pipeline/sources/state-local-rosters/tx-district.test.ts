@@ -67,6 +67,23 @@ it('restricts live judges to exact numbered districts and listed counties in the
   expect(txDistrictId('48th District Court')).toBe(null);
   expect(txDistrictId('111th District Court')).toBe('111');
   expect(txDistrictId('003rd District Court')).toBe(null);
+  const suffixBook = txPrintedJudges([
+    page.map((i) => (i.str === 'Sam Sample' ? { ...i, str: 'Sam Sample, Jr.' } : i)),
+  ]);
+  const matched = [
+    ...(txCurrentJudges(
+      table(multi.replace('Sam Sample', 'Sam Sample Jr')),
+      suffixBook,
+      today,
+    )?.values() ?? []),
+  ].filter((r) => r !== null);
+  expect(matched).toHaveLength(1);
+  expect(matched[0]?.holder).toMatchObject({ full: 'Sam Sample Jr', suffix: 'jr' });
+  expect(
+    [...(txCurrentJudges(table(multi), suffixBook, today)?.values() ?? [])].filter(
+      (r) => r !== null,
+    ),
+  ).toEqual([]);
 });
 function model() {
   const rows = read(single, multi)

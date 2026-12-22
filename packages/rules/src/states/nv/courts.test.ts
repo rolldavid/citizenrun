@@ -247,6 +247,8 @@ describe('Nevada courts part', () => {
     expect(declaration?.closesTime).toMatchObject({ value: '17:00' });
     expect(declaration?.closesTime?.citation.quote).toContain('not later than 5 p.m.');
     expect(declaration?.closesOn.citation.citation).toBe('NRS 293.177(1)(a)');
+    expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
+    expect(declaration?.signatures?.citation.citation).toBe('NRS 293.177(1)');
   });
 
   it('for 2022 only, the judicial period ran in March', () => {

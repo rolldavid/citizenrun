@@ -35,6 +35,9 @@ export function nyLawRequest(law: string, location: string): FetchRequest {
 /** Only the final manual-redirect transport sees the key. Never send it for robots or a browser. */
 export function nyOpenLegTransport(inner: Transport, key: string | undefined): Transport {
   return {
+    authenticatesRequest(req) {
+      return inner.authenticatesRequest?.(req) ?? false;
+    },
     async send(req) {
       const markers = Object.keys(req.headers).filter(
         (k) => k.toLowerCase() === marker.toLowerCase(),

@@ -1,0 +1,46 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-21 from the Registry of Election Finance's candidates page, its tables of
+# reporting dates: the primary and general election reports, the statewide candidates' quarterly
+# reports and the annual report. The date below is each report's due date. Each quote is the
+# table's row for the report: the year, the report, the day its period ends, the day it is due and
+# who files it.
+state: KY
+source_url: https://kref.ky.gov/candidate_slate/Pages/candidates.aspx
+checked_on: 2026-12-21
+dates:
+  - date: 2026-07-02
+    report: 2nd Quarter report
+    quote: '2026 2nd Quarter report 6/30/2026 7/2/2026 Statewide Candidates who have notified the Registry of their intent to run in a future year election and to raise or spend over $5,000'
+  - date: 2026-07-28
+    report: 60-day post-Primary report
+    quote: '2026 60-day post-Primary report 7/18/2026 7/28/2026 All Candidates for the 2026 Primary Election'
+  - date: 2026-09-16
+    report: 60-day pre-General report
+    quote: '2026 60-day pre-General report 9/4/2026 9/16/2026 All Candidates who elected to receive/spend over $5,000 for the 2026 General Election'
+  - date: 2026-10-09
+    report: 3rd Quarter report
+    quote: '2026 3rd Quarter report 9/30/2026 10/9/2026 Statewide Candidates who have notified the Registry of their intent to run in a future year election and to raise or spend over $5,000'
+  - date: 2026-10-13
+    report: 30-day pre-General report
+    quote: '2026 30-day pre-General report 10/4/2026 10/13/2026 All Candidates who elected to receive/spend over $5,000 for the 2026 General Election'
+  - date: 2026-10-28
+    report: 15-day pre-General report
+    quote: '2026 15-day pre-General report 10/19/2026 10/28/2026 All Candidates who elected to receive/spend over $5,000 for the 2026 General Election'
+  - date: 2026-12-10
+    report: Annual report
+    quote: '2026 Annual report 12/1/2026 12/10/2026 Candidates with debt and/or surplus funds remaining on the last report filed for a previous election other than the 2026 General Election, and future year candidates other than statewides'
+  - date: 2026-12-14
+    report: 30-day post-General report
+    quote: '2026 30-day post-General report 12/3/2026 12/14/2026 All Candidates for the 2026 General Election'
+  - date: 2027-01-12
+    report: 60-day post-General report
+    quote: '2026 60-day post-General report 1/2/2027 1/12/2027 All Candidates for the 2026 General Election'
+  - date: 2027-01-12
+    report: 4th Quarter report
+    quote: '2026 4th Quarter report 12/31/2026 1/12/2027 Statewide Candidates who have notified the Registry of their intent to run in a future year election and to raise or spend over $5,000'
+  - date: 2027-04-09
+    report: 1st Quarter report
+    quote: '2027 1st Quarter report 3/31/2027 4/9/2027 Statewide Candidates who have notified the Registry of their intent to run in a future year election and to raise or spend over $5,000'
+  - date: 2027-07-12
+    report: 2nd Quarter report
+    quote: '2027 2nd Quarter report 6/30/2027 7/12/2027 Statewide Candidates who have notified the Registry of their intent to run in a future year election and to raise or spend over $5,000'

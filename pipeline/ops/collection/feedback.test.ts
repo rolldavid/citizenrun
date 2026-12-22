@@ -7,8 +7,9 @@ import {
   writeBundle,
 } from '../office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
 import { scanOffices } from '../office-scan.ts';
-import { evidenceDigest, fieldDigest } from './attempts.ts';
+import { evidenceDigest, fieldDigest, zeroYieldDigest } from './attempts.ts';
 import type { Attempt } from './attempts.ts';
+import { learn } from './learning.ts';
 import { bit } from './engine.ts';
 import {
   attemptChecks,
@@ -333,4 +334,76 @@ it('isolates disputed placement digests without counting either verdict or chang
   expect(() => reconcile([], malformed.attempts, offices, proofs, day, roster)).toThrow(
     'Conflicting publication evidence',
   );
+});
+
+describe('self-improving zero-yield, cost and cross-lane feedback (ENG-06/ENG-08)', () => {
+  it('records zero-yield attempts without proof and demotes non-yielding sources in learning', () => {
+    const deadAttempts: Attempt[] = [1, 2, 3, 4].map((n) => ({
+      office,
+      method: 'body-page',
+      checked: `2027-04-1${String(n)}T09:00:00Z`,
+      digest: zeroYieldDigest(
+        office,
+        'body-page',
+        'sourcedRoster',
+        `2027-04-1${String(n)}T09:00:00Z`,
+      ),
+      rejected: false,
+      outcome: 'zero_yield',
+      cost: 2,
+    }));
+    const goodAttempt: Attempt = {
+      office,
+      method: 'state-directory',
+      checked,
+      digest,
+      rejected: false,
+      outcome: 'verified',
+      cost: 0,
+    };
+    const reconciled = reconcile(
+      [],
+      [...deadAttempts, goodAttempt],
+      offices,
+      new Set([digest]),
+      day,
+      roster,
+    );
+    expect(reconciled.pending).toBe(0);
+    expect(reconciled.receipts).toHaveLength(5);
+    const history = outcomes('KY', reconciled.receipts);
+    const deadOutcome = history.find((h) => h.method === 'body-page');
+    expect(deadOutcome).toMatchObject({ attempted: 1, verified: 0, rejected: 0, cost: 2 });
+    const ranked = learn(
+      history,
+      {
+        state: 'KY',
+        unit: scope.unit,
+        district: scope.district,
+        office,
+        type: scope.type,
+        field: 'sourcedRoster',
+      },
+      ['body-page', 'state-directory'],
+    );
+    expect(ranked[0]).toBe('state-directory');
+  });
+
+  it('reconciles cross-lane pay and result receipts alongside roster receipts', () => {
+    const payDigest = fieldDigest(office, 'pay', '12000', url, checked);
+    const payAttempt: Attempt = {
+      office,
+      field: 'pay',
+      method: 'pay-schedule',
+      checked,
+      digest: payDigest,
+      rejected: false,
+      outcome: 'verified',
+    };
+    const result = reconcile([], [payAttempt], offices, new Set([payDigest]), day, roster);
+    expect(result.receipts).toHaveLength(1);
+    expect(outcomes('KY', result.receipts)).toMatchObject([
+      { field: 'pay', method: 'pay-schedule', attempted: 1, verified: 1, rejected: 0 },
+    ]);
+  });
 });

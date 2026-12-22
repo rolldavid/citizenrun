@@ -22,19 +22,61 @@ const STATE_CODES: ReadonlySet<string> = new Set(
   PIPELINE_STATES.map((state) => state.code.toLowerCase()),
 );
 
-/** `/results/public/<client>/[elections/]<election>`: a client is a state code or `<name>-<state code>`. */
+/** Full state-name slugs (`arizona`, `new-mexico`, `newmexico`) mapped to upper-case state codes. */
+const STATE_NAME_SLUGS: ReadonlyMap<string, string> = new Map(
+  PIPELINE_STATES.flatMap((state) => {
+    const lower = state.name.toLowerCase();
+    const hyphenated = lower.replace(/\s+/gu, '-');
+    const compact = lower.replace(/\s+/gu, '');
+    return hyphenated === compact
+      ? ([[hyphenated, state.code]] as const)
+      : ([
+          [hyphenated, state.code],
+          [compact, state.code],
+        ] as const);
+  }),
+);
+
+const CLIENT_FORMAT = /^[A-Za-z0-9][A-Za-z0-9-]{1,79}$/u;
+const COUNTY_CLIENT = /^([A-Za-z0-9][A-Za-z0-9-]{0,78})-([A-Za-z]{2})$/u;
+
+/** `/results/public/<client>/[elections/]<election>`: a client is a state code, a state name or `<name>-<state code>`. */
 const SITE_PATH =
-  /^\/results\/public\/([a-z]{2}|[a-z0-9][a-z0-9-]{0,78}-[a-z]{2})\/(?:elections\/)?([A-Za-z0-9][A-Za-z0-9_-]{0,120})\/?$/u;
+  /^\/results\/public\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/(?:elections\/)?([A-Za-z0-9][A-Za-z0-9_-]{0,120})\/?$/u;
+
+/**
+ * The state and place an Enhanced Voting client slug names, or null when it names no US state:
+ * a two-letter state code (`id`, `wa`), a full state-name slug (`Arizona`, `arizona`, `new-mexico`),
+ * or a county/local client ending in `-<state code>` (`sacramento-county-ca`, `cuyahoga-county-oh`).
+ */
+export function parseEnhancedVotingClient(
+  client: string,
+): { readonly state: string; readonly place: string | null } | null {
+  if (!CLIENT_FORMAT.test(client)) return null;
+  const lower = client.toLowerCase();
+  if (lower.length === 2) {
+    return STATE_CODES.has(lower) ? { state: lower.toUpperCase(), place: null } : null;
+  }
+  const byName = STATE_NAME_SLUGS.get(lower);
+  if (byName !== undefined) {
+    return { state: byName, place: null };
+  }
+  const county = COUNTY_CLIENT.exec(client);
+  if (county === null) return null;
+  const code = (county[2] ?? '').toLowerCase();
+  if (!STATE_CODES.has(code)) return null;
+  return { state: code.toUpperCase(), place: (county[1] ?? '').toLowerCase() };
+}
 
 export type EnhancedVotingSite = {
   /** The site on the host it was linked on, always with `elections/`, without query, fragment or trailing slash. */
   readonly siteUrl: string;
-  /** `<client>/<election>`: one election whichever host serves it. */
+  /** `<client>/<election>` (lower-case client): one election whichever host serves it. */
   readonly key: string;
   readonly origin: string;
   readonly client: string;
   readonly election: string;
-  /** The state the client's name ends in, upper case. */
+  /** The state the client names, upper case. */
   readonly state: string;
   /** The client's place without its state (`sacramento-county`); null for a statewide client. */
   readonly place: string | null;
@@ -53,17 +95,18 @@ export function enhancedVotingSite(href: string): EnhancedVotingSite | null {
   if (path === null) return null;
   const client = path[1] ?? '';
   const election = path[2] ?? '';
-  const stateCode = client.length === 2 ? client : client.slice(-2);
-  if (!STATE_CODES.has(stateCode)) return null;
+  if (election.toLowerCase() === 'elections') return null;
+  const parsedClient = parseEnhancedVotingClient(client);
+  if (parsedClient === null) return null;
   const origin = `https://${url.host.toLowerCase()}`;
   return {
     siteUrl: `${origin}/results/public/${client}/elections/${election}`,
-    key: `${client}/${election}`,
+    key: `${client.toLowerCase()}/${election}`,
     origin,
     client,
     election,
-    state: stateCode.toUpperCase(),
-    place: client.length === 2 ? null : client.slice(0, -3),
+    state: parsedClient.state,
+    place: parsedClient.place,
   };
 }
 

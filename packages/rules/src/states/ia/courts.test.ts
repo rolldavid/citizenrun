@@ -229,6 +229,12 @@ describe('Iowa courts part', () => {
     expect(track?.signatures).toBeNull();
     expect(track?.petitionDue).toBeNull();
     expect(track?.withdrawalDeadline).toBeNull();
+    const [track2028] = rules.filingTracks({
+      office: appeals,
+      contest: { date: '2028-11-07', kind: 'retention', party: null },
+    });
+    expect(track2028?.fee?.value).toEqual({ kind: 'none' });
+    expect(track2028?.fee?.citation.sourceUrl).toBe('https://sos.iowa.gov/iowans/candidate-faq');
     // 46.24 and 50.38 give no fixed day for the state canvass.
     expect(rules.certificationDate({ office: appeals, contest: GENERAL_2026 })).toBeNull();
   });

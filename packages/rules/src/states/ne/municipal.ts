@@ -249,6 +249,18 @@ const FIVE_PM = cite(
   'any filing or other act required to be performed by a specified day shall be performed by 5 p.m. of such day, except that if such day falls upon a Saturday, Sunday, or legal holiday, performance shall be required on the next business day.',
   IN_FORCE_2022,
 );
+const DECLINE_PRIMARY = cite(
+  'Neb. Rev. Stat. 32-622(1)',
+  statute('32-622'),
+  'If any person who has filed for elective office pursuant to subsection (1) of section 32-606 notifies the filing officer in writing duly acknowledged by March 1 before the primary election that he or she declines to be a candidate, the name shall not be printed on the primary election ballot, but no declination shall be effective after such date.',
+  IN_FORCE_2022,
+);
+const DECLINE_GENERAL = cite(
+  'Neb. Rev. Stat. 32-622(2)',
+  statute('32-622'),
+  '(2) If any person who has filed for elective office pursuant to subsection (2) of section 32-606 notifies the filing officer in writing duly acknowledged by August 1 before the general election that he or she declines to be a candidate, the name shall not be printed on the general election ballot, but no declination shall be effective after such date.',
+  IN_FORCE_2022,
+);
 const CITY_FILING_OFFICER = cite(
   'Neb. Rev. Stat. 32-607(2)(d)',
   statute('32-607'),
@@ -323,6 +335,7 @@ function track(
   kind: TrackKind,
   opens: IsoDate | null,
   closes: Computed<IsoDate>,
+  withdrawalDeadline: Computed<IsoDate> | null = null,
 ): TrackOut {
   return {
     track: kind,
@@ -335,7 +348,7 @@ function track(
     signatures: null,
     alternatives: [],
     whereToFile: whereToFile(office),
-    withdrawalDeadline: null,
+    withdrawalDeadline,
   };
 }
 
@@ -347,12 +360,14 @@ function formTrack(
   close: { readonly month: number; readonly day: number },
   citation: Citation,
   holidays: StateHolidays,
+  withdrawalDeadline: Computed<IsoDate> | null = null,
 ): TrackOut {
   return track(
     office,
     kind,
     dateOf(year, FIRST_FILING_DAY.month, FIRST_FILING_DAY.day),
     computed(businessDay(dateOf(year, close.month, close.day), holidays), citation),
+    withdrawalDeadline,
   );
 }
 
@@ -400,9 +415,26 @@ function cityTracks(
 ): readonly TrackOut[] {
   const year = yearOf(contest.date);
   if (contest.kind === 'primary') {
+    const decline = computed(businessDay(dateOf(year, 3, 1), holidays), DECLINE_PRIMARY);
     return present([
-      formTrack(office, 'incumbent', year, { month: 2, day: 15 }, PRIMARY_INCUMBENT, holidays),
-      formTrack(office, 'nonpartisan', year, { month: 3, day: 1 }, PRIMARY_OTHERS, holidays),
+      formTrack(
+        office,
+        'incumbent',
+        year,
+        { month: 2, day: 15 },
+        PRIMARY_INCUMBENT,
+        holidays,
+        decline,
+      ),
+      formTrack(
+        office,
+        'nonpartisan',
+        year,
+        { month: 3, day: 1 },
+        PRIMARY_OTHERS,
+        holidays,
+        decline,
+      ),
       writeInTrack(office, contest, holidays),
     ]);
   }
@@ -424,9 +456,18 @@ function generalOnlyTracks(
     return [];
   }
   const year = yearOf(contest.date);
+  const decline = computed(businessDay(dateOf(year, 8, 1), holidays), DECLINE_GENERAL);
   return present([
-    formTrack(office, 'incumbent', year, { month: 7, day: 15 }, GENERAL_INCUMBENT, holidays),
-    formTrack(office, 'nonpartisan', year, { month: 8, day: 1 }, GENERAL_OTHERS, holidays),
+    formTrack(
+      office,
+      'incumbent',
+      year,
+      { month: 7, day: 15 },
+      GENERAL_INCUMBENT,
+      holidays,
+      decline,
+    ),
+    formTrack(office, 'nonpartisan', year, { month: 8, day: 1 }, GENERAL_OTHERS, holidays, decline),
     writeInTrack(office, contest, holidays),
   ]);
 }

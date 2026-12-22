@@ -276,4 +276,35 @@ describe('Iowa county elected official directories', () => {
     );
     expect(calls).toEqual([city.url]);
   });
+  it('matches normalized city punctuation/abbreviations and school district suffixes within the same county', () => {
+    for (const [headingName, censusName, s] of [
+      ['Mt. Vernon', 'Mount Vernon city', city],
+      ['Saint Charles', 'St. Charles city', city],
+      ['Dewitt', 'DeWitt city', city],
+      ['Fixture CSD', 'Fixture Community School District', school],
+      ['Fixture Comm. School District', 'Fixture Community School District', school],
+      ['Fixture Community Schools', 'Fixture Community School District', school],
+    ] as const) {
+      const m = model(s, s.kind === 'city');
+      const unit = m.units[0];
+      const rec = m.records.get('ia-fixture');
+      if (!unit || !rec) throw Error('missing fixture');
+      const renamed = { ...unit, name: censusName };
+      const updated = {
+        ...rec,
+        title: censusName + ' ' + (s.kind === 'city' ? 'Mayor' : 'Board of Directors'),
+      };
+      const body = s.kind === 'city' ? mayor : heading('Board of Directors') + panel;
+      const rows = read(page(body, s).replace('<h2>Fixture', '<h2>' + headingName), s);
+      expect(
+        placeDirectoryRows({
+          ...m,
+          units: [renamed],
+          records: new Map([[updated.slug, updated]]),
+          rows,
+        }).holdings,
+        headingName,
+      ).toHaveLength(s.kind === 'city' ? 1 : 5);
+    }
+  });
 });

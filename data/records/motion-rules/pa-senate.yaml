@@ -1,4 +1,6 @@
 # DATA-records-motion-rules
+# "MOTION TO TABLE" on a measure lays it on the table until a motion takes it from the table; it does
+# not decide the measure and is a procedure vote.
 body: pa-senate
 version: '2026.1'
 rules:
@@ -13,9 +15,9 @@ rules:
     match:
       question_pattern: "^(?:MOTION TO TABLE )?[A-Z][A-Z .,'-]*? AMENDMENT (?:NO\\. )?A-?\\d+(?: TABLED|(?: |-)RECONSIDERED| RECONSIDERATION)?$"
     kind: amendment
-  - id: pa-senate-table-measure
+  - id: pa-senate-table
     match: { question_pattern: '^(?:(?:SB|HB|SR|HR) \d+ PN \d+, )?MOTION TO TABLE$' }
-    kind: killing
+    kind: procedure
   - id: pa-senate-appeal-ruling-of-chair
     match: { question_pattern: '^MOTION TO APPEAL RULING OF THE CHAIR$' }
     kind: procedure

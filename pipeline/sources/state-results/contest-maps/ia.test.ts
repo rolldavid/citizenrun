@@ -1,0 +1,304 @@
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { IA_RESULTS_CONTEST_RULES, iaResultsRuleOf, resolveOffice } from './ia.ts';
+
+function office(
+  slug: string,
+  officeTypeId: string,
+  title: string,
+  districtKey: string,
+  jurisdictionKey = 'state:IA',
+  placeholder = false,
+): ContestOffice {
+  return {
+    slug,
+    title,
+    officeTypeId,
+    districtKey,
+    jurisdictionKey,
+    seats: 1,
+    placeholder,
+  };
+}
+
+const POLK = 'census:190153';
+const LINN = 'census:190113';
+const DES_MOINES = 'census:190201';
+
+const PARSE: ParseContext = {
+  state: 'IA',
+  today: '2026-12-21',
+  checkedAt: '2026-12-21T00:00:00.000Z',
+  jurisdictions: [
+    { key: 'state:IA', name: 'Iowa', kind: 'state', parentKey: null },
+    { key: POLK, name: 'Polk County', kind: 'county', parentKey: 'state:IA' },
+    { key: LINN, name: 'Linn County', kind: 'county', parentKey: 'state:IA' },
+    { key: DES_MOINES, name: 'Des Moines city', kind: 'city', parentKey: POLK },
+  ],
+  districts: [
+    { key: 'tiger:state:19', jurisdictionKey: 'state:IA', name: 'Iowa' },
+    { key: 'tiger:cd:1903', jurisdictionKey: 'state:IA', name: 'Congressional District 3' },
+    { key: 'tiger:sldu:19017', jurisdictionKey: 'state:IA', name: 'State Senate District 17' },
+    { key: 'tiger:sldl:19034', jurisdictionKey: 'state:IA', name: 'State House District 34' },
+    { key: 'tiger:county:19153', jurisdictionKey: POLK, name: 'Polk County' },
+    { key: 'tiger:county:19113', jurisdictionKey: LINN, name: 'Linn County' },
+    { key: 'tiger:place:1921000', jurisdictionKey: DES_MOINES, name: 'Des Moines city' },
+  ],
+  offices: [
+    office('ia-us-senator-class-2', 'us-senate', 'U.S. Senator, Class 2', 'tiger:state:19'),
+    office('ia-us-senator-class-3', 'us-senate', 'U.S. Senator, Class 3', 'tiger:state:19'),
+    office(
+      'ia-us-house-3',
+      'us-house',
+      'U.S. Representative, Congressional District 3',
+      'tiger:cd:1903',
+    ),
+    office('ia-governor', 'governor', 'Governor of Iowa', 'tiger:state:19'),
+    office(
+      'ia-lieutenant-governor',
+      'statewide-executive-other',
+      'Lieutenant Governor of Iowa',
+      'tiger:state:19',
+    ),
+    office(
+      'ia-secretary-of-state',
+      'secretary-of-state',
+      'Iowa Secretary of State',
+      'tiger:state:19',
+    ),
+    office(
+      'ia-auditor-of-state',
+      'statewide-executive-other',
+      'Iowa Auditor of State',
+      'tiger:state:19',
+    ),
+    office('ia-treasurer-of-state', 'state-treasurer', 'Iowa Treasurer of State', 'tiger:state:19'),
+    office(
+      'ia-secretary-of-agriculture',
+      'statewide-executive-other',
+      'Iowa Secretary of Agriculture',
+      'tiger:state:19',
+    ),
+    office('ia-attorney-general', 'attorney-general', 'Iowa Attorney General', 'tiger:state:19'),
+    office(
+      'ia-state-senate-17',
+      'state-senate',
+      'Iowa State Senator, District 17',
+      'tiger:sldu:19017',
+    ),
+    office(
+      'ia-state-house-34',
+      'state-house',
+      'Iowa State Representative, District 34',
+      'tiger:sldl:19034',
+    ),
+    office(
+      'ia-polk-supervisor-d2',
+      'county-commission',
+      'Polk County Board of Supervisors, District 2',
+      `parent_fallback:${POLK}:district-2`,
+      POLK,
+    ),
+    office(
+      'ia-linn-supervisor-placeholder',
+      'county-commission',
+      'Linn County Board of Supervisors',
+      'tiger:county:19113',
+      LINN,
+      true,
+    ),
+    office('ia-polk-auditor', 'county-clerk', 'Polk County Auditor', 'tiger:county:19153', POLK),
+    office('ia-polk-sheriff', 'sheriff', 'Polk County Sheriff', 'tiger:county:19153', POLK),
+    office(
+      'ia-polk-treasurer',
+      'county-treasurer',
+      'Polk County Treasurer',
+      'tiger:county:19153',
+      POLK,
+    ),
+    office(
+      'ia-polk-recorder',
+      'county-row-other',
+      'Polk County Recorder',
+      'tiger:county:19153',
+      POLK,
+    ),
+    office(
+      'ia-polk-attorney',
+      'district-attorney',
+      'Polk County Attorney',
+      'tiger:county:19153',
+      POLK,
+    ),
+    office(
+      'ia-polk-ag-extension',
+      'special-district-other',
+      'Polk County Agricultural Extension Council',
+      'tiger:county:19153',
+      POLK,
+    ),
+    office(
+      'ia-des-moines-mayor',
+      'mayor',
+      'Des Moines city Mayor',
+      'tiger:place:1921000',
+      DES_MOINES,
+    ),
+    office(
+      'ia-des-moines-council-ward-3',
+      'city-council',
+      'Des Moines city Council, Ward 3',
+      `parent_fallback:${DES_MOINES}:ward-3`,
+      DES_MOINES,
+    ),
+    office(
+      'ia-des-moines-council-at-large',
+      'city-council',
+      'Des Moines city Council, At Large',
+      'tiger:place:1921000',
+      DES_MOINES,
+    ),
+  ],
+  elections: [],
+  tracks: [],
+  officeholders: [],
+};
+
+function row(
+  officeText: string,
+  options: { district?: string | null; jurisdiction?: string | null; date?: string } = {},
+): AllowedFilingRow {
+  return {
+    name: 'Fixture Candidate',
+    first_name: null,
+    middle_name: null,
+    last_name: null,
+    suffix: null,
+    office_text: officeText,
+    district_text: options.district ?? null,
+    jurisdiction_text: options.jurisdiction ?? null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: options.date ?? '2024-11-05',
+    source_url: 'https://electionresults.iowa.gov/IA/122248/',
+  };
+}
+
+const CASES: readonly {
+  rule: string;
+  office: string;
+  jurisdiction?: string | null;
+  date?: string;
+  slug: string;
+}[] = [
+  {
+    rule: 'us-senate',
+    office: 'United States Senator',
+    date: '2022-11-08',
+    slug: 'ia-us-senator-class-3',
+  },
+  { rule: 'us-house', office: 'United States Representative District 3', slug: 'ia-us-house-3' },
+  { rule: 'governor', office: 'Governor and Lieutenant Governor', slug: 'ia-governor' },
+  { rule: 'lieutenant-governor', office: 'Lieutenant Governor', slug: 'ia-lieutenant-governor' },
+  { rule: 'secretary-of-state', office: 'Secretary of State', slug: 'ia-secretary-of-state' },
+  { rule: 'auditor-of-state', office: 'Auditor of State', slug: 'ia-auditor-of-state' },
+  { rule: 'treasurer-of-state', office: 'Treasurer of State', slug: 'ia-treasurer-of-state' },
+  {
+    rule: 'secretary-of-agriculture',
+    office: 'Secretary of Agriculture',
+    slug: 'ia-secretary-of-agriculture',
+  },
+  { rule: 'attorney-general', office: 'Attorney General', slug: 'ia-attorney-general' },
+  { rule: 'state-senate', office: 'State Senator District 17', slug: 'ia-state-senate-17' },
+  { rule: 'state-house', office: 'State Representative District 34', slug: 'ia-state-house-34' },
+  {
+    rule: 'county-supervisor',
+    office: 'County Board of Supervisors District 2',
+    jurisdiction: 'Polk County',
+    slug: 'ia-polk-supervisor-d2',
+  },
+  {
+    rule: 'county-row-office',
+    office: 'County Auditor',
+    jurisdiction: 'Polk County',
+    slug: 'ia-polk-auditor',
+  },
+  { rule: 'municipal-mayor', office: 'Des Moines Mayor', slug: 'ia-des-moines-mayor' },
+  {
+    rule: 'municipal-council',
+    office: 'Des Moines City Council Ward 3',
+    slug: 'ia-des-moines-council-ward-3',
+  },
+];
+
+describe('ia results contest map', () => {
+  it('has one case per rule', () => {
+    expect(CASES.map((c) => c.rule)).toEqual(IA_RESULTS_CONTEST_RULES.map((r) => r.id));
+  });
+
+  it('places every Iowa Clarity ENR and canvass contest family', () => {
+    for (const c of CASES) {
+      expect(iaResultsRuleOf(c.office)?.rule.id, c.office).toBe(c.rule);
+      expect(
+        resolveOffice(
+          row(c.office, { jurisdiction: c.jurisdiction ?? null, date: c.date ?? '2024-11-05' }),
+          PARSE,
+        ),
+        c.office,
+      ).toBe(c.slug);
+    }
+  });
+
+  it('handles archived Senate classes, primary party tails, vacancies, and prefixed county names', () => {
+    expect(resolveOffice(row('U.S. Senator', { date: '2020-11-03' }), PARSE)).toBe(
+      'ia-us-senator-class-2',
+    );
+    expect(resolveOffice(row('United States Senator', { date: '2024-11-05' }), PARSE)).toBeNull();
+    expect(resolveOffice(row('United States Representative District 3 - Republican'), PARSE)).toBe(
+      'ia-us-house-3',
+    );
+    expect(resolveOffice(row('State Representative District 34 (DEM)'), PARSE)).toBe(
+      'ia-state-house-34',
+    );
+    expect(resolveOffice(row('Polk County Sheriff'), PARSE)).toBe('ia-polk-sheriff');
+    expect(
+      resolveOffice(row('County Treasurer To Fill a Vacancy', { jurisdiction: 'Polk' }), PARSE),
+    ).toBe('ia-polk-treasurer');
+    expect(resolveOffice(row('County Recorder', { jurisdiction: 'Polk County' }), PARSE)).toBe(
+      'ia-polk-recorder',
+    );
+    expect(resolveOffice(row('County Attorney', { jurisdiction: 'Polk County' }), PARSE)).toBe(
+      'ia-polk-attorney',
+    );
+    expect(
+      resolveOffice(
+        row('County Agricultural Extension Council', { jurisdiction: 'Polk County' }),
+        PARSE,
+      ),
+    ).toBe('ia-polk-ag-extension');
+    expect(resolveOffice(row('Des Moines City Council At-Large'), PARSE)).toBe(
+      'ia-des-moines-council-at-large',
+    );
+  });
+
+  it('rejects presidential, judicial retention, public measures, placeholders, and out-of-range seats', () => {
+    expect(resolveOffice(row('President and Vice President'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Supreme Court Justice - David May'), PARSE)).toBeNull();
+    expect(
+      resolveOffice(row('Court of Appeals Judge - Mary Elizabeth Chicchelly'), PARSE),
+    ).toBeNull();
+    expect(resolveOffice(row('Constitutional Amendment 1'), PARSE)).toBeNull();
+    // Placeholder supervisor office must never be placed.
+    expect(
+      resolveOffice(row('County Board of Supervisors', { jurisdiction: 'Linn County' }), PARSE),
+    ).toBeNull();
+    // Out-of-range districts.
+    expect(resolveOffice(row('United States Representative District 5'), PARSE)).toBeNull();
+    expect(resolveOffice(row('State Senator District 51'), PARSE)).toBeNull();
+    expect(resolveOffice(row('State Representative District 101'), PARSE)).toBeNull();
+    // Wrong state.
+    expect(resolveOffice(row('Governor'), { ...PARSE, state: 'TX' })).toBeNull();
+  });
+});

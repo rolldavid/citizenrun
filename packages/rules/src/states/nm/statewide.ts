@@ -14,6 +14,7 @@ import {
   MONDAY,
   TUESDAY,
   addDays,
+  daysBefore,
   nthWeekdayOfMonth,
   novemberElectionDay,
   roll,
@@ -266,6 +267,16 @@ export const OTHER_FILING_DAY = nmsa(
   'B. Declarations of candidacy for any other office to be nominated in the primary election shall be filed with the proper filing officer on the second Tuesday of March of each even-numbered year between the hours of 9:00 a.m. and 5:00 p.m.',
   LAWS_2019_FROM,
 );
+export const PRIMARY_WITHDRAWAL = nmsa(
+  '1-8-44',
+  'A candidate seeking to withdraw from a primary election shall withdraw no later than the first Tuesday in April before that primary election by filing a signed and notarized statement of withdrawal with the proper filing officer.',
+  LAWS_2019_FROM,
+);
+export const GENERAL_WITHDRAWAL = nmsa(
+  '1-10-6(D)',
+  "A candidate's name shall not be printed on the ballot if at least seventy days before a general election, sixty-three days before a primary election or regular local election or seven days after the filing day for declarations of candidacy for any other election:",
+  LAWS_2019_FROM,
+);
 
 const STATEWIDE_SIGNATURES = nmsa(
   '1-8-33(B)',
@@ -326,7 +337,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     signatures: partySignatures(ctx.office, ctx.contest.date),
     alternatives: [],
     whereToFile: whereToFile(ctx.office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(nthWeekdayOfMonth(year, 4, TUESDAY, 1), PRIMARY_WITHDRAWAL),
   };
 }
 
@@ -381,7 +392,7 @@ export function twentyThirdDayAfterPrimary(year: number, holidays: StateHolidays
 /**
  * A primary write-in files on the third Tuesday in March (1-8-36.1(C)); a general election write-in
  * on the twenty-third day after the primary (1-8-66(A)), both between 9:00 a.m. and 5:00 p.m. Since
- * 16 June 2023 each also files a petition; its counts are not modelled, so `signatures` is null.
+ * 16 June 2023 a general write-in files a petition signed by 1% of the last gubernatorial vote.
  */
 function writeIn(ctx: FilingContext): TrackOut {
   const year = yearOf(ctx.contest.date);
@@ -391,18 +402,26 @@ function writeIn(ctx: FilingContext): TrackOut {
     ? nthWeekdayOfMonth(year, 3, TUESDAY, 3)
     : twentyThirdDayAfterPrimary(year, ctx.holidays);
   const day = computed(date, citation);
+  const generalPetition = !primary && ctx.contest.date >= LAWS_2023_FROM;
   return {
     track: 'write_in',
     opensOn: day,
     closesOn: day,
     closesTime: computed(FILING_HOURS_CLOSE, citation),
     petitionOpens: null,
-    petitionDue: null,
+    petitionDue: generalPetition ? day : null,
     fee: null,
-    signatures: null,
+    signatures: generalPetition
+      ? computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation)
+      : null,
     alternatives: [],
     whereToFile: whereToFile(ctx.office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: primary
+      ? computed(nthWeekdayOfMonth(year, 4, TUESDAY, 1), PRIMARY_WITHDRAWAL)
+      : computed(
+          nextBusinessDay(daysBefore(ctx.contest.date, 70), ctx.holidays),
+          GENERAL_WITHDRAWAL,
+        ),
   };
 }
 
@@ -463,7 +482,10 @@ function independent(ctx: FilingContext): TrackOut {
     signatures: independentSignatures(ctx.office, ctx.contest.date),
     alternatives: [],
     whereToFile: whereToFile(ctx.office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      nextBusinessDay(daysBefore(ctx.contest.date, 70), ctx.holidays),
+      GENERAL_WITHDRAWAL,
+    ),
   };
 }
 

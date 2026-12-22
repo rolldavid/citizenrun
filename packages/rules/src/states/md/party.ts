@@ -6,9 +6,9 @@
 // independent route exist for a party office, and the State Board takes write-in candidacies only for
 // the general election, so the one track is the party's. The 2022 primary and filing deadline were
 // set by the Court of Appeals' redistricting orders and are their own version (D-330).
-import { TUESDAY, nthWeekdayOfMonth, selectVersion } from '../../dates.ts';
+import { TUESDAY, addDays, nthWeekdayOfMonth, roll, selectVersion } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
-import type { StateRulesPart } from '../../compose.ts';
+import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -51,6 +51,9 @@ const ONE_TIME_2022_TO: IsoDate = '2022-12-31';
 /** Chapter 311 of 2025 takes effect: the gubernatorial primary moves to the fourth Tuesday in June. */
 const FOURTH_TUESDAY_FROM: IsoDate = '2025-10-01';
 const LAST_TUESDAY_TO: IsoDate = '2025-09-30';
+/** Chapter 770 of 2019 moved candidate withdrawal from two days to ten days after filing closes. */
+const WITHDRAWAL_RULE_FROM: IsoDate = '2019-06-01';
+const WITHDRAWAL_DAYS = 10;
 
 function cite(
   citation: string,
@@ -130,6 +133,13 @@ export const LOCAL_BOARD = cite(
   'Md. Code, Election Law § 5-302(c)(1)',
   STATUTE('5-302'),
   'If the candidacy is for an office other than an office described in subsection (b) of this section, the certificate of candidacy shall be filed with the local board of the applicable county.',
+);
+/** Withdrawal of a certificate of candidacy within 10 days after the filing deadline. */
+export const WITHDRAWAL = cite(
+  'Md. Code, Election Law §§ 5-502(a), 1-301(b)',
+  STATUTE('5-502'),
+  '(a) Subject to § 5–402 of this title, an individual who has filed a certificate of candidacy may withdraw the candidacy by filing a certificate of withdrawal on the form prescribed by the State Board within 10 days after the filing date established under § 5–303 of this title.',
+  WITHDRAWAL_RULE_FROM,
 );
 /** Only a voter affiliated with the party may run for its offices. */
 export const PARTY_AFFILIATION = cite(
@@ -247,11 +257,19 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 }
 
 /** The certificate of candidacy: by 9 p.m. on its deadline, with the local board, $10. */
-function certificateTrack(primary: IsoDate): TrackOut {
+function certificateTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
+  const year = yearOf(primary);
   const rule = selectVersion(DEADLINE_VERSIONS, primary);
   // The last Tuesday in February falls from 22 to 29 February: no holiday can fall on it.
-  const closes =
-    rule.kind === 'fixed' ? rule.date : nthWeekdayOfMonth(yearOf(primary), FEBRUARY, TUESDAY, -1);
+  const closes = rule.kind === 'fixed' ? rule.date : nthWeekdayOfMonth(year, FEBRUARY, TUESDAY, -1);
+  // 2022's withdrawal deadline was moved by the court's orders more than once; none is given.
+  const withdrawal =
+    primary >= WITHDRAWAL_RULE_FROM && year !== 2022
+      ? computed(
+          roll(addDays(closes, WITHDRAWAL_DAYS), 'next_business_day', holidays(year)),
+          WITHDRAWAL,
+        )
+      : null;
   return {
     track: 'party_primary',
     opensOn: null,
@@ -263,11 +281,15 @@ function certificateTrack(primary: IsoDate): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed('The local board of elections of the county', LOCAL_BOARD),
-    withdrawalDeadline: null,
+    withdrawalDeadline: withdrawal,
   };
 }
 
-function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
+function filingTracks(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
   if (office.trackSet !== MD_PARTY_CENTRAL_COMMITTEE) {
     throw new RangeError(`MD party: unknown track set ${office.trackSet}`);
   }
@@ -280,7 +302,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
   ) {
     return [];
   }
-  return [certificateTrack(contest.date)];
+  return [certificateTrack(contest.date, holidays)];
 }
 
 function step(
@@ -343,7 +365,7 @@ export const mdPartyPart: StateRulesPart = {
   trackSets: [MD_PARTY_CENTRAL_COMMITTEE],
   runPlanOfficeTypes: [PARTY_OFFICE_TYPE],
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }) => filingTracks(office, contest),
+  filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
   certificationDate: ({ office, contest }) => {
     assertSchedule(office);
     assertServed(yearOf(contest.date));

@@ -176,6 +176,9 @@ describe('MD school and education rules', () => {
     ]);
     expect(n2030?.closesOn.value).toBe('2030-02-26');
     expect(n2030?.withdrawalDeadline?.value).toBe('2030-03-08');
+    const [writeIn] = tracksFor({ date: '2026-11-03', kind: 'general', party: null });
+    expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.fee?.citation.citation).toBe('Md. Code, Election Law § 5-401(a)(1)');
   });
 
   it('an entry elected in one cycle has contests only in its years', () => {

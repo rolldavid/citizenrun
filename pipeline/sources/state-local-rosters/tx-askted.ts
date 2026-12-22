@@ -175,7 +175,8 @@ function trustee(r: Fields, b: Board, day: string) {
     !person.first ||
     !person.last ||
     person.first.toUpperCase() !== r['First Name']?.toUpperCase() ||
-    person.last.toUpperCase() !== r['Last Name']?.toUpperCase() ||
+    person.last.toUpperCase() !==
+      r['Last Name']?.replace(/,?\s+(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu, '').toUpperCase() ||
     /\b(?:vacant|vacancy|open|seat|board|member|interim|former|pending|trustee|staff|unknown|retired)\b/i.test(
       name,
     )

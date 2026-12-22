@@ -35,6 +35,7 @@ import {
   VA_SCHEDULE_A_COLUMNS,
   VA_SCHEDULE_D_COLUMNS,
   VA_SCHEDULE_D_OPTIONAL,
+  VA_STATEWIDE_SPELLINGS,
   VaFetchFailed,
   VaFieldsChanged,
   VaFolderMissing,
@@ -55,6 +56,7 @@ import {
   vaFileUrl,
   vaFilers,
   vaReportUrl,
+  vaStatewideOfficeOf,
 } from '../../sources/states/va-elect.ts';
 import type { VaAdapterDeps, VaReport } from '../../sources/states/va-elect.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -62,6 +64,7 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample, SidecarSchema } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
+import { STATE_SCOPE_STATEWIDE_TYPES } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
@@ -70,7 +73,7 @@ import { unclassifiedStateClassifier } from './rows-individuals.ts';
 import { NO_PURPOSE_MAP, buildStateSpendingLines, normaliseSpendingText } from './spending.ts';
 import type { PurposeMapLookup } from './spending.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
-import { windowDates } from './scope.ts';
+import { windowDates, windowsFor } from './scope.ts';
 import type {
   StateContributionRow,
   StateExpenditureRow,
@@ -541,14 +544,12 @@ describe('the va-elect parsers', () => {
     for (const label of ['0.00', '', '   ', null]) {
       expect(classifyVaOffice(label), String(label)).toBe('blank');
     }
-    for (const label of [
-      'City Council',
-      'School Board',
-      'Sheriff',
-      'Governor',
-      'Attorney General',
-    ]) {
+    for (const label of ['City Council', 'School Board', 'Sheriff', "Commonwealth's Attorney"]) {
       expect(classifyVaOffice(label), label).toBe('other');
+    }
+    // The three statewide offices are a class of their own, never a chamber.
+    for (const label of ['Governor', 'Lieutenant Governor', 'Attorney General']) {
+      expect(classifyVaOffice(label), label).toBe('statewide');
     }
 
     const base = only(
@@ -1215,6 +1216,207 @@ describe('the va-elect capture redaction', () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// Statewide campaigns
+
+/** The made-up statewide committees' rows, appended to the second fixture month's files. */
+const STATEWIDE_MONTH = only(MONTHS.present.slice(-1), 'present month');
+
+function statewideRows(file: MonthFile): string {
+  const text = readFileSync(fixtureFile(FIXTURE_DIR, `zz-statewide-${file}`), 'utf8');
+  return text.slice(text.indexOf('\n') + 1);
+}
+
+function withStatewide(month: string, file: MonthFile, text: string): string {
+  if (month !== STATEWIDE_MONTH) return text;
+  return `${text.endsWith('\n') ? text : `${text}\n`}${statewideRows(file)}`;
+}
+
+const STATEWIDE_CYCLE = 2025;
+
+function statewideWindow(filerIds: readonly string[]): StateWindow {
+  return {
+    rule: 'election_cycle_by_chamber',
+    cycle: STATEWIDE_CYCLE,
+    ...windowDates(
+      'election_cycle_by_chamber',
+      STATEWIDE_CYCLE,
+      null,
+      vaElectProfile.termYears,
+      vaElectProfile.statewideTermYears ?? null,
+    ),
+    chamber: null,
+    seatGroup: 'statewide',
+    filerIds: [...filerIds].sort(),
+  };
+}
+
+async function statewideFilers(): Promise<StateFiler[]> {
+  const adapter = makeVaElectAdapter(NO_RECORD);
+  return collect(adapter.filers(context(fakeFetcher({ transform: withStatewide }))));
+}
+
+function filerOf(filers: readonly StateFiler[], filerId: string): StateFiler {
+  return only(
+    filers.filter((filer) => filer.filerId === filerId),
+    `filer ${filerId}`,
+  );
+}
+
+describe('the va-elect statewide campaigns', () => {
+  it('the statewide spellings resolve to their office types, and no legislative or local label does', () => {
+    const cases: readonly (readonly [string, string])[] = [
+      ['Governor', 'governor'],
+      ['GOVERNOR OF VIRGINIA', 'governor'],
+      ['Lieutenant Governor', 'statewide-executive-other'],
+      ['Lt. Governor', 'statewide-executive-other'],
+      ['Lt Gov', 'statewide-executive-other'],
+      ['Attorney General', 'attorney-general'],
+      ['Attorney General of Virginia', 'attorney-general'],
+    ];
+    for (const [label, type] of cases) {
+      expect(vaStatewideOfficeOf(label), label).toBe(type);
+      expect(vaElectProfile.statewideOfficeOf?.(label), label).toBe(type);
+      expect(STATE_SCOPE_STATEWIDE_TYPES, label).toContain(type);
+      expect(classifyVaOffice(label), label).toBe('statewide');
+      expect(vaElectProfile.chamberOf(label), label).toBeNull();
+    }
+    for (const label of [
+      "Commonwealth's Attorney",
+      'House of Delegates',
+      'Senate of Virginia',
+      'Clerk of Circuit Court',
+      'U.S. Senate',
+      '',
+      null,
+    ]) {
+      expect(vaStatewideOfficeOf(label), String(label)).toBeNull();
+    }
+    expect(
+      Object.values(VA_STATEWIDE_SPELLINGS).every((type) =>
+        STATE_SCOPE_STATEWIDE_TYPES.includes(type),
+      ),
+    ).toBe(true);
+    expect(vaElectProfile.statewideTermYears).toBe(4);
+  });
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    const filers = await statewideFilers();
+    const expected: readonly (readonly [string, string, string])[] = [
+      ['CC-25-00201', 'Governor', 'governor'],
+      ['CC-25-00202', 'Lt. Governor', 'statewide-executive-other'],
+      ['CC-25-00203', 'Attorney General of Virginia', 'attorney-general'],
+    ];
+    for (const [filerId, officeText, type] of expected) {
+      const filer = filerOf(filers, filerId);
+      expect(filer).toEqual(
+        expect.objectContaining({ officeText, district: null, electionYear: STATEWIDE_CYCLE }),
+      );
+      expect(vaElectProfile.statewideOfficeOf?.(filer.officeText)).toBe(type);
+      expect(vaElectProfile.chamberOf(filer.officeText)).toBeNull();
+    }
+    // A local office is not listed.
+    expect(filers.some((filer) => filer.filerId === 'CC-25-00204')).toBe(false);
+    // The legislative filers are those the months list without the statewide rows.
+    const legislative = await collect(makeVaElectAdapter(NO_RECORD).filers(context(fakeFetcher())));
+    expect(filers.filter((filer) => !filer.filerId.startsWith('CC-25-002'))).toEqual(legislative);
+    for (const filer of legislative) {
+      expect(vaElectProfile.statewideOfficeOf?.(filer.officeText) ?? null).toBeNull();
+    }
+    expect(vaElectionYear('statewide', ['2021-09-30'], TODAY)).toBe(2021);
+    expect(vaElectionYear('statewide', ['2026-06-30'], TODAY)).toBeNull();
+  });
+
+  it('a statewide window spans the four-year term and reads its committees rows', async () => {
+    const window = statewideWindow(['CC-25-00201', 'CC-25-00203']);
+    expect(window.from).toBe('2022-01-01');
+    expect(window.to).toBe('2025-12-31');
+    const links: UsedLink[] = window.filerIds.map((filerId, i) => ({
+      personKey: `roster:fixture-va-${String(i + 1)}`,
+      filerId,
+      cycle: STATEWIDE_CYCLE,
+      method: 'state_rule',
+      reviewedOn: '2026-12-01',
+      committeeName: 'Fixture Campaign',
+    }));
+    expect(
+      windowsFor({
+        rule: 'election_cycle_by_chamber',
+        links,
+        chamberOf: () => null,
+        termYears: vaElectProfile.termYears,
+        statewideTermYears: vaElectProfile.statewideTermYears ?? null,
+      }),
+    ).toEqual([window]);
+    const adapter = makeVaElectAdapter(NO_RECORD);
+    const rows = await collect(
+      adapter.contributions(context(fakeFetcher({ transform: withStatewide })), window),
+    );
+    expect(rows.filter((row) => row.organisationName !== null)).toEqual([
+      expect.objectContaining({
+        filerId: 'CC-25-00201',
+        organisationName: 'Fixture Builders PAC',
+        amountCents: 500_000,
+      }),
+      expect.objectContaining({
+        filerId: 'CC-25-00203',
+        organisationName: 'Fixture Energy PAC',
+        amountCents: 100_000,
+      }),
+    ]);
+    expect(rows.filter((row) => row.contributorClass === 'True')).toEqual([
+      expect.objectContaining({
+        filerId: 'CC-25-00201',
+        organisationName: null,
+        amountCents: 25_000,
+      }),
+    ]);
+    expect(rows.some((row) => row.reportId === '1104')).toBe(false);
+  });
+
+  it('a statewide person is linked only through office_full_name, and a legislator never through it', async () => {
+    const filers = await statewideFilers();
+    const governor = person({
+      personKey: 'roster:fixture-va-governor',
+      firstName: 'Morgan',
+      lastName: 'Fixtureseven',
+      chamber: null,
+      officeTypeId: 'governor',
+      officeKey: 'va-governor',
+    });
+    const propose = (persons: StatePerson[]) =>
+      proposeLinks({
+        persons,
+        filers,
+        profile: vaElectProfile,
+        rule: 'election_cycle_by_chamber',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+    expect(propose([governor]).proposals).toEqual([
+      expect.objectContaining({
+        personKey: governor.personKey,
+        filerId: 'CC-25-00201',
+        cycle: STATEWIDE_CYCLE,
+        tier: 'office_full_name',
+        outcome: 'proposed',
+      }),
+    ]);
+    // Virginia lists no full_name tier: another statewide office of the same name finds no filer.
+    const general = propose([{ ...governor, officeTypeId: 'attorney-general' }]);
+    expect(general.proposals).toEqual([]);
+    expect(general.noFiler).toEqual([governor.personKey]);
+    // A legislator of the same name is never tried on office_full_name.
+    const member = propose([
+      { ...governor, chamber: 'house', district: 12, officeTypeId: 'state-house' },
+    ]);
+    expect(member.proposals).toEqual([]);
+    // The given-name rule holds for statewide people.
+    const other = propose([{ ...governor, firstName: 'Fixture' }]);
+    expect(other.proposals).toEqual([]);
+  });
+});
+
 describe('the va-elect registry entry', () => {
   it('the entry and its profile', () => {
     expect(vaElectEntry.id).toBe('va-elect');
@@ -1224,8 +1426,13 @@ describe('the va-elect registry entry', () => {
     );
     expect(vaElectEntry.create(unclassifiedStateClassifier()).state).toBe(vaElectEntry.state);
     expect(vaElectProfile.classes).toEqual({ True: 'individual', False: 'organisation' });
-    expect(vaElectProfile.tiers).toEqual(['chamber_district_family', 'chamber_full_name']);
+    expect(vaElectProfile.tiers).toEqual([
+      'chamber_district_family',
+      'chamber_full_name',
+      'office_full_name',
+    ]);
     expect(vaElectProfile.termYears).toEqual({ house: 2, senate: 4 });
+    expect(vaElectProfile.statewideTermYears).toBe(4);
     expect(vaElectProfile.duplicateRule).toBe('superseded_original');
     expect(vaElectProfile.datasets).toEqual([VA_DATASET_ID]);
     expect(vaElectProfile.stateNameTokens).toEqual(['VIRGINIA', 'VA']);

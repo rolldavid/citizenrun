@@ -187,7 +187,8 @@ describe('NV school and education rules', () => {
     expect(track?.withdrawalDeadline?.value).toBe('2026-03-24');
     expect(track?.withdrawalDeadline?.citation.citation).toBe('NRS 293.202(1)');
     expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 3000 });
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
+    expect(track?.signatures?.citation.citation).toBe('NRS 293.177(1)');
     expect(track?.whereToFile?.citation.citation).toBe('NRS 386.250(2)');
   });
 
@@ -206,6 +207,12 @@ describe('NV school and education rules', () => {
     const [regent2026] = tracksFor({ date: '2026-06-09', kind: 'primary', party: null }, REGENT_2);
     expect(regent2026?.fee?.value).toEqual({ kind: 'none' });
     expect(regent2026?.whereToFile?.citation.citation).toBe('NRS 293.185');
+    const [stateBoard2024] = tracksFor(
+      { date: '2024-06-11', kind: 'primary', party: null },
+      STATE_BOARD,
+    );
+    expect(stateBoard2024?.fee?.value).toEqual({ kind: 'fixed', cents: 20_000 });
+    expect(stateBoard2024?.fee?.citation.citation).toBe('NRS 293.193(1)');
     const [trustee2024] = tracksFor({ date: '2024-06-11', kind: 'primary', party: null });
     expect(trustee2024?.fee).toBeNull();
   });

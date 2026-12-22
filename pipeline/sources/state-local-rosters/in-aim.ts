@@ -77,7 +77,7 @@ export function aimFact(
     !aimPeriod(day) ||
     !['2nd', '3rd', 'Town'].includes(category) ||
     ![place, county].every(
-      (v) => v.length <= 80 && /^[A-Z][A-Za-z .’-]*[A-Za-z]$/.test(v) && v !== 'Null',
+      (v) => v.length <= 80 && /^[A-Z][A-Za-z .'’-]*[A-Za-z]$/.test(v) && v !== 'Null',
     ) ||
     !(title === 'Mayor' ? !town : title === (category === '2nd' ? 'Clerk' : 'Clerk/Treasurer'))
   )
@@ -89,7 +89,7 @@ export function aimFact(
     !p.last ||
     p.full !== full ||
     !nameKey(p.first, p.last) ||
-    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
     /\b(?:elect|vacan\w*|deputy|clerk|treasurer|manager|president|mayor|assistant|staff|acting|interim|appointed|retir\w*|resigned|deceased|former|pending|office|unknown|unfilled|not|available|tbd|unavailable|contact|open|or|and|hon|dr|mr|mrs|ms)\b/iu.test(
       full,
     )

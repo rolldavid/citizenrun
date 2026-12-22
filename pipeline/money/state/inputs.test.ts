@@ -10,6 +10,7 @@ import { encodeNdjsonGz } from '../../lib/ndjson.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { buildContext, writeStage } from '../build-testing.ts';
 import {
+  STATE_SCOPE_STATEWIDE_TYPES,
   buildStatePersons,
   loadNicknamePairs,
   loadStateDonorTable,
@@ -67,6 +68,10 @@ function build(input: {
   filings?: BFiling[];
   elections?: BElection[];
   pairs?: ReadonlySet<string>;
+  statewide?: boolean;
+  statewideOffices?: BOffice[];
+  statewideHolders?: BOfficeholder[];
+  statewidePeople?: BPerson[];
 }): ReturnType<typeof buildStatePersons> {
   return buildStatePersons({
     state: 'ZZ',
@@ -77,6 +82,10 @@ function build(input: {
     filings: input.filings ?? [],
     elections: input.elections ?? [],
     pairs: input.pairs ?? new Set(),
+    ...(input.statewide === undefined ? {} : { statewide: input.statewide }),
+    ...(input.statewideOffices === undefined ? {} : { statewideOffices: input.statewideOffices }),
+    ...(input.statewideHolders === undefined ? {} : { statewideHolders: input.statewideHolders }),
+    ...(input.statewidePeople === undefined ? {} : { statewidePeople: input.statewidePeople }),
   });
 }
 
@@ -106,6 +115,7 @@ describe('buildStatePersons', () => {
         lastName: 'Fixture',
         officeKey: HOUSE,
         chamber: 'house',
+        officeTypeId: 'state-house',
         district: 9,
         raceKey: `${HOUSE}|2026-08-04|primary`,
         electionKey: 'zz-e-1',
@@ -230,6 +240,156 @@ describe('buildStatePersons', () => {
   });
 });
 
+const GOVERNOR = 'zz-governor';
+const ATTORNEY_GENERAL = 'zz-attorney-general';
+const STATEWIDE_OFFICES: BOffice[] = [
+  office(GOVERNOR, { office_type_id: 'governor', district_key: 'tiger:state:99' }),
+  office(ATTORNEY_GENERAL, { office_type_id: 'attorney-general', district_key: 'tiger:state:99' }),
+  office('zz-sheriff', { office_type_id: 'sheriff' }),
+  office('yy-governor', { office_type_id: 'governor', jurisdiction_key: 'state:YY' }),
+];
+const GWEN_KEY = 'wikidata:Q0000001';
+const HANK_KEY = 'roster:zz-attorney-general:fixture-hank';
+const GWEN = person(GWEN_KEY, {
+  name: 'Gwen Fixtureholt',
+  first_name: 'Gwen',
+  last_name: 'Fixtureholt',
+});
+const HANK = person(HANK_KEY, {
+  name: 'Hank Fixtureholt',
+  first_name: 'Hank',
+  last_name: 'Fixtureholt',
+});
+const STATEWIDE_HOLDERS: BOfficeholder[] = [
+  holder(GOVERNOR, GWEN_KEY),
+  holder(ATTORNEY_GENERAL, HANK_KEY),
+  holder('zz-sheriff', 'roster:zz-sheriff:fixture-sid'),
+  holder('yy-governor', 'roster:yy-governor:fixture-yan'),
+];
+const STATEWIDE_PEOPLE: BPerson[] = [
+  GWEN,
+  HANK,
+  person('roster:zz-sheriff:fixture-sid'),
+  person('roster:yy-governor:fixture-yan'),
+];
+
+describe('buildStatePersons: statewide offices', () => {
+  it('statewide offices are covered only when the entry says statewide', () => {
+    const inputs = {
+      officeholders: [ANDREW_HOLDS],
+      people: [ANDREW],
+      statewideOffices: STATEWIDE_OFFICES,
+      statewideHolders: STATEWIDE_HOLDERS,
+      statewidePeople: STATEWIDE_PEOPLE,
+      filings: [filing('zz-sos|ivo', { first: 'Ivo', last: 'Fixture' }, { office: GOVERNOR })],
+    };
+    const legislature = build(inputs);
+    expect(legislature.map((p) => p.personKey)).toEqual([ANDREW_KEY]);
+    expect(build({ ...inputs, statewide: false })).toEqual(legislature);
+
+    const statewide = build({ ...inputs, statewide: true });
+    expect(
+      statewide.map((p) => [
+        p.personKey,
+        p.role,
+        p.officeKey,
+        p.chamber,
+        p.officeTypeId,
+        p.district,
+      ]),
+    ).toEqual([
+      ['filing:zz-sos|ivo', 'candidate', GOVERNOR, null, 'governor', null],
+      [ANDREW_KEY, 'officeholder', HOUSE, 'house', 'state-house', 9],
+      [HANK_KEY, 'officeholder', ATTORNEY_GENERAL, null, 'attorney-general', null],
+      [GWEN_KEY, 'officeholder', GOVERNOR, null, 'governor', null],
+    ]);
+    // Every listed type is covered; a sheriff, another state's governor and a statewide office of
+    // stage 2 are not.
+    expect(STATE_SCOPE_STATEWIDE_TYPES).toEqual([
+      'governor',
+      'statewide-executive-other',
+      'attorney-general',
+      'secretary-of-state',
+      'state-treasurer',
+      'insurance-commissioner',
+      'labor-commissioner',
+      'utility-commission',
+      'oil-gas-land-commission',
+      'state-education-board',
+      'state-appellate-judge',
+    ]);
+    const fromStageTwo = build({
+      offices: [...OFFICES, ...STATEWIDE_OFFICES],
+      officeholders: STATEWIDE_HOLDERS,
+      people: STATEWIDE_PEOPLE,
+      statewide: true,
+    });
+    expect(fromStageTwo).toEqual([]);
+  });
+
+  it('a statewide holder comes from s09-people with its own key', () => {
+    const persons = build({
+      statewide: true,
+      statewideOffices: STATEWIDE_OFFICES,
+      statewideHolders: [
+        holder(GOVERNOR, GWEN_KEY),
+        // A former governor, and a holder whose person stage 9 does not list, make no person.
+        holder(GOVERNOR, 'roster:zz-governor:fixture-olga', { until: '2023-01-02' }),
+        holder(ATTORNEY_GENERAL, 'openstates:ocd-person/zz-nobody'),
+        // Stage 9's legislature rows are not read: the legislature's holders come from stage 2.
+        holder(HOUSE, ANDREW_KEY),
+      ],
+      statewidePeople: [GWEN, ANDREW, person('roster:zz-governor:fixture-olga')],
+    });
+    expect(persons).toEqual([
+      {
+        personKey: GWEN_KEY,
+        role: 'officeholder',
+        name: 'Gwen Fixtureholt',
+        firstName: 'Gwen',
+        lastName: 'Fixtureholt',
+        officeKey: GOVERNOR,
+        chamber: null,
+        officeTypeId: 'governor',
+        district: null,
+        raceKey: null,
+        electionKey: null,
+        electionYear: null,
+      },
+    ]);
+  });
+
+  it('a statewide filing merges into its holder', () => {
+    const persons = build({
+      statewide: true,
+      statewideOffices: STATEWIDE_OFFICES,
+      statewideHolders: STATEWIDE_HOLDERS,
+      statewidePeople: STATEWIDE_PEOPLE,
+      filings: [
+        filing('zz-sos|gwennie', { first: 'Gwennie', last: 'Fixtureholt' }, { office: GOVERNOR }),
+        // Another given name on the governor's office stays its own person.
+        filing('zz-sos|greta', { first: 'Greta', last: 'Fixtureholt' }, { office: GOVERNOR }),
+      ],
+      elections: [election(GOVERNOR, '2026-08-04', { source_key: 'zz-e-gov', kind: 'primary' })],
+      pairs: new Set(['gwen|gwennie']),
+    });
+    expect(
+      persons.map((p) => [p.personKey, p.role, p.officeKey, p.chamber, p.raceKey, p.electionKey]),
+    ).toEqual([
+      [
+        'filing:zz-sos|greta',
+        'candidate',
+        GOVERNOR,
+        null,
+        `${GOVERNOR}|2026-08-04|primary`,
+        'zz-e-gov',
+      ],
+      [HANK_KEY, 'officeholder', ATTORNEY_GENERAL, null, null, null],
+      [GWEN_KEY, 'both', GOVERNOR, null, `${GOVERNOR}|2026-08-04|primary`, 'zz-e-gov'],
+    ]);
+  });
+});
+
 describe('reading the inputs', () => {
   const VERSION = '20260201T000000Z-full';
 
@@ -280,6 +440,35 @@ describe('reading the inputs', () => {
     expect(read.persons.map((p) => [p.personKey, p.role, p.electionKey])).toEqual([
       ['filing:zz-sos|una', 'candidate', null],
       [ANDREW_KEY, 'officeholder', null],
+    ]);
+  });
+
+  it('loadStatePersons reads the statewide offices of stage 4 and the holders of stage 9 only with statewide, and lists a missing stage 9', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx } = buildContext(bucket, '2026-03-01T12:00:00.000Z', 'fixture-state-inputs');
+    await writeStage(ctx, 's02-known', 'ZZ', {
+      offices: OFFICES,
+      officeholders: [ANDREW_HOLDS],
+      people: [ANDREW],
+    });
+    await writeStage(ctx, 's04-expand', 'ZZ', { elections: [], offices: STATEWIDE_OFFICES });
+    await writeStage(ctx, 's08-filings', 'ZZ', { zz_sos: [] });
+    const withoutNine = await loadStatePersons(ctx, 'ZZ', { statewide: true });
+    expect(withoutNine.missing).toEqual(['s09-people']);
+    expect(withoutNine.persons.map((p) => p.personKey)).toEqual([ANDREW_KEY]);
+
+    await writeStage(ctx, 's09-people', 'ZZ', {
+      officeholders: STATEWIDE_HOLDERS,
+      people: STATEWIDE_PEOPLE,
+    });
+    const legislature = await loadStatePersons(ctx, 'ZZ');
+    expect(legislature).toEqual({ persons: withoutNine.persons, missing: [] });
+    const statewide = await loadStatePersons(ctx, 'ZZ', { statewide: true });
+    expect(statewide.missing).toEqual([]);
+    expect(statewide.persons.map((p) => [p.personKey, p.officeTypeId])).toEqual([
+      [ANDREW_KEY, 'state-house'],
+      [HANK_KEY, 'attorney-general'],
+      [GWEN_KEY, 'governor'],
     ]);
   });
 });

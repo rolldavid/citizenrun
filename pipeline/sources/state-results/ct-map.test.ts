@@ -237,4 +237,67 @@ describe('Connecticut municipal election returns', () => {
     ])
       expect(place(ballot, { ...ctx, elections })).toBeNull();
   });
+
+  it('places CT city Mayor on municipal dates and CT statewide executives on even-year generals', () => {
+    const cityKey = 'census:995678';
+    const cityUnit = { key: cityKey, name: 'Hartford city', kind: 'city', parentKey: null };
+    const mayorSeat: ContestOffice = {
+      slug: 'ct-hartford-mayor',
+      title: 'Mayor, Hartford city',
+      jurisdictionKey: cityKey,
+      districtKey: 'tiger:place:0937000',
+      officeTypeId: 'mayor',
+      seats: 1,
+      placeholder: false,
+    };
+    const govSeat: ContestOffice = {
+      slug: 'ct-governor',
+      title: 'Governor of Connecticut',
+      jurisdictionKey: 'state:CT',
+      districtKey: 'tiger:state:09',
+      officeTypeId: 'governor',
+      seats: 1,
+      placeholder: false,
+    };
+    const extended: ParseContext = {
+      ...ctx,
+      jurisdictions: [cityUnit],
+      offices: [mayorSeat, govSeat],
+    };
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Mayor',
+          jurisdictionText: 'Hartford',
+          districtText: 'Hartford',
+          electionLabel: 'General',
+        },
+        extended,
+        '2023-11-07',
+      ),
+    ).toEqual({
+      officeSlug: 'ct-hartford-mayor',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveCtGeneral(
+        {
+          ...tally,
+          contestName: 'Governor and Lieutenant Governor',
+          districtText: null,
+          jurisdictionText: null,
+        },
+        '2022-11-08',
+        extended,
+      ),
+    ).toEqual({
+      officeSlug: 'ct-governor',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
 });

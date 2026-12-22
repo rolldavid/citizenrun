@@ -1281,6 +1281,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(crawl.jobs)).toEqual([
       'plan',
       'crawl',
+      'field-reports',
       'forms',
       'browser-probe',
       'collect-plan',
@@ -1299,6 +1300,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
+    expect(job(crawl, 'field-reports')['timeout-minutes']).toBe(60);
     expect(job(crawl, 'forms')['timeout-minutes']).toBe(120);
     expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
     expect(job(crawl, 'collect-plan')['timeout-minutes']).toBe(15);
@@ -1318,6 +1320,7 @@ describe('the stage 6 workflows', () => {
       'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope "$CRAWL_SCOPE"',
       'pnpm run pipeline forms --state "$STATE" --weekly',
     ]);
+    expect(runs(crawl, 'field-reports')).toEqual(['pnpm run pipeline field-reports']);
     expect(runs(submit, 'ai-submit')).toEqual([
       'pnpm run pipeline ai-submit',
       'pnpm run pipeline ai-submit --kind label',
@@ -1351,6 +1354,9 @@ describe('the stage 6 workflows', () => {
       `${READY} && ${CRAWL_TRIGGER} && needs.plan.outputs.states != '[]'`,
     );
     expect(job(crawl, 'crawl').needs).toBe('plan');
+    // The correction loop runs after the crawl matrix, on the condition alone (D-561).
+    expect(job(crawl, 'field-reports').if).toBe(READY);
+    expect(job(crawl, 'field-reports').needs).toEqual(['crawl']);
   });
 
   it('every job sets timeout-minutes of at most 360', () => {
@@ -1418,8 +1424,9 @@ describe('the stage 6 workflows', () => {
       'cancel-in-progress': false,
       queue: 'max',
     });
-    // The crawl writes no AI queue or ledger object, so it runs beside the AI jobs. Its crawl and
-    // bodies jobs hold their state's group, so no two runs read one state's sites at once.
+    // The crawl writes no AI queue or ledger object, so it runs beside the AI jobs; only the
+    // field-reports job writes the AI queue, so it joins their group. The crawl and bodies jobs
+    // hold their state's group, so no two runs read one state's sites at once.
     for (const [id, entry] of Object.entries(crawl.jobs)) {
       expect(entry.concurrency, id).toEqual(
         id === 'crawl' || id === 'bodies'
@@ -1428,7 +1435,9 @@ describe('the stage 6 workflows', () => {
               'cancel-in-progress': false,
               queue: 'max',
             }
-          : undefined,
+          : id === 'field-reports'
+            ? ONE_WRITER
+            : undefined,
       );
     }
     // Every AI job joins one group across both files, so the ledger has one writer (D-283).
@@ -1541,6 +1550,9 @@ describe('the stage 6 workflows', () => {
   it('the crawl jobs have the data bucket and the run id, and the crawl its browser (D-1005)', () => {
     expect(job(crawl, 'plan').env).toEqual(DATA_ENV);
     expect(job(crawl, 'crawl').env).toEqual({ ...DATA_ENV, PIPELINE_BROWSER: '1' });
+    // The correction loop fetches through the plain fetcher: no browser and no container.
+    expect(job(crawl, 'field-reports').env).toEqual(DATA_ENV);
+    expect(job(crawl, 'field-reports')['container']).toBeUndefined();
   });
 
   it('only the AI jobs receive ANTHROPIC_API_KEY and AI_BUDGET_USD', () => {

@@ -460,13 +460,14 @@ describe('South Dakota statute pass, statewide', () => {
     expect(entry('state-auditor').powers).toEqual([]);
     const auditor = mergedOffice('South Dakota State Auditor');
     expect(merged.expand.officePowers.filter((p) => p.office_key === auditor.slug)).toEqual([]);
-    // The chambers keep their national defaults (article III grants no power beyond lawmaking
-    // that an id names); stage 2 writes them, at low with no quote.
+    // Both chambers carry the constitutional lawmaking powers (S.D. Const. art. III, § 1).
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.powers, chamber.office_type).toEqual([]);
-      expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
-        ['state-legislation', 2],
-        ['state-health-law', 2],
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance, p.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2, 'S.D. Const. art. III, § 1'],
+        ['state-health-law', 2, 'S.D. Const. art. III, § 1'],
       ]);
     }
     // A pass entry replaces its type's defaults: the Attorney General's default

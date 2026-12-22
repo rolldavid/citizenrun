@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/67cp-h962.json?%24select=candidate_office_type%2Ccandidate_office%2Ccount%28id%29+AS+row_count&%24where=election_year+%3E%3D+2018&%24group=candidate_office_type%2Ccandidate_office&%24order=candidate_office_type%2Ccandidate_office&%24limit=1000",
+  "fetchedAt": "2026-12-21T07:43:23.256Z",
+  "sha256": "2233cc05bded17e9cd6eb8d44cc4b240f957a6fba13c3ac896a2be7db6a08500",
+  "contentType": "application/json;charset=utf-8"
+}

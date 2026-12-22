@@ -141,6 +141,22 @@ describe('Vermont town registers', () => {
     const altered = pages();
     altered[0]?.splice(10, 1, { x: 238, y: 516, width: 20, str: 'District 1' });
     expect(vtBoards(altered, day)).toEqual([]);
+    const inclusive = pages();
+    inclusive[0]?.splice(10, 1, { x: 238, y: 516, width: 20, str: 'Chairwoman' });
+    inclusive[0]?.splice(16, 1, { x: 238, y: 509, width: 20, str: 'Vice Chairperson' });
+    inclusive[0]?.splice(22, 1, { x: 238, y: 502, width: 20, str: 'Selectwoman' });
+    inclusive[0]?.splice(12, 1, { x: 372, y: 516, width: 20, str: 'Sample, Jr.' });
+    expect(vtBoards(inclusive, day)?.map((r) => [r.holder?.full, r.holder?.suffix])).toEqual([
+      ['Avery Sample, Jr.', 'jr'],
+      ['Parker Fixture', null],
+      ['Casey Example', null],
+    ]);
+    expect(vtMember(clerk, 'Example', 'Addison', 'River Test, III', day)?.holder).toMatchObject({
+      full: 'River Test, III',
+      suffix: 'iii',
+    });
+    for (const bad of ['Test, River', 'River Test, Esq.'])
+      expect(vtMember(clerk, 'Example', 'Addison', bad, day)).toBeNull();
   });
   it('keeps the register date, requires exact town, county, membership and capacity, and gives occupied offices precedence', () => {
     const f = fixture();
@@ -189,6 +205,59 @@ describe('Vermont town registers', () => {
     expect(
       vtHoldings({ ...f, read: { ...read, payload: { ...read.payload, outcomes: refused } } }),
     ).toHaveLength(3);
+    const saintUnit = jurisdiction('census:990002', {
+      name: 'Saint Albans town',
+      kind: 'township',
+      state: 'VT',
+      census_active: true,
+    });
+    const saintOffices = vtBooks.map((b) =>
+      office('vt-st-' + b.template, {
+        jurisdiction_key: saintUnit.source_key,
+        title: b.title + ', Saint Albans town',
+        office_type_id: b === board ? 'township-board' : 'township-officer',
+        district_key: 'tiger:cousub:5000199902',
+        seats: b === board ? 3 : 1,
+        body_size: b === board ? 3 : null,
+      }),
+    );
+    const saintRefs = saintOffices.map((o, i) =>
+      officeRef(o.slug, {
+        jurisdiction_key: saintUnit.source_key,
+        jurisdiction_kind: 'township',
+        office_type_id: o.office_type_id,
+        district_key: o.district_key,
+        county_geoid: '50001',
+        template_key: 'town-' + (vtBooks[i]?.template ?? '') + '-floor-1',
+        seats: o.seats,
+        template_seats: o.seats,
+        body_size: o.body_size,
+        schedule: 'vt_muni_town_meeting',
+        track_set: 'vt_muni_floor',
+      }),
+    );
+    const saintRows = [
+      ...persons.map((n) => vtMember(board, 'St. Albans', null, n, day)),
+      vtMember(clerk, 'St. Albans', 'Addison', 'River Test', day),
+      vtMember(treasurer, 'Saint Albans', 'Addison', 'Robin Test', day),
+    ]
+      .filter((r) => r !== null)
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    const saintInput = {
+      ...f,
+      units: [saintUnit],
+      refs: saintRefs,
+      records: new Map(saintOffices.map((o) => [o.slug, o])),
+      read: { ...read, payload: { ...read.payload, rows: saintRows } },
+    };
+    expect(vtHoldings(saintInput)).toHaveLength(5);
+    expect(
+      vtHoldings({
+        ...saintInput,
+        units: [saintUnit, { ...saintUnit, source_key: 'census:990003', name: 'St. Albans town' }],
+      }),
+    ).toEqual([]);
   });
   it('streams only the registered file and rejects a changed edition', async () => {
     const sources = await loadSources(),

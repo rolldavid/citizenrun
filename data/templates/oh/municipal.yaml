@@ -1845,7 +1845,17 @@ government_types:
         schedule: oh_municipal_primary
         track_set: oh_partisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-733.09
+            quote: 'The president of the legislative authority shall be an elector of the city, and shall preside at all regular and special meetings of such legislative authority, but the president shall have no vote therein except in case of a tie.'
+            citation: 'R.C. 733.09(A)'
+          - power: property-tax-levy
+            relevance: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-733.09
+            quote: 'The president of the legislative authority shall be an elector of the city, and shall preside at all regular and special meetings of such legislative authority, but the president shall have no vote therein except in case of a tie.'
+            citation: 'R.C. 733.09(A)'
         pay:
           local: true
         pay_range: null
@@ -1991,7 +2001,12 @@ government_types:
         schedule: oh_municipal_primary
         track_set: oh_partisan
         partisan: null
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-733.52
+            quote: "The city director of law as prosecuting attorney of the mayor's court shall prosecute all cases brought before the court, and perform the same duties, as far as they are applicable thereto, as required of the prosecuting attorney of the county."
+            citation: 'R.C. 733.52'
         pay:
           local: true
         pay_range: null

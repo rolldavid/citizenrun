@@ -32,8 +32,21 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of an executive is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-3-3-2(c)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of an executive is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-3-3-2(c)
         schedule: in_muni_municipal
         track_set: in_muni_partisan
         partisan:
@@ -88,8 +101,21 @@ government_types:
           quote: The City-County Council consists of twenty-five (25) members elected by voters in each of the 25 city-county council districts.
           citation: IC 36-3-4-3
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of a member of the legislative body is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-3-4-2(f)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of a member of the legislative body is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-3-4-2(f)
         schedule: in_muni_municipal
         track_set: in_muni_partisan
         partisan:
@@ -141,8 +167,21 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of a city executive is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-4-5-2(e)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of a city executive is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-4-5-2(e)
         schedule: in_muni_municipal
         track_set: in_muni_partisan
         partisan:
@@ -240,8 +279,21 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of a city clerk or clerk-treasurer is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-4-10-2(e)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'The term of office of a city clerk or clerk-treasurer is four (4) years, beginning at noon on January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-4-10-2(e)
         schedule: in_muni_municipal
         track_set: in_muni_partisan
         partisan:
@@ -341,8 +393,21 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'Except as provided in subsection (c), (d), (e), or (f), the term of office of the clerk-treasurer is four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-5-6-3(b)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+          quote: 'Except as provided in subsection (c), (d), (e), or (f), the term of office of the clerk-treasurer is four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified.'
+          citation: IC 36-5-6-3(b)
         schedule: in_muni_town
         track_set: in_muni_town_partisan
         partisan:

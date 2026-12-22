@@ -1,0 +1,108 @@
+{
+  "year": 2026,
+  "months": {
+    "2026-01": {
+      "rows": 17523,
+      "bytes": 8471511,
+      "capReached": false
+    },
+    "2026-02": {
+      "rows": 23676,
+      "bytes": 11418369,
+      "capReached": false
+    },
+    "2026-03": {
+      "rows": 32585,
+      "bytes": 15908100,
+      "capReached": false
+    },
+    "2026-04": {
+      "rows": 20945,
+      "bytes": 9295224,
+      "capReached": false
+    },
+    "2026-05": {
+      "rows": 21287,
+      "bytes": 8446984,
+      "capReached": false
+    },
+    "2026-06": {
+      "rows": 33132,
+      "bytes": 13103855,
+      "capReached": false
+    },
+    "2026-07": {
+      "rows": 34887,
+      "bytes": 13557602,
+      "capReached": false
+    },
+    "2026-08": {
+      "rows": 51372,
+      "bytes": 20663842,
+      "capReached": false
+    },
+    "2026-09": {
+      "rows": 59869,
+      "bytes": 24077104,
+      "capReached": false
+    },
+    "2026-10": {
+      "rows": 58555,
+      "bytes": 23705971,
+      "capReached": false
+    },
+    "2026-11": {
+      "rows": 125,
+      "bytes": 54778,
+      "capReached": false
+    },
+    "2026-12": {
+      "rows": 1,
+      "bytes": 1610,
+      "capReached": false
+    }
+  },
+  "offices": {
+    "Attorney General": 35,
+    "Circuit Court": 1350,
+    "Court of Appeals": 85,
+    "District Attorney": 298,
+    "Governor": 223,
+    "Lieutenant Governor": 94,
+    "Municipal Judge": 43,
+    "Secretary of State": 56,
+    "State Assembly": 4004,
+    "State Senate": 829,
+    "State Treasurer": 55,
+    "Statewide Referendum": 1,
+    "Superintendent of Public Instruction": 57,
+    "Supreme Court": 50
+  },
+  "Contributor Entity Type": {
+    "Anonymous": 770,
+    "Business": 890,
+    "Depository/Bank": 172,
+    "Individual": 345442,
+    "Registrant": 5722,
+    "Staff Exclusive Entity": 1,
+    "Unitemized": 1,
+    "Unregistered": 959
+  },
+  "Transaction Type": {
+    "Contribution": 353957
+  },
+  "Transaction Category": {
+    "Conduit Contribution": 7157,
+    "Expense Refund": 156,
+    "In-Kind": 4097,
+    "Loan Forgiven": 6,
+    "Local Office": 129,
+    "Monetary": 341895,
+    "Other Income": 339,
+    "Personal Loan": 175,
+    "Returned Contribution": 3
+  },
+  "Registrant Type": {
+    "State Candidate": 353957
+  }
+}

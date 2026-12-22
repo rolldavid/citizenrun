@@ -90,5 +90,28 @@
       "election_date": "2026-11-03",
       "source_url": "https://fixture.example/filings"
     }
+  },
+  {
+    "source_key": "zz-sos:gwen-fixtureholt",
+    "filing_key": "zz-sos:gwen-fixtureholt",
+    "source": "zz-sos",
+    "state": "ZZ",
+    "election_kind": "general",
+    "office_hint": "zz-governor",
+    "raw": {
+      "name": "Gwen Fixtureholt",
+      "first_name": "Gwen",
+      "middle_name": null,
+      "last_name": "Fixtureholt",
+      "suffix": null,
+      "office_text": "Governor",
+      "district_text": null,
+      "jurisdiction_text": null,
+      "party": null,
+      "filed_on": "2026-05-15",
+      "status": "filed",
+      "election_date": "2026-11-03",
+      "source_url": "https://fixture.example/filings"
+    }
   }
 ]

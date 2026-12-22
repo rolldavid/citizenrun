@@ -45,7 +45,29 @@ export type PlacedContest = {
 
 /** The seat label forms a rule may read (PIPE-contest-inventory step 4). */
 const LABEL_NUMBER = /^\d{1,3}$/;
-const LABEL_WORD = /^(WARD|DISTRICT|POSITION|SEAT|ZONE|AREA)\s+[0-9A-Z]{1,4}$/;
+const LABEL_LETTER = /^[A-Z]$/;
+const LABEL_WHOLE = /^(?:AT[- ]LARGE|CITYWIDE|COUNTY[- ]?WIDE)$/;
+const LABEL_WORD =
+  /^(WARD|DISTRICT|POSITION|SEAT|ZONE|AREA|POST|PLACE|DIVISION|REGION)\s+[0-9A-Z]{1,4}$/;
+const LABEL_WARD_POSITION = /^WARD\s+\d{1,2}\s+POSITION\s+\d{1,2}$/;
+const LABEL_ORDINAL_NUM =
+  /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|POSITION|SEAT|ZONE|AREA|POST|PLACE|DIVISION|REGION)$/;
+const ORDINAL_WORDS: Readonly<Record<string, string>> = {
+  FIRST: '1',
+  SECOND: '2',
+  THIRD: '3',
+  FOURTH: '4',
+  FIFTH: '5',
+  SIXTH: '6',
+  SEVENTH: '7',
+  EIGHTH: '8',
+  NINTH: '9',
+  TENTH: '10',
+  ELEVENTH: '11',
+  TWELFTH: '12',
+};
+const LABEL_ORDINAL_WORD =
+  /^(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(WARD|DISTRICT)$/;
 /**
  * The kind words a seat label may start with; a template district label is compared without it.
  * `precinct` is read only from a template label: a Texas commissioners court seat stands on
@@ -58,6 +80,10 @@ const SEAT_WORDS: ReadonlySet<string> = new Set([
   'seat',
   'zone',
   'area',
+  'post',
+  'place',
+  'division',
+  'region',
   'precinct',
 ]);
 const INVENTORY_KINDS: ReadonlySet<string> = new Set([
@@ -364,8 +390,25 @@ function readLabel(
   const raw =
     rule.district_from === 'district' ? group.districtText : match.groups?.[rule.district_from];
   const label = collapse(raw);
-  if (label === null) return { label: null };
-  return LABEL_NUMBER.test(label) || LABEL_WORD.test(label) ? { label } : 'label_unreadable';
+  if (label === null || LABEL_WHOLE.test(label)) return { label: null };
+  if (
+    LABEL_NUMBER.test(label) ||
+    LABEL_LETTER.test(label) ||
+    LABEL_WORD.test(label) ||
+    LABEL_WARD_POSITION.test(label)
+  ) {
+    return { label };
+  }
+  const ordinalNum = LABEL_ORDINAL_NUM.exec(label);
+  if (ordinalNum?.[1] !== undefined && ordinalNum[2] !== undefined) {
+    return { label: `${ordinalNum[2]} ${ordinalNum[1]}` };
+  }
+  const ordinalWord = LABEL_ORDINAL_WORD.exec(label);
+  if (ordinalWord?.[1] !== undefined && ordinalWord[2] !== undefined) {
+    const num = ORDINAL_WORDS[ordinalWord[1]];
+    if (num !== undefined) return { label: `${ordinalWord[2]} ${num}` };
+  }
+  return 'label_unreadable';
 }
 
 /** The kebab form of a seat label, `all` for the whole unit. */
@@ -451,7 +494,8 @@ function seatToken(key: string): string {
 }
 
 /** A title's label part: its text after the last comma, when that is a seat label. */
-const TITLE_LABEL = /,\s*((?:ward|district|position|seat|zone|area)\s+[0-9a-z]{1,4}|\d{1,3})$/iu;
+const TITLE_LABEL =
+  /,\s*((?:ward|district|position|seat|zone|area|post|place|division|region)\s+[0-9a-z]{1,4}|\d{1,3})$/iu;
 
 /**
  * The seat label key of an office: the label of a by-district seat's district, else its title's
@@ -503,8 +547,13 @@ export function inventoryOfficeSlug(
   const wanted = foldTokens(ruleTitle.text);
   if (wanted.length === 0) return null;
   const titled = matches.filter((office) => {
-    const tokens = foldTokens(office.title ?? '');
-    return tokens.length >= wanted.length && endsWithTokens(tokens, wanted);
+    const title = office.title ?? '';
+    const tokens = foldTokens(title);
+    if (tokens.length >= wanted.length && endsWithTokens(tokens, wanted)) return true;
+    const comma = title.indexOf(',');
+    if (comma === -1) return false;
+    const prefix = foldTokens(title.slice(0, comma));
+    return prefix.length === wanted.length && startsWithTokens(prefix, wanted);
   });
   const [one] = titled;
   return one !== undefined && titled.length === 1 ? one.slug : null;

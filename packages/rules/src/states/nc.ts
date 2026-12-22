@@ -1071,7 +1071,7 @@ function municipalTrack(track: 'nonpartisan' | 'party_primary', electionYear: nu
     withdrawalDeadline:
       track === 'nonpartisan'
         ? { value: thirdBusinessDayBefore(closes), citation: MUNICIPAL_WITHDRAWAL }
-        : null,
+        : { value: thirdBusinessDayBefore(closes), citation: WITHDRAWAL_PRIMARY },
   };
 }
 

@@ -148,6 +148,51 @@ describe('North Dakota township directories', () => {
     ).toHaveLength(0);
     expect(change('FULL NAME & POSITION', 'POSITION')).toEqual([]);
     expect(parseNdTownships(stutsman, [pdf()], '2027-03-01').kind).toBe('format');
+    const stutsmanSuffix = change('Taylor Sample, Chairman', 'Taylor Sample, Jr., Chairman');
+    expect(stutsmanSuffix).toHaveLength(5);
+    expect(stutsmanSuffix[0]).toMatchObject({ name: 'Taylor Sample, Jr.', suffix: 'jr' });
+    expect(change('Taylor Sample, Chairman', 'Taylor Sample, Esq., Chairman')).toHaveLength(0);
+    const mchenrySuffix = rows(html().replace('Taylor Sample', 'Taylor Sample, III'));
+    expect(mchenrySuffix).toHaveLength(3);
+    expect(mchenrySuffix[0]).toMatchObject({ name: 'Taylor Sample, III', suffix: 'iii' });
+    expect(rows(html().replace('Taylor Sample', 'Sample, Taylor'))).toHaveLength(2);
+    const stInput = fixture(
+      pdf().map((r) => (r.str === city ? { ...r, str: 'St. Paul Township' } : r)),
+    );
+    const stBaseUnit = stInput.units[0],
+      stBaseRef = stInput.refs[0],
+      stBaseRecord = stInput.records.get('nd-sample-0');
+    if (!stBaseUnit || !stBaseRef || !stBaseRecord) throw new Error('Missing ND fixture');
+    const stUnit = { ...stBaseUnit, name: 'Saint Paul township' };
+    const stRecords = new Map(
+      [...stInput.records].map(([k, v]) => [
+        k,
+        { ...v, title: v.title.replace('Fixture township', stUnit.name) },
+      ]),
+    );
+    expect(
+      placeDirectoryRows({ ...stInput, units: [stUnit], records: stRecords }).holdings,
+    ).toHaveLength(5);
+    const collidingRef = {
+      ...stBaseRef,
+      slug: 'nd-sample-collide',
+      jurisdiction_key: 'census:990002',
+    };
+    const collidingUnit = { ...stUnit, source_key: 'census:990002', name: 'St. Paul township' };
+    stRecords.set(collidingRef.slug, {
+      ...stBaseRecord,
+      slug: collidingRef.slug,
+      jurisdiction_key: collidingUnit.source_key,
+      title: 'St. Paul township Board of Supervisors',
+    });
+    expect(
+      placeDirectoryRows({
+        ...stInput,
+        units: [stUnit, collidingUnit],
+        refs: [...stInput.refs, collidingRef],
+        records: stRecords,
+      }).holdings,
+    ).toHaveLength(2);
   });
   it('revalidates office identity, source, term evidence and original freshness even on replay', () => {
     const f = fixture(),

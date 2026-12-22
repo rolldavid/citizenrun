@@ -235,11 +235,15 @@ describe('WV statewide part', () => {
     expect(fee(office(SENATOR))?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
     expect(fee(office(US_SENATOR))?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
     expect(fee(office(US_SENATOR))?.citation.citation).toBe('W. Va. Code § 3-5-8(a)(1)');
-    const [, writeIn] = rules.filingTracks({
+    const [independent, writeIn] = rules.filingTracks({
       office: HOUSE,
       contest: { date: '2026-11-03', kind: 'general', party: null },
     });
+    expect(independent?.petitionDue?.value).toBe('2026-08-03');
+    expect(independent?.withdrawalDeadline?.value).toBe('2026-08-11');
+    expect(independent?.withdrawalDeadline?.citation.citation).toBe('W. Va. Code § 3-5-11(b)(2)');
     expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('one track of each kind', () => {

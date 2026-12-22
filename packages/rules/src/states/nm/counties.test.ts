@@ -249,13 +249,20 @@ describe('New Mexico counties family rules', () => {
     const writeIn = trackOf(MCKINLEY_DISTRICT_ATTORNEY, PRIMARY_2026, 'write_in');
     expect([writeIn.closesOn.value, writeIn.closesTime?.value]).toEqual(['2026-03-17', '17:00']);
     expect(writeIn.closesOn.citation.citation).toBe('NMSA 1978, § 1-8-36.1(C)');
+    expect(writeIn.withdrawalDeadline?.value).toBe('2026-04-07');
+    expect(writeIn.withdrawalDeadline?.citation.citation).toBe('NMSA 1978, § 1-8-44');
     // The general: independent and write-in declarations on the twenty-third day after the
-    // primary.
+    // primary, with withdrawal 70 days before the general election (§ 1-10-6(D)).
     expect(
-      tracksOf(SANTA_FE_SHERIFF, GENERAL_2026).map((t) => [t.track, t.closesOn.value]),
+      tracksOf(SANTA_FE_SHERIFF, GENERAL_2026).map((t) => [
+        t.track,
+        t.closesOn.value,
+        t.petitionDue?.value,
+        t.withdrawalDeadline?.value,
+      ]),
     ).toEqual([
-      ['independent', '2026-06-25'],
-      ['write_in', '2026-06-25'],
+      ['independent', '2026-06-25', '2026-06-25', '2026-08-25'],
+      ['write_in', '2026-06-25', '2026-06-25', '2026-08-25'],
     ]);
   });
 

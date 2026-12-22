@@ -70,7 +70,7 @@ export const justiceUnits = justiceScope.flatMap(([geoid, name, population, labe
 });
 type Unit = (typeof justiceUnits)[number];
 const rejected =
-  /[,]|\b(?:vacan\w*|acting|interim|appoin\w*|unfilled|open|position|elect|pending|unknown|former|deceased|resigned|office|treasurer|clerk|justice|chair|contact|address|phone|email|none|tbd)\b/iu;
+  /\b(?:vacan\w*|acting|interim|appoin\w*|unfilled|open|position|elect|pending|unknown|former|deceased|resigned|office|treasurer|clerk|justice|chair|contact|address|phone|email|none|tbd)\b/iu;
 
 export function justiceRow(unit: Unit, name: string, day: string) {
   const holder = holderName(name);
@@ -79,6 +79,7 @@ export function justiceRow(unit: Unit, name: string, day: string) {
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||
+    (name.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
     rejected.test(name)
   )
     return null;

@@ -136,6 +136,14 @@ it('withholds unsupported names, middle and suffix conflicts, partial identities
   expect(wvMatch(sheriff, dupe, registry, day)).toEqual([]);
   expect(wvMatch(sheriff, registry, dupe, day)).toEqual([]);
   expect(wvMatch(sheriff, registry, registry, '2027-02-01')).toEqual([]);
+  const mrsTax = wvMatch(
+    assessor,
+    new Map([['Barbour', 'Riley B. Example, V']]),
+    new Map([['Barbour', 'Mrs. Riley B. Example, V']]),
+    day,
+  );
+  expect(mrsTax).toHaveLength(1);
+  expect(mrsTax[0]?.holder).toMatchObject({ full: 'Riley B. Example, V', suffix: 'v' });
 });
 it('joins all three roles to exact single-seat offices without date, contact or party inference', () => {
   for (const s of wvOffices) {

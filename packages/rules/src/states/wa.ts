@@ -310,6 +310,12 @@ const FEE_NONE_PRECINCT_COMMITTEE = cite(
   EARLIEST_PUBLISHED_APPLICATION,
 );
 
+const FEE_NONE_PER_DIEM = cite(
+  '29A.24.091',
+  'No filing fee need accompany a declaration of candidacy for precinct committee officer or any office for which compensation is on a per diem or per meeting attended basis',
+  EARLIEST_PUBLISHED_APPLICATION,
+);
+
 /**
  * Office types RCW 29A.24.070(1)(a) sends to the Secretary of State. A superior court judge is told
  * from the other trial judges by its template key: `superior-court-judge` or
@@ -341,12 +347,23 @@ const ONE_PERCENT_FEE: ReadonlySet<string> = new Set([
   ...FILED_WITH_SECRETARY,
   'trial-judge',
   'county-commission',
+  'county-executive',
   'sheriff',
   'district-attorney',
   'county-clerk',
   'county-treasurer',
   'county-assessor',
   'county-row-other',
+]);
+/**
+ * Local boards whose statutory compensation is strictly per diem / per meeting attended (RCW
+ * 28A.343.400, 52.14.010, 57.12.010, 70.44.050), so RCW 29A.24.091 requires no filing fee.
+ */
+const PER_DIEM_OFFICES: ReadonlySet<string> = new Set([
+  'school-board',
+  'fire-district-board',
+  'water-district-board',
+  'hospital-district-board',
 ]);
 const PRECINCT_COMMITTEE = 'party-precinct-committee';
 
@@ -382,6 +399,9 @@ function fee(office: OfficeRef, opensOn: IsoDate, closesOn: IsoDate): Computed<F
   if (office.officeTypeId === PRECINCT_COMMITTEE) {
     return computed({ kind: 'none' }, FEE_NONE_PRECINCT_COMMITTEE);
   }
+  if (PER_DIEM_OFFICES.has(office.officeTypeId)) {
+    return computed({ kind: 'none' }, FEE_NONE_PER_DIEM);
+  }
   if (
     COMMISSION_SALARY.has(office.officeTypeId) &&
     (opensOn < COMMISSION_SALARY_IN_FORCE.from || closesOn > COMMISSION_SALARY_IN_FORCE.to)
@@ -392,7 +412,7 @@ function fee(office: OfficeRef, opensOn: IsoDate, closesOn: IsoDate): Computed<F
   if (ONE_PERCENT_FEE.has(office.officeTypeId)) {
     return computed({ kind: 'percent_of_annual_pay', percent: 1 }, FEE_ONE_PERCENT);
   }
-  // A salary of $1,000 or less ($10), or pay per diem or per meeting (no fee): not placed here.
+  // Municipal salaries vary by locality (some $1,000 or less -> $10; some above -> 1%).
   return null;
 }
 

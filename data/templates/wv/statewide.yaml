@@ -464,7 +464,17 @@ legislature:
       citation: 'W. Va. Code § 4-2A-2; 2026 Running for Office Guide (West Virginia Secretary of State)'
     schedule: 'wv_senate'
     track_set: 'wv_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The legislative power shall be vested in a Senate and House of Delegates.'
+        citation: 'W. Va. Const. art. VI, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The legislative power shall be vested in a Senate and House of Delegates.'
+        citation: 'W. Va. Const. art. VI, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -535,7 +545,17 @@ legislature:
       citation: 'W. Va. Code § 4-2A-2; 2026 Running for Office Guide (West Virginia Secretary of State)'
     schedule: 'wv_general'
     track_set: 'wv_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The legislative power shall be vested in a Senate and House of Delegates.'
+        citation: 'W. Va. Const. art. VI, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The legislative power shall be vested in a Senate and House of Delegates.'
+        citation: 'W. Va. Const. art. VI, § 1'
     eligibility:
       - kind: 'min_age'
         value: '18'

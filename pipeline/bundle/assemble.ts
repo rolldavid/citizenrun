@@ -29,6 +29,7 @@ import type {
   BSearchSynonym,
   BZipCentroid,
 } from '@citizenrun/shared';
+import { expiredTxChair } from '../sources/state-local-rosters/tx-precinct-scope.ts';
 import { justicePeriod, VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
 import { annualOnlyConflicts } from './coop-assignments.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
@@ -389,12 +390,21 @@ function assembleState(
   // stage 9 leaves such a holder to stage 9b only when its output is newer than stage 9b's.
   const local = input.local;
   let expired = 0;
+  let expiredTexas = 0;
   if (local !== undefined) {
     // The previous term's VT register cannot establish service in the new
     // term, including when a state run still points to an older S09 output.
     const currentRegister = input.state !== 'VT' || (today && justicePeriod(today));
     const localHolders = local.officeholders.filter((holder) => {
       if (!officeKeys.has(holder.office_key)) return false;
+      if (
+        input.state === 'TX' &&
+        holder.until === null &&
+        expiredTxChair(holder.field_meta['person'], today)
+      ) {
+        expiredTexas++;
+        return false;
+      }
       if (
         !currentRegister &&
         holder.until === null &&
@@ -405,7 +415,8 @@ function assembleState(
       }
       return true;
     });
-    counts.holder_office_missing += local.officeholders.length - localHolders.length - expired;
+    counts.holder_office_missing +=
+      local.officeholders.length - localHolders.length - expired - expiredTexas;
     const localKeys = new Set(localHolders.map((holder) => holder.source_key));
     const before = rows.officeholders.length;
     rows.officeholders = rows.officeholders.filter((holder) => !localKeys.has(holder.source_key));
@@ -570,6 +581,7 @@ function assembleState(
   );
   const joinedCounts = {
     ...counts,
+    ...(expiredTexas ? { tx_precinct_chairs_expired: expiredTexas } : {}),
     ...(expired ? { vt_justice_expired: expired } : {}),
     ...(matchedMayors ? { mayor_assignment_confirmed: matchedMayors } : {}),
     ...(annual.size ? { annual_directors_withheld: annual.size } : {}),

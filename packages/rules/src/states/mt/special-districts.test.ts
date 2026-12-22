@@ -182,9 +182,11 @@ describe('MT special-district rules', () => {
     expect(weekdayOf('2027-02-03')).toBe(WEDNESDAY);
     expect(declaration?.withdrawalDeadline?.value).toBe('2027-02-03');
     expect(declaration?.closesTime).toBeNull();
+    expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
     expect(declaration?.closesOn.citation.quote).toContain('no sooner than 105 days');
     expect(writeIn?.closesOn.value).toBe('2027-02-03');
     expect(writeIn?.closesTime?.value).toBe('17:00');
+    expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
     expect(writeIn?.closesOn.citation.quote).toContain('90th day');
     // 2024, before Chapter 643: 145 and 85 days; the 65th day, Sunday 3 March, moves to Monday.
     const [old, oldWriteIn] = rules.filingTracks({ office: DIRECTOR, contest: may('2024-05-07') });
@@ -230,6 +232,12 @@ describe('MT special-district rules', () => {
     expect(track('2026-11-03')).toEqual([
       ['nonpartisan', '2026-02-17', '2026-03-04', '2026-03-04'],
     ]);
+    expect(
+      rules.filingTracks({
+        office: SUPERVISOR,
+        contest: { date: '2026-11-03', kind: 'general', party: null },
+      })[0]?.closesTime?.value,
+    ).toBe('17:00');
     expect(track('2028-11-07')).toEqual([
       ['nonpartisan', '2028-02-22', '2028-03-08', '2028-03-08'],
     ]);

@@ -164,8 +164,76 @@ const CASES: readonly {
 
 describe('the North Carolina contest map', () => {
   it('has a case for every rule', () => {
-    const covered = new Set(CASES.map((c) => c.rule));
+    const covered = new Set([...CASES.map((c) => c.rule), 'statewide']);
     expect(NC_CONTEST_RULES.map((rule) => rule.id).filter((id) => !covered.has(id))).toEqual([]);
+  });
+
+  it('places NC statewide Council of State offices, archived US Senate seats, and municipal alderman/councilmen forms', () => {
+    const statewideCtx: ParseContext = {
+      ...ncParseContext,
+      offices: [
+        ...ncParseContext.offices,
+        {
+          slug: 'nc-governor',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'tiger:state:37',
+          officeTypeId: 'governor',
+          title: 'Governor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-state-auditor',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'tiger:state:37',
+          officeTypeId: 'statewide-executive-other',
+          title: 'State Auditor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-state-treasurer',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'tiger:state:37',
+          officeTypeId: 'state-treasurer',
+          title: 'State Treasurer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-commissioner-of-labor',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'tiger:state:37',
+          officeTypeId: 'labor-commissioner',
+          title: 'Commissioner of Labor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('NC GOVERNOR', 'DURHAM', '2024-11-05'), statewideCtx)).toBe(
+      'nc-governor',
+    );
+    expect(resolveOffice(row('NC AUDITOR', 'DURHAM', '2024-11-05'), statewideCtx)).toBe(
+      'nc-state-auditor',
+    );
+    expect(resolveOffice(row('NC TREASURER', 'DURHAM', '2024-11-05'), statewideCtx)).toBe(
+      'nc-state-treasurer',
+    );
+    expect(
+      resolveOffice(row('NC COMMISSIONER OF LABOR', 'DURHAM', '2024-11-05'), statewideCtx),
+    ).toBe('nc-commissioner-of-labor');
+    // Archived US Senate general resolves by class year.
+    expect(resolveOffice(row('US SENATE', 'DURHAM', '2022-11-08'), ncParseContext)).toBe(
+      'nc-north-carolina-u-s-senator-class-3',
+    );
+    expect(resolveOffice(row('US SENATE', 'DURHAM', '2020-11-03'), ncParseContext)).toBe(
+      'nc-north-carolina-u-s-senator-class-2',
+    );
+    // Singular ALDERMAN, plural COUNCILMEN, and abbreviated SANITARY DIST match their rules.
+    expect(ruleOf('TOWN OF DALLAS ALDERMAN')).toBe('municipal');
+    expect(ruleOf('CITY OF CLAREMONT COUNCILMEN')).toBe('municipal');
+    expect(ruleOf('CHATHAM - GOLDSTON GULF SANITARY DIST BOARD MEMBER')).toBe('sanitary-district');
   });
 
   it.each(CASES)('$rule places $contest', (c) => {

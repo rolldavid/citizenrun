@@ -1,0 +1,96 @@
+[
+  {
+    "source_key": "openstates:ocd-person/zz-fixture-0001",
+    "slug": "andrew-fixture-00000001",
+    "name": "Andrew Fixture",
+    "first_name": "Andrew",
+    "middle_name": null,
+    "last_name": "Fixture",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/zz-fixture-0001",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  },
+  {
+    "source_key": "openstates:ocd-person/zz-fixture-0010",
+    "slug": "gwen-fixtureholt-00000010",
+    "name": "Gwen Fixtureholt",
+    "first_name": "Gwen",
+    "middle_name": null,
+    "last_name": "Fixtureholt",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/zz-fixture-0010",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  },
+  {
+    "source_key": "roster:zz-attorney-general:fixture-0011",
+    "slug": "hank-fixtureholt-00000011",
+    "name": "Hank Fixtureholt",
+    "first_name": "Hank",
+    "middle_name": null,
+    "last_name": "Fixtureholt",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "roster:zz-attorney-general:fixture-0011",
+      "datasets": ["fixture-roster"]
+    }
+  },
+  {
+    "source_key": "roster:zz-governor:fixture-0012",
+    "slug": "olga-fixtureholt-00000012",
+    "name": "Olga Fixtureholt",
+    "first_name": "Olga",
+    "middle_name": null,
+    "last_name": "Fixtureholt",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "roster:zz-governor:fixture-0012",
+      "datasets": ["fixture-roster"]
+    }
+  },
+  {
+    "source_key": "roster:zz-sheriff:fixture-0013",
+    "slug": "sid-fixtureholt-00000013",
+    "name": "Sid Fixtureholt",
+    "first_name": "Sid",
+    "middle_name": null,
+    "last_name": "Fixtureholt",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "roster:zz-sheriff:fixture-0013",
+      "datasets": ["fixture-roster"]
+    }
+  }
+]

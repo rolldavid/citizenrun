@@ -126,6 +126,20 @@ describe('South Carolina DNR elected commissioners', () => {
         day,
       ),
     ).toEqual([]);
+    const expanded = scDnrPage(
+      page(
+        tr('Morgan "Mo" Sample, V', '01/31/27 (E)', 'Chairwoman') +
+          tr('Casey Example', '01/31/2027 (E)', 'Vice-Chair') +
+          tr('Ash Test', '01/31/29 (E)', 'Secretary-Treasurer'),
+      ),
+      d,
+      day,
+    );
+    expect(expanded?.map((r) => [r.holder?.full, r.role])).toEqual([
+      ['Morgan "Mo" Sample, V', 'Chairwoman'],
+      ['Casey Example', 'Vice-Chair'],
+      ['Ash Test', 'Secretary-Treasurer'],
+    ]);
   });
   it('withholds duplicate people, overfull cohorts, different counties and changed headers or marker meanings', () => {
     for (const html of [
@@ -152,6 +166,16 @@ describe('South Carolina DNR elected commissioners', () => {
     expect(
       placeDirectoryRows({ ...x, ...x.read.payload, offices: [], checkedAt: checked }).counts,
     ).toEqual({});
+    const ampName = 'Abbeville Soil & Water Conservation District';
+    const ampUnit = { ...x.unit, name: ampName };
+    const ampOffice = { ...x.o, title: ampName + ' Commissioners' };
+    expect(
+      scDnrSeats({
+        ...x,
+        units: [ampUnit],
+        records: new Map([[ampOffice.slug, ampOffice]]),
+      }),
+    ).toHaveLength(3);
   });
   it('keeps one documented partial board member and never re-dates an older source during a mixed refresh', () => {
     const x = fixture(),

@@ -1,10 +1,11 @@
 // California Secretary of State campaign finance (PIPE-money-state): the `ca-calaccess` state
 // funding adapter. It streams the CAL-ACCESS raw data export (one zip of tab-separated tables)
 // through the fetcher without storing it. The campaign disclosure covers list the Assembly and
-// Senate candidates' committees and the Form 460 filings each filed (the cover's office fields name
-// the seat, never the committee's name); the receipts table gives each filing's Schedule A rows: an
-// organisation's row by its name as filed, an individual's row only into an in-memory total per
-// filer, contributor class and category: the name and ZIP code are hashed and the employer and
+// Senate candidates' committees, the statewide candidates' committees, and the Form 460 filings
+// each filed (the cover's office fields name the seat, never the committee's name); the receipts
+// table gives each filing's Schedule A rows: an organisation's row by its name as filed, an
+// individual's row only into an in-memory total per filer, contributor class and category: the
+// name and ZIP code are hashed and the employer and
 // occupation classified inside the reading function, then dropped (12b invariant 6; D-946). A
 // transfer in from another committee is not a contribution and is dropped. Each filing is read at
 // its latest amendment only. The summary table gives each report's own contributions line, the
@@ -81,6 +82,33 @@ export const CA_CHAMBER_OFFICES: Readonly<Record<string, Chamber>> = {
   ASM: 'house',
   SEN: 'senate',
 };
+/**
+ * The cover office codes of the statewide offices, each with the office type the California
+ * templates give the office (STATE_SCOPE_STATEWIDE_TYPES): the governor, the lieutenant governor,
+ * the attorney general, the secretary of state, the controller and the treasurer, the insurance
+ * commissioner, the Board of Equalization's districted seats (modelled as another statewide
+ * executive), the Superintendent of Public Instruction, the Supreme Court and the Courts of Appeal.
+ * Any other code (a county, city, school or trial court office, a retirement board) names no
+ * statewide office.
+ */
+export const CA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  GOV: 'governor',
+  LTG: 'statewide-executive-other',
+  ATT: 'attorney-general',
+  SOS: 'secretary-of-state',
+  CON: 'state-treasurer',
+  TRE: 'state-treasurer',
+  INS: 'insurance-commissioner',
+  BOE: 'statewide-executive-other',
+  SUP: 'state-education-board',
+  SPM: 'state-appellate-judge',
+  APP: 'state-appellate-judge',
+};
+
+/** True when a cover office code names a chamber or a statewide office the adapter lists. */
+export function caListedOffice(code: string): boolean {
+  return Object.hasOwn(CA_CHAMBER_OFFICES, code) || Object.hasOwn(CA_STATEWIDE_OFFICES, code);
+}
 /** The receipts schedule read: Form 460 Schedule A, monetary contributions received. */
 export const CA_RECEIPT_SCHEDULE = 'A';
 /** The summary line of the second source: Form 460 line 1, monetary contributions (Schedule A line 3). */
@@ -331,6 +359,13 @@ export const caCalaccessProfile: StateAdapterProfile = {
     const code = officeText.trim().toUpperCase();
     return Object.hasOwn(CA_CHAMBER_OFFICES, code) ? (CA_CHAMBER_OFFICES[code] ?? null) : null;
   },
+  statewideOfficeOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const code = officeText.trim().toUpperCase();
+    return Object.hasOwn(CA_STATEWIDE_OFFICES, code) ? (CA_STATEWIDE_OFFICES[code] ?? null) : null;
+  },
   termYears: null,
   duplicateRule: 'superseded_original',
   reportUrl: () => null,
@@ -411,7 +446,10 @@ function optional(record: readonly string[], index: number): string | null {
   return value === '' ? null : value;
 }
 
-/** One cover row's facts, when it is a chamber candidate's Form 460; the name is the candidate's as filed. */
+/**
+ * One cover row's facts, when it is a chamber or statewide candidate's Form 460; the name is the
+ * candidate's as filed.
+ */
 export type CaCover = {
   readonly filingId: string;
   readonly amend: number;
@@ -423,7 +461,7 @@ export type CaCover = {
   readonly thru: string | null;
 };
 
-/** A Form 460 filing at its latest amendment: its chamber cover, or null when that amendment is not one. */
+/** A Form 460 filing at its latest amendment: its listed cover, or null when that amendment is not one. */
 type Amended = { readonly amend: number; readonly cover: CaCover | null };
 
 export type CoverOutcome =
@@ -435,8 +473,9 @@ export type CoverOutcome =
 /**
  * One cover row: a form other than the Form 460 is skipped; a row whose filing or amendment id is
  * unreadable is dropped; a Form 460 cover of a candidate's own committee for an Assembly or Senate
- * seat is a cover, named by the cover's candidate columns (the filer's own name only when the
- * candidate files as the filer), never by the committee's name; any other Form 460 is `other`.
+ * seat or a statewide office is a cover, named by the cover's candidate columns (the filer's own
+ * name only when the candidate files as the filer), never by the committee's name; any other Form
+ * 460 is `other`.
  */
 export function parseCaCover(record: readonly string[], cols: Columns): CoverOutcome {
   if (cell(record, cols.at('FORM_TYPE')).toUpperCase() !== CA_COVER_FORM) {
@@ -451,7 +490,7 @@ export function parseCaCover(record: readonly string[], cols: Columns): CoverOut
   const entity = cell(record, cols.at('ENTITY_CD')).toUpperCase();
   const office = cell(record, cols.at('OFFICE_CD')).toUpperCase();
   const filerId = cell(record, cols.at('FILER_ID'));
-  if (!CA_CANDIDATE_ENTITIES.includes(entity) || !Object.hasOwn(CA_CHAMBER_OFFICES, office)) {
+  if (!CA_CANDIDATE_ENTITIES.includes(entity) || !caListedOffice(office)) {
     return { kind: 'other', filingId, amend };
   }
   let name = joinNameColumns({
@@ -486,7 +525,7 @@ export function parseCaCover(record: readonly string[], cols: Columns): CoverOut
   };
 }
 
-/** Each Form 460 filing's latest amendment, its chamber cover or null, from the cover outcomes in file order. */
+/** Each Form 460 filing's latest amendment, its listed cover or null, from the cover outcomes in file order. */
 export function latestCovers(outcomes: Iterable<CoverOutcome>): Map<string, Amended> {
   const filings = new Map<string, Amended>();
   for (const outcome of outcomes) {

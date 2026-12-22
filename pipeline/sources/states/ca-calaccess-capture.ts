@@ -1,12 +1,14 @@
 // The `ca-calaccess` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/ca-calaccess-capture.ts <mode> ...
 // Modes: `fixtures --out <dir>` (the adapter's saved samples, the export's codes and the totals
-// check counts), `check-sum` (the totals check counts alone) and `check-links` (the status of the
-// CA scope's search page; the adapter links no report page). Test and capture code only: no
-// command imports it. Every request goes through the pipeline's fetcher (`stream`), with the
-// project's user agent and every rule of the crawl policy. The export is requested once per mode
-// and held in memory, never written to disk, the cache or the bucket; rows are redacted in memory
-// and only the redacted copy is written. The tool never uses the pipeline's home bucket.
+// check counts), `statewide --out <dir>` (one statewide campaign's saved samples beside them, and
+// the statewide office codes' counts), `check-sum` (the totals check counts alone) and
+// `check-links` (the status of the CA scope's search page; the adapter links no report page).
+// Test and capture code only: no command imports it. Every request goes through the pipeline's
+// fetcher (`stream`), with the project's user agent and every rule of the crawl policy. The
+// export is requested once per mode and held in memory, never written to disk, the cache or the
+// bucket; rows are redacted in memory and only the redacted copy is written. The tool never uses
+// the pipeline's home bucket.
 import { createHash } from 'node:crypto';
 import type { Hash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
@@ -34,8 +36,10 @@ import {
   CA_RECEIPT_SCHEDULE,
   CA_SUMMARY_COLUMNS,
   CA_SUMMARY_MEMBER,
+  CA_TRANSFER_TYPE,
   CA_ZIP_MAX_BYTES,
   caCalaccessEntry,
+  caCalaccessProfile,
   caFilersOf,
   cleanAmount,
   columnsOf,
@@ -63,6 +67,19 @@ export const CA_FIXTURE_NAMES = [
   'SMRY_CD.TSV',
   'codes.json',
 ] as const;
+
+/** The fixture files `statewide` writes beside them, each with its sidecar. */
+export const CA_STATEWIDE_FIXTURE_NAMES = [
+  'statewide-CVR_CAMPAIGN_DISCLOSURE_CD.TSV',
+  'statewide-RCPT_CD.TSV',
+  'statewide-SMRY_CD.TSV',
+  'statewide-codes.json',
+] as const;
+
+/** The statewide filers whose receipts the statewide fixture choice looks at. */
+const STATEWIDE_POOL = 4;
+/** The statewide fixture's receipts: organisations', individuals' and a party's. */
+const STATEWIDE_ROWS_MAX = 8;
 
 /** The words that mark a name as an organisation's; a row whose name holds none is never kept by name. */
 export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
@@ -326,7 +343,7 @@ function sorted(counts: Record<string, number>): Record<string, number> {
 type CoverPass = {
   readonly filers: ReturnType<typeof caFilersOf>['filers'];
   readonly index: Map<string, CaFiling>;
-  /** Every cover row of a chamber filing, all amendments, for the fixture. */
+  /** Every cover row of a listed (chamber or statewide) filing, all amendments, for the fixture. */
   readonly rows: Map<string, string[][]>;
   readonly codes: { coverForms: Record<string, number>; coverOffices: Record<string, number> };
   readonly header: readonly string[];
@@ -404,6 +421,8 @@ type Receipt = {
   readonly date: string | null;
   readonly cents: number | null;
   readonly name: string;
+  /** A transfer in from another committee (TRAN_TYPE X), which the adapter drops. */
+  readonly transfer: boolean;
 };
 
 type SummaryLines = Map<string, Map<number, Record<string, number | null>>>;
@@ -478,6 +497,7 @@ async function readDetails(
                 date: parseCaDate(at(rc, record, 'RCPT_DATE')),
                 cents: centsOf(at(rc, record, 'AMOUNT')),
                 name: at(rc, record, 'CTRIB_NAML'),
+                transfer: at(rc, record, 'TRAN_TYPE').toUpperCase() === CA_TRANSFER_TYPE,
               });
               receipts.set(filingId, list);
             }
@@ -999,6 +1019,247 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
 }
 
 // ---------------------------------------------------------------------------------------------
+// The statewide mode
+
+/**
+ * The statewide fixture's filer and at most STATEWIDE_ROWS_MAX of its receipts, all Schedule A
+ * rows of the period at their filing's latest amendment that are no transfer in: organisations'
+ * rows by an organisation word, individuals' rows and a party's. The filer is the pool's one with
+ * the most such organisations' rows (then the lowest id).
+ */
+export function chooseStatewideReceipts(
+  pool: ReadonlyMap<string, Receipt[]>,
+  index: ReadonlyMap<string, CaFiling>,
+  period: { from: string; to: string },
+  classes: Readonly<Record<string, string>>,
+): { filer: string; receipts: Receipt[]; unmet: string[] } {
+  const byFiler = new Map<string, Receipt[]>();
+  for (const [filingId, rows] of pool) {
+    const filerId = index.get(filingId)?.filerId;
+    if (filerId === undefined) continue;
+    byFiler.set(filerId, [...(byFiler.get(filerId) ?? []), ...rows]);
+  }
+  const usable = (row: Receipt): boolean =>
+    index.get(row.filingId)?.amend === row.amend &&
+    row.form === CA_RECEIPT_SCHEDULE &&
+    !row.memo &&
+    !row.transfer &&
+    row.cents !== null &&
+    row.date !== null &&
+    row.date >= period.from &&
+    row.date <= period.to;
+  const orgRow = (row: Receipt): boolean =>
+    usable(row) && classes[row.entity] === 'organisation' && hasOrganisationWord(row.name);
+  const ranked = [...byFiler]
+    .map(([filerId, rows]) => ({ filerId, rows, orgs: rows.filter(orgRow).length }))
+    .sort(
+      (a, b) =>
+        b.orgs - a.orgs || a.filerId.length - b.filerId.length || byteOrder(a.filerId, b.filerId),
+    );
+  const best = ranked[0];
+  if (best === undefined) {
+    throw new CaptureUsageError('no statewide filer with receipts in the period');
+  }
+  const picked: Receipt[] = [];
+  const unmet: string[] = [];
+  const add = (row: Receipt | undefined, need: string): void => {
+    if (row === undefined) unmet.push(need);
+    else if (!picked.includes(row)) picked.push(row);
+  };
+  const orgs = best.rows.filter(orgRow).slice(0, 3);
+  if (orgs.length === 0) unmet.push("an organisation's row");
+  for (const row of orgs) add(row, 'organisation');
+  const people = best.rows.filter((row) => usable(row) && classes[row.entity] === 'individual');
+  if (people.length === 0) unmet.push("an individual's row");
+  for (const row of people.slice(0, 3)) add(row, 'individual');
+  add(
+    best.rows.find((row) => usable(row) && classes[row.entity] === 'party_caucus'),
+    "a party's row",
+  );
+  return { filer: best.filerId, receipts: picked.slice(0, STATEWIDE_ROWS_MAX), unmet };
+}
+
+/**
+ * One statewide campaign's covers, receipts and summary lines, redacted as the fixtures mode's, in
+ * files of their own beside them, and the counts of the statewide office codes. The operator sees
+ * one committee name per code on the terminal, to check the code's meaning; none is written.
+ */
+async function captureStatewide(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  await mkdir(out, { recursive: true });
+  const period = lastCompletePeriod(ctx.today);
+  const zip = await downloadZip(ctx);
+  const covers = await readCovers(zip);
+  const officeOf = new Map(covers.filers.map((filer) => [filer.filerId, filer.officeText]));
+  const statewide = (filerId: string): boolean =>
+    (caCalaccessProfile.statewideOfficeOf?.(officeOf.get(filerId) ?? null) ?? null) !== null;
+  const filerAt = covers.header.indexOf('FILER_ID');
+  const nameAt = covers.header.indexOf('FILER_NAML');
+  const committeeOf = new Map<string, string>();
+  for (const rows of covers.rows.values()) {
+    for (const values of rows) {
+      const filerId = values[filerAt] ?? '';
+      if (!committeeOf.has(filerId)) committeeOf.set(filerId, values[nameAt] ?? '');
+    }
+  }
+  const offices: Record<string, number> = {};
+  const shown = new Set<string>();
+  for (const filer of covers.filers) {
+    if (!statewide(filer.filerId)) continue;
+    const code = filer.officeText ?? '';
+    count(offices, code);
+    if (!shown.has(code)) {
+      shown.add(code);
+      fail(`office ${code}: e.g. ${committeeOf.get(filer.filerId) ?? '(no name)'}`);
+    }
+  }
+  const periodFilings = new Map(
+    [...covers.index].filter(
+      ([, filing]) =>
+        statewide(filing.filerId) &&
+        filing.thru !== null &&
+        filing.thru >= period.from &&
+        filing.thru <= period.to,
+    ),
+  );
+  const stats = new Map<string, { filings: number; amended: boolean }>();
+  for (const filing of periodFilings.values()) {
+    const stat = stats.get(filing.filerId) ?? { filings: 0, amended: false };
+    stat.filings += 1;
+    stat.amended ||= filing.amend > 0;
+    stats.set(filing.filerId, stat);
+  }
+  const periodOffices: Record<string, number> = {};
+  for (const filerId of stats.keys()) count(periodOffices, officeOf.get(filerId) ?? '');
+  // The pool: the statewide filers with most period filings, amended ones first.
+  const poolFilers = new Set(
+    [...stats]
+      .sort(
+        ([a, x], [b, y]) =>
+          Number(y.amended) - Number(x.amended) || y.filings - x.filings || byteOrder(a, b),
+      )
+      .slice(0, STATEWIDE_POOL)
+      .map(([filerId]) => filerId),
+  );
+  const poolFilings = new Set(
+    [...periodFilings].filter(([, f]) => poolFilers.has(f.filerId)).map(([id]) => id),
+  );
+  const details = await readDetails(zip, periodFilings, poolFilings);
+  const classes = caCalaccessEntry.profile.classes;
+  const choice = chooseStatewideReceipts(details.receipts, covers.index, period, classes);
+  for (const unmet of choice.unmet) fail(`statewide-RCPT_CD.TSV: no row found for ${unmet}`);
+  const fetchedAt = ctx.now.toISOString();
+  const chosenFilings = [...new Set(choice.receipts.map((row) => row.filingId))].sort(
+    (a, b) => a.length - b.length || byteOrder(a, b),
+  );
+
+  // The covers of the chosen filings, every amendment.
+  const coverRows = chosenFilings.flatMap((id) => covers.rows.get(id) ?? []).slice(0, ROWS_MAX);
+  const coverRedaction: Redaction = { replaced: new Set(), emptied: new Set() };
+  const coverKept = (column: string): boolean => COVER_KEPT.has(column);
+  const coverOut = coverRows.map((row) =>
+    redactCells(covers.header, row, coverKept, false, coverRedaction),
+  );
+  const coverOriginals = originalTokens(covers.header, coverRows, (_, column) => coverKept(column));
+  const coverPublic = (_: number, c: number): boolean => coverKept(covers.header[c] ?? '');
+  if (remaining(coverOut, coverPublic, coverOriginals) > 0) {
+    throw new CaptureUsageError('statewide covers: an original value remains; nothing written');
+  }
+
+  // The chosen receipts.
+  const receiptHeader = details.receiptHeader;
+  const receiptRedaction: Redaction = { replaced: new Set(), emptied: new Set() };
+  const individual = (row: Receipt): boolean => classes[row.entity] === 'individual';
+  const receiptKept =
+    (row: Receipt) =>
+    (column: string): boolean =>
+      RECEIPT_KEPT.has(column) ||
+      column === 'TRAN_ID' ||
+      (column === 'CTRIB_NAML' && !individual(row) && hasOrganisationWord(row.name));
+  const receiptOut = choice.receipts.map((row, i) => {
+    const cells = redactCells(
+      receiptHeader,
+      row.values,
+      receiptKept(row),
+      individual(row),
+      receiptRedaction,
+    );
+    const tranAt = receiptHeader.indexOf('TRAN_ID');
+    if (tranAt >= 0) cells[tranAt] = `FIXTURE-${String(i + 1)}`;
+    return cells;
+  });
+  const receiptOriginals = originalTokens(
+    receiptHeader,
+    choice.receipts.map((row) => row.values),
+    (r, column) => {
+      const row = choice.receipts[r];
+      return row !== undefined && receiptKept(row)(column);
+    },
+  );
+  const receiptPublic = (r: number, c: number): boolean => {
+    const row = choice.receipts[r];
+    return row !== undefined && receiptKept(row)(receiptHeader[c] ?? '');
+  };
+  if (remaining(receiptOut, receiptPublic, receiptOriginals) > 0) {
+    throw new CaptureUsageError('statewide receipts: an original value remains; nothing written');
+  }
+  const summaryOut = chosenFilings
+    .flatMap((id) => details.summaryRows.get(id) ?? [])
+    .slice(0, ROWS_MAX);
+
+  await writeFixture(
+    join(out, 'statewide-CVR_CAMPAIGN_DISCLOSURE_CD.TSV'),
+    tsv(covers.header, coverOut),
+    {
+      url: CA_CALACCESS_ZIP,
+      fetchedAt,
+      contentType: 'text/tab-separated-values',
+      originalSha256: covers.sha256,
+      transformations: [
+        `cut to the header and the ${String(coverOut.length)} cover rows (every amendment) of the ${String(chosenFilings.length)} Form 460 filings of the statewide fixture receipts, in file order`,
+        ...redactedLines(coverRedaction),
+        'committee and candidate names, office codes, dates and filing ids are as filed',
+      ],
+    },
+  );
+  await writeFixture(join(out, 'statewide-RCPT_CD.TSV'), tsv(receiptHeader, receiptOut), {
+    url: CA_CALACCESS_ZIP,
+    fetchedAt,
+    contentType: 'text/tab-separated-values',
+    originalSha256: details.receiptSha,
+    transformations: [
+      `cut to ${String(receiptOut.length)} rows of statewide filer ${choice.filer} (Form 460 filings ending ${period.from} to ${period.to})`,
+      ...redactedLines(receiptRedaction),
+      'TRAN_ID replaced by FIXTURE-<n>; organisation names, codes, dates and amounts are as filed',
+    ],
+  });
+  await writeFixture(join(out, 'statewide-SMRY_CD.TSV'), tsv(details.summaryHeader, summaryOut), {
+    url: CA_CALACCESS_ZIP,
+    fetchedAt,
+    contentType: 'text/tab-separated-values',
+    originalSha256: details.summarySha,
+    transformations: [
+      `cut to the ${String(summaryOut.length)} lines F460 1 and A 1 to 3 (every amendment) of the statewide fixture receipts' filings`,
+    ],
+  });
+  await writeFixture(
+    join(out, 'statewide-codes.json'),
+    Buffer.from(
+      `${JSON.stringify(
+        { statewideOffices: sorted(offices), statewidePeriodOffices: sorted(periodOffices) },
+        null,
+        2,
+      )}\n`,
+      'utf8',
+    ),
+    { url: CA_CALACCESS_ZIP, fetchedAt, contentType: 'application/json' },
+  );
+  print(
+    `wrote ${String(CA_STATEWIDE_FIXTURE_NAMES.length)} fixtures: ${String(coverOut.length)} covers, ${String(receiptOut.length)} receipts, ${String(summaryOut.length)} summary lines of filer ${choice.filer}, ${String(choice.unmet.length)} unmet`,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // The check-sum mode
 
 async function checkSum(ctx: RunContext): Promise<void> {
@@ -1053,7 +1314,7 @@ export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
     throw new CaptureUsageError(
-      'usage: ca-calaccess-capture.ts <fixtures|check-sum|check-links> ...',
+      'usage: ca-calaccess-capture.ts <fixtures|statewide|check-sum|check-links> ...',
     );
   }
   const flags = new Map<string, string>();
@@ -1078,6 +1339,7 @@ function need(args: CaptureArgs, name: string): string {
 
 const MODES: Readonly<Record<string, (ctx: RunContext, args: CaptureArgs) => Promise<void>>> = {
   fixtures: captureFixtures,
+  statewide: captureStatewide,
   'check-sum': checkSum,
   'check-links': checkLinks,
 };

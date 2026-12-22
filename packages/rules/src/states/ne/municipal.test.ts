@@ -285,8 +285,18 @@ describe('Nebraska municipal family', () => {
     // 2026 a Saturday: 32-206(3) moves each to the next business day.
     expect(trackOf(MAYOR, PRIMARY_2026, 'incumbent')?.closesOn.value).toBe('2026-02-17');
     expect(trackOf(MAYOR, PRIMARY_2026, 'nonpartisan')?.closesOn.value).toBe('2026-03-02');
+    expect(trackOf(MAYOR, PRIMARY_2026, 'incumbent')?.withdrawalDeadline?.value).toBe('2026-03-02');
+    expect(trackOf(MAYOR, PRIMARY_2026, 'nonpartisan')?.withdrawalDeadline?.citation.citation).toBe(
+      'Neb. Rev. Stat. 32-622(1)',
+    );
     expect(trackOf(VILLAGE, GENERAL_2026, 'nonpartisan')?.closesOn.value).toBe('2026-08-03');
     expect(trackOf(VILLAGE, GENERAL_2026, 'incumbent')?.closesOn.value).toBe('2026-07-15');
+    expect(trackOf(VILLAGE, GENERAL_2026, 'incumbent')?.withdrawalDeadline?.value).toBe(
+      '2026-08-03',
+    );
+    expect(
+      trackOf(VILLAGE, GENERAL_2026, 'nonpartisan')?.withdrawalDeadline?.citation.citation,
+    ).toBe('Neb. Rev. Stat. 32-622(2)');
   });
 
   it('no roll in 2024', () => {

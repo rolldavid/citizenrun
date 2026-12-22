@@ -281,11 +281,28 @@ describe('Ohio regular county and district filings', () => {
   it('combines both fees on declarations, independent petitions and write-ins for each regular office', () => {
     for (const [ref, cents] of [
       [county, 8000],
+      [{ ...county, templateKey: 'county-auditor', officeTypeId: 'county-clerk' }, 8000],
       [{ ...county, templateKey: 'clerk-of-courts', officeTypeId: 'county-row-other' }, 8000],
       [legislative('us-house'), 8500],
       [legislative('state-senate'), 8500],
       [legislative('state-house'), 8500],
       [legislative('us-senate'), 15000],
+      [legislative('secretary-of-state'), 15000],
+      [legislative('attorney-general'), 15000],
+      [
+        {
+          ...legislative('state-treasurer'),
+          templateKey: 'treasurer-of-state',
+        },
+        15000,
+      ],
+      [
+        {
+          ...legislative('statewide-executive-other'),
+          templateKey: 'auditor-of-state',
+        },
+        15000,
+      ],
     ] as const) {
       const tracks = all(ref);
       expect(tracks.map((t) => t.track)).toEqual([
@@ -304,8 +321,7 @@ describe('Ohio regular county and district filings', () => {
         expect(t.fee?.citation.quote).toContain('additional fee');
         if (t.track === 'independent') expect(t.fee?.citation.citation).toContain('3513.261');
         if (ref.jurisdictionKind === 'county') expect(t.whereToFile?.value).toContain('county');
-        if (ref.officeTypeId === 'us-senate')
-          expect(t.whereToFile?.value).toBe('the Ohio Secretary of State');
+        if (cents === 15000) expect(t.whereToFile?.value).toBe('the Ohio Secretary of State');
       }
     }
   });
@@ -1071,6 +1087,8 @@ describe('Ohio rules beyond the fixtures', () => {
       'democratic',
     );
     expect(state['party_primary']?.signatures?.value).toEqual({ kind: 'fixed', count: 5 });
+    expect(state['party_primary']?.fee?.value).toEqual({ kind: 'none' });
+    expect(state['party_primary']?.fee?.citation.citation).toContain('state central committee');
     expect(state['write_in']).toBeUndefined();
   });
 

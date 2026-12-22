@@ -73,7 +73,7 @@ const FILING_ABBREV = /^[A-Z0-9]{1,4}$/u;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 
 // ---------------------------------------------------------------------------------------------
-// The filer list: which filers are a state legislative campaign's
+// The filer list: which filers are a state legislative or statewide campaign's
 
 /** The filer list's level of the Board's state filers. */
 export const NY_STATE_FILER_TYPE = 'State';
@@ -87,6 +87,25 @@ export const NY_OFFICES: Readonly<Record<string, Chamber>> = {
   'MEMBER OF ASSEMBLY': 'house',
 };
 const NY_OFFICE_TEXTS = ['State Senator', 'Member of Assembly'] as const;
+/**
+ * The filer list's office texts of the statewide offices, as filed, each with the office type the
+ * New York templates give the office (STATE_SCOPE_STATEWIDE_TYPES): the governor, the lieutenant
+ * governor, the attorney general and the comptroller.
+ */
+export const NY_STATEWIDE_OFFICE_TEXTS: Readonly<Record<string, string>> = {
+  Governor: 'governor',
+  'Lt. Governor': 'statewide-executive-other',
+  'Attorney General': 'attorney-general',
+  'State Comptroller': 'state-treasurer',
+};
+const NY_STATEWIDE_OFFICES: ReadonlyMap<string, string> = new Map(
+  Object.entries(NY_STATEWIDE_OFFICE_TEXTS).map(([text, type]) => [text.toUpperCase(), type]),
+);
+/** Every office text whose candidates' own records the filer list query asks for. */
+export const NY_LISTED_OFFICE_TEXTS: readonly string[] = [
+  ...NY_OFFICE_TEXTS,
+  ...Object.keys(NY_STATEWIDE_OFFICE_TEXTS),
+];
 /** The committee types that receive a single candidate's money. */
 export const NY_CANDIDATE_COMMITTEE_TYPES = [
   'Authorized Single Candidate Committee',
@@ -434,13 +453,20 @@ export class NyBoeError extends Error {
 /**
  * The join reads full names only: the committees that file New York's reports carry no office or
  * district in the filer list, and a candidate's own record names them but rarely files
- * (PIPE-money-state). Every proposal waits for the owner's review (D-583 item 2).
+ * (PIPE-money-state). A statewide candidate's own record names its office, which the run's
+ * office_full_name tier reads before full_name. Every proposal waits for the owner's review
+ * (D-583 item 2).
  */
 export const nyBoeProfile: StateAdapterProfile = {
   classes: CLASSES,
   tiers: ['full_name'],
   chamberOf(officeText) {
     return officeText === null ? null : (NY_OFFICES[officeText.trim().toUpperCase()] ?? null);
+  },
+  statewideOfficeOf(officeText) {
+    return officeText === null
+      ? null
+      : (NY_STATEWIDE_OFFICES.get(officeText.trim().toUpperCase()) ?? null);
   },
   termYears: null,
   duplicateRule: 'superseded_original',
@@ -1212,8 +1238,8 @@ export function createNyBoeAdapter(options: NyBoeAdapterOptions = {}): NyBoeAdap
   }
 
   /**
-   * The state legislative candidates' own records and every state candidate committee, each kept
-   * only when it filed a contribution since the state money floor (D-1024).
+   * The state legislative and statewide candidates' own records and every state candidate
+   * committee, each kept only when it filed a contribution since the state money floor (D-1024).
    */
   const readFilers = async (ctx: RunContext): Promise<StateFiler[]> => {
     await ensureFields(ctx);
@@ -1223,7 +1249,7 @@ export function createNyBoeAdapter(options: NyBoeAdapterOptions = {}): NyBoeAdap
         NY_BOE_CF_FILERS,
         {
           $select: FILER_SELECT.join(','),
-          $where: `filer_type_desc=${quoted([NY_STATE_FILER_TYPE])} AND ((compliance_type_desc=${quoted([NY_CANDIDATE_COMPLIANCE])} AND office_desc in(${quoted(NY_OFFICE_TEXTS)})) OR (compliance_type_desc=${quoted([NY_COMMITTEE_COMPLIANCE])} AND committee_type_desc in(${quoted(NY_CANDIDATE_COMMITTEE_TYPES)})))`,
+          $where: `filer_type_desc=${quoted([NY_STATE_FILER_TYPE])} AND ((compliance_type_desc=${quoted([NY_CANDIDATE_COMPLIANCE])} AND office_desc in(${quoted(NY_LISTED_OFFICE_TEXTS)})) OR (compliance_type_desc=${quoted([NY_COMMITTEE_COMPLIANCE])} AND committee_type_desc in(${quoted(NY_CANDIDATE_COMMITTEE_TYPES)})))`,
           $order: 'filer_id',
         },
         NY_FILERS_DATASET,

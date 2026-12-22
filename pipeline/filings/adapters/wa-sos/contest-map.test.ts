@@ -2,6 +2,7 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { fixtureFilingRow } from '../../../testing/filings.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
+import type { ParseContext } from '../../types.ts';
 import { waParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { WA_CONTEST_RULES, resolveOffice } from './contest-map.ts';
 
@@ -114,7 +115,10 @@ function firstRule(input: AllowedFilingRow): string | null {
 
 describe('WA contest map', () => {
   it('has one case per rule', () => {
-    expect(CASES.map((c) => c.rule).sort()).toEqual(WA_CONTEST_RULES.map((r) => r.id).sort());
+    const extraRules = ['us-senate', 'us-house', 'state-senate', 'state-house'];
+    expect([...CASES.map((c) => c.rule), ...extraRules].sort()).toEqual(
+      WA_CONTEST_RULES.map((r) => r.id).sort(),
+    );
   });
 
   for (const c of CASES) {
@@ -146,8 +150,101 @@ describe('WA contest map', () => {
     );
   });
 
+  it('places federal, legislative, and City/Town of VoteWA contest titles', () => {
+    const expanded: ParseContext = {
+      ...waParseContext,
+      offices: [
+        ...waParseContext.offices,
+        {
+          slug: 'wa-us-senator-class-1',
+          jurisdictionKey: 'state:WA',
+          districtKey: 'tiger:state:53',
+          officeTypeId: 'us-senate',
+          title: 'U.S. Senator, Class 1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-us-senator-class-3',
+          jurisdictionKey: 'state:WA',
+          districtKey: 'tiger:state:53',
+          officeTypeId: 'us-senate',
+          title: 'U.S. Senator, Class 3',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-us-house-7',
+          jurisdictionKey: 'state:WA',
+          districtKey: 'tiger:cd:5307',
+          officeTypeId: 'us-house',
+          title: 'U.S. Representative, Congressional District 7',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-state-senate-22',
+          jurisdictionKey: 'state:WA',
+          districtKey: 'tiger:sldu:53022',
+          officeTypeId: 'state-senate',
+          title: 'State Senator, District 22',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-state-house-22-pos-1',
+          jurisdictionKey: 'state:WA',
+          districtKey: 'tiger:sldl:53022',
+          officeTypeId: 'state-house',
+          title: 'State Representative, District 22, Position 1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wa-bucoda-council-pos-4',
+          jurisdictionKey: 'census:136133',
+          districtKey: 'parent_fallback:census:136133:position-4',
+          officeTypeId: 'city-council',
+          title: 'Bucoda town Council Member, Position 4',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+    expect(
+      resolveOffice(
+        fixtureFilingRow({
+          office_text: 'U.S. Senator',
+          district_text: null,
+          jurisdiction_text: null,
+          election_date: '2024-11-05',
+        }),
+        expanded,
+      ),
+    ).toBe('wa-us-senator-class-1');
+    expect(
+      resolveOffice(row('Congressional District 7 U.S. Representative', null, null), expanded),
+    ).toBe('wa-us-house-7');
+    expect(resolveOffice(row('Legislative District 22 State Senator', null, null), expanded)).toBe(
+      'wa-state-senate-22',
+    );
+    expect(
+      resolveOffice(
+        row('Legislative District 22 State Representative Pos. 1', null, null),
+        expanded,
+      ),
+    ).toBe('wa-state-house-22-pos-1');
+    expect(resolveOffice(row('TOWN OF BUCODA Mayor', null, null), expanded)).toBe(
+      'wa-bucoda-town-mayor',
+    );
+    expect(resolveOffice(row('TOWN OF BUCODA Council Position No. 4', null, null), expanded)).toBe(
+      'wa-bucoda-council-pos-4',
+    );
+  });
+
   it('gives null for a text no rule matches', () => {
-    const input = row('State Representative, District 22, Position 1', null, null);
+    const input = row('President and Vice President', null, null);
     expect(firstRule(input)).toBeNull();
     expect(resolveOffice(input, waParseContext)).toBeNull();
   });

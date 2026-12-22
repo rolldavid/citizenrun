@@ -436,7 +436,17 @@ legislature:
       citation: 'Utah Legislative Compensation Commission, 2026 report, p. 7. Authorized legislative days only. The general session is paid as a 45-day lump sum. Excludes leadership pay, expenses and the proposed 2027 increase.'
     schedule: 'ut_legislature'
     track_set: 'ut_qpp'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S1_1800010118000101.html'
+        quote: 'The Legislative power of the State shall be vested in: (a) a Senate and House of Representatives which shall be designated the Legislature of the State of Utah;'
+        citation: 'Utah Const. art. VI, § 1(1)(a)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S1_1800010118000101.html'
+        quote: 'The Legislative power of the State shall be vested in: (a) a Senate and House of Representatives which shall be designated the Legislature of the State of Utah;'
+        citation: 'Utah Const. art. VI, § 1(1)(a)'
     eligibility:
       - kind: 'other'
         value: 'United States citizen at the time of election'
@@ -507,7 +517,17 @@ legislature:
       citation: 'Utah Legislative Compensation Commission, 2026 report, p. 7. Authorized legislative days only. The general session is paid as a 45-day lump sum. Excludes leadership pay, expenses and the proposed 2027 increase.'
     schedule: 'ut_legislature'
     track_set: 'ut_qpp'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S1_1800010118000101.html'
+        quote: 'The Legislative power of the State shall be vested in: (a) a Senate and House of Representatives which shall be designated the Legislature of the State of Utah;'
+        citation: 'Utah Const. art. VI, § 1(1)(a)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S1_1800010118000101.html'
+        quote: 'The Legislative power of the State shall be vested in: (a) a Senate and House of Representatives which shall be designated the Legislature of the State of Utah;'
+        citation: 'Utah Const. art. VI, § 1(1)(a)'
     eligibility:
       - kind: 'other'
         value: 'United States citizen at the time of election'

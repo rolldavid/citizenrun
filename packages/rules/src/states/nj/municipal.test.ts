@@ -223,7 +223,7 @@ describe('New Jersey municipal family', () => {
 
   it('the 2026 primary petition deadline', () => {
     // 2026-primary.fixtures.ts: before 4:00 p.m. of the 71st day before 2 June 2026, with the
-    // municipal clerk (19:23-6, 19:23-14).
+    // municipal clerk (19:23-6, 19:23-14); declination within three days after (19:23-13).
     const track = trackOf(BOROUGH_COUNCIL, PRIMARY_2026, 'party_primary');
     expect([
       track.opensOn,
@@ -231,19 +231,24 @@ describe('New Jersey municipal family', () => {
       track.petitionDue?.value,
       track.closesTime?.value,
       track.whereToFile?.value,
-    ]).toEqual([null, '2026-03-23', '2026-03-23', '16:00', 'the municipal clerk']);
+      track.withdrawalDeadline?.value,
+    ]).toEqual([null, '2026-03-23', '2026-03-23', '16:00', 'the municipal clerk', '2026-03-26']);
     expect(track.closesOn.citation.citation).toBe('N.J.S.A. 19:23-14');
+    expect(track.withdrawalDeadline?.citation.citation).toBe('N.J.S.A. 19:23-13');
   });
 
   it('direct nomination petitions', () => {
-    // Due before 4:00 p.m. of the primary day, with the county clerk (19:13-3, 19:13-9).
+    // Due before 4:00 p.m. of the primary day, with the county clerk (19:13-3, 19:13-9);
+    // declination at least 81 days before the general election (19:13-16).
     const track = trackOf(TOWNSHIP_COMMITTEE, GENERAL_2026, 'independent');
     expect([
       track.closesOn.value,
       track.closesTime?.value,
       track.whereToFile?.value,
       track.signatures,
-    ]).toEqual(['2026-06-02', '16:00', 'the county clerk', null]);
+      track.withdrawalDeadline?.value,
+    ]).toEqual(['2026-06-02', '16:00', 'the county clerk', null, '2026-08-14']);
+    expect(track.withdrawalDeadline?.citation.citation).toBe('N.J.S.A. 19:13-16');
   });
 
   it('municipal offices are elected at every general election', () => {

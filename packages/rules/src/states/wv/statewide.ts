@@ -178,6 +178,13 @@ const WRITE_IN_NO_FEE = cite(
   'Write-in candidates are not required to pay a filing fee or collect signatures.',
   '2026-01-01',
 );
+const GENERAL_WITHDRAWAL = cite(
+  'W. Va. Code § 3-5-11(b)(2)',
+  `${CODE}/3-5-11/`,
+  'The notarized statement of withdrawal must be received by the same officer with whom the certificate of announcement was filed by the close of business of that officer not later than 84 days before the general election.',
+  '2018-01-01',
+);
+const GENERAL_WITHDRAWAL_DAYS = 84;
 
 /** One year's published window of the certificate of announcement, before the 2025 rule. */
 type PublishedWindow = {
@@ -351,16 +358,27 @@ function nominationDue(year: number, holidays: StateHolidays): Computed<IsoDate>
   return { value: roll(august, 'next_business_day', calendar), citation: NOMINATION_ROLLED };
 }
 
-function independent(office: OfficeRef, year: number, holidays: StateHolidays): TrackOut {
+function independent(
+  office: OfficeRef,
+  general: IsoDate,
+  year: number,
+  holidays: StateHolidays,
+): TrackOut {
+  const due = nominationDue(year, holidays);
   const signatures: Computed<SignatureRule> = {
     value: { kind: 'percent_of_votes', percent: 1, base: 'last_same_office' },
     citation: NOMINATION_SIGNERS,
   };
   return {
-    ...track('independent', nominationDue(year, holidays)),
+    ...track('independent', due),
+    petitionDue: due,
     fee: feeOf(office),
     signatures,
     whereToFile: { value: 'Secretary of State', citation: NOMINATION_WITH_SOS },
+    withdrawalDeadline: {
+      value: addDays(general, -GENERAL_WITHDRAWAL_DAYS),
+      citation: GENERAL_WITHDRAWAL,
+    },
   };
 }
 
@@ -378,6 +396,7 @@ function writeIn(office: OfficeRef, general: IsoDate): TrackOut {
       ? writeInRecipient(general, 'Secretary of State', FILE_WITH_SOS)
       : null,
     fee: year >= 2026 ? { value: { kind: 'none' }, citation: WRITE_IN_NO_FEE } : null,
+    signatures: year >= 2026 ? { value: { kind: 'none' }, citation: WRITE_IN_NO_FEE } : null,
   };
 }
 
@@ -404,7 +423,7 @@ function filingTracks(
     return primary === null ? [] : [primary];
   }
   if (c.kind === 'general') {
-    return [independent(office, year, holidays), writeIn(office, c.date)];
+    return [independent(office, c.date, year, holidays), writeIn(office, c.date)];
   }
   return [];
 }

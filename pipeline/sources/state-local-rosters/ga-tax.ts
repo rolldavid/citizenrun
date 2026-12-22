@@ -39,7 +39,7 @@ export const gaTaxPeriod = (day: string) => day >= '2026-12-21' && gaCurrent(day
 
 function officer(display: string) {
   if (
-    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(display) ||
+    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(display) ||
     /\b(?:acting|interim|former|deputy|commissioner|tax|office|county|retired|resigned|deceased|elect|pending|temporary|appointee|appointed|suspended|vacan\w*|open|unknown|unfilled|not listed|none|assistant|tbd|street|box|phone|email|contact|address|staff|candidate)\b/iu.test(
       display,
     )

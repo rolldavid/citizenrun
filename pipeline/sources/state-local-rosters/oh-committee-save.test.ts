@@ -88,6 +88,8 @@ describe('Ohio committee hand saves', () => {
       '<!-- saved from url=(0021)https://example.test/ -->' + sample,
     ])
       expect(project(html)).toBeNull();
+    expect(project(sample.replace('Alex Example', 'Alex "Al" Example, Jr.'))?.rows).toBe(1);
+    expect(project(sample.replace('12/19/26', '12/19/2026'))?.rows).toBe(1);
     expect(projectOhioReport(board, Buffer.from(sample), now, captured)).toBeNull();
   });
   it('retains the original capture and publisher dates only for an explicitly refused board', async () => {

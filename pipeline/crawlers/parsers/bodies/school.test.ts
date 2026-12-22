@@ -98,3 +98,102 @@ describe('district membership panels', () => {
     expect(read(group(5), 9)).toHaveLength(0);
   });
 });
+
+describe('expanded district-wide school board layouts', () => {
+  it.each([3, 6])(
+    'reads %i-seat boards with honorifics, dl rosters, and term expiration',
+    (seats) => {
+      const items = names.slice(0, seats).map((name, i) => {
+        const display = i === 0 ? `Dr. ${name}` : name;
+        const role = i === 0 ? 'President' : i === 1 ? 'Vice President' : 'Trustee';
+        return `<dt>${role}</dt><dd>${display}</dd><dd>Term Expiration: December 2028</dd>`;
+      });
+      const html = `<main><h2>Meet the Board of Education</h2><dl>${items.join('')}</dl></main>`;
+      const rows = read(html, seats);
+      expect(rows.map((r) => [r.name.full, r.termEnd, r.family])).toEqual(
+        names.slice(0, seats).map((n) => [n, '2028-12', 'school_board']),
+      );
+      const keys = textKeys(extractHtmlText(html));
+      for (const row of rows) {
+        expect(isQuoteGrounded(row.quote, keys)).toBe(true);
+      }
+      expect(read(html, 5)).toHaveLength(0);
+
+      // A numbered district using "Board of Trustees" upgrades the generic dl reading to school_board.
+      const trusteesHtml = html.replace(
+        'Meet the Board of Education',
+        'Meet the Board of Trustees',
+      );
+      const upgraded = readBodyPage({
+        url: 'https://district.example.org/board',
+        role: 'home',
+        today: '2026-12-21',
+        html: trusteesHtml,
+        schoolBoard: { seats, districtNumber: true },
+      });
+      expect(upgraded.family).toBe('school_board');
+      expect(upgraded.members.map((r) => [r.name.full, r.termEnd])).toEqual(
+        names.slice(0, seats).map((n) => [n, '2028-12']),
+      );
+    },
+  );
+
+  it('reads New England School Committee cards and lists without blocking on committee status', () => {
+    const cards = names.slice(0, 5).map((name, i) => {
+      const title =
+        i === 0
+          ? 'School Committee Chair'
+          : i === 1
+            ? 'School Committee Vice Chair'
+            : 'School Committee Member';
+      return `<div><p>${name}</p><p>${title}</p><p><a href="mailto:omit@example.org">Email ${name}</a></p></div>`;
+    });
+    const html = `<main><h1>School Committee</h1>${cards.join('')}</main>`;
+    const rows = read(html, 5);
+    expect(rows.map((r) => r.name.full)).toEqual(names.slice(0, 5));
+    expect(rows.every((r) => r.family === 'school_board')).toBe(true);
+    expect(JSON.stringify(rows)).not.toMatch(/email|omit|@/i);
+    // Advisory / finance subcommittees remain strictly rejected.
+    expect(
+      read(html.replace('<h1>School Committee</h1>', '<h1>Finance Committee</h1>'), 5),
+    ).toEqual([]);
+  });
+
+  it('reads td-header school board tables for numbered districts', () => {
+    const rowsHtml = names
+      .slice(0, 5)
+      .map((name, i) => {
+        const role = i === 0 ? 'Chair' : i === 1 ? 'Vice Chair' : 'Trustee';
+        return `<tr><td>${name}, ${role}</td><td>2028</td></tr>`;
+      })
+      .join('');
+    const html = `<main><table><tr><td><strong>Trustees</strong></td><td><strong>Term Ends</strong></td></tr>${rowsHtml}</table></main>`;
+    const page = readBodyPage({
+      url: 'https://district.example.org/board',
+      role: 'members',
+      today: '2026-12-21',
+      html,
+      schoolBoard: { seats: 5, districtNumber: true },
+    });
+    expect(page.family).toBe('school_board');
+    expect(page.members.map((m) => [m.name.full, m.termEnd])).toEqual(
+      names.slice(0, 5).map((n) => [n, '2028']),
+    );
+  });
+
+  it('accepts Rev./Hon. honorifics, quoted nicknames, and safe generational suffixes while rejecting unsafe commas', () => {
+    const html = `<main><h2>Board of Education Members</h2>
+      <p>Rev. Avery "Ace" Sample, President</p>
+      <p>Hon. Casey Example, Jr., Vice President</p>
+      <p>Jordan Fixture, Member</p>
+    </main>`;
+    const rows = read(html, 3);
+    expect(rows.map((r) => [r.name.full, r.name.nickname, r.name.suffix])).toEqual([
+      ['Avery "Ace" Sample', 'Ace', null],
+      ['Casey Example, Jr.', null, 'jr'],
+      ['Jordan Fixture', null, null],
+    ]);
+    // Unsafe comma inside a name (not a generational suffix) is still rejected.
+    expect(read(html.replace('Jordan Fixture', 'Fixture, Jordan'), 3)).toEqual([]);
+  });
+});

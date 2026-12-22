@@ -17,13 +17,16 @@ import {
   presentControls,
   presentFiling,
   presentIssueChips,
+  presentMinimalNotice,
   presentNotices,
   presentPageSources,
   presentPay,
+  presentRecordMark,
   presentRunning,
   presentTracks,
   presentWhere,
   reportFieldLabel,
+  unknownActOnFields,
 } from './present-office';
 import type { OfficePageActions } from './present-office';
 
@@ -156,14 +159,187 @@ describe('the notices', () => {
   it('minimal lists the missing act-on fields', () => {
     const notices = presentNotices(dataOf(fixtures.officeMinimal).office, t, vi.fn());
     expect(notices.map((notice) => notice.text)).toEqual([
-      'Not known yet: pay, filing fee, and where to file.',
+      'Not known yet: pay, filing fee, signatures, and where to file.',
     ]);
+    expect(notices.map((notice) => notice.key)).toEqual(['minimal']);
     // With every act-on value known the notice is not drawn.
     expect(presentNotices(officeWith({ completeness: 'minimal' }), t, vi.fn())).toEqual([]);
   });
 
+  it('the minimal notice stands after the retired one and before the filing ones', () => {
+    const minimal = dataOf(fixtures.officeMinimal).office;
+    const idsOf = (over: Partial<OfficeDetail>): string[] =>
+      presentNotices({ ...minimal, ...over }, t, vi.fn()).map((notice) => notice.testID);
+    expect(idsOf({ retiredAt: '2026-10-01T00:00:00.000Z', filingStatus: 'closed' })).toEqual([
+      'office.notice-retired',
+      'office.notice-minimal',
+      'office.notice-closed',
+    ]);
+    expect(idsOf({ filingStatus: 'no_election' })).toEqual([
+      'office.notice-minimal',
+      'office.notice-no-election',
+    ]);
+  });
+
   it('a complete office with an open window has no notice', () => {
     expect(presentNotices(OFFICE, t, vi.fn())).toEqual([]);
+  });
+});
+
+const ALL_ACT_ON_UNKNOWN: Partial<OfficeDetail> = {
+  payAnnualCents: null,
+  payAmountCents: null,
+  filingFeeCents: null,
+  signaturesRequired: null,
+  whereToFile: null,
+  filingDeadline: null,
+};
+
+describe('the record completeness', () => {
+  it('unknown act-on fields in order', () => {
+    expect(unknownActOnFields(officeWith(ALL_ACT_ON_UNKNOWN))).toEqual([
+      'pay',
+      'filingFee',
+      'signatures',
+      'whereToFile',
+      'filingDeadline',
+    ]);
+    expect(unknownActOnFields(OFFICE)).toEqual([]);
+  });
+
+  it('pay from either amount', () => {
+    const fields = unknownActOnFields(
+      officeWith({ ...ALL_ACT_ON_UNKNOWN, payAnnualCents: null, payAmountCents: 30000 }),
+    );
+    expect(fields).toEqual(['filingFee', 'signatures', 'whereToFile', 'filingDeadline']);
+    expect(
+      unknownActOnFields(
+        officeWith({ ...ALL_ACT_ON_UNKNOWN, payAnnualCents: 360000, payAmountCents: null }),
+      ),
+    ).not.toContain('pay');
+  });
+
+  it('a zero fee is known', () => {
+    const fields = unknownActOnFields(officeWith({ ...ALL_ACT_ON_UNKNOWN, filingFeeCents: 0 }));
+    expect(fields).toEqual(['pay', 'signatures', 'whereToFile', 'filingDeadline']);
+    // No signatures to gather is a known number too.
+    expect(
+      unknownActOnFields(officeWith({ ...ALL_ACT_ON_UNKNOWN, signaturesRequired: 0 })),
+    ).not.toContain('signatures');
+  });
+
+  it('no mark before the label exists', () => {
+    expect(OFFICE.completeness).toBeNull();
+    expect(presentRecordMark(OFFICE)).toBeNull();
+  });
+
+  it('the mark carries the level', () => {
+    for (const level of ['complete', 'partial', 'minimal'] as const) {
+      expect(presentRecordMark(officeWith({ completeness: level }))).toEqual({
+        kind: 'record',
+        level,
+      });
+    }
+    // A placeholder's mark is drawn like any other.
+    expect(presentRecordMark(dataOf(fixtures.officePlaceholder).office)).toEqual({
+      kind: 'record',
+      level: 'minimal',
+    });
+  });
+
+  it('minimal notice only for a minimal non-placeholder office', () => {
+    const unknown = { ...ALL_ACT_ON_UNKNOWN, placeholder: false };
+    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: 'minimal' }), t)).toEqual({
+      kind: 'info',
+      text: 'Not known yet: pay, filing fee, signatures, where to file, and filing deadline.',
+      testID: 'office.notice-minimal',
+    });
+    expect(
+      presentMinimalNotice(
+        officeWith({ ...unknown, completeness: 'minimal', placeholder: true }),
+        t,
+      ),
+    ).toBeNull();
+    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: 'partial' }), t)).toBeNull();
+    expect(
+      presentMinimalNotice(officeWith({ ...unknown, completeness: 'complete' }), t),
+    ).toBeNull();
+    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: null }), t)).toBeNull();
+  });
+
+  it('the notice joins one, two and several names as the page joins every list', () => {
+    const textOf = (over: Partial<OfficeDetail>): string | undefined =>
+      presentMinimalNotice(officeWith({ completeness: 'minimal', ...over }), t)?.text;
+    expect(textOf({ whereToFile: null })).toBe('Not known yet: where to file.');
+    expect(textOf({ filingFeeCents: null, filingDeadline: null })).toBe(
+      'Not known yet: filing fee and filing deadline.',
+    );
+    expect(textOf({ signaturesRequired: null, whereToFile: null, filingDeadline: null })).toBe(
+      'Not known yet: signatures, where to file, and filing deadline.',
+    );
+  });
+
+  it('no notice without words', () => {
+    expect(unknownActOnFields(OFFICE)).toEqual([]);
+    expect(
+      presentMinimalNotice(officeWith({ completeness: 'minimal', placeholder: false }), t),
+    ).toBeNull();
+  });
+
+  it('the fixtures carry the label their names say', () => {
+    const complete = dataOf(fixtures.officeRecordComplete).office;
+    expect(complete.completeness).toBe('complete');
+    expect(unknownActOnFields(complete)).toEqual([]);
+    for (const field of [
+      'payAnnualCents',
+      'filingFeeCents',
+      'signaturesRequired',
+      'whereToFile',
+      'filingDeadline',
+    ] as const) {
+      expect(['medium', 'high'], field).toContain(complete.fieldMeta[field]?.confidence);
+    }
+
+    const partial = dataOf(fixtures.officeRecordPartial).office;
+    expect(partial.completeness).toBe('partial');
+    expect(unknownActOnFields(partial)).toEqual(['signatures', 'whereToFile']);
+    // A value that is not known has no proof.
+    expect(partial.fieldMeta.signaturesRequired).toBeUndefined();
+    expect(partial.fieldMeta.whereToFile).toBeUndefined();
+
+    const minimal = dataOf(fixtures.officeMinimal).office;
+    expect(minimal.completeness).toBe('minimal');
+    expect(minimal.placeholder).toBe(false);
+    expect(unknownActOnFields(minimal)).toEqual(['pay', 'filingFee', 'signatures', 'whereToFile']);
+    expect(minimal.fieldMeta.filingDeadline).toBeDefined();
+    for (const field of [
+      'payAnnualCents',
+      'payAmountCents',
+      'payPeriod',
+      'payKind',
+      'filingFeeCents',
+      'signaturesRequired',
+      'whereToFile',
+    ] as const) {
+      expect(minimal[field], field).toBeNull();
+      expect(minimal.fieldMeta[field], field).toBeUndefined();
+    }
+
+    const placeholder = dataOf(fixtures.officePlaceholder).office;
+    expect(placeholder.completeness).toBe('minimal');
+    expect(placeholder.placeholder).toBe(true);
+
+    // Every other state was loaded before records carried the label.
+    const labelled = Object.entries(fixtures)
+      .filter(([, vm]) => vm.status === 'ready' && vm.data.office.completeness !== null)
+      .map(([name]) => name)
+      .sort();
+    expect(labelled).toEqual([
+      'officeMinimal',
+      'officePlaceholder',
+      'officeRecordComplete',
+      'officeRecordPartial',
+    ]);
   });
 });
 

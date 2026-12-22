@@ -1,0 +1,9 @@
+# DATA-records-aliases
+- source_name: Duke
+  person: openstates:ocd-person/90da5348-421e-435b-8458-67123462addf
+- source_name: Julow
+  person: openstates:ocd-person/4f00ba46-ab5b-40a4-8ca4-fd9c6d14dec8
+- source_name: Norris
+  person: openstates:ocd-person/2f1d3491-871e-4eb6-988b-57d3c9ea7a19
+- source_name: Williams
+  person: openstates:ocd-person/ba524e3d-a578-4498-8226-6e947840c69f
