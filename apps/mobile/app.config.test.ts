@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { color, FONT_FILES, fixed, goHost } from '@citizenrun/shared';
+import { APPLE_APP_LINK_COMPONENTS, color, FONT_FILES, fixed, goHost } from '@citizenrun/shared';
 import { getConfig } from 'expo/config';
 import type { ExpoConfig } from 'expo/config';
 import { describe, expect, it, vi } from 'vitest';
@@ -280,6 +280,79 @@ describe('buildConfig', () => {
       },
     };
     expect(build('development', { brand: withHost }).android).not.toHaveProperty('intentFilters');
+  });
+
+  it('app links and the association file agree', () => {
+    const data = build('staging', { brand: fixtureBrand }).android?.intentFilters?.[0]?.data;
+    const entries = Array.isArray(data) ? data : [];
+    expect(entries.length).toBeGreaterThan(0);
+    const androidMatches = (path: string): boolean =>
+      entries.some(
+        (entry) =>
+          entry.path === path ||
+          (entry.pathPrefix !== undefined && path.startsWith(entry.pathPrefix)),
+      );
+    // Apple's rule: the first matching component decides; `*` is any run of characters.
+    const componentPattern = (pattern: string): RegExp =>
+      new RegExp(
+        `^${pattern
+          .split('*')
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('.*')}$`,
+      );
+    const appleMatches = (path: string): boolean => {
+      const first = APPLE_APP_LINK_COMPONENTS.find((component) =>
+        componentPattern(component['/']).test(path),
+      );
+      return first !== undefined && first.exclude !== true;
+    };
+    const uuid = '00000000-0000-4000-8000-000000000001';
+    const samples = [
+      '/',
+      '/explore',
+      '/office/fixture-clerk',
+      '/office/fixture-clerk/run',
+      '/c/fixture-person',
+      '/u/test_user',
+      `/p/${uuid}`,
+      '/messages',
+      '/messages/requests',
+      `/messages/${uuid}`,
+      '/settings',
+      '/settings/notifications',
+      '/activity',
+      '/admin',
+      '/admin/reports',
+      '/welcome',
+      '/sign-in',
+      '/create',
+      '/profile',
+      '/onboarding/handle',
+      '/privacy',
+      '/terms',
+      '/content-policy',
+      '/child-safety',
+      '/delete-account',
+      '/dmca',
+      '/support',
+      '/report-intimate-image',
+      '/credits',
+      '/unsubscribe',
+      '/v1/me',
+      '/og/office/x.png',
+      '/m/posts/x/y/1080.jpg',
+      '/tiles/x',
+      '/map/style-light.json',
+      '/sitemap.xml',
+      '/sitemaps/offices-0001.xml.gz',
+      '/robots.txt',
+    ];
+    for (const path of samples) {
+      expect(androidMatches(path), path).toBe(appleMatches(path));
+    }
+    // Both open the app on its own pages and neither on a document page.
+    expect(appleMatches('/office/fixture-clerk')).toBe(true);
+    expect(androidMatches('/privacy')).toBe(false);
   });
 
   it('owner values switch fields on', () => {

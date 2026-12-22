@@ -6,7 +6,7 @@ import { EnvError, createLogger } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { createApp } from './app.ts';
 import { createDeps } from './deps.ts';
-import { loadEnv, logMissingOwnerInputs } from './env.ts';
+import { loadEnv, logLinkInputsPending, logMissingOwnerInputs } from './env.ts';
 import type { ApiEnv } from './env.ts';
 import { API_HARD_STOP_MS, drainServer } from './lib/lifecycle.ts';
 import { startRealtime } from './realtime/runtime.ts';
@@ -140,6 +140,7 @@ const env = readEnv();
 const logger = createLogger({ service: 'api', level: env.LOG_LEVEL });
 installProcessErrorHandlers(logger, 'api.crashed');
 logMissingOwnerInputs(env, logger);
+logLinkInputsPending(env, logger);
 start(env, logger).catch((error: unknown) => {
   // The class only: a driver's message can name a host or a user.
   logger.error('api.start_failed', { errorClass: errorClassOf(error) });

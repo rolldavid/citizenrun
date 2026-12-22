@@ -248,6 +248,11 @@ describe('.railway/railway.ts', () => {
       'GEO_DAILY_CAP',
       'GEO_MONTHLY_CAP',
       'RESEND_WEBHOOK_SECRET',
+      'ANDROID_CERT_FINGERPRINTS',
+      'APP_STORE_URL',
+      'PLAY_STORE_URL',
+      'EXPO_PUBLIC_APP_STORE_URL',
+      'EXPO_PUBLIC_PLAY_STORE_URL',
     ]);
   });
 

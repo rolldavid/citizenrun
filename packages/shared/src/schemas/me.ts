@@ -748,3 +748,39 @@ export type UpdateNotificationSettingsBody = z.infer<typeof UpdateNotificationSe
 export const RequestExportBodySchema = z.object({}).meta({ id: 'RequestExportBody' });
 
 export type RequestExportBody = z.infer<typeof RequestExportBodySchema>;
+
+// The nudge ids live here, beside the body that carries them, because the event module imports this
+// file; `events/app-events.ts` exports the same binding with its schema.
+
+/** The ids of the nudges; the list is closed (L-app-events, D-470, D-530). */
+export const NUDGE_IDS = [
+  'after_run',
+  'after_follow_office',
+  'messages_inbox',
+  'after_post',
+  'activity_empty',
+  'public_page',
+  'right_rail',
+] as const;
+
+export type NudgeId = (typeof NUDGE_IDS)[number];
+
+// E-ME-17: at most 20 events a call.
+const APP_EVENTS_PER_CALL_MAX = 20;
+
+/** The body of `POST /v1/me/events` (E-ME-17): nudge events from the client, 1 to 20. */
+export const RecordAppEventsBodySchema = z
+  .object({
+    events: z
+      .array(
+        z.object({
+          name: z.enum(['nudge_shown', 'nudge_clicked', 'nudge_dismissed']),
+          nudge: z.enum(NUDGE_IDS),
+        }),
+      )
+      .min(1)
+      .max(APP_EVENTS_PER_CALL_MAX),
+  })
+  .meta({ id: 'RecordAppEventsBody' });
+
+export type RecordAppEventsBody = z.infer<typeof RecordAppEventsBodySchema>;

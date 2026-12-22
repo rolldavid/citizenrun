@@ -2,7 +2,7 @@
 // default page, and the share image of an office, rendered on a miss of both caches and stored in
 // the media bucket under a key that changes with everything drawn.
 import { GetObjectCommand, NoSuchKey, PutObjectCommand } from '@aws-sdk/client-s3';
-import { CANVAS, canvasColorsFrom, PHOTO_BOX } from '@citizenrun/cards';
+import { CANVAS, canvasColorsFrom, PHOTO_BOX, runAgainstAltTextSentences } from '@citizenrun/cards';
 import type { CanvasColors, CardTheme, RunAgainstData } from '@citizenrun/cards';
 import {
   buildPreviewElement,
@@ -21,7 +21,13 @@ import {
   localDateTimeIn,
   RESOURCES,
 } from '@citizenrun/shared';
-import type { OfficeRef, PersonDetail, PersonSummary, TFunction } from '@citizenrun/shared';
+import type {
+  OfficeRef,
+  PageImage,
+  PersonDetail,
+  PersonSummary,
+  TFunction,
+} from '@citizenrun/shared';
 import { asc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
@@ -668,6 +674,108 @@ export async function buildOgInput(
   });
   const render = async (): Promise<Uint8Array> => (await renderOg(deps, source, params)).png;
   return { found: true, render, dataHash, bundleVersion, noindex: source.noindex };
+}
+
+/** The image meta of an office page (E-WEB-15): its three image hashes, the alt and the alt sentences. */
+export type OfficeImageMeta = {
+  previewHash: string;
+  shareLightHash: string;
+  shareDarkHash: string;
+  alt: string;
+  altSentences: readonly string[];
+};
+
+/** The locale of the public pages' images and text. */
+const PAGE_LOCALE = 'en';
+
+/** The dataHash buildOgInput computes for a loaded source at the asked format and theme. */
+function sourceHash(
+  source: OgSource,
+  params: Pick<OgParams, 'type' | 'format' | 'theme' | 'locale'>,
+): string {
+  return ogDataHash({
+    type: params.type,
+    format: params.format,
+    theme: params.theme,
+    locale: params.locale,
+    asOf: source.asOf,
+    data: source.data,
+  });
+}
+
+/** The alt text buildPreviewElement returns for a source's light preview; nothing is rendered. */
+function previewAlt(source: OgSource, now: Date): string {
+  return buildPreviewElement(
+    ogPreviewInput(source, { format: 'preview', theme: 'light' }, null),
+    OG_COLORS,
+    translatorFor(PAGE_LOCALE),
+    { locale: PAGE_LOCALE, now },
+    OG_BRAND,
+  ).alt;
+}
+
+/**
+ * An office page's image meta (03e section 9.6): the preview's hash and the two share hashes, each
+ * the hash E-WEB-14 answers at the same `now`, from one data load; the preview's alt text and the
+ * office card's alt sentences. No PNG is rendered and no bucket is read. Null for no office.
+ */
+export async function officeImageMeta(
+  deps: Deps,
+  input: { id: string; now: Date },
+): Promise<OfficeImageMeta | null> {
+  const params: OgParams = {
+    type: 'office',
+    id: input.id,
+    format: 'preview',
+    theme: 'light',
+    locale: PAGE_LOCALE,
+    now: input.now,
+  };
+  const source = await loadOgSource(deps, params);
+  if (source === null || source.input.type !== 'office') {
+    return null;
+  }
+  const altSentences = runAgainstAltTextSentences(source.input.data, translatorFor(PAGE_LOCALE), {
+    locale: PAGE_LOCALE,
+    now: input.now,
+  });
+  return {
+    previewHash: sourceHash(source, params),
+    shareLightHash: sourceHash(source, { ...params, format: 'share', theme: 'light' }),
+    shareDarkHash: sourceHash(source, { ...params, format: 'share', theme: 'dark' }),
+    alt: previewAlt(source, input.now),
+    altSentences,
+  };
+}
+
+/**
+ * The preview image of a candidate, user, post or default page (03e section 9.6): the hash E-WEB-14
+ * answers at the same `now` and the preview's alt text. Null when the image is not served.
+ */
+export async function previewImageMeta(
+  deps: Deps,
+  input: { type: 'person' | 'user' | 'post' | 'default'; id: string | null; now: Date },
+): Promise<PageImage | null> {
+  let id = DEFAULT_ID;
+  if (input.type !== 'default') {
+    if (input.id === null) {
+      return null;
+    }
+    id = input.id;
+  }
+  const params: OgParams = {
+    type: input.type,
+    id,
+    format: 'preview',
+    theme: 'light',
+    locale: PAGE_LOCALE,
+    now: input.now,
+  };
+  const source = await loadOgSource(deps, params);
+  if (source === null) {
+    return null;
+  }
+  return { hash: sourceHash(source, params), alt: previewAlt(source, input.now) };
 }
 
 /** The stored image of a key, or null on a miss; a bucket error other than a missing key is logged and is a miss. */

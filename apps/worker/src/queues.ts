@@ -57,6 +57,7 @@ import { reportsSla } from './jobs/reports/sla.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
+import { sitemapBuild } from './jobs/web/sitemap-build.ts';
 import { JobFailedError, PermanentJobError, errorClassOf } from './jobs/types.ts';
 import type { AnyJobDefinition, JobDefinition, QueueOptions } from './jobs/types.ts';
 import { QUEUE_OPTIONS } from './queue-options.ts';
@@ -114,6 +115,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   partitionsEnsureJob,
   filingsPoll,
   filingsMatch,
+  sitemapBuild,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
@@ -329,6 +331,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'skip',
+  },
+  // Weekly, Monday morning UTC: the sitemap of offices and candidates.
+  {
+    id: 'S-sitemap.build',
+    queue: 'sitemap.build',
+    cron: '20 8 * * 1',
+    data: {},
+    key: '',
+    missed: 'once',
   },
   // Hourly; a weekly money bundle is loaded within the hour of its publication.
   {
