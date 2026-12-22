@@ -3,6 +3,8 @@ import { compileGbdt, featureVector, predict, predictRaw } from './gbdt.ts';
 import { linearPredict, linearRaw } from './linear-model.ts';
 import { FEATURE_CODES } from './feed/feature-codes.ts';
 import { FEED_RANKER_INPUTS } from './feed/ranker.ts';
+import { EASE_WEIGHTS } from './scoring/ease-weights.ts';
+import { VOTES_MODEL_CODES, VOTES_MODEL_FEATURES } from './scoring/votes-model.ts';
 
 /** The largest model file J-models.poll registers, in bytes of UTF-8. */
 export const MODEL_MAX_BYTES = 5_000_000; // L-model-validate; decimal megabytes
@@ -429,13 +431,54 @@ const FEED_RANKER_EXPECTED: ExpectedModel = Object.freeze({
   }),
 });
 
+/** The votes models' inputs (L-votes-model), with the categories keyed in feature order. */
+const VOTES_EXPECTED: ExpectedModel = Object.freeze({
+  format: 'gbdt-v1',
+  featureNames: VOTES_MODEL_FEATURES,
+  categories: Object.freeze({
+    office_type: VOTES_MODEL_CODES.office_type,
+    state: VOTES_MODEL_CODES.state,
+    turnout_class: VOTES_MODEL_CODES.turnout_class,
+  }),
+});
+
+/** The Ease calibration model's inputs: the keys of the published weights, in file order (L-model-validate). */
+const EASE_CALIBRATION_EXPECTED: ExpectedModel = Object.freeze({
+  format: 'linear-v1',
+  featureNames: Object.freeze(Object.keys(EASE_WEIGHTS.weights)),
+  categories: Object.freeze({}),
+});
+
+/** The filing matcher's five inputs (L-matcher-model). */
+const FILING_MATCHER_INPUTS = [
+  'name_sim',
+  'same_office',
+  'same_place',
+  'alias_hit',
+  'party_match',
+] as const;
+
+const FILING_MATCHER_EXPECTED: ExpectedModel = Object.freeze({
+  format: 'linear-v1',
+  featureNames: FILING_MATCHER_INPUTS,
+  categories: Object.freeze({}),
+});
+
 const EXPECTED_BY_NAME: ReadonlyMap<string, ExpectedModel> = new Map([
   ['feed_engage', FEED_RANKER_EXPECTED],
   ['feed_deep', FEED_RANKER_EXPECTED],
   ['feed_hide', FEED_RANKER_EXPECTED],
+  ['votes_share', VOTES_EXPECTED],
+  ['votes_share_q10', VOTES_EXPECTED],
+  ['votes_share_q90', VOTES_EXPECTED],
+  ['ease_calibration', EASE_CALIBRATION_EXPECTED],
+  ['filing_matcher', FILING_MATCHER_EXPECTED],
 ]);
 
-/** The expected inputs of a model name; null for a name this build does not register (J-models.poll answers feature_mismatch). */
+/**
+ * The expected inputs of a model name: the eight names of model-specs.json. Null for any other name
+ * (J-models.poll answers feature_mismatch).
+ */
 export function expectedModel(name: string): ExpectedModel | null {
   return EXPECTED_BY_NAME.get(name) ?? null;
 }

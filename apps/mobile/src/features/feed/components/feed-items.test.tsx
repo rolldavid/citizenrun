@@ -1,6 +1,6 @@
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { it, expect, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import type { SuggestionEntry } from '@/lib/view-models/common.types';
@@ -9,7 +9,9 @@ import { FontsProvider } from '@/ui/fonts';
 import { pressOrder } from '@/ui/components/__fixtures__/following-link';
 import {
   homeFeed,
+  homeFeedOfficeSuggestion,
   homeItemResults,
+  homeItemSuggestions,
   homeNoLocation,
   homeSuggestionsPerson,
 } from '../view-models/home.fixtures';
@@ -252,6 +254,70 @@ it('never follows an account for a person that shares its id', () => {
   fireEvent.click(screen.getByRole('button', { name: `Follow ${user.entry.user.name ?? ''}` }));
   expect(followUser).toHaveBeenCalledTimes(1);
   expect(followPerson).toHaveBeenCalledTimes(1);
+});
+
+it('the suggestions module with an office', () => {
+  const [first] = homeFeedOfficeSuggestion.data.items;
+  if (first?.kind !== 'suggestions') throw new Error('the first item is no suggestions module');
+  const [suggested, account, candidate] = first.people;
+  if (suggested?.kind !== 'office' || account?.kind !== 'user' || candidate?.kind !== 'person') {
+    throw new Error('not an office, an account and a candidate');
+  }
+  const follow = vi.fn<() => void>();
+  const followAccount = vi.fn<() => void>();
+  const people: SuggestionEntry[] = [
+    {
+      ...suggested,
+      entry: {
+        ...suggested.entry,
+        actions: { ...suggested.entry.actions, onToggleFollow: follow },
+      },
+    },
+    { ...account, entry: { ...account.entry, onToggleFollow: followAccount } },
+    candidate,
+  ];
+  renderWithProviders(<Item row={{ ...first, people }} />);
+  const module = screen.getByTestId('feed.suggestions');
+  expect(within(module).getByRole('heading', { name: 'Suggested follows' })).toBeTruthy();
+  expect(within(module).queryByText('People in your races')).toBeNull();
+  const { office } = suggested.entry;
+  expect(
+    within(module)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('data-testid')),
+  ).toEqual(
+    [office.id, account.entry.user.id, candidate.entry.person.id].map(
+      (id) => `feed.suggestions-row-${id}`,
+    ),
+  );
+  const row = within(module).getByTestId(`feed.suggestions-row-${office.id}`);
+  expect(within(row).getByText('Fixture Town Council, Fixture Second County')).toBeTruthy();
+  expect(within(row).getByText('Like offices you follow or bookmark')).toBeTruthy();
+  expect(row.getAttribute('aria-label')).toBe(
+    'Fixture Town Council, Fixture Second County. Like offices you follow or bookmark',
+  );
+  expect(row.getAttribute('href')).toBe(`/office/${office.slug}`);
+  const button = within(module).getByTestId(`feed.suggestions-${office.id}`);
+  expect(button.getAttribute('aria-label')).toBe(
+    'Follow Fixture Town Council, Fixture Second County',
+  );
+  expect(row.contains(button)).toBe(false);
+  pressOrder.length = 0;
+  fireEvent.click(button);
+  expect(follow).toHaveBeenCalledTimes(1);
+  expect(followAccount).not.toHaveBeenCalled();
+  // Following from the row opens no office.
+  expect(pressOrder).toEqual([]);
+});
+
+it('the people module keeps its title', () => {
+  const [first] = homeItemSuggestions.data.items;
+  if (first?.kind !== 'suggestions') throw new Error('the first item is no suggestions module');
+  expect(first.people.some((entry) => entry.kind === 'office')).toBe(false);
+  renderWithProviders(<Item row={first} />);
+  const module = screen.getByTestId('feed.suggestions');
+  expect(within(module).getByRole('heading', { name: 'People in your races' })).toBeTruthy();
+  expect(within(module).queryByText('Suggested follows')).toBeNull();
 });
 
 it('offers Report on a new filing and on no other office card', () => {

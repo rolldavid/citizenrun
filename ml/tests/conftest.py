@@ -7,6 +7,7 @@ import gzip
 import hashlib
 import io
 import json
+import uuid
 import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -22,7 +23,7 @@ from botocore.exceptions import ClientError
 from citizenrun_ml import bucket
 from citizenrun_ml.constants import LGB_COMMON, SEED
 from citizenrun_ml.log import silence_lightgbm
-from citizenrun_ml.specs import feed_spec
+from citizenrun_ml.specs import feed_spec, load_specs
 
 silence_lightgbm()
 
@@ -157,6 +158,263 @@ def small_feed_export(tmp_path_factory: pytest.TempPathFactory) -> Callable[[int
         return dir
 
     return make
+
+
+# The line shapes of the export's civic files, keys in the order the export writes them (J-ml.export).
+VOTES_LINE_KEYS = (
+    "office_id",
+    "office_type_id",
+    "state",
+    "election_date",
+    "kind",
+    "turnout_class",
+    "electorate_kind",
+    "total_votes",
+    "winner_votes",
+    "margin_votes",
+    "contested",
+    "certified",
+    "seats",
+    "seats_up_next",
+    "electorate",
+    "population",
+    "population_18",
+    "geometry_quality",
+)
+EASE_LINE_KEYS = ("office_id", "election_id", "taken_on", "ease", "ease_inputs", "votes_to_win", "newcomer_won")
+# The stored rows of an office's Ease inputs, in EaseInputKey order (L-ease-inputs).
+EASE_INPUT_KEYS = (
+    "votes_to_win",
+    "uncontested",
+    "open_seat",
+    "margin_pct",
+    "incumbent_cash",
+    "cash_advantage",
+    "ballot_cost",
+    "deadline_pressure",
+    "lean",
+    "turnout",
+)
+MATCHER_LINE_KEYS = ("features", "resolution")
+MATCHER_FEATURE_KEYS = (
+    "name_sim",
+    "same_office",
+    "same_place",
+    "alias_hit",
+    "party_match",
+    "last_sim",
+    "first_sim",
+    "nickname_hit",
+    "suffix_conflict",
+)
+FIXTURE_ELECTIONS = (
+    ("2018-11-06", "midterm_general"),
+    ("2020-11-03", "presidential_general"),
+    ("2022-11-08", "midterm_general"),
+    ("2024-11-05", "presidential_general"),
+)
+FULL_EXPORT_FILES = ("feed.ndjson.gz", "votes.ndjson.gz", "ease.ndjson.gz", "matcher.ndjson.gz")
+
+
+def _uuid(rng: numpy.random.Generator) -> str:
+    return str(uuid.UUID(bytes=rng.bytes(16)))
+
+
+def make_votes_lines(
+    n_offices: int = 50, elections_per_office: int = 4, rng: numpy.random.Generator | None = None
+) -> list[dict[str, Any]]:
+    """Synthetic votes.ndjson.gz lines: one office after another, each with its elections in date order."""
+    if rng is None:
+        rng = numpy.random.default_rng(SEED)
+    specs = load_specs()
+    cats: dict[str, list[str]] = specs["models"]["votes_share"]["categories"]
+    share_pct: dict[str, float] = specs["turnout_share_pct"]
+    lines: list[dict[str, Any]] = []
+    for _ in range(n_offices):
+        office_id = _uuid(rng)
+        office_type_id = cats["office_type"][int(rng.integers(0, len(cats["office_type"])))]
+        state = cats["state"][int(rng.integers(0, len(cats["state"])))]
+        members = bool(rng.random() < 0.1)
+        electorate_kind = "members" if members else "public"
+        electorate = int(rng.integers(500, 20001)) if members else None
+        population = int(rng.integers(1000, 200001))
+        population_18 = int(population * 0.75)
+        geometry_quality = "exact" if rng.random() < 0.8 else "county_approx"
+        for election_date, cls in FIXTURE_ELECTIONS[:elections_per_office]:
+            base = electorate if electorate is not None else population_18
+            share = float(min(max(rng.normal(share_pct[cls] / 100, 0.05), 0.02), 0.95))
+            total_votes = max(1, int(base * share))
+            winner_votes = int(total_votes * float(rng.uniform(0.5, 0.8)))
+            margin_votes = max(0, 2 * winner_votes - total_votes)
+            contested = bool(rng.random() < 0.8)
+            values = {
+                "office_id": office_id,
+                "office_type_id": office_type_id,
+                "state": state,
+                "election_date": election_date,
+                "kind": "general",
+                "turnout_class": cls,
+                "electorate_kind": electorate_kind,
+                "total_votes": total_votes,
+                "winner_votes": winner_votes,
+                "margin_votes": margin_votes,
+                "contested": contested,
+                "certified": True,
+                "seats": 1,
+                "seats_up_next": 1,
+                "electorate": electorate,
+                "population": population,
+                "population_18": population_18,
+                "geometry_quality": geometry_quality,
+            }
+            lines.append({key: values[key] for key in VOTES_LINE_KEYS})
+    return lines
+
+
+def make_ease_lines(n: int = 200, rng: numpy.random.Generator | None = None) -> list[dict[str, Any]]:
+    """Synthetic ease.ndjson.gz lines, each with its stored Ease input rows and newcomer_won."""
+    if rng is None:
+        rng = numpy.random.default_rng(SEED)
+    lines: list[dict[str, Any]] = []
+    for _ in range(n):
+        office_id = _uuid(rng)
+        election_id = _uuid(rng)
+        taken_on = (date(2026, 10, 1) + timedelta(days=int(rng.integers(0, 365)))).isoformat()
+        votes = None if rng.random() < 0.1 else int(rng.integers(100, 20001))
+        uncontested = (0.0, 0.5, 1.0)[int(rng.integers(0, 3))]
+        open_seat = float(rng.integers(0, 2))
+        margin_pct = None if rng.random() < 0.2 else round(float(rng.uniform(0, 60)), 2)
+        cash = None if rng.random() < 0.5 else int(rng.integers(0, 5_000_001))
+        # Basis points of the holder's cash against the benchmark (L-ease-inputs).
+        cash_advantage = None if rng.random() < 0.6 else int(rng.integers(0, 40_001))
+        ballot_cost = round(float(rng.random()), 4)
+        pressure = (0.0, 0.5, 1.0)[int(rng.integers(0, 3))]
+        lean = None if rng.random() < 0.3 else round(float(rng.uniform(-30, 30)), 1)
+        # Basis points of the turnout rate (L-ease-inputs).
+        turnout = None if rng.random() < 0.2 else int(rng.integers(500, 8001))
+        ease = int(rng.integers(0, 101))
+        u = float(rng.random())
+        newcomer_won = None if u < 0.1 else u < 0.5
+        values: dict[str, float | int | None] = {
+            "votes_to_win": votes,
+            "uncontested": uncontested,
+            "open_seat": open_seat,
+            "margin_pct": margin_pct,
+            "incumbent_cash": cash,
+            "cash_advantage": cash_advantage,
+            "ballot_cost": ballot_cost,
+            "deadline_pressure": pressure,
+            "lean": lean,
+            "turnout": turnout,
+        }
+        ease_inputs = [
+            {
+                "key": key,
+                "value": values[key],
+                "known": values[key] is not None,
+                "source_url": None,
+                "checked_at": None,
+                "contribution": 0.0,
+            }
+            for key in EASE_INPUT_KEYS
+        ]
+        line = {
+            "office_id": office_id,
+            "election_id": election_id,
+            "taken_on": taken_on,
+            "ease": ease,
+            "ease_inputs": ease_inputs,
+            "votes_to_win": votes,
+            "newcomer_won": newcomer_won,
+        }
+        lines.append({key: line[key] for key in EASE_LINE_KEYS})
+    return lines
+
+
+def make_matcher_lines(n: int = 200, rng: numpy.random.Generator | None = None) -> list[dict[str, Any]]:
+    """Synthetic matcher.ndjson.gz lines: a decided filing's features and its resolution."""
+    if rng is None:
+        rng = numpy.random.default_rng(SEED)
+    lines: list[dict[str, Any]] = []
+    for _ in range(n):
+        name_sim = round(float(rng.random()), 4)
+        same_office = bool(rng.random() < 0.5)
+        same_place = bool(rng.random() < 0.7)
+        alias_hit = bool(rng.random() < 0.1)
+        party_match = None if rng.random() < 0.2 else bool(rng.random() < 0.6)
+        last_sim = round(float(rng.random()), 4)
+        first_sim = round(float(rng.random()), 4)
+        nickname_hit = bool(rng.random() < 0.05)
+        suffix_conflict = bool(rng.random() < 0.03)
+        u = float(rng.random())
+        if u < 0.15:
+            resolution = "rejected"
+        elif name_sim + (0.2 if same_office else 0.0) > 0.75:
+            resolution = "matched"
+        else:
+            resolution = "created"
+        features = {
+            "name_sim": name_sim,
+            "same_office": same_office,
+            "same_place": same_place,
+            "alias_hit": alias_hit,
+            "party_match": party_match,
+            "last_sim": last_sim,
+            "first_sim": first_sim,
+            "nickname_hit": nickname_hit,
+            "suffix_conflict": suffix_conflict,
+        }
+        lines.append({"features": {key: features[key] for key in MATCHER_FEATURE_KEYS}, "resolution": resolution})
+    return lines
+
+
+def write_ndjson_gz(path: Path, lines: list[dict[str, Any]]) -> dict[str, Any]:
+    """Writes the lines as gzip-compressed NDJSON with no time in the header; returns the manifest entry."""
+    with path.open("wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0) as gz:
+        for line in lines:
+            gz.write((json.dumps(line, separators=(",", ":")) + "\n").encode("utf-8"))
+    body = path.read_bytes()
+    return {"name": path.name, "rows": len(lines), "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+
+
+@dataclass
+class FullExport:
+    dir: Path
+    feed_lines: list[dict[str, Any]]
+    votes_lines: list[dict[str, Any]]
+    ease_lines: list[dict[str, Any]]
+    matcher_lines: list[dict[str, Any]]
+    manifest: dict[str, Any]
+
+
+def build_full_export(folder: Path) -> FullExport:
+    """Writes the four fixture files and the manifest into folder, in the export's file order."""
+    folder.mkdir(parents=True, exist_ok=True)
+    feed = feed_lines(FIXTURE_LINES)
+    votes = make_votes_lines()
+    ease = make_ease_lines()
+    matcher = make_matcher_lines()
+    files = [
+        write_ndjson_gz(folder / name, lines)
+        for name, lines in zip(FULL_EXPORT_FILES, (feed, votes, ease, matcher), strict=True)
+    ]
+    manifest = {
+        "export_id": FIXTURE_EXPORT_ID,
+        "created_at": FIXTURE_CREATED_AT,
+        "window_days": 180,
+        "commit": FIXTURE_COMMIT,
+        "files": files,
+        "prefix": f"ml/exports/{FIXTURE_EXPORT_ID}/",
+    }
+    (folder / "manifest.json").write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
+    return FullExport(
+        dir=folder, feed_lines=feed, votes_lines=votes, ease_lines=ease, matcher_lines=matcher, manifest=manifest
+    )
+
+
+@pytest.fixture
+def full_export(tmp_path: Path) -> FullExport:
+    return build_full_export(tmp_path / "full-export")
 
 
 def feed_matrix(lines: list[dict[str, Any]], feature_names: list[str]) -> numpy.ndarray:

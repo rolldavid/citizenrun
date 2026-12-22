@@ -1147,6 +1147,27 @@ describe('pipeline-money.yml and a campaign own spending (D-945)', () => {
     );
   });
 
+  it("the own-spending job reads the day's Form 6 and Form 24 notices last, unless the run was cancelled", () => {
+    const list = steps(job('own-spending'));
+    const notices = list.findIndex((step) => step.id === 'notices');
+    expect(notices).toBe(list.length - 1);
+    expect(notices).toBeGreaterThan(stepOf(list, 'money-bundle'));
+    expect(runOf(ownStep('notices'))).toBe('pnpm run pipeline money-raw --notices');
+    expect(condition(ownStep('notices'))).toBe('${{ !cancelled() }}');
+    expect(
+      runs(condition(ownStep('notices')), {
+        failedBefore: true,
+        outcomes: { raw: 'failure' },
+        vars: {},
+      }),
+    ).toBe(true);
+    // No other job reads the notices.
+    for (const [id, value] of Object.entries(jobs())) {
+      if (id === 'own-spending') continue;
+      expect(JSON.stringify(steps(value)), id).not.toContain('--notices');
+    }
+  });
+
   it('the weekly money-bulk reads fec-oppexp', async () => {
     const { MONEY_BULK_DATASETS } = await import('../pipeline/money/bulk.ts');
     expect(MONEY_BULK_DATASETS).toContain('fec-oppexp');

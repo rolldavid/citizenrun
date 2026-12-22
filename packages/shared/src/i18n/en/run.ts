@@ -114,7 +114,7 @@ export const run = {
     filePaperwork: {
       title: 'File your paperwork',
       writeInBody:
-        'Confirm how and where to file with your election office. Submit any required paperwork by the deadline.',
+        'Confirm how and where to file with your election office. Take or send any required paperwork by the deadline.',
       body: 'Take or send your forms to your election office before filing closes.',
     },
     confirmOnBallot: {

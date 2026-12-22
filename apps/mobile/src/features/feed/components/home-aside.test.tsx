@@ -5,7 +5,12 @@ import { expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import type { SuggestionEntry } from '@/lib/view-models/common.types';
 import { renderWithProviders, setViewport } from '@/test/render';
-import { homeSuggestionsPerson } from '../view-models/home.fixtures';
+import {
+  homeExpandedAside,
+  homeExpandedAsideLoading,
+  homeExpandedAsideOffice,
+  homeSuggestionsPerson,
+} from '../view-models/home.fixtures';
 import type { HomeData } from '../view-models/home.types';
 import { HomeAside } from './home-aside';
 
@@ -83,4 +88,88 @@ it('draws a person nobody can follow yet as a link with no button', () => {
       .getByTestId(`feed.aside-people-row-${first.entry.person.id}`)
       .getAttribute('href'),
   ).toBe(`/c/${first.entry.person.slug}`);
+});
+
+it('office suggestions in the right column', () => {
+  const aside = homeExpandedAsideOffice.data.aside;
+  if (!aside || typeof aside.suggestions === 'string') throw new Error('missing suggestions');
+  expect(aside.suggestions.map((entry) => entry.kind)).toEqual(['office', 'office', 'user']);
+  const follows: Mock<() => void>[] = [];
+  const watched = aside.suggestions.map((entry): SuggestionEntry => {
+    const follow = vi.fn<() => void>();
+    follows.push(follow);
+    if (entry.kind === 'office') {
+      const actions = { ...entry.entry.actions, onToggleFollow: follow };
+      return { ...entry, entry: { ...entry.entry, actions } };
+    }
+    if (entry.kind === 'user') {
+      return { ...entry, entry: { ...entry.entry, onToggleFollow: follow } };
+    }
+    return { ...entry, entry: { ...entry.entry, onToggleFollow: follow } };
+  });
+  const [long, followed] = watched;
+  if (long?.kind !== 'office' || followed?.kind !== 'office') throw new Error('not offices');
+  const module = draw(aside, watched);
+  expect(within(module).getByRole('heading', { name: 'Suggested follows' })).toBeTruthy();
+  expect(within(module).queryByText('People in your races')).toBeNull();
+  expect(within(module).getAllByRole('link')).toHaveLength(3);
+  // The long name is drawn whole, on as many lines as it takes.
+  const name = 'Fixture Soil and Water Conservation District Supervisor, Fixture Far County';
+  const title = within(module).getByText(name);
+  expect(title.style.webkitLineClamp).toBe('');
+  expect(title.style.whiteSpace).not.toBe('nowrap');
+  const row = within(module).getByTestId(`feed.aside-people-row-${long.entry.office.id}`);
+  expect(row.getAttribute('href')).toBe(`/office/${long.entry.office.slug}`);
+  expect(row.getAttribute('aria-label')).toBe(`${name}. Like offices you follow or bookmark`);
+  // Two offices are told apart by their place, in the row and in the button's name.
+  const done = within(module).getByTestId(`feed.aside-people-${followed.entry.office.id}`);
+  expect(done.textContent).toBe('Following');
+  expect(done.getAttribute('aria-label')).toBe(
+    `Following ${followed.entry.office.title}, ${followed.entry.office.jurisdiction.name}`,
+  );
+  const button = within(module).getByTestId(`feed.aside-people-${long.entry.office.id}`);
+  expect(button.textContent).toBe('Follow');
+  expect(button.getAttribute('aria-label')).toBe(`Follow ${name}`);
+  fireEvent.click(button);
+  expect(follows.map((follow) => follow.mock.calls.length)).toEqual([1, 0, 0]);
+});
+
+it('loading keeps the people title', () => {
+  const aside = homeExpandedAsideLoading.data.aside;
+  if (!aside) throw new Error('missing aside');
+  expect(aside.suggestions).toBe('loading');
+  setViewport(1440, 900);
+  renderWithProviders(<HomeAside aside={aside} t={t} now={NOW} locale="en" />);
+  const column = screen.getByTestId('feed.right-column');
+  // No row is known yet, so the title cannot follow the rows.
+  const head = within(column).getByRole('heading', { name: 'People in your races' });
+  expect(within(column).queryByText('Suggested follows')).toBeNull();
+  expect(screen.queryByTestId('feed.aside-people')).toBeNull();
+  const waiting = [...column.children].find((part) => part.contains(head));
+  expect(waiting?.querySelectorAll('[role="progressbar"]')).toHaveLength(2);
+});
+
+it('people only keeps the people title', () => {
+  const aside = homeExpandedAside.data.aside;
+  if (!aside || typeof aside.suggestions === 'string') throw new Error('missing suggestions');
+  expect(aside.suggestions.some((entry) => entry.kind === 'office')).toBe(false);
+  const module = draw(aside, aside.suggestions);
+  expect(within(module).getByRole('heading', { name: 'People in your races' })).toBeTruthy();
+  expect(within(module).queryByText('Suggested follows')).toBeNull();
+});
+
+it('draws nothing for a failed or an empty list of suggestions', () => {
+  const aside = homeExpandedAsideOffice.data.aside;
+  if (!aside) throw new Error('missing aside');
+  setViewport(1440, 900);
+  for (const suggestions of ['error', []] as const) {
+    const view = renderWithProviders(
+      <HomeAside aside={{ ...aside, suggestions }} t={t} now={NOW} locale="en" />,
+    );
+    const column = screen.getByTestId('feed.right-column');
+    expect(screen.queryByTestId('feed.aside-people')).toBeNull();
+    expect(within(column).queryByText('Suggested follows')).toBeNull();
+    expect(within(column).queryByText('People in your races')).toBeNull();
+    view.unmount();
+  }
 });

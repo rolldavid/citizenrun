@@ -25,6 +25,7 @@ import type { FecMapping } from '../sources/fec-raw/mapping.ts';
 import { readFiling } from '../sources/fec-raw/reader.ts';
 import type { FecRow, FilingRead } from '../sources/fec-raw/reader.ts';
 import { loadFilingHeaders, writeFilingHeader } from './coverage.ts';
+import { carryNoticeFiles } from './fec-notices.ts';
 import { readStageRows } from './inputs.ts';
 import { cycleOfDate, cycleStart } from './period.ts';
 import { PrivateTxnLineSchema } from './platforms.ts';
@@ -1605,8 +1606,12 @@ async function runRaw(
       ),
     );
   }
-  // The own-spending files are `money-raw --own-spending`'s; this run keeps them as they are.
+  // The own-spending files are `money-raw --own-spending`'s and the notice files `money-raw
+  // --notices`'; this run keeps them as they are.
   for (const file of await carryOwnSpendingFiles(ctx, out)) {
+    files.push(file);
+  }
+  for (const file of await carryNoticeFiles(ctx, out)) {
     files.push(file);
   }
 

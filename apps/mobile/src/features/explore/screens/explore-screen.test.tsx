@@ -1,4 +1,4 @@
-import { runAgainstAltText } from '@citizenrun/cards';
+import { newFilingAltText, runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -277,9 +277,16 @@ function cellId(cell: ExploreCell): string {
   }
 }
 
-/** The items the grid has a cell for: a candidate has none until its thumbnail can be drawn. */
-function drawnCells(vm: ReadyExplore): ExploreCell[] {
-  return vm.data.grid.items.filter((cell) => cell.kind !== 'candidate');
+/** The candidates of a grid, in its order. */
+function candidateCells(vm: ReadyExplore): Extract<ExploreCell, { kind: 'candidate' }>[] {
+  return vm.data.grid.items.flatMap((cell) => (cell.kind === 'candidate' ? [cell] : []));
+}
+
+/** The alt text each candidate's cell is named by: the filing's, with no count of filings. */
+function candidateAltTexts(vm: ReadyExplore): string[] {
+  return candidateCells(vm).map((cell) =>
+    newFilingAltText({ office: cell.office, candidacy: cell.candidacy, filedCount: null }, t, ctx),
+  );
 }
 
 /** True when `first` stands before `second` in the page. */
@@ -393,18 +400,19 @@ describe('ExploreScreenView', () => {
     draw(vm);
     const grid = gridAt(COMPACT[0]);
     const links = within(grid).getAllByRole('link');
-    // Eight offices and the three posts among them, in the order given.
-    expect(links).toHaveLength(11);
+    // Eight offices, and the three posts and the two candidates among them, in the order given.
+    expect(links).toHaveLength(13);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
-      drawnCells(vm).map(cellId),
+      vm.data.grid.items.map(cellId),
     );
-    const posts = new Set(postCells(vm).map(cellId));
-    const offices = links.filter((link) => !posts.has(link.getAttribute('data-testid') ?? ''));
+    const others = new Set([...postCells(vm), ...candidateCells(vm)].map(cellId));
+    const offices = links.filter((link) => !others.has(link.getAttribute('data-testid') ?? ''));
     expect(offices).toHaveLength(8);
     expect(offices.map(nameOf)).toEqual(altTexts(vm));
     // Each cell is a thumbnail, drawn under its link.
-    expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(8);
+    expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(10);
     expect(nativeWords(grid)).not.toContain('Fixture County Treasurer');
+    expect(nativeWords(grid)).not.toContain('Fixture Candidate');
     expect(screen.getByTestId('explore.issue-chip-mine').getAttribute('aria-checked')).toBe('true');
     expect(screen.getByTestId('explore.issue-chip-climate').getAttribute('aria-checked')).toBe(
       'false',
@@ -420,13 +428,15 @@ describe('ExploreScreenView', () => {
     draw(fixtures.exploreGrid, NARROW);
     const grid = gridAt(NARROW[0]);
     const links = within(grid).getAllByRole('link');
-    expect(links).toHaveLength(11);
-    // A row card says its office in native text.
+    expect(links).toHaveLength(13);
+    // A row card says its office, or its candidate, in native text.
     expect(nativeWords(grid)).toContain('Fixture County Treasurer');
+    expect(nativeWords(grid)).toContain('Fixture Candidate Lee');
     draw(fixtures.exploreGrid, [360, 740]);
     const wide = gridAt(360);
     expect(nativeWords(wide)).not.toContain('Fixture County Treasurer');
-    expect(within(wide).getAllByRole('link')).toHaveLength(11);
+    expect(nativeWords(wide)).not.toContain('Fixture Candidate Lee');
+    expect(within(wide).getAllByRole('link')).toHaveLength(13);
   });
 
   it("a post cell is a link to the post with the author's alt text", () => {
@@ -864,10 +874,12 @@ describe('ExploreScreenView', () => {
         errors.mockRestore();
       }
     }
-    // A candidate has no cell until its thumbnail can be drawn: the offices and the posts keep
-    // their order, and no cell stands empty or waits in a candidate's place.
+    // Each candidate is a cell in its place among the offices and the posts, a link to the
+    // person's page named by the filing's alt text: the statement thumbnail where the cell is wide
+    // enough, else the row card with the person's name.
     for (const vm of [fixtures.exploreGrid, fixtures.exploreGridCandidateUnknown]) {
-      expect(vm.data.grid.items.filter((cell) => cell.kind === 'candidate')).toHaveLength(2);
+      const candidates = candidateCells(vm);
+      expect(candidates).toHaveLength(2);
       for (const viewport of [NARROW, COMPACT, EXPANDED]) {
         draw(vm, viewport);
         const grid = gridAt(viewport[0]);
@@ -875,9 +887,24 @@ describe('ExploreScreenView', () => {
           within(grid)
             .getAllByRole('link')
             .map((link) => link.getAttribute('data-testid')),
-        ).toEqual(drawnCells(vm).map(cellId));
+        ).toEqual(vm.data.grid.items.map(cellId));
+        const links = candidates.map((cell) => within(grid).getByTestId(cellId(cell)));
+        expect(links.map((link) => link.getAttribute('href'))).toEqual(
+          candidates.map((cell) => cell.href),
+        );
         expect(within(grid).queryAllByRole('progressbar')).toHaveLength(0);
-        expect(nativeWords(grid)).not.toContain('Fixture Candidate');
+        if (viewport === NARROW) {
+          // The row card says the person, the office and the filing in its own words.
+          expect(nativeWords(grid)).toContain('Fixture Candidate Lee');
+          expect(nativeWords(grid)).toContain('Fixture Candidate Ortiz');
+        } else {
+          // The thumbnail says that someone filed, in the canvas, under a link named by the
+          // filing's alt text.
+          expect(links.map(nameOf)).toEqual(candidateAltTexts(vm));
+          expect(nativeWords(grid)).not.toContain('Fixture Candidate');
+          const words = [...grid.querySelectorAll('svg text')].map((text) => text.textContent);
+          expect(words.join(' ')).toContain('Someone filed for');
+        }
       }
     }
   });
@@ -1364,7 +1391,7 @@ describe('ExploreScreenView', () => {
   it('keeps the last offices under the offline line', () => {
     const root = draw(fixtures.exploreStale);
     expect(root.textContent).toContain(t('common:ui.offline'));
-    expect(within(gridAt(COMPACT[0])).getAllByRole('link')).toHaveLength(11);
+    expect(within(gridAt(COMPACT[0])).getAllByRole('link')).toHaveLength(13);
     expect(draw(fixtures.exploreGrid).textContent).not.toContain(t('common:ui.offline'));
   });
 

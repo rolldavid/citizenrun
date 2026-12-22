@@ -6518,6 +6518,16 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/home/homeShareMenuOffice',
     auth: 'none',
   },
+  {
+    id: 'home-home-feed-office-suggestion',
+    path: '/dev/screens/home/homeFeedOfficeSuggestion',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-expanded-aside-office',
+    path: '/dev/screens/home/homeExpandedAsideOffice',
+    auth: 'none',
+  },
   // SCR-p-id: the post page, its dialog form and its overlays.
   { id: 'p-id-post-loading', path: '/dev/screens/p-id/postLoading', auth: 'none' },
   { id: 'p-id-post-photo', path: '/dev/screens/p-id/postPhoto', auth: 'none' },

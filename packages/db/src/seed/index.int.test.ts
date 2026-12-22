@@ -29,6 +29,7 @@ import { seedId } from './ids.ts';
 import { step as sanity } from './steps/000-sanity.ts';
 import { step as users } from './steps/010-users.ts';
 import { seedMoneyRecords } from './steps/090-money-records.ts';
+import { SUGGESTION_RULES } from '../sql/suggestions.ts';
 import { restorePowersAfterEach } from '../testing/keep-powers.ts';
 
 // The sample bundle holds power_phrases, which write the kept powers table.
@@ -53,7 +54,8 @@ async function declarationCounts(db: Db, now: Date): Promise<{ n: number; public
   );
   return found ?? { n: -1, public: -1 };
 }
-// The tables steps 010, 030, 040, 050, 060, 070 and 080 write.
+// The tables steps 010, 030, 040, 050, 060, 070 and 080 write; step 060 also rebuilds
+// office_issues from the loaded powers, as J-score.issues does.
 const SEEDED_TABLES = [
   'auth_identities',
   'blocks',
@@ -71,6 +73,7 @@ const SEEDED_TABLES = [
   'messages',
   'moderation_flags',
   'notifications',
+  'office_issues',
   'post_media',
   'post_tags',
   'posts',
@@ -217,6 +220,32 @@ async function rowCounts(db: Db): Promise<Record<string, number>> {
   return counts;
 }
 
+const OFFICE_SUGGESTED_USER = SEED_USER_IDS['42'];
+
+/** seed_user_42's office bookmarks and office follows, one row per stored row. */
+async function officePairRows(db: Db): Promise<{ bookmarks: string[]; follows: string[] }> {
+  const bookmarks = await texts(
+    db,
+    sql`select office_id::text as value from bookmarks
+        where user_id = ${OFFICE_SUGGESTED_USER}::uuid order by 1`,
+  );
+  const follows = await texts(
+    db,
+    sql`select target_id::text as value from follows
+        where follower_id = ${OFFICE_SUGGESTED_USER}::uuid and target_type = 'office' order by 1`,
+  );
+  return { bookmarks, follows };
+}
+
+/** seed_user_42's suggestions as `target_type target_id reason`, sorted. */
+async function officeSuggestedKeys(db: Db): Promise<string[]> {
+  return texts(
+    db,
+    sql`select concat_ws(' ', target_type, target_id::text, reason) as value from suggestions
+        where user_id = ${OFFICE_SUGGESTED_USER}::uuid order by 1`,
+  );
+}
+
 // Every suggestion as `user target_type target_id reason`, sorted, for set equality.
 async function suggestionKeys(db: Db): Promise<string[]> {
   return texts(
@@ -302,6 +331,8 @@ describe('runSeed', () => {
     await runSeed(db, { appEnv: 'local', allowStaging: false, now: NOW, ...(await seedOptions()) });
     const first = await rowCounts(db);
     const firstSuggestions = await suggestionKeys(db);
+    const firstPair = await officePairRows(db);
+    const firstOfficeSuggested = await officeSuggestedKeys(db);
     await runSeed(db, {
       appEnv: 'local',
       allowStaging: false,
@@ -311,6 +342,14 @@ describe('runSeed', () => {
     expect(await rowCounts(db)).toEqual(first);
     // Step 060 replaces each seed user's suggestions: the same rows after a run at another anchor.
     expect(await suggestionKeys(db)).toEqual(firstSuggestions);
+    // One copy of seed_user_42's bookmark and of each of its three office follows, and the same
+    // suggestions.
+    const secondPair = await officePairRows(db);
+    expect(secondPair).toEqual(firstPair);
+    expect(secondPair.bookmarks).toHaveLength(1);
+    expect(secondPair.follows).toHaveLength(3);
+    expect(new Set(secondPair.follows).size).toBe(3);
+    expect(await officeSuggestedKeys(db)).toEqual(firstOfficeSuggested);
     // Step 040's rows: ten declarations, one copy of each seed notification, one export.
     const declarations = await declarationCounts(db, new Date(NOW.getTime() + 60 * 60_000));
     expect(declarations.n).toBe(10);
@@ -431,6 +470,131 @@ describe('runSeed', () => {
       expect(counts[name], name).toBe(0);
     }
   });
+
+  it('060-feed gives seed_user_42 an office suggestion', { timeout: SEED_TIMEOUT_MS }, async () => {
+    const db = getTestDb();
+    await runSeed(db, { appEnv: 'local', allowStaging: false, now: NOW, ...(await seedOptions()) });
+    const pair = await officePairRows(db);
+    expect(pair.bookmarks).toHaveLength(1);
+    expect(pair.follows).toHaveLength(3);
+    const [districts] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from user_districts
+          where user_id = ${OFFICE_SUGGESTED_USER}::uuid`,
+      'objects',
+    );
+    expect(districts?.n).toBe(0);
+    const [sameState] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from suggestions
+          where user_id = ${OFFICE_SUGGESTED_USER}::uuid and target_type = 'office'
+            and reason = 'similar_office'
+            and round(score::numeric, 6)
+                = round(${SUGGESTION_RULES.similarOfficeSameState}::numeric, 6)`,
+      'objects',
+    );
+    expect(sameState?.n).toBeGreaterThanOrEqual(1);
+    // E-FEED-04's order.
+    const firstThree = await texts(
+      db,
+      sql`select target_type as value from suggestions
+          where user_id = ${OFFICE_SUGGESTED_USER}::uuid
+          order by score desc, target_type, target_id limit 3`,
+    );
+    expect(firstThree).toContain('office');
+    const [own] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from suggestions s
+          where s.user_id = ${OFFICE_SUGGESTED_USER}::uuid and s.target_type = 'office'
+            and (s.target_id = any(${sql.param([...pair.bookmarks, ...pair.follows])}::uuid[]))`,
+      'objects',
+    );
+    expect(own?.n).toBe(0);
+  });
+
+  it(
+    'similar_office rows follow the rule for every seed user',
+    { timeout: SEED_TIMEOUT_MS },
+    async () => {
+      const db = getTestDb();
+      await runSeed(db, {
+        appEnv: 'local',
+        allowStaging: false,
+        now: NOW,
+        ...(await seedOptions()),
+      });
+      const r = SUGGESTION_RULES;
+      const seedIds = Object.values(SEED_USER_IDS);
+      const [written] = await db.execute<{ n: number }>(
+        sql`select count(*)::int as n from suggestions where reason = 'similar_office'`,
+        'objects',
+      );
+      expect(written?.n).toBeGreaterThan(0);
+      const violations = await db.execute<{ user_id: string; target_id: string; why: string }>(
+        sql`with seeds as (
+              select f.follower_id as user_id, f.target_id as office_id from follows f
+              where f.target_type = 'office'
+              union
+              select b.user_id, b.office_id from bookmarks b
+            ),
+            live_seeds as (
+              select s.user_id, o.id, o.office_type_id, o.state
+              from seeds s join offices o on o.id = s.office_id
+              where o.retired_at is null
+            ),
+            tops as (
+              select x.office_id, x.issue_id
+              from (select oi.office_id, oi.issue_id, oi.relevance,
+                           max(oi.relevance) over (partition by oi.office_id) as top_rel
+                    from office_issues oi) x
+              where x.relevance = x.top_rel and x.top_rel >= ${r.similarOfficeMinRelevance}::int
+            ),
+            sug as (
+              select s.user_id, s.target_type, s.target_id, s.score
+              from suggestions s
+              where s.reason = 'similar_office'
+                and s.user_id = any(${sql.param(seedIds)}::uuid[])
+            )
+            select r.user_id::text, r.target_id::text, 'not an office' as why
+            from sug r where r.target_type <> 'office'
+            union all
+            select r.user_id::text, r.target_id::text, 'retired or placeholder'
+            from sug r join offices o on o.id = r.target_id
+            where o.retired_at is not null or o.placeholder
+            union all
+            select r.user_id::text, r.target_id::text, 'missing office'
+            from sug r where not exists (select 1 from offices o where o.id = r.target_id)
+            union all
+            select r.user_id::text, r.target_id::text, 'a seed of the user'
+            from sug r
+            where exists (select 1 from seeds s where s.user_id = r.user_id and s.office_id = r.target_id)
+            union all
+            select r.user_id::text, r.target_id::text, 'no matching seed'
+            from sug r join offices o on o.id = r.target_id
+            where not exists (
+              select 1 from live_seeds ls
+              join tops t on t.office_id = ls.id
+              join office_issues ci on ci.office_id = o.id and ci.issue_id = t.issue_id
+                                   and ci.relevance >= ${r.similarOfficeMinRelevance}::int
+              where ls.user_id = r.user_id and ls.office_type_id = o.office_type_id
+            )
+            union all
+            select r.user_id::text, r.target_id::text, 'wrong score'
+            from sug r join offices o on o.id = r.target_id
+            where round(r.score::numeric, 6) <> round(
+              case when exists (select 1 from live_seeds ls
+                                where ls.user_id = r.user_id and ls.state = o.state)
+                   then ${r.similarOfficeSameState}::numeric
+                   else ${r.similarOfficeOtherState}::numeric end, 6)`,
+        'objects',
+      );
+      expect(violations).toEqual([]);
+      const [most] = await db.execute<{ n: number | null }>(
+        sql`select max(n)::int as n from (
+              select count(*) as n from suggestions where reason = 'similar_office' group by user_id
+            ) c`,
+        'objects',
+      );
+      expect(most?.n ?? 0).toBeLessThanOrEqual(r.similarOfficePerUser);
+    },
+  );
 
   it('marks every person and account as fake', { timeout: SEED_TIMEOUT_MS }, async () => {
     const db = getTestDb();

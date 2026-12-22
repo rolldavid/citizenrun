@@ -51,10 +51,27 @@ import { UNTRUSTED_FILE_MAX_BYTES, UNTRUSTED_PAGE_MAX_BYTES, storeUntrusted } fr
 // These exact public documents need the original PDF. Keep the registered
 // crawl route and every browser gate. Only the response reader differs.
 const AK_COMMISSION_REPORT = 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34';
+// The Alabama Legislature's PDFs (the Constitution, enrolled acts, the Law Institute's handbook).
+// The old host answers each with a permanent redirect to the same path on alaleg.gov.
+const AL_LEGISLATURE_PDF =
+  /^https:\/\/(?:alison\.legislature\.state\.al\.us|alaleg\.gov)(\/files\/pdf\/[\w/.-]+\.pdf)$/u;
+/** Where an Alabama Legislature PDF is served: the same path on alaleg.gov; null for any other URL. */
+export function alabamaPdfHome(url: string): string | null {
+  const path = AL_LEGISLATURE_PDF.exec(url)?.[1];
+  return path === undefined || path.includes('/../') || path.includes('/./')
+    ? null
+    : `https://alaleg.gov${path}`;
+}
+/** The addresses a reviewed PDF may be answered from: its own, and an Alabama file's home. */
+function reviewedFinalUrls(url: string): readonly string[] {
+  const home = alabamaPdfHome(url);
+  return home === null || home === url ? [url] : [url, home];
+}
 function reviewedPdf(req: FetchRequest): boolean {
   return (
     ((req.url === AK_COMMISSION_REPORT && req.state === 'AK') ||
-      (req.url === MS_2027_CALENDAR && req.state === 'MS')) &&
+      (req.url === MS_2027_CALENDAR && req.state === 'MS') ||
+      (req.state === 'AL' && alabamaPdfHome(req.url) !== null)) &&
     req.class === 'crawl' &&
     (req.method ?? 'GET') === 'GET' &&
     req.body === undefined &&
@@ -158,6 +175,9 @@ function playwrightPage(
             if (url === AK_COMMISSION_REPORT && target === url) status = code;
             if (url === MS_2027_CALENDAR)
               status = ++responses === 1 && target === url && pdf ? code : undefined;
+            // An Alabama file's status is its own answer's or its home's, after the redirect.
+            if (alabamaPdfHome(url) !== null && reviewedFinalUrls(url).includes(target))
+              status = pdf ? code : undefined;
           })
         : undefined;
       try {
@@ -468,7 +488,7 @@ export async function openBrowserPath(
       }
     }
     if (reviewedPdf(req)) {
-      if (answer.finalUrl !== url)
+      if (!reviewedFinalUrls(url).includes(answer.finalUrl))
         return { kind: 'error', status: answer.status, reason: 'redirect_refused' };
       if (answer.status !== 200)
         return { kind: 'error', status: answer.status, reason: 'http_status' };
