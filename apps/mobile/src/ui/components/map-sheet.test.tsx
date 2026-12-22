@@ -82,12 +82,13 @@ const STATE_NAMES = [
   'wonBy',
   'unopposed',
   'wonByUnofficial',
+  'win',
   'payUpTo',
   'president',
 ] as const;
 
-/** The states whose rows carry a last result. */
-const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial'] as const;
+/** The states whose rows carry a win line: a last result, or the clauses of what winning takes. */
+const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial', 'win'] as const;
 
 const ALL: Readonly<Record<StateName, MapSheetProps>> = STATES;
 
@@ -366,15 +367,15 @@ describe('MapSheet', () => {
     expect(STATES.half.offices).toHaveLength(6);
     expect(STATES.longTitles.offices[0].title).toHaveLength(60);
     expect(STATES.longTitles.place.title).toHaveLength(70);
-    // Only the three result states have a row with a result.
+    // Only the result and win states have a row with a win line.
     for (const state of STATE_NAMES) {
       const withResult = (RESULT_STATE_NAMES as readonly string[]).includes(state);
       expect(
-        ALL[state].offices.some((office) => office.result !== null),
+        ALL[state].offices.some((office) => office.win !== null),
         state,
       ).toBe(withResult);
     }
-    expect(STATES.wonBy.offices.map((office) => office.result)).toEqual([
+    expect(STATES.wonBy.offices.map((office) => office.win)).toEqual([
       'Won by 12.8 points (530 votes) in 2024.',
       'Won by 10.4 points (5,400 votes) in 2024.',
       null,
@@ -382,12 +383,12 @@ describe('MapSheet', () => {
       null,
       null,
     ]);
-    expect(STATES.unopposed.offices[0].result).toBe('The winner ran unopposed in 2024.');
+    expect(STATES.unopposed.offices[0].win).toBe('The winner ran unopposed in 2024.');
     expect(STATES.unopposed.offices[3]).toMatchObject({
-      result: 'The winner ran unopposed in 2022.',
+      win: 'The winner ran unopposed in 2022.',
       deadline: null,
     });
-    expect(STATES.wonByUnofficial.offices[0].result).toBe(
+    expect(STATES.wonByUnofficial.offices[0].win).toBe(
       'Won by 12.8 points (530 votes) in 2024, unofficial.',
     );
     // Every place is invented: a place of the state ZZ, or the invented nation.
@@ -640,12 +641,12 @@ describe('MapSheet', () => {
             throw new Error('a row is missing');
           }
           const name = `${state} ${theme} ${office.title}`;
-          if (office.result === null) {
+          if (office.win === null) {
             expect(link.textContent, name).not.toMatch(/Won by|unopposed|unofficial/);
             continue;
           }
           const line = within(link).getByText(office.line);
-          const result = within(link).getByText(office.result);
+          const result = within(link).getByText(office.win);
           // Under the line, and before the closing date where the row has one.
           expect(
             line.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -690,6 +691,32 @@ describe('MapSheet', () => {
         'Won by 10.4 points (5,400 votes) in 2024.',
       ),
     ).toBeTruthy();
+  });
+
+  it('win states', async () => {
+    expect(STATES.win.offices.map((office) => office.win)).toEqual([
+      'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · File by Friday, November 27, 2026 · $25 fee',
+      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
+      null,
+      null,
+      null,
+      null,
+    ]);
+    const { testID } = STATES.win;
+    await open(STATES.win);
+    for (const office of STATES.win.offices) {
+      if (office.win === null) {
+        continue;
+      }
+      const link = part(testID, office.id);
+      const line = within(link).getByText(office.win);
+      // Every clause is drawn whole, under the row line: the line wraps and is never cut.
+      expect(window.getComputedStyle(line).whiteSpace, office.id).not.toBe('nowrap');
+      expect(line.style.webkitLineClamp, office.id).toBe('');
+      // The money clause is words of the line: no tag, no tint, no color of its own.
+      expect(line.children, office.id).toHaveLength(0);
+      expect(line.style.color, office.id).toBe(within(link).getByText(office.line).style.color);
+    }
   });
 
   it('no result, no line', async () => {

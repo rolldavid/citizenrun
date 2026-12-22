@@ -44,7 +44,7 @@ export function FilingCard({
   ease,
   impact,
   closingLine,
-  resultLine,
+  winLine,
   costLine,
   source,
   repost,
@@ -89,7 +89,7 @@ export function FilingCard({
             ease={ease}
             impact={impact}
             closingLine={closingLine}
-            resultLine={resultLine}
+            winLine={winLine}
             costLine={costLine}
             source={source}
             itemKey={itemKey}

@@ -146,4 +146,23 @@ export const errors = {
   hold_destroyed: "This hold's material was already destroyed.",
   not_expired: "This hold hasn't expired yet.",
   flag_not_editable: 'This switch can only be turned on here.',
+  person_unavailable: 'This person was merged or retired, so this cannot be done.',
+  claimant_not_active: "The claimant's account is suspended or being deleted.",
+  person_already_claimed: 'Someone already owns this profile.',
+  user_already_claims: 'The claimant already owns a profile or has an approved claim.',
+  candidacy_required: 'This person has more than one candidacy. Choose the one this claim is for.',
+  candidacy_invalid: "That candidacy is not this person's.",
+  not_approved: 'Only an approved claim can be revoked.',
+  nothing_pending: 'No changed links are waiting.',
+  not_claimed: 'Nobody owns this profile now, so the changed links were cleared.',
+  merge_conflict: 'These two people cannot be merged yet.',
+  split_pair: 'These two people were split apart before and cannot be merged.',
+  split_invalid: 'Choose candidacies, seats or names that belong to this person.',
+  split_moves_everything:
+    'Leave at least one candidacy or seat with this person. To rename them, edit the name.',
+  election_not_found:
+    "No election of this office matches the filing's date and party. Choose the election.",
+  election_ambiguous: 'More than one election matches. Choose the election.',
+  candidacy_closed: 'That candidacy is already closed as won or lost.',
+  alias_invalid: 'The two names are the same, or one is empty.',
 } as const;

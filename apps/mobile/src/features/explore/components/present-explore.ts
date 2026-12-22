@@ -19,6 +19,7 @@ import type {
   ExploreMap,
   ExploreMapSheet,
   ExploreReadyData,
+  ExploreSortChip,
 } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
@@ -155,6 +156,25 @@ export function presentSortOption(sort: ExploreSort, t: TFunction): string {
     default:
       return assertNever(sort);
   }
+}
+
+/** The three sorts a chip sets, in the order their row shows them (D-943). */
+export const EXPLORE_SORT_CHIPS: readonly ExploreSortChip[] = ['ease', 'impact', 'pay'];
+
+/**
+ * The sort chips: easiest, most impact, most pay. A viewer with no issues of their own has no
+ * "my issues" for the impact chip to name.
+ */
+export function presentSortChips(hasIssues: boolean, t: TFunction): ChipRowProps['chips'] {
+  return [
+    { kind: 'plain', id: 'ease', label: t('explore:sort.easiest') },
+    {
+      kind: 'plain',
+      id: 'impact',
+      label: hasIssues ? t('explore:sort.impact') : t('explore:sort.impactSingle'),
+    },
+    { kind: 'plain', id: 'pay', label: t('explore:sort.pay') },
+  ];
 }
 
 /** The chips: "My issues", then the viewer's issues, then the others, each group in the issues' order. */

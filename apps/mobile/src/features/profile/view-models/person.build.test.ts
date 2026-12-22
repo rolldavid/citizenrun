@@ -23,7 +23,9 @@ import {
 import {
   personOfficeholder,
   personPartyConflict,
+  personPositions,
   personPresident,
+  personSupportLinks,
   personTermEnds,
 } from './person.fixtures';
 
@@ -468,3 +470,46 @@ describe('the depth facts', () => {
     expect(built.depth.party.partisan).toBe(true);
   });
 });
+
+describe('On your issues and the campaign links', () => {
+  const POSITIONS = personPositionsFixtureData().person.positions;
+
+  it("the person's positions on the viewer's issues, starred first", () => {
+    const built = buildPerson({
+      person: { ...CAROL, positions: POSITIONS },
+      seatPartisan: true,
+      openExternal: noop,
+      onRefresh: noop,
+      viewerIssues: [
+        { issueId: 'rent-housing', starred: false },
+        { issueId: 'property-taxes', starred: true },
+      ],
+    });
+    expect(built.positions?.map((each) => each.issueId)).toEqual([
+      'property-taxes',
+      'rent-housing',
+    ]);
+    expect(build({ positions: null }, true).positions).toBeNull();
+    expect(build({ positions: [] }, true).positions).toEqual([]);
+  });
+
+  it("the campaign's own links, null when it publishes none", () => {
+    expect(build({}, true).support).toBeNull();
+    const links = personSupportLinksFixtureData().person.campaignLinks;
+    expect(build({ campaignLinks: links }, true).support).toMatchObject({
+      site: { host: 'example.test' },
+      donate: { url: 'https://example.test/fixture-campaign/carol-wynn/donate' },
+      volunteer: { url: 'https://example.test/fixture-campaign/carol-wynn/volunteer' },
+    });
+  });
+});
+
+function personPositionsFixtureData() {
+  if (personPositions.status !== 'ready') throw new Error('the fixture is not a ready state');
+  return personPositions.data;
+}
+
+function personSupportLinksFixtureData() {
+  if (personSupportLinks.status !== 'ready') throw new Error('the fixture is not a ready state');
+  return personSupportLinks.data;
+}

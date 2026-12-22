@@ -1,7 +1,8 @@
 // The package's public surface for the app and the server; what only the server draws is in
-// server/index.ts, the `@citizenrun/cards/server` entry (D-1052), and the dev spike screen's hello
-// card is the `@citizenrun/cards/hello` entry (D-1053). Nothing else is imported from outside the
-// package.
+// server/index.ts, the `@citizenrun/cards/server` entry (D-1052), the dev spike screen's hello
+// card is the `@citizenrun/cards/hello` entry (D-1053), and the drawings the app's shell draws on
+// every route are also the `@citizenrun/cards/shell` entry. Nothing else is imported from outside
+// the package.
 export { CANVAS, CAP_HEIGHT, PHOTO_BOX } from './canvas.ts';
 export { canvasColorsFrom } from './colors.ts';
 export type { CanvasColors, CardTheme } from './colors.ts';

@@ -54,4 +54,11 @@ export const PERSON_TEST_IDS = {
   candidacyMenu: 'person.candidacy-menu',
   matchMenu: 'person.match-menu',
   timelineSource: 'person.timeline-source',
+  // "On your issues": the group, a summary by its issue's id, and the sentence for none.
+  positions: 'person.positions',
+  position: 'person.position',
+  positionsNone: 'person.positions-none',
+  // The campaign's own links: the block, a link by its kind, a source page by its place from 1.
+  support: 'person.support',
+  supportSource: 'person.support-source',
 } as const;

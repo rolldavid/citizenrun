@@ -235,6 +235,13 @@ export const SELECTORS = {
     // A declared runner's row menu, which offers Report.
     runnerMenu: 'office.runner-menu',
     proofSheet: 'office.proof-sheet',
+    // "What it takes to win": the block, and each part by its key (`last_result`, `money`, ...).
+    winPath: 'office.win-path',
+    winPart: derived('office.win-part', (key: string) => `office.win-part-${key}`),
+    // A holder's or candidate's row control, from 0 in order; its positions by issue; its links.
+    personOpen: derived('office.person-open', (n: string) => `office.person-open-${n}`),
+    position: derived('office.position', (part: string) => `office.position-${part}`),
+    support: derived('office.support', (n: string) => `office.support-${n}`),
     electoral: 'office.electoral',
     resultTurnout: 'office.result-turnout',
     resultRetention: 'office.result-retention',
@@ -293,6 +300,11 @@ export const SELECTORS = {
     sort: derived(
       'explore.sort',
       (sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline') => `explore.sort-${sort}`,
+    ),
+    // The three sort chips under the issue chips.
+    sortChip: derived(
+      'explore.sort-chip',
+      (sort: 'ease' | 'impact' | 'pay') => `explore.sort-chip-${sort}`,
     ),
     filterOpen: 'explore.filter-open',
     // The filter sheet, with its footer's buttons.

@@ -209,7 +209,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(47);
+    expect(Object.keys(FIXTURES)).toHaveLength(50);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -1948,5 +1948,167 @@ describe('The candidate profile', () => {
     draw(fixtures.personUnclaimed);
     const title = screen.getByRole('heading', { level: 1, name: 'Carol Wynn' });
     expect(screen.getByTestId('person.header').contains(title)).toBe(false);
+  });
+});
+
+describe('On your issues and the campaign links', () => {
+  /** True when `after` stands later on the page than `before`. */
+  function follows(before: Element, after: Element): boolean {
+    return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  const QUOTE = 'Fixture words on keeping assessments fair for renters.';
+
+  it('a summary opens its quotes', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personPositions);
+    // The group stands after the facts and before the offices held, under its own heading.
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Facts',
+      'On your issues',
+      'Offices held',
+    ]);
+    const group = screen.getByTestId('person.positions');
+    expect(follows(screen.getByTestId('person.facts'), group)).toBe(true);
+    const [firstSeat] = screen.getAllByTestId(/^person\.seat-/u);
+    expect(firstSeat !== undefined && follows(group, firstSeat)).toBe(true);
+    // One summary to an issue, the starred one first.
+    const ids = ['property-taxes', 'rent-housing', 'corporate-subsidies'].map(
+      (issue) => `person.position-${issue}`,
+    );
+    const [taxes, housing, breaks] = ids.map((id) => within(group).getByTestId(id));
+    if (taxes === undefined || housing === undefined || breaks === undefined) {
+      throw new Error('the group draws three summaries');
+    }
+    expect(follows(taxes, housing)).toBe(true);
+    expect(follows(housing, breaks)).toBe(true);
+    expect(within(housing).getByText('Housing costs')).toBeTruthy();
+    expect(
+      within(housing).getByText('Voted for each of the 3 fixture resolutions on this issue.'),
+    ).toBeTruthy();
+    expect(within(housing).getByText('Based on 3 votes and 1 statement.')).toBeTruthy();
+    expect(
+      within(housing).getByText('Summarized by an AI model from the record. Medium confidence.'),
+    ).toBeTruthy();
+    expect(within(taxes).getByText('Written from the record by a fixed rule.')).toBeTruthy();
+    // The words a summary rests on are closed at first, behind one quiet button.
+    expect(screen.queryByText(new RegExp(QUOTE, 'u'))).toBeNull();
+    const button = screen.getByTestId('person.position-rent-housing-quotes');
+    expect(nameOf(button)).toBe('What it is based on');
+    expect(button.getAttribute('role') ?? button.tagName.toLowerCase()).toBe('button');
+    fireEvent.click(button);
+    expect(within(housing).getByText(`“${QUOTE}”`)).toBeTruthy();
+    expect(within(housing).getByText('Statement, Oct 1, 2026')).toBeTruthy();
+    const page = screen.getByTestId('person.position-rent-housing-quote-1');
+    expect(page.getAttribute('href')).toBe('https://example.test/fixture-words/carol-wynn');
+    expect(page.getAttribute('target')).toBe('_blank');
+    expect(nameOf(page)).toBe('example.test, opens in your browser');
+    // Pressed again, they close. A summary that quotes nothing has no button to press.
+    fireEvent.click(screen.getByTestId('person.position-rent-housing-quotes'));
+    expect(screen.queryByText(`“${QUOTE}”`)).toBeNull();
+    expect(screen.queryByTestId('person.position-property-taxes-quotes')).toBeNull();
+    expect(screen.queryByTestId('person.position-corporate-subsidies-quotes')).toBeNull();
+  });
+
+  it('a summary is the same card whoever wrote it, and never a verdict', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personPositions);
+    const model = screen.getByTestId('person.position-corporate-subsidies');
+    const rule = screen.getByTestId('person.position-property-taxes');
+    // The same lines in the same type, on the same card: only the words differ.
+    const typeOf = (root: Element): string[] =>
+      [...root.querySelectorAll('[dir="auto"]')].map((each) => (each as HTMLElement).style.cssText);
+    expect(typeOf(model)).toEqual(typeOf(rule));
+    expect(model.parentElement?.style.cssText).toBe(rule.parentElement?.style.cssText);
+    // Nothing in the group judges: no tag, and no word of support or opposition.
+    const group = screen.getByTestId('person.positions');
+    expect(group.textContent).not.toMatch(/\b(supports?|opposes?|for it|against it)\b/iu);
+    expect(group.querySelectorAll('[role="img"]')).toHaveLength(0);
+  });
+
+  it('with nothing to summarize the group says so once, and switched off it is not drawn', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personPositionsNone);
+    const group = screen.getByTestId('person.positions');
+    expect(within(group).getByRole('heading', { level: 2, name: 'On your issues' })).toBeTruthy();
+    expect(screen.getByTestId('person.positions-none').textContent).toBe(
+      'No summary yet: there are no votes, bills or statements on your issues to summarize.',
+    );
+    expect(screen.queryAllByTestId(/^person\.position-/u)).toEqual([]);
+    // No summaries sent: no heading and no room kept.
+    draw(fixtures.personOfficeholder);
+    expect(dataOf(fixtures.personOfficeholder).positions).toBeNull();
+    expect(screen.queryByTestId('person.positions')).toBeNull();
+    expect(screen.queryByText('On your issues')).toBeNull();
+  });
+
+  it("the campaign's own pages are plain links under the header's actions", () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personSupportLinks);
+    const header = screen.getByTestId('person.header');
+    const block = screen.getByTestId('person.support');
+    // In the header's card, after its words and its actions.
+    expect(header.parentElement?.contains(block)).toBe(true);
+    expect(follows(header, block)).toBe(true);
+    const campaign = 'https://example.test/fixture-campaign/carol-wynn';
+    const expected = [
+      ['person.support-site', 'Campaign site', campaign],
+      ['person.support-donate', "Donate on the campaign's site", `${campaign}/donate`],
+      ['person.support-volunteer', 'Volunteer with the campaign', `${campaign}/volunteer`],
+    ] as const;
+    for (const [id, words, href] of expected) {
+      const link = within(block).getByTestId(id);
+      expect(link.textContent, id).toBe(words);
+      expect(link.getAttribute('role'), id).toBe('link');
+      expect(link.getAttribute('href'), id).toBe(href);
+      expect(link.getAttribute('target'), id).toBe('_blank');
+      expect(link.getAttribute('rel'), id).toContain('noopener');
+      expect(nameOf(link), id).toBe(`${words}, opens in your browser`);
+    }
+    // Each with the site it opens, then where the links were read and when, with that page.
+    expect(within(block).getAllByText('example.test')).toHaveLength(3);
+    expect(within(block).getByText('Links from public records, checked Nov 9, 2026.')).toBeTruthy();
+    const source = within(block).getByTestId('person.support-source-1');
+    expect(source.textContent).toBe('Source: example.test');
+    expect(source.getAttribute('href')).toBe(
+      'https://example.test/fixture-state-finance/carol-wynn',
+    );
+    // The block reads as words apart, not run together.
+    expect(block.textContent).toContain('Campaign site example.test');
+    expect(block.textContent).toContain('2026. Source: example.test');
+    // A person whose campaign publishes none has no block.
+    draw(fixtures.personUnclaimed);
+    expect(screen.queryByTestId('person.support')).toBeNull();
+  });
+
+  it("a claimed profile's own Donate and Volunteer are not offered twice", () => {
+    setViewport(...COMPACT);
+    const base = dataOf(fixtures.personClaimed);
+    const link = (url: string | null): NonNullable<PersonReadyData['support']>['site'] =>
+      url === null
+        ? null
+        : {
+            url,
+            host: 'example.test',
+            sourceKind: 'campaign_site',
+            sourceUrl: url,
+            checkedAt: '2026-11-09T12:00:00.000Z',
+            reachable: true,
+          };
+    draw(
+      withData(fixtures.personClaimed, {
+        support: {
+          site: link(base.person.website),
+          donate: link(base.person.donateUrl),
+          volunteer: link(base.person.volunteerUrl),
+        },
+      }),
+    );
+    // The header's link and its two buttons stay as they are, and nothing repeats them.
+    expect(screen.getByTestId('person.donate')).toBeTruthy();
+    expect(screen.getByTestId('person.volunteer')).toBeTruthy();
+    expect(screen.getByTestId('person.website')).toBeTruthy();
+    expect(screen.queryByTestId('person.support')).toBeNull();
   });
 });

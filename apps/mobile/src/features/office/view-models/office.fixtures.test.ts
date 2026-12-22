@@ -94,6 +94,16 @@ describe('the office fixtures', () => {
         'officePrecinctSeat',
         'officeStaleFacts',
         'officeDepthTextScale',
+        'officeWinAllKnown',
+        'officeWinSomeUnknown',
+        'officeWinSwitchedOff',
+        'officeWinStale',
+        'officePositionsModel',
+        'officePositionsTemplate',
+        'officeRunSteps',
+        'officeRunNoObligations',
+        'officeSupportLinks',
+        'officeWinTextScale',
       ].sort(),
     );
   });

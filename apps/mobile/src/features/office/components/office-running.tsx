@@ -11,6 +11,7 @@ import { space } from '@/ui/tokens';
 
 import { ROWS } from './office-facts';
 import { OfficeFundingPointer } from './office-funding-pointer';
+import { OfficePersonDepth } from './office-person-depth';
 import { OfficeRecordPointer } from './office-record-pointer';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -33,6 +34,8 @@ const DECLARED_ROWS: ViewStyle = { ...ROWS, marginTop: space.x2 };
  * person who filed may carry a funding line under the row, the same words for each; a declared
  * runner never does. A signed-in viewer finds a menu at the end of each row, from which the filing
  * match or the declaration is reported; a visitor's rows have none, and keep the tag at the right.
+ * Right under a filed person's row, the control that opens their positions on the viewer's issues
+ * and the campaign's own links, the same for every candidate who has either (D-943, D-945).
  */
 export function OfficeRunning({
   data,
@@ -90,11 +93,24 @@ export function OfficeRunning({
       {running.rows.length === 0 ? null : (
         <View style={ROWS}>
           {running.rows.map((row, index) => {
-            const candidacy = data.candidates.entries[index]?.candidacy;
+            const listed = data.candidates.entries[index];
+            const candidacy = listed?.candidacy;
             return (
               // Every row has the same id: the filing is what tells one from the next.
               <Fragment key={candidacy?.id ?? index}>
                 <PersonRow {...row} />
+                {listed === undefined ? null : (
+                  <OfficePersonDepth
+                    data={data}
+                    t={t}
+                    ctx={ctx}
+                    // The rows are counted from the first holder on, then the candidates.
+                    index={data.officeholders.length + index}
+                    person={listed.candidacy.person}
+                    href={listed.entry.href}
+                    candidacyId={listed.candidacy.id}
+                  />
+                )}
                 <OfficeRecordPointer item={candidacy} slug={candidacy?.person.slug} t={t} />
                 <OfficeFundingPointer item={candidacy} slug={candidacy?.person.slug} t={t} />
               </Fragment>
