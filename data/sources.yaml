@@ -24880,15 +24880,15 @@
   name: 'The Code of Alabama sections'
   publisher: 'The site at alison.legislature.state.al.us'
   url: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://alaleg.gov/privacy-statement
+  terms_read_on: 2026-12-22
+  basis: 'Public statute text of the Legislature, quoted with a link to the page. The host redirects to alaleg.gov, whose only policy page is its privacy statement; it states no restriction on automated access to or reuse of the published laws.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: "Registered for browser collection (D-1005). Page: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5. The page draws its content with scripts, so the plain HTTP client reads no content; the plain PDFs under /files/pdf/ (the Constitution of 2022, /files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf, and enrolled Acts, /files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) are read by the HTTP client. The Alabama template's statute pass cites the Constitution PDF, the enrolled Act 2026 (HB475), and the code section pages /code-of-alabama?section= 11-3-10, 11-3-11, 11-14-10, 11-24-2, 11-43-5, 11-43-7, 11-43-81, 11-45-4, 11-45-8, 11-50-1, 11-52-76, 12-11-30, 12-12-32, 12-17-184, 14-6-1, 16-8-8, 16-9-21, 17-1-3, 17-6-4, 17-8-1, 17-11-2, 35-9A-461, 36-3-5, 36-3-6, 40-7-1, 40-9B-5, 45-22-100, 45-22-100.03, besides the wave's pages. The mode is provisional until the probe settles it."
+  notes: "Registered for browser collection (D-1005). Page: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5. The page draws its content with scripts, so the plain HTTP client reads no content; the plain PDFs under /files/pdf/ (the Constitution of 2022, /files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf, and enrolled Acts, /files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) redirect to the same path on alaleg.gov and are read as original files by the browser path's reviewed PDF reader. The Alabama template's statute pass cites the Constitution PDF, the enrolled Act 2026 (HB475), and the code section pages /code-of-alabama?section= 11-3-10, 11-3-11, 11-14-10, 11-24-2, 11-43-5, 11-43-7, 11-43-81, 11-45-4, 11-45-8, 11-50-1, 11-52-76, 12-11-30, 12-12-32, 12-17-184, 14-6-1, 16-8-8, 16-9-21, 17-1-3, 17-6-4, 17-8-1, 17-11-2, 35-9A-461, 36-3-5, 36-3-6, 40-7-1, 40-9B-5, 45-22-100, 45-22-100.03, besides the wave's pages. The mode is provisional until the probe settles it."
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
   mode: browser
@@ -26524,12 +26524,12 @@
   name: 'Alabama Legislature: Constitution of Alabama'
   publisher: 'The site at alaleg.gov'
   url: https://alaleg.gov/constitution
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://alaleg.gov/privacy-statement
+  terms_read_on: 2026-12-22
+  basis: "Public constitution and statute text of the Legislature, quoted with a link to the page. The site's only policy page is its privacy statement; it states no restriction on automated access to or reuse of the published laws."
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
   notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/constitution. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
@@ -26766,11 +26766,11 @@
   publisher: 'Alabama Legislature'
   url: https://alaleg.gov/
   terms_url: https://alaleg.gov/privacy-statement
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_read_on: 2026-12-22
+  basis: "Public pages of the Legislature, quoted with a link to the page. The site's only policy page is its privacy statement; it states no restriction on automated access to or reuse of its public pages."
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
   notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
@@ -35493,7 +35493,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: AK
-  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate, so Node's TLS refuses it (UNABLE_TO_VERIFY_LEAF_SIGNATURE) and the fetcher records network errors; curl on macOS reads it."
+  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate; the fetcher offers GlobalSign's intermediate from pipeline/lib/fetch/intermediates/, so the chain verifies against Node's roots."
   hosts: [ltgov.alaska.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -38738,7 +38738,7 @@
   ci_status: unknown
   state: CT
   hosts: [waterburyct.org]
-  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url) for the city offices, their terms, term start and powers; the school template also cites § 2B-2(b)(3) for the board of education's term start. The PDF is about 29.8 MB, over the fetcher's size limit, so stage 3 records its quotes as fetch errors (too_large). The public robots file does not disallow the path cited (/filestorage/ allowed, 2026-12-21). No separate terms page found."
+  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url) for the city offices, their terms, term start and powers; the school template also cites § 2B-2(b)(3) for the board of education's term start. The PDF is about 29.8 MB, over the fetcher's 20 MB page limit; no smaller official copy was found, so stage 3 reads it with the larger cap of pipeline/templates/ground.ts. The public robots file does not disallow the path cited (/filestorage/ allowed, 2026-12-21). No separate terms page found."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
 

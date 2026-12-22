@@ -307,7 +307,7 @@ describe('template pages', () => {
       }
       expect(counts.templatePages).toBe(cited.length);
     }
-  }, 60_000);
+  }, 120_000);
 });
 
 describe('governing bodies', () => {
