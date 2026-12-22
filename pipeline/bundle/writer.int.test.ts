@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import {
   BDistrictFallbackSchema,
@@ -41,7 +43,7 @@ import type {
   BResult,
   BundleManifest,
 } from '@citizenrun/shared';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
 import { ZZ_RULES_IMPLAUSIBLE } from '../__fixtures__/s05/zz-rules-implausible.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -80,6 +82,8 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
 import { FULL_FILES } from './assemble.ts';
 import { CoverageStatsSchema, PARTY_COUNTERS } from './coverage.ts';
+import { PROMOTE_FILE, PromoteArtifactSchema } from './promote-artifact.ts';
+import type { PromoteArtifact } from './promote-artifact.ts';
 import {
   ZZ_TEMPLATE_FIXTURE,
   fixtureStage,
@@ -2375,5 +2379,170 @@ describe('pay history in full bundles', () => {
     expect(
       (await manifestOf(bucket, R11)).files.some((item) => item.name === 'office_pay_years'),
     ).toBe(false);
+  });
+});
+
+describe("the bundle writer's promotion artifact", () => {
+  const V1 = '20261126T160000Z-full';
+  const V2 = '20261126T160001Z-full';
+  const G1 = '20261126T160000Z-geometry';
+  const dirs: string[] = [];
+
+  afterAll(async () => {
+    await Promise.all(dirs.map((dir) => rm(dir, { recursive: true, force: true })));
+  });
+
+  async function artifactFolder(): Promise<string> {
+    const dir = await mkdtemp(join(tmpdir(), 'bundle-artifact-'));
+    dirs.push(dir);
+    return dir;
+  }
+
+  async function readArtifact(dir: string): Promise<PromoteArtifact> {
+    return PromoteArtifactSchema.parse(
+      JSON.parse(await readFile(join(dir, PROMOTE_FILE), 'utf8')) as unknown,
+    );
+  }
+
+  /** Every listed file has the bucket's bytes and the SHA-256 and length promote.json gives. */
+  async function expectFiles(bucket: DataBucket, dir: string): Promise<string[]> {
+    const artifact = await readArtifact(dir);
+    for (const file of artifact.files) {
+      const bytes = await readFile(join(dir, file.key));
+      expect(bytes.equals(Buffer.from((await bucket.getBytes(file.key)) ?? [])), file.key).toBe(
+        true,
+      );
+      expect(file.bytes).toBe(bytes.length);
+      expect(file.sha256).toBe(createHash('sha256').update(bytes).digest('hex'));
+    }
+    return artifact.files.map((file) => file.key);
+  }
+
+  function assetKeys(manifest: BundleManifest): string[] {
+    return manifest.assets.map((asset) => asset.path.slice('../../'.length));
+  }
+
+  it('the first artifact is complete', async () => {
+    const { bucket, deps } = await setup();
+    const dir = await artifactFolder();
+    const { log, lines } = captureLogger();
+    const ctx = await context(bucket, T1);
+    await runBundle({ ...ctx, log }, { ...NO_RERUN, artifactDir: dir }, deps);
+    const held = await expectFiles(bucket, dir);
+    expect(await readArtifact(dir)).toMatchObject({ kind: 'full', version: V1, complete: true });
+    expect(held.sort()).toEqual(
+      [
+        ...(await keys(bucket, `bundles/${V1}/`)),
+        ...(await keys(bucket, `bundles/${G1}/`)),
+        ...assetKeys(await manifestOf(bucket, V1)),
+      ].sort(),
+    );
+    expect(lines.find((line) => line.parsed.event === 'bundle.artifact')?.parsed).toMatchObject({
+      version: V1,
+      complete: true,
+      files: held.length,
+    });
+  });
+
+  it('writes an incremental artifact', async () => {
+    const { bucket, deps, pdfs } = await setupR2();
+    // The first bundle has the forms of one state only, so the second lists one asset more.
+    await writeForms(bucket, 'ZY', []);
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const second = formRow('ZY', 'ZY|zy-declaration', fixturePdf(2), {
+      jurisdiction_key: 'state:ZY',
+    });
+    await writeForms(bucket, 'ZY', [second]);
+    const dir = await artifactFolder();
+    await runBundle(await context(bucket, T2), { ...NO_RERUN, artifactDir: dir }, deps);
+    const held = await expectFiles(bucket, dir);
+    expect((await readArtifact(dir)).complete).toBe(false);
+    expect(held.sort()).toEqual(
+      [...(await keys(bucket, `bundles/${V2}/`)), `assets/forms/${pdfs.second}.pdf`].sort(),
+    );
+  });
+
+  it('an incremental artifact carries a changed geometry', async () => {
+    const { bucket, deps } = await setup();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const ctx = await context(bucket, T2);
+    await rewriteStageOutput(ctx, 's01-base', 'ZZ', {
+      geometry: (rows) =>
+        rows.map((row, i) => (i === 0 ? { ...row, label_point: [-79.25, 35.25] } : row)),
+    });
+    const dir = await artifactFolder();
+    await runBundle(ctx, { ...NO_RERUN, artifactDir: dir }, deps);
+    const held = await expectFiles(bucket, dir);
+    expect((await readArtifact(dir)).complete).toBe(false);
+    expect(held.sort()).toEqual(
+      [
+        ...(await keys(bucket, `bundles/${V2}/`)),
+        ...(await keys(bucket, 'bundles/20261126T160001Z-geometry/')),
+        // The unchanged file the new geometry manifest names in the earlier folder.
+        `bundles/${G1}/zip_centroids.ndjson.gz`,
+      ].sort(),
+    );
+  });
+
+  it('--artifact-all includes everything', async () => {
+    const { bucket, deps } = await setup();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const changed = await context(bucket, T2);
+    await rewriteStageOutput(changed, 's01-base', 'ZZ', {
+      geometry: (rows) =>
+        rows.map((row, i) => (i === 0 ? { ...row, label_point: [-79.25, 35.25] } : row)),
+    });
+    await runBundle(changed, NO_RERUN, deps);
+    const dir = await artifactFolder();
+    await runBundle(
+      await context(bucket, T3),
+      { ...NO_RERUN, artifactDir: dir, artifactAll: true },
+      deps,
+    );
+    const version = '20261126T160002Z-full';
+    const held = await expectFiles(bucket, dir);
+    expect((await readArtifact(dir)).complete).toBe(true);
+    expect(held.sort()).toEqual(
+      [
+        ...(await keys(bucket, `bundles/${version}/`)),
+        ...(await keys(bucket, 'bundles/20261126T160001Z-geometry/')),
+        `bundles/${G1}/zip_centroids.ndjson.gz`,
+        ...assetKeys(await manifestOf(bucket, version)),
+      ].sort(),
+    );
+  });
+
+  it('no artifact without the option, and none on a dry run, a geometry run or a stop', async () => {
+    const { bucket, deps } = await setup();
+    const dir = await artifactFolder();
+    await runBundle(await context(bucket, T1), { ...FULL, dryRun: true, artifactDir: dir }, deps);
+    await runBundle(
+      await context(bucket, T1),
+      { kind: 'geometry', dryRun: false, states: 'all', artifactDir: dir },
+      deps,
+    );
+    const { log, lines } = captureLogger();
+    const plain = await context(bucket, T2);
+    await runBundle({ ...plain, log }, { ...NO_RERUN, artifactDir: null }, deps);
+    expect(lines.map((line) => line.parsed.event)).not.toContain('bundle.artifact');
+    await bucket.delete([bucketKeys.loaderInfo()]);
+    expect(
+      await runBundle(await context(bucket, T3), { ...NO_RERUN, artifactDir: dir }, deps),
+    ).toMatchObject({ status: 'stopped', reason: 'loader_missing' });
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  it('a failure to write the artifact fails the run after the bundle is published', async () => {
+    const { bucket, deps } = await setup();
+    const dir = await artifactFolder();
+    // A file where the artifact's folder should be.
+    const blocked = join(dir, 'blocked');
+    await writeFile(blocked, '');
+    await expect(
+      runBundle(await context(bucket, T1), { ...NO_RERUN, artifactDir: blocked }, deps),
+    ).rejects.toThrow();
+    expect(BundlePointerSchema.parse(await json(bucket, 'bundles/index/full.json'))).toMatchObject({
+      version: V1,
+    });
   });
 });

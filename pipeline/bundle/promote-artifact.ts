@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { Transform } from 'node:stream';
 import type { TransformCallback } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -16,6 +16,7 @@ import {
   Hex64Schema,
   IsoInstantSchema,
 } from '@citizenrun/shared';
+import type { BundleManifest } from '@citizenrun/shared';
 import type { KindManifest } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { BucketMissingError, bucketKeys } from '../lib/bucket.ts';
@@ -140,6 +141,93 @@ export function requiredKindKeys(version: string, manifest: KindManifest): strin
   keys.add(resolveBundlePath(version, 'ATTRIBUTION.md'));
   keys.add(resolveBundlePath(version, 'manifest.json'));
   return [...keys].sort(byteOrder);
+}
+
+/**
+ * The bucket key of a path a bundle manifest gives relative to its own folder: an asset
+ * (`../../assets/photos/<sha256>.jpg`) or a file of an earlier geometry folder among them. Throws
+ * ArtifactPathError for a path that leaves the bucket.
+ */
+export function resolveManifestPath(manifestKey: string, relPath: string): string {
+  const key = posix.normalize(posix.join(posix.dirname(manifestKey), relPath));
+  if (
+    relPath.length === 0 ||
+    posix.isAbsolute(relPath) ||
+    key === '.' ||
+    key.split('/').some((segment) => segment === '..')
+  ) {
+    throw new ArtifactPathError(manifestKey.split('/')[1] ?? '');
+  }
+  return key;
+}
+
+/** A bundle manifest and the key it is stored at. */
+export type StoredManifest = { readonly manifestKey: string; readonly manifest: BundleManifest };
+
+function folderKeys({ manifestKey, manifest }: StoredManifest): string[] {
+  const keys = new Set(manifest.files.map((file) => resolveManifestPath(manifestKey, file.path)));
+  if (manifest.attribution_path !== null) {
+    keys.add(resolveManifestPath(manifestKey, manifest.attribution_path));
+  }
+  keys.delete(manifestKey);
+  return [...[...keys].sort(byteOrder), manifestKey];
+}
+
+/**
+ * Every bucket key a full or filings bundle needs, in three groups: the bundle's and the
+ * geometry's files and attribution file in byte order with the manifest last, and the assets the
+ * bundle's manifest lists.
+ */
+export function requiredKeys(
+  manifestKey: string,
+  manifest: BundleManifest,
+  geometry: StoredManifest | null,
+): { bundle: string[]; geometry: string[]; assets: string[] } {
+  return {
+    bundle: folderKeys({ manifestKey, manifest }),
+    geometry: geometry === null ? [] : folderKeys(geometry),
+    assets: [
+      ...new Set(manifest.assets.map((asset) => resolveManifestPath(manifestKey, asset.path))),
+    ].sort(byteOrder),
+  };
+}
+
+/** `bundles/<version>/manifest.json` with its manifest. */
+export function storedManifest(manifest: BundleManifest): StoredManifest {
+  return { manifestKey: bucketKeys.bundleFile(manifest.version, 'manifest.json'), manifest };
+}
+
+/**
+ * The keys of a full bundle's artifact (PIPE-bundle-writer step 13). Incremental against the
+ * previous published full manifest: the bundle folder, the geometry when its version differs, and
+ * the assets the previous manifest did not list. Complete with `all`, or with no previous manifest.
+ */
+export function fullArtifactKeys(opts: {
+  readonly manifest: BundleManifest;
+  readonly geometry: BundleManifest;
+  readonly previous: BundleManifest | null;
+  readonly all: boolean;
+}): { keys: string[]; complete: boolean } {
+  const { previous } = opts;
+  const bundle = storedManifest(opts.manifest);
+  const needed = requiredKeys(bundle.manifestKey, opts.manifest, storedManifest(opts.geometry));
+  if (opts.all || previous === null) {
+    return { keys: [...needed.bundle, ...needed.geometry, ...needed.assets], complete: true };
+  }
+  const before = new Set(requiredKeys(storedManifest(previous).manifestKey, previous, null).assets);
+  return {
+    keys: [
+      ...needed.bundle,
+      ...(previous.geometry_version === opts.manifest.geometry_version ? [] : needed.geometry),
+      ...needed.assets.filter((key) => !before.has(key)),
+    ],
+    complete: false,
+  };
+}
+
+/** The keys of a filings bundle's artifact: its folder's objects, always complete. */
+export function filingsArtifactKeys(manifest: BundleManifest): string[] {
+  return requiredKeys(storedManifest(manifest).manifestKey, manifest, null).bundle;
 }
 
 class Hashing extends Transform {
