@@ -231,6 +231,7 @@ describe("a person's page fixtures", () => {
         'personShareMenu',
         'personMessage',
         'personUnclaimed',
+        'personLoggedOut',
         'personClaimed',
         'personClaimedOffered',
         'personHelpError',

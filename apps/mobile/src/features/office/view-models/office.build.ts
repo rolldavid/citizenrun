@@ -18,6 +18,7 @@ import type {
   PublicDeclarationView,
 } from '@citizenrun/shared';
 
+import type { PublicPageChrome } from '@/features/nudges';
 import type { FeedOriginEvent } from '@/lib/navigation';
 import type { OfficeActions, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
@@ -37,6 +38,10 @@ export type OfficeBuildInput = {
   fieldReport: FieldReportState;
   /** The win part and the person row the viewer has open. */
   open?: OfficeOpenState;
+  /** The public footer of a web visitor with no session, else null; passed through. */
+  publicPage: PublicPageChrome | null;
+  /** True while the office is the page's placeholder: its declared runners are not known yet. */
+  userContentPending: boolean;
   /** The declared runners as useOfficeDeclarations answers them. */
   declaredRunners: {
     entries: readonly PublicDeclarationView[];
@@ -248,16 +253,21 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
     },
     issues: input.issues,
     signedIn,
+    publicPage: input.publicPage,
+    userContentPending: input.userContentPending,
     singleIssue:
       office.impactMode === 'single_issue'
         ? { issueId: office.impactIssueId, onSelect: callbacks.onSelectIssue }
         : null,
     candidates,
-    declaredRunners: {
-      entries: input.declaredRunners.entries.map(declaredRunnerEntry),
-      total: input.declaredRunners.total,
-      onShowAll: input.declaredRunners.onShowAll,
-    },
+    // The placeholder's declared runners (OFFICE_USER_CONTENT_KEYS) only complete its type.
+    declaredRunners: input.userContentPending
+      ? { entries: [], total: 0, onShowAll: null }
+      : {
+          entries: input.declaredRunners.entries.map(declaredRunnerEntry),
+          total: input.declaredRunners.total,
+          onShowAll: input.declaredRunners.onShowAll,
+        },
     officeholders: office.officeholders.map((holder) => ({
       holder,
       entry: personEntry(holder.person, signedIn, callbacks.onToggleFollowPerson),

@@ -1,14 +1,17 @@
-import type { OfficeDetail } from '@citizenrun/shared';
+import type { OfficeDetail, PublicPageData } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureDeclarationDetail } from '@/lib/view-models/__fixtures__/civic';
+import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
+import { linksFake } from '@/test/platform/links';
 import { queryClientFake } from '@/test/platform/query-client';
 import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -17,6 +20,7 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import {
   officeCandidates,
   officeDeclaredRunners,
+  officeSingleIssue,
   officePosts,
   officeReady,
 } from './office.fixtures';
@@ -24,6 +28,13 @@ import type { OfficeReadyData, OfficeViewModel } from './office.types';
 import { useOfficeViewModel } from './use-office-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+// The page's inlined data, as a test scripts it; the slug check is the screen's own.
+const page = vi.hoisted((): { answer: PublicPageData | null } => ({ answer: null }));
+vi.mock('@/lib/public-page-data', async (importOriginal) => ({
+  ...(await importOriginal<typeof PublicPageDataModule>()),
+  takePublicPageData: (route: string): PublicPageData | null =>
+    page.answer !== null && page.answer.route === route ? page.answer : null,
+}));
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 // The safety feature's index also exports its overlays. react-native-safe-area-context 5.11.1 and
 // react-native-svg 15.16.0 name their CommonJS builds as `main`, which load the phone files; the
@@ -84,6 +95,8 @@ beforeEach(() => {
 
 afterEach(() => {
   unsubscribe();
+  page.answer = null;
+  resetViewerPresenceForTests();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -582,5 +595,242 @@ describe('useOfficeViewModel', () => {
       expect(readyOf(visitor.result.current).shareMenu.open).toBe(true);
     });
     expect(readyOf(visitor.result.current).shareMenu.extraItems).toEqual([]);
+  });
+});
+
+/** The office as the page inlines it: every key but the two that hold user content. */
+function officePage(office: OfficeDetail, slug: string = office.slug): PublicPageData {
+  const { declaredRunners: _runners, declaredRunnersCount: _count, ...data } = office;
+  return { v: 1, route: 'office', params: { slug }, mode: 'placeholder', data };
+}
+
+/** Holds every read of E-OFF-01 for the page's slug until the returned function is called. */
+function holdDetail(): () => void {
+  const stubbed = globalThis.fetch;
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : String(input), 'http://api.test');
+    if (url.pathname === DETAIL_PATH) {
+      await gate;
+    }
+    return stubbed(input, init);
+  });
+  return release;
+}
+
+const HANG: StubReply = { kind: 'hang' };
+
+/** E-OFF-02, E-OFF-03 and E-OFF-10 for the fixture office, never answering. */
+const OTHER_READS_HANG: StubRoute[] = [
+  { method: 'GET', path: `/v1/offices/${OFFICE.id}/candidates`, reply: HANG },
+  { method: 'GET', path: `/v1/offices/${OFFICE.id}/posts`, reply: HANG },
+  { method: 'GET', path: `/v1/offices/${OFFICE.id}/declarations`, reply: HANG },
+];
+
+const RUNNERS = readyOf(officeDeclaredRunners).office.declaredRunners;
+
+function nextOf(href: string): string | null {
+  return new URL(href, 'http://app.test').searchParams.get('next');
+}
+
+function heroRemovals(): number {
+  return linksFake.calls.filter((call) => call.op === 'removePublicHero').length;
+}
+
+describe('useOfficeViewModel on a public page', () => {
+  it('renders ready from the page data before the API answers', async () => {
+    page.answer = officePage(OFFICE);
+    stub.use([ISSUES, detailRoute(HANG), ...OTHER_READS_HANG]);
+    const hook = mount();
+
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    const vm = hook.result.current;
+    expect(vm.status === 'ready' && vm.refreshing).toBe(true);
+    const data = readyOf(vm);
+    expect(data.userContentPending).toBe(true);
+    expect(data.declaredRunners).toEqual({ entries: [], total: 0, onShowAll: null });
+    expect(data.office.title).toBe(OFFICE.title);
+    // E-OFF-01 was asked and has not answered.
+    expect(requests('GET', DETAIL_PATH)).toHaveLength(1);
+  });
+
+  it('the fetched office replaces the placeholder', async () => {
+    page.answer = officePage(OFFICE);
+    const fetched: OfficeDetail = {
+      ...OFFICE,
+      declaredRunners: RUNNERS,
+      declaredRunnersCount: RUNNERS.length,
+    };
+    expect(RUNNERS).toHaveLength(2);
+    stub.use([ISSUES, detailRoute(json(200, fetched)), postsRoute([])]);
+    const release = holdDetail();
+    const hook = mount();
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(readyOf(hook.result.current).userContentPending).toBe(true);
+
+    release();
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).userContentPending).toBe(false);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.status === 'ready' && hook.result.current.refreshing).toBe(false);
+    });
+    expect(readyOf(hook.result.current).declaredRunners.total).toBe(2);
+    expect(readyOf(hook.result.current).declaredRunners.entries).toHaveLength(2);
+  });
+
+  it('an answer for another slug is ignored', async () => {
+    page.answer = officePage({ ...OFFICE, slug: 'a' }, 'a');
+    stub.use([ISSUES, detailRoute(HANG), ...OTHER_READS_HANG]);
+    const hook = mount();
+    expect(hook.seen[0]?.status).toBe('loading');
+    await waitFor(() => {
+      expect(requests('GET', '/v1/issues')).toHaveLength(1);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(hook.result.current.status).toBe('loading');
+  });
+
+  it('no answer loads as before', async () => {
+    stub.use([ISSUES, detailRoute(json(200, OFFICE))]);
+    const hook = mount();
+    expect(hook.seen[0]?.status).toBe('loading');
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(readyOf(hook.result.current).userContentPending).toBe(false);
+  });
+
+  it("the placeholder is used only for the page's key", async () => {
+    const single = readyOf(officeSingleIssue).office;
+    page.answer = officePage(single);
+    stub.use([ISSUES, detailRoute(HANG), ...OTHER_READS_HANG]);
+    const hook = mount();
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    const choice = readyOf(hook.result.current).singleIssue;
+    expect(choice).not.toBeNull();
+
+    act(() => {
+      choice?.onSelect('climate');
+    });
+
+    await waitFor(() => {
+      expect(
+        requests('GET', DETAIL_PATH).some((request) => request.query.issue === 'climate'),
+      ).toBe(true);
+    });
+    // The page key never answered, so the issue's key has nothing to keep on screen.
+    expect(hook.result.current.status).toBe('loading');
+  });
+
+  it('publicPage is set for a web visitor with no session', async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedOut');
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const hook = await loaded();
+    const publicPage = readyOf(hook.result.current).publicPage;
+    expect(publicPage).not.toBeNull();
+    expect(nextOf(publicPage?.signUpHref ?? '')).toBe(`/office/${SLUG}`);
+  });
+
+  it('publicPage is null when signed in', async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    setSessionPresence('present');
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).publicPage).toBeNull();
+  });
+
+  it('publicPage is null in the phone apps', async () => {
+    linksFake.appPromotionSupported = false;
+    setViewerPresence('signedOut');
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).publicPage).toBeNull();
+  });
+
+  it("publicPage is set while presence is 'unknown', null once it is 'signedIn'", async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('unknown');
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).publicPage).not.toBeNull();
+
+    act(() => {
+      setViewerPresence('signedIn');
+    });
+    expect(readyOf(hook.result.current).publicPage).toBeNull();
+  });
+
+  it('logged-out actions lead to sign-in', async () => {
+    setSessionPresence('absent');
+    setViewerPresence('signedOut');
+    linksFake.appPromotionSupported = true;
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const hook = await loaded();
+    const { actions } = readyOf(hook.result.current);
+
+    act(() => {
+      actions.onRun();
+    });
+    act(() => {
+      actions.onToggleFollow();
+    });
+    act(() => {
+      actions.onToggleBookmark();
+    });
+
+    expect(routerCalls).toHaveLength(3);
+    for (const call of routerCalls) {
+      expect(call.op).toBe('push');
+      expect(nextOf(call.path ?? '')).toBe(`/office/${SLUG}`);
+    }
+    expect(stub.requests.filter((request) => request.method !== 'GET')).toEqual([]);
+  });
+
+  it("a signed-in visitor's hero is removed once on the first ready render", async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    setSessionPresence('present');
+    page.answer = officePage(OFFICE);
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const release = holdDetail();
+    const hook = mount();
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(heroRemovals()).toBe(1);
+
+    hook.rerender();
+    release();
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).userContentPending).toBe(false);
+    });
+    expect(heroRemovals()).toBe(1);
+  });
+
+  it('no hero removal from the hook for a visitor with no session', async () => {
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedOut');
+    page.answer = officePage(OFFICE);
+    stub.use([ISSUES, detailRoute(HANG), ...OTHER_READS_HANG]);
+    const hook = mount();
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(readyOf(hook.result.current).publicPage).not.toBeNull();
+    expect(heroRemovals()).toBe(0);
   });
 });

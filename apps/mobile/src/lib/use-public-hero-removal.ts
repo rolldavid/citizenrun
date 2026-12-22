@@ -1,0 +1,26 @@
+import { useLayoutEffect, useRef } from 'react';
+
+import { links } from '@/platform/links';
+
+/**
+ * Removes the server's #os-hero in the layout effect of the first commit whose screen is 'ready', when the screen
+ * took the page's data and no public-page chrome will remove it (a signed-in visitor). Does nothing otherwise.
+ */
+export function usePublicHeroRemoval(input: {
+  tookPageData: boolean;
+  chromeShown: boolean;
+  ready: boolean;
+}): void {
+  const removed = useRef(false);
+  const due = input.tookPageData && !input.chromeShown && input.ready;
+  // A layout effect runs before the browser paints, in the same commit as the view's first 'ready'
+  // render (PM-links-handoff); a plain effect or an animation frame would let the app paint under
+  // the hero first.
+  useLayoutEffect(() => {
+    if (!due || removed.current) {
+      return;
+    }
+    removed.current = true;
+    links.removePublicHero();
+  }, [due]);
+}
