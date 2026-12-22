@@ -27,7 +27,7 @@ import type { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { GetBucketCorsCommand, PutBucketCorsCommand } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
-import { BRAND, mailHost } from '@citizenrun/shared';
+import { BRAND, goHost, mailHost, parseAndroidCertFingerprints } from '@citizenrun/shared';
 import type { BrandVariant } from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
 import { z } from 'zod';
@@ -186,8 +186,9 @@ export function parseBootstrapArgs(argv: readonly string[]): BootstrapArgs {
 // ---------------------------------------------------------------------------------------------
 // The owner inputs file (PC9-18).
 
-/** Every key of the inputs file, its owner input and whether this version writes it anywhere. */
-export const INPUT_KEYS = {
+type InputKeyRow = { readonly ownerInput: string; readonly setByThisVersion: boolean };
+
+const INPUT_KEY_ROWS = {
   RAILWAY_PROJECT_ID: { ownerInput: 'OI-railway', setByThisVersion: true },
   RAILWAY_WORKSPACE: { ownerInput: 'OI-railway', setByThisVersion: true },
   MAIL_HOST: { ownerInput: 'OI-domain', setByThisVersion: true },
@@ -210,12 +211,18 @@ export const INPUT_KEYS = {
   ANTHROPIC_SCREENING_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: true },
   RESEND_WEBHOOK_SECRET: { ownerInput: 'OI-resend-webhook', setByThisVersion: true },
   EXPO_ACCESS_TOKEN: { ownerInput: 'OI-expo-push', setByThisVersion: true },
-  ANDROID_CERT_FINGERPRINTS: { ownerInput: 'OI-play-fingerprint', setByThisVersion: false },
-  APP_STORE_URL: { ownerInput: 'OI-store-records', setByThisVersion: false },
-  PLAY_STORE_URL: { ownerInput: 'OI-store-records', setByThisVersion: false },
-} as const satisfies Record<string, { ownerInput: string; setByThisVersion: boolean }>;
+  ANDROID_CERT_FINGERPRINTS: { ownerInput: 'OI-play-fingerprint', setByThisVersion: true },
+  APP_STORE_URL: { ownerInput: 'OI-store-records', setByThisVersion: true },
+  PLAY_STORE_URL: { ownerInput: 'OI-store-records', setByThisVersion: true },
+} as const satisfies Record<string, InputKeyRow>;
 
-type InputKey = keyof typeof INPUT_KEYS;
+type InputKey = keyof typeof INPUT_KEY_ROWS;
+
+/**
+ * Every key of the inputs file, its owner input and whether this version writes it anywhere. The
+ * flag is read as a boolean, not a literal: a later key enters as false until its milestone.
+ */
+export const INPUT_KEYS: Readonly<Record<InputKey, InputKeyRow>> = INPUT_KEY_ROWS;
 
 function isInputKey(value: string): value is InputKey {
   return Object.hasOwn(INPUT_KEYS, value);
@@ -242,6 +249,34 @@ const oneLine = z
   .min(1)
   .max(4096)
   .refine((value) => !/[\r\n]/.test(value));
+
+/** An absolute `https:` URL on one line with no white space: a store listing (D-167). */
+const httpsUrl = z
+  .string()
+  .max(2048)
+  .refine((value) => {
+    if (/\s/.test(value) || !URL.canParse(value)) {
+      return false;
+    }
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.hostname !== '';
+  });
+
+/**
+ * The comma-separated SHA-256 fingerprints, normalised as the API reads them: each trimmed and
+ * upper-cased, joined with `,` (D-166). A malformed list is an issue on the key, never its value.
+ */
+const certFingerprints = z
+  .string()
+  .max(4096)
+  .transform((value, ctx) => {
+    const parsed = parseAndroidCertFingerprints(value);
+    if (parsed === null || parsed === 'malformed') {
+      ctx.addIssue({ code: 'custom', message: 'malformed' });
+      return z.NEVER;
+    }
+    return parsed.join(',');
+  });
 
 const REVIEW_PAIR_MESSAGE = 'REVIEW_SIGNIN_EMAILS and REVIEW_SIGNIN_CODE must be given together';
 const APPLE_SET_MESSAGE =
@@ -316,9 +351,9 @@ export const InputsFileSchema = z
       .string()
       .regex(/^[\x21-\x7E]{16,512}$/)
       .optional(),
-    ANDROID_CERT_FINGERPRINTS: oneLine.optional(),
-    APP_STORE_URL: oneLine.optional(),
-    PLAY_STORE_URL: oneLine.optional(),
+    ANDROID_CERT_FINGERPRINTS: certFingerprints.optional(),
+    APP_STORE_URL: httpsUrl.optional(),
+    PLAY_STORE_URL: httpsUrl.optional(),
   })
   .superRefine((inputs, ctx) => {
     if ((inputs.REVIEW_SIGNIN_EMAILS === undefined) !== (inputs.REVIEW_SIGNIN_CODE === undefined)) {
@@ -671,6 +706,31 @@ export const OWNER_VALUE_TARGETS = [
     from: 'value',
     sealed: true,
     ownerInputs: ['OI-anthropic-workspaces'],
+  },
+  {
+    // The link files and the go host (D-166); the web build reads the store pair by reference.
+    variable: 'ANDROID_CERT_FINGERPRINTS',
+    services: ['api'],
+    source: 'ANDROID_CERT_FINGERPRINTS',
+    from: 'value',
+    sealed: false,
+    ownerInputs: ['OI-play-fingerprint'],
+  },
+  {
+    variable: 'APP_STORE_URL',
+    services: ['api'],
+    source: 'APP_STORE_URL',
+    from: 'value',
+    sealed: false,
+    ownerInputs: ['OI-store-records'],
+  },
+  {
+    variable: 'PLAY_STORE_URL',
+    services: ['api'],
+    source: 'PLAY_STORE_URL',
+    from: 'value',
+    sealed: false,
+    ownerInputs: ['OI-store-records'],
   },
 ] as const satisfies readonly OwnerValueTarget[];
 
@@ -1736,10 +1796,14 @@ async function applyConfig(ctx: Ctx, out: StepPrinter): Promise<boolean> {
 
 const SERVICE_PORT = 8080; // D-130
 
-/** Each service with a custom domain and the brand variant key of its host (D-798, D-801, D-849). */
+/**
+ * Each custom domain: its service, the brand variant key its host derives from, and whether it is
+ * that host's open-in-app host `go.<host>` (D-167, D-798, D-801, D-849).
+ */
 const CUSTOM_DOMAINS = [
-  { service: 'api', hostKey: 'host' },
-  { service: 'admin', hostKey: 'adminHost' },
+  { service: 'api', hostKey: 'host', go: false },
+  { service: 'api', hostKey: 'host', go: true },
+  { service: 'admin', hostKey: 'adminHost', go: false },
 ] as const;
 
 /** One DNS record the owner enters at the DNS provider. */
@@ -1884,28 +1948,35 @@ export function dnsRecordsOf(text: string): DnsRecord[] | null {
 /** Adds each service's custom domain that `railway domain list` does not show (D-849). */
 async function addCustomDomains(ctx: Ctx, out: StepPrinter): Promise<void> {
   const env = ctx.args.env;
-  for (const { service, hostKey } of CUSTOM_DOMAINS) {
-    const host = ctx.variant[hostKey];
-    if (host === null) {
+  // Each service's list is read once: the api's holds both its host and its go host.
+  const lists = new Map<string, Set<string>>();
+  for (const { service, hostKey, go } of CUSTOM_DOMAINS) {
+    const base = ctx.variant[hostKey];
+    if (base === null) {
       out.line('fail', `brand.json: variants.${env}.${hostKey} is not set (OI-domain)`);
       return;
     }
+    const host = go ? goHost(env) : base;
     if (!ctx.args.dryRun) {
       // A dry run applied nothing, so the service may not exist yet: it reads no list.
-      const listed = await cli(
-        ctx,
-        'railway',
-        ['domain', 'list', '--service', service, '--environment', env, '--json'],
-        { mutating: false },
-      );
-      if (listed.code !== 0) {
-        out.line('fail', `domain list --service ${service}: exit ${String(listed.code)}`);
-        return;
-      }
-      const hosts = listedHosts(listed.stdout);
+      let hosts = lists.get(service) ?? null;
       if (hosts === null) {
-        out.line('fail', `domain list --service ${service}: unexpected output`);
-        return;
+        const listed = await cli(
+          ctx,
+          'railway',
+          ['domain', 'list', '--service', service, '--environment', env, '--json'],
+          { mutating: false },
+        );
+        if (listed.code !== 0) {
+          out.line('fail', `domain list --service ${service}: exit ${String(listed.code)}`);
+          return;
+        }
+        hosts = listedHosts(listed.stdout);
+        if (hosts === null) {
+          out.line('fail', `domain list --service ${service}: unexpected output`);
+          return;
+        }
+        lists.set(service, hosts);
       }
       if (hosts.has(normalHost(host))) {
         out.line('ok', `domain ${host} exists`);
