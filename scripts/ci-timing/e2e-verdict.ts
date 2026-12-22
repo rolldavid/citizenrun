@@ -1,8 +1,12 @@
 // The e2e job's verdict (D-1039 item 2, D-924): a run whose only failures are toHaveScreenshot
 // comparisons passes with a warning; any other failure, or no readable report, fails.
+// The journeys compare pictures softly, so a test that fails records every error it met: one
+// screenshot error per differing picture, then any behavioural error after them. A test is
+// forgiven only when every error of every failed attempt is a screenshot comparison.
 //   node scripts/ci-timing/e2e-verdict.ts --outcome <success|failure|...> --report <results.json>
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 
 export type E2eVerdict = {
   readonly verdict: 'pass' | 'screenshots-only' | 'fail';
@@ -25,13 +29,54 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-/** True for a toHaveScreenshot comparison error. */
-export function isScreenshotError(error: unknown): boolean {
-  const message = isLoose(error) ? text(error.message) : '';
-  return /toHaveScreenshot\(/.test(message);
+/**
+ * The first line of an error's message, without colour and without its `Error:` prefix. Only that
+ * line is the error's own: the rest is detail, a call log, a code snippet and a stack. A snippet
+ * of shot()'s earlier lines shows its toHaveScreenshot call too, so a locator timeout there would
+ * read as a screenshot error if the whole message were searched.
+ */
+export function headline(message: string): string {
+  const first = stripVTControlCharacters(message).trimStart().split(/\r?\n/, 1)[0] ?? '';
+  return first.replace(/^\w*Error: /, '').trimEnd();
 }
 
-type FailedTest = { readonly name: string; readonly screenshotOnly: boolean };
+/**
+ * The headlines of a screenshot comparison: the toHaveScreenshot matcher's own header (a picture
+ * that differs from its baseline, or never settles long enough to compare), and the error
+ * Playwright records for a picture that has no baseline yet.
+ */
+const SCREENSHOT_HEADLINES: readonly RegExp[] = [
+  /^expect\((?:page|locator)\)\.toHaveScreenshot\(expected\) failed$/,
+  /^A snapshot doesn't exist at .+\.(?:png|webp)(?:, writing actual)?\.$/,
+];
+
+/** True for a toHaveScreenshot comparison error, judged by its headline alone. */
+export function isScreenshotError(error: unknown): boolean {
+  const line = headline(isLoose(error) ? text(error.message) : '');
+  return SCREENSHOT_HEADLINES.some((pattern) => pattern.test(line));
+}
+
+type FailedTest = {
+  readonly name: string;
+  readonly screenshotOnly: boolean;
+  /** The first error that is not a screenshot comparison, or how the attempt ended. */
+  readonly cause: string;
+};
+
+/** What failed a test besides its screenshots, from every error of every failed attempt. */
+function behaviouralCause(failed: readonly Loose[]): string {
+  for (const result of failed) {
+    const other = records(result.errors).find((error) => !isScreenshotError(error));
+    if (other !== undefined) {
+      return headline(text(other.message)) || 'an error without a message';
+    }
+  }
+  const ended = failed.find((result) => result.status !== 'failed');
+  if (ended !== undefined) {
+    return `the attempt ended ${text(ended.status) || 'without a status'}`;
+  }
+  return failed.length === 0 ? 'an unexpected outcome' : 'a failed attempt without errors';
+}
 
 function failedTests(report: Loose): FailedTest[] {
   const found: FailedTest[] = [];
@@ -55,6 +100,7 @@ function failedTests(report: Loose): FailedTest[] {
         found.push({
           name: `${text(spec.file)} > ${text(spec.title)} [${text(test.projectName)}]`,
           screenshotOnly,
+          cause: screenshotOnly ? '' : behaviouralCause(failed),
         });
       }
     }
@@ -95,7 +141,7 @@ export function classify(outcome: string, report: unknown): E2eVerdict {
   const failed = failedTests(report);
   const behavioural = failed.filter((test) => !test.screenshotOnly);
   for (const test of behavioural) {
-    reasons.push(`behavioural failure: ${test.name}`);
+    reasons.push(`behavioural failure: ${test.name}: ${test.cause}`);
   }
   if (failed.length === 0 && reasons.length === 0) {
     reasons.push('the suite failed with no failed test in its report');
