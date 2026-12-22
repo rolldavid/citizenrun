@@ -1002,10 +1002,10 @@ describe('scoreOffice with the votes models', () => {
 
   it('scores an estimate office with the models', async () => {
     await eachZone(() => {
-      const table = scoreOffice(ESTIMATE_OFFICE, EASE_WEIGHTS, ESTIMATE_NOW);
+      const table = scoreOffice(ESTIMATE_OFFICE, LAUNCH_EASE_WEIGHTS, ESTIMATE_NOW);
       const scores = scoreOffice(
         { ...ESTIMATE_OFFICE, votesModels: LEAVES },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         ESTIMATE_NOW,
       );
       const expected = votesModelEstimate(LEAVES, 38_200, {});
@@ -1050,9 +1050,9 @@ describe('scoreOffice with the votes models', () => {
       votesModels: models,
     };
     await eachZone(() => {
-      const listed = scoreOffice({ ...office, state: STATE_A }, EASE_WEIGHTS, ESTIMATE_NOW);
+      const listed = scoreOffice({ ...office, state: STATE_A }, LAUNCH_EASE_WEIGHTS, ESTIMATE_NOW);
       expect([listed.votesToWin, listed.votesLow, listed.votesHigh]).toEqual([1980, 726, 2706]);
-      const unlisted = scoreOffice({ ...office, state: 'ZZ' }, EASE_WEIGHTS, ESTIMATE_NOW);
+      const unlisted = scoreOffice({ ...office, state: 'ZZ' }, LAUNCH_EASE_WEIGHTS, ESTIMATE_NOW);
       expect([unlisted.votesToWin, unlisted.votesLow, unlisted.votesHigh]).toEqual([
         660, 660, 2706,
       ]);
@@ -1064,10 +1064,10 @@ describe('scoreOffice with the votes models', () => {
       expect(
         scoreOffice(
           { ...fixtures.fixtureOfficeE3, votesModels: LEAVES },
-          EASE_WEIGHTS,
+          LAUNCH_EASE_WEIGHTS,
           fixtures.fixtureNowE3,
         ),
-      ).toEqual(scoreOffice(fixtures.fixtureOfficeE3, EASE_WEIGHTS, fixtures.fixtureNowE3));
+      ).toEqual(scoreOffice(fixtures.fixtureOfficeE3, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowE3));
     });
   });
 });
