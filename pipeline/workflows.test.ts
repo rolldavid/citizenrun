@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
@@ -51,7 +51,7 @@ const WorkflowSchema = z.looseObject({
       inputs: z.record(
         z.string(),
         z.looseObject({
-          type: z.string(),
+          type: z.string().optional(),
           default: z.union([z.string(), z.boolean()]),
           options: z.array(z.string()).optional(),
         }),
@@ -105,6 +105,10 @@ const PAY_DAILY = '29 7 * * *';
 /** The daily finance report deadlines and campaign links, before the nightly bundle (D-945). */
 const FINANCE_DAILY = '29 8 * * *';
 const READY = "vars.RAILWAY_STAGING_READY == 'true'";
+/** The pin every workflow of the repository uses for actions/upload-artifact. */
+const UPLOAD_ARTIFACT = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
+/** The job that copies a published bundle to production's bucket (PIPE-promote). */
+const PROMOTE = 'promote';
 
 function job(flow: Workflow, id: string) {
   const found = flow.jobs[id];
@@ -803,6 +807,7 @@ describe('pipeline-bundle.yml', () => {
       'pay-repair',
       'stages',
       'bundle',
+      PROMOTE,
       'freshness',
     ]);
     expect(job(bundle, 'offices')['timeout-minutes']).toBe(120);
@@ -935,6 +940,10 @@ describe('pipeline-bundle.yml', () => {
     const write = steps.findIndex(
       (step) => step.run?.includes('pnpm run pipeline bundle ') === true,
     );
+    expect(steps.slice(write + 1).map((step) => step.id ?? step.uses)).toEqual([
+      'artifact',
+      UPLOAD_ARTIFACT,
+    ]);
     expect(rules).toBeGreaterThan(-1);
     expect(write).toBeGreaterThan(rules);
     expect(steps[write]).toEqual({
@@ -943,9 +952,182 @@ describe('pipeline-bundle.yml', () => {
         STATES: "${{ needs.plan.outputs.states || inputs.states || 'all' }}",
         STAGES_RAN:
           "${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}",
+        PROMOTE_ALL: '${{ inputs.promote_all }}',
       },
-      run: 'pnpm run pipeline bundle --kind "$KIND" --state "$STATES" $STAGES_RAN',
+      run: [
+        'args=(--kind "$KIND" --state "$STATES" --artifact-dir "$RUNNER_TEMP/bundle-artifact")',
+        'if [ "$PROMOTE_ALL" = \'true\' ]; then args+=(--artifact-all); fi',
+        'pnpm run pipeline bundle "${args[@]}" $STAGES_RAN',
+        '',
+      ].join('\n'),
     });
+  });
+});
+
+/** The pin every workflow of the repository uses for actions/download-artifact. */
+const DOWNLOAD_ARTIFACT = 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333';
+
+/** Runs an `artifact` step's script in bash with the folder it reads; returns what it outputs. */
+function runArtifactStep(script: string, folder: string, promoteJson: string | null): string {
+  const dir = mkdtempSync(join(tmpdir(), 'artifact-step-'));
+  const output = join(dir, 'github-output.txt');
+  try {
+    mkdirSync(join(dir, folder));
+    if (promoteJson !== null) writeFileSync(join(dir, folder, 'promote.json'), promoteJson);
+    execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+      env: {
+        PATH: `${dirname(process.execPath)}:/usr/bin:/bin`,
+        RUNNER_TEMP: dir,
+        GITHUB_WORKSPACE: dir,
+        GITHUB_OUTPUT: output,
+      },
+    });
+    return existsSync(output) ? readFileSync(output, 'utf8') : '';
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The bundle job's write step with `pnpm` replaced by a stub that records its arguments. */
+function runBundleStep(promoteAll: string): string[] {
+  const dir = mkdtempSync(join(tmpdir(), 'bundle-step-'));
+  const calls = join(dir, 'calls.txt');
+  try {
+    writeFileSync(join(dir, 'pnpm'), '#!/usr/bin/env bash\nprintf "%s\\n" "$@" >> "$STUB_CALLS"\n');
+    chmodSync(join(dir, 'pnpm'), 0o755);
+    const script = runs(bundle, 'bundle').find((run) => run.includes('pipeline bundle ')) ?? '';
+    execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+      env: {
+        PATH: `${dir}:/usr/bin:/bin`,
+        RUNNER_TEMP: '/fixture',
+        KIND: 'full',
+        STATES: 'all',
+        STAGES_RAN: '--stages-ran 42',
+        PROMOTE_ALL: promoteAll,
+        STUB_CALLS: calls,
+      },
+    });
+    return readFileSync(calls, 'utf8').split('\n').slice(0, -1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+describe('the promotion of a published bundle (PIPE-promote)', () => {
+  const FULL_VERSION = '20270614T090700Z-full';
+  const filingsFlow = workflow('pipeline-filings.yml');
+  const cases = [
+    {
+      file: 'pipeline-bundle.yml',
+      flow: bundle,
+      publisher: 'bundle',
+      minutes: 120,
+      folder: 'bundle-artifact',
+      path: '${{ runner.temp }}/bundle-artifact',
+    },
+    {
+      file: 'pipeline-filings.yml',
+      flow: filingsFlow,
+      publisher: 'publish',
+      minutes: 30,
+      folder: 'filings-artifact',
+      path: 'filings-artifact',
+    },
+  ] as const;
+
+  for (const { file, flow, publisher, minutes, folder, path } of cases) {
+    it(`${file} has a promote job in production`, () => {
+      const promote = job(flow, PROMOTE);
+      expect(promote.needs).toEqual([publisher]);
+      expect(promote.environment).toBe('production');
+      expect(promote['runs-on']).toBe('ubuntu-24.04');
+      expect(promote['timeout-minutes']).toBe(minutes);
+      // The status function keeps the job from being skipped with a skipped job further up; the
+      // result keeps it from running after a publisher that did not succeed.
+      expect(promote.if).toBe(
+        `\${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && needs.${publisher}.result == 'success' && needs.${publisher}.outputs.version != '' }}`,
+      );
+      const download = promote.steps.find((step) => step.uses === DOWNLOAD_ARTIFACT);
+      expect(download?.['with']).toEqual({
+        name: `bundle-\${{ needs.${publisher}.outputs.version }}`,
+        path: '${{ runner.temp }}/promote',
+      });
+      expect(promote.steps.filter((step) => step.run !== undefined)).toEqual([
+        {
+          run: 'pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/promote"',
+          env: {
+            VERSION: `\${{ needs.${publisher}.outputs.version }}`,
+            DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+            DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+            DATA_REGION: '${{ vars.DATA_REGION }}',
+            DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+            DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+            PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+          },
+        },
+      ]);
+    });
+
+    it(`the ${publisher} job of ${file} uploads the artifact for a day, once production exists`, () => {
+      const entry = job(flow, publisher);
+      expect(entry.environment).toBe('staging');
+      expect(entry.if).toContain(READY);
+      expect(entry.if).not.toContain('RAILWAY_PRODUCTION_READY');
+      expect(entry['outputs']).toEqual({ version: '${{ steps.artifact.outputs.version }}' });
+      expect(entry.steps.at(-1)).toEqual({
+        if: "steps.artifact.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true'",
+        uses: UPLOAD_ARTIFACT,
+        with: {
+          name: 'bundle-${{ steps.artifact.outputs.version }}',
+          path,
+          'retention-days': 1,
+          'if-no-files-found': 'error',
+        },
+      });
+      const script = entry.steps.find((step) => step.id === 'artifact')?.run ?? '';
+      expect(runArtifactStep(script, folder, JSON.stringify({ version: FULL_VERSION }))).toBe(
+        `version=${FULL_VERSION}\n`,
+      );
+      expect(runArtifactStep(script, folder, null)).toBe('');
+    });
+
+    it(`the production condition of ${file} is on the promote job and the upload step only`, () => {
+      expect(text(file).split('RAILWAY_PRODUCTION_READY')).toHaveLength(3);
+    });
+
+    it(`no run step of ${file} interpolates an expression`, () => {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        for (const step of entry.steps) {
+          expect(step.run ?? '', `${file} ${id}`).not.toContain('${{');
+        }
+      }
+    });
+  }
+
+  it('the promote_all input is a boolean, off by default, and asks for the complete artifact', () => {
+    expect(bundle.on.workflow_dispatch.inputs.promote_all).toMatchObject({
+      type: 'boolean',
+      required: false,
+      default: false,
+    });
+    const base = [
+      ...['run', 'pipeline', 'bundle', '--kind', 'full', '--state', 'all'],
+      ...['--artifact-dir', '/fixture/bundle-artifact'],
+    ];
+    // A schedule gives an empty input.
+    for (const off of ['', 'false']) {
+      expect(runBundleStep(off)).toEqual([...base, '--stages-ran', '42']);
+    }
+    expect(runBundleStep('true')).toEqual([...base, '--artifact-all', '--stages-ran', '42']);
+  });
+
+  it('the filings publication alone writes the artifact', () => {
+    expect(runs(filingsFlow, 'publish')[0]).toBe(
+      'pnpm run pipeline filings publish --run "$PIPELINE_RUN_ID" --artifact-dir "$GITHUB_WORKSPACE/filings-artifact"',
+    );
+    for (const id of ['plan', 'filings', 'national']) {
+      expect(runs(filingsFlow, id).join('\n'), id).not.toContain('--artifact-dir');
+    }
   });
 });
 
@@ -971,10 +1153,11 @@ describe('every pipeline workflow', () => {
 });
 
 describe('both pipeline workflows', () => {
-  it('every job runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
+  it('every job runs on ubuntu-24.04, all but promote in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
     for (const [file, flow] of BOTH) {
       for (const [id, entry] of Object.entries(flow.jobs)) {
         expect(entry['runs-on'], `${file} ${id}`).toBe('ubuntu-24.04');
+        if (id === PROMOTE) continue;
         expect(entry.environment, `${file} ${id}`).toBe('staging');
         expect(entry.if, `${file} ${id}`).toContain(READY);
       }
@@ -1004,13 +1187,20 @@ describe('both pipeline workflows', () => {
           .filter((run) => (PG_CLIENT as readonly string[]).includes(run));
         expect(client.length === 0 || entry.services !== undefined, `${file} ${id}`).toBe(true);
         for (const step of steps) {
+          // The promotion artifact's steps have their own cases.
+          if (step.id === 'artifact' || /\/(up|down)load-artifact@/.test(step.uses ?? '')) {
+            expect(['bundle', PROMOTE], `${file} ${id}`).toContain(id);
+            continue;
+          }
           expect(step.uses, `${file} ${id}`).toBeUndefined();
           const run = step.run?.trim() ?? '';
           // Housekeeping's weekday step is the one other command: it keeps housekeeping on Mondays.
           const weekday =
             file === 'pipeline-base.yml' && id === 'housekeeping' && run === WEEKDAY_STEP;
           if (!(PG_CLIENT as readonly string[]).includes(run) && !weekday) {
-            expect(step.run, `${file} ${id}`).toMatch(/^pnpm /);
+            expect(step.run, `${file} ${id}`).toMatch(
+              id === 'bundle' ? /^(pnpm |args=)/ : /^pnpm /,
+            );
           }
         }
       }
@@ -1020,7 +1210,9 @@ describe('both pipeline workflows', () => {
   it('every job has the data bucket and the run id, and secrets only from the Environment', () => {
     for (const [file, flow] of BOTH) {
       for (const [id, entry] of Object.entries(flow.jobs)) {
-        expect(entry.env, `${file} ${id}`).toMatchObject({
+        const env =
+          id === PROMOTE ? { ...entry.env, ...entry.steps.find((s) => s.run)?.env } : entry.env;
+        expect(env, `${file} ${id}`).toMatchObject({
           DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
           DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
           DATA_REGION: '${{ vars.DATA_REGION }}',
@@ -1068,12 +1260,12 @@ describe('both pipeline workflows', () => {
     }
   });
 
-  it('no job uploads an artifact', () => {
+  it('no job uploads an artifact but the bundle job, and promote alone downloads it', () => {
     for (const [file, flow] of BOTH) {
-      expect(text(file), file).not.toContain('upload-artifact');
-      for (const entry of Object.values(flow.jobs)) {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        if (file === 'pipeline-bundle.yml' && (id === 'bundle' || id === PROMOTE)) continue;
         for (const step of entry.steps) {
-          expect(step.uses ?? '', file).not.toMatch(/artifact/);
+          expect(step.uses ?? '', `${file} ${id}`).not.toMatch(/artifact/);
         }
       }
     }
@@ -1164,8 +1356,6 @@ const COLLECT_CRON = '37 2 * * 0';
 const BODIES_CRON = '43 1 * * 6';
 /** The browser probe's job: a dispatch with `command: browser-probe` only. */
 const PROBE_IF = `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'browser-probe'`;
-/** The pin every workflow of the repository uses for actions/upload-artifact. */
-const UPLOAD_ARTIFACT = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
 
 type Job = Workflow['jobs'][string];
 
