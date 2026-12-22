@@ -1226,8 +1226,8 @@ describe('Dataverse catalog bucket cache and outage fallback', () => {
     expect((await loadMedslYear(first.ctx, 2022, 'ND')).status).toBe('ok');
 
     const second = scriptedRun(() => ({ kind: 'error', status: 504, reason: 'http_status' }));
-    // Share the bucket state written by the first run into a fresh RunContext.
-    const secondCtx = { ...second.ctx, bucket: first.bucket };
+    // Share the bucket state written by the first run into a fresh CI RunContext.
+    const secondCtx = { ...second.ctx, bucket: first.bucket, isCi: true };
     const reused = await loadMedslYear(secondCtx, 2022, 'ND');
     expect(reused.status).toBe('ok');
     expect(second.fetcher.requests).toEqual([]);

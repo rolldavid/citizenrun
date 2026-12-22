@@ -822,8 +822,8 @@ async function download(
 }
 
 const CATALOG_CACHE_KEY = bucketKeys.dataset('medsl-dataverse-catalog', 'latest', 'catalog.json');
-/** Reuse a stored Dataverse catalog across parallel state jobs for 24 hours before refreshing. */
-const CATALOG_TTL_MS = 24 * 60 * 60 * 1000;
+/** Reuse a stored Dataverse catalog across parallel CI state jobs for 6 hours before refreshing. */
+const CATALOG_TTL_MS = 6 * 60 * 60 * 1000;
 const CachedCatalogSchema = z.object({
   fetchedAt: z.string(),
   datasets: z.array(
@@ -892,6 +892,7 @@ function dataverseCatalog(ctx: RunContext): Promise<readonly DataverseDataset[]>
       const cachedAt = cached ? Date.parse(cached.fetchedAt) : Number.NaN;
       const age = ctx.now.getTime() - cachedAt;
       if (
+        ctx.isCi &&
         cached &&
         cached.datasets.length > 0 &&
         Number.isFinite(age) &&
