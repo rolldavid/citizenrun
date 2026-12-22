@@ -48,8 +48,12 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
-      # No term_start (O-D): members hold office from the date of their election (§ 17-12-8(b)),
-      # a day the local board fixes only after the recount period (§ 17-15-30).
+      # No term_start (O-D): members "hold office, respectively, from the date of their election until
+      # the next election of the committees" (§ 17-12-8(b)), the primary: the eighth Tuesday before
+      # the general election, or the Wednesday when that Tuesday is the day after Labor Day
+      # (§ 17-15-1), so no month and day or nth weekday states it; the certificates wait on the
+      # recount period (§ 17-15-30). The January meeting of an odd year (§ 17-12-9(a)) is the
+      # committees' organization, not the start of a member's term. Chapter 12 states no other day.
       term_start: null
       schedule: 'ri_party_committee'
       track_set: 'ri_party_committee'
@@ -62,6 +66,11 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
+      # Chapters 12 and 14 state no other qualification for a ward or town committee member: no age,
+      # and no incompatible office. § 17-12-12.1(d) (a ward member who moves out of the ward resigns)
+      # restates the residency row; § 17-14-2(b) bars a candidate already declared for "another elected
+      # public office" and § 17-14-2.1 an independent candidate, rules on a second candidacy rather
+      # than on who may be a committee member, so neither is written.
       eligibility:
         - kind: 'residency'
           value: 'a qualified elector of the ward or town'
