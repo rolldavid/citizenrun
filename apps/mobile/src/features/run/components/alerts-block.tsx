@@ -1,7 +1,11 @@
 import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
+import { NudgeSlot } from '@/features/nudges';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
+import { space } from '@/ui/tokens';
 
 import type { BlockProps } from './run-plan-parts';
 
@@ -15,22 +19,28 @@ export function showsAlerts(push: BlockProps['data']['push']): boolean {
   );
 }
 
+// Two row cards: the row gap between them, and none while there is no nudge.
+const ROWS: ViewStyle = { gap: space.x2 };
+
 /**
  * Block 4: deadline alerts. A phone that has not allowed them is asked here, after Run; one that
- * has blocked them is pointed to its settings. Where the device has no push, the row leads to the
- * email reminders.
+ * has blocked them is pointed to its settings. Where the device has no push, the nudge that
+ * follows Run leads the block and the row under it leads to the email reminders.
  */
 export function AlertsBlock({ data, t }: BlockProps): JSX.Element | null {
   const { push } = data;
   if (!push.supported) {
     return (
-      <ListRow
-        form="floating"
-        title={t('run:alerts.email')}
-        href="/settings/notifications"
-        trailing={{ kind: 'chevron' }}
-        testID="run.alerts-email"
-      />
+      <View style={ROWS}>
+        <NudgeSlot slot="after_run" eligible={true} />
+        <ListRow
+          form="floating"
+          title={t('run:alerts.email')}
+          href="/settings/notifications"
+          trailing={{ kind: 'chevron' }}
+          testID="run.alerts-email"
+        />
+      </View>
     );
   }
   switch (push.permission) {

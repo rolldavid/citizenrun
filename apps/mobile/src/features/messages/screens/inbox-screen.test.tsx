@@ -1,13 +1,17 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import { setViewerPresence } from '@/lib/viewer';
+import { resetNudgeVisitForTests } from '@/test/nudges';
+import { linksFake } from '@/test/platform/links';
+import { storage, storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
 import { radius } from '@/ui/tokens';
 
@@ -669,5 +673,119 @@ describe('InboxScreenView and RequestsScreenView', () => {
       screen.getByTestId('messages.inbox-screen').querySelectorAll('[role="progressbar"]'),
     ).toHaveLength(6);
     expect(rows()).toHaveLength(0);
+  });
+});
+
+describe('the inbox nudge', () => {
+  const NUDGE = 'nudge.messages_inbox';
+
+  /** Every nudge on the page and every part of one, by the ids they carry. */
+  function nudges(): Element[] {
+    return [...document.querySelectorAll('[data-testid^="nudge."]')];
+  }
+
+  /** True when `later` comes after `earlier` in the document. */
+  function follows(earlier: Element, later: Element): boolean {
+    return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  function firstRow(): HTMLElement {
+    const [row] = rows();
+    if (row === undefined) {
+      throw new Error('the list draws no row');
+    }
+    return row;
+  }
+
+  beforeEach(() => {
+    resetNudgeVisitForTests();
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    // The announcement bar was closed: nothing holds an inline nudge back.
+    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
+    setRoute('/messages');
+  });
+
+  afterEach(() => {
+    cleanup();
+    resetNudgeVisitForTests();
+    setViewerPresence('unknown');
+  });
+
+  it('the inbox nudge heads the list', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      resetNudgeVisitForTests();
+      draw('inboxReady', viewport);
+      const where = String(viewport[0]);
+      const nudge = screen.getByTestId(NUDGE);
+      expect(screen.getAllByTestId(NUDGE), where).toHaveLength(1);
+      // In the list's own header, over its first row; the tabs stay above the list.
+      const list = screen.getByTestId('messages.inbox');
+      expect(list.querySelector('[data-part="header"]')?.contains(nudge), where).toBe(true);
+      expect(follows(nudge, firstRow()), where).toBe(true);
+      expect(follows(screen.getByTestId('messages.tabs'), nudge), where).toBe(true);
+      // One sentence and two buttons, each named.
+      expect(within(nudge).getByText('Get replies the moment they arrive.'), where).toBeTruthy();
+      expect(within(nudge).getByRole('button', { name: 'Get the app' }), where).toBeTruthy();
+      expect(
+        within(nudge).getByRole('button', { name: 'Close' }).getAttribute('data-testid'),
+        where,
+      ).toBe('nudge.dismiss');
+    }
+  });
+
+  it('an empty inbox keeps the nudge above its empty state', () => {
+    draw('inboxEmpty');
+    expect(follows(screen.getByTestId(NUDGE), screen.getByText('No messages yet.'))).toBe(true);
+  });
+
+  it('loading is not eligible', () => {
+    for (const name of ['inboxLoading', 'inboxError', 'inboxOffline']) {
+      draw(name);
+      expect(nudges(), name).toEqual([]);
+    }
+  });
+
+  it('requests get no slot', () => {
+    setRoute('/messages/requests');
+    for (const name of ['requestsReady', 'requestsEmpty']) {
+      draw(name);
+      expect(nudges(), name).toEqual([]);
+    }
+    expect(screen.getByTestId('messages.requests')).toBeTruthy();
+  });
+
+  it('paused: banner first, then the nudge', () => {
+    draw('inboxPaused');
+    const banner = screen.getByTestId('messages.paused');
+    const nudge = screen.getByTestId(NUDGE);
+    expect(follows(banner, nudge)).toBe(true);
+    expect(follows(nudge, firstRow())).toBe(true);
+  });
+
+  it('the bar holds it', () => {
+    storageFake.reset();
+    draw('inboxReady');
+    expect(nudges()).toEqual([]);
+    expect(rows()).toHaveLength(5);
+  });
+
+  it('the picker holds no slot', () => {
+    draw('inboxPicker');
+    expect(screen.getAllByTestId(NUDGE)).toHaveLength(1);
+    expect(screen.getByTestId('messages.inbox').contains(screen.getByTestId(NUDGE))).toBe(true);
+  });
+
+  it('the dismiss button closes it', () => {
+    draw('inboxReady');
+    expect(storage.get('nudge:dismissed:messages_inbox')).toBeNull();
+    fireEvent.click(screen.getByTestId('nudge.dismiss'));
+    expect(nudges()).toEqual([]);
+    expect(storage.get('nudge:dismissed:messages_inbox')).not.toBeNull();
+    expect(storageFake.calls).toContainEqual({ op: 'set', key: 'nudge:dismissed:messages_inbox' });
+    // The rows keep their place under the tabs, and the next draw of the visit stays quiet.
+    expect(rows()).toHaveLength(5);
+    draw('inboxReady');
+    expect(nudges()).toEqual([]);
   });
 });
