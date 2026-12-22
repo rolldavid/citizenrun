@@ -302,6 +302,8 @@ describe('OwnProfileScreenView', () => {
       'ownProfilePostsEmpty',
       'ownProfileBioHeld',
       'ownProfileFollowers',
+      'ownProfileClaimed',
+      'ownProfileSupporters',
     ]);
   });
 
@@ -867,5 +869,110 @@ describe('OwnProfileScreen', () => {
     expect(headFake.title()).toMatch(/^Profile · .+$/);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fixture Person');
     expect(screen.getAllByTestId('profile.running-row')).toHaveLength(4);
+  });
+});
+
+describe('The claimed state and the people who offered to help', () => {
+  it('claimed: the tag and the public page link', () => {
+    draw(fixtures.ownProfileClaimed);
+    const header = screen.getByTestId('profile.header');
+    expect(within(header).getByRole('heading', { level: 1 }).textContent).toBe('Dana Okafor');
+    expect(within(header).getByText('Qualified')).toBeTruthy();
+    const link = screen.getByTestId('profile.claimed-link');
+    expect(link.getAttribute('role')).toBe('link');
+    expect(link.textContent).toBe('See your public page');
+    expect(link.getAttribute('href')).toBe('/c/dana-okafor');
+    // Directly under the header, over the tabs.
+    expect(before(header, link)).toBe(true);
+    expect(before(link, screen.getByRole('tablist'))).toBe(true);
+
+    // Until the person has answered there is no status to show; the way to the page stays.
+    draw(
+      withData(fixtures.ownProfileClaimed, {
+        claimed: { href: '/c/dana-okafor', currentStatus: null },
+      }),
+    );
+    expect(within(screen.getByTestId('profile.header')).queryByText('Qualified')).toBeNull();
+    expect(screen.getByTestId('profile.claimed-link')).toBeTruthy();
+    // A candidacy that ended is said in the same plain way.
+    draw(
+      withData(fixtures.ownProfileClaimed, {
+        claimed: { href: '/c/dana-okafor', currentStatus: 'withdrawn' },
+      }),
+    );
+    expect(within(screen.getByTestId('profile.header')).getByText('Withdrew')).toBeTruthy();
+
+    draw(fixtures.ownProfileRunning);
+    expect(screen.queryByTestId('profile.claimed-link')).toBeNull();
+  });
+
+  it('supporters: rows with message links', () => {
+    const vm = readyOf(fixtures.ownProfileSupporters);
+    const offers = vm.data.supporters ?? [];
+    expect(offers).toHaveLength(3);
+    draw(vm);
+    const section = screen.getByTestId('profile.supporters');
+    expect(
+      within(section).getByRole('heading', { level: 2, name: 'People who offered to help' }),
+    ).toBeTruthy();
+    expect(screen.getByTestId('profile.supporters-count').textContent).toBe('3');
+    // One row an offer, the newest first, each the way to the person who offered.
+    const rows = within(section).getAllByTestId('profile.supporter-row');
+    expect(rows).toHaveLength(3);
+    expect(rows.map((row) => row.getAttribute('href'))).toEqual(
+      offers.map((row) => row.profileHref),
+    );
+    // The one who owns a person is shown as that person; the others as their accounts.
+    const hrefs = offers.map((row) => row.profileHref);
+    expect(hrefs.filter((href) => /^\/c\/[a-z0-9-]+$/u.test(href))).toHaveLength(1);
+    expect(hrefs.filter((href) => /^\/u\/[a-z0-9_]+$/u.test(href))).toHaveLength(2);
+    for (const row of offers) {
+      const owned = row.offer.user.claimedPerson;
+      expect(row.profileHref).toBe(
+        owned === null ? '/u/' + row.offer.user.handle : '/c/' + owned.slug,
+      );
+    }
+    // A conversation that exists, and two new pairs.
+    const messages = within(section).getAllByTestId('profile.supporter-message');
+    expect(messages.map((each) => each.textContent)).toEqual(['Message', 'Message', 'Message']);
+    expect(offers.map((row) => row.offer.conversationId === null)).toEqual([false, true, true]);
+    expect(messages.map((each) => each.getAttribute('href'))).toEqual(
+      offers.map((row) =>
+        row.offer.conversationId === null
+          ? '/messages/to-' + row.offer.user.id
+          : '/messages/' + row.offer.conversationId,
+      ),
+    );
+    // It follows the runs of the tab.
+    const runs = screen.getAllByTestId('profile.running-row');
+    expect(before(runs[runs.length - 1] as HTMLElement, section)).toBe(true);
+
+    // Where messages are closed a row is still the way to the person, with no button.
+    draw(
+      withData(vm, {
+        supporters: offers.map((row) => ({ ...row, messageHref: null })),
+      }),
+    );
+    expect(screen.getAllByTestId('profile.supporter-row')).toHaveLength(3);
+    expect(screen.queryByTestId('profile.supporter-message')).toBeNull();
+  });
+
+  it('supporters follow the sentence of an empty Running tab', () => {
+    const vm = readyOf(fixtures.ownProfileSupporters);
+    draw(withData(fixtures.ownProfileRunningEmpty, { supporters: vm.data.supporters }));
+    const explore = screen.getByTestId('profile.empty-explore');
+    const section = screen.getByTestId('profile.supporters');
+    expect(before(explore, section)).toBe(true);
+    expect(within(section).getAllByTestId('profile.supporter-row')).toHaveLength(3);
+  });
+
+  it('no supporters section when there are none', () => {
+    draw(fixtures.ownProfileRunning);
+    expect(readyOf(fixtures.ownProfileRunning).data.supporters).toBeNull();
+    expect(screen.queryByTestId('profile.supporters')).toBeNull();
+    expect(screen.queryByText('People who offered to help')).toBeNull();
+    // The section belongs to the Running tab alone.
+    draw(withData(fixtures.ownProfileSupporters, { tab: 'posts' }));
+    expect(screen.queryByTestId('profile.supporters')).toBeNull();
   });
 });
