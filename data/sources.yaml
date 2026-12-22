@@ -44056,3 +44056,259 @@
   notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Maps the 53 single-county judicial districts by two-digit district code without reading address or contact columns.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-conservation-districts
+  kind: crawl_host
+  name: 'Kansas Department of Agriculture Conservation Districts Directory'
+  publisher: 'Kansas Department of Agriculture, Division of Conservation'
+  url: https://www.agriculture.ks.gov/divisions-programs/division-of-conservation/conservation-districts
+  terms_url: null
+  terms_read_on: null
+  basis: 'Manual owner-saved projection only. Official county conservation district supervisor roster under K.S.A. 2-1907; contact-free JSON projection retains only district name, supervisor name, and board role.'
+  licence_spdx: null
+  attribution: 'Kansas Department of Agriculture, Division of Conservation'
+  robots_checked_on: null
+  ci_status: unknown
+  state: KS
+  hosts: [www.agriculture.ks.gov]
+  notes: 'Manual only; never fetched by the pipeline. The local preparer strips staff, district managers, cities, addresses, phones, and emails before writing the contact-free JSON projection.'
+  mode: manual
+  mode_reason: challenge_honest_browser
+  mode_checked_on: 2026-12-22
+  owner_item: ks-conservation-districts
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-swcc-supervisors
+  kind: crawl_host
+  name: 'Georgia Soil and Water Conservation Commission Elected District Supervisors'
+  publisher: 'Georgia Soil and Water Conservation Commission'
+  url: https://gaswcc.georgia.gov/soil-water-conservation-districts/who-are-my-swcd-supervisors
+  terms_url: https://georgia.gov/privacy-and-security
+  terms_read_on: 2026-12-22
+  basis: 'Public roster of Georgia Soil and Water Conservation District supervisors published by the Georgia Soil and Water Conservation Commission under O.C.G.A. § 2-6-29; robots.txt allows public pages and the state privacy policy places no restriction on automated reading or public reuse.'
+  licence_spdx: null
+  attribution: 'Georgia Soil and Water Conservation Commission'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: GA
+  hosts: [gaswcc.georgia.gov]
+  robots_decisions:
+    - {
+        url: 'https://gaswcc.georgia.gov/soil-water-conservation-districts/who-are-my-swcd-supervisors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official table listing Soil and Water Conservation District supervisors across all 41 districts and 159 Georgia counties; retains only elected `(e)` non-vacant supervisors with zero contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-oda-swcd
+  kind: crawl_host
+  name: 'Oregon Department of Agriculture Soil and Water Conservation Districts Directory'
+  publisher: 'Oregon Department of Agriculture'
+  url: https://www.oregon.gov/oda/Documents/Publications/NaturalResources/SWCDDirectory.pdf
+  terms_url: https://www.oregon.gov/pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Official directory PDF published by the Oregon Department of Agriculture under ORS chapter 568; robots.txt allows /oda/ and the State of Oregon website terms place no restriction on automated reading or public reuse.'
+  licence_spdx: null
+  attribution: 'Oregon Department of Agriculture'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [www.oregon.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.oregon.gov/oda/Documents/Publications/NaturalResources/SWCDDirectory.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-PDF directory streamed in memory covering Oregon Soil and Water Conservation Districts; extracts elected Directors with zone/at-large seat labels and term expiration years, official district websites, and meeting schedules while discarding staff, associate directors, addresses, phones, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-sos-county-auditors
+  kind: crawl_host
+  name: 'North Dakota Secretary of State County Election Officials (County Auditors)'
+  publisher: 'North Dakota Secretary of State'
+  url: https://www.sos.nd.gov/elections/voter/current-officials/county-election-officials
+  terms_url: https://www.sos.nd.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of sitting North Dakota County Auditors published by the Secretary of State under N.D.C.C. § 11-10-02; robots.txt allows /elections/ and the site disclaimer and privacy policy place no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'North Dakota Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ND
+  hosts: [www.sos.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.nd.gov/elections/voter/current-officials/county-election-officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official table listing all 53 sitting North Dakota County Auditors in one HTTP request; phone, fax, email, and street address columns are ignored at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-tax-county-websites
+  kind: crawl_host
+  name: 'Idaho State Tax Commission County Assessor and Treasurer Websites Directory'
+  publisher: 'Idaho State Tax Commission'
+  url: https://tax.idaho.gov/contact-us/contact-property-tax/
+  terms_url: https://tax.idaho.gov/about-us/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county property tax directory published by the Idaho State Tax Commission; robots.txt allows all paths and the privacy policy places no restriction on automated reading or public reuse.'
+  licence_spdx: null
+  attribution: 'Idaho State Tax Commission'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [tax.idaho.gov]
+  robots_decisions:
+    - {
+        url: 'https://tax.idaho.gov/contact-us/contact-property-tax/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official table listing all 44 Idaho counties with validated county root websites and County Assessor and County Treasurer office pages; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-doe-school-websites
+  kind: crawl_host
+  name: 'Nevada Department of Education County School Districts Websites'
+  publisher: 'Nevada Department of Education'
+  url: https://doe.nv.gov/school-and-district-information
+  terms_url: https://doe.nv.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Nevada Department of Education directory of county school district websites; robots.txt allows all paths and the State of Nevada privacy policy confirms public access with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Nevada Department of Education'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NV
+  hosts: [doe.nv.gov]
+  robots_decisions:
+    - {
+        url: 'https://doe.nv.gov/school-and-district-information',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page Nevada Department of Education directory listing all 17 county school districts and their official root websites in one HTTP request; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-doe-school-websites
+  kind: crawl_host
+  name: 'South Dakota Department of Education Public School District Websites'
+  publisher: 'South Dakota Department of Education'
+  url: https://doe.sd.gov/ofm/edudir.aspx
+  terms_url: https://doe.sd.gov/Disclaimer.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Official South Dakota Educational Directory published by the Department of Education as a public service; robots.txt is absent (404, allowed) and the online disclaimer places no restriction on automated reading or public reuse.'
+  licence_spdx: null
+  attribution: 'South Dakota Department of Education'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SD
+  hosts: [doe.sd.gov]
+  robots_decisions:
+    - {
+        url: 'https://doe.sd.gov/ofm/edudir.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the current Superintendents and Administrators workbook on doe.sd.gov/ofm/edudir.aspx and streams it in memory to extract official websites for South Dakota public school districts while discarding mailing/physical addresses and staff columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-osde-school-websites
+  kind: crawl_host
+  name: 'Oklahoma State Department of Education Public School District Websites'
+  publisher: 'Oklahoma State Department of Education'
+  url: https://oklahoma.gov/education/resources/state-school-directory.html
+  terms_url: https://oklahoma.gov/about/privacy-policy.html
+  terms_read_on: 2026-12-22
+  basis: 'Official Oklahoma Public School District Directory published by the State Department of Education; robots.txt allows all paths and the Oklahoma state privacy policy places no restriction on automated reading or public reuse.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Department of Education'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OK
+  hosts: [oklahoma.gov]
+  robots_decisions:
+    - {
+        url: 'https://oklahoma.gov/education/resources/state-school-directory.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the latest FY OnlineDirectoryDistrictList workbook on oklahoma.gov and streams it in memory to extract district names, counties, and validated official district websites across Oklahoma public school districts while discarding addresses, phones, and faxes.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-ade-school-websites
+  kind: crawl_host
+  name: 'Arkansas Division of Elementary and Secondary Education School District Websites'
+  publisher: 'Arkansas Division of Elementary and Secondary Education'
+  url: https://adedata.arkansas.gov/SPD/Home/ExceliseDistricts?sortDescending=False&sortField=DirectoryName
+  terms_url: https://portal.arkansas.gov/acceptable-use/
+  terms_read_on: 2026-12-22
+  basis: 'Official school district directory export published by the Arkansas Division of Elementary and Secondary Education; robots.txt allows all paths and the state acceptable-use and privacy policies place no restriction on automated reading or public reuse.'
+  licence_spdx: null
+  attribution: 'Arkansas Division of Elementary and Secondary Education'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AR
+  hosts: [adedata.arkansas.gov]
+  robots_decisions:
+    - {
+        url: 'https://adedata.arkansas.gov/SPD/Home/ExceliseDistricts?sortDescending=False&sortField=DirectoryName',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Streams the Arkansas ADE district Excel workbook in memory to extract deduplicated official websites for Arkansas public school districts while strictly discarding staff names, emails, phone numbers, and fax numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-sbe-county-boe-websites
+  kind: crawl_host
+  name: 'North Carolina State Board of Elections County Board of Elections Websites'
+  publisher: 'North Carolina State Board of Elections'
+  url: https://vt.ncsbe.gov/BOEInfo/PrintableVersion/
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-22
+  basis: 'Official County Board of Elections directory published by the North Carolina State Board of Elections; robots.txt is absent (404, allowed) and the State of North Carolina grants permission to copy and distribute public documents for non-commercial use with attribution.'
+  licence_spdx: null
+  attribution: 'North Carolina State Board of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NC
+  hosts: [vt.ncsbe.gov]
+  robots_decisions:
+    - {
+        url: 'https://vt.ncsbe.gov/BOEInfo/PrintableVersion/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page printable directory streamed in memory covering all 100 North Carolina County Boards of Elections; retains only county names and validated Board of Elections website URLs while discarding all addresses, phones, faxes, emails, and staff names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

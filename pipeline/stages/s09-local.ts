@@ -584,6 +584,45 @@ import { manhattanSeats } from './local/ny-manhattan.ts';
 import { savedSpokane, spokane } from '../sources/state-local-rosters/wa-spokane.ts';
 import { spokaneSeats } from './local/wa-spokane.ts';
 import {
+  ksConservation,
+  savedKsConservation,
+} from '../sources/state-local-rosters/ks-conservation.ts';
+import { ksConservationSeats } from './local/ks-conservation.ts';
+import {
+  GA_SWCC_SUPERVISORS,
+  readGaSwccSupervisors,
+} from '../sources/state-local-rosters/ga-swcc.ts';
+import { OR_ODA_SWCD, readOrOdaSwcd } from '../sources/state-local-rosters/or-swcd.ts';
+import {
+  ND_COUNTY_AUDITORS,
+  ndCountyAuditorTitle,
+  readNdCountyAuditors,
+} from '../sources/state-local-rosters/nd-auditors.ts';
+import {
+  ID_COUNTY_WEBSITES,
+  readIdCountyWebsites,
+} from '../sources/state-local-rosters/id-websites.ts';
+import {
+  NV_SCHOOL_WEBSITES,
+  readNvSchoolWebsites,
+} from '../sources/state-local-rosters/nv-school-websites.ts';
+import {
+  SD_SCHOOL_WEBSITES,
+  readSdSchoolWebsites,
+} from '../sources/state-local-rosters/sd-school-websites.ts';
+import {
+  OK_SCHOOL_WEBSITES,
+  readOkSchoolWebsites,
+} from '../sources/state-local-rosters/ok-school-websites.ts';
+import {
+  AR_SCHOOL_WEBSITES,
+  readArSchoolWebsites,
+} from '../sources/state-local-rosters/ar-school-websites.ts';
+import {
+  NC_BOE_WEBSITES,
+  readNcBoeWebsites,
+} from '../sources/state-local-rosters/nc-boe-websites.ts';
+import {
   waElectedSources,
   waElectedSource,
   waElectedPeriod,
@@ -2159,6 +2198,7 @@ const exactTitles = new Map<
   [KS_COUNTY_CLERKS.key, kansasCountyClerkTitle],
   [OR_BLUEBOOK_COUNTIES.key, oregonBlueBookTitle],
   [ND_COURTS_OFFICERS.key, northDakotaCourtOfficerTitle],
+  [ND_COUNTY_AUDITORS.key, ndCountyAuditorTitle],
   [VT_CLERKS_TREASURERS.key, vtClerkTreasurerTitle],
   [CA_COUNTY_ELECTIONS.key, caCountyClerkTitle],
   [MO_DPS_SHERIFFS.key, moDpsSheriffTitle],
@@ -2351,7 +2391,8 @@ export function placeDirectoryRows(input: {
     (row) =>
       row.directory.startsWith('nd-') &&
       row.directory !== ND_CITY_WEBSITES.key &&
-      row.directory !== ND_COURTS_OFFICERS.key,
+      row.directory !== ND_COURTS_OFFICERS.key &&
+      row.directory !== ND_COUNTY_AUDITORS.key,
   )
     ? ndSeats(input)
     : null;
@@ -2392,10 +2433,14 @@ export function placeDirectoryRows(input: {
   const singleCounty = input.rows.some((row) => singleCountySource(row.directory))
     ? singleCountySeats(input)
     : null;
-  const arkansas = input.rows.some((row) => row.directory.startsWith('ar-'))
+  const arkansas = input.rows.some(
+    (row) => row.directory.startsWith('ar-') && row.directory !== AR_SCHOOL_WEBSITES.key,
+  )
     ? arkansasSeats(input)
     : null;
-  const oklahoma = input.rows.some((row) => row.directory.startsWith('ok-'))
+  const oklahoma = input.rows.some(
+    (row) => row.directory.startsWith('ok-') && row.directory !== OK_SCHOOL_WEBSITES.key,
+  )
     ? oklahomaSeats(input)
     : null;
   const sussex = input.rows.some((row) => row.directory === SUSSEX_COMMITTEE.key)
@@ -2480,7 +2525,8 @@ export function placeDirectoryRows(input: {
         (row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key) ||
         (row.directory.startsWith('nd-') &&
           row.directory !== ND_CITY_WEBSITES.key &&
-          row.directory !== ND_COURTS_OFFICERS.key) ||
+          row.directory !== ND_COURTS_OFFICERS.key &&
+          row.directory !== ND_COUNTY_AUDITORS.key) ||
         (row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key)) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
@@ -2558,7 +2604,8 @@ export function placeDirectoryRows(input: {
         (row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key) ||
         (row.directory.startsWith('nd-') &&
           row.directory !== ND_CITY_WEBSITES.key &&
-          row.directory !== ND_COURTS_OFFICERS.key) ||
+          row.directory !== ND_COURTS_OFFICERS.key &&
+          row.directory !== ND_COUNTY_AUDITORS.key) ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
         oregonCommittee(row.directory) ||
@@ -2567,8 +2614,8 @@ export function placeDirectoryRows(input: {
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
         (row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key) ||
-        row.directory.startsWith('ar-') ||
-        row.directory.startsWith('ok-') ||
+        (row.directory.startsWith('ar-') && row.directory !== AR_SCHOOL_WEBSITES.key) ||
+        (row.directory.startsWith('ok-') && row.directory !== OK_SCHOOL_WEBSITES.key) ||
         row.directory === rockIsland.key ||
         isIllinoisTownship(row.directory) ||
         wiTownBook(row.directory) ||
@@ -3990,6 +4037,28 @@ async function runRosters(
       add('spokane_pco_', { read: report.rows.length, placed: saved.length });
       appendAll(holdings, saved);
       record(spokane.key, { read_on: report.captured_at.slice(0, 10) }, spokane.url, '2026');
+    }
+  }
+  if (state === 'KS') {
+    const report = await savedKsConservation(ctx);
+    if (report) {
+      const saved = ksConservationSeats({
+        report,
+        refs: input.refs,
+        records: titles,
+        duplicates: duplicateKeys,
+        units,
+        today: ctx.today,
+        now: ctx.now,
+      });
+      add('ks_conservation_', { read: report.rows.length, placed: saved.length });
+      appendAll(holdings, saved);
+      record(
+        ksConservation.key,
+        { read_on: report.captured_at.slice(0, 10) },
+        ksConservation.url,
+        report.captured_at.slice(0, 4),
+      );
     }
   }
   const facts: Fact[] = [];
@@ -5507,6 +5576,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [GA_TAX.key, readGaTax],
     [GA_FULTON_COMMISSION.key, readFultonCommission],
     [GA_APPELLATE_JUDGES.key, readGaAppellateJudges],
+    [GA_SWCC_SUPERVISORS.key, readGaSwccSupervisors],
   ],
   FL: [
     [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
@@ -5520,6 +5590,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
     [ID_SOS_CLERKS.key, readIdCountyClerks],
+    [ID_COUNTY_WEBSITES.key, readIdCountyWebsites],
     [NEZ_PERCE_COMMITTEE.key, readNezPerceCommittee],
     [BINGHAM_COMMITTEE.key, readBinghamCommittee],
     [ID_TRIAL_JUDGES.key, readIdTrialJudges],
@@ -5571,10 +5642,12 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [ND_CITY_WEBSITES.key, (ctx) => readNorthDakotaCityWebsites(ctx)],
     [ND_COURTS_OFFICERS.key, (ctx) => readNorthDakotaCourtOfficers(ctx)],
     [ND_JUDGES.key, readNdJudges],
+    [ND_COUNTY_AUDITORS.key, (ctx) => readNdCountyAuditors(ctx)],
   ],
   NC: [
     [NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)],
     [NC_COUNTY_WEBSITES.key, (ctx) => readNorthCarolinaCountyWebsites(ctx)],
+    [NC_BOE_WEBSITES.key, (ctx) => readNcBoeWebsites(ctx)],
   ],
   NE: [[NE_DOR_ASSESSORS.key, readNeDorAssessors]],
   NM: [
@@ -5584,6 +5657,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   NV: [
     [NV_CLARK_COMMISSION.key, readClarkCommission],
     [NV_LAS_VEGAS_COUNCIL.key, readLasVegasCouncil],
+    [NV_SCHOOL_WEBSITES.key, (ctx) => readNvSchoolWebsites(ctx)],
   ],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -5609,11 +5683,13 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [AR_CIRCUITS.key, readCircuitJudges],
     [AR_APPELLATE_JUDGES.key, readArAppellateJudges],
     ...arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
+    [AR_SCHOOL_WEBSITES.key, (ctx) => readArSchoolWebsites(ctx)],
   ],
   OK: [
     ...okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
     [OK_DAC_ATTORNEYS.key, readOkDacAttorneys],
     [OK_TULSA_COUNCIL.key, readTulsaCouncil],
+    [OK_SCHOOL_WEBSITES.key, (ctx) => readOkSchoolWebsites(ctx)],
   ],
   OH: [
     [OH_COURTS.key, readOhCourts],
@@ -5637,6 +5713,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OR_BLUEBOOK_CITIES.key, (ctx) => readOrBlueBookCities(ctx)],
     [OR_MULTNOMAH_COMMISSION.key, readMultnomahCommission],
     [OR_JUDGES.key, readOrJudges],
+    [OR_ODA_SWCD.key, (ctx) => readOrOdaSwcd(ctx)],
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],
@@ -5689,6 +5766,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SD_MANUAL.key, readSouthDakotaManual],
     [SD_JUDGES.key, readSdJudges],
     [SD_SUPREME_COURT.key, readSdSupremeCourt],
+    [SD_SCHOOL_WEBSITES.key, (ctx) => readSdSchoolWebsites(ctx)],
   ],
   TN: [
     [TN_COMPTROLLER.key, readTennesseeComptroller],
