@@ -41331,3 +41331,163 @@
   notes: 'Verified 2026-12-22: robots.txt on www.denvergov.org answered 200 and allows the Denver City Council directory path. Reads only card name, seat, and member link slug; zero contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-denton-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Denton County GOP'
+  publisher: 'Denton County Republican Party'
+  url: https://dentongop.org/our-party/precinct-chairs/
+  terms_url: https://dentongop.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; privacy policy states no reading or reuse restriction. Reads only precinct number and sitting chair name; omits City, ZIP, vacancies, and pending applications.'
+  licence_spdx: null
+  attribution: 'Denton County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [dentongop.org]
+  robots_decisions:
+    - {
+        url: 'https://dentongop.org/our-party/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with User-agent * Disallow empty (Crawl-delay 10; fetched at most once weekly). Reads only Precinct Number and Precinct Chair columns from TablePress table; drops City and ZIP at parse and skips Vacant and Application In rows.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-mclennan-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs – McLennan County Republican Party'
+  publisher: 'McLennan County Republican Party'
+  url: https://mclennanrepublicans.org/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use found in the 2026-12-22 review (/terms-of-use/ returned 404). Reads only precinct number and sitting chair name.'
+  licence_spdx: null
+  attribution: 'McLennan County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [mclennanrepublicans.org]
+  robots_decisions:
+    - {
+        url: 'https://mclennanrepublicans.org/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /wp-admin/ and search paths. Reads only precinct numbers and sitting chair names; skips duplicates and any non-incumbent markers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-bastrop-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs | Bastrop County Republican Party'
+  publisher: 'Bastrop County Republican Party'
+  url: https://www.bastropctygop.com/about/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use found in the 2026-12-22 review (/terms/ returned 404; commenting policy applies only to social-media comments). Reads only precinct number and sitting chair name; skips Vacant cards and contact links.'
+  licence_spdx: null
+  attribution: 'Bastrop County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.bastropctygop.com]
+  robots_decisions:
+    - {
+        url: 'https://www.bastropctygop.com/about/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow / and Disallow /admin and /rsvp. Reads only precinct code and chair name from semantic precinct cards; skips Vacant cards and never retains contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-comal-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs | Comal Democratic Party'
+  publisher: 'Comal County Democratic Party'
+  url: https://www.comaldemocrats.org/precinct-chairs
+  terms_url: https://www.comaldemocrats.org/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use found in the 2026-12-22 review (/terms-of-use returned 404); privacy policy states no reading or reuse restriction. Reads only precinct number and sitting chair name; skips Vacant, Captain, Adopted, duplicate-person rows, and all email addresses.'
+  licence_spdx: null
+  attribution: 'Comal County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.comaldemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.comaldemocrats.org/precinct-chairs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow / and no restriction on /precinct-chairs or /_files/ugd/*.pdf. Resolves the current chair PDF from the landing page, ignores the email column by x-coordinate, and omits Captains, Vacancies, Adopted precincts, and multi-precinct duplicate names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-boe-central-committees-batch2
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Central Committee Reports (Adams, Brown, Jefferson, Lawrence, Marion, Summit)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/lawrence/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public government records of sitting county central committee members (Ohio R.C. § 3517.03) published by Ohio county boards of elections on lookup.boe.ohio.gov. No terms of use page found in the 2026-12-22 review. Reads only precinct, party, member name, and term dates; drops all contact fields at parse.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/adams/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/brown/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/lawrence/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/marion/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Each county board publishes live current Central Committee Members (category 21) with exact 2020 Census TIGER VTD NAME20 matches in all-actual VTD counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
