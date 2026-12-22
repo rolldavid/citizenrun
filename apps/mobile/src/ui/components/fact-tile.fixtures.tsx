@@ -1,6 +1,7 @@
 import type { ColorToken } from '@/ui/tokens';
 
 import type { FactTileProps } from './fact-tile';
+import { STATES as PROOFS } from './field-proof-sheet.fixtures';
 import type { InteractionPreviewState } from './pressable';
 
 export const STATES = {
@@ -89,6 +90,59 @@ export const STATES = {
     value: { text: 'Property assessments, appeals and the county roll', about: false },
     valueRole: 'heading',
     line: 'From the county charter, section 12, as amended in 2019',
+  },
+  // The most the law allows, when the pay itself is not known: the small words, then the figure.
+  upTo: {
+    label: 'Pays',
+    icon: 'coins',
+    value: { text: '$12,000', about: false },
+    valueRole: 'numeral',
+    line: 'A year, the most the law allows',
+    form: 'wash',
+    qualifier: 'upTo',
+  },
+  // A value that was worked out: one caption says from what, and the tile opens its footing.
+  derived: {
+    label: 'Holder since',
+    icon: 'calendar',
+    value: { text: '2025', about: false },
+    valueRole: 'heading',
+    line: null,
+    mark: { kind: 'derived', text: 'From the 2024 result.' },
+    proof: PROOFS.derived.proof,
+    testID: 'gallery.fact-tile-derived',
+  },
+  // Sources that differ: the tile keeps the value it was sent, and the caption says they differ.
+  disputed: {
+    label: 'Pays',
+    icon: 'coins',
+    value: { text: '$52,900 a year', about: false },
+    valueRole: 'heading',
+    line: 'From the 2026 county budget',
+    mark: { kind: 'disputed', text: 'Sources differ.' },
+    proof: PROOFS.disputed.proof,
+    testID: 'gallery.fact-tile-disputed',
+  },
+  // A value past its freshness target keeps its place and its color, and says when it was checked.
+  stale: {
+    label: 'Hours',
+    icon: 'clock',
+    value: { text: '20 a week', about: false },
+    valueRole: 'heading',
+    line: null,
+    mark: { kind: 'stale', text: 'Last checked Mon, Mar 2.' },
+    proof: PROOFS.stale.proof,
+    testID: 'gallery.fact-tile-stale',
+  },
+  // A sourced value: the whole tile opens its footing, and nothing on it says so.
+  withProof: {
+    label: 'Pays',
+    icon: 'coins',
+    value: { text: '$52,900 a year', about: false },
+    valueRole: 'heading',
+    line: 'From the 2026 county budget',
+    proof: PROOFS.single.proof,
+    testID: 'gallery.fact-tile-with-proof',
   },
 } as const satisfies Readonly<Record<string, FactTileProps>>;
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -11,6 +12,8 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space, textScale } from '@/ui/tokens';
 
 import { WordSpace } from './fact-row';
+import { FieldProofSheet } from './field-proof-sheet';
+import type { FieldProofProps } from './field-proof-sheet';
 import { GradientFill } from './gradient-fill';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
@@ -32,9 +35,25 @@ export type FactTileProps = {
   form?: 'plain' | 'wide' | 'wash' | 'split';
   /** 'split' only: the count and its words ("12", "days left"), beside the date the tile states. */
   daysLeft?: { count: string; words: string } | null;
+  /**
+   * 'about' reads as an estimate does. 'upTo' says "up to" before a figure that is the most the law
+   * allows, on the figure's baseline and never as a tag.
+   */
+  qualifier?: 'about' | 'upTo' | null;
+  /**
+   * One caption under the value, in the line's place: how the value was worked out, that its
+   * sources differ, or when it was last checked (D-945).
+   */
+  mark?: { kind: 'derived' | 'disputed' | 'stale'; text: string } | null;
+  /**
+   * The value's footing (D-943 item 5): the whole tile is then one target. With `onPress` the tile
+   * calls it, and the screen opens the one C-FieldProofSheet it holds; without, the tile opens a
+   * sheet of its own.
+   */
+  proof?: FieldProofProps | null;
   /** Opens the value's source: the whole tile is then one target. */
   onPress?: () => void;
-  /** Required with `onPress`. */
+  /** Required with `onPress` or `proof`. */
   testID?: string;
 };
 
@@ -60,6 +79,8 @@ const LABEL: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: spac
 const LABEL_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
 const VALUE: ViewStyle = { marginTop: space.x1, alignItems: 'flex-start' };
 const LINE: ViewStyle = { marginTop: space.x1 };
+// A tile that opens something is a target of the smallest size at least.
+const TARGET: ViewStyle = { minHeight: size.target };
 const SPLIT: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const SPLIT_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const DAYS: ViewStyle = {
@@ -97,8 +118,12 @@ export function DaysLeftBlock({ count, words }: { count: string; words: string }
  * C-FactTile: one fact as a tile: term, pay, seats up. A label in capitals with its icon, the value
  * and one line with its date or reason. The tile itself says "about" before an estimate, at full
  * contrast, and draws the unknown tag where the value is not known; it never fades a value and
- * never leaves a dash. Two stand in a row inside `FactTiles`; at large text they stack. With
- * `onPress` the tile is one target that opens the value's source.
+ * never leaves a dash. "Up to" stands before a legal maximum as a small word on the figure's
+ * baseline. Under a value that is worked out, disputed or past its freshness target one caption
+ * says so, in the line's place; a disputed tile keeps its value. Two stand in a row inside
+ * `FactTiles`; at large text they stack. With `onPress` or a `proof` the tile is one target that
+ * opens the value's footing: it gives under a finger as every pressable surface does, and draws no
+ * chevron, no icon and no underline to say so.
  */
 export function FactTile({
   label,
@@ -108,13 +133,18 @@ export function FactTile({
   line,
   form = 'plain',
   daysLeft = null,
+  qualifier = null,
+  mark = null,
+  proof = null,
   onPress,
   testID,
 }: FactTileProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const { t } = useTranslation('common');
-  if (__DEV__ && onPress !== undefined && testID === undefined) {
+  const [proofOpen, setProofOpen] = useState(false);
+  const pressable = onPress !== undefined || proof !== null;
+  if (__DEV__ && pressable && testID === undefined) {
     throw new Error('A pressable fact tile needs a testID.');
   }
   if (__DEV__ && form === 'split' && line === null) {
@@ -123,10 +153,21 @@ export function FactTile({
   const stacked = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
   const wash = form === 'wash';
   const whole = stacked || form === 'wide' || form === 'split';
+  const upTo = qualifier === 'upTo';
+  const about = value.about || qualifier === 'about';
   const drawn =
-    value.text === null ? null : value.about ? t('aboutValue', { value: value.text }) : value.text;
+    value.text === null
+      ? null
+      : upTo
+        ? t('qualifier.upToValue', { value: value.text })
+        : about
+          ? t('aboutValue', { value: value.text })
+          : value.text;
+  // The mark stands where the line does: a tile has one caption.
+  const caption = mark === null ? line : mark.text;
   // The one large figure steps down a size at large text, so it stays inside its tile on a phone.
   const numeral = wash ? (stacked ? 'numeralDisplay' : 'numeralHero') : 'numeralTitle';
+  const role = valueRole === 'numeral' ? numeral : 'heading';
 
   const facts = (
     <>
@@ -142,14 +183,20 @@ export function FactTile({
       <View style={VALUE}>
         {drawn === null ? (
           <Tag variant="unknown" />
+        ) : upTo ? (
+          // The small word and the figure are one line of text, so they share a baseline.
+          <Text role={role}>
+            <Text role="bodyStrong">{t('qualifier.upTo')}</Text> {value.text}
+          </Text>
         ) : (
-          <Text role={valueRole === 'numeral' ? numeral : 'heading'}>{drawn}</Text>
+          <Text role={role}>{drawn}</Text>
         )}
       </View>
-      {line === null ? null : (
+      {caption === null ? null : (
         <View style={LINE}>
+          {/* No line limit: a caption wraps and is never cut. */}
           <Text role="caption" tone="secondary">
-            {line}
+            {caption}
           </Text>
         </View>
       )}
@@ -176,7 +223,7 @@ export function FactTile({
     </View>
   ) : null;
 
-  if (onPress === undefined) {
+  if (!pressable) {
     return (
       <View style={[placed, ...ground(theme.color.surface)]} testID={testID}>
         {paint}
@@ -184,28 +231,65 @@ export function FactTile({
       </View>
     );
   }
+  const named = t('ui.factRow.label', { label, value: drawn ?? t('notKnownYet') });
+  // A tile that opens its footing is read whole: the value, then the caption under it.
+  const said =
+    proof === null || caption === null
+      ? named
+      : t('ui.factTile.withCaption', { name: named, caption });
+  // The screen's own sheet where it gives a press; else the tile's.
+  const ownsSheet = proof !== null && onPress === undefined;
+  const open =
+    onPress ??
+    ((): void => {
+      setProofOpen(true);
+    });
   return (
     <View style={placed}>
       <Pressable
         role="button"
-        label={t('ui.factRow.label', { label, value: drawn ?? t('notKnownYet') })}
+        label={said}
+        {...(proof === null ? {} : { hint: t('proof.hint') })}
         feedback="move"
         hover="none"
         radius={radius.row}
         testID={testID ?? ''}
-        onPress={onPress}
+        onPress={open}
       >
         {({ hovered, pressed }) => (
           <View
-            style={ground(
-              pressed ? theme.color.pressedBg : hovered ? theme.color.hoverBg : theme.color.surface,
-            )}
+            style={[
+              ...ground(
+                pressed
+                  ? theme.color.pressedBg
+                  : hovered
+                    ? theme.color.hoverBg
+                    : theme.color.surface,
+              ),
+              TARGET,
+            ]}
           >
             {wash && !hovered && !pressed ? paint : null}
             {inside}
           </View>
         )}
       </Pressable>
+      {ownsSheet ? (
+        <FieldProofSheet
+          proof={
+            proofOpen
+              ? {
+                  ...proof,
+                  onClose: () => {
+                    setProofOpen(false);
+                    proof.onClose();
+                  },
+                }
+              : null
+          }
+          testID={`${testID ?? ''}-proof`}
+        />
+      ) : null}
     </View>
   );
 }
