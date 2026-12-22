@@ -41518,3 +41518,197 @@
   notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (absent, all paths allowed). Covers 18 all-actual 2020 TIGER VTD Ohio counties (Auglaize, Carroll, Clinton, Fayette, Fulton, Guernsey, Hocking, Holmes, Monroe, Noble, Paulding, Perry, Pike, Seneca, Union, Van Wert, Vinton, Washington) yielding 646 active sitting committee rows (410 exact 2020 VTD placements) with zero contact fields retained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-mapa-prosecutors
+  kind: crawl_host
+  name: 'Missouri Elected Prosecutors Directory'
+  publisher: 'Missouri Office of Prosecution Services (MAPA)'
+  url: https://www.prosecutors.mo.gov/directory
+  terms_url: https://mo.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting elected county Prosecuting Attorneys (RSMo 56.010) and the St. Louis Circuit Attorney (RSMo 56.430) published by the Missouri Office of Prosecution Services on www.prosecutors.mo.gov. Site disclaimer and Missouri privacy policy contain no restriction on automated reading or reuse of public officer facts.'
+  licence_spdx: null
+  attribution: 'Missouri Office of Prosecution Services (MAPA)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MO
+  hosts: [www.prosecutors.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.prosecutors.mo.gov/directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.prosecutors.mo.gov answered 200 and disallows only /login.asp, /rc_files/, and /ViewEventAttendeeRoster.asp. Reads only the county/city heading and prosecutor name line across Missouri counties and St. Louis City; street addresses, P.O. boxes, phones and faxes are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-dor-county-websites
+  kind: crawl_host
+  name: 'Washington County Assessor and Treasurer Websites'
+  publisher: 'Washington State Department of Revenue'
+  url: https://dor.wa.gov/taxes-rates/property-tax/county-assessor-and-treasurer-websites
+  terms_url: https://dor.wa.gov/contact/your-privacy/website-privacy-notice
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of County Assessor and County Treasurer websites across all 39 Washington counties published by the Washington State Department of Revenue. Website privacy notice and disclaimer state no restriction on automated reading of public county office links.'
+  licence_spdx: null
+  attribution: 'Washington State Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [dor.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://dor.wa.gov/taxes-rates/property-tax/county-assessor-and-treasurer-websites',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on dor.wa.gov answered 200 and allows /taxes-rates/. Reads only County, Assessor URL, and Treasurer URL across all 39 Washington counties (78 validated official office links); no personal contact data is present or retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-milwaukee-council
+  kind: crawl_host
+  name: 'City of Milwaukee Common Council'
+  publisher: 'City of Milwaukee'
+  url: https://city.milwaukee.gov/commoncouncil
+  terms_url: https://city.milwaukee.gov/Information-and-Services/webpolicies/Privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of sitting elected Milwaukee Common Council members (Wis. Stat. § 62.09 and Milwaukee City Charter) published by the City of Milwaukee. Web privacy policy states no restriction on automated reading or reuse of public elected official listings.'
+  licence_spdx: null
+  attribution: 'City of Milwaukee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WI
+  hosts: [city.milwaukee.gov]
+  robots_decisions:
+    - {
+        url: 'https://city.milwaukee.gov/commoncouncil',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on city.milwaukee.gov answered 200 with Allow: /. Reads only district numbers, sitting alderperson names, and council leadership role across all 15 districts; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-minneapolis-council
+  kind: crawl_host
+  name: 'City of Minneapolis Mayor and City Council'
+  publisher: 'City of Minneapolis'
+  url: https://www.minneapolismn.gov/government/city-council/members/
+  terms_url: https://www.minneapolismn.gov/government/government-data/
+  terms_read_on: 2026-12-22
+  basis: 'Official public pages listing the sitting elected Mayor and 13 Ward City Council Members published by the City of Minneapolis under Minnesota Government Data Practices. No restrictive website terms of use found.'
+  licence_spdx: null
+  attribution: 'City of Minneapolis'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MN
+  hosts: [www.minneapolismn.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.minneapolismn.gov/government/city-council/members/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.minneapolismn.gov/government/mayor/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.minneapolismn.gov answered 404 (every path allowed). Reads only the sitting Mayor and all 13 Ward Council Members; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-portland-council
+  kind: crawl_host
+  name: 'City of Portland Mayor and City Council'
+  publisher: 'City of Portland'
+  url: https://www.portland.gov/council
+  terms_url: https://www.portland.gov/help/about/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official public pages listing the sitting elected Mayor and 12 District City Councilors (Portland City Charter § 2-102) published by the City of Portland. Privacy policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Portland'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [www.portland.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.portland.gov/council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.portland.gov/mayor',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.portland.gov answered 200 and disallows only Drupal system, search and user paths. Reads only the sitting Mayor and 12 District Councilors across Districts 1-4; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-charlotte-council
+  kind: crawl_host
+  name: 'City of Charlotte Mayor and City Council'
+  publisher: 'City of Charlotte'
+  url: https://www.charlottenc.gov/City-Government/Leadership/City-Council
+  terms_url: https://www.charlottenc.gov/City-Government/Privacy-and-Legal-Notices
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the sitting elected Mayor and 11 City Council Members (Charlotte Charter S.L. 2000-26 secs. 2.01-2.03) published by the City of Charlotte. Privacy and Legal Notices contain standard as-is disclaimers with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Charlotte'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NC
+  hosts: [www.charlottenc.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.charlottenc.gov/City-Government/Leadership/City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.charlottenc.gov answered 200 and allows /City-Government/Leadership/City-Council. Reads only sitting member names, seats (Mayor, At Large, Districts 1-7), and Mayor Pro Tem role; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-okc-council
+  kind: crawl_host
+  name: 'City of Oklahoma City Mayor and City Council'
+  publisher: 'City of Oklahoma City'
+  url: https://www.okc.gov/Government/Elected-Officials/City-Council
+  terms_url: https://www.okc.gov/Government/About-OKC/Website-Privacy-Policy
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the sitting elected Mayor and 8 Ward City Councilmembers published by the City of Oklahoma City. Website Privacy Policies state no restriction on automated reading or reuse of public elected official listings.'
+  licence_spdx: null
+  attribution: 'City of Oklahoma City'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OK
+  hosts: [www.okc.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.okc.gov/Government/Elected-Officials/City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.okc.gov answered 200 and allows /Government/Elected-Officials/City-Council. Reads only the sitting Mayor and 8 Ward Councilmembers; phone numbers, street addresses and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
