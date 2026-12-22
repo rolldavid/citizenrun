@@ -325,7 +325,7 @@ export type SourceEntry = z.infer<typeof SourceEntrySchema>;
 
 export const SourcesFileSchema = z
   .array(SourceEntrySchema)
-  .max(2000)
+  .max(10_000)
   .superRefine((entries, ctx) => {
     const seen = new Set<string>();
     const keyedHosts = new Set<string>();
