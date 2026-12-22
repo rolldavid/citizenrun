@@ -14,7 +14,12 @@ import type {
   PersonService,
   RenderedLine,
 } from '@citizenrun/shared';
-import { line, parseCommitteeKey, recordShownForScope } from '@citizenrun/shared/record';
+import {
+  committeeSeatKey,
+  line,
+  parseCommitteeKey,
+  recordShownForScope,
+} from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
@@ -27,23 +32,6 @@ import { recordScopeOf } from './record-scope.ts';
 // under-review line; a withdrawn one is left out. Holds and overrides are read on every request.
 
 const SEAT_TARGET_TYPE = 'committee_assignment';
-
-/** A committee seat's dispute key: `<committee key>|<person key>`. */
-export function committeeSeatKey(committeeKey: string, personKey: string): string {
-  return `${committeeKey}|${personKey}`;
-}
-
-/** The committee key and person key of a seat's dispute key; null when it is not one. */
-export function parseCommitteeSeatKey(
-  key: string,
-): { committeeKey: string; personKey: string } | null {
-  const parts = key.split('|');
-  const [committeeKey, personKey] = parts;
-  if (parts.length !== 2 || committeeKey === undefined || personKey === undefined) {
-    return null;
-  }
-  return committeeKey === '' || personKey === '' ? null : { committeeKey, personKey };
-}
 
 /**
  * The page of each data/sources.yaml source that lists committee seats, as its `url` gives it. The

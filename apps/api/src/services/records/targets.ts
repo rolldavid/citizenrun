@@ -28,6 +28,7 @@ import {
   memberVoteKey,
   ownWordsShown,
   parseClaimKey,
+  parseCommitteeSeatKey,
   parseFundingNoneKey,
   parseItemUrl,
   parseLocalMemberVoteKey,
@@ -44,7 +45,7 @@ import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { spendingPeopleOfEntity } from './clock-elections.ts';
 import { topicListsPublished } from './context.ts';
-import { parseCommitteeSeatKey, seatSourceUrl } from './person-service.ts';
+import { seatSourceUrl } from './person-service.ts';
 import { recordScopeOf } from './record-scope.ts';
 import { recordSectionsOf } from './section-gate.ts';
 import { topicLineMoneyScope } from './topic-lines.ts';

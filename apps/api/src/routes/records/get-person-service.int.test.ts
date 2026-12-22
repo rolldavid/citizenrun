@@ -506,6 +506,31 @@ describe('a dispute on a committee seat (E-REC-05)', () => {
     expect(other?.line.template).toBe('record.committee_member');
   });
 
+  it('a seat whose person key holds a pipe is reported and held by its key', async () => {
+    const piped = 'filing:ZZ|fixture|2026-11-03|fixture office|Fixture Member A';
+    await db.execute(sql`update people set source_key = ${piped} where id = ${f.member.id}::uuid`);
+    await on();
+    const targetKey = `congress-committee:HSAG|${piped}`;
+    expect((await service()).committees[0]?.reportTarget).toEqual({
+      targetType: 'committee_assignment',
+      targetKey,
+    });
+    const response = await testApp.request.post('/v1/record-reports', {
+      auth: await reporter(),
+      body: {
+        targetType: 'committee_assignment',
+        targetKey,
+        reason: 'wrong_value',
+        sourceUrl: 'https://clerk.house.gov/xml/lists/MemberData.xml',
+      },
+    });
+    const text = await response.text();
+    expect(response.status, text).toBe(201);
+    expect(RecordReportCreatedSchema.parse(JSON.parse(text)).held).toBe(true);
+    const [heldSeat] = (await service()).committees;
+    expect(heldSeat).toMatchObject({ committeeKey: 'congress-committee:HSAG', underReview: true });
+  });
+
   it("a link off the seat's own hosts is 422 source_not_official", async () => {
     await on();
     await expectEnvelope(
