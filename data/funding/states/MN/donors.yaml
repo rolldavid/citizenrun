@@ -1,0 +1,1211 @@
+# DATA-funding-state-donors
+state: MN
+reviewed_on: 2026-12-22
+donors:
+  - key: state:MN:12th-senate-district-rpm
+    name: 12th Senate District RPM
+    spellings:
+      - 12th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:13th-senate-district-rpm
+    name: 13th Senate District RPM,
+    spellings:
+      - 13th Senate District RPM,
+    decided_on: 2026-12-22
+  - key: state:MN:14th-senate-district-dfl
+    name: 14th Senate District DFL
+    spellings:
+      - 14th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:15b-house-district-rpm
+    name: 15B House District RPM
+    spellings:
+      - 15B House District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:15th-senate-district-dfl
+    name: 15th Senate District DFL
+    spellings:
+      - 15th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:18th-senate-district-dfl
+    name: 18th Senate District DFL
+    spellings:
+      - 18th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:19th-senate-district-dfl
+    name: 19th Senate District DFL
+    spellings:
+      - 19th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:19th-senate-district-dfl-old
+    name: 19th Senate District DFL (Old)
+    spellings:
+      - 19th Senate District DFL (Old)
+    decided_on: 2026-12-22
+  - key: state:MN:1st-congressional-district-rpm
+    name: 1st Congressional District RPM
+    spellings:
+      - 1st Congressional District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:24b-house-district-dfl-olmsted-20-24
+    name: 24B House District DFL (Olmsted 20/24)
+    spellings:
+      - 24B House District DFL (Olmsted 20/24)
+    decided_on: 2026-12-22
+  - key: state:MN:25th-senate-district-dfl
+    name: 25th Senate District DFL
+    spellings:
+      - 25th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:27a-house-district-rpm
+    name: 27A House District RPM
+    spellings:
+      - 27A House District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:27b-house-district-rpm
+    name: 27B House District RPM
+    spellings:
+      - 27B House District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:28th-senate-district-dfl
+    name: 28th Senate District DFL
+    spellings:
+      - 28th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:2nd-congressional-district-dfl
+    name: 2nd Congressional District DFL
+    spellings:
+      - 2nd Congressional District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:2nd-congressional-district-rpm
+    name: 2nd Congressional District RPM
+    spellings:
+      - 2nd Congressional District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:30th-senate-district-rpm
+    name: 30th Senate District RPM
+    spellings:
+      - 30th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:31st-senate-district-rpm
+    name: 31st Senate District RPM
+    spellings:
+      - 31st Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:32nd-senate-district-dfl
+    name: 32nd Senate District DFL
+    spellings:
+      - 32nd Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:32nd-senate-district-dfl-new
+    name: 32nd Senate District DFL (New)
+    spellings:
+      - 32nd Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:32nd-senate-district-rpm
+    name: 32nd Senate District RPM
+    spellings:
+      - 32nd Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:33rd-senate-district-dfl
+    name: 33rd Senate District DFL
+    spellings:
+      - 33rd Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:33rd-senate-district-rpm
+    name: 33rd Senate District RPM
+    spellings:
+      - 33rd Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:34th-senate-district-dfl
+    name: 34th Senate District DFL
+    spellings:
+      - 34th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:34th-senate-district-dfl-new
+    name: 34th Senate District DFL (New)
+    spellings:
+      - 34th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:34th-senate-district-rpm
+    name: 34th Senate District RPM
+    spellings:
+      - 34th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:34th-senate-district-rpm-new
+    name: 34th Senate District RPM (New)
+    spellings:
+      - 34th Senate District RPM (New)
+    decided_on: 2026-12-22
+  - key: state:MN:35th-senate-district-dfl
+    name: 35th Senate District DFL
+    spellings:
+      - 35th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:35th-senate-district-rpm
+    name: 35th Senate District RPM
+    spellings:
+      - 35th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:36th-senate-district-dfl
+    name: 36th Senate District DFL
+    spellings:
+      - 36th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:36th-senate-district-rpm
+    name: 36th Senate District RPM
+    spellings:
+      - 36th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:36th-senate-district-rpm-new
+    name: 36th Senate District RPM (New)
+    spellings:
+      - 36th Senate District RPM (New)
+    decided_on: 2026-12-22
+  - key: state:MN:37th-senate-district-dfl
+    name: 37th Senate District DFL
+    spellings:
+      - 37th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:37th-senate-district-dfl-new
+    name: 37th Senate District DFL (New)
+    spellings:
+      - 37th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:37th-senate-district-rpm
+    name: 37th Senate District RPM
+    spellings:
+      - 37th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:38th-senate-district-dfl
+    name: 38th Senate District DFL,
+    spellings:
+      - 38th Senate District DFL,
+    decided_on: 2026-12-22
+  - key: state:MN:38th-senate-district-dfl-new
+    name: 38th Senate District DFL (New)
+    spellings:
+      - 38th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:38th-senate-district-rpm
+    name: 38th Senate District RPM
+    spellings:
+      - 38th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:39th-senate-district-dfl
+    name: 39th Senate District DFL
+    spellings:
+      - 39th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:39th-senate-district-rpm
+    name: 39th Senate District RPM
+    spellings:
+      - 39th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:39th-senate-dsitrict-dfl
+    name: 39th Senate Dsitrict DFL
+    spellings:
+      - 39th Senate Dsitrict DFL
+    decided_on: 2026-12-22
+  - key: state:MN:39th-senate-dsitrict-dfl-new
+    name: 39th Senate Dsitrict DFL (New)
+    spellings:
+      - 39th Senate Dsitrict DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:3b-house-district-rpm
+    name: 3B House District RPM
+    spellings:
+      - 3B House District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:3rd-congressional-district-rpm
+    name: 3rd Congressional District RPM
+    spellings:
+      - 3rd Congressional District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:3rd-congressional-republicans
+    name: 3rd Congressional Republicans
+    spellings:
+      - 3rd Congressional Republicans
+    decided_on: 2026-12-22
+  - key: state:MN:40th-senate-district-dfl
+    name: 40th Senate District DFL
+    spellings:
+      - 40th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:40th-senate-district-dfl-new
+    name: 40th Senate District DFL (New)
+    spellings:
+      - 40th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:41st-senate-district-dfl
+    name: 41st Senate District DFL
+    spellings:
+      - 41st Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:41st-senate-district-dfl-new
+    name: 41st Senate District DFL (New)
+    spellings:
+      - 41st Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:41st-senate-district-dfl-old
+    name: 41st Senate District DFL (Old)
+    spellings:
+      - 41st Senate District DFL (Old)
+    decided_on: 2026-12-22
+  - key: state:MN:41st-senate-district-rpm
+    name: 41st Senate District RPM
+    spellings:
+      - 41st Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:42nd-senate-district-dfl
+    name: 42nd Senate District DFL
+    spellings:
+      - 42nd Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:42nd-senate-district-dfl-new
+    name: 42nd Senate District DFL (New)
+    spellings:
+      - 42nd Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:42nd-senate-district-rpm
+    name: 42nd Senate District RPM
+    spellings:
+      - 42nd Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:43rd-senate-district-dfl
+    name: 43rd Senate District DFL
+    spellings:
+      - 43rd Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:44th-senate-district-dfl
+    name: 44th Senate District DFL
+    spellings:
+      - 44th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:44th-senate-district-dfl-new
+    name: 44th Senate District DFL (New)
+    spellings:
+      - 44th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:45th-senate-district-dfl
+    name: 45th Senate District DFL
+    spellings:
+      - 45th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:45th-senate-district-dfl-new
+    name: 45th Senate District DFL (New)
+    spellings:
+      - 45th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:45th-senate-district-rpm
+    name: 45th Senate District RPM
+    spellings:
+      - 45th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:46th-senate-district-dfl
+    name: 46th Senate District DFL
+    spellings:
+      - 46th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:46th-senate-district-dfl-old
+    name: 46th Senate District DFL (Old)
+    spellings:
+      - 46th Senate District DFL (Old)
+    decided_on: 2026-12-22
+  - key: state:MN:48th-senate-district-dfl
+    name: 48th Senate District DFL
+    spellings:
+      - 48th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:49th-senate-district-dfl
+    name: 49th Senate District DFL,
+    spellings:
+      - 49th Senate District DFL,
+      - 49th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:4th-congressional-district-dfl
+    name: 4th Congressional District DFL
+    spellings:
+      - 4th Congressional District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:4th-senate-district-dfl
+    name: 4th Senate District DFL
+    spellings:
+      - 4th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:50th-senate-district-dfl
+    name: 50th Senate District DFL
+    spellings:
+      - 50th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:51st-senate-district-dfl
+    name: 51st Senate District DFL
+    spellings:
+      - 51st Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:52nd-senate-district-dfl
+    name: 52nd Senate District DFL
+    spellings:
+      - 52nd Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:53rd-senate-district-dfl
+    name: 53rd Senate District DFL
+    spellings:
+      - 53rd Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:53rd-senate-district-dfl-new
+    name: 53rd Senate District DFL (New)
+    spellings:
+      - 53rd Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:54th-senate-district-dfl
+    name: 54th Senate District DFL
+    spellings:
+      - 54th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:55th-senate-district-dfl
+    name: 55th Senate District DFL
+    spellings:
+      - 55th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:55th-senate-district-dfl-new
+    name: 55th Senate District DFL (New)
+    spellings:
+      - 55th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:55th-senate-district-dfl-old
+    name: 55th Senate District DFL (Old)
+    spellings:
+      - 55th Senate District DFL (Old)
+    decided_on: 2026-12-22
+  - key: state:MN:56th-senate-district-dfl
+    name: 56th Senate District DFL
+    spellings:
+      - 56th Senate District DFL
+      - 56th Senate District DFL,
+    decided_on: 2026-12-22
+  - key: state:MN:56th-senate-district-dfl-new
+    name: 56th Senate District DFL (New)
+    spellings:
+      - 56th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:56th-senate-district-dfl-old
+    name: 56th Senate District DFL (Old)
+    spellings:
+      - 56th Senate District DFL (Old)
+    decided_on: 2026-12-22
+  - key: state:MN:56th-senate-district-rpm
+    name: 56th Senate District RPM
+    spellings:
+      - 56th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:57th-senate-district-dfl
+    name: 57th Senate District DFL
+    spellings:
+      - 57th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:57th-senate-district-dfl-old
+    name: 57th Senate District DFL (Old)
+    spellings:
+      - 57th Senate District DFL (Old)
+    decided_on: 2026-12-22
+  - key: state:MN:57th-senate-district-rpm
+    name: 57th Senate District RPM
+    spellings:
+      - 57th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:57th-senate-district-rpm-new
+    name: 57th Senate District RPM (New)
+    spellings:
+      - 57th Senate District RPM (New)
+    decided_on: 2026-12-22
+  - key: state:MN:58b-house-district-rpm
+    name: 58B House District RPM
+    spellings:
+      - 58B House District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:58th-senate-district-rpm
+    name: 58th Senate District RPM
+    spellings:
+      - 58th Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:60th-senate-district-dfl
+    name: 60th Senate District DFL
+    spellings:
+      - 60th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:61st-senate-district-dfl
+    name: 61st Senate District DFL
+    spellings:
+      - 61st Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:61st-senate-district-rpm
+    name: 61st Senate District RPM
+    spellings:
+      - 61st Senate District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:63rd-senate-district-dfl
+    name: 63rd Senate District DFL
+    spellings:
+      - 63rd Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:64th-senate-district-dfl
+    name: 64th Senate District DFL
+    spellings:
+      - 64th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:66th-senate-district-dfl
+    name: 66th Senate District DFL
+    spellings:
+      - 66th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:6th-congressional-district-dfl
+    name: 6th Congressional District DFL
+    spellings:
+      - 6th Congressional District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:6th-congressional-district-rpm
+    name: 6th Congressional District RPM
+    spellings:
+      - 6th Congressional District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:7th-congressional-district-dfl
+    name: 7th Congressional District DFL
+    spellings:
+      - 7th Congressional District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:7th-congressional-district-rpm
+    name: 7th Congressional District RPM
+    spellings:
+      - 7th Congressional District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:7th-senate-district-dfl
+    name: 7th Senate District DFL
+    spellings:
+      - 7th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:8th-congressional-district-dfl
+    name: 8th Congressional District DFL
+    spellings:
+      - 8th Congressional District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:8th-congressional-district-dfl-new
+    name: 8th Congressional District DFL (New)
+    spellings:
+      - 8th Congressional District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:8th-congressional-district-rpm
+    name: 8th Congressional District RPM
+    spellings:
+      - 8th Congressional District RPM
+    decided_on: 2026-12-22
+  - key: state:MN:8th-senate-district-dfl
+    name: 8th Senate District DFL
+    spellings:
+      - 8th Senate District DFL
+    decided_on: 2026-12-22
+  - key: state:MN:8th-senate-district-dfl-new
+    name: 8th Senate District DFL (New)
+    spellings:
+      - 8th Senate District DFL (New)
+    decided_on: 2026-12-22
+  - key: state:MN:afscme-council-5-people-fund
+    name: AFSCME Council 5 PEOPLE Fund
+    spellings:
+      - AFSCME Council 5 PEOPLE Fund
+    decided_on: 2026-12-22
+  - key: state:MN:aitkin-county-dfl
+    name: Aitkin County DFL
+    spellings:
+      - Aitkin County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:aitkin-county-rpm
+    name: Aitkin County RPM
+    spellings:
+      - Aitkin County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:anoka-county-dfl
+    name: Anoka County DFL
+    spellings:
+      - Anoka County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:becker-county-dfl
+    name: Becker County DFL
+    spellings:
+      - Becker County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:becker-county-rpm
+    name: Becker County RPM
+    spellings:
+      - Becker County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:beer-pac-minn-beer-wholesalers-assoc
+    name: Beer PAC-Minn Beer Wholesalers Assoc
+    spellings:
+      - Beer PAC-Minn Beer Wholesalers Assoc
+    decided_on: 2026-12-22
+  - key: state:MN:beltrami-county-rpm
+    name: Beltrami County RPM
+    spellings:
+      - Beltrami County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:benton-county-rpm
+    name: Benton County RPM
+    spellings:
+      - Benton County RPM
+      - Benton County RPM,
+    decided_on: 2026-12-22
+  - key: state:MN:big-stone-county-rpm
+    name: Big Stone County RPM
+    spellings:
+      - Big Stone County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:blue-earth-county-dfl
+    name: Blue Earth County DFL
+    spellings:
+      - Blue Earth County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:blue-earth-county-rpm
+    name: Blue Earth County RPM
+    spellings:
+      - Blue Earth County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:brown-county-rpm
+    name: Brown County RPM
+    spellings:
+      - Brown County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:carlton-county-rpm
+    name: Carlton County RPM
+    spellings:
+      - Carlton County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:carver-county-dfl
+    name: Carver County DFL
+    spellings:
+      - Carver County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:carver-county-rpm
+    name: Carver County RPM
+    spellings:
+      - Carver County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:cass-county-rpm
+    name: Cass County RPM
+    spellings:
+      - Cass County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:chisago-county-rpm
+    name: Chisago County RPM
+    spellings:
+      - Chisago County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:clay-county-dfl
+    name: Clay County DFL
+    spellings:
+      - Clay County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:clay-county-rpm
+    name: Clay County RPM
+    spellings:
+      - Clay County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:clearwater-county-rpm
+    name: Clearwater County RPM
+    spellings:
+      - Clearwater County RPM
+      - Clearwater County RPM,
+    decided_on: 2026-12-22
+  - key: state:MN:cottonwood-county-rpm
+    name: Cottonwood County RPM
+    spellings:
+      - Cottonwood County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:crow-wing-county-rpm
+    name: Crow Wing County RPM
+    spellings:
+      - Crow Wing County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:dakota-county-dfl
+    name: Dakota County DFL
+    spellings:
+      - Dakota County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:dfl-house-caucus
+    name: DFL House Caucus
+    spellings:
+      - DFL House Caucus
+      - MN DFL House Caucus
+    decided_on: 2026-12-22
+  - key: state:MN:dfl-sd48-central-committee
+    name: DFL SD48 Central Committee
+    spellings:
+      - DFL SD48 Central Committee
+    decided_on: 2026-12-22
+  - key: state:MN:dfl-senate-caucus
+    name: DFL Senate Caucus
+    spellings:
+      - DFL Senate Caucus
+      - MN DFL Senate Caucus
+    decided_on: 2026-12-22
+  - key: state:MN:dodge-county-dfl
+    name: Dodge County DFL,
+    spellings:
+      - Dodge County DFL,
+      - Dodge County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:dodge-county-rpm
+    name: Dodge County RPM
+    spellings:
+      - Dodge County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:douglas-county-rpm
+    name: Douglas County RPM
+    spellings:
+      - Douglas County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:education-minn-pac
+    name: Education Minn PAC
+    spellings:
+      - Education Minn PAC
+    decided_on: 2026-12-22
+  - key: state:MN:faegre-drinker-state-political-fund
+    name: Faegre Drinker State Political Fund
+    spellings:
+      - Faegre Drinker State Political Fund
+    decided_on: 2026-12-22
+  - key: state:MN:faribault-county-dfl
+    name: Faribault County DFL
+    spellings:
+      - Faribault County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:faribault-county-rpm
+    name: Faribault County RPM
+    spellings:
+      - Faribault County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:fillmore-county-rpm
+    name: Fillmore County RPM
+    spellings:
+      - Fillmore County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:freeborn-county-rpm
+    name: Freeborn County RPM
+    spellings:
+      - Freeborn County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:goodhue-county-rpm
+    name: Goodhue County RPM
+    spellings:
+      - Goodhue County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:grant-county-rpm
+    name: Grant County RPM
+    spellings:
+      - Grant County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:houston-county-rpm
+    name: Houston County RPM
+    spellings:
+      - Houston County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:hrcc
+    name: HRCC
+    spellings:
+      - HRCC
+    decided_on: 2026-12-22
+  - key: state:MN:hubbard-county-dfl
+    name: Hubbard County DFL
+    spellings:
+      - Hubbard County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:hubbard-county-rpm
+    name: Hubbard County RPM
+    spellings:
+      - Hubbard County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:ibew-110-pac
+    name: IBEW 110 PAC
+    spellings:
+      - IBEW 110 PAC
+    decided_on: 2026-12-22
+  - key: state:MN:ibew-local-292-political-education-fund
+    name: IBEW Local 292 Political Education Fund
+    spellings:
+      - IBEW Local 292 Political Education Fund
+    decided_on: 2026-12-22
+  - key: state:MN:ibew-minn-state-council-pac
+    name: IBEW Minn State Council PAC
+    spellings:
+      - IBEW Minn State Council PAC
+    decided_on: 2026-12-22
+  - key: state:MN:ifo-political-action-committee-fund-inter-faculty-organization
+    name: IFO Political Action Committee Fund (Inter Faculty Organization)
+    spellings:
+      - IFO Political Action Committee Fund (Inter Faculty Organization)
+    decided_on: 2026-12-22
+  - key: state:MN:international-union-of-operating-engineers
+    name: International Union of Operating Engineers
+    spellings:
+      - International Union of Operating Engineers
+    decided_on: 2026-12-22
+  - key: state:MN:isanti-county-rpm
+    name: Isanti County RPM
+    spellings:
+      - Isanti County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:itasca-county-dfl
+    name: Itasca County DFL
+    spellings:
+      - Itasca County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:itasca-county-rpm
+    name: Itasca County RPM
+    spellings:
+      - Itasca County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:iupat-district-council-82-pac
+    name: IUPAT District Council 82 PAC
+    spellings:
+      - IUPAT District Council 82 PAC
+    decided_on: 2026-12-22
+  - key: state:MN:jackson-county-dfl
+    name: Jackson County DFL
+    spellings:
+      - Jackson County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:jackson-county-rpm
+    name: Jackson County RPM
+    spellings:
+      - Jackson County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:kanabec-county-dfl
+    name: Kanabec County DFL
+    spellings:
+      - Kanabec County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:kanabec-county-rpm
+    name: Kanabec County RPM
+    spellings:
+      - Kanabec County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:kandiyohi-county-rpm
+    name: Kandiyohi County RPM
+    spellings:
+      - Kandiyohi County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:koochiching-county-dfl
+    name: Koochiching County DFL
+    spellings:
+      - Koochiching County DFL
+      - Koochiching County DFL,
+    decided_on: 2026-12-22
+  - key: state:MN:koochiching-county-rpm
+    name: Koochiching County RPM
+    spellings:
+      - Koochiching County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:laborers-district-council-of-minn-and-nd-pol-fund
+    name: Laborers District Council of Minn & ND Pol Fund
+    spellings:
+      - Laborers District Council of Minn & ND Pol Fund
+    decided_on: 2026-12-22
+  - key: state:MN:lac-qui-parle-county-rpm
+    name: Lac qui Parle County RPM
+    spellings:
+      - Lac qui Parle County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:lake-county-dfl
+    name: Lake County DFL
+    spellings:
+      - Lake County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:lake-county-republicans
+    name: Lake County Republicans
+    spellings:
+      - Lake County Republicans
+    decided_on: 2026-12-22
+  - key: state:MN:lake-county-rpm
+    name: Lake County RPM
+    spellings:
+      - Lake County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:lake-of-the-woods-rpm
+    name: Lake of the Woods RPM
+    spellings:
+      - Lake of the Woods RPM
+    decided_on: 2026-12-22
+  - key: state:MN:le-sueur-scott-22
+    name: Le Sueur/Scott (22)
+    spellings:
+      - Le Sueur/Scott (22)
+    decided_on: 2026-12-22
+  - key: state:MN:lesueur-county-rpm
+    name: LeSueur County RPM
+    spellings:
+      - LeSueur County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:lockridge-grindal-nauen-pllp-state-pol-fnd
+    name: Lockridge Grindal Nauen PLLP State Pol Fnd
+    spellings:
+      - Lockridge Grindal Nauen PLLP State Pol Fnd
+    decided_on: 2026-12-22
+  - key: state:MN:lyon-county-rpm
+    name: Lyon County RPM
+    spellings:
+      - Lyon County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:mape-pac
+    name: MAPE-PAC
+    spellings:
+      - MAPE-PAC
+    decided_on: 2026-12-22
+  - key: state:MN:marshall-county-rpm
+    name: Marshall County RPM
+    spellings:
+      - Marshall County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:martin-county-dfl
+    name: Martin County DFL
+    spellings:
+      - Martin County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:martin-county-rpm
+    name: Martin County RPM
+    spellings:
+      - Martin County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:mcleod-county-rpm
+    name: McLeod County RPM
+    spellings:
+      - McLeod County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:meeker-county-rpm
+    name: Meeker County RPM
+    spellings:
+      - Meeker County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:minnkota-power-action-committee
+    name: Minnkota Power Action Committee
+    spellings:
+      - Minnkota Power Action Committee
+    decided_on: 2026-12-22
+  - key: state:MN:mn-afl-cio
+    name: MN AFL-CIO
+    spellings:
+      - MN AFL-CIO
+    decided_on: 2026-12-22
+  - key: state:MN:mn-business-partnership-pac
+    name: MN Business Partnership PAC
+    spellings:
+      - MN Business Partnership PAC
+    decided_on: 2026-12-22
+  - key: state:MN:mn-chamber-of-commerce-leadership-fd
+    name: MN Chamber of Commerce Leadership Fd
+    spellings:
+      - MN Chamber of Commerce Leadership Fd
+      - Minn Chamber of Commerce Leadership Fd PAC
+    decided_on: 2026-12-22
+  - key: state:MN:mn-cpas-public-affairs-committee
+    name: MN CPAs Public Affairs Committee
+    spellings:
+      - MN CPAs Public Affairs Committee
+    decided_on: 2026-12-22
+  - key: state:MN:mn-dfl-state-central-committee
+    name: MN DFL State Central Committee
+    spellings:
+      - MN DFL State Central Committee
+    decided_on: 2026-12-22
+  - key: state:MN:mn-hospital-pac
+    name: MN Hospital PAC
+    spellings:
+      - MN Hospital PAC
+    decided_on: 2026-12-22
+  - key: state:MN:mn-nurses-assn-pol-comm-mna-pc
+    name: MN Nurses Assn Pol Comm (MNA-PC)
+    spellings:
+      - MN Nurses Assn Pol Comm (MNA-PC)
+      - Minn Nurses Assn Pol Comm (MNA-PC)
+    decided_on: 2026-12-22
+  - key: state:MN:mn-pipe-trades-assn-pac-fund
+    name: MN Pipe Trades Assn PAC Fund
+    spellings:
+      - MN Pipe Trades Assn PAC Fund
+    decided_on: 2026-12-22
+  - key: state:MN:mn-police-and-peace-officers-assoc-leg-fund
+    name: MN Police & Peace Officers Assoc Leg Fund
+    spellings:
+      - MN Police & Peace Officers Assoc Leg Fund
+    decided_on: 2026-12-22
+  - key: state:MN:mn-professional-fire-fighters-pac
+    name: MN Professional Fire Fighters PAC
+    spellings:
+      - MN Professional Fire Fighters PAC
+    decided_on: 2026-12-22
+  - key: state:MN:mn-realtors-political-action-committee
+    name: MN Realtors Political Action Committee
+    spellings:
+      - MN Realtors Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:MN:mn-state-bldg-and-construction-trades-cncl-pol-fund
+    name: MN State Bldg & Construction Trades Cncl Pol Fund
+    spellings:
+      - MN State Bldg & Construction Trades Cncl Pol Fund
+    decided_on: 2026-12-22
+  - key: state:MN:mn-state-patrol-troopers-assoc
+    name: MN State Patrol Troopers Assoc
+    spellings:
+      - MN State Patrol Troopers Assoc
+    decided_on: 2026-12-22
+  - key: state:MN:morrison-county-rpm
+    name: Morrison County RPM
+    spellings:
+      - Morrison County RPM
+      - Morrison County RPM,
+    decided_on: 2026-12-22
+  - key: state:MN:mower-county-rpm
+    name: Mower County RPM
+    spellings:
+      - Mower County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:mta-pac-fka-sitco-pac
+    name: MTA PAC (fka SITCO PAC)
+    spellings:
+      - MTA PAC (fka SITCO PAC)
+    decided_on: 2026-12-22
+  - key: state:MN:nicollet-county-rpm
+    name: Nicollet County RPM
+    spellings:
+      - Nicollet County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:nobles-county-rpm
+    name: Nobles County RPM
+    spellings:
+      - Nobles County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:north-central-states-carpenters-pac
+    name: North Central States Carpenters PAC
+    spellings:
+      - North Central States Carpenters PAC
+    decided_on: 2026-12-22
+  - key: state:MN:olmsted-county-rpm
+    name: Olmsted County RPM,
+    spellings:
+      - Olmsted County RPM,
+    decided_on: 2026-12-22
+  - key: state:MN:optometry-pac
+    name: Optometry PAC
+    spellings:
+      - Optometry PAC
+    decided_on: 2026-12-22
+  - key: state:MN:otter-tail-county-rpm
+    name: Otter Tail County RPM
+    spellings:
+      - Otter Tail County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:pine-county-rpm
+    name: Pine County RPM,
+    spellings:
+      - Pine County RPM,
+      - Pine County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:pipestone-county-rpm
+    name: Pipestone County RPM
+    spellings:
+      - Pipestone County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:polk-and-red-lake-county-dfl
+    name: Polk and Red Lake County DFL
+    spellings:
+      - Polk and Red Lake County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:polk-county-rpm
+    name: Polk County RPM
+    spellings:
+      - Polk County RPM
+      - Polk County RPM,
+    decided_on: 2026-12-22
+  - key: state:MN:pope-county-rpm
+    name: Pope County RPM
+    spellings:
+      - Pope County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:prairie-island-indian-community-pac
+    name: Prairie Island Indian Community PAC
+    spellings:
+      - Prairie Island Indian Community PAC
+      - Prairie Island Indian Community
+    decided_on: 2026-12-22
+  - key: state:MN:precinct-12-dfl
+    name: Precinct 12 DFL
+    spellings:
+      - Precinct 12 DFL
+    decided_on: 2026-12-22
+  - key: state:MN:redwood-county-rpm
+    name: Redwood County RPM
+    spellings:
+      - Redwood County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:renville-county-rpm
+    name: Renville County RPM
+    spellings:
+      - Renville County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:republican-party-of-minn
+    name: Republican Party of Minn
+    spellings:
+      - Republican Party of Minn
+    decided_on: 2026-12-22
+  - key: state:MN:rice-county-dfl
+    name: Rice County DFL
+    spellings:
+      - Rice County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:rice-county-rpm
+    name: Rice County RPM
+    spellings:
+      - Rice County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:rock-county-dfl
+    name: Rock County DFL
+    spellings:
+      - Rock County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:rock-county-rpm
+    name: Rock County RPM,
+    spellings:
+      - Rock County RPM,
+    decided_on: 2026-12-22
+  - key: state:MN:roseau-county-rpm
+    name: Roseau County RPM
+    spellings:
+      - Roseau County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:rural-electric-political-action-comm
+    name: Rural Electric Political Action Comm
+    spellings:
+      - Rural Electric Political Action Comm
+    decided_on: 2026-12-22
+  - key: state:MN:saint-paul-teachers-pension-pac
+    name: Saint Paul Teachers Pension PAC
+    spellings:
+      - Saint Paul Teachers Pension PAC
+    decided_on: 2026-12-22
+  - key: state:MN:scott-county-rpm
+    name: Scott County RPM
+    spellings:
+      - Scott County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:seiu-healthcare-minn-fka-seiu-local-113
+    name: SEIU Healthcare Minn (fka SEIU Local 113)
+    spellings:
+      - SEIU Healthcare Minn (fka SEIU Local 113)
+    decided_on: 2026-12-22
+  - key: state:MN:seiu-minn-state-council-political-fund
+    name: SEIU Minn State Council Political Fund
+    spellings:
+      - SEIU Minn State Council Political Fund
+      - SEIU Minnesota State Council
+    decided_on: 2026-12-22
+  - key: state:MN:senate-victory-fund-svf
+    name: Senate Victory Fund (SVF)
+    spellings:
+      - Senate Victory Fund (SVF)
+    decided_on: 2026-12-22
+  - key: state:MN:shakopee-mdewakanton-sioux
+    name: Shakopee Mdewakanton Sioux
+    spellings:
+      - Shakopee Mdewakanton Sioux
+    decided_on: 2026-12-22
+  - key: state:MN:sibley-county-rpm
+    name: Sibley County RPM
+    spellings:
+      - Sibley County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:st-louis-county-03-dfl
+    name: St Louis County (03) DFL
+    spellings:
+      - St Louis County (03) DFL
+    decided_on: 2026-12-22
+  - key: state:MN:st-louis-county-rpm
+    name: St Louis County RPM
+    spellings:
+      - St Louis County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:steele-county-rpm
+    name: Steele County RPM
+    spellings:
+      - Steele County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:stevens-county-rpm
+    name: Stevens County RPM
+    spellings:
+      - Stevens County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:swift-county-dfl
+    name: Swift County DFL
+    spellings:
+      - Swift County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:traverse-county-rpm
+    name: Traverse County RPM
+    spellings:
+      - Traverse County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:trial-pac
+    name: TRIAL-PAC
+    spellings:
+      - TRIAL-PAC
+      - TRIAL PAC
+    decided_on: 2026-12-22
+  - key: state:MN:wabasha-county-rpm
+    name: Wabasha County RPM
+    spellings:
+      - Wabasha County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:wadena-county-dfl
+    name: Wadena County DFL
+    spellings:
+      - Wadena County DFL
+    decided_on: 2026-12-22
+  - key: state:MN:wadena-county-rpm
+    name: Wadena County RPM
+    spellings:
+      - Wadena County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:waseca-county-rpm
+    name: Waseca County RPM
+    spellings:
+      - Waseca County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:watonwan-county-rpm
+    name: Watonwan County RPM
+    spellings:
+      - Watonwan County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:wilkin-county-rpm
+    name: Wilkin County RPM
+    spellings:
+      - Wilkin County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:winthrop-and-weinstine-pa-political-fund
+    name: Winthrop & Weinstine PA Political Fund
+    spellings:
+      - Winthrop & Weinstine PA Political Fund
+      - Winthrop and Weinstine PA Political Fund
+    decided_on: 2026-12-22
+  - key: state:MN:womenwinning-state-pac
+    name: womenwinning State PAC
+    spellings:
+      - womenwinning State PAC
+    decided_on: 2026-12-22
+  - key: state:MN:wright-county-rpm
+    name: Wright County RPM
+    spellings:
+      - Wright County RPM
+    decided_on: 2026-12-22
+  - key: state:MN:yellow-medicine-county-dfl
+    name: Yellow Medicine County DFL
+    spellings:
+      - Yellow Medicine County DFL
+    decided_on: 2026-12-22

@@ -1,0 +1,218 @@
+# DATA-funding-state-donors
+state: MA
+reviewed_on: 2026-12-22
+donors:
+  - key: state:MA:1199-seiu-ma-pac
+    name: 1199 SEIU MA PAC
+    spellings:
+      - 1199 SEIU MA PAC
+      - 1199 SEIU - MA PAC
+      - 1199 SEIU Mass Political Action Fund
+      - 1199 SEIU-MA PAC
+      - 1199 SEIU - Mass PAC
+      - 1199 SEIU
+      - 1199 SEIU PAC
+      - 1199 SEIU - MASS POLITICAL ACTION FUND
+      - 1199 SEIU -MA PAC
+      - 1199 Seiu- Ma Pac
+      - 1199-SEIU MA PAC
+    decided_on: 2026-12-22
+  - key: state:MA:american-federation-of-teachers-ma-pac
+    name: American Federation of Teachers MA PAC
+    spellings:
+      - American Federation of Teachers MA PAC
+      - American Federation of Teachers
+      - American Federation of Teachers MA
+      - American Federation of Teachers Massachusetts
+      - American Federation of Teachers - Massachusetts
+    decided_on: 2026-12-22
+  - key: state:MA:beer-distributors-pac
+    name: Beer Distributors' PAC
+    spellings:
+      - Beer Distributors' PAC
+      - Beer Distributors PAC
+      - Beer Distributors
+      - Beer Distributors Political Action Committee
+      - Beer Distributors'
+    decided_on: 2026-12-22
+  - key: state:MA:boston-carmen-s-union-pac
+    name: Boston Carmen's Union PAC
+    spellings:
+      - Boston Carmen's Union PAC
+      - Boston Carmen's Union
+    decided_on: 2026-12-22
+  - key: state:MA:boston-police-patrolmens-assoc-pol-action-comm
+    name: Boston Police Patrolmens Assoc. Pol Action Comm.
+    spellings:
+      - Boston Police Patrolmens Assoc. Pol Action Comm.
+    decided_on: 2026-12-22
+  - key: state:MA:boston-teachers-union-pac
+    name: Boston Teachers Union PAC
+    spellings:
+      - Boston Teachers Union PAC
+      - Boston Teachers Union
+    decided_on: 2026-12-22
+  - key: state:MA:cross-and-shield-political-action-committee
+    name: Cross and Shield Political Action Committee
+    spellings:
+      - Cross and Shield Political Action Committee
+      - Cross & Shield PAC
+      - Cross & Shield Political Action Committee
+      - Cross & Shield Political Action
+      - Cross&shield Pac
+    decided_on: 2026-12-22
+  - key: state:MA:elevator-constructors-local-4-people-s-cttee
+    name: Elevator Constructors Local 4 People's Cttee
+    spellings:
+      - Elevator Constructors Local 4 People's Cttee
+    decided_on: 2026-12-22
+  - key: state:MA:greater-boston-real-estate-board-pac
+    name: Greater Boston Real Estate Board PAC
+    spellings:
+      - Greater Boston Real Estate Board PAC
+      - Greater Boston Real Estate Board
+      - Greater Boston Real Estate Board Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:MA:int-l-union-of-operating-engineers-local-4-social-pol-action-committee
+    name: Int'l Union of Operating Engineers Local 4 Social Pol Action Committee
+    spellings:
+      - Int'l Union of Operating Engineers Local 4 Social Pol Action Committee
+    decided_on: 2026-12-22
+  - key: state:MA:international-brotherhood-of-electrical-workers-local-103-pol-action-comm
+    name: International Brotherhood of Electrical Workers, Local 103 Pol Action Comm
+    spellings:
+      - International Brotherhood of Electrical Workers, Local 103 Pol Action Comm
+    decided_on: 2026-12-22
+  - key: state:MA:ironworkers-union-local-7-pol-action-comm
+    name: Ironworkers Union Local 7 Pol Action Comm
+    spellings:
+      - Ironworkers Union Local 7 Pol Action Comm
+    decided_on: 2026-12-22
+  - key: state:MA:local-509-service-employees-int-l-union-comm-on-pol-ed-ma-workers-pol-action-comm
+    name: Local 509 Service Employees Int'l Union Comm on Pol Ed, MA Workers' Pol Action Comm.
+    spellings:
+      - Local 509 Service Employees Int'l Union Comm on Pol Ed, MA Workers' Pol Action Comm.
+      - Local 509 Service Employees Int'l Union Comm On Pol Ed, Ma Workers' Pol Action Comm
+      - Local 509 Service Employees Int'l Union Comm on Pol Ed MA Workers' POL Action Comm
+    decided_on: 2026-12-22
+  - key: state:MA:ma-and-northern-ne-laborers-district-council-pol-action-comm
+    name: MA & Northern NE Laborers' District Council Pol Action Comm
+    spellings:
+      - MA & Northern NE Laborers' District Council Pol Action Comm
+      - Ma  Northern Ne Laborers' District Council Pol Action Comm
+    decided_on: 2026-12-22
+  - key: state:MA:ma-assoc-of-realtors-pol-action-comm-ma-rpac
+    name: MA Assoc. of Realtors Pol Action Comm. - MA RPAC
+    spellings:
+      - MA Assoc. of Realtors Pol Action Comm. - MA RPAC
+    decided_on: 2026-12-22
+  - key: state:MA:ma-correction-officers-federated-union-pac-m-c-o-f-u-pac
+    name: MA Correction Officers Federated Union PAC M.C.O.F.U PAC
+    spellings:
+      - MA Correction Officers Federated Union PAC M.C.O.F.U PAC
+    decided_on: 2026-12-22
+  - key: state:MA:ma-democratic-state-committee
+    name: MA Democratic State Committee
+    spellings:
+      - MA Democratic State Committee
+      - Democratic State Committee
+      - MA Democratic State Committee Committee
+      - Mass Democratic State Committee
+    decided_on: 2026-12-22
+  - key: state:MA:ma-republican-state-committee
+    name: MA Republican State Committee
+    spellings:
+      - MA Republican State Committee
+      - Republican State Committee
+      - MA Republican State Committee Committee
+    decided_on: 2026-12-22
+  - key: state:MA:massachusetts-brick-layers-people-s-committee
+    name: Massachusetts Brick Layers People's Committee
+    spellings:
+      - Massachusetts Brick Layers People's Committee
+    decided_on: 2026-12-22
+  - key: state:MA:massachusetts-democratic-party
+    name: Massachusetts Democratic Party
+    spellings:
+      - Massachusetts Democratic Party
+    decided_on: 2026-12-22
+  - key: state:MA:massachusetts-dental-society-political-action-committee
+    name: Massachusetts Dental Society Political Action Committee
+    spellings:
+      - Massachusetts Dental Society Political Action Committee
+      - Massachusetts Dental Society PAC
+      - MA Dental Society PAC
+      - Massachusetts Dental Society
+      - Mass Dental Society
+      - MA Dental Society
+    decided_on: 2026-12-22
+  - key: state:MA:massachusetts-health-and-hospital-association-political-action-committee-mhapac
+    name: Massachusetts Health and Hospital Association Political Action Committee (MHAPAC)
+    spellings:
+      - Massachusetts Health and Hospital Association Political Action Committee (MHAPAC)
+    decided_on: 2026-12-22
+  - key: state:MA:massachusetts-nurses-pac
+    name: Massachusetts Nurses PAC
+    spellings:
+      - Massachusetts Nurses PAC
+      - Ma Nurses Pac
+      - Massachusetts Nurses
+      - Mass Nurses Pac
+    decided_on: 2026-12-22
+  - key: state:MA:new-car-dealer-political-action-committee
+    name: New Car Dealer Political Action Committee
+    spellings:
+      - New Car Dealer Political Action Committee
+      - New Car Dealer PAC
+    decided_on: 2026-12-22
+  - key: state:MA:nixon-peabody-llp-political-action-committee
+    name: Nixon Peabody LLP Political Action Committee
+    spellings:
+      - Nixon Peabody LLP Political Action Committee
+      - Nixon Peabody LLP Massachusetts PAC
+      - Nixon Peabody LLP PAC
+      - Nixon Peabody  Llp Pac
+      - Nixon Peabody PAC
+    decided_on: 2026-12-22
+  - key: state:MA:north-atlantic-states-regional-council-of-carpenters-pac
+    name: North Atlantic States Regional Council of Carpenters PAC
+    spellings:
+      - North Atlantic States Regional Council of Carpenters PAC
+      - North Atlantic States Regional Council of Carpenters
+      - North Atlantic States Regional Council of Carpenters Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:MA:pipefitters-local-537-pol-action-comm
+    name: "Pipefitters Local #537 Pol Action Comm"
+    spellings:
+      - "Pipefitters Local #537 Pol Action Comm"
+    decided_on: 2026-12-22
+  - key: state:MA:plumbers-union-local-12-pac
+    name: "Plumbers Union Local #12 PAC"
+    spellings:
+      - "Plumbers Union Local #12 PAC"
+      - "Plumbers Union Local #12"
+      - Plumbers Union Local 12 Pac Fund
+    decided_on: 2026-12-22
+  - key: state:MA:professional-fire-fighters-of-ma-political-action-committee
+    name: Professional Fire Fighters of MA Political Action Committee
+    spellings:
+      - Professional Fire Fighters of MA Political Action Committee
+      - Professional Fire FIghters of Massachusetts  PAC
+      - Professional Fire Fighters of Ma Pac
+      - Professional Fire Fighters of Ma
+      - PROFESSIONAL FIRE FIGHTERS OF MASSACHUSETTS
+    decided_on: 2026-12-22
+  - key: state:MA:retired-public-employees-pac
+    name: Retired Public Employees PAC
+    spellings:
+      - Retired Public Employees PAC
+      - Retired Public Employees Committee for Political Action
+      - Retired Public Employees
+      - Retired Public Employees Committee
+    decided_on: 2026-12-22
+  - key: state:MA:sheet-metal-workers-local-union-17-people-s-ctte
+    name: Sheet Metal Workers Local  Union 17 People's Ctte
+    spellings:
+      - Sheet Metal Workers Local  Union 17 People's Ctte
+      - Sheet Metal Workers Local Union 17 People's Ctte
+    decided_on: 2026-12-22

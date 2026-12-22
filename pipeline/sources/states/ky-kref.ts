@@ -68,6 +68,11 @@ export const KY_EXPORT_URL = `${KY_BASE}/ExportContributors`;
 /** A list of the page's is a few kilobytes; an export of one office measured up to 2.6 MB on 2026-12-21. */
 export const KY_LIST_MAX_BYTES = 1_000_000;
 export const KY_MAX_BYTES = 500_000_000;
+/**
+ * Retries when `secure.kentucky.gov` times out before sending headers (slow server-side query
+ * preparation); never retried once any byte has been delivered so no row can be double-counted.
+ */
+export const KY_TIMEOUT_RETRIES = 2;
 
 /** One covered office: its code in the filer id, and its chamber or statewide office type. */
 export type KyOffice = {
@@ -755,21 +760,33 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
     return entry;
   };
 
-  /** Streams one answer through the fetcher; any answer but a stream ends the run's read. */
+  /** Streams one answer through the fetcher; retries pre-answer timeouts up to KY_TIMEOUT_RETRIES. */
   const stream = async (
     ctx: RunContext,
     url: string,
     maxBytes: number,
     consume: (body: Readable) => Promise<void>,
   ): Promise<void> => {
-    requests += 1;
-    const result = await ctx.fetcher.stream(
-      { url, class: 'dataset', state: KY_STATE_CODE, maxBytes },
-      async (body) => {
-        await consume(body);
-        return 'done';
-      },
-    );
+    let answered = false;
+    let result: Awaited<ReturnType<RunContext['fetcher']['stream']>> | null = null;
+    for (let attempt = 0; attempt <= KY_TIMEOUT_RETRIES; attempt += 1) {
+      requests += 1;
+      result = await ctx.fetcher.stream(
+        { url, class: 'dataset', state: KY_STATE_CODE, maxBytes },
+        async (body) => {
+          answered = true;
+          await consume(body);
+          return 'done';
+        },
+      );
+      if (answered || result.kind !== 'error' || result.reason !== 'timeout') {
+        break;
+      }
+      ctx.log.info('ky_kref.timeout_retry', { dataset: KY_DATASET_ID, attempt: attempt + 1 });
+    }
+    if (result === null) {
+      throw new KyExportFailed('no_request');
+    }
     switch (result.kind) {
       case 'streamed':
         return;
