@@ -262,6 +262,21 @@ const vtContext: ParseContext = {
       'tiger:cousub:5000144350',
     ),
     office(
+      'vt-middlebury-auditor',
+      'Auditor, Middlebury town',
+      'township-officer',
+      'census:500101',
+      'tiger:cousub:5000144350',
+      3,
+    ),
+    office(
+      'vt-burlington-treasurer',
+      'City treasurer, Burlington city',
+      'city-officer',
+      'census:500104',
+      'tiger:place:5010675',
+    ),
+    office(
       'vt-sb-school',
       'South Burlington School District Board of School Directors',
       'school-board',
@@ -398,6 +413,13 @@ describe('Vermont results contest map', () => {
         slug: 'vt-middlebury-clerk',
       },
       {
+        rule: 'city-officer',
+        office: 'City Treasurer',
+        district: 'Burlington',
+        jurisdiction: 'Burlington',
+        slug: 'vt-burlington-treasurer',
+      },
+      {
         rule: 'school-board',
         office: 'School Director',
         district: 'South Burlington',
@@ -447,6 +469,13 @@ describe('Vermont results contest map', () => {
       'vt-us-senate-3',
     );
     expect(vtContestText('Sheriff (Unexpired Term)')).toBe('sheriff');
+    expect(vtContestText('Assistant Judge (4 Year Term)')).toBe('assistant judge');
+    expect(resolveOffice(row('Addison County Sheriff', null), vtContext)).toBe(
+      'vt-addison-sheriff',
+    );
+    expect(resolveOffice(row('Town Auditor', 'Middlebury', 'Middlebury'), vtContext)).toBe(
+      'vt-middlebury-auditor',
+    );
   });
 
   it('rejects placeholders, pre-2022 legislative maps, presidential races, and other states', () => {

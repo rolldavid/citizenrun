@@ -1,4 +1,10 @@
-import { IssueIconSvg, OFFICE_ART_IDS, OfficeArtSvg, OfficeGlyphSvg } from '@citizenrun/cards';
+import {
+  IssueIconSvg,
+  OFFICE_ART_IDS,
+  OFFICE_ART_META,
+  OfficeArtSvg,
+  OfficeGlyphSvg,
+} from '@citizenrun/cards';
 import { useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -64,62 +70,24 @@ const MARKS: readonly (Pick<WordmarkProps, 'variant' | 'capHeight'> & { name: st
  */
 const ART_GRID = 96;
 
-/** The six office drawings that are drawn, with the size of the spot each source declares. */
-const DRAWN_OFFICES = [
-  { id: 'county-treasurer', spot: [7, 23] },
-  { id: 'school-board', spot: [12, 6] },
-  { id: 'water-district-board', spot: [24, 8] },
-  { id: 'city-council', spot: [12, 21] },
-  { id: 'sheriff', spot: [14, 8] },
-  { id: 'utility-commission', spot: [14, 24] },
-] as const;
-
 /** The grounds a drawing is shown on in the theme: a card's surface and the page. */
 const GROUNDS = ['surface', 'page'] as const;
 
-/** Every other drawing of the set is a copy of one of the six until its own is drawn. */
-const PLACEHOLDERS: readonly { relative: string; ids: readonly string[] }[] = [
-  {
-    relative: 'county-treasurer',
-    ids: ['state-treasurer', 'county-assessor', 'board-of-review', 'pension-board'],
-  },
-  { relative: 'school-board', ids: ['state-education-board', 'community-college-board'] },
-  { relative: 'water-district-board', ids: ['soil-water-conservation-board'] },
-  {
-    relative: 'utility-commission',
-    ids: ['public-power-board', 'coop-board', 'oil-gas-land-commission'],
-  },
-  {
-    relative: 'city-council',
-    ids: [
-      'congress',
-      'legislature',
-      'county-commission',
-      'township-board',
-      'state-appellate-judge',
-      'trial-judge',
-      'governor',
-      'county-executive',
-      'mayor',
-      'statewide-executive-other',
-      'attorney-general',
-      'district-attorney',
-      'secretary-of-state',
-      'county-clerk',
-      'city-officer',
-      'county-row-other',
-      'insurance-commissioner',
-      'labor-commissioner',
-      'hospital-district-board',
-      'transit-board',
-      'fire-district-board',
-      'special-district-other',
-      'party-committee',
-      'us-president',
-      'us-vice-president',
-    ],
-  },
-];
+/** One drawing that is a copy: its id and the drawing it copies until its own is drawn. */
+type Copy = { id: string; relative: string };
+
+/** The drawing a drawing copies, or null when it is its own. Typed wide: the set may hold no copy. */
+function relativeOf(id: (typeof OFFICE_ART_IDS)[number]): string | null {
+  return OFFICE_ART_META[id].placeholderOf;
+}
+
+/** The drawings of the set that are copies, in the set's order. */
+function copies(): readonly Copy[] {
+  return OFFICE_ART_IDS.flatMap((id) => {
+    const relative = relativeOf(id);
+    return relative === null ? [] : [{ id, relative }];
+  });
+}
 
 /** The two pins that carry a glyph, largest first. */
 const PIN_SIZES = ['large', 'medium'] as const;
@@ -343,14 +311,14 @@ function rolesOn(
   };
 }
 
-/** The six drawings, whole, on one ground of the theme. */
+/** Every drawing of the set, whole, on one ground of the theme. */
 function OfficeSpecimens({ ground }: { ground: (typeof GROUNDS)[number] }): JSX.Element {
   const colors = useTheme().color;
   const paper = ground === 'surface' ? colors.surface : colors.bg;
   const roles = rolesOn(colors, paper);
   return (
     <View style={[SPECIMEN_PANEL, { backgroundColor: paper }]} testID={`art.ground-${ground}`}>
-      {DRAWN_OFFICES.map(({ id }) => (
+      {OFFICE_ART_IDS.map((id) => (
         <View key={id} style={SPECIMEN} testID={`art.office-${id}-${ground}`}>
           <OfficeArtSvg id={id} size={ART_GRID} roles={roles} />
           <Text role="caption">{id}</Text>
@@ -360,7 +328,7 @@ function OfficeSpecimens({ ground }: { ground: (typeof GROUNDS)[number] }): JSX.
   );
 }
 
-/** The six drawings on a gradient: each on a white plate with its light-theme roles, in both themes. */
+/** Every drawing on a gradient: each on a white plate with its light-theme roles, in both themes. */
 function OfficePlates(): JSX.Element {
   const light = color.light;
   const roles = rolesOn(light, light.surface);
@@ -374,7 +342,7 @@ function OfficePlates(): JSX.Element {
         testID="art.ground-gradient"
       >
         <View style={PLATES}>
-          {DRAWN_OFFICES.map(({ id }) => (
+          {OFFICE_ART_IDS.map((id) => (
             <View
               key={id}
               style={[PLATE, { backgroundColor: light.surface }]}
@@ -389,24 +357,30 @@ function OfficePlates(): JSX.Element {
   );
 }
 
-/** Every copy once: each draws its relative's drawing, in the same roles. */
+/** Every copy once: each draws its relative's drawing, in the same roles. With no copy, one line. */
 function Placeholders(): JSX.Element {
   const colors = useTheme().color;
   const roles = rolesOn(colors, colors.surface);
+  const list = copies();
+  if (list.length === 0) {
+    return (
+      <View testID="art.placeholders-none">
+        <Text role="meta">none</Text>
+      </View>
+    );
+  }
   return (
     <View style={[SPECIMEN_PANEL, { backgroundColor: colors.surface }]}>
-      {PLACEHOLDERS.flatMap(({ relative, ids }) =>
-        ids.map((id) => (
-          <View key={id} style={PLACEHOLDER} testID={`art.placeholder-${id}`}>
-            <View style={DRAWING}>
-              <OfficeArtSvg id={id} size={ART_GRID} roles={roles} />
-            </View>
-            <View style={PLACEHOLDER_LABEL}>
-              <Text role="caption">{`${id} · copy of ${relative}`}</Text>
-            </View>
+      {list.map(({ id, relative }) => (
+        <View key={id} style={PLACEHOLDER} testID={`art.placeholder-${id}`}>
+          <View style={DRAWING}>
+            <OfficeArtSvg id={id} size={ART_GRID} roles={roles} />
           </View>
-        )),
-      )}
+          <View style={PLACEHOLDER_LABEL}>
+            <Text role="caption">{`${id} · copy of ${relative}`}</Text>
+          </View>
+        </View>
+      ))}
     </View>
   );
 }
@@ -560,14 +534,17 @@ function ArtPage({ theme, textScale, onTheme, onTextScale }: ArtPageProps): JSX.
           </Section>
           <Section
             title="Office illustrations"
-            note="Each of the 6 drawn offices at 96 points, whole: on the surface and on the page ground in this theme, then on a gradient, where each stands on a white plate with its light-theme roles."
+            note={`Each of the ${String(OFFICE_ART_IDS.length)} office drawings at 96 points, whole: on the surface and on the page ground in this theme, then on a gradient, where each stands on a white plate with its light-theme roles.`}
           >
             <View style={OFFICE_LINES}>
-              {DRAWN_OFFICES.map(({ id, spot }) => (
-                <View key={id} testID={`art.drawn-${id}`}>
-                  <Text role="meta">{`${id} · spot ${String(spot[0])} by ${String(spot[1])}`}</Text>
-                </View>
-              ))}
+              {OFFICE_ART_IDS.map((id) => {
+                const [width, height] = OFFICE_ART_META[id].spot;
+                return (
+                  <View key={id} testID={`art.drawn-${id}`}>
+                    <Text role="meta">{`${id} · spot ${String(width)} by ${String(height)}`}</Text>
+                  </View>
+                );
+              })}
             </View>
             {GROUNDS.map((ground) => (
               <OfficeSpecimens key={ground} ground={ground} />
@@ -576,13 +553,13 @@ function ArtPage({ theme, textScale, onTheme, onTextScale }: ArtPageProps): JSX.
           </Section>
           <Section
             title="Placeholders"
-            note="The 33 offices with no drawing of their own yet. Each draws its relative's drawing in the same roles."
+            note="The offices with no drawing of their own yet. Each draws its relative's drawing in the same roles."
           >
             <Placeholders />
           </Section>
           <Section
             title="Office glyphs"
-            note="Each of the 39 glyphs as a 36 point tile and on the 36 and 28 pixel pins."
+            note={`Each of the ${String(OFFICE_ART_IDS.length)} glyphs as a 36 point tile and on the 36 and 28 pixel pins.`}
           >
             <View style={GLYPH_ROWS}>
               {OFFICE_ART_IDS.map((id) => (

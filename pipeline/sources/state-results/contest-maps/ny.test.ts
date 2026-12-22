@@ -1,0 +1,279 @@
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { resolveOffice } from './ny.ts';
+
+function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
+  return {
+    name: 'Fixture One',
+    first_name: null,
+    middle_name: null,
+    last_name: null,
+    suffix: null,
+    office_text: officeText,
+    district_text: null,
+    jurisdiction_text: null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: '2024-11-05',
+    source_url: 'https://elections.ny.gov/',
+    ...overrides,
+  };
+}
+
+const JURISDICTIONS: readonly ContestJurisdiction[] = [
+  { key: 'state:NY', kind: 'state', name: 'New York', parentKey: null },
+  { key: 'census:360001', kind: 'county', name: 'Albany County', parentKey: null },
+  { key: 'census:360002', kind: 'county', name: 'Orange County', parentKey: null },
+  { key: 'census:194805', kind: 'city', name: 'New York city', parentKey: null },
+  { key: 'census:360100', kind: 'city', name: 'Buffalo city', parentKey: null },
+  { key: 'census:360200', kind: 'township', name: 'Copake town', parentKey: null },
+];
+
+const OFFICES: readonly ContestOffice[] = [
+  {
+    slug: 'ny-us-sen-c1',
+    title: 'U.S. Senator, Class 1',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'tiger:state:36',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-us-sen-c3',
+    title: 'U.S. Senator, Class 3',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'tiger:state:36',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-cd-14',
+    title: 'U.S. Representative, New York District 14',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'tiger:cd:3614',
+    officeTypeId: 'us-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-gov',
+    title: 'Governor of New York',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'tiger:state:36',
+    officeTypeId: 'governor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-ag',
+    title: 'Attorney General of New York',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'tiger:state:36',
+    officeTypeId: 'attorney-general',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-comp',
+    title: 'New York State Comptroller',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'tiger:state:36',
+    officeTypeId: 'state-treasurer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-sen-45',
+    title: 'State Senator, District 45',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'tiger:sldu:36045',
+    officeTypeId: 'state-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-asm-106',
+    title: 'Member of the Assembly, District 106',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'tiger:sldl:36106',
+    officeTypeId: 'state-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-sc-jd9',
+    title: 'Justice of the Supreme Court, Ninth Judicial District',
+    jurisdictionKey: 'state:NY',
+    districtKey: 'county_union:NY:court-jd-9',
+    officeTypeId: 'trial-judge',
+    seats: 34,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-nyc-mayor',
+    title: 'New York city Mayor',
+    jurisdictionKey: 'census:194805',
+    districtKey: 'tiger:place:3651000',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-nyc-pa',
+    title: 'New York city Public Advocate',
+    jurisdictionKey: 'census:194805',
+    districtKey: 'tiger:place:3651000',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-nyc-c39',
+    title: 'New York city Council Member, District 39',
+    jurisdictionKey: 'census:194805',
+    districtKey: 'ward:3651000:district-39',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-nyc-bp-kings',
+    title: 'Kings Borough President',
+    jurisdictionKey: 'census:194805',
+    districtKey: 'county_union:NY:nyc-borough-kings',
+    officeTypeId: 'county-executive',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-nyc-da-ny',
+    title: 'New York County District Attorney',
+    jurisdictionKey: 'census:194805',
+    districtKey: 'county_union:NY:nyc-borough-new-york',
+    officeTypeId: 'district-attorney',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-alb-exec',
+    title: 'Albany County Executive',
+    jurisdictionKey: 'census:360001',
+    districtKey: 'census:360001',
+    officeTypeId: 'county-executive',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-org-fam',
+    title: 'Orange County Family Court Judge',
+    jurisdictionKey: 'census:360002',
+    districtKey: 'census:360002',
+    officeTypeId: 'trial-judge',
+    seats: 4,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-copake-sup',
+    title: 'Copake town Supervisor',
+    jurisdictionKey: 'census:360200',
+    districtKey: 'census:360200',
+    officeTypeId: 'township-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-copake-clk',
+    title: 'Copake town Clerk',
+    jurisdictionKey: 'census:360200',
+    districtKey: 'census:360200',
+    officeTypeId: 'township-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-copake-just',
+    title: 'Town Justice of Copake town',
+    jurisdictionKey: 'census:360200',
+    districtKey: 'census:360200',
+    officeTypeId: 'trial-judge',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'ny-buf-mayor',
+    title: 'Buffalo city Mayor',
+    jurisdictionKey: 'census:360100',
+    districtKey: 'census:360100',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+];
+
+const PARSE: ParseContext = {
+  today: '2026-12-20',
+  checkedAt: '2026-12-20T00:00:00Z',
+  state: 'NY',
+  jurisdictions: JURISDICTIONS,
+  districts: [],
+  offices: OFFICES,
+  elections: [],
+  tracks: [],
+  officeholders: [],
+};
+
+describe('NY results contest map', () => {
+  it('resolves federal, statewide, legislative, and Supreme Court judicial district contests', () => {
+    expect(resolveOffice(row('U.S. Senator'), PARSE)).toBe('ny-us-sen-c1');
+    expect(
+      resolveOffice(row('United States Senator', { election_date: '2022-11-08' }), PARSE),
+    ).toBe('ny-us-sen-c3');
+    expect(
+      resolveOffice(row('Representative in Congress - 14th Congressional District'), PARSE),
+    ).toBe('ny-cd-14');
+    expect(resolveOffice(row('14th Congressional District'), PARSE)).toBe('ny-cd-14');
+    expect(resolveOffice(row('Governor and Lieutenant Governor'), PARSE)).toBe('ny-gov');
+    expect(resolveOffice(row('Attorney General (WFP)'), PARSE)).toBe('ny-ag');
+    expect(resolveOffice(row('State Comptroller'), PARSE)).toBe('ny-comp');
+    expect(resolveOffice(row('State Senator District 45'), PARSE)).toBe('ny-sen-45');
+    expect(resolveOffice(row('Member of Assembly District 106'), PARSE)).toBe('ny-asm-106');
+    expect(resolveOffice(row('Justice of the Supreme Court, 9th Judicial District'), PARSE)).toBe(
+      'ny-sc-jd9',
+    );
+  });
+
+  it('resolves NYC offices, county courts/executives, towns, and upstate cities', () => {
+    expect(resolveOffice(row('New York City Mayor'), PARSE)).toBe('ny-nyc-mayor');
+    expect(resolveOffice(row('Public Advocate'), PARSE)).toBe('ny-nyc-pa');
+    expect(resolveOffice(row('Member of the City Council 39th Council District'), PARSE)).toBe(
+      'ny-nyc-c39',
+    );
+    expect(resolveOffice(row('Brooklyn Borough President'), PARSE)).toBe('ny-nyc-bp-kings');
+    expect(resolveOffice(row('Manhattan District Attorney'), PARSE)).toBe('ny-nyc-da-ny');
+    expect(resolveOffice(row('Albany County Executive TFV'), PARSE)).toBe('ny-alb-exec');
+    expect(resolveOffice(row('Orange County Family Court Judge'), PARSE)).toBe('ny-org-fam');
+    expect(resolveOffice(row('Town of Copake Town Supervisor'), PARSE)).toBe('ny-copake-sup');
+    expect(resolveOffice(row('Town of Copake Town Clerk'), PARSE)).toBe('ny-copake-clk');
+    expect(resolveOffice(row('Town of Copake Town Justice'), PARSE)).toBe('ny-copake-just');
+    expect(resolveOffice(row('Mayor, City of Buffalo'), PARSE)).toBe('ny-buf-mayor');
+  });
+
+  it('rejects proposals, judicial conventions, presidential tickets, out-of-range districts, and wrong state', () => {
+    for (const label of [
+      'President and Vice President',
+      'Proposal 1: Equal Rights Amendment',
+      'Delegate to Judicial Convention',
+      '27th Congressional District',
+      'State Senator District 64',
+      'Member of Assembly District 151',
+      'Justice of the Supreme Court, 14th Judicial District',
+    ]) {
+      expect(resolveOffice(row(label), PARSE), label).toBeNull();
+    }
+    expect(resolveOffice(row('Governor'), { ...PARSE, state: 'NJ' })).toBeNull();
+  });
+});

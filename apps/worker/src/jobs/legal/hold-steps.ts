@@ -23,7 +23,8 @@ import type { JobPayload } from '@citizenrun/shared';
 import { avatarUserPrefix, postPrefix } from '@citizenrun/shared/storage';
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deleteKeys, headObject, listKeys, putObject } from '../../lib/bucket-ops.ts';
+import { headObject, listKeys, putObject } from '../../lib/bucket-ops.ts';
+import { deleteMediaObjects } from '../../lib/media-delete.ts';
 import { applyRepostCounter } from '../../lib/media/decide-post.ts';
 import { downloadToFile } from '../../lib/media/video-io.ts';
 import type { Bucket } from '../../lib/storage.ts';
@@ -398,7 +399,12 @@ export async function copyAndVerify(
     if (hash.digest('hex') !== read.sha256) {
       throw new HoldCopyMismatchError();
     }
-    await deleteKeys(media, [key], { signal: ctx.signal });
+    // Held material never stays retrievable in `media`: at once, no trash copy (D-281, D-491).
+    await deleteMediaObjects(media, [key], 'restricted', {
+      now: ctx.now(),
+      log: ctx.log,
+      signal: ctx.signal,
+    });
     return 'copied';
   } finally {
     await rm(dir, { recursive: true, force: true });

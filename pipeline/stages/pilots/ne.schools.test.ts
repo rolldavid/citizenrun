@@ -619,22 +619,23 @@ describe('Nebraska statute pass, school', () => {
         null,
       ]);
     }
-    // 79-546 and 85-1509 forbid a per diem but state no salary and no maximum, so the Class IV and V
-    // boards and the community college boards have no pay; the service unit's statute pay
-    // (79-1217(3)) stays on its entry, since its office is a placeholder.
+    // 79-546 bars a per diem for the Class IV and V boards and the community college boards, so
+    // their offices record unpaid service; the service unit's statute pay (79-1217(3)) stays on its
+    // entry while its placeholder office leaves pay fields null.
     for (const title of [
       'Omaha Public Schools Board of Education, District 1',
       'Lincoln Public Schools Board of Education, District 1',
       'Metropolitan Community College Area Board of Governors, At Large',
-      'Educational Serv Unit 3 Board',
     ]) {
       const office = mergedOffice(title);
-      expect([office.pay_kind, office.pay_max_cents, office.pay_max_period], title).toEqual([
-        null,
-        null,
+      expect([office.pay_kind, office.pay_amount_cents, office.pay_max_cents], title).toEqual([
+        'none',
+        0,
         null,
       ]);
     }
+    const esu = mergedOffice('Educational Serv Unit 3 Board');
+    expect([esu.pay_kind, esu.pay_max_cents, esu.pay_max_period]).toEqual([null, null, null]);
     expect(entries.get('esu-board')?.pay).toMatchObject({ kind: 'none', amount_cents: 0 });
   });
 

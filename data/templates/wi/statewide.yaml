@@ -674,7 +674,17 @@ legislature:
       citation: 'Wisconsin Compensation Plan 2025–27, Section B 2.02(1)–(2), 2027 Assembly term (Wis. Const. art. IV, sec. 26)'
     schedule: 'wi_senate'
     track_set: 'wi_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/IV,1'
+        quote: 'The legislative power shall be vested in a senate and assembly.'
+        citation: 'Wis. Const. art. IV, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/IV,1'
+        quote: 'The legislative power shall be vested in a senate and assembly.'
+        citation: 'Wis. Const. art. IV, § 1'
     eligibility:
       - kind: 'residency'
         value: 'resided one year in Wisconsin'
@@ -737,7 +747,17 @@ legislature:
       citation: 'Wisconsin Compensation Plan 2025–27, Section B 2.02(1)–(2), 2027 Assembly term (Wis. Const. art. IV, sec. 26)'
     schedule: 'wi_general'
     track_set: 'wi_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/IV,1'
+        quote: 'The legislative power shall be vested in a senate and assembly.'
+        citation: 'Wis. Const. art. IV, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/IV,1'
+        quote: 'The legislative power shall be vested in a senate and assembly.'
+        citation: 'Wis. Const. art. IV, § 1'
     eligibility:
       - kind: 'residency'
         value: 'resided one year in Wisconsin'

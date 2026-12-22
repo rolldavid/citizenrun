@@ -570,15 +570,23 @@ describe('Maryland statute pass, court', () => {
       { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
       { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
     ]);
-    // The appellate type has no default and no id covers appellate review (§§ 12-307, 12-308).
+    // Both appellate courts carry appellate review under Md. Code, Cts. & Jud. Proc. §§ 12-201
+    // and 12-308.
     expect(
       powersOf(
         STATE_KEY,
         'Justice of the Supreme Court of Maryland, Seventh Appellate Judicial Circuit',
-      ),
-    ).toEqual([]);
-    expect(powersOf(STATE_KEY, 'Judge of the Appellate Court of Maryland, At Large')).toEqual([]);
-    for (const entry of mergedCourtEntries().filter((e) => !e.key.startsWith('circuit-judge-'))) {
+      ).map((p) => [p.power_id, p.relevance]),
+    ).toEqual([['bail-and-sentencing', 2]]);
+    expect(
+      powersOf(STATE_KEY, 'Judge of the Appellate Court of Maryland, At Large').map((p) => [
+        p.power_id,
+        p.relevance,
+      ]),
+    ).toEqual([['bail-and-sentencing', 2]]);
+    for (const entry of mergedCourtEntries().filter(
+      (e) => !e.key.startsWith('circuit-judge-') && e.office_type !== 'state-appellate-judge',
+    )) {
       expect(entry.powers, entry.key).toEqual([]);
     }
   });

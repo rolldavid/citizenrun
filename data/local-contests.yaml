@@ -294,7 +294,7 @@
 # --- ME (MEDSL: office strings name the county; rows are reported by town) ---
 - state: ME
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY COMMISIONER$'
+  office_pattern: '^(?<unit>.+) COUNTY COMMISS?IONER$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: unit
@@ -332,7 +332,7 @@
 # the county code names the county.
 - state: ME
   source: medsl
-  office_pattern: '^SHERIFF$'
+  office_pattern: '^(?:COUNTY )?SHERIFF$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: county
@@ -341,7 +341,7 @@
   title: 'Sheriff'
 - state: ME
   source: medsl
-  office_pattern: '^COUNTY TREASURER$'
+  office_pattern: '^(?:COUNTY )?TREASURER$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: county
@@ -350,7 +350,7 @@
   title: 'Treasurer'
 - state: ME
   source: medsl
-  office_pattern: '^COUNTY COMMISSIONER$'
+  office_pattern: '^(?:COUNTY )?COMMISS?IONER$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: county
@@ -378,6 +378,7 @@
   strip_words: []
   district_from: none
   title: 'Register of Probate'
+  match_title: true
 
 # --- MN (MEDSL: the place column holds the county) ---
 - state: MN
@@ -391,7 +392,7 @@
   title: 'Commissioner'
 - state: MN
   source: medsl
-  office_pattern: '^SOIL AND WATER SUPERVISOR$'
+  office_pattern: '^SOIL (?:AND|&) WATER (?:CONSERVATION )?(?:DISTRICT )?SUPERVISOR$'
   office_type_id: soil-water-conservation-board
   unit_kind: special_district
   unit_from: jurisdiction_name
@@ -401,7 +402,7 @@
   title: 'Supervisor'
 - state: MN
   source: medsl
-  office_pattern: '^SPECIAL ELECTION FOR SOIL AND WATER SUPERVISOR$'
+  office_pattern: '^SPECIAL ELECTION FOR SOIL (?:AND|&) WATER (?:CONSERVATION )?(?:DISTRICT )?SUPERVISOR$'
   office_type_id: soil-water-conservation-board
   unit_kind: special_district
   unit_from: jurisdiction_name
@@ -411,7 +412,7 @@
   title: 'Supervisor'
 - state: MN
   source: medsl
-  office_pattern: '^COUNTY SHERIFF$'
+  office_pattern: '^(?:SPECIAL ELECTION FOR )?(?:COUNTY )?SHERIFF$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: county
@@ -420,7 +421,7 @@
   title: 'Sheriff'
 - state: MN
   source: medsl
-  office_pattern: '^COUNTY ATTORNEY$'
+  office_pattern: '^(?:SPECIAL ELECTION FOR )?COUNTY ATTORNEY$'
   office_type_id: district-attorney
   unit_kind: county
   unit_from: county
@@ -429,13 +430,14 @@
   title: 'County Attorney'
 - state: MN
   source: medsl
-  office_pattern: '^COUNTY RECORDER$'
+  office_pattern: '^(?:SPECIAL ELECTION FOR )?COUNTY RECORDER$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: county
   strip_words: []
   district_from: none
   title: 'Recorder'
+  match_title: true
 
 # --- MS (MEDSL: office strings name the county; the place column holds it) ---
 - state: MS
@@ -460,7 +462,7 @@
 # --- OH (MEDSL: the place column holds the county) ---
 - state: OH
   source: medsl
-  office_pattern: '^PROSECUTING ATTORNEY$'
+  office_pattern: '^(?:COUNTY )?PROSECUTING ATTORNEY(?: (?:(?:FULL )?TERM COMMENCING|UNEXPIRED TERM ENDING) \d{2}/\d{2}/\d{4})?$'
   office_type_id: district-attorney
   unit_kind: county
   unit_from: county
@@ -469,7 +471,7 @@
   title: 'Prosecuting Attorney'
 - state: OH
   source: medsl
-  office_pattern: '^SHERIFF$'
+  office_pattern: '^(?:COUNTY )?SHERIFF(?: (?:(?:FULL )?TERM COMMENCING|UNEXPIRED TERM ENDING) \d{2}/\d{2}/\d{4})?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: county
@@ -478,7 +480,7 @@
   title: 'Sheriff'
 - state: OH
   source: medsl
-  office_pattern: '^COUNTY COMMISSIONER(?: TERM COMMENCING \d{2}/\d{2}/\d{4}| UNEXPIRED TERM ENDING \d{2}/\d{2}/\d{4})?$'
+  office_pattern: '^COUNTY COMMISSIONER(?: (?:(?:FULL )?TERM COMMENCING|UNEXPIRED TERM ENDING) \d{2}/\d{2}/\d{4})?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: county
@@ -487,7 +489,7 @@
   title: 'Commissioner'
 - state: OH
   source: medsl
-  office_pattern: '^COUNTY COUNCIL$'
+  office_pattern: '^COUNTY COUNCIL(?: (?:(?:FULL )?TERM COMMENCING|UNEXPIRED TERM ENDING) \d{2}/\d{2}/\d{4})?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: county
@@ -496,7 +498,7 @@
   title: 'Council'
 - state: OH
   source: medsl
-  office_pattern: '^COUNTY TREASURER$'
+  office_pattern: '^COUNTY TREASURER(?: (?:(?:FULL )?TERM COMMENCING|UNEXPIRED TERM ENDING) \d{2}/\d{2}/\d{4})?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: county
@@ -505,7 +507,7 @@
   title: 'Treasurer'
 - state: OH
   source: medsl
-  office_pattern: '^COUNTY AUDITOR(?: UNEXPIRED TERM ENDING \d{2}/\d{2}/\d{4})?$'
+  office_pattern: '^COUNTY AUDITOR(?: (?:(?:FULL )?TERM COMMENCING|UNEXPIRED TERM ENDING) \d{2}/\d{2}/\d{4})?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: county
@@ -514,7 +516,7 @@
   title: 'Auditor'
 - state: OH
   source: medsl
-  office_pattern: '^COUNTY EXECUTIVE$'
+  office_pattern: '^COUNTY EXECUTIVE(?: (?:(?:FULL )?TERM COMMENCING|UNEXPIRED TERM ENDING) \d{2}/\d{2}/\d{4})?$'
   office_type_id: county-executive
   unit_kind: county
   unit_from: county
@@ -1012,7 +1014,7 @@
   title: 'Mayor'
 - state: AZ
   source: medsl
-  office_pattern: '^(?<unit>[A-Z ]+) COUNCIL MEMBER 4YR$'
+  office_pattern: '^(?<unit>[A-Z ]+) COUNCIL ?MEMBER(?: [24]YR)?$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -1021,7 +1023,7 @@
   title: 'Council'
 - state: AZ
   source: medsl
-  office_pattern: '^(?<unit>[A-Z ]+) MAYOR 4YR$'
+  office_pattern: '^(?<unit>[A-Z ]+) MAYOR(?: [24]YR)?$'
   office_type_id: mayor
   unit_kind: city
   unit_from: unit
@@ -1030,7 +1032,7 @@
   title: 'Mayor'
 - state: AZ
   source: medsl
-  office_pattern: '^(?<unit>[A-Z -]+ (?:UNIFIED|ELEMENTARY))(?: SD)? BOARD MEMBER$'
+  office_pattern: '^(?<unit>[A-Z -]+ (?:UNIFIED|ELEMENTARY|UNION HIGH))(?: SD)? BOARD MEMBER$'
   office_type_id: school-board
   unit_kind: school_district
   unit_from: unit
@@ -1039,7 +1041,7 @@
   title: 'Governing Board'
 - state: AZ
   source: medsl
-  office_pattern: '^GOVERNING BOARD - (?<unit>.+ (?:UNIFIED|ELEMENTARY)) SCHOOL DISTRICT(?: \([A-Z]+\))? NO\. \d{1,3}$'
+  office_pattern: '^GOVERNING BOARD - (?<unit>.+ (?:UNIFIED|ELEMENTARY|UNION HIGH)) SCHOOL DISTRICT(?: \([A-Z]+\))? NO\. \d{1,3}$'
   office_type_id: school-board
   unit_kind: school_district
   unit_from: unit
@@ -1048,7 +1050,7 @@
   title: 'Governing Board'
 - state: AZ
   source: medsl
-  office_pattern: '^(?<unit>[A-Z -]+ UNIFIED) SCHOOL DISTRICT BOARD MEMBER(?: .+)?$'
+  office_pattern: '^(?<unit>[A-Z -]+ (?:UNIFIED|ELEMENTARY|UNION HIGH)) SCHOOL DISTRICT BOARD MEMBER(?: .+)?$'
   office_type_id: school-board
   unit_kind: school_district
   unit_from: unit
@@ -1415,7 +1417,7 @@
   title: 'Commissioner'
 - state: MT
   source: medsl
-  office_pattern: '^COUNTY ATTORNEY$'
+  office_pattern: '^COUNTY ATTORNEY(?: UNEXPIRED TERM)?$'
   office_type_id: district-attorney
   unit_kind: county
   unit_from: county
@@ -1424,7 +1426,7 @@
   title: 'County Attorney'
 - state: MT
   source: medsl
-  office_pattern: '^(?:COUNTY )?SHERIFF(?:/CORONER)?$'
+  office_pattern: '^(?:COUNTY )?SHERIFF(?:/CORONER)?(?: UNEXPIRED TERM)?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: county
@@ -1433,7 +1435,7 @@
   title: 'Sheriff'
 - state: MT
   source: medsl
-  office_pattern: '^(?:COUNTY )?CLERK (?:AND|&) RECORDER$'
+  office_pattern: '^(?:COUNTY )?CLERK (?:AND|&) RECORDER(?: UNEXPIRED TERM)?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: county
@@ -1442,16 +1444,17 @@
   title: 'Clerk and Recorder'
 - state: MT
   source: medsl
-  office_pattern: '^(?:COUNTY )?CLERK OF (?:THE )?(?:DISTRICT )?COURT$'
+  office_pattern: '^(?:COUNTY )?CLERK OF (?:THE )?(?:DISTRICT )?COURT(?: UNEXPIRED TERM)?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: county
   strip_words: []
   district_from: none
-  title: 'Clerk of District Court'
+  title: 'Clerk of the District Court'
+  match_title: true
 - state: MT
   source: medsl
-  office_pattern: '^(?:COUNTY )?SUPERINTENDENT OF SCHOOLS$'
+  office_pattern: '^(?:COUNTY )?SUPERINTENDENT OF SCHOOLS(?: UNEXPIRED TERM)?$'
   office_type_id: school-superintendent
   unit_kind: county
   unit_from: county
@@ -1460,7 +1463,7 @@
   title: 'Superintendent of Schools'
 - state: MT
   source: medsl
-  office_pattern: '^COUNTY TREASURER$'
+  office_pattern: '^(?:COUNTY )?TREASURER(?: UNEXPIRED TERM)?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: county
@@ -1596,7 +1599,7 @@
   title: 'Commission'
 - state: NV
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY COMMISSIONER$'
+  office_pattern: '^(?<unit>.+) COUNTY COMMISSION(?:ER)?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: unit
@@ -1641,7 +1644,7 @@
   title: 'Assessor'
 - state: NV
   source: medsl
-  office_pattern: '^SHERIFF$'
+  office_pattern: '^(?:COUNTY )?SHERIFF$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: county
@@ -1650,7 +1653,7 @@
   title: 'Sheriff'
 - state: NV
   source: medsl
-  office_pattern: '^CLERK$'
+  office_pattern: '^(?:COUNTY )?CLERK(?:-TREASURER|-RECORDER)?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: county
@@ -1675,9 +1678,10 @@
   strip_words: []
   district_from: none
   title: 'Recorder'
+  match_title: true
 - state: NV
   source: medsl
-  office_pattern: '^(?:CITY OF )?(?<unit>[A-Z ]+), (?:CITY )?COUNCIL(?:MEMBER|MAN)?$'
+  office_pattern: '^(?:CITY OF )?(?<unit>[A-Z ]+), (?:CITY )?COUNCIL(?: ?MEMBER|MAN)?$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -1686,7 +1690,7 @@
   title: 'City Council'
 - state: NV
   source: medsl
-  office_pattern: '^(?<unit>[A-Z ]+) CITY COUNCIL$'
+  office_pattern: '^(?:CITY OF )?(?<unit>[A-Z ]+) CITY COUNCIL(?: ?MEMBER|MAN)?$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -1697,7 +1701,7 @@
 # --- NY (MEDSL: office strings name the county or the city) ---
 - state: NY
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY LEGISLATOR$'
+  office_pattern: '^(?<unit>.+) COUNTY LEGISLATOR(?: TFV)?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: unit
@@ -1706,7 +1710,7 @@
   title: 'County Legislature'
 - state: NY
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY CLERK$'
+  office_pattern: '^(?<unit>.+) COUNTY CLERK(?: TFV)?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: unit
@@ -1715,7 +1719,7 @@
   title: 'County Clerk'
 - state: NY
   source: medsl
-  office_pattern: '^(?:.+ COUNTY )?DISTRICT ATTORNEY$'
+  office_pattern: '^(?:.+ COUNTY )?DISTRICT ATTORNEY(?: TFV)?$'
   office_type_id: district-attorney
   unit_kind: county
   unit_from: county
@@ -1724,7 +1728,7 @@
   title: 'District Attorney'
 - state: NY
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY SHERIFF$'
+  office_pattern: '^(?<unit>.+) COUNTY SHERIFF(?: TFV)?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: unit
@@ -1733,7 +1737,7 @@
   title: 'Sheriff'
 - state: NY
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY TREASURER$'
+  office_pattern: '^(?<unit>.+) COUNTY TREASURER(?: TFV)?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: unit
@@ -1742,7 +1746,7 @@
   title: 'Treasurer'
 - state: NY
   source: medsl
-  office_pattern: '^CITY OF (?<unit>.+) ALDERMAN$'
+  office_pattern: '^CITY OF (?<unit>.+?) (?:ALDERMAN|ALDERPERSON|COMMON COUNCIL(?: MEMBER)?|COUNCIL(?: ?MEMBER|OR))(?: TFV)?$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -1796,7 +1800,7 @@
   title: 'Town Clerk'
 - state: NY
   source: medsl
-  office_pattern: '^(?<unit>.+?) VILLAGE TRUSTEE$'
+  office_pattern: '^(?<unit>.+?) VILLAGE TRUSTEE(?: TFV)?$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -1805,7 +1809,7 @@
   title: 'Village Board of Trustees'
 - state: NY
   source: medsl
-  office_pattern: '^(?<unit>.+?) VILLAGE MAYOR$'
+  office_pattern: '^(?<unit>.+?) VILLAGE MAYOR(?: TFV)?$'
   office_type_id: mayor
   unit_kind: city
   unit_from: unit
@@ -1954,7 +1958,7 @@
 # --- MI (clarity-enr: a county site names its county's offices alone, a township's and a village's with the unit) ---
 - state: MI
   source: clarity-enr
-  office_pattern: '^County Commissioner (?<seat>\d{1,2})(?:st|nd|rd|th) District(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^County Commissioner (?<seat>\d{1,2})(?:st|nd|rd|th) District(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
@@ -1964,7 +1968,16 @@
   note: "Read from the Oakland County site's exports of 2022 to 2026 (County Commissioner 5th District, and in a primary County Commissioner 5th District - DEM)."
 - state: MI
   source: clarity-enr
-  office_pattern: '^County Executive(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^County Commissioner(?:,? | - )District (?<seat>\d{1,2})(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'County Commissioner'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^County Executive(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
   office_type_id: county-executive
   unit_kind: county
   unit_from: jurisdiction_name
@@ -1973,7 +1986,7 @@
   title: 'County Executive'
 - state: MI
   source: clarity-enr
-  office_pattern: '^Prosecuting Attorney(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:County )?Prosecuting Attorney(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
   office_type_id: district-attorney
   unit_kind: county
   unit_from: jurisdiction_name
@@ -1982,7 +1995,7 @@
   title: 'Prosecuting Attorney'
 - state: MI
   source: clarity-enr
-  office_pattern: '^Sheriff(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:County )?Sheriff(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -1991,7 +2004,7 @@
   title: 'Sheriff'
 - state: MI
   source: clarity-enr
-  office_pattern: '^Clerk and Register of Deeds(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:County )?Clerk (?:and|&) Register of Deeds(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2001,7 +2014,7 @@
   note: "A county clerk who is also the register of deeds (Oakland County) is placed on the clerk's office."
 - state: MI
   source: clarity-enr
-  office_pattern: '^Treasurer(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^Treasurer(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2011,7 +2024,7 @@
   note: 'A county site names its county treasurer Treasurer alone; a township or city treasurer is named with the unit.'
 - state: MI
   source: clarity-enr
-  office_pattern: '^Water Resources Commissioner(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:County )?Water Resources Commissioner(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2282,15 +2295,64 @@
   title: 'Board of Education'
 - state: MI
   source: clarity-enr
-  office_pattern: '^(?:Board of Trustees Member|Trustee) (?<unit>.+? Community College)(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?$'
+  office_pattern: '^(?:Board of Trustees Member|Trustee) (?<unit>.+? Community College)(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?$'
   office_type_id: community-college-board
   unit_kind: school_district
   unit_from: unit
   strip_words: [community college district, community college]
   district_from: none
   title: 'Board of Trustees'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Comptroller City of (?<unit>[A-Z][^-]*?)(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Comptroller'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^Board of Police Commissioners City of (?<unit>[A-Z][^-]*?) District (?<seat>\d{1,2})(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: seat
+  title: 'Board of Police Commissioners'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^(?<unit>[A-Z][A-Za-z.'' -]*?) Mayor(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city of, city]
+  district_from: none
+  title: 'Mayor'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^(?<unit>[A-Z][A-Za-z.'' -]*?) City Clerk(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city of, city]
+  district_from: none
+  title: 'Clerk'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^(?<unit>[A-Z][A-Za-z.'' -]*?) City Treasurer(?: (?:Partial )?Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic|Republican))?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city of, city]
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
 
-# --- FL (enhanced-voting: a county site names its county council's seats by district) ---
+# --- FL (enhanced-voting: county, school, and municipal contests on county Enhanced Voting sites) ---
 - state: FL
   source: enhanced-voting
   office_pattern: '^County Council Member District (?<seat>\d{1,2})$'
@@ -2301,11 +2363,129 @@
   district_from: seat
   title: 'County Council'
   note: "Read from the Volusia County site's 2026 general (County Council Member District 1). Its at-large seat and chair have no template office, so they have no rule."
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^(?:Board of County Commissioners|County Commissioner),? District (?<seat>\d{1,2})$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Commissioner'
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^(?:County )?Sheriff$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^(?:County )?Property Appraiser$'
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Property Appraiser'
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^(?:County )?Tax Collector$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Tax Collector'
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^(?:County )?Supervisor of Elections$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Supervisor of Elections'
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^Clerk of (?:the )?Circuit Court(?: and Comptroller)?$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk of the Circuit Court'
+  match_title: true
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^School Board(?: Member)?,? District (?<seat>\d{1,2})$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [county school district, school district, county]
+  district_from: seat
+  title: 'School Board'
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^School Board(?: Member)?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [county school district, school district, county]
+  district_from: none
+  title: 'School Board'
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^Superintendent of Schools$'
+  office_type_id: school-superintendent
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [county school district, school district, county]
+  district_from: none
+  title: 'Superintendent of Schools'
+- state: FL
+  source: enhanced-voting
+  office_pattern: "^Mayor (?:City of |Town of )?(?<unit>[A-Z][A-Za-z.' -]*?)$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: none
+  title: 'Mayor'
+- state: FL
+  source: enhanced-voting
+  office_pattern: "^(?:City of |Town of )?(?<unit>[A-Z][A-Za-z.' -]*?) Mayor$"
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: none
+  title: 'Mayor'
+- state: FL
+  source: enhanced-voting
+  office_pattern: '^(?:City )?(?:Council|Commission)(?: Member|er)? (?:City of |Town of )?(?<unit>[A-Z][A-Za-z.'' -]*?),? (?:District|Seat|Zone|Ward) (?<seat>\d{1,2})$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: seat
+  title: 'City Council'
+- state: FL
+  source: enhanced-voting
+  office_pattern: "^(?:City )?(?:Council|Commission)(?: Member|er)? (?:City of |Town of )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At[- ]Large)?$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town, village]
+  district_from: none
+  title: 'City Council'
 
 # --- TX (clarity-enr: a county site names its county's offices alone, a commissioner's seat by its precinct) ---
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Judge|COUNTY JUDGE|EL PASO COUNTY JUDGE)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:County Judge|COUNTY JUDGE|EL PASO COUNTY JUDGE)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-executive
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2315,7 +2495,7 @@
   note: "Read from the El Paso, Fort Bend, Kendall, Montague, Rusk, Tarrant and Victoria County sites' exports of 2018 to 2026 (County Judge, COUNTY JUDGE, County Judge VICTORIA COUNTY). A joint primary names each party's contest alike; its candidates carry the party."
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Clerk|COUNTY CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:County Clerk|COUNTY CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2324,7 +2504,7 @@
   title: 'County Clerk'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:District Clerk|DISTRICT CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:District Clerk|DISTRICT CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2334,7 +2514,7 @@
   match_title: true
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:Sheriff|SHERIFF)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:Sheriff|SHERIFF)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2343,7 +2523,7 @@
   title: 'Sheriff'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:(?:County )?Tax Assessor[- ]Collector|(?:COUNTY )?TAX ASSESSOR[- ]COLLECTOR)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:(?:County )?Tax Assessor[- ]Collector|(?:COUNTY )?TAX ASSESSOR[- ]COLLECTOR)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-assessor
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2352,7 +2532,7 @@
   title: 'Tax Assessor-Collector'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Treasurer|COUNTY TREASURER)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:County Treasurer|COUNTY TREASURER)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2361,7 +2541,7 @@
   title: 'Treasurer'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Commissioner|COUNTY COMMISSIONER)(?:,? (?:Precinct|PRECINCT|Pct\.?|PCT\.?)(?: No\.)?|,? COMMISSIONER, PCT\.| COMM)? (?<seat>[1-4])(?: (?:Precinct|PRECINCT) [1-4])?$'
+  office_pattern: '^(?:County Commissioner|COUNTY COMMISSIONER)(?:,? (?:Precinct|PRECINCT|Pct\.?|PCT\.?)(?: No\.)?|,? COMMISSIONER, PCT\.| COMM)? (?<seat>[1-4])(?: (?:Precinct|PRECINCT) [1-4])?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2747,20 +2927,20 @@
   district_from: none
   title: 'Board of Education'
 
-# --- PA (clarity-enr: a county site names a borough's, township's and school district's offices with the unit; a primary's contest starts with its party) ---
+# --- PA (clarity-enr: a county site names a borough's, township's and school district's offices with the unit; a primary's contest starts or ends with its party) ---
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Member of Council (?:At-Large )?(?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(|$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?(?:Members? of Council|Borough Council|City Council) (?:At-Large )?(?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(| - |$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
   strip_words: [borough, city, town, municipality]
   district_from: none
   title: 'Council'
-  note: "Read from the Allegheny County site's exports of 2022 to 2026 (Member of Council Aspinwall, DEM Mayor Bellevue, Supervisor West Deer). A seat by ward or region is no template office; a township's council and tax collector are not borough units; four home-rule units' offices are placeholders."
+  note: "Read from the Allegheny, Delaware, and Erie County Clarity exports (Member of Council Aspinwall, DEM Mayor Bellevue, Supervisor West Deer). A seat by ward or region is no template office; a township's council and tax collector are not borough units; four home-rule units' offices are placeholders."
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Mayor (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(|$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?Mayor (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(| - |$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: mayor
   unit_kind: city
   unit_from: unit
@@ -2769,7 +2949,7 @@
   title: 'Mayor'
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Tax Collector (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(|$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?Tax Collector (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(| - |$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-officer
   unit_kind: city
   unit_from: unit
@@ -2779,7 +2959,7 @@
   match_title: true
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Auditor (?!(?:General|Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(|$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?Auditor (?!(?:General|Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(| - |$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-officer
   unit_kind: city
   unit_from: unit
@@ -2789,7 +2969,7 @@
   match_title: true
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Supervisor (?:At-Large )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?(?:(?:Township )?Supervisor|Board of Supervisors) (?:At-Large )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: township-board
   unit_kind: township
   unit_from: unit
@@ -2798,7 +2978,7 @@
   title: 'Board of Supervisors'
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?School Director (?:At-Large )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?School (?:Board )?Director (?:At-Large )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: school-board
   unit_kind: school_district
   unit_from: unit
@@ -3057,7 +3237,7 @@
   title: 'Council Member'
 - state: DE
   source: de-sos-results
-  office_pattern: '^NCC Sheriff$'
+  office_pattern: '^(?:New Castle County|NCC) Sheriff$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -3068,7 +3248,7 @@
   match_title: true
 - state: DE
   source: de-sos-results
-  office_pattern: '^KC Sheriff$'
+  office_pattern: '^(?:Kent County|KC) Sheriff$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -3079,7 +3259,7 @@
   match_title: true
 - state: DE
   source: de-sos-results
-  office_pattern: '^SC Sheriff$'
+  office_pattern: '^(?:Sussex County|SC) Sheriff$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -3098,6 +3278,28 @@
   strip_words: [county]
   district_from: none
   title: 'Clerk of the Peace'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:New Castle County|NCC) Register of Wills$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:101811'
+  strip_words: [county]
+  district_from: none
+  title: 'Register of Wills'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:New Castle County|NCC) Recorder of Deeds$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:101811'
+  strip_words: [county]
+  district_from: none
+  title: 'Recorder of Deeds'
   match_title: true
 - state: DE
   source: de-sos-results
@@ -3123,6 +3325,17 @@
   match_title: true
 - state: DE
   source: de-sos-results
+  office_pattern: '^(?:Kent County|KC) Recorder of Deeds$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:124143'
+  strip_words: [county]
+  district_from: none
+  title: 'Recorder of Deeds'
+  match_title: true
+- state: DE
+  source: de-sos-results
   office_pattern: '^(?:Sussex County|SC) Clerk of the Peace$'
   office_type_id: county-row-other
   unit_kind: county
@@ -3131,6 +3344,28 @@
   strip_words: [county]
   district_from: none
   title: 'Clerk of the Peace'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:Sussex County|SC) Register of Wills$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:193140'
+  strip_words: [county]
+  district_from: none
+  title: 'Register of Wills'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:Sussex County|SC) Recorder of Deeds$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:193140'
+  strip_words: [county]
+  district_from: none
+  title: 'Recorder of Deeds'
   match_title: true
 - state: DE
   source: de-sos-results
@@ -3156,7 +3391,7 @@
   match_title: true
 - state: DE
   source: de-sos-results
-  office_pattern: '^KC Levy Court At-Large$'
+  office_pattern: '^(?:Kent County|KC) Levy Court(?: Commissioner)? At[- ]Large$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
@@ -3186,6 +3421,28 @@
   strip_words: [city]
   district_from: none
   title: 'City Treasurer, Wilmington city'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:City of Wilmington|Wilmington City|Wilm City) President of City Council$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  unit_key: 'census:161529'
+  strip_words: [city]
+  district_from: none
+  title: 'President of City Council, Wilmington city'
+  match_title: true
+- state: DE
+  source: de-sos-results
+  office_pattern: '^(?:City of Wilmington|Wilmington City|Wilm City|Wilmington) (?:City )?Council(?: Member)? (?:At-Large|At Large|at Large)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  unit_key: 'census:161529'
+  strip_words: [city]
+  district_from: none
+  title: 'City Council member at large, Wilmington city'
   match_title: true
 - state: DE
   source: de-sos-results
@@ -3261,13 +3518,23 @@
   match_title: true
 - state: VT
   source: vt-sos-results
-  office_pattern: '^Probate Judge$'
+  office_pattern: '^(?:Probate Judge|Judge of Probate)$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: district
+  strip_words: [probate district, county, district]
+  district_from: none
+  title: 'Probate Judge'
+  match_title: true
+- state: VT
+  source: vt-sos-results
+  office_pattern: '^Assistant Judges?$'
   office_type_id: trial-judge
   unit_kind: county
   unit_from: district
   strip_words: [county]
   district_from: none
-  title: 'Probate Judge'
+  title: 'Assistant Judge'
   match_title: true
 - state: VT
   source: medsl
@@ -3505,7 +3772,7 @@
   district_from: none
   title: 'Mayor'
 
-# --- ND (MEDSL: County State's Attorney; other county strings are in the office map) ---
+# --- ND (MEDSL: County State's Attorney; nd-results & nd-enr-results: county commissions, city councils, school boards, park districts) ---
 - state: ND
   source: medsl
   office_pattern: "^COUNTY STATE'S ATTORNEY$"
@@ -3515,11 +3782,83 @@
   strip_words: []
   district_from: none
   title: "State's Attorney"
+- state: ND
+  source: nd-results
+  office_pattern: '^(?:Board of )?County Commissioners?(?: (?:- )?(?:At[- ]Large|By District))?(?:(?:,? | - )?District 0*(?<seat>\d{1,2}))?(?: - (?:Unexpired|Short|4-Year|2-Year).*)?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: district
+  title: 'Board of Commissioners'
+- state: ND
+  source: nd-enr-results
+  office_pattern: '^(?:Board of )?County Commissioners?(?: (?:- )?(?:At[- ]Large|By District))?(?:(?:,? | - )?District 0*(?<seat>\d{1,2}))?(?: - (?:Unexpired|Short|4-Year|2-Year).*)?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: district
+  title: 'Board of Commissioners'
+- state: ND
+  source: nd-results
+  office_pattern: '^(?:(?:Member(?:,?\s*|\s*-\s*))?(?:City )?(?:Council ?Members?|Council|Board of City Commissioners|City Commissioners?|City Commission)|(?:City )?Alderm[ae]n)(?:(?:,? | - )?(?:At[- ]Large|(?:Ward|District) 0*\d{1,2}))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city of, city]
+  district_from: none
+  title: 'Council'
+- state: ND
+  source: nd-enr-results
+  office_pattern: '^(?:(?:Member(?:,?\s*|\s*-\s*))?(?:City )?(?:Council ?Members?|Council|Board of City Commissioners|City Commissioners?|City Commission)|(?:City )?Alderm[ae]n)(?:(?:,? | - )?(?:At[- ]Large|(?:Ward|District) 0*\d{1,2}))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city of, city]
+  district_from: none
+  title: 'Council'
+- state: ND
+  source: nd-results
+  office_pattern: '^(?:(?:Member(?:,?\s*|\s*-\s*))?(?:Public )?School (?:Board|District Board)(?: Members?| Directors?)?|School (?:Board )?Directors?|Board of Education(?: Members?)?)(?:(?:,? | - )?(?:At[- ]Large|Rural|City))?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [public school district, school district, public schools, schools, psd]
+  district_from: none
+  title: 'School Board'
+- state: ND
+  source: nd-enr-results
+  office_pattern: '^(?:(?:Member(?:,?\s*|\s*-\s*))?(?:Public )?School (?:Board|District Board)(?: Members?| Directors?)?|School (?:Board )?Directors?|Board of Education(?: Members?)?)(?:(?:,? | - )?(?:At[- ]Large|Rural|City))?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [public school district, school district, public schools, schools, psd]
+  district_from: none
+  title: 'School Board'
+- state: ND
+  source: nd-results
+  office_pattern: '^(?:(?:Board of )?Park (?:District |Board )?(?:Commissioners?|Board(?: Members?)?|Members?)|(?:Commissioners?|Members?)(?:,?\s*|\s*-\s*)Park (?:District|Board))$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  strip_words: [park district, park board, park]
+  district_from: none
+  title: 'Commissioner'
+- state: ND
+  source: nd-enr-results
+  office_pattern: '^(?:(?:Board of )?Park (?:District |Board )?(?:Commissioners?|Board(?: Members?)?|Members?)|(?:Commissioners?|Members?)(?:,?\s*|\s*-\s*)Park (?:District|Board))$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  strip_words: [park district, park board, park]
+  district_from: none
+  title: 'Commissioner'
 
-# --- NH (MEDSL: county treasurer and county attorney; rows are reported by town with county_fips) ---
+# --- NH (MEDSL: county treasurer, county attorney and municipal/town offices; rows are reported by town with county_fips) ---
 - state: NH
   source: medsl
-  office_pattern: '^TREASURER$'
+  office_pattern: '^(?:COUNTY )?TREASURER$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: county
@@ -3535,6 +3874,33 @@
   strip_words: []
   district_from: none
   title: 'Attorney'
+- state: NH
+  source: medsl
+  office_pattern: '^(?:CITY OF )?(?<unit>.+?) MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor'
+- state: NH
+  source: medsl
+  office_pattern: '^(?:CITY OF )?(?<unit>.+?) (?:ALDERMAN|CITY COUNCILOR|WARD COUNCILOR)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: district
+  title: 'Council'
+- state: NH
+  source: medsl
+  office_pattern: '^(?:TOWN OF )?(?<unit>.+?) (?:SELECTMAN|SELECT BOARD(?: MEMBER)?|TOWN COUNCILOR)$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: none
+  title: 'Selectman'
 
 # --- OK (MEDSL: city mayors; bare county strings are in the office map) ---
 - state: OK
@@ -3653,7 +4019,7 @@
 # --- CT (ct-sots-results: municipal odd-year and town/city boards and officers) ---
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Board of Assessment Appeals$'
+  office_pattern: '^Board of Assessment Appeals(?: (?:(?:Full )?(?:(?:Two|Four) Year )?Term|To Fill Vacancy.*))?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: jurisdiction_name
@@ -3663,7 +4029,7 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^(?:Board of Selectmen|Selectm[ae]n)$'
+  office_pattern: '^(?:Board of Selectmen|Select(?:m[ae]n|wom[ae]n)(?: (?:Board of Selectm[ae]n|Select Board|(?:Full )?(?:Two|Four) Year Term|To Fill Vacancy.*))?)$'
   office_type_id: township-board
   unit_kind: township
   unit_from: jurisdiction_name
@@ -3673,13 +4039,63 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Registrar of Voters$'
+  office_pattern: '^Registrars? of Voters(?: To Fill Vacancy.*)?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: jurisdiction_name
   strip_words: [town]
   district_from: none
   title: 'Registrar of voters'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^First Selectm[ae]n$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'First selectman'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?:City/Town|Town) Clerk$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Town clerk'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?:City/Town|Town) Treasurer$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Town treasurer'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^Tax Collector$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Collector of taxes'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^Mayor$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor'
   match_title: true
 - state: CT
   source: ct-sots-results
@@ -3701,7 +4117,7 @@
   title: 'Court of Common Council member'
 - state: CT
   source: ct-sots-results
-  office_pattern: '^City Council$'
+  office_pattern: '^(?:City|City/Town) Council$'
   office_type_id: city-council
   unit_kind: city
   unit_from: jurisdiction_name
@@ -3720,7 +4136,7 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^City Sheriff$'
+  office_pattern: '^(?:Sheriff City Sheriff|City Sheriff)$'
   office_type_id: city-officer
   unit_kind: city
   unit_from: jurisdiction_name
@@ -3730,7 +4146,7 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Board of Education$'
+  office_pattern: '^Board of Education(?: (?:(?:Full )?(?:(?:Two|Four) Year )?Term|To Fill Vacancy.*))?$'
   office_type_id: school-board
   unit_kind: school_district
   unit_from: jurisdiction_name
@@ -3739,7 +4155,7 @@
   title: 'Board of Education'
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Judge of Probate$'
+  office_pattern: '^Judge of Probate(?: To Fill Vacancy.*)?$'
   office_type_id: trial-judge
   unit_kind: township
   unit_from: jurisdiction_name
@@ -3967,3 +4383,107 @@
   strip_words: []
   district_from: none
   title: 'Executive'
+- state: WI
+  source: medsl
+  office_pattern: '^COUNTY COMPTROLLER$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Comptroller'
+  match_title: true
+- state: WI
+  source: medsl
+  office_pattern: '^(?:COUNTY )?SURVEYOR$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Surveyor'
+  match_title: true
+- state: WI
+  source: medsl
+  office_pattern: '^(?:COUNTY )?BOARD SUPERVISOR$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Board of Supervisors'
+- state: WI
+  source: medsl
+  office_pattern: '^(?:CITY OF )?(?<unit>.+?) MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor'
+- state: WI
+  source: medsl
+  office_pattern: '^(?:VILLAGE OF )?(?<unit>.+?) (?:VILLAGE )?PRESIDENT$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [village]
+  district_from: none
+  title: 'President'
+  match_title: true
+- state: WI
+  source: medsl
+  office_pattern: '^(?:VILLAGE OF )?(?<unit>.+?) (?:VILLAGE )?TRUSTEE$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [village]
+  district_from: none
+  title: 'Board of Trustees'
+- state: WI
+  source: medsl
+  office_pattern: '^(?:CITY OF )?(?<unit>.+?) (?:ALDERMAN|ALDERPERSON|COMMON COUNCIL)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: district
+  title: 'Common Council'
+- state: WI
+  source: medsl
+  office_pattern: '^(?:TOWN OF )?(?<unit>.+?) TOWN (?:CHAIR(?:MAN|PERSON)?|BOARD SUPERVISOR|SUPERVISOR)$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: none
+  title: 'Board Supervisor'
+- state: WI
+  source: medsl
+  office_pattern: '^(?:TOWN OF )?(?<unit>.+?) TOWN CLERK$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: none
+  title: 'Clerk'
+  match_title: true
+- state: WI
+  source: medsl
+  office_pattern: '^(?:TOWN OF )?(?<unit>.+?) TOWN TREASURER$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: WI
+  source: medsl
+  office_pattern: '^(?<unit>.+?) SCHOOL BOARD(?: MEMBER| DIRECTOR)?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [school district, unified school district, public schools]
+  district_from: district
+  title: 'School Board'

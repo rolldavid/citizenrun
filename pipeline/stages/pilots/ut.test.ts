@@ -611,11 +611,20 @@ describe('Utah statute pass, merged', () => {
       `${XCODE}Title10/Chapter5/C10-5-S112_2026050620260506.html`,
       true,
     ]);
-    // No source gives each city's form of government: the mayor type's three defaults, no quote.
+    // Utah Code § 10-3b-104 grounds the city mayor's executive and law-enforcement powers.
     expect(powers(r, HOLLADAY, 'Holladay city Mayor')).toEqual([
-      ['public-employee-bargaining', 2, null, false],
-      ['rent-tenant-rules', 3, null, false],
-      ['zoning-land-use', 3, null, false],
+      [
+        'police-jail-budget',
+        2,
+        `${XCODE}Title10/Chapter3b/C10-3b-S104_1800010118000101.html`,
+        true,
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        `${XCODE}Title10/Chapter3b/C10-3b-S104_1800010118000101.html`,
+        true,
+      ],
     ]);
     // 10-3-201(2): a council elected on 4 November 2025 began on Monday 5 January 2026.
     expect(startIn(r, 'town-council', 2025)).toBe('2026-01-05');

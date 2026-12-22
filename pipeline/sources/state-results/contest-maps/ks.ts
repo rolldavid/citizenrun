@@ -12,9 +12,15 @@ import {
   resolveOffice as resolveListOffice,
 } from '../../../filings/adapters/ks-sos/contest-map.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { senateSeatOfYear } from './senate.ts';
 
 /** A race: its office, then a number or `<district>-<seat>`, either zero-padded, the first one after a hyphen in 2018. */
-const RACE = /^(.*?) -?0*(\d{1,3})(?:-0*(\d{1,3}))?$/u;
+const RACE = /^(.*?)(?:,?\s+(?:District\s+)?)?-?0*(\d{1,3})(?:-0*(\d{1,3}))?$/u;
+/** Explicit comma-separated court label (`District Court Judge, District 18, Division 8`). */
+const COURT_NAMED =
+  /^(District (?:Court|Magistrate) Judge),?\s+District\s+0*(\d{1,3}),?\s+(Division|Position)\s+0*(\d{1,3})$/iu;
+/** Ordinal judicial district attorney heading (`District Attorney, 10th Judicial District`). */
+const DA_ORDINAL = /^District Attorney,?\s+0*(\d{1,2})(?:st|nd|rd|th)\s+Judicial District$/iu;
 
 /** The offices whose one number is a position, not a district. */
 const POSITION_OFFICES: ReadonlySet<string> = new Set([
@@ -25,6 +31,34 @@ const POSITION_OFFICES: ReadonlySet<string> = new Set([
 const DIVISION_OFFICES: ReadonlySet<string> = new Set(['district court judge']);
 
 const DISTRICT_ATTORNEY = 'district attorney';
+const US_SENATE = 'united states senate';
+
+/** Canonical Office cell names for common Kansas export phrasing variants. */
+const OFFICE_ALIASES: Readonly<Record<string, string>> = {
+  'united states senator': 'United States Senate',
+  'u.s. senator': 'United States Senate',
+  'u.s. senate': 'United States Senate',
+  'us senator': 'United States Senate',
+  'us senate': 'United States Senate',
+  'u.s. house of representatives': 'United States House of Representatives',
+  'u.s. representative': 'United States House of Representatives',
+  'united states representative': 'United States House of Representatives',
+  'us house of representatives': 'United States House of Representatives',
+  'us representative': 'United States House of Representatives',
+  'governor / lieutenant governor': 'Governor / Lt. Governor',
+  'governor and lt. governor': 'Governor / Lt. Governor',
+  'governor and lieutenant governor': 'Governor / Lt. Governor',
+  'governor & lt. governor': 'Governor / Lt. Governor',
+  'state senate': 'Kansas Senate',
+  'state senator': 'Kansas Senate',
+  'kansas state senate': 'Kansas Senate',
+  'kansas state senator': 'Kansas Senate',
+  'state house': 'Kansas House of Representatives',
+  'state house of representatives': 'Kansas House of Representatives',
+  'state representative': 'Kansas House of Representatives',
+  'kansas state representative': 'Kansas House of Representatives',
+  'state board of education': 'Member, State Board of Education',
+};
 
 /** A race read: the office as written and its district, position and division (null where it has none). */
 export type KsRace = {
@@ -38,14 +72,37 @@ function plain(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/gu, ' ').trim();
 }
 
+function canonicalOffice(office: string): string {
+  return OFFICE_ALIASES[plain(office)] ?? office;
+}
+
 /** The office and numbers of a race's name. */
 export function ksRace(contestName: string): KsRace {
   const text = contestName.replace(/\s+/gu, ' ').trim();
-  const match = RACE.exec(text);
-  if (match === null) {
+  const courtNamed = COURT_NAMED.exec(text);
+  if (courtNamed !== null) {
+    const office = courtNamed[1] ?? text;
+    const district = Number(courtNamed[2]);
+    const kind = (courtNamed[3] ?? '').toLowerCase();
+    const second = Number(courtNamed[4]);
+    return kind === 'division'
+      ? { office, district, position: null, division: second }
+      : { office, district, position: second, division: null };
+  }
+  const daOrdinal = DA_ORDINAL.exec(text);
+  if (daOrdinal !== null) {
+    return {
+      office: 'District Attorney',
+      district: Number(daOrdinal[1]),
+      position: null,
+      division: null,
+    };
+  }
+  const match = /^(.*?) -?0*(\d{1,3})(?:-0*(\d{1,3}))?$/u.exec(text) ?? RACE.exec(text);
+  if (match === null || (match[1] ?? '').trim() === '') {
     return { office: text, district: null, position: null, division: null };
   }
-  const office = match[1] ?? text;
+  const office = (match[1] ?? text).trim();
   const first = Number(match[2]);
   const second = match[3] === undefined ? null : Number(match[3]);
   if (POSITION_OFFICES.has(plain(office))) {
@@ -59,7 +116,7 @@ export function ksRace(contestName: string): KsRace {
 /** The race as the candidate list writes its office: the Office cell, then `District N`, `Position N` and `Division N`. */
 export function ksListOfficeText(race: KsRace): string {
   return [
-    race.office,
+    canonicalOffice(race.office),
     race.district === null ? '' : `District ${String(race.district)}`,
     race.position === null ? '' : `Position ${String(race.position)}`,
     race.division === null ? '' : `Division ${String(race.division)}`,
@@ -100,5 +157,10 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       parse,
     );
   }
-  return resolveListOffice({ ...row, office_text: ksListOfficeText(race) }, parse);
+  const officeText = ksListOfficeText(race);
+  const placed = resolveListOffice({ ...row, office_text: officeText }, parse);
+  if (placed !== null || plain(canonicalOffice(race.office)) !== US_SENATE) {
+    return placed;
+  }
+  return senateSeatOfYear(row, parse);
 }

@@ -9,7 +9,7 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 const OFFICER_OR_SEAT_TEMPLATE =
   /(?:president|chair|vice|clerk|secretary|treasurer|trustee-area|ward|zone|subdistrict|district-\d|seat-\d|position-\d)/i;
 const BOARD_SUFFIX =
-  /^(?:(?:Regional )?School Board|Board of (?:Education|School Directors|Directors|Trustees|School Trustees)|Governing Board(?: Member)?|School Committee|Director)$/u;
+  /^(?:(?:Regional )?School Board(?: Member)?|Board of (?:Education|School Directors|Directors|Trustees|School Trustees|School Commissioners)(?: Member)?|Governing Board(?: Member)?|School Committee(?: Member)?|School (?:Trustee|Director)|Board Member|Trustee|Director)$/u;
 
 export function schoolBoardOffice(
   state: string,

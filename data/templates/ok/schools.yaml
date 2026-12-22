@@ -342,7 +342,13 @@ statewide:
         source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
         quote: 'The Governor, Lieutenant Governor, State Auditor and Inspector, Superintendent of Public Instruction, and the President of the State Board of Agriculture shall constitute the Commissioners of the Land Office. The Commissioners of the Land Office shall have charge of the sale, exchange, rental, disposal, and management of the school lands and other public lands of the state and of the funds and proceeds derived from the lands.'
         citation: '64 O.S. § 1001(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12437300
+      period: 'year'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os74.pdf'
+      quote: '4. The State Superintendent of Public Instruction shall receive a salary of One Hundred Twenty-four Thousand Three Hundred Seventy-three Dollars ($124,373.00);'
+      citation: '74 O.S. § 250.4(A)(4)'
     pay_range: null
     benefits: null
     eligibility:

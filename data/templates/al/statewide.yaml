@@ -1150,7 +1150,17 @@ legislature:
     pay: null
     schedule: 'al_quadrennial'
     track_set: 'al_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The legislative power of this state shall be vested in a legislature, which shall consist of a senate and a house of representatives.'
+        citation: 'Ala. Const. art. IV, § 44'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The legislative power of this state shall be vested in a legislature, which shall consist of a senate and a house of representatives.'
+        citation: 'Ala. Const. art. IV, § 44'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -1200,7 +1210,17 @@ legislature:
     pay: null
     schedule: 'al_quadrennial'
     track_set: 'al_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The legislative power of this state shall be vested in a legislature, which shall consist of a senate and a house of representatives.'
+        citation: 'Ala. Const. art. IV, § 44'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The legislative power of this state shall be vested in a legislature, which shall consist of a senate and a house of representatives.'
+        citation: 'Ala. Const. art. IV, § 44'
     eligibility:
       - kind: 'min_age'
         value: '21'

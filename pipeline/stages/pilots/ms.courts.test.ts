@@ -631,22 +631,19 @@ describe('Mississippi statute pass, court', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // A chancellor's entry gives no powers (Const. § 159 grants equity, divorce, estates and minors'
-    // business, which no power id names), so the trial-judge defaults stand, unquoted.
-    expect(entry('chancellor-district-1').powers).toEqual([]);
+    // A chancellor's entry carries Miss. Const. art. 6, § 160's real-estate possession power,
+    // replacing the trial-judge defaults with a quoted row.
+    expect(
+      entry('chancellor-district-1').powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([['housing-court', 2, 'Miss. Const. art. 6, § 160']]);
     expect(
       powerRows('state:MS', 'Chancellor of the First Chancery Court District').map((p) => [
         p.power_id,
         p.relevance,
-        p.quote,
+        p.source_url,
+        p.quote !== null,
       ]),
-    ).toEqual(
-      [...(defaults.get('trial-judge') ?? new Map<string, number>())].map(([id, relevance]) => [
-        id,
-        relevance,
-        null,
-      ]),
-    );
+    ).toEqual([['housing-court', 2, CONSTITUTION, true]]);
     // A circuit court's list replaces those defaults: housing-court is not carried, and every row
     // is quoted.
     const circuit = powerRows('state:MS', CIRCUIT_FIRST_TITLE);

@@ -823,3 +823,69 @@ describe('J-media.process screens an avatar', () => {
     expect(classifier.calls).toHaveLength(1);
   });
 });
+
+// OPS-media-trash: a passed or failed avatar's original passes through the media trash; a
+// block-list refusal's original leaves nothing there (D-491, D-757).
+describe('J-media.process for an avatar and the media trash', () => {
+  function trashed(key: string, clock: FakeClock): string {
+    return `trash/${clock.now().toISOString().slice(0, 10)}/${key}`;
+  }
+
+  function reasons(): unknown[] {
+    return events('media.deleted').map((line) => line['reason']);
+  }
+
+  it("a block-listed avatar's original is deleted at once", async () => {
+    const clock = new FakeClock();
+    const bytes = await solidJpeg(1200, 900, { r: 40, g: 90, b: 200 });
+    await insertMediaHashBlock(getTestDb(), { sha256: sha256Of(bytes) });
+    const fixture = await pendingAvatar(clock, bytes);
+
+    expect((await runJob(mediaProcessImage, fixture.payload, { clock })).outcome).toBe('completed');
+
+    expect((await userRow(fixture.user.id)).avatarPendingKey).toBeNull();
+    expect(await avatarFlags(fixture.user.id)).toEqual([
+      expect.objectContaining({ label: 'blocklist_exact', resolution: 'removed' }),
+    ]);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(reasons()).toEqual(['restricted']);
+  });
+
+  it("a passed avatar's original moves to the trash", async () => {
+    const clock = new FakeClock();
+    const fixture = await pendingAvatar(clock, await solidJpeg(1200, 900));
+
+    expect((await runJob(mediaProcessImage, fixture.payload, { clock })).outcome).toBe('completed');
+
+    expect((await userRow(fixture.user.id)).avatarKey).toBe(fixture.keys.small);
+    expect(fixture.upload.key.startsWith(`incoming/${fixture.user.id}/`)).toBe(true);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(fixture.upload.key, clock)]);
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it("a failed avatar's original moves to the trash", async () => {
+    const clock = new FakeClock();
+    const previous = await avatarUpload(clock, await solidJpeg(600, 600), {
+      createdAt: new Date(clock.now().getTime() - 2 * HOUR_MS),
+    });
+    const fixture = await avatarUpload(clock, truncated(await solidJpeg(1200, 900)), {
+      user: previous.user,
+    });
+    await setAvatarColumns(fixture.user.id, {
+      avatarKey: previous.keys.small,
+      avatarPendingKey: fixture.keys.small,
+    });
+
+    expect((await runJob(mediaProcessImage, fixture.payload, { clock })).outcome).toBe('completed');
+
+    expect((await userRow(fixture.user.id)).avatarKey).toBe(previous.keys.small);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(fixture.upload.key, clock)]);
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(await getTestObject('media', previous.upload.key)).not.toBeNull();
+    expect(reasons()).toEqual(['cleanup']);
+  });
+});

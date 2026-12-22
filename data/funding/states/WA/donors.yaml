@@ -7,6 +7,11 @@ donors:
     spellings:
       - 23rd Leg Dist Democrats
     decided_on: 2026-12-14
+  - key: state:WA:27th-district-democrats
+    name: 27th District Democrats
+    spellings:
+      - 27th District Democrats
+    decided_on: 2026-12-22
   - key: state:WA:28th-legislative-district-democratic-central-comm
     name: 28th Legislative District Democratic Central Committee
     spellings:
@@ -87,6 +92,24 @@ donors:
       - Anheuser-Busch
       - Anheuser-Busch Companies, LLC
     decided_on: 2026-12-14
+  - key: state:WA:associated-builders-and-contractors-of-western-wa-pac
+    name: Associated Builders & Contractors of Western WA PAC
+    spellings:
+      - Associated Builders & Contractors of Western WA PAC
+      - ASSOCIATED BUILDERS AND CONTRACTORS OF WESTERN WASHINGTON - PAC
+      - Associated Builders & Contractors of Western Washington PAC
+      - Associated Builders and Contractors of Western Washington PAC
+      - ASSOCIATED BUILDERS AND CONTRACTORS OF WESTERN WASHINGTON-PAC
+      - Associated Builders and Contractors of Western WA PAC
+      - ASSOCIATED BUILDERS & CONTRACTORS WESTERN WA - PAC
+    decided_on: 2026-12-22
+  - key: state:WA:associated-builders-and-contractors-of-western-washington
+    name: ASSOCIATED BUILDERS AND CONTRACTORS OF WESTERN WASHINGTON
+    spellings:
+      - ASSOCIATED BUILDERS AND CONTRACTORS OF WESTERN WASHINGTON
+      - ASSOCIATED BUILDERS & CONTRACTORS OF WESTERN WA
+      - ASSOCIATED BUILDERS AND CONTRACTORS OF WESTERN WA
+    decided_on: 2026-12-22
   - key: state:WA:association-of-washington-business
     name: Association of Washington Business
     spellings:
@@ -136,6 +159,13 @@ donors:
       - BOEING COMPANY
       - THE BOEING CO
     decided_on: 2026-12-14
+  - key: state:WA:boma-pac-of-washington-state
+    name: BOMA PAC OF WASHINGTON STATE
+    spellings:
+      - BOMA PAC OF WASHINGTON STATE
+      - BOMA PAC OF WA STATE
+      - BOMA PAC OF WA
+    decided_on: 2026-12-22
   - key: state:WA:bristol-myers-squibb
     name: Bristol Myers Squibb
     spellings:
@@ -298,6 +328,11 @@ donors:
       - Gilead Sciences, Inc
       - GILEAD SCIENCE, INC.
     decided_on: 2026-12-14
+  - key: state:WA:harry-truman-fund
+    name: Harry Truman Fund
+    spellings:
+      - Harry Truman Fund
+    decided_on: 2026-12-22
   - key: state:WA:hospitals-for-a-healthy-future-pac
     name: Hospitals for a Healthy Future PAC
     spellings:
@@ -586,6 +621,11 @@ donors:
       - Phillips 66 Co
       - PHILLIPS 66
     decided_on: 2026-12-14
+  - key: state:WA:pierce-county-democratic-central-committee
+    name: Pierce County Democratic Central Committee
+    spellings:
+      - Pierce County Democratic Central Committee
+    decided_on: 2026-12-22
   - key: state:WA:planned-parenthood-advocates-of-greater-washington
     name: Planned Parenthood Advocates of Greater Washington
     spellings:
@@ -700,6 +740,12 @@ donors:
       - SEIU HEALTHCARE 1199NW UNITED FOR QUALITY CARE
       - SEIU HEALTHCARE 1199NW UNITED FOR QUALITY CARE PAC ACCOUNT
     decided_on: 2026-12-14
+  - key: state:WA:seiu-local-925-public-service-pac
+    name: SEIU Local 925 Public Service PAC
+    spellings:
+      - SEIU Local 925 Public Service PAC
+      - SEIU LOCAL 925, PUBLIC SERVICE PAC
+    decided_on: 2026-12-22
   - key: state:WA:senate-republican-campaign-committee
     name: Senate Republican Campaign Committee
     spellings:
@@ -801,6 +847,12 @@ donors:
       - THURSTON COUNTY REPUBLICAN CENTRAL COMMITTEE
       - Thurston County Republican Central Committee
     decided_on: 2026-12-14
+  - key: state:WA:ua-local-32-pipe-pac
+    name: UA Local 32 Pipe PAC
+    spellings:
+      - UA Local 32 Pipe PAC
+      - Ua Local  32 Pipe PAC
+    decided_on: 2026-12-22
   - key: state:WA:unitedhealth-group-inc
     name: UnitedHealth Group Inc.
     spellings:
@@ -860,6 +912,13 @@ donors:
       - WASHINGTON CHARTERS ACTION PAC
       - WA CHARTER ACTION PAC
     decided_on: 2026-12-14
+  - key: state:WA:wa-conservation-voters-action-fund
+    name: WA Conservation Voters Action Fund
+    spellings:
+      - WA Conservation Voters Action Fund
+      - WASHINGTON CONSERVATION VOTERS ACTION FUND
+      - WASHINGTON CONSERVATION VOTERS PAC
+    decided_on: 2026-12-22
   - key: state:WA:wa-education-assn
     name: Washington Education Association
     spellings:
@@ -965,6 +1024,12 @@ donors:
       - WA State Tree Fruit Association Pac
       - WA STATE FRUIT TREE ASSOC PAC
     decided_on: 2026-12-14
+  - key: state:WA:wa-teamsters-legislative-league
+    name: WA Teamsters Legislative League
+    spellings:
+      - WA Teamsters Legislative League
+      - WASHINGTON TEAMSTERS LEGISLATIVE LEAGUE
+    decided_on: 2026-12-22
   - key: state:WA:wa-wins-sponsored-by-the-leadership-council
     name: WA Wins sponsored by The Leadership Council
     spellings:
@@ -1071,6 +1136,12 @@ donors:
       - WA State Chiropractic Trust
       - Washington Chiropractic Trust
     decided_on: 2026-12-14
+  - key: state:WA:washington-conservation-voters
+    name: WASHINGTON CONSERVATION VOTERS
+    spellings:
+      - WASHINGTON CONSERVATION VOTERS
+      - WA CONSERVATION VOTERS
+    decided_on: 2026-12-22
   - key: state:WA:washington-education-association-pac
     name: Washington Education Association PAC
     spellings:

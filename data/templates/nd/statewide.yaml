@@ -1031,7 +1031,17 @@ legislature:
       citation: 'N.D.C.C. § 54-03-20(7)(a), fixed monthly compensation from July 1, 2026, excluding attendance and leadership payments'
     schedule: 'nd_senate'
     track_set: 'nd_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a03.pdf'
+        quote: 'While the legislative power of this state shall be vested in a legislative assembly consisting of a senate and a house of representatives, the people reserve the power to propose and enact laws by the initiative,'
+        citation: 'N.D. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a03.pdf'
+        quote: 'While the legislative power of this state shall be vested in a legislative assembly consisting of a senate and a house of representatives, the people reserve the power to propose and enact laws by the initiative,'
+        citation: 'N.D. Const. art. III, § 1'
     eligibility:
       - kind: 'other'
         value: 'a qualified elector in the district on the day of the election'
@@ -1128,7 +1138,17 @@ legislature:
       citation: 'N.D.C.C. § 54-03-20(7)(a), fixed monthly compensation from July 1, 2026, excluding attendance and leadership payments'
     schedule: 'nd_house'
     track_set: 'nd_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a03.pdf'
+        quote: 'While the legislative power of this state shall be vested in a legislative assembly consisting of a senate and a house of representatives, the people reserve the power to propose and enact laws by the initiative,'
+        citation: 'N.D. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a03.pdf'
+        quote: 'While the legislative power of this state shall be vested in a legislative assembly consisting of a senate and a house of representatives, the people reserve the power to propose and enact laws by the initiative,'
+        citation: 'N.D. Const. art. III, § 1'
     eligibility:
       - kind: 'other'
         value: 'a qualified elector in the district on the day of the election'

@@ -1367,7 +1367,8 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
             quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
             citation: 'NMSA 1978, § 1-3-7(B)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

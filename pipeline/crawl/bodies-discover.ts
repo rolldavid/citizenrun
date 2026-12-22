@@ -681,26 +681,32 @@ export function pageLinks(html: string, pageUrl: string): readonly Link[] {
 }
 
 const STRONG_BODY =
-  /\b(?:board\s+of\s+(?:county\s+)?(?:supervisors|commissioners|education|directors|trustees|aldermen|selectmen|(?:chosen\s+)?freeholders|school\s+directors|legislators)|(?:city|town|village|borough|township|county|common|metropolitan|metro|parish|tribal)\s+council|(?:county|town|township|village|city|parish|borough)\s+(?:board|commission|commissioners|legislature|trustees|supervisors|assembly)|school\s+(?:board|committee)|select\s?board|fiscal\s+court|commissioners'?\s+court|quorum\s+court|police\s+jury|governing\s+board|county\s+legislature|mayor\s+(?:and|&)\s+(?:city\s+)?council)\b/i;
+  /\b(?:board\s+of\s+(?:(?:county|city|town|village|township|borough|municipal|district|school|fire|water|park|chosen)\s+)?(?:supervisors|commissioners|education|directors|trustees|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|freeholders|school\s+(?:directors|trustees|commissioners|committee)|legislators|representatives|burgesses|governors)|board\s+of\s+mayor\s+(?:and|&)\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|commissioners|council|burgesses|trustees)|(?:city|town|village|borough|township|county|common|municipal|metropolitan|metro|parish|tribal|district|consolidated)\s+council|(?:county|town|township|village|city|parish|borough|municipal|district)\s+(?:board|commission|commissioners|legislature|trustees|supervisors|assembly|alder(?:m[ae]n|wom[ae]n|persons?)|council(?:l)?ors|select(?:m[ae]n|wom[ae]n|persons?))|township\s+committee|school\s+(?:board|committee)|select\s?board|fiscal\s+court|commissioners'?\s+court|quorum\s+court|police\s+jury|governing\s+board|county\s+legislature|warden\s+(?:and|&)\s+burgesses|mayor\s*(?:and|&|\/)\s*(?:(?:city|town|village|borough|common|municipal)\s+)?(?:council|board(?:\s+of\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|trustees|commissioners|burgesses))?|commission(?:ers)?|alder(?:m[ae]n|wom[ae]n|persons?)|trustees|burgesses))\b/i;
 const WEAK_BODY =
-  /\b(?:council|commissioners?|supervisors?|trustees?|directors|alderm[ae]n|selectm[ae]n|legislators?|board)\b/i;
+  /\b(?:council(?:l)?ors?|councilmembers?|council|commissioners?|supervisors?|trustees?|directors|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|legislators?|freeholders?|burgesses?|police\s+jurors?|board)\b/i;
 /** A word that names a body, not one of its members. */
 const BODY_NOUN = /\b(?:council|board|commission)\b/i;
 const NOT_THE_BODY =
   /\b(?:polic(?:y|ies)|bylaws?|scholarships?|foundation|planning|zoning|historic|preservation|parks?|recreation|library|housing|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|health|review|equalization|elections?|canvass\w*|realtors?|chamber|funeral|nursing|medical|pharmacy|licens\w*|examiners|boards\s+(?:and|&)\s+commissions|staff|employment|jobs?|careers?)\b/i;
 const MEMBERSHIP =
-  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+officials|council\s?members|councilors|councillors|alderm[ae]n|alderpersons|board\s+members|commissioners|supervisors|trustees|directors|legislators|selectmen)\b/i;
+  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+officials|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const TITLE_PLURALS =
-  /\b(?:council\s?members|councilors|councillors|alderm[ae]n|alderpersons|board\s+members|commissioners|supervisors|trustees|directors|legislators|selectmen)\b/i;
+  /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+const OFFICIALS_LIST =
+  /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+officials|officials\s+directory)\b/iu;
+const NOT_CURRENT_OFFICIALS =
+  /\b(?:former|past|prior|historical|candidates?|archive|legislation|recall|lobbying|guide|training|handbook|ethics)\b/iu;
 const MEETINGS_STRONG =
-  /\b(?:agendas?|minutes|agenda\s?center|meeting\s+(?:schedule|calendar|videos?|portal|archive))\b/i;
+  /\b(?:agendas?|minutes|agenda\s?center|meeting\s+(?:schedule|calendar|dates?|times?|packets?|materials?|notices?|videos?|portal|archive|broadcasts?|livestreams?|recordings?|info(?:rmation)?))\b/i;
 const MEETINGS_WEAK = /\b(?:meetings?|calendar|hearings?|sessions?)\b/i;
 const COMPENSATION =
   /\b(?:compensation|stipends?|salary|salaries|per\s+diem|pay\s+(?:rates?|schedule))\b/i;
 const CONTACT = /\bcontact\b/i;
 /** Pages worth opening to reach the body's pages one level further. */
 const HUB =
-  /\b(?:government|elected\s+officials|leadership|our\s+district|about\s+us|administration|departments?)\b/i;
+  /\b(?:government|elected\s+officials|officials|leadership|governance|our\s+(?:district|town|city|village|county|borough|township|parish|government|community)|about(?:\s+(?:us|the\s+(?:town|city|village|county|borough|township|parish|district)|our\s+(?:town|city|village|county|district)))?|administration|departments?|town\s+hall|city\s+hall|village\s+hall|borough\s+hall|municipal\s+building|boards?\s+(?:and|&)\s+(?:commissions?|committees?)|who\s+we\s+are)\b/i;
+const NOT_HUB =
+  /\b(?:staff\s+directory|jobs?|careers?|employment|parks?|recreation|library|police\s+department|fire\s+department|public\s+works|utilities|billing|pay\s+(?:online|bill|your\s+bill)|permits?|forms?|calendar|news|events?)\b/i;
 
 /** The path as words: decoded, lower case, separators as spaces. */
 function pathWords(url: string): string {
@@ -737,9 +743,10 @@ export function classifyPage(page: {
   const body = isBody(text);
   const stripped = text.replace(new RegExp(STRONG_BODY.source, 'gi'), ' ');
   const member = MEMBERSHIP.test(stripped);
+  const officials = OFFICIALS_LIST.test(text);
   const score =
     (STRONG_BODY.test(text) ? 2 : body ? 1 : 0) +
-    (member ? 1 : 0) +
+    (member || officials ? 1 : 0) +
     (MEETINGS_STRONG.test(text) || MEETINGS_WEAK.test(text) ? 1 : 0) +
     (COMPENSATION.test(text) ? 1 : 0) +
     (CONTACT.test(text) ? 1 : 0);
@@ -752,11 +759,7 @@ export function classifyPage(page: {
   if (
     (member && body) ||
     (TITLE_PLURALS.test(stripped) && !other) ||
-    (!other &&
-      /\belected\s+officials\b/iu.test(text) &&
-      !/\b(?:former|past|prior|historical|candidates?|archive|legislation|recall|lobbying|guide|training|handbook|ethics)\b/iu.test(
-        text,
-      ))
+    (!other && officials && !NOT_CURRENT_OFFICIALS.test(text))
   ) {
     return { role: 'members', score };
   }
@@ -978,8 +981,20 @@ type FoundPage = {
   readonly url: string;
   readonly anchor: string;
   readonly title: string | null;
+  readonly headings?: readonly string[];
   readonly depth: number;
 };
+
+function pageHeadings(html: string): readonly string[] {
+  const $ = load(html);
+  const out: string[] = [];
+  $('h1, h2, h3').each((_, el) => {
+    if (out.length >= 12) return;
+    const value = $(el).text().replace(/\s+/g, ' ').trim();
+    if (value !== '' && value.length <= 120 && personalMatch(value) === null) out.push(value);
+  });
+  return out;
+}
 
 type TermsRead =
   | { readonly kind: 'read'; readonly terms: GoverningBodyRow['terms'] }
@@ -1076,7 +1091,11 @@ async function walkSite(
       if (!crawlable(link.url) || looksLikePdf(link.url)) continue;
       if (classified !== null) {
         out.push({ ...link, score: classified.score, depth });
-      } else if (hubs && HUB.test(link.anchor)) {
+      } else if (
+        hubs &&
+        (HUB.test(link.anchor) || HUB.test(pathWords(link.url))) &&
+        !NOT_HUB.test(`${link.anchor} ${pathWords(link.url)}`)
+      ) {
         out.push({ ...link, score: HUB_SCORE, depth });
       }
     }
@@ -1098,6 +1117,7 @@ async function walkSite(
       url: finalUrl,
       anchor: link.anchor,
       title: pageTitle(answer.html),
+      headings: pageHeadings(answer.html),
       depth: link.depth,
     });
     return { url: finalUrl, html: answer.html };
@@ -1151,7 +1171,13 @@ async function walkSite(
         ) &&
         (visible?.role === 'members' || visible?.role === 'home')
       ) {
-        const page = { url: directory, title, anchor: header, depth: 2 };
+        const page = {
+          url: directory,
+          title,
+          anchor: header,
+          headings: pageHeadings(found.html),
+          depth: 2,
+        };
         if (classifyPage(page)?.role === visible.role) pages.push(page);
       }
     }
@@ -1211,6 +1237,7 @@ function nameTexts(
       for (const found of pages.filter((p) => p.url === page.url)) {
         texts.push(found.anchor);
         if (found.title !== null) texts.push(found.title);
+        if (found.headings !== undefined) texts.push(...found.headings);
       }
     }
   }

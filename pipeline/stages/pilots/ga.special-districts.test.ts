@@ -360,17 +360,23 @@ describe('Georgia statute pass, special-district', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // 2-6-31(e): "The commission is authorized to fix a per diem payment for supervisors", while
-    // the commission's own notices call them unpaid: two official sources disagree, so the pay is
-    // not written (D-944) and reads "not known yet"; no statute states a maximum.
+    // Georgia Soil and Water Conservation Commission Election FAQ Sheet (under O.C.G.A.
+    // § 2-6-31): district supervisors are unpaid state officials, with no statutory ceiling.
     expect(payOf(ALTAMAHA)).toEqual(
-      ALTAMAHA_COUNTIES.map((): PayRow => [null, null, null, null, null]),
+      ALTAMAHA_COUNTIES.map((): PayRow => ['none', 0, 'year', null, null]),
     );
     expect(payOf(FLINT_RIVER)).toEqual(
-      FLINT_RIVER_COUNTIES.map((): PayRow => [null, null, null, null, null]),
+      FLINT_RIVER_COUNTIES.map((): PayRow => ['none', 0, 'year', null, null]),
     );
     for (const entry of supervisorEntries()) {
-      expect(entry.pay, entry.key).toBeNull();
+      expect(entry.pay, entry.key).toMatchObject({
+        kind: 'none',
+        amount_cents: 0,
+        period: 'year',
+        source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download',
+        citation:
+          'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)',
+      });
     }
   });
 });

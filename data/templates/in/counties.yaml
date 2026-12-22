@@ -378,7 +378,17 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 1
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/auditors'
+            quote: 'The county auditor is part of the property tax process, which includes being responsible for the preparation, preservation, alteration, and maintenance of the tax duplicate.'
+            citation: 'Indiana State Board of Accounts, County Auditors (IC 36-2-9)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/auditors'
+            quote: 'It is through statute that the county auditor is considered the fiscal officer for many of the duties in the county and works closely with all other departments and county offices.'
+            citation: 'Indiana State Board of Accounts, County Auditors (IC 36-2-9)'
         pay: null
         pay_range: null
         benefits: null
@@ -688,7 +698,12 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/drainage-funds'
+            quote: 'The County Surveyor is the technical authority on the construction, reconstruction, and maintenance of all the regulated drains in the county.'
+            citation: 'Indiana State Board of Accounts, Public Drainage Funds (IC 36-9-27)'
         pay: null
         pay_range: null
         benefits: null
@@ -1010,7 +1025,17 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 1
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/auditors'
+            quote: 'The county auditor is part of the property tax process, which includes being responsible for the preparation, preservation, alteration, and maintenance of the tax duplicate.'
+            citation: 'Indiana State Board of Accounts, County Auditors (IC 36-2-9)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/auditors'
+            quote: 'It is through statute that the county auditor is considered the fiscal officer for many of the duties in the county and works closely with all other departments and county offices.'
+            citation: 'Indiana State Board of Accounts, County Auditors (IC 36-2-9)'
         pay: null
         pay_range: null
         benefits: null
@@ -1335,7 +1360,12 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/drainage-funds'
+            quote: 'The County Surveyor is the technical authority on the construction, reconstruction, and maintenance of all the regulated drains in the county.'
+            citation: 'Indiana State Board of Accounts, Public Drainage Funds (IC 36-9-27)'
         pay: null
         pay_range: null
         benefits: null

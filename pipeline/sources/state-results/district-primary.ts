@@ -98,9 +98,11 @@ function seat(
   const layer =
     t.contestName === 'Representative in Congress'
       ? 'cd'
-      : t.contestName === 'State Representative'
-        ? 'sldl'
-        : null;
+      : t.contestName === 'State Senator'
+        ? 'sldu'
+        : t.contestName === 'State Representative'
+          ? 'sldl'
+          : null;
   return layer ? { layer, number: Number(t.districtText) } : null;
 }
 

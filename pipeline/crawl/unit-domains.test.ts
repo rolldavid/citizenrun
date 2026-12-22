@@ -171,6 +171,14 @@ describe('official government directory as a last resort', () => {
         [{ ...town, domainType: 'County', organization: 'County of Example' }],
       ),
     ]).toEqual([[county.source_key, site]]);
+    const charter = { ...place, name: 'Example charter township' };
+    expect([
+      ...unitDomains(
+        'ZZ',
+        [charter, county],
+        [{ ...town, organization: 'Charter Township of Example' }],
+      ),
+    ]).toEqual([[charter.source_key, site]]);
     for (const row of [
       { ...town, organization: 'City of Example' },
       { ...town, organization: 'Town of West Example' },

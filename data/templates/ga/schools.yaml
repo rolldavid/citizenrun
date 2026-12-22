@@ -236,7 +236,13 @@ statewide:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: 'There shall be a State School Superintendent, who shall be the executive officer of the State Board of Education, elected at the same time and in the same manner and for the same term as that of the Governor.'
         citation: 'Ga. Const. Art. VIII, Sec. III, Para. I'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10270800
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(13) State School Superintendent ......................... 102,708.00'
+      citation: 'O.C.G.A. § 45-7-4(a)(13) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
     pay_range: null
     benefits: null
     eligibility: []

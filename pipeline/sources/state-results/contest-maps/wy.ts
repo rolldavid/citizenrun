@@ -8,15 +8,23 @@ import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
 
-const FEDERAL_AND_STATEWIDE: ReadonlySet<string> = new Set([
-  'united states senator',
-  'united states representative',
-  'governor',
-  'secretary of state',
-  'state auditor',
-  'state treasurer',
-  'superintendent of public instruction',
-]);
+const FEDERAL_AND_STATEWIDE: Readonly<Record<string, string>> = {
+  'united states senator': 'United States Senator',
+  'u.s. senator': 'United States Senator',
+  'united states representative': 'United States Representative',
+  'u.s. representative': 'United States Representative',
+  'u.s. representative in congress': 'United States Representative',
+  'united states representative in congress': 'United States Representative',
+  governor: 'Governor',
+  'secretary of state': 'Secretary of State',
+  'wyoming secretary of state': 'Secretary of State',
+  'state auditor': 'State Auditor',
+  'wyoming state auditor': 'State Auditor',
+  'state treasurer': 'State Treasurer',
+  'wyoming state treasurer': 'State Treasurer',
+  'superintendent of public instruction': 'Superintendent of Public Instruction',
+  'wyoming superintendent of public instruction': 'Superintendent of Public Instruction',
+};
 
 /** The slug of the one Wyoming federal or statewide office a results contest places; null otherwise. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
@@ -24,11 +32,12 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     return null;
   }
   const text = normaliseOfficeText(row.office_text);
-  if (!FEDERAL_AND_STATEWIDE.has(text)) {
+  const canonical = FEDERAL_AND_STATEWIDE[text];
+  if (canonical === undefined) {
     return null;
   }
-  const placed = resolveFilingOffice(row, parse);
-  if (placed !== null || text !== 'united states senator') {
+  const placed = resolveFilingOffice({ ...row, office_text: canonical }, parse);
+  if (placed !== null || canonical !== 'United States Senator') {
     return placed;
   }
   return senateSeatOfYear(row, parse);

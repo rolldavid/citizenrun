@@ -351,5 +351,128 @@ describe('Allegheny township tax collectors', () => {
       party: 'democratic',
       electionKey: null,
     });
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'Dem Tax Collector Fixture',
+          partyText: 'Dem',
+          electionLabel: '2023 Primary',
+          candidates: [{ ...choice, name: 'Alex Fixture', partyText: 'Dem' }],
+        },
+        '2023-05-16',
+        primary2023,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: office.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'Dem Judge of the Court of Common Pleas',
+          partyText: 'Dem',
+          electionLabel: '2023 Primary',
+          magnitude: 8,
+          candidates: [{ ...choice, name: 'Blair Fixture', partyText: 'Dem' }],
+        },
+        '2023-05-16',
+        primary2023,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: courtOffice.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+  });
+
+  it('places Erie and Delaware registered exports and mixed-case PA primary headings', () => {
+    const erieUrl =
+      'https://results.enr.clarityelections.com/PA/Erie/126273/99/reports/detailxml.zip';
+    const delawareUrl =
+      'https://results.enr.clarityelections.com/PA/Delaware/127482/99/reports/detailxml.zip';
+    const erieCourt = {
+      slug: 'pa-erie-common-pleas',
+      officeTypeId: 'trial-judge',
+      jurisdictionKey: 'state:PA',
+      districtKey: 'union:pa:court-district-6',
+      title: 'Judge of the Court of Common Pleas of Erie County',
+      seats: 9,
+      placeholder: false,
+    };
+    const delawareCourt = {
+      slug: 'pa-delaware-common-pleas',
+      officeTypeId: 'trial-judge',
+      jurisdictionKey: 'state:PA',
+      districtKey: 'union:pa:court-district-32',
+      title: 'Judge of the Court of Common Pleas of Delaware County',
+      seats: 21,
+      placeholder: false,
+    };
+    const ctx = { ...parse, offices: [office, erieCourt, delawareCourt] };
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'Judge of the Court of Common Pleas - DEM',
+          jurisdictionText: 'Erie',
+          electionLabel: '2026 General Primary Election',
+        },
+        '2026-05-19',
+        erieUrl,
+        ctx,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: erieCourt.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...tally,
+          contestName: 'Judge of the Court of Common Pleas',
+          jurisdictionText: 'Delaware',
+          electionLabel: '2026 General Election',
+          magnitude: 2,
+        },
+        '2026-11-03',
+        delawareUrl,
+        ctx,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: delawareCourt.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'Dem Tax Collector Fixture',
+        },
+        primary,
+        ballot,
+        parse,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: office.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
   });
 });

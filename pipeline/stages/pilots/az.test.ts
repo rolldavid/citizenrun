@@ -992,14 +992,13 @@ describe('Arizona statute pass, merged', () => {
       ['public-hospital-governance', 3, ARS('48/01907')],
     ]);
     expect(payOf(sd, CENTRAL_YAVAPAI_HOSPITAL, hospital)).toEqual(['none', 0, 'year', null]);
-    // A.R.S. 48-5541(5) and 48-5565(A); 48-5505(3) allows a meeting per diem up to a ceiling, so
-    // no pay figure and no maximum on the office.
+    // A.R.S. 48-5541(5) and 48-5565(A); 48-5505: the directors serve without compensation.
     const health = 'Maricopa County Special Health Care District Board of Directors';
     expect(sourcesOf(sd, MARICOPA_HEALTH, health)).toEqual([
       ['property-tax-levy', 2, ARS('48/05565')],
       ['public-hospital-governance', 3, ARS('48/05541')],
     ]);
-    expect(payOf(sd, MARICOPA_HEALTH, health)).toEqual([null, null, null, null]);
+    expect(payOf(sd, MARICOPA_HEALTH, health)).toEqual(['none', 0, 'year', null]);
     // A placeholder office takes no powers.
     expect(powersOf(sd, DAISY_MOUNTAIN_FIRE, 'Daisy Mountain Fire District')).toEqual([]);
   });
@@ -1021,9 +1020,11 @@ describe('Arizona statute pass, merged', () => {
         ['housing-court', 2, '5. Actions of forcible entry and detainer.', CONST('6/14')],
       ]);
     }
-    // No id names art. 6, sec. 5's appellate jurisdiction; the justice of the peace placeholder's
-    // office takes no powers.
-    expect(powersOf(counties, STATE, 'Justice, Arizona Supreme Court')).toEqual([]);
+    // Ariz. Const. art. VI, § 5 grants appellate review on the Supreme Court; the justice of the
+    // peace placeholder's office takes no powers.
+    expect(
+      powersOf(counties, STATE, 'Justice, Arizona Supreme Court').map((p) => [p[0], p[1]]),
+    ).toEqual([['bail-and-sentencing', 2]]);
     expect(powersOf(counties, GREENLEE, 'Justice of the Peace, Greenlee County')).toEqual([]);
     // A.R.S. 22-111: four years from January 1 after the election, waiting on the placeholder
     // entry for per-precinct entries.

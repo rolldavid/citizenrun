@@ -9,6 +9,9 @@ import type { ContestTally } from '../types.ts';
 // Regular statewide primary files in the reviewed ENRS archive. A second
 // primary or a municipal ballot can print the very same party marker.
 const primaryDates = new Set([
+  '2010-05-04',
+  '2012-05-08',
+  '2014-05-06',
   '2016-03-15',
   '2018-05-08',
   '2020-03-03',
@@ -50,7 +53,9 @@ export function resolveNcBoardPrimary(
   if (
     !office ||
     office.placeholder ||
-    (office.officeTypeId !== 'county-commission' && office.officeTypeId !== 'school-board') ||
+    (office.officeTypeId !== 'county-commission' &&
+      office.officeTypeId !== 'school-board' &&
+      office.officeTypeId !== 'city-council') ||
     office.seats === null ||
     magnitude > office.seats
   )

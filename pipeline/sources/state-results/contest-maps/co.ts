@@ -5,8 +5,9 @@
 // left to the contest inventory (null here).
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { resolveOffice as resolveFilingOffice } from '../../../filings/adapters/co-sos/contest-map.ts';
+import { ordinal } from '../../../filings/adapters/ks-sos/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
-import type { ParseContext } from '../../../filings/types.ts';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
 
 /** One family of contest names: its test over the normalised name and the cells it becomes. */
@@ -84,11 +85,19 @@ export const CO_RESULTS_CONTEST_RULES: readonly ResultsContestRule[] = [
   },
 ];
 
+/** Trailing party label Clarity appends to primary contests (` - Democratic Party`, ` - REP`). */
+const CLARITY_PARTY_SUFFIX =
+  /\s*-\s*(?:(?:democratic|republican|libertarian|green|american constitution|unity|approval voting)\s+party|dem|rep|lib|lbr|grn)$/u;
+
+function stripCoParty(contestName: string): string {
+  return normaliseOfficeText(contestName).replace(CLARITY_PARTY_SUFFIX, '').trim();
+}
+
 /** The first rule whose test matches the contest name, with its match; null when none does. */
 export function coResultsRuleOf(
   contestName: string,
 ): { rule: ResultsContestRule; match: RegExpExecArray } | null {
-  const text = normaliseOfficeText(contestName);
+  const text = stripCoParty(contestName);
   for (const rule of CO_RESULTS_CONTEST_RULES) {
     const match = rule.test.exec(text);
     if (match !== null) return { rule, match };
@@ -96,10 +105,28 @@ export function coResultsRuleOf(
   return null;
 }
 
+function pickOne(
+  offices: readonly ContestOffice[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const real = offices.filter((office) => !office.placeholder);
+  const [only] = real;
+  if (real.length === 1 && only !== undefined) return only.slug;
+  const dated = real.filter((office) =>
+    parse.elections.some(
+      (election) => election.officeSlug === office.slug && election.date === row.election_date,
+    ),
+  );
+  const [first] = dated;
+  return dated.length === 1 && first !== undefined ? first.slug : null;
+}
+
 const CO_COUNTY_ROLES: Readonly<
   Record<string, { readonly officeTypeId: string; readonly suffix: string }>
 > = {
   'clerk and recorder': { officeTypeId: 'county-clerk', suffix: 'clerk and recorder' },
+  'clerk & recorder': { officeTypeId: 'county-clerk', suffix: 'clerk and recorder' },
   treasurer: { officeTypeId: 'county-treasurer', suffix: 'treasurer' },
   assessor: { officeTypeId: 'county-assessor', suffix: 'assessor' },
   sheriff: { officeTypeId: 'sheriff', suffix: 'sheriff' },
@@ -108,37 +135,248 @@ const CO_COUNTY_ROLES: Readonly<
 };
 
 const CO_COUNTY_ROW =
-  /^(?:(?<county>(?!county\b).+?) )?county (?<role>clerk and recorder|treasurer|assessor|sheriff|coroner|surveyor)$/u;
+  /^(?:(?<county>(?!county\b).+?) )?county (?<role>clerk (?:and|&) recorder|treasurer|assessor|sheriff|coroner|surveyor)$/u;
 
-function resolveCoCountyRow(row: AllowedFilingRow, parse: ParseContext): string | null {
-  const m = CO_COUNTY_ROW.exec(normaliseOfficeText(row.office_text));
-  if (m === null) return null;
-  const role = CO_COUNTY_ROLES[m.groups?.['role'] ?? ''];
-  const rawCounty = (m.groups?.['county'] ?? row.jurisdiction_text ?? '')
-    .trim()
-    .replace(/\s+county$/iu, '');
-  if (role === undefined || rawCounty === '') return null;
+const CO_DISTRICT_ATTORNEY =
+  /^district attorney(?:\s*-\s*|,?\s+)(?:(?<ord>\d{1,2})(?:st|nd|rd|th) judicial district|judicial district (?<num>\d{1,2}))$/u;
+
+const CO_COUNTY_COMMISSIONER =
+  /^(?:(?<county>(?!county\b).+?) )?(?:county commissioner|board of county commissioners)(?:(?:\s*-\s*|,?\s+)(?:(?:district|dist\.?) 0*(?<dist>\d{1,2})|(?<atlarge>at[- ]large)))?$/u;
+
+const CO_MUNICIPAL_MAYOR =
+  /^(?:mayor(?:\s*-\s*|,?\s+)(?<kindA>city|town) of (?<placeA>.+?)|(?<kindB>city|town) of (?<placeB>.+?),?\s+mayor)$/u;
+
+const CO_MUNICIPAL_COUNCIL =
+  /^(?<kind>city|town) of (?<place>.+?)\s+(?:(?<body>council(?: member)?|city council(?: member)?|board of trustees|trustees?))(?:(?:\s*-\s*|,?\s+)(?:(?<unitType>district|ward) 0*(?<num>\d{1,2})|(?<roman>ward (?:i|ii|iii|iv|v|vi))|(?<atlarge>at[- ]large)))?$/u;
+
+function coCountyJurisdiction(
+  named: string | undefined,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const rawCounty = (named ?? row.jurisdiction_text ?? '').trim().replace(/\s+county$/iu, '');
+  if (rawCounty === '') return null;
   const wanted = normaliseOfficeText(`${rawCounty} county`);
   const counties = parse.jurisdictions.filter(
     (unit) => unit.kind === 'county' && normaliseOfficeText(unit.name) === wanted,
   );
-  const [county] = counties;
-  if (counties.length !== 1 || county === undefined) return null;
-  const expectedTitle = `${normaliseOfficeText(county.name)} ${role.suffix}`;
-  const found = parse.offices.filter(
-    (office) =>
-      !office.placeholder &&
-      office.jurisdictionKey === county.key &&
-      office.officeTypeId === role.officeTypeId &&
-      normaliseOfficeText(office.title) === expectedTitle,
+  return counties.length === 1 ? (counties[0] ?? null) : null;
+}
+
+function coCityJurisdiction(
+  place: string,
+  kind: string,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const clean = normaliseOfficeText(place).replace(/\s+(?:city|town)$/u, '');
+  if (clean === '') return null;
+  const exact = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'city' && normaliseOfficeText(unit.name) === `${clean} ${kind}`,
   );
-  return found.length === 1 ? (found[0]?.slug ?? null) : null;
+  if (exact.length === 1) return exact[0] ?? null;
+  const fallback = parse.jurisdictions.filter(
+    (unit) =>
+      unit.kind === 'city' &&
+      (normaliseOfficeText(unit.name) === `${clean} city` ||
+        normaliseOfficeText(unit.name) === `${clean} town`),
+  );
+  return fallback.length === 1 ? (fallback[0] ?? null) : null;
+}
+
+function resolveCoDistrictAttorney(
+  text: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const m = CO_DISTRICT_ATTORNEY.exec(text);
+  if (m === null) return null;
+  const raw = m.groups?.['ord'] ?? m.groups?.['num'] ?? '';
+  const n = Number(raw);
+  if (!Number.isSafeInteger(n) || n < 1 || n > 23) return null;
+  const expected = normaliseOfficeText(`District Attorney, ${ordinal(n)} Judicial District`);
+  return pickOne(
+    parse.offices.filter(
+      (office) =>
+        !office.placeholder &&
+        office.officeTypeId === 'district-attorney' &&
+        normaliseOfficeText(office.title) === expected,
+    ),
+    row,
+    parse,
+  );
+}
+
+function resolveCoCountyRow(
+  text: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const m = CO_COUNTY_ROW.exec(text);
+  if (m === null) return null;
+  const role = CO_COUNTY_ROLES[m.groups?.['role'] ?? ''];
+  const county = coCountyJurisdiction(m.groups?.['county'], row, parse);
+  if (role === undefined || county === null) return null;
+  const expectedTitle = `${normaliseOfficeText(county.name)} ${role.suffix}`;
+  return pickOne(
+    parse.offices.filter(
+      (office) =>
+        !office.placeholder &&
+        office.jurisdictionKey === county.key &&
+        office.officeTypeId === role.officeTypeId &&
+        normaliseOfficeText(office.title) === expectedTitle,
+    ),
+    row,
+    parse,
+  );
+}
+
+function resolveCoCountyCommissioner(
+  text: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const m = CO_COUNTY_COMMISSIONER.exec(text);
+  if (m === null) return null;
+  const county = coCountyJurisdiction(m.groups?.['county'], row, parse);
+  if (county === null) return null;
+  const countyName = normaliseOfficeText(county.name);
+  const dist = m.groups?.['dist'];
+  if (dist !== undefined) {
+    const expected = `${countyName} commissioner, district ${String(Number(dist))}`;
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'county-commission' &&
+          normaliseOfficeText(office.title) === expected,
+      ),
+      row,
+      parse,
+    );
+  }
+  const atLarge = m.groups?.['atlarge'] !== undefined;
+  const expectedTitles = atLarge
+    ? new Set([
+        `${countyName} commissioner, at large`,
+        `${countyName} board of county commissioners`,
+      ])
+    : new Set([`${countyName} board of county commissioners`]);
+  return pickOne(
+    parse.offices.filter(
+      (office) =>
+        !office.placeholder &&
+        office.jurisdictionKey === county.key &&
+        office.officeTypeId === 'county-commission' &&
+        expectedTitles.has(normaliseOfficeText(office.title)),
+    ),
+    row,
+    parse,
+  );
+}
+
+function resolveCoMunicipal(
+  text: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const mayor = CO_MUNICIPAL_MAYOR.exec(text);
+  if (mayor !== null) {
+    const place = mayor.groups?.['placeA'] ?? mayor.groups?.['placeB'] ?? '';
+    const kind = mayor.groups?.['kindA'] ?? mayor.groups?.['kindB'] ?? '';
+    const unit = coCityJurisdiction(place, kind, parse);
+    if (unit === null) return null;
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === unit.key &&
+          office.officeTypeId === 'mayor',
+      ),
+      row,
+      parse,
+    );
+  }
+  const council = CO_MUNICIPAL_COUNCIL.exec(text);
+  if (council === null) return null;
+  const place = council.groups?.['place'] ?? '';
+  const kind = council.groups?.['kind'] ?? '';
+  const body = council.groups?.['body'] ?? '';
+  const unit = coCityJurisdiction(place, kind, parse);
+  if (unit === null) return null;
+  const unitName = normaliseOfficeText(unit.name);
+  const unitType = council.groups?.['unitType'];
+  const num = council.groups?.['num'];
+  const roman = council.groups?.['roman'];
+  const atLarge = council.groups?.['atlarge'] !== undefined;
+  if (unitType !== undefined && num !== undefined) {
+    const label = `${unitType} ${String(Number(num))}`;
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === unit.key &&
+          office.officeTypeId === 'city-council' &&
+          normaliseOfficeText(office.title).endsWith(`, ${label}`),
+      ),
+      row,
+      parse,
+    );
+  }
+  if (roman !== undefined) {
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === unit.key &&
+          office.officeTypeId === 'city-council' &&
+          normaliseOfficeText(office.title).endsWith(`, ${roman}`),
+      ),
+      row,
+      parse,
+    );
+  }
+  if (atLarge) {
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === unit.key &&
+          office.officeTypeId === 'city-council' &&
+          normaliseOfficeText(office.title) === `${unitName} council, at large`,
+      ),
+      row,
+      parse,
+    );
+  }
+  const expected = body.includes('trustee')
+    ? `${unitName} board of trustees`
+    : `${unitName} council`;
+  return pickOne(
+    parse.offices.filter(
+      (office) =>
+        !office.placeholder &&
+        office.jurisdictionKey === unit.key &&
+        office.officeTypeId === 'city-council' &&
+        normaliseOfficeText(office.title) === expected,
+    ),
+    row,
+    parse,
+  );
 }
 
 /** The office slug of a results contest row; null when no rule rewrites its name or the filing map places none. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
-  const found = coResultsRuleOf(row.office_text);
-  if (found === null) return resolveCoCountyRow(row, parse);
+  const text = stripCoParty(row.office_text);
+  const found = coResultsRuleOf(text);
+  if (found === null) {
+    return (
+      resolveCoDistrictAttorney(text, row, parse) ??
+      resolveCoCountyRow(text, row, parse) ??
+      resolveCoCountyCommissioner(text, row, parse) ??
+      resolveCoMunicipal(text, row, parse)
+    );
+  }
   const cells = found.rule.cells(found.match);
   if (cells.office === '') return null;
   const placed = resolveFilingOffice(

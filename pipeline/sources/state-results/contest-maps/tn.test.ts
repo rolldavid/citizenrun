@@ -1,0 +1,250 @@
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { resolveOffice } from './tn.ts';
+
+function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
+  return {
+    name: 'Fixture One',
+    first_name: null,
+    middle_name: null,
+    last_name: null,
+    suffix: null,
+    office_text: officeText,
+    district_text: null,
+    jurisdiction_text: null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: '2024-11-05',
+    source_url: 'https://sos.tn.gov/elections/results',
+    ...overrides,
+  };
+}
+
+const JURISDICTIONS: readonly ContestJurisdiction[] = [
+  { key: 'state:TN', kind: 'state', name: 'Tennessee', parentKey: null },
+  { key: 'census:470001', kind: 'county', name: 'Shelby County', parentKey: null },
+  {
+    key: 'census:470002',
+    kind: 'county',
+    name: 'Nashville-Davidson metropolitan government',
+    parentKey: null,
+  },
+  { key: 'census:470100', kind: 'city', name: 'Germantown city', parentKey: null },
+  {
+    key: 'census:470200',
+    kind: 'school_district',
+    name: 'Shelby County School District',
+    parentKey: null,
+  },
+];
+
+const OFFICES: readonly ContestOffice[] = [
+  {
+    slug: 'tn-us-sen-c1',
+    title: 'U.S. Senator, Class 1',
+    jurisdictionKey: 'state:TN',
+    districtKey: 'tiger:state:47',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-us-sen-c2',
+    title: 'U.S. Senator, Class 2',
+    jurisdictionKey: 'state:TN',
+    districtKey: 'tiger:state:47',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-cd-9',
+    title: 'U.S. Representative, Tennessee District 9',
+    jurisdictionKey: 'state:TN',
+    districtKey: 'tiger:cd:4709',
+    officeTypeId: 'us-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-gov',
+    title: 'Governor of Tennessee',
+    jurisdictionKey: 'state:TN',
+    districtKey: 'tiger:state:47',
+    officeTypeId: 'governor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-sen-30',
+    title: 'State Senator, District 30',
+    jurisdictionKey: 'state:TN',
+    districtKey: 'tiger:sldu:47030',
+    officeTypeId: 'state-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-rep-83',
+    title: 'State Representative, District 83',
+    jurisdictionKey: 'state:TN',
+    districtKey: 'tiger:sldl:47083',
+    officeTypeId: 'state-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-dag-30',
+    title: 'District Attorney General, Judicial District 30',
+    jurisdictionKey: 'state:TN',
+    districtKey: 'county_union:TN:court-judicial-district-30',
+    officeTypeId: 'district-attorney',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-shelby-mayor',
+    title: 'Shelby County Mayor',
+    jurisdictionKey: 'census:470001',
+    districtKey: 'census:470001',
+    officeTypeId: 'county-executive',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-shelby-comm-8',
+    title: 'Shelby County Commission, District 8',
+    jurisdictionKey: 'census:470001',
+    districtKey: 'parent_fallback:census:470001:district-8',
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-shelby-trustee',
+    title: 'Shelby County Trustee',
+    jurisdictionKey: 'census:470001',
+    districtKey: 'census:470001',
+    officeTypeId: 'county-treasurer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-shelby-ccj',
+    title: 'Shelby County Circuit Court Judge',
+    jurisdictionKey: 'census:470001',
+    districtKey: 'census:470001',
+    officeTypeId: 'trial-judge',
+    seats: 8,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-shelby-sb-4',
+    title: 'Shelby County Board of Education Member, District 4',
+    jurisdictionKey: 'census:470200',
+    districtKey: 'parent_fallback:census:470200:district-4',
+    officeTypeId: 'school-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-nash-sheriff',
+    title: 'Nashville-Davidson metropolitan government Sheriff',
+    jurisdictionKey: 'census:470002',
+    districtKey: 'census:470002',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-germ-mayor',
+    title: 'Germantown city Mayor',
+    jurisdictionKey: 'census:470100',
+    districtKey: 'census:470100',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'tn-germ-ald',
+    title: 'Germantown city Board of Aldermen',
+    jurisdictionKey: 'census:470100',
+    districtKey: 'census:470100',
+    officeTypeId: 'city-council',
+    seats: 5,
+    placeholder: false,
+  },
+];
+
+const PARSE: ParseContext = {
+  today: '2026-12-20',
+  checkedAt: '2026-12-20T00:00:00Z',
+  state: 'TN',
+  jurisdictions: JURISDICTIONS,
+  districts: [],
+  offices: OFFICES,
+  elections: [],
+  tracks: [],
+  officeholders: [],
+};
+
+describe('TN results contest map', () => {
+  it('resolves federal, gubernatorial, legislative, and District Attorney General contests', () => {
+    expect(resolveOffice(row('United States Senate'), PARSE)).toBe('tn-us-sen-c1');
+    expect(
+      resolveOffice(row('U.S. Senator - Republican', { election_date: '2026-08-06' }), PARSE),
+    ).toBe('tn-us-sen-c2');
+    expect(
+      resolveOffice(
+        row('United States House of Representatives District 9', { district_text: 'District 9' }),
+        PARSE,
+      ),
+    ).toBe('tn-cd-9');
+    expect(resolveOffice(row('9th Congressional District'), PARSE)).toBe('tn-cd-9');
+    expect(resolveOffice(row('Governor'), PARSE)).toBe('tn-gov');
+    expect(resolveOffice(row('Tennessee Senate District 30'), PARSE)).toBe('tn-sen-30');
+    expect(resolveOffice(row('Tennessee House of Representatives District 83'), PARSE)).toBe(
+      'tn-rep-83',
+    );
+    expect(resolveOffice(row('District Attorney General, 30th Judicial District'), PARSE)).toBe(
+      'tn-dag-30',
+    );
+  });
+
+  it('resolves county, metro, Shelby trial court/school board, and municipal contests', () => {
+    expect(resolveOffice(row('Shelby County Mayor'), PARSE)).toBe('tn-shelby-mayor');
+    expect(resolveOffice(row('Shelby County Commissioner District 8'), PARSE)).toBe(
+      'tn-shelby-comm-8',
+    );
+    expect(resolveOffice(row('Trustee', { jurisdiction_text: 'Shelby County' }), PARSE)).toBe(
+      'tn-shelby-trustee',
+    );
+    expect(resolveOffice(row('Shelby County Circuit Court Judge'), PARSE)).toBe('tn-shelby-ccj');
+    expect(resolveOffice(row('Shelby County Board of Education District 4'), PARSE)).toBe(
+      'tn-shelby-sb-4',
+    );
+    expect(resolveOffice(row('Sheriff', { jurisdiction_text: 'Davidson County' }), PARSE)).toBe(
+      'tn-nash-sheriff',
+    );
+    expect(resolveOffice(row('Mayor, City of Germantown'), PARSE)).toBe('tn-germ-mayor');
+    expect(resolveOffice(row('Germantown Alderman Position 2'), PARSE)).toBe('tn-germ-ald');
+  });
+
+  it('rejects retention ballots, amendments, party committees, out-of-range districts, and wrong state', () => {
+    for (const label of [
+      'President and Vice President of the United States',
+      'Constitutional Amendment 1',
+      'Supreme Court Retention - Shall Justice Fixture One be retained?',
+      'State Executive Committee',
+      'United States House of Representatives District 10',
+      'Tennessee Senate District 34',
+      'Tennessee House of Representatives District 100',
+      'District Attorney General, 33rd Judicial District',
+    ]) {
+      expect(resolveOffice(row(label), PARSE), label).toBeNull();
+    }
+    expect(resolveOffice(row('Governor'), { ...PARSE, state: 'KY' })).toBeNull();
+  });
+});

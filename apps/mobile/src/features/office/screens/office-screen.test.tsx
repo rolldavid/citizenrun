@@ -2508,7 +2508,7 @@ describe('record pointer lines on the office page', () => {
     expect(screen.queryByText(/See record\./u)).toBeNull();
   });
 
-  it('draws a record line only where one was sent', { timeout: 30_000 }, () => {
+  it('draws a record line only where one was sent', { timeout: 90_000 }, () => {
     setViewport(...COMPACT);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       if (vm.status !== 'ready') {

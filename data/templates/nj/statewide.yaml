@@ -165,7 +165,13 @@ statewide:
       quote: 'The candidate of each political party for election to the office of Lieutenant Governor shall be selected by the candidate of that party nominated for election to the office of Governor.'
       citation: 'N.J. Const. art. V, § I, ¶ 4'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21000000
+      period: 'year'
+      source_url: 'https://pub.njleg.gov/Bills/2022/PL23/349_.HTM'
+      quote: 'The Lieutenant Governor, serving as the head of a principal department otherwise eligible to a salary adjustment pursuant to section 1 of P.L.1974, c.55 (C.52:14-15.107) as amended by P.L.2023, c.349 (C.52:14-15.107a et al.) shall be ineligible for such salary adjustment until the commencement of the term of office of the Governor and Lieutenant Governor inaugurated in January of 2026.'
+      citation: 'N.J.S.A. 52:14-15.107, 52:14-15.107a (P.L.2023, c.349, §§ 5, 7)'
     pay_range: null
     benefits: null
     eligibility:
@@ -222,7 +228,13 @@ statewide:
     track_set: 'nj_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://pub.njleg.gov/Bills/2010/PL11/78_.HTM'
+      quote: 'The members of the board shall serve without compensation but shall be reimbursed for any necessary expenditures. No employee shall suffer loss of salary or wages through the serving on the board.'
+      citation: 'N.J.S.A. 43:15A-17(a)(3) (P.L.2011, c.78, s.3)'
     pay_range: null
     benefits: null
     eligibility:
@@ -264,7 +276,13 @@ statewide:
     track_set: 'nj_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.nj.gov/treasury/pensions/documents/board-agendas/njsa18a56-58.pdf'
+      quote: 'The members of the board shall serve without compensation but shall be reimbursed for any necessary expenditures.'
+      citation: 'N.J.S.A. 18A:66-56'
     pay_range: null
     benefits: null
     eligibility: []

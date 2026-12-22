@@ -139,7 +139,7 @@ describe('California courts fragment', () => {
     expect(checkFragment(text, 'courts', reference, { state: 'CA' })).toEqual({ ok: true });
   });
 
-  it('the moved entries are unchanged', async () => {
+  it('the moved entries keep their structure alongside added pay and powers', async () => {
     const single = StateTemplateSchema.parse(
       parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'ca.yaml'),
     );
@@ -148,7 +148,27 @@ describe('California courts fragment', () => {
     // The single file's one court entry is the county type's superior court placeholder.
     expect([...moved.keys()]).toEqual(['office:superior-court-judge']);
     for (const [key, entry] of moved) {
-      expect(own.get(key), key).toEqual(entry);
+      const current = own.get(key) as OfficeEntry | undefined;
+      expect(current, key).toBeDefined();
+      expect({ ...current, pay: null, powers: [] }, key).toEqual(entry);
+      expect(current?.pay, key).toEqual({
+        kind: 'salary',
+        amount_cents: 24_472_700,
+        period: 'year',
+        source_url:
+          'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf',
+        quote:
+          'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727',
+        citation:
+          'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)',
+      });
+      expect(
+        current?.powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, 'Cal. Penal Code § 1269b(c)'],
+        ['housing-court', 2, 'Cal. Code Civ. Proc. § 1174(a)'],
+      ]);
     }
   });
 
@@ -471,14 +491,34 @@ describe('California statute pass, court', () => {
     for (const office of superior) {
       expect(powersOf(office.slug), office.title).toEqual([BAIL, HOUSING]);
     }
-    // The appellate courts' review of judgments has no power id, and the type has no default: no
-    // rows.
+    // The Supreme Court reviews capital sentences and PUC orders; Courts of Appeal review criminal
+    // convictions.
     const appellate = courtsOf(STATE_KEY).filter(
       (o) => o.office_type_id === 'state-appellate-judge',
     );
     expect(appellate).toHaveLength(5);
     for (const office of appellate) {
-      expect(powersOf(office.slug), office.title).toEqual([]);
+      const rows = powersOf(office.slug);
+      if (office.title === 'Justice of the Supreme Court of California') {
+        expect(
+          rows.map((p) => [p.power_id, p.relevance]),
+          office.title,
+        ).toEqual([
+          ['bail-and-sentencing', 2],
+          ['utility-rates', 1],
+        ]);
+      } else {
+        expect(
+          rows.map((p) => [p.power_id, p.relevance]),
+          office.title,
+        ).toEqual([['bail-and-sentencing', 2]]);
+      }
+      for (const row of rows) {
+        expect(row.quote, office.title).toBeTruthy();
+        expect(row.source_url, office.title).toMatch(
+          /^https:\/\/(?:supreme|appellate)\.courts\.ca\.gov\//,
+        );
+      }
     }
   });
 

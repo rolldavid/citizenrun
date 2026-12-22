@@ -246,8 +246,20 @@ describe('NV statewide family', () => {
       // Four-year terms, chosen at the general election of 1866 and every fourth year: 2026.
       expect(entry(key).stagger).toEqual([{ group: 'A', seats: 1, every: 4, first: 2026 }]);
       expect(entry(key).term_years?.value).toBe(4);
-      expect(entry(key).pay).toBeNull();
     }
+    expect(
+      EXECUTIVES.map(([key]) => {
+        const pay = entry(key).pay;
+        return [key, pay && 'kind' in pay ? pay.amount_cents : null];
+      }),
+    ).toEqual([
+      ['governor', 17006200],
+      ['lieutenant-governor', 7236700],
+      ['secretary-of-state', 11699400],
+      ['state-treasurer', 11699400],
+      ['state-controller', 11699400],
+      ['attorney-general', 16041200],
+    ]);
     // Art. 5, § 3 and § 19(2): no one is elected Governor, or to the four other offices, more
     // than twice; the Lieutenant Governor's limit is left null.
     expect(EXECUTIVES.map(([key]) => [key, entry(key).term_limit_terms?.value ?? null])).toEqual([

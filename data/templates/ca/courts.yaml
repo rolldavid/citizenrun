@@ -24,8 +24,24 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
-        pay: null
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PEN&sectionNum=1269b
+            quote: It is the duty of the superior court judges in each county to prepare, adopt, and annually revise a uniform countywide schedule of bail for all bailable felony offenses and for all misdemeanor and infraction offenses except Vehicle Code infractions.
+            citation: Cal. Penal Code § 1269b(c)
+          - power: housing-court
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
+            quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
+            citation: Cal. Code Civ. Proc. § 1174(a)
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility: []
@@ -80,7 +96,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -144,7 +166,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -208,7 +236,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -272,7 +306,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -336,7 +376,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -400,7 +446,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -464,7 +516,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -528,7 +586,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -592,7 +656,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -656,7 +726,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -720,7 +796,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -784,7 +866,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -848,7 +936,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -912,7 +1006,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -976,7 +1076,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1040,7 +1146,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1104,7 +1216,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1168,7 +1286,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1232,7 +1356,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1296,7 +1426,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1360,7 +1496,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1424,7 +1566,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1488,7 +1636,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1552,7 +1706,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1616,7 +1776,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1680,7 +1846,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1744,7 +1916,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1808,7 +1986,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1872,7 +2056,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1936,7 +2126,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2000,7 +2196,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2064,7 +2266,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2128,7 +2336,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2192,7 +2406,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2256,7 +2476,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2320,7 +2546,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2384,7 +2616,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2448,7 +2686,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2512,7 +2756,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2576,7 +2826,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2640,7 +2896,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2704,7 +2966,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2768,7 +3036,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2832,7 +3106,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2896,7 +3176,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2960,7 +3246,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3024,7 +3316,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3088,7 +3386,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3152,7 +3456,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3216,7 +3526,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3280,7 +3596,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3344,7 +3666,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3408,7 +3736,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3472,7 +3806,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3536,7 +3876,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3600,7 +3946,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3664,7 +4016,13 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
             quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
             citation: Cal. Code Civ. Proc. § 1174(a)
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+          quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+          citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3722,7 +4080,17 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://supreme.courts.ca.gov/about-court/court-and-judicial-branch
+        quote: The Constitution also directs the high court to review all cases in which a judgment of death has been pronounced by the trial court (Cal. Const., art. VI, § 11). Under state law, these cases are automatically appealed directly from the trial court to the Supreme Court (Pen. Code, § 1239(b)).
+        citation: Cal. Const. art. VI, § 11; Cal. Penal Code § 1239(b)
+      - power: utility-rates
+        relevance: 1
+        source_url: https://supreme.courts.ca.gov/about-court/court-and-judicial-branch
+        quote: The only other matters coming directly to the Supreme Court are appeals from decisions of the Public Utilities Commission.
+        citation: Supreme Court of California, The Court and the Judicial Branch (Cal. Pub. Util. Code § 1756)
     pay: null
     pay_range: null
     benefits: null
@@ -3780,7 +4148,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -3839,7 +4212,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -3898,7 +4276,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -3957,7 +4340,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -4016,7 +4404,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -4075,7 +4468,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -4138,7 +4536,13 @@ statewide:
         source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CCP&sectionNum=1174
         quote: If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises
         citation: Cal. Code Civ. Proc. § 1174(a)
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 24472700
+      period: year
+      source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+      quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+      citation: 'California Legislative Analyst’s Office, Oct. 21, 2026, p. 3 (2026-27 Superior Court base salary)'
     pay_range: null
     benefits: null
     eligibility:

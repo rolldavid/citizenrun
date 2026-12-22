@@ -548,10 +548,22 @@ describe('Pennsylvania statute pass, court', () => {
     expect(powersOf(entry('supreme-court'))).toEqual([
       ['bail-and-sentencing', 2, '42 Pa.C.S. § 722(4)', TITLE_42(7)],
     ]);
-    expect(entry('superior-court').powers).toEqual([]);
-    expect(entry('commonwealth-court').powers).toEqual([]);
-    // A placeholder entry's offices carry no powers (PIPE-expand), so none is written on it.
-    expect(entry('magisterial-district-judge').powers).toEqual([]);
+    expect(powersOf(entry('superior-court'))).toEqual([
+      ['bail-and-sentencing', 2, '42 Pa.C.S. § 742', TITLE_42(7)],
+    ]);
+    expect(powersOf(entry('commonwealth-court'))).toEqual([
+      ['zoning-land-use', 2, '42 Pa.C.S. § 762(a)(4)(i)', TITLE_42(7)],
+      ['election-rules-enforcement', 2, '42 Pa.C.S. § 762(a)(4)(i)(C)', TITLE_42(7)],
+    ]);
+    // The magisterial district judge placeholder entry carries 42 Pa.C.S. § 1515's summary-offense
+    // and landlord-tenant powers, while its expanded placeholder offices carry no power rows.
+    const MDJ_STATUTE = 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.015.015.000..HTM';
+    expect(powersOf(entry('magisterial-district-judge'))).toEqual([
+      ['bail-and-sentencing', 3, '42 Pa.C.S. § 1515(a)(1)', MDJ_STATUTE],
+      ['housing-court', 3, '42 Pa.C.S. § 1515(a)(2)', MDJ_STATUTE],
+    ]);
+    const alleghenyMdj = office(ALLEGHENY, 'Allegheny County Magisterial District Judge').slug;
+    expect(statute.expand.officePowers.filter((p) => p.office_key === alleghenyMdj)).toEqual([]);
 
     // The expansion writes each entry's rows with its quote and source, in place of the defaults.
     for (const [title, key] of [
@@ -568,9 +580,13 @@ describe('Pennsylvania statute pass, court', () => {
         expect(row.quote, key).not.toBeNull();
       }
     }
-    // The Superior Court has no default (data/relevance-defaults.yaml) and no statute power.
+    // The Superior Court carries exclusive appellate review under 42 Pa.C.S. § 742.
     const superior = office('state:PA', 'Judge of the Superior Court of Pennsylvania').slug;
-    expect(statute.expand.officePowers.filter((p) => p.office_key === superior)).toEqual([]);
+    expect(
+      statute.expand.officePowers
+        .filter((p) => p.office_key === superior)
+        .map((p) => [p.power_id, p.relevance]),
+    ).toEqual([['bail-and-sentencing', 2]]);
   });
 
   it('trial courts sit on their county unions', () => {

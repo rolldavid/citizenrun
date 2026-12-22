@@ -161,7 +161,8 @@ government_types:
             source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
             quote: 'No idle funds are to be invested for a maturity of greater than two (2) years, unless first the county legislative body shall appoint an investment committee as authorized by § 5-8-302 or § 5-21-105, and such investment committee shall give its prior approval.'
             citation: 'Tenn. Code Ann. 5-8-301(c)(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -255,7 +256,8 @@ government_types:
             source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
             quote: 'No idle funds are to be invested for a maturity of greater than two (2) years, unless first the county legislative body shall appoint an investment committee as authorized by § 5-8-302 or § 5-21-105, and such investment committee shall give its prior approval.'
             citation: 'Tenn. Code Ann. 5-8-301(c)(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -338,7 +340,8 @@ government_types:
             source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
             quote: 'No idle funds are to be invested for a maturity of greater than two (2) years, unless first the county legislative body shall appoint an investment committee as authorized by § 5-8-302 or § 5-21-105, and such investment committee shall give its prior approval.'
             citation: 'Tenn. Code Ann. 5-8-301(c)(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

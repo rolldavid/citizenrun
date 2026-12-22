@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -15,6 +16,7 @@ import {
   insertMediaHashBlock,
   insertPost,
   insertUser,
+  listTestKeys,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { marker } from '@citizenrun/shared/testing';
@@ -750,5 +752,42 @@ describe('TEST-media-video further cases', () => {
         value,
       ).toBe(false);
     }
+  });
+});
+
+// OPS-media-trash: a passed video's original passes through the media trash; a block-list
+// refusal's original leaves nothing there (D-491, D-757).
+describe('TEST-media-video and the media trash', () => {
+  function trashed(key: string, clock: FakeClock): string {
+    return `trash/${clock.now().toISOString().slice(0, 10)}/${key}`;
+  }
+
+  it("a passed video's original moves to the trash", async () => {
+    const clock = new FakeClock();
+    const fixture = await fixtureOf(clock, 'h264-720p-10s.mp4');
+
+    await expectLive(fixture, await run(fixture, { clock }));
+
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(fixture.upload.key, clock)]);
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(events('media.deleted').map((line) => line['reason'])).toEqual(['cleanup']);
+  });
+
+  it("a block-listed video's original is deleted at once", async () => {
+    const clock = new FakeClock();
+    const bytes = await readFile(await makeSample(samples, 'h264-720p-10s.mp4'));
+    await insertMediaHashBlock(getTestDb(), {
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+    const fixture = await fixtureOf(clock, 'h264-720p-10s.mp4');
+
+    const result = await run(fixture, { clock });
+
+    expect(result.outcome).toBe('completed');
+    expect((await postRow(fixture.post.id)).status).toBe('failed');
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(events('media.deleted').map((line) => line['reason'])).toEqual(['restricted']);
   });
 });
