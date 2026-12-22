@@ -5,6 +5,7 @@ import type {
   Me,
   OfficeListPage,
   OfficeSummary,
+  PersonSummary,
   SearchResult,
   ViewerDistrict,
 } from '@citizenrun/shared';
@@ -150,14 +151,45 @@ function searchResult(searchId: string | null): SearchResult {
     powers: [],
     items: [
       { kind: 'office', office: WARD_3, via: 'name', powerId: null },
-      { kind: 'person', office: SCHOOL } as unknown as SearchResult['items'][number],
+      { kind: 'person', person: LEE, office: null },
+      { kind: 'future', office: SCHOOL } as unknown as SearchResult['items'][number],
     ],
   };
 }
 
-/** The office id of an office cell, or the post id of a post cell. */
+const LEE: PersonSummary = {
+  id: '01890000-0000-7000-8000-000000001901',
+  slug: 'fixture-candidate-lee',
+  name: 'Fixture Candidate Lee',
+  party: null,
+  partyLabel: {
+    kind: 'unknown',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: null,
+    asOf: null,
+    stale: false,
+    conflict: false,
+  },
+  photo: null,
+  photoCredit: null,
+  claimed: true,
+  rosterOnly: false,
+  retiredAt: null,
+  viewer: { following: false },
+};
+
+/** The office id of an office cell, the post id of a post cell, the candidacy id of a candidate cell. */
 function idOf(cell: ExploreCell): string {
-  return cell.kind === 'office' ? cell.office.office.id : cell.post.id;
+  switch (cell.kind) {
+    case 'office':
+      return cell.office.office.id;
+    case 'post':
+      return cell.post.id;
+    case 'candidate':
+      return cell.candidacy.id;
+  }
 }
 
 let stub: ApiStub;
@@ -467,8 +499,11 @@ describe('useExploreViewModel', () => {
       { q: 'who', type: 'all' },
     ]);
     await until(() => dataOf(hook).search.status === 'ready');
-    // Only office items are kept.
+    // Offices and people are kept; a kind this build does not know is dropped.
     expect(dataOf(hook).search.offices.map((entry) => entry.office.id)).toEqual([WARD_3.id]);
+    expect(dataOf(hook).search.people.map((entry) => [entry.person.id, entry.href])).toEqual([
+      [LEE.id, '/c/fixture-candidate-lee'],
+    ]);
     // Only the search carries the text in its query; the place search carries it in its body.
     const carrying = stub.requests.filter((request) => JSON.stringify(request).includes('who'));
     expect(carrying.map((request) => [request.path, request.query])).toEqual([
@@ -547,6 +582,25 @@ describe('useExploreViewModel', () => {
       expect(call.path ?? '').not.toContain('who');
       expect(call.path ?? '').not.toContain('rates');
     }
+  });
+
+  it('a People row follows its person through E-PPL-03', async () => {
+    useRoutes({
+      [`POST /v1/people/${LEE.id}/follow`]: json(200, { following: true }),
+    });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('lee');
+    });
+    await tick(300);
+    await until(() => dataOf(hook).search.people.length === 1);
+    act(() => {
+      dataOf(hook).search.people[0]?.onToggleFollow?.();
+    });
+    await until(() => requests('POST', `/v1/people/${LEE.id}/follow`).length === 1);
+    expect(requests('DELETE', `/v1/people/${LEE.id}/follow`)).toEqual([]);
+    // The typed text is never sent with the follow.
+    expect(JSON.stringify(requests('POST', `/v1/people/${LEE.id}/follow`))).not.toContain('lee');
   });
 
   it('records the click, then opens the office', async () => {

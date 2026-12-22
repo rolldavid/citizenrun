@@ -16,6 +16,7 @@ import {
   useScreenFocused,
 } from '@/lib/navigation';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
+import { buildUserEntry } from '@/lib/view-models/user-href';
 import {
   failureCode,
   querySource,
@@ -33,6 +34,7 @@ import { useMapResources } from '../data/use-map-resources';
 import { useMyDistricts } from '../data/use-my-districts';
 import { useOfficeForMap } from '../data/use-office-for-map';
 import { useOfficeSearch, useRecordSearchClick } from '../data/use-office-search';
+import { usePersonFollowToggle } from '../data/use-person-follow-toggle';
 import { usePlaceSheet } from '../data/use-place-sheet';
 import { useSuggestPlaces } from '../data/use-place-search';
 import { useExploreIssues } from '../data/use-reference';
@@ -50,6 +52,7 @@ import { selectionForOffice } from '../map/selection';
 
 import {
   activeFilterCount,
+  buildSearchSections,
   cellsOf,
   exploreParams,
   gridSourceOf,
@@ -60,7 +63,6 @@ import {
   officeListParams,
   pagedStatusOf,
   sheetPlaceOf,
-  usersOf,
 } from './explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
@@ -97,6 +99,11 @@ type Timer = ReturnType<typeof setTimeout>;
 
 const IDLE_NEAR_ME: NearMeState = { status: 'idle', failure: null };
 const NO_PLACES: readonly PlaceRow[] = [];
+const NO_SECTIONS: Pick<ExploreSearch, 'offices' | 'people' | 'users'> = {
+  offices: [],
+  people: [],
+  users: [],
+};
 
 /** The visit's state: memory only, never device storage. */
 type State = {
@@ -337,20 +344,20 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   // E-USR-05 / E-USR-06 from an Accounts row, optimistic.
   const { toggle: onToggleUserFollow } = useUserFollowToggle();
   const viewerId = me?.id ?? null;
-  const searchUsers = useMemo(
-    () => (searchResult === null ? [] : usersOf(searchResult.items, viewerId, onToggleUserFollow)),
-    [searchResult, viewerId, onToggleUserFollow],
-  );
-  const searchOffices = useMemo(
+  // E-PPL-03 / E-PPL-04 from a People row, optimistic.
+  const onToggleFollowPerson = usePersonFollowToggle();
+  const sections = useMemo(
     () =>
       searchResult === null
-        ? []
-        : searchResult.items.flatMap((item) =>
-            // An item of a kind this build does not draw yet is dropped.
-            item.kind === 'office' ? [toEntry(item.office)] : [],
-          ),
-    [searchResult, toEntry],
+        ? NO_SECTIONS
+        : buildSearchSections(searchResult, {
+            office: toEntry,
+            onToggleFollowPerson,
+            user: (user) => buildUserEntry(user, { viewerId, onToggleFollow: onToggleUserFollow }),
+          }),
+    [searchResult, toEntry, onToggleFollowPerson, viewerId, onToggleUserFollow],
   );
+  const { offices: searchOffices, people: searchPeople, users: searchUsers } = sections;
 
   // The / default's request, taken each time Explore gains focus; never during render.
   const screenFocused = useScreenFocused();
@@ -533,6 +540,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     status: searched.status,
     places: state.places,
     offices: searchOffices,
+    people: searchPeople,
     users: searchUsers,
     onQueryChange,
     onFocusChange: (focused) => {

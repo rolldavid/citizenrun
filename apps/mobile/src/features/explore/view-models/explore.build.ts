@@ -3,13 +3,15 @@ import type {
   ExploreItem,
   LngLatBounds,
   OfficeSummary,
+  PersonSummary,
   SearchItem,
+  SearchResult,
   UserSummary,
 } from '@citizenrun/shared';
 import type { ListExploreParams, ListOfficesParams } from '@citizenrun/shared/api';
 
 import type { OfficeToggles, RunOffice } from '@/features/office';
-import type { OfficeEntry, Paged, UserEntry } from '@/lib/view-models/common.types';
+import type { OfficeEntry, Paged, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 
@@ -17,7 +19,7 @@ import type { MapLevel } from '../map/layers';
 import type { MapSelection, OfficeMapProps } from '../map/office-map.types';
 
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
-import type { ExploreCell, ExploreFilters, ExploreMapSheet } from './explore.types';
+import type { ExploreCell, ExploreFilters, ExploreMapSheet, ExploreSearch } from './explore.types';
 
 const FILTER_KEYS = Object.keys(DEFAULT_EXPLORE_FILTERS) as readonly (keyof ExploreFilters)[];
 
@@ -60,9 +62,48 @@ export function exploreParams(selectedIssueId: string | null): ListExploreParams
 }
 
 /**
- * One cell per item, in the API's order: an office, or a post with a finished first media item.
- * A repeated office or post keeps its first place; an item of a kind this build does not draw, and a
- * post with no media, are dropped.
+ * One grid cell for an E-EXP-03 item; null for a kind this build does not know (00 section 1.7), and
+ * for a post with no media, since a post cell draws its first media item's thumbnail.
+ */
+export function toExploreCell(
+  item: ExploreItem,
+  office: (o: OfficeSummary) => OfficeEntry,
+): ExploreCell | null {
+  // A kind this build does not know matches no case and gives null.
+  switch (item.kind) {
+    case 'office':
+      return { kind: 'office', office: office(item.office) };
+    case 'post':
+      if (item.post.media.length === 0) return null;
+      return { kind: 'post', post: item.post, href: `/p/${item.post.id}` };
+    case 'candidate':
+      return {
+        kind: 'candidate',
+        candidacy: item.candidacy,
+        office: item.office,
+        href: `/c/${item.candidacy.person.slug}`,
+      };
+    default:
+      return null;
+  }
+}
+
+/** The key that tells a repeated grid item from a new one. */
+function cellKeyOf(cell: ExploreCell): string {
+  switch (cell.kind) {
+    case 'office':
+      return `office:${cell.office.office.id}`;
+    case 'post':
+      return `post:${cell.post.id}`;
+    case 'candidate':
+      return `candidacy:${cell.candidacy.id}`;
+  }
+}
+
+/**
+ * One cell per item, in the API's order: an office, a candidate, or a post with a finished first
+ * media item. A repeated item keeps its first place; an item of a kind this build does not draw,
+ * and a post with no media, are dropped.
  */
 export function cellsOf(
   items: readonly ExploreItem[],
@@ -71,29 +112,61 @@ export function cellsOf(
   const seen = new Set<string>();
   const cells: ExploreCell[] = [];
   for (const item of items) {
-    // A kind this build does not know matches no case and is dropped.
+    const cell = toExploreCell(item, toEntry);
+    if (cell === null) continue;
+    const key = cellKeyOf(cell);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    cells.push(cell);
+  }
+  return cells;
+}
+
+/** A People row: the person's page, unless the person is only on a roster. */
+function toPersonEntry(
+  person: PersonSummary,
+  onToggleFollowPerson: (person: PersonSummary) => void,
+): PersonEntry {
+  return {
+    person,
+    href: person.rosterOnly ? null : `/c/${person.slug}`,
+    // Explore is class session: the viewer is always signed in.
+    onToggleFollow: () => {
+      onToggleFollowPerson(person);
+    },
+  };
+}
+
+/** The search sections from one E-EXP-04 answer, in display order. */
+export function buildSearchSections(
+  result: SearchResult,
+  deps: {
+    office: (o: OfficeSummary) => OfficeEntry;
+    onToggleFollowPerson: (person: PersonSummary) => void;
+    user: (u: UserSummary) => UserEntry;
+  },
+): Pick<ExploreSearch, 'offices' | 'people' | 'users'> {
+  const offices: OfficeEntry[] = [];
+  const people: PersonEntry[] = [];
+  const users: UserEntry[] = [];
+  for (const item of result.items) {
+    // Each section keeps the API's order; a kind this build does not know is dropped. A person
+    // item's office has no place in a PersonEntry and is not carried.
     switch (item.kind) {
-      case 'office': {
-        const key = `office:${item.office.id}`;
-        if (seen.has(key)) break;
-        seen.add(key);
-        cells.push({ kind: 'office', office: toEntry(item.office) });
+      case 'office':
+        offices.push(deps.office(item.office));
         break;
-      }
-      case 'post': {
-        const key = `post:${item.post.id}`;
-        // A cell draws the first media item's thumbnail, so a post with none has no cell.
-        if (item.post.media.length === 0 || seen.has(key)) break;
-        seen.add(key);
-        cells.push({ kind: 'post', post: item.post, href: `/p/${item.post.id}` });
+      case 'person':
+        people.push(toPersonEntry(item.person, deps.onToggleFollowPerson));
         break;
-      }
-      case 'candidate':
-        // This build draws no candidate cell yet, so the item is dropped.
+      case 'user':
+        users.push(deps.user(item.user));
+        break;
+      default:
         break;
     }
   }
-  return cells;
+  return { offices, people, users };
 }
 
 /** The Accounts rows of a search, in the API's order; items of another kind are not accounts. */
