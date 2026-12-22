@@ -1,5 +1,6 @@
 // Connecticut ElectionStats reports district numbers separately. A district contained
 // in one town can also carry that town's name in the reporting-place field.
+import type { ElectionKind } from '@citizenrun/shared';
 import type { ParseContext } from '../../filings/types.ts';
 import type { ResolvedResultContest } from './contest.ts';
 import { senateClassOfYear } from './contest-maps/senate.ts';
@@ -55,6 +56,351 @@ const townOffices = new Map([
   ['Tax Collector', 'Collector of taxes'],
   ['City/Town Clerk', 'Town clerk'],
 ]);
+
+// The 54 statutory Probate Districts (Conn. Gen. Stat. § 45a-2(1)-(54)), verified
+// against data/templates/ct/courts.yaml and the Secretary's 2022/2025 exports.
+type ProbateSpec =
+  | { readonly scope: 'statewide'; readonly title: string }
+  | { readonly scope: 'local'; readonly unitName: string; readonly place: string };
+
+const probateDistricts = new Map<number, ProbateSpec>([
+  [1, { scope: 'local', unitName: 'Hartford city', place: 'Hartford' }],
+  [2, { scope: 'local', unitName: 'West Hartford town', place: 'West Hartford' }],
+  [3, { scope: 'statewide', title: 'Judge of probate, Tobacco Valley Probate District' }],
+  [4, { scope: 'statewide', title: 'Judge of probate, Greater Windsor Probate District' }],
+  [5, { scope: 'local', unitName: 'East Hartford town', place: 'East Hartford' }],
+  [6, { scope: 'statewide', title: 'Judge of probate, Glastonbury-Hebron Probate District' }],
+  [7, { scope: 'statewide', title: 'Judge of probate, Newington Probate District' }],
+  [8, { scope: 'statewide', title: 'Judge of probate, Berlin Probate District' }],
+  [9, { scope: 'statewide', title: 'Judge of probate, Simsbury Regional Probate District' }],
+  [10, { scope: 'statewide', title: 'Judge of probate, Farmington Regional Probate District' }],
+  [11, { scope: 'statewide', title: 'Judge of probate, North Central CT Probate District' }],
+  [12, { scope: 'statewide', title: 'Judge of probate, Ellington Probate District' }],
+  [13, { scope: 'statewide', title: 'Judge of probate, Greater Manchester Probate District' }],
+  [14, { scope: 'statewide', title: 'Judge of probate, Region #14 Probate District' }],
+  [15, { scope: 'statewide', title: 'Judge of probate, Middletown Probate District' }],
+  [16, { scope: 'local', unitName: 'Meriden city', place: 'Meriden' }],
+  [17, { scope: 'local', unitName: 'Wallingford town', place: 'Wallingford' }],
+  [18, { scope: 'statewide', title: 'Judge of probate, Cheshire-Southington Probate District' }],
+  [19, { scope: 'statewide', title: 'Judge of probate, Bristol-Plymouth Probate District' }],
+  [20, { scope: 'statewide', title: 'Judge of probate, Waterbury Probate District' }],
+  [21, { scope: 'statewide', title: 'Judge of probate, Naugatuck Probate District' }],
+  [22, { scope: 'statewide', title: 'Judge of probate, Region #22 Probate District' }],
+  [23, { scope: 'statewide', title: 'Judge of probate, Torrington Area Probate District' }],
+  [24, { scope: 'statewide', title: 'Judge of probate, Litchfield Hills Probate District' }],
+  [25, { scope: 'statewide', title: 'Judge of probate, Tolland-Mansfield Probate District' }],
+  [26, { scope: 'statewide', title: 'Judge of probate, Northeast Probate District' }],
+  [
+    27,
+    {
+      scope: 'statewide',
+      title: 'Judge of probate, Plainfield-Killingly Regional Probate District',
+    },
+  ],
+  [28, { scope: 'statewide', title: 'Judge of probate, Windham-Colchester Probate District' }],
+  [29, { scope: 'statewide', title: 'Judge of probate, Norwich Probate District' }],
+  [
+    30,
+    { scope: 'statewide', title: 'Judge of probate, Southeastern CT Regional Probate District' },
+  ],
+  [31, { scope: 'statewide', title: 'Judge of probate, New London Probate District' }],
+  [32, { scope: 'statewide', title: 'Judge of probate, Niantic Regional Probate District' }],
+  [33, { scope: 'statewide', title: 'Judge of probate, Saybrook Probate District' }],
+  [34, { scope: 'statewide', title: 'Judge of probate, Madison-Guilford Probate District' }],
+  [35, { scope: 'statewide', title: 'Judge of probate, Branford-North Branford Probate District' }],
+  [36, { scope: 'statewide', title: 'Judge of probate, East Haven-North Haven Probate District' }],
+  [37, { scope: 'statewide', title: 'Judge of probate, Hamden-Bethany Probate District' }],
+  [38, { scope: 'local', unitName: 'New Haven city', place: 'New Haven' }],
+  [39, { scope: 'local', unitName: 'West Haven city', place: 'West Haven' }],
+  [40, { scope: 'statewide', title: 'Judge of probate, Milford-Orange Probate District' }],
+  [41, { scope: 'statewide', title: 'Judge of probate, Derby Probate District' }],
+  [42, { scope: 'local', unitName: 'Shelton city', place: 'Shelton' }],
+  [43, { scope: 'local', unitName: 'Danbury city', place: 'Danbury' }],
+  [44, { scope: 'statewide', title: 'Judge of probate, Housatonic Probate District' }],
+  [
+    45,
+    { scope: 'statewide', title: 'Judge of probate, Northern Fairfield County Probate District' },
+  ],
+  [46, { scope: 'statewide', title: 'Judge of probate, Trumbull Probate District' }],
+  [47, { scope: 'local', unitName: 'Stratford town', place: 'Stratford' }],
+  [48, { scope: 'local', unitName: 'Bridgeport city', place: 'Bridgeport' }],
+  [49, { scope: 'local', unitName: 'Fairfield town', place: 'Fairfield' }],
+  [50, { scope: 'statewide', title: 'Judge of probate, Westport Probate District' }],
+  [51, { scope: 'statewide', title: 'Judge of probate, Norwalk-Wilton Probate District' }],
+  [52, { scope: 'statewide', title: 'Judge of probate, Darien-New Canaan Probate District' }],
+  [53, { scope: 'local', unitName: 'Stamford city', place: 'Stamford' }],
+  [54, { scope: 'local', unitName: 'Greenwich town', place: 'Greenwich' }],
+]);
+
+const BAA_CONTEST =
+  /^Board of Assessment Appeals(?: (?:Full Term|(To Fill Vacancy(?: for (?:Two|Four) Years)?)))?$/u;
+const SELECTMAN_CONTEST =
+  /^(?:Board of Selectmen|Selectman(?: (?:Board of Selectman|Select Board|(?:Full )?(?:Two|Four) Year Term))?)$/u;
+const REGISTRAR_CONTEST = /^Registrar of Voters(?: (To Fill Vacancy.*))?$/u;
+const PROBATE_CONTEST = /^Judge of Probate(?: (To Fill Vacancy.*))?$/u;
+
+function hasNamedVotes(tally: ContestTally): boolean {
+  return (
+    tally.candidates.some((c) => !c.writeIn && c.votes > 0) &&
+    Number.isSafeInteger(tally.writeInTotal) &&
+    tally.writeInTotal >= 0 &&
+    tally.candidates.every((c) => Number.isSafeInteger(c.votes) && c.votes >= 0)
+  );
+}
+
+function bindCtElection(
+  officeSlug: string,
+  electionDate: string,
+  kind: ElectionKind,
+  parse: ParseContext,
+): ResolvedResultContest | null {
+  const calendar = parse.elections.filter(
+    (e) => e.officeSlug === officeSlug && e.date === electionDate,
+  );
+  const [election] = calendar;
+  if (
+    calendar.length > 1 ||
+    (election && (election.kind !== kind || election.party !== null || !election.key))
+  )
+    return null;
+  return { officeSlug, kind, party: null, electionKey: election?.key ?? null };
+}
+
+function findCtPlace(parse: ParseContext, place: string, expectedKind: 'city' | 'township' | null) {
+  const places = parse.jurisdictions.filter(
+    (j) =>
+      (j.kind === 'city' || j.kind === 'township') &&
+      j.name.replace(/ (town|city|borough)(?: \(balance\))?$/iu, '').toLowerCase() ===
+        place.toLowerCase(),
+  );
+  const [unit] = places;
+  if (
+    !unit ||
+    places.length !== 1 ||
+    (expectedKind !== null && unit.kind !== expectedKind) ||
+    !/^census:\d{6}$/u.test(unit.key)
+  )
+    return null;
+  return unit;
+}
+
+function bindCtMultiSeat(
+  tally: ContestTally,
+  electionDate: string,
+  parse: ParseContext,
+): ResolvedResultContest | null {
+  if (
+    parse.state !== 'CT' ||
+    !parse.today ||
+    electionDate > parse.today ||
+    tally.partyText !== null ||
+    !tally.electionLabel ||
+    !hasNamedVotes(tally)
+  )
+    return null;
+
+  // Judge of Probate: 54 statutory districts on even-year generals and odd-year vacancies.
+  const probateMatch = PROBATE_CONTEST.exec(tally.contestName);
+  if (probateMatch) {
+    const isVacancy = probateMatch[1] !== undefined;
+    const validLabel =
+      tally.electionLabel === 'General' ||
+      (isVacancy && municipalDates.get(electionDate) === tally.electionLabel);
+    if (!validLabel || !tally.districtText || !singleSeatVotes(tally)) return null;
+    const distMatch = /^0*([1-9]|[1-4]\d|5[0-4])$/u.exec(tally.districtText.trim());
+    const num = distMatch?.[1] === undefined ? null : Number(distMatch[1]);
+    const spec = num === null ? undefined : probateDistricts.get(num);
+    if (!spec) return null;
+    let matches;
+    if (spec.scope === 'statewide') {
+      matches = parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === 'state:CT' &&
+          o.officeTypeId === 'trial-judge' &&
+          o.title === spec.title &&
+          o.seats === 1 &&
+          !o.placeholder,
+      );
+    } else {
+      if (
+        tally.jurisdictionText !== null &&
+        tally.jurisdictionText.toLowerCase() !== spec.place.toLowerCase()
+      )
+        return null;
+      const title = 'Judge of probate, ' + spec.unitName;
+      matches = parse.offices.filter(
+        (o) =>
+          o.officeTypeId === 'trial-judge' && o.title === title && o.seats === 1 && !o.placeholder,
+      );
+    }
+    const [office] = matches;
+    if (!office || matches.length !== 1) return null;
+    return bindCtElection(office.slug, electionDate, isVacancy ? 'special' : 'general', parse);
+  }
+
+  const place = tally.jurisdictionText;
+  if (!place || place.trim() !== place) return null;
+
+  // Registrar of Voters: every town (township-officer) and consolidated city (city-officer).
+  const regMatch = REGISTRAR_CONTEST.exec(tally.contestName);
+  if (regMatch) {
+    const isVacancy = regMatch[1] !== undefined;
+    const validLabel =
+      tally.electionLabel === 'General' || municipalDates.get(electionDate) === tally.electionLabel;
+    if (!validLabel || tally.districtText !== place) return null;
+    const unit = findCtPlace(parse, place, null);
+    if (!unit) return null;
+    const title = 'Registrar of voters, ' + unit.name;
+    const expectedType = unit.kind === 'city' ? 'city-officer' : 'township-officer';
+    const matches = parse.offices.filter(
+      (o) =>
+        o.jurisdictionKey === unit.key &&
+        o.officeTypeId === expectedType &&
+        o.title === title &&
+        !o.placeholder,
+    );
+    const [office] = matches;
+    if (!office || matches.length !== 1) return null;
+    return bindCtElection(office.slug, electionDate, isVacancy ? 'special' : 'general', parse);
+  }
+
+  // Remaining offices below are regular November municipal elections (odd years).
+  if (municipalDates.get(electionDate) !== tally.electionLabel) return null;
+
+  // Board of Assessment Appeals (towns, CGS § 9-199; excludes Alternates).
+  const baaMatch = BAA_CONTEST.exec(tally.contestName);
+  if (baaMatch && tally.districtText === place) {
+    const unit = findCtPlace(parse, place, 'township');
+    if (!unit || unit.name !== place + ' town') return null;
+    const title = 'Board of assessment appeals member, ' + unit.name;
+    const matches = parse.offices.filter(
+      (o) =>
+        o.jurisdictionKey === unit.key &&
+        o.officeTypeId === 'township-officer' &&
+        o.title === title &&
+        !o.placeholder,
+    );
+    const [office] = matches;
+    if (!office || matches.length !== 1) return null;
+    const kind: ElectionKind = baaMatch[1] !== undefined ? 'special' : 'general';
+    return bindCtElection(office.slug, electionDate, kind, parse);
+  }
+
+  // Selectman / Board of Selectmen (towns under 10,000 pop, CGS § 9-188).
+  if (SELECTMAN_CONTEST.test(tally.contestName) && tally.districtText === place) {
+    const unit = findCtPlace(parse, place, 'township');
+    if (!unit || unit.name !== place + ' town') return null;
+    const title = 'Selectman, ' + unit.name;
+    const matches = parse.offices.filter(
+      (o) =>
+        o.jurisdictionKey === unit.key &&
+        o.officeTypeId === 'township-board' &&
+        o.title === title &&
+        !o.placeholder,
+    );
+    const [office] = matches;
+    if (!office || matches.length !== 1) return null;
+    return bindCtElection(office.slug, electionDate, 'general', parse);
+  }
+
+  // Hartford and Waterbury verified charter offices (non-placeholder in ct/municipal.yaml & ct/schools.yaml).
+  if (place === 'Hartford' && tally.districtText === 'Hartford') {
+    if (tally.contestName === 'Board of Education') {
+      const matches = parse.offices.filter(
+        (o) =>
+          o.officeTypeId === 'school-board' &&
+          o.title === 'Hartford Board of Education' &&
+          !o.placeholder,
+      );
+      const [office] = matches;
+      return office && matches.length === 1
+        ? bindCtElection(office.slug, electionDate, 'general', parse)
+        : null;
+    }
+    const unit = findCtPlace(parse, 'Hartford', 'city');
+    if (!unit || unit.name !== 'Hartford city') return null;
+    let spec: readonly [string, string, boolean] | null = null;
+    if (
+      tally.contestName === 'City/Town Council' ||
+      tally.contestName === 'Court of Common Council'
+    ) {
+      spec = ['city-council', 'Court of Common Council member, Hartford city', false];
+    } else if (tally.contestName === 'City/Town Treasurer') {
+      spec = ['city-officer', 'City treasurer, Hartford city', true];
+    } else if (tally.contestName === 'Constable' || tally.contestName === 'Constables') {
+      spec = ['city-officer', 'Constable, Hartford city', false];
+    }
+    if (spec) {
+      const [officeTypeId, title, single] = spec;
+      if (single && !singleSeatVotes(tally)) return null;
+      const matches = parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === officeTypeId &&
+          o.title === title &&
+          !o.placeholder,
+      );
+      const [office] = matches;
+      return office && matches.length === 1
+        ? bindCtElection(office.slug, electionDate, 'general', parse)
+        : null;
+    }
+  }
+
+  if (place === 'Waterbury') {
+    if (tally.contestName === 'Board of Education' && tally.districtText === 'Waterbury') {
+      const matches = parse.offices.filter(
+        (o) =>
+          o.officeTypeId === 'school-board' &&
+          o.title === 'Waterbury Board of Education' &&
+          !o.placeholder,
+      );
+      const [office] = matches;
+      return office && matches.length === 1
+        ? bindCtElection(office.slug, electionDate, 'general', parse)
+        : null;
+    }
+    const unit = findCtPlace(parse, 'Waterbury', 'city');
+    if (!unit || unit.name !== 'Waterbury city') return null;
+    if (tally.contestName === 'Board of Aldermen/women' && tally.districtText) {
+      const dist = /^(?:Waterbury - )?0*([1-5])$/u.exec(tally.districtText.trim());
+      if (!dist?.[1]) return null;
+      const title = `Board of Aldermen member, Waterbury city District ${dist[1]}`;
+      const matches = parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'city-council' &&
+          o.title === title &&
+          !o.placeholder,
+      );
+      const [office] = matches;
+      return office && matches.length === 1
+        ? bindCtElection(office.slug, electionDate, 'general', parse)
+        : null;
+    }
+    if (
+      (tally.contestName === 'Sheriff' ||
+        tally.contestName === 'Sheriff City Sheriff' ||
+        tally.contestName === 'City Sheriff') &&
+      tally.districtText === 'Waterbury' &&
+      singleSeatVotes(tally)
+    ) {
+      const matches = parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'city-officer' &&
+          o.title === 'City sheriff, Waterbury city' &&
+          !o.placeholder,
+      );
+      const [office] = matches;
+      return office && matches.length === 1
+        ? bindCtElection(office.slug, electionDate, 'general', parse)
+        : null;
+    }
+  }
+
+  return null;
+}
 
 function bindCtCityMayor(
   tally: ContestTally,
@@ -118,21 +464,24 @@ export function resolveCtGeneral(
   if (role) {
     const place = tally.jurisdictionText;
     if (
-      !place ||
-      tally.districtText !== place ||
-      !tally.electionLabel ||
-      municipalDates.get(electionDate) !== tally.electionLabel ||
+      place &&
+      tally.districtText === place &&
+      tally.electionLabel &&
+      municipalDates.get(electionDate) === tally.electionLabel &&
       // Earlier exports reuse the same clerk label for distinct offices in one town.
-      (role === 'Town clerk' && electionDate !== '2025-11-04')
-    )
-      return null;
-    return bindWholePlace(tally, electionDate, parse, {
-      state: 'CT',
-      place,
-      officeType: role === 'First selectman' ? 'township-board' : 'township-officer',
-      title: role + ', ' + place + ' town',
-    });
+      (role !== 'Town clerk' || electionDate === '2025-11-04')
+    ) {
+      const townResult = bindWholePlace(tally, electionDate, parse, {
+        state: 'CT',
+        place,
+        officeType: role === 'First selectman' ? 'township-board' : 'township-officer',
+        title: role + ', ' + place + ' town',
+      });
+      if (townResult) return townResult;
+    }
   }
+  const multi = bindCtMultiSeat(tally, electionDate, parse);
+  if (multi) return multi;
   if (
     parse.state === 'CT' &&
     tally.electionLabel === 'General' &&

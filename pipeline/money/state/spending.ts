@@ -6,12 +6,20 @@
 // only when the state's own entity code makes it an organisation and its name holds no personal
 // data; every other payee is an individual, counted by an in-memory hash and never stored.
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import { spendingAgreement } from '@citizenrun/shared/funding';
 import type { SpendingBasis, SpendingPurpose, TotalsAgreement } from '@citizenrun/shared/funding';
 import { spendingLineKey } from '@citizenrun/shared/kinds';
 import type { BMoneySpendingLine, BMoneySpendingPayee } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
+import {
+  SPENDING_PURPOSES_FILE,
+  loadSpendingPurposes,
+  normalisePurposeText,
+} from '../../lib/data-files-spending.ts';
+import type { SpendingPurposeMap } from '../../lib/data-files-spending.ts';
 import { inStateWindow } from './rows.ts';
 import type {
   StateAdapterProfile,
@@ -28,6 +36,27 @@ export type PurposeMapLookup = (purposeText: string | null) => SpendingPurpose |
 
 /** The map as it starts: no reviewed entry, so every uncoded row is `not_categorised`. */
 export const NO_PURPOSE_MAP: PurposeMapLookup = () => null;
+
+/** Lookup over a reviewed purpose map using the shared purpose-text normaliser. */
+export function purposeMapLookup(map: SpendingPurposeMap): PurposeMapLookup {
+  if (map.size === 0) {
+    return NO_PURPOSE_MAP;
+  }
+  return (purposeText) =>
+    purposeText === null ? null : (map.get(normalisePurposeText(purposeText)) ?? null);
+}
+
+/**
+ * Loads `<repoRoot>/data/funding/spending-purposes.yaml` as a lookup. A checkout without the file
+ * returns `NO_PURPOSE_MAP`.
+ */
+export function loadStatePurposeMap(repoRoot: string): PurposeMapLookup {
+  const dataDir = join(repoRoot, 'data');
+  if (!existsSync(join(dataDir, SPENDING_PURPOSES_FILE))) {
+    return NO_PURPOSE_MAP;
+  }
+  return purposeMapLookup(loadSpendingPurposes(dataDir));
+}
 
 /** What the run read for one window: the adapter's expenditures and expenditure totals. */
 export type WindowExpenditures = {
@@ -51,14 +80,9 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** NFKD, upper case, punctuation as spaces, runs of spaces as one: the grouping key of a name. */
+/** NFKD without combining marks, upper case, ASCII letters and digits only, runs of spaces as one. */
 export function normaliseSpendingText(text: string): string {
-  return text
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toUpperCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
+  return normalisePurposeText(text);
 }
 
 /** A filed name with control characters as spaces and its whitespace collapsed. */
@@ -120,26 +144,37 @@ type Payee =
       readonly name: string;
       readonly entity: string;
     }
-  | { readonly kind: 'individual'; readonly hash: string };
+  | { readonly kind: 'individual'; readonly hash: string }
+  | { readonly kind: 'unclassified' };
+
+function hasPayeeEntityClasses(
+  payeeEntityClasses: StateAdapterProfile['payeeEntityClasses'],
+): payeeEntityClasses is Readonly<Record<string, 'organisation' | 'individual'>> {
+  return payeeEntityClasses !== undefined && Object.keys(payeeEntityClasses).length > 0;
+}
 
 /**
- * The payee test for a state row: an organisation only when the profile's `payeeEntityClasses`
- * says its filed entity code is one and its name is present, holds no personal data and has no
- * person's `LAST, FIRST` shape (D-1060 item 2); every other row (an individual's code, a blank or
- * unknown code, a state with no entity field, an organisation-typed name that looks personal) is
- * an individual, kept only as a hash of its normalised name and ZIP code for the distinct count.
+ * The payee test for a state row: when the profile has no `payeeEntityClasses`, every payee is
+ * `unclassified` (no payee is named and individual totals are stored as null). Otherwise a payee
+ * is an organisation only when its filed entity code is an organisation code and its name is
+ * present, holds no personal data and has no person's `LAST, FIRST` shape; every other row is
+ * treated as an individual, kept only as a hash of its normalised name and ZIP code for the
+ * distinct count.
  */
 export function statePayeeOf(
   row: Pick<StateExpenditureRow, 'payeeName' | 'payeeEntityCode' | 'payeeZip'>,
   payeeEntityClasses: StateAdapterProfile['payeeEntityClasses'],
 ): Payee {
+  if (!hasPayeeEntityClasses(payeeEntityClasses)) {
+    return { kind: 'unclassified' };
+  }
   const code = row.payeeEntityCode?.trim() ?? '';
   const name = collapsed(row.payeeName ?? '');
   if (
     code !== '' &&
     ENTITY_CODE.test(code) &&
     hasKey(payeeEntityClasses, code) &&
-    payeeEntityClasses?.[code] === 'organisation' &&
+    payeeEntityClasses[code] === 'organisation' &&
     name !== '' &&
     !looksPersonal(name) &&
     !looksLikePersonName(name)
@@ -368,7 +403,7 @@ export function buildStateSpendingLines(input: StateSpendingInput): StateSpendin
       if (decision.unknownCode) report.rows.unknown_code += 1;
       const payee = statePayeeOf(row, input.profile.payeeEntityClasses);
       if (payee.kind === 'organisation') report.payees.organisation_rows += 1;
-      else report.payees.individual_rows += 1;
+      else if (payee.kind === 'individual') report.payees.individual_rows += 1;
       entry.kept.push({ row, purpose: decision.purpose, basis: decision.basis, payee });
       report.rows.kept += 1;
     }
@@ -478,6 +513,9 @@ function buildFilerLines(
       sum += row.amountCents;
       const dated = { reportId: row.reportId, date: row.date, filerId };
       if (later(dated, latest)) latest = dated;
+      if (payee.kind === 'unclassified') {
+        continue;
+      }
       if (payee.kind === 'individual') {
         individualCents += row.amountCents;
         individuals.add(payee.hash);

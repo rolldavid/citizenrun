@@ -1,11 +1,18 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { BMoneySpendingLineSchema, BMoneySpendingPayeeSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
+import { normalisePurposeText, spendingPurposeMap } from '../../lib/data-files-spending.ts';
 import { fakeAdapterData, fakeProfile } from './__fixtures__/fake/zz-fake-adapter.ts';
 import {
   NO_PURPOSE_MAP,
   StateSpendingAgreementQueueSchema,
   StateSpendingReportSchema,
   buildStateSpendingLines,
+  loadStatePurposeMap,
+  normaliseSpendingText,
+  purposeMapLookup,
   statePayeeOf,
   statePurposeOf,
 } from './spending.ts';
@@ -315,7 +322,7 @@ describe('the state spending lines', () => {
     });
   });
 
-  it('a state with no payee entity codes names no payee', () => {
+  it('a state with no payee entity codes leaves payees unclassified and stores null individual totals', () => {
     const full = fakeProfile('ZZ');
     const profile = {
       purposeClasses: full.purposeClasses ?? {},
@@ -324,12 +331,69 @@ describe('the state spending lines', () => {
     const out = buildStateSpendingLines(input(zzReads(), { profile }));
     expect(out.payees).toEqual([]);
     expect(out.report.payees.organisation_rows).toBe(0);
+    expect(out.report.payees.individual_rows).toBe(0);
+    for (const line of out.lines) {
+      expect(line.individual_payees_cents).toBeNull();
+      expect(line.individual_payees_few).toBe(false);
+    }
     expect(
       statePayeeOf(
         { payeeName: 'Fixture Media Group LLC', payeeEntityCode: 'BUS', payeeZip: null },
         undefined,
       ).kind,
-    ).toBe('individual');
+    ).toBe('unclassified');
+    // Even with five or more distinct payees, a scope without a payee entity field stores null individual totals.
+    const fivePayees = Array.from({ length: 6 }, (_, i) =>
+      row({
+        reportId: `R-${String(i)}`,
+        amountCents: 1_500,
+        purposeCode: 'ADV',
+        payeeName: `Fixture Vendor ${String(i)}`,
+        payeeEntityCode: null,
+        payeeZip: '00000',
+      }),
+    );
+    const fiveOut = buildStateSpendingLines(
+      input([{ window: window(2026, ['ZZ-F-100']), rows: fivePayees, totals: [] }], { profile }),
+    );
+    expect(fiveOut.payees).toEqual([]);
+    expect(fiveOut.report.payees.individual_rows).toBe(0);
+    expect(fiveOut.lines[0]).toMatchObject({
+      amount_cents: 9_000,
+      individual_payees_cents: null,
+      individual_payees_few: false,
+    });
+  });
+
+  it('the reviewed purpose map normalises purpose texts with the shared normaliser and loads from disk', () => {
+    expect(normaliseSpendingText('  Café / yard-signs—(2026)  ')).toBe(
+      normalisePurposeText('  Café / yard-signs—(2026)  '),
+    );
+    const map = spendingPurposeMap([
+      { text: 'CAFE CATERING FEES', purpose: 'events', decided_on: '2026-12-21' },
+    ]);
+    const lookup = purposeMapLookup(map);
+    expect(lookup('  Café / catering—fees ')).toBe('events');
+    expect(lookup(null)).toBeNull();
+    expect(lookup('UNLISTED TEXT')).toBeNull();
+
+    const dir = mkdtempSync(join(tmpdir(), 'state-spending-purposes-'));
+    try {
+      mkdirSync(join(dir, 'data', 'funding'), { recursive: true });
+      writeFileSync(
+        join(dir, 'data', 'funding', 'spending-purposes.yaml'),
+        '- text: FIXTURE STAFF WAGES\n  purpose: administrative\n  decided_on: 2026-12-21\n',
+        'utf8',
+      );
+      const loaded = loadStatePurposeMap(dir);
+      const out = buildStateSpendingLines(input(zzReads(), { purposeMap: loaded }));
+      const mapped = out.lines.find(
+        (l) => l.state_filer_id === 'ZZ-F-100' && l.purpose === 'administrative',
+      );
+      expect(mapped).toMatchObject({ basis: 'purpose_map', amount_cents: 25_000 });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('five distinct individuals give their total and four withhold it', () => {

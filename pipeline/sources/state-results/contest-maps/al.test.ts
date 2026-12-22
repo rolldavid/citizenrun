@@ -372,5 +372,47 @@ describe('Alabama results contest map', () => {
         expanded,
       ),
     ).toBe('al-house-71');
+
+    // Trailing party suffixes in primary exports and `SUPERINTENDENT, <COUNTY> COUNTY BOARD OF EDUCATION`.
+    const withSupt: ParseContext = {
+      ...expanded,
+      offices: [
+        ...expanded.offices,
+        {
+          slug: 'al-bibb-supt',
+          title: 'Bibb County Superintendent of Education',
+          jurisdictionKey: 'census:010007',
+          districtKey: 'tiger:unsd:0100360',
+          officeTypeId: 'school-superintendent',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const mk = (office_text: string, jurisdiction_text: string | null = null) =>
+      resolveOffice(
+        {
+          name: 'Fixture',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text: null,
+          jurisdiction_text,
+          party: 'republican',
+          filed_on: null,
+          status: 'filed',
+          election_date: '2026-05-19',
+          source_url: URL_OF,
+        },
+        withSupt,
+      );
+    expect(mk('UNITED STATES REPRESENTATIVE, 6TH CONGRESSIONAL DISTRICT (REP)')).toBe(
+      'al-us-house-6',
+    );
+    expect(mk('STATE BOARD OF EDUCATION MEMBER DISTRICT 5 (REP)')).toBe('al-sboe-5');
+    expect(mk('GOVERNOR (REP)')).toBe('al-governor');
+    expect(mk('SUPERINTENDENT, BIBB COUNTY BOARD OF EDUCATION', 'Bibb')).toBe('al-bibb-supt');
   });
 });

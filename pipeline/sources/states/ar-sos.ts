@@ -23,7 +23,7 @@
 import { Readable, Transform, pipeline } from 'node:stream';
 import type { TransformCallback } from 'node:stream';
 import { parse } from 'csv-parse';
-import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal, parseName } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { PipelineFetcher } from '../../lib/fetch/fetcher.ts';
@@ -269,6 +269,53 @@ export function arCandidateName(entityName: string): string {
   return oneSpace(entityName.replace(/\([^()]*\)\s*$/u, ''));
 }
 
+const OWN_COMMITTEE_CUE =
+  /\b(?:CAMPAIGN|CANDIDATE|CARRYOVER|COMMITTEE|ELECT|EXPLORATORY|FOR|FRIENDS|REELECT|RE-ELECT|TRANSFER)\b/u;
+const BUSINESS_OR_PARTY_CUE =
+  /\b(?:INC|LLC|LLP|CORP|CORPORATION|COMPANY|CO|ASSOCIATES|PARTNERS|GROUP|BANK|TRUST|INSURANCE|HOSPITAL|CLINIC|LAW|FIRM|COUNTY|PARTY|DEMOCRATIC|REPUBLICAN)\b/u;
+
+function normaliseWords(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/gu, ' ')
+    .trim();
+}
+
+/**
+ * True when a non-individual contribution's source name is a committee of the recipient's own
+ * candidate (an own-committee balance transfer, dropped as `transfer`).
+ */
+export function isOwnCandidateCommitteeTransfer(
+  entityName: string,
+  candidateName: string,
+  sourceName: string,
+): boolean {
+  const normSource = normaliseWords(sourceName);
+  if (normSource === '') {
+    return false;
+  }
+  if (normSource === normaliseWords(entityName)) {
+    return true;
+  }
+  const paren = /\(([^()]+)\)\s*$/u.exec(entityName)?.[1] ?? '';
+  const normParen = normaliseWords(paren);
+  if (normParen !== '' && normParen.split(' ').length >= 2 && normSource === normParen) {
+    return true;
+  }
+  const parsed = parseName(candidateName, 'last_first');
+  const lastWords = normaliseWords(parsed.last ?? '')
+    .split(' ')
+    .filter((word) => word.length >= 2);
+  if (lastWords.length === 0) {
+    return false;
+  }
+  const sourceTokens = new Set(normSource.split(' '));
+  const hasLast = lastWords.every((word) => sourceTokens.has(word));
+  return hasLast && OWN_COMMITTEE_CUE.test(normSource) && !BUSINESS_OR_PARTY_CUE.test(normSource);
+}
+
 /** The ZIP code at the end of a filed address; null when it ends in none. */
 export function zipOfAddress(address: string | null): string | null {
   if (address === null) {
@@ -467,7 +514,8 @@ export function parseArRow(
   }
   const report: ArReport = { name: oneSpace(cell(record, cols.at('Report Name'))), filed };
   const transactionId = optional(record, cols.at('Transaction ID'));
-  const candidateName = arCandidateName(cell(record, cols.at('Entity Name')));
+  const entityName = cell(record, cols.at('Entity Name'));
+  const candidateName = arCandidateName(entityName);
   const filedClass = cell(record, cols.at('Funding Source / Loan Source Type'));
   const contributorClass = filedClass === '' ? AR_UNCLASSIFIED : filedClass;
   const category = Object.hasOwn(arSosProfile.classes, contributorClass)
@@ -542,8 +590,17 @@ export function parseArRow(
     };
   }
   const filedName = optional(record, cols.at('Source Name'));
+  if (
+    category === 'organisation' &&
+    filedName !== null &&
+    isOwnCandidateCommitteeTransfer(entityName, candidateName, filedName)
+  ) {
+    return { kind: 'drop', filerId, reason: 'transfer' };
+  }
   const organisationName =
-    filedName === null || looksPersonal(filedName) ? null : oneSpace(filedName);
+    filedName === null || looksPersonal(filedName) || looksLikePersonName(filedName)
+      ? null
+      : oneSpace(filedName);
   return {
     kind: 'part',
     candidateName,

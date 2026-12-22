@@ -339,4 +339,145 @@ describe('New Mexico results contest map', () => {
     // Landowner seats are not collapsed onto the regular supervisor office.
     expect(resolve('Soil-Water Supervisor Landowner')).toBeNull();
   });
+
+  it('places City/Town/Village mayors, compound school districts, community colleges, and special districts', () => {
+    const richParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:350010', kind: 'city', name: 'Albuquerque city', parentKey: 'state:NM' },
+        {
+          key: 'census:350011',
+          kind: 'school_district',
+          name: 'Albuquerque Public Schools',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350012',
+          kind: 'school_district',
+          name: 'Belen Consolidated Schools',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350013',
+          kind: 'school_district',
+          name: 'Central New Mexico Community College',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350014',
+          kind: 'special_district',
+          name: 'Artesia Special Hospital District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350015',
+          kind: 'special_district',
+          name: 'Alto Lakes Water and Sanitation District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350016',
+          kind: 'special_district',
+          name: 'Albuquerque Metropolitan Arroyo Flood Control Authority',
+          parentKey: 'state:NM',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'nm-albuquerque-mayor',
+          title: 'Albuquerque city Mayor',
+          jurisdictionKey: 'census:350010',
+          districtKey: 'tiger:place:3502000',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-abq-school-3',
+          title: 'Albuquerque Public Schools Board of Education, District 3',
+          jurisdictionKey: 'census:350011',
+          districtKey: 'parent_fallback:census:350011:district-3',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-belen-school-4',
+          title: 'Belen Consolidated Schools Board of Education, District 4',
+          jurisdictionKey: 'census:350012',
+          districtKey: 'parent_fallback:census:350012:district-4',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-cnm-board-1',
+          title: 'Central New Mexico Community College Board, District 1',
+          jurisdictionKey: 'census:350013',
+          districtKey: 'parent_fallback:census:350013:district-1',
+          officeTypeId: 'community-college-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-artesia-hospital',
+          title: 'Artesia Special Hospital District Board of Trustees',
+          jurisdictionKey: 'census:350014',
+          districtKey: 'census:350014',
+          officeTypeId: 'hospital-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-alto-lakes-water',
+          title: 'Alto Lakes Water and Sanitation District Board of Directors',
+          jurisdictionKey: 'census:350015',
+          districtKey: 'census:350015',
+          officeTypeId: 'water-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-amafca-3',
+          title: 'Albuquerque Metropolitan Arroyo Flood Control Authority Director, District 3',
+          jurisdictionKey: 'census:350016',
+          districtKey: 'parent_fallback:census:350016:district-3',
+          officeTypeId: 'special-district-other',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const mk = (office_text: string, district_text: string) =>
+      resolveOffice(
+        {
+          name: 'Fixture',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text,
+          jurisdiction_text: null,
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date: '2025-11-04',
+          source_url: URL_OF,
+        },
+        richParse,
+      );
+
+    expect(mk('City Mayor', 'Albuquerque')).toBe('nm-albuquerque-mayor');
+    expect(mk('School Board Member', 'Albuquerque Municipal - 3')).toBe('nm-abq-school-3');
+    expect(mk('School Board Member', 'Belen Consolidated - 87-4')).toBe('nm-belen-school-4');
+    expect(mk('College Board Member', 'Central New Mexico Community - 1')).toBe('nm-cnm-board-1');
+    expect(mk('Hospital District Board of Directors', 'Artesia - 4')).toBe('nm-artesia-hospital');
+    expect(mk('Water-Sanitation Director', 'Alto Lakes')).toBe('nm-alto-lakes-water');
+    expect(
+      mk('Flood Control Authority Board of Directors', 'Albuquerque Metropolitan Arroyo - 3'),
+    ).toBe('nm-amafca-3');
+  });
 });

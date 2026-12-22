@@ -247,8 +247,13 @@ const CASES: readonly { rule: string; office: string; county?: string; slug: str
   },
   {
     rule: 'court-of-appeals',
-    office: 'Judge of the Court of Appeals - To Succeed: David W. Gratton',
+    office: 'Judge of the Court of Appeals - To Succeed: Fixture Judge',
     slug: 'id-judge-of-the-idaho-court-of-appeals',
+  },
+  {
+    rule: 'district-judge',
+    office: 'District Judge District 4 - To Succeed: Fixture Judge',
+    slug: 'id-idaho-district-judge-fourth-judicial-district',
   },
   {
     rule: 'county-office',
@@ -262,11 +267,36 @@ const CASES: readonly { rule: string; office: string; county?: string; slug: str
     county: 'Ada County',
     slug: 'id-ada-county-clerk-of-the-district-court',
   },
+  {
+    rule: 'precinct-committee',
+    office: '101 Precinct Committeeman - Republican',
+    county: 'Ada County',
+    slug: 'id-ada-county-republican-party-precinct-committeeman',
+  },
+  {
+    rule: 'community-college',
+    office: 'College of Western Idaho Board of Trustees Zone 1',
+    slug: 'id-college-of-western-idaho-board-of-trustees',
+  },
+  {
+    rule: 'highway-district',
+    office: 'Ada County Highway District Commissioner District 1',
+    slug: 'id-ada-county-highway-district-board-of-commissioners',
+  },
 ];
+
+const EXTRA_CONTEXT_RULES = [
+  'municipal-mayor',
+  'boise-city-council',
+  'school-board',
+  'special-district',
+] as const;
 
 describe('id contest map', () => {
   it('has one case per rule', () => {
-    expect(CASES.map((c) => c.rule)).toEqual(ID_RESULTS_CONTEST_RULES.map((r) => r.id));
+    expect([...CASES.map((c) => c.rule), ...EXTRA_CONTEXT_RULES]).toEqual(
+      ID_RESULTS_CONTEST_RULES.map((r) => r.id),
+    );
   });
 
   it('contest names map to offices', () => {
@@ -309,5 +339,90 @@ describe('id contest map', () => {
     expect(resolveOffice(row('SJR 2 CONSTITUTIONAL AMENDMENT'), idParseContext)).toBeNull();
     // A county office without its county.
     expect(resolveOffice(row('County Sheriff'), idParseContext)).toBeNull();
+    // Placeholder magistrate judge must not map.
+    expect(resolveOffice(row('Magistrate Judge', 'Ada County'), idParseContext)).toBeNull();
+  });
+
+  it('places municipal mayors, Boise council, school board zones, special districts, and judicial variants', () => {
+    const localContext = {
+      ...idParseContext,
+      jurisdictions: [
+        ...idParseContext.jurisdictions,
+        { key: 'census:999001', kind: 'city' as const, name: 'Boise City city', parentKey: null },
+        {
+          key: 'census:999002',
+          kind: 'school_district' as const,
+          name: 'West Ada School District 2',
+          parentKey: null,
+        },
+        {
+          key: 'census:999003',
+          kind: 'special_district' as const,
+          name: 'Eagle Fire Protection District',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...idParseContext.offices,
+        {
+          slug: 'id-boise-mayor',
+          title: 'Boise City city Mayor',
+          jurisdictionKey: 'census:999001',
+          districtKey: 'tiger:place:1608830',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'id-boise-council-3',
+          title: 'Boise City city Council, District 3',
+          jurisdictionKey: 'census:999001',
+          districtKey: 'parent_fallback:census:999001:district-3',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'id-west-ada-zone-2',
+          title: 'West Ada School District 2 Board of Trustees, Zone 2',
+          jurisdictionKey: 'census:999002',
+          districtKey: 'parent_fallback:census:999002:zone-2',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'id-eagle-fire',
+          title: 'Eagle Fire Protection District Board of Commissioners',
+          jurisdictionKey: 'census:999003',
+          districtKey: 'census:999003',
+          officeTypeId: 'fire-district-board',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('City of Boise City Mayor'), localContext)).toBe('id-boise-mayor');
+    expect(resolveOffice(row('Boise City Council District 3'), localContext)).toBe(
+      'id-boise-council-3',
+    );
+    expect(
+      resolveOffice(row('West Ada School District Board of Trustees Zone 2'), localContext),
+    ).toBe('id-west-ada-zone-2');
+    expect(resolveOffice(row('Eagle Fire Protection District Commissioner'), localContext)).toBe(
+      'id-eagle-fire',
+    );
+    expect(
+      resolveOffice(row('4th Judicial District Judge - To Succeed: Fixture Judge'), idParseContext),
+    ).toBe('id-idaho-district-judge-fourth-judicial-district');
+    expect(
+      resolveOffice(row('Precinct 104 Committeeman - Democratic', 'Ada County'), idParseContext),
+    ).toBe('id-ada-county-democratic-party-precinct-committeeman');
+    expect(
+      resolveOffice(
+        row('County Commissioner District 1 - 2 Year Term - Republican', 'Ada County'),
+        idParseContext,
+      ),
+    ).toBe('id-ada-county-board-of-county-commissioners');
   });
 });

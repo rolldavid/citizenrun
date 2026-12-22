@@ -40,6 +40,8 @@ export const CORPUS_CHARTERS_FILE = 'corpus_charters';
 export const CHARTER_RUN_CALL_BUDGET = 120;
 /** A charter read this many days ago is read again. */
 export const CHARTER_RECHECK_DAYS = 365;
+/** A charter whose last pass found hits but read no active charter node is retried sooner. */
+export const CHARTER_EMPTY_RECHECK_DAYS = 30;
 /** The search results read per query. */
 export const CHARTER_SEARCH_LIMIT = 5;
 /** The charter sections read in full per charter. */
@@ -298,6 +300,16 @@ export function isCharterHit(hit: CharterSearchHit): boolean {
   return CHARTER_WORD.test(hit.codeBody ?? '') || CHARTER_WORD.test(hit.citation);
 }
 
+/** True when a fetched node belongs to a charter (by code body, abbreviation, citation, or breadcrumb). */
+export function isCharterNode(node: CorpusLawNode): boolean {
+  return (
+    CHARTER_WORD.test(node.codeBody?.name ?? '') ||
+    CHARTER_WORD.test(node.codeBody?.abbreviation ?? '') ||
+    CHARTER_WORD.test(node.citation ?? '') ||
+    node.breadcrumb.some((part) => CHARTER_WORD.test(part))
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Sentences and counts.
 
@@ -360,15 +372,50 @@ const NUMBER_WORDS = [
   'twenty',
 ] as const;
 
-/** A count as a charter writes it: digits, or a word from one to twenty, with `(15)` after it. */
-const COUNT = String.raw`(\d{1,3}|${NUMBER_WORDS.join('|')})(?:\s*\(\d{1,3}\))?`;
+const TENS_WORDS: Readonly<Record<string, number>> = {
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+};
+const UNIT_WORDS = NUMBER_WORDS.slice(0, 9);
+const COMPOUND_NUMBER = `(?:(?:${Object.keys(TENS_WORDS).join('|')})(?:[-\\s]+(?:${UNIT_WORDS.join('|')}))?)`;
 
-function countOf(token: string): number | null {
+/** A count as a charter writes it: digits, a word from one to ninety-nine, optionally with `(15)` after it. */
+const COUNT = String.raw`(?<![a-z-])(\d{1,3}|${COMPOUND_NUMBER}|${NUMBER_WORDS.join('|')})(?![a-z])(?:\s*\((\d{1,3})\))?`;
+
+function countOf(token: string, paren?: string): number | null {
+  let primary: number | null = null;
   if (/^\d+$/u.test(token)) {
-    return Number(token);
+    primary = Number(token);
+  } else {
+    const lower = token.toLowerCase();
+    const direct = (NUMBER_WORDS as readonly string[]).indexOf(lower);
+    if (direct !== -1) {
+      primary = direct + 1;
+    } else {
+      const parts = lower.split(/[-\s]+/u);
+      const tens = TENS_WORDS[parts[0] ?? ''];
+      if (tens !== undefined) {
+        if (parts.length === 1) {
+          primary = tens;
+        } else if (parts.length === 2) {
+          const ones = (UNIT_WORDS as readonly string[]).indexOf(parts[1] ?? '');
+          if (ones !== -1) primary = tens + ones + 1;
+        }
+      }
+    }
   }
-  const index = (NUMBER_WORDS as readonly string[]).indexOf(token.toLowerCase());
-  return index === -1 ? null : index + 1;
+  if (primary === null) return null;
+  if (paren !== undefined && paren !== '') {
+    const parenthetical = Number(paren);
+    if (!Number.isInteger(parenthetical) || parenthetical !== primary) return null;
+  }
+  return primary;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -377,17 +424,56 @@ function countOf(token: string): number | null {
 /** The governing body's members, as a charter of each level names them. */
 const BODY_WORDS: Readonly<Record<'municipal' | 'county', RegExp>> = {
   municipal:
-    /\b(?:(?:city|town|village|common)\s+)?council(?:\s*(?:members?|persons?|men|women))?\b|\bcouncilmembers?\b|\bcouncil(?:l)?ors?\b|\baldermen\b|\balderpersons?\b|\bboard of aldermen\b|\bcity commission(?:ers?)?\b/iu,
+    /\b(?:(?:city|town|village|borough|common|municipal|metropolitan|metro)\s+)?council(?:\s*(?:members?|persons?|m[ae]n|wom[ae]n))?\b|\bcouncilmembers?\b|\bcouncil(?:l)?ors?\b|\balder(?:m[ae]n|wom[ae]n|persons?)\b|\bboard\s+of\s+(?:mayor\s+and\s+)?alder(?:m[ae]n|persons?)\b|\bboard\s+of\s+trustees\b|\bboard\s+of\s+select(?:m[ae]n|persons?)\b|\bselect\s*board\b|\b(?:city|town|village|borough|municipal)\s+(?:board|commission(?:ers?)?)\b|\bcity\s+board\s+of\s+directors\b|\b(?:governing|legislative)\s+body\b|\bselect(?:m[ae]n|wom[ae]n|persons?)\b|\btrustees?\b/iu,
   county:
-    /\bcounty council\b|\bcouncil\s*members?\b|\bcouncilmembers?\b|\bboard of (?:county\s+)?commissioners\b|\bcounty commission(?:ers?)?\b|\bcommissioners\b|\bboard of supervisors\b|\bsupervisors\b|\bcounty legislat(?:ure|ors?)\b|\blegislators\b|\bfreeholders\b|\bcouncil\b/iu,
+    /\bcounty\s+council\b|\bcouncil\s*members?\b|\bcouncilmembers?\b|\bboard\s+of\s+(?:county\s+)?commissioners\b|\bcounty\s+commission(?:ers?)?\b|\bcommissioners\s+court\b|\bfiscal\s+court\b|\bparish\s+council\b|\bpolice\s+jury\b|\bquorum\s+court\b|\bborough\s+assembly\b|\bcounty\s+board\b|\bcommissioners\b|\bboard\s+of\s+supervisors\b|\bsupervisors\b|\bcounty\s+legislat(?:ure|ors?)\b|\blegislators\b|\bfreeholders\b|\b(?:governing|legislative)\s+body\b|\bcouncil\b/iu,
 };
 
 /** Bodies whose name holds a body word but which are not the governing body. */
 const OTHER_BODY =
-  /\b(?:neighborhood|advisory|youth|area|regional|citizens?|student|planning|zoning|library|park|parks|school|police|fire|civil service|personnel|ethics|housing|harbor|airport|water|utility|utilities|health|arts?|review)\s+(?:council|commission|board)\b/iu;
+  /\b(?:neighborhood|advisory|youth|area|regional|citizens?|student|planning|zoning|library|park|parks|school|police|fire|civil\s+service|personnel|ethics|housing|harbor|airport|water|utility|utilities|health|arts?|review|charter(?:\s+review)?|redistricting|retirement|pension|hospital)\s+(?:council|commission|board)\b|\bboard\s+of\s+(?:adjustment|appeals|zoning|health|education|review|trustees\s+of\s+(?:the\s+)?(?:library|pension|retirement|hospital|school))\b|\b(?:advisory|finance|budget|audit|standing|special|sub)\s*committees?\b|\bsubcommittees?\b/iu;
 const APPOINTED = /\bappoint(?:ed|ment|s)?\b/iu;
 const CALENDAR_YEAR = /\b(?:18|19|20)\d{2}\b/u;
 const MAYOR = /\bmayor\b/iu;
+const QUORUM_OR_VOTE =
+  /\b(?:quorum|majority\s+vote|affirmative\s+vote|concurring\s+vote|two[- ]thirds|three[- ]fourths|four[- ]fifths)\b/iu;
+const MAYOR_INCLUDED =
+  /\b(?:including|inclusive\s+of)\s+(?:the\s+|a\s+)?mayor\b|\bone\s+of\s+whom\s+shall\s+(?:be|serve\s+as)\s+(?:the\s+)?mayor\b|\bof\s+whom\s+one\s+shall\s+be\s+(?:the\s+)?mayor\b/iu;
+const VACANCY_OR_RESIDENCY =
+  /\b(?:vacanc(?:y|ies)|unexpired|resided|resident|residency|domicile|inhabitant|qualified\s+elector\s+for|citizen\s+for|initial\s+terms?|first\s+election|draw\s+lots|by\s+lot)\b/iu;
+
+const CHARTER_SECTION_HEADING =
+  /\b(?:composition|number\s+of\s+members?|membership|organization\s+of\s+(?:the\s+)?(?:council|board)|(?:city|town|village|borough|common|county|municipal|metro(?:politan)?)\s+council|the\s+council|board\s+of\s+(?:(?:county\s+)?commissioners|supervisors|alder(?:m[ae]n|persons?)|trustees|select(?:m[ae]n|persons?))|governing\s+body|legislative\s+(?:body|branch|power)|terms?\s+of\s+office|term\s+limits?|election\s+and\s+terms?|elections?|salary|salaries|compensation|powers?\s+of\s+(?:the\s+)?(?:council|board|commission))\b/iu;
+const QUORUM_ONLY_HEADING =
+  /\b(?:quorum|order\s+of\s+business|rules\s+of\s+procedure|journal|minutes|reading\s+of\s+ordinances)\b/iu;
+
+/** Priority of a charter search hit for full-section reading (higher is read first; 0 skips). */
+export function charterHitPriority(hit: CharterSearchHit): number {
+  const candidates = [
+    ...charterCandidates(hit.text, 'municipal'),
+    ...charterCandidates(hit.text, 'county'),
+  ];
+  if (
+    candidates.some(
+      (c) => c.field === 'body_size' || c.field === 'term_years' || c.field === 'arrangement',
+    )
+  ) {
+    return 3;
+  }
+  if (candidates.length > 0) {
+    return 2;
+  }
+  const header = `${hit.heading ?? ''} ${hit.citation}`.trim();
+  if (
+    header !== '' &&
+    !OTHER_BODY.test(header) &&
+    !QUORUM_ONLY_HEADING.test(header) &&
+    CHARTER_SECTION_HEADING.test(header)
+  ) {
+    return 1;
+  }
+  return 0;
+}
 
 type Level = 'municipal' | 'county';
 
@@ -413,22 +499,50 @@ export type CharterCandidate =
   | { readonly field: 'pay'; readonly value: CharterPay; readonly quote: string }
   | { readonly field: 'power'; readonly value: string; readonly quote: string };
 
-const COMPOSITION = new RegExp(
-  String.raw`\bthe\s+(?:(?:city|town|village|county|common)\s+)?(?:council|board of (?:county\s+)?commissioners|board of supervisors|board of aldermen|board of alderpersons|city commission|county commission|county legislature)\b[^.;]{0,80}?\bshall\s+(?:consist|be\s+composed|be\s+comprised|be\s+made\s+up|comprise)\s+(?:solely\s+)?of\s+${COUNT}\s+(?:\w+\s+){0,2}?(?:members|council\s*members|councilmembers|councilors|councillors|commissioners|supervisors|aldermen|alderpersons|legislators|persons)\b`,
-  'iu',
-);
+const BODY_NAME = String.raw`(?:(?:city|town|village|borough|county|common|municipal|metropolitan|metro)\s+)?(?:council|board\s+of\s+(?:county\s+)?commissioners|board\s+of\s+supervisors|board\s+of\s+(?:mayor\s+and\s+)?alder(?:m[ae]n|persons?)|board\s+of\s+trustees|board\s+of\s+select(?:m[ae]n|persons?)|select\s*board|city\s+commission|county\s+commission|county\s+legislature|county\s+board|town\s+board|village\s+board|commissioners\s+court|parish\s+council|police\s+jury|quorum\s+court|borough\s+assembly|governing\s+body|legislative\s+body|city\s+board\s+of\s+directors)`;
+const MEMBER_NOUN = String.raw`(?:members|council\s*members|councilmembers|council(?:l)?ors|council(?:m[ae]n|wom[ae]n|persons)|commissioners|supervisors|alder(?:m[ae]n|wom[ae]n|persons)|legislators|trustees|select(?:m[ae]n|wom[ae]n|persons)|directors|persons|seats)`;
+const MEMBER_MOD = String.raw`(?:[a-z-]+,?\s+){0,3}?`;
+const MAYOR_AND = String.raw`(?:(?:a|the)\s+mayor\s+and\s+)?`;
+
+const COMPOSITION_PATTERNS: readonly RegExp[] = [
+  new RegExp(
+    String.raw`\b(?:the\s+)?${BODY_NAME}\b[^.;]{0,80}?\b(?:shall\s+(?:consist|be\s+composed|be\s+comprised|be\s+made\s+up|comprise)|consists|is\s+composed|is\s+comprised|is\s+made\s+up|comprises)\s+(?:(?:solely|entirely|exclusively)\s+)?of\s+${MAYOR_AND}${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\b`,
+    'iu',
+  ),
+  new RegExp(
+    String.raw`\b(?:the\s+)?${BODY_NAME}\b[^.;]{0,60}?\b(?:shall\s+have|has)\s+${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\b`,
+    'iu',
+  ),
+  new RegExp(
+    String.raw`\b(?:there\s+(?:shall\s+be|is(?:\s+hereby\s+(?:created|established))?)|vested\s+in)\s+(?:a|the)\s+${BODY_NAME}\s+(?:(?:consisting|composed|comprised|made\s+up)\s+of|of)\s+${MAYOR_AND}${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\b`,
+    'iu',
+  ),
+  new RegExp(String.raw`\b(?:a|the)\s+${COUNT}[- ]member\s+${BODY_NAME}\b`, 'iu'),
+];
+
 const AT_LARGE = /\bat[- ]large\b/iu;
 const BY_DISTRICT =
   /\b(?:by|from|of|in)\s+(?:each\s+of\s+)?(?:the\s+)?(?:\w+\s+)?(?:(?:council|supervisorial|commissioner|single[- ]member)\s+)?(?:districts?|wards?)\b|\bdistrict\s+council\s*members?\b/iu;
 
+const TERM_MOD = String.raw`(?:(?:regular|full|staggered|overlapping|concurrent)\s+){0,2}`;
 const TERM_PATTERNS: readonly RegExp[] = [
   new RegExp(
-    String.raw`\bterms?\s+of\s+office\b[^.;]{0,100}?\b(?:shall\s+be|is|are)\s+(?:for\s+)?${COUNT}\s+years?\b`,
+    String.raw`\b(?:regular\s+)?terms?\s+(?:of\s+office\s+)?(?:of\s+[^.;]{0,80}?)?(?:shall\s+be|is|are)\s+(?:for\s+)?${COUNT}\s+years?\b`,
     'iu',
   ),
-  new RegExp(String.raw`\bfor\s+(?:a\s+)?terms?\s+of\s+${COUNT}\s+years?\b`, 'iu'),
-  new RegExp(String.raw`\b${COUNT}[- ]year\s+terms?\b`, 'iu'),
+  new RegExp(
+    String.raw`\b(?:for|to|serv(?:e|es|ing)|elected\s+(?:for|to)|hold\s+office\s+for)\s+(?:an?\s+)?${TERM_MOD}terms?\s+of\s+${COUNT}\s+years?\b`,
+    'iu',
+  ),
+  new RegExp(String.raw`\b${COUNT}[- ]year\s+${TERM_MOD}terms?\b`, 'iu'),
+  new RegExp(
+    String.raw`\b(?:shall\s+)?(?:serve|hold\s+office|be\s+elected)\s+for\s+(?:a\s+period\s+of\s+)?${COUNT}\s+years?\b`,
+    'iu',
+  ),
 ];
+
+const TERM_CLAUSE_BREAK =
+  /\s*;\s*|,?\s+(?:while|whereas)\s+|,?\s+and\s+(?=(?:the\s+)?(?:mayor|council|members?|alder|commissioner|supervisor|trustee|legislator|select))/iu;
 
 const LIMIT_PATTERNS: readonly RegExp[] = [
   new RegExp(
@@ -517,6 +631,49 @@ function payOf(sentence: string): CharterPay | null {
   return { kind, amount_cents: cents, period };
 }
 
+function extractBodySize(sentence: string): number | null {
+  if (QUORUM_OR_VOTE.test(sentence) || MAYOR_INCLUDED.test(sentence)) return null;
+  for (const pattern of COMPOSITION_PATTERNS) {
+    const match = pattern.exec(sentence);
+    if (match === null) continue;
+    const size = countOf(match[1] ?? '', match[2]);
+    if (size !== null && size >= 1 && size <= 200) return size;
+  }
+  return null;
+}
+
+function matchTermYears(text: string): number | null {
+  for (const pattern of TERM_PATTERNS) {
+    const match = pattern.exec(text);
+    if (match === null) continue;
+    const value = countOf(match[1] ?? '', match[2]);
+    if (value !== null && value >= 1 && value <= 6) return value;
+  }
+  return null;
+}
+
+function extractTermYears(sentence: string, level: Level): number | null {
+  if (VACANCY_OR_RESIDENCY.test(sentence)) return null;
+  const targets = MAYOR.test(sentence)
+    ? (() => {
+        const clauses = sentence.split(TERM_CLAUSE_BREAK).map((part) => part.trim());
+        const splitHasMultipleTerms =
+          clauses.length > 1 && clauses.filter((part) => matchTermYears(part) !== null).length >= 2;
+        if (!splitHasMultipleTerms) return [sentence];
+        const bodyClauses = clauses.filter(
+          (part) => BODY_WORDS[level].test(part) && !MAYOR.test(part),
+        );
+        return bodyClauses.length > 0 ? bodyClauses : [sentence];
+      })()
+    : [sentence];
+  const years = new Set<number>();
+  for (const target of targets) {
+    const value = matchTermYears(target);
+    if (value !== null) years.add(value);
+  }
+  return years.size === 1 ? ([...years][0] ?? null) : null;
+}
+
 /**
  * Every value one section states about its governing body, sentence by sentence, each with the
  * sentence as its quote. A sentence about another body (an advisory council, a planning
@@ -531,17 +688,16 @@ export function charterCandidates(body: string, level: Level): readonly CharterC
     const appointed = APPOINTED.test(sentence);
     const transition = CALENDAR_YEAR.test(sentence);
 
-    const composition = COMPOSITION.exec(sentence);
-    const size = composition === null ? null : countOf(composition[1] ?? '');
-    const composes = size !== null && size >= 1 && !appointed;
+    const size = appointed ? null : extractBodySize(sentence);
+    const composes = size !== null;
     if (composes) {
       out.push({ field: 'body_size', value: size, quote: sentence });
     }
-    // How the members are elected: from the composition sentence, or from a sentence that elects
-    // them and names no mayor (whose own election would read as the body's).
+    // How the members are elected: from the composition sentence (unless a mayor's own election
+    // is named alongside it), or from a sentence that elects them and names no mayor.
     const elects =
       ELECTION_WORD.test(sentence) && !appointed && !transition && !MAYOR.test(sentence);
-    if (composes || elects) {
+    if ((composes && !MAYOR.test(sentence)) || elects) {
       const atLarge = AT_LARGE.test(sentence);
       const byDistrict = BY_DISTRICT.test(sentence);
       if (atLarge || byDistrict) {
@@ -554,13 +710,9 @@ export function charterCandidates(body: string, level: Level): readonly CharterC
     }
 
     if (!appointed && !transition) {
-      for (const pattern of TERM_PATTERNS) {
-        const term = pattern.exec(sentence);
-        const years = term === null ? null : countOf(term[1] ?? '');
-        if (years !== null && years >= 1 && years <= 6) {
-          out.push({ field: 'term_years', value: years, quote: sentence });
-          break;
-        }
+      const years = extractTermYears(sentence, level);
+      if (years !== null) {
+        out.push({ field: 'term_years', value: years, quote: sentence });
       }
     }
 
@@ -568,7 +720,7 @@ export function charterCandidates(body: string, level: Level): readonly CharterC
     if (!mayorOnly && (BODY_WORDS[level].test(sentence) || ELECTED_OFFICERS.test(sentence))) {
       for (const pattern of LIMIT_PATTERNS) {
         const limit = pattern.exec(sentence);
-        const terms = limit === null ? null : countOf(limit[1] ?? '');
+        const terms = limit === null ? null : countOf(limit[1] ?? '', limit[2]);
         if (terms !== null && terms >= 1 && terms <= 10) {
           out.push({ field: 'term_limit_terms', value: terms, quote: sentence });
           break;
@@ -805,15 +957,21 @@ export function dueCharters(
   previous: readonly CharterRecord[],
   now: Date,
 ): readonly CharterJurisdiction[] {
-  const last = new Map(previous.map((record) => [record.jurisdiction, record.read_at]));
+  const last = new Map(previous.map((record) => [record.jurisdiction, record]));
   const never: CharterJurisdiction[] = [];
   const stale: { at: string; jurisdiction: CharterJurisdiction }[] = [];
   for (const jurisdiction of charterJurisdictions(states)) {
-    const at = last.get(jurisdiction.code);
-    if (at === undefined) {
+    const prev = last.get(jurisdiction.code);
+    if (prev === undefined) {
       never.push(jurisdiction);
-    } else if (now.getTime() - Date.parse(at) >= CHARTER_RECHECK_DAYS * DAY_MS) {
-      stale.push({ at, jurisdiction });
+    } else {
+      const recheckDays =
+        prev.status === 'hydrated' && prev.level === null
+          ? CHARTER_EMPTY_RECHECK_DAYS
+          : CHARTER_RECHECK_DAYS;
+      if (now.getTime() - Date.parse(prev.read_at) >= recheckDays * DAY_MS) {
+        stale.push({ at: prev.read_at, jurisdiction });
+      }
     }
   }
   stale.sort((a, b) => a.at.localeCompare(b.at));
@@ -882,17 +1040,16 @@ async function readCharter(
       },
     };
   }
-  // A result's text is a part of its section: it is read in full only when the part states
-  // something about either level's body, and at most CHARTER_MAX_NODES sections per charter.
-  for (const hit of hits) {
+  // A result's text is a truncated excerpt of its section: prioritize hits whose snippet states
+  // body size / term / arrangement, then other candidate fields, then headings that name council
+  // composition, terms, election, compensation, or powers, capped at CHARTER_MAX_NODES.
+  const prioritized = hits
+    .map((hit, index) => ({ hit, index, priority: charterHitPriority(hit) }))
+    .filter((entry) => entry.priority > 0)
+    .sort((a, b) => b.priority - a.priority || a.index - b.index);
+  for (const { hit } of prioritized) {
     if (nodes.size >= CHARTER_MAX_NODES) {
       break;
-    }
-    const states =
-      charterCandidates(hit.text, 'municipal').length > 0 ||
-      charterCandidates(hit.text, 'county').length > 0;
-    if (!states) {
-      continue;
     }
     const answer = await input.client.getNode(hit.nodeId);
     calls += 1;
@@ -908,15 +1065,18 @@ async function readCharter(
   }
   const read = [...nodes.values()].filter(
     (node): node is CorpusLawNode =>
-      node !== null &&
-      CHARTER_WORD.test(node.codeBody?.name ?? '') &&
-      (node.status === null || node.status === 'in_effect'),
+      node !== null && isCharterNode(node) && (node.status === null || node.status === 'in_effect'),
   );
   const first = read[0];
+  const rawLevel = first?.jurisdiction?.level.toLowerCase();
   const level: Level | null =
-    first?.jurisdiction?.level === 'county'
+    rawLevel === 'county'
       ? 'county'
-      : first?.jurisdiction?.level === 'municipal'
+      : rawLevel === 'municipal' ||
+          rawLevel === 'city' ||
+          rawLevel === 'town' ||
+          rawLevel === 'village' ||
+          rawLevel === 'borough'
         ? 'municipal'
         : null;
   const collected: Collected = {
@@ -1031,9 +1191,9 @@ export type CharterUnitMatch =
   | { readonly kind: 'unmatched'; readonly reason: 'no_name' | 'no_unit' | 'ambiguous' };
 
 const PLACE_PREFIX =
-  /^(?:the\s+)?(?:city\s+and\s+county|city\s+and\s+borough|unified\s+government|consolidated\s+government|metropolitan\s+government|city|town|village|borough|township|county|municipality)\s+of\s+/u;
+  /^(?:the\s+)?(?:city\s+and\s+county|city\s+and\s+borough|unified\s+government|consolidated\s+government|metropolitan\s+government|home\s+rule\s+(?:city|municipality)|charter\s+(?:city|township)|city|town|village|borough|township|county|municipality)\s+of\s+/u;
 const PLACE_SUFFIX =
-  /\s+(?:\(balance\)|city\s+and\s+borough|charter\s+township|consolidated\s+government|unified\s+government|metropolitan\s+government|metro\s+government|city|town|village|borough|township|county|municipality|parish)$/u;
+  /\s+(?:\(balance\)|city\s+and\s+borough|urban\s+county(?:\s+government)?|charter\s+(?:city|township)|home\s+rule\s+(?:city|municipality)|consolidated\s+government|unified\s+government|metropolitan\s+government|metro\s+government|city|town|village|borough|township|county|municipality|parish)$/u;
 
 /** A place name as a key: no `City of`, no trailing `city` or `County`, `Saint` as `st`. */
 export function placeKey(name: string): string {
@@ -1041,6 +1201,7 @@ export function placeKey(name: string): string {
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
+    .replace(/,\s*[a-z]{2}$/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
   key = key.replace(PLACE_PREFIX, '');
@@ -1051,6 +1212,40 @@ export function placeKey(name: string): string {
     .replace(/\bsaint\b/gu, 'st')
     .replace(/\bfort\b/gu, 'ft')
     .replace(/[^a-z0-9]/gu, '');
+}
+
+function explicitMunicipalKind(
+  record: Pick<CharterRecord, 'jurisdiction_name' | 'code_body'>,
+  key: string,
+): 'city' | 'township' | null {
+  const fromText = (raw: string | null): 'city' | 'township' | null => {
+    if (raw === null) return null;
+    const norm = raw.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+    const isCity =
+      /\b(?:city\s+of\b|city\s+charter\b|\bcharter\s+of\s+(?:the\s+)?city\b|\bcity$)/u.test(norm);
+    const isTownship =
+      /\b(?:(?:charter\s+)?township\s+of\b|town\s+of\b|(?:town|township)\s+charter\b|\bcharter\s+of\s+(?:the\s+)?(?:town|township)\b|\b(?:charter\s+)?township$|\btown$)/u.test(
+        norm,
+      );
+    if (isCity && !isTownship) return 'city';
+    if (isTownship && !isCity) return 'township';
+    return null;
+  };
+  const byName = fromText(record.jurisdiction_name);
+  if (byName !== null) return byName;
+  if (record.code_body !== null) {
+    const bodyDigits = record.code_body
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/\bsaint\b/gu, 'st')
+      .replace(/\bfort\b/gu, 'ft')
+      .replace(/[^a-z0-9]/gu, '');
+    if (key !== '' && bodyDigits.includes(key)) {
+      return fromText(record.code_body);
+    }
+  }
+  return null;
 }
 
 /**
@@ -1070,6 +1265,15 @@ export function matchCharterUnit(
   const found = units.filter((unit) => kinds.includes(unit.kind) && placeKey(unit.name) === key);
   if (found.length === 1 && found[0] !== undefined) {
     return { kind: 'matched', unitKey: found[0].key };
+  }
+  if (found.length > 1 && record.level === 'municipal') {
+    const wanted = explicitMunicipalKind(record, key);
+    if (wanted !== null) {
+      const narrowed = found.filter((unit) => unit.kind === wanted);
+      if (narrowed.length === 1 && narrowed[0] !== undefined) {
+        return { kind: 'matched', unitKey: narrowed[0].key };
+      }
+    }
   }
   return { kind: 'unmatched', reason: found.length === 0 ? 'no_unit' : 'ambiguous' };
 }

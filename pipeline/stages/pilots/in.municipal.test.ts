@@ -436,9 +436,26 @@ describe('Indiana statute pass, municipal', () => {
     expect(powerRows(FORT_WAYNE, 'Fort Wayne city Clerk or Clerk-Treasurer')).toEqual([
       ['public-fund-investment', 2, null, null],
     ]);
-    // The trustee's type has no default and no power id covers the trustee's statute duties.
-    expect(entry('township-trustee').powers).toEqual([]);
-    expect(powerRows(NORTH, 'North township Trustee')).toEqual([]);
+    // The township trustee receives and pays out township funds and administers township
+    // assistance under IC 36-6-4-3 and IC 12-20.
+    expect(entry('township-trustee').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-fund-investment', 2],
+      ['public-health-programs', 2],
+    ]);
+    expect(powerRows(NORTH, 'North township Trustee')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'https://www.in.gov/sboa/files/TWPCH-02-2021.pdf',
+        '5. Receive and pay out township funds; 6. Examine and settle all accounts and demands chargeable against the township;',
+      ],
+      [
+        'public-health-programs',
+        2,
+        'https://www.in.gov/sboa/files/TWPCH-02-2021.pdf',
+        '7. Administer township assistance;',
+      ],
+    ]);
   });
 
   it('terms start as the law says', () => {

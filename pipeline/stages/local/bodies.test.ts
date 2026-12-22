@@ -25,6 +25,7 @@ import {
   payKindOf,
   placeMember,
   readBodyPages,
+  resolveBodyOffices,
 } from './bodies.ts';
 import type { BodyOffice, StoredBodyPage } from './bodies.ts';
 
@@ -267,6 +268,8 @@ describe('body facts', () => {
       pay_change_note:
         'Effective January 1, 2099, council member pay will increase to $650 per month.',
       benefits: [],
+      body_size: 5,
+      term_years: 4,
       body_page_url: TOWN_HOME,
       contact_url: TOWN_CONTACT,
     });
@@ -285,6 +288,8 @@ describe('body facts', () => {
     expect(factsOf(out.facts, 'zz-water-board-1')).toMatchObject({
       meeting_times: ['daytime'],
       hours_per_week: 10,
+      body_size: 5,
+      term_years: 4,
     });
     const pay = out.facts.find(
       (f) => f.key === 'zz-town-council' && f.field === 'pay_amount_cents',
@@ -520,6 +525,108 @@ describe('pay kind and plausibility', () => {
     expect(out.counts['pay_implausible']).toBe(1);
     expect(out.counts['hours_implausible']).toBe(1);
     expect(out.facts.filter((f) => f.field !== 'body_page_url')).toEqual([]);
+  });
+});
+
+describe('governing-board office type resolution', () => {
+  it('resolves unambiguous same-family board mismatches (SWCD, CSD, MUD, college, town/county)', () => {
+    const swcdUnit = 'census:990201';
+    const swcdOffices = [
+      office('zz-swcd-board', swcdUnit, 'soil-water-conservation-board', 'Fixture SWCD Board', 5),
+    ];
+    expect(resolveBodyOffices({ office_type_ids: ['water-district-board'] }, swcdOffices)).toEqual({
+      offices: swcdOffices,
+      resolved: true,
+    });
+
+    const mudUnit = 'census:990202';
+    const mudOffices = [
+      office('zz-mud-board', mudUnit, 'water-district-board', 'Fixture MUD Board', 5),
+    ];
+    expect(resolveBodyOffices({ office_type_ids: ['special-district-other'] }, mudOffices)).toEqual(
+      { offices: mudOffices, resolved: true },
+    );
+
+    const collegeUnit = 'census:990203';
+    const collegeOffices = [
+      office('zz-cc-board', collegeUnit, 'community-college-board', 'Fixture College Board', 7),
+    ];
+    expect(resolveBodyOffices({ office_type_ids: ['school-board'] }, collegeOffices)).toEqual({
+      offices: collegeOffices,
+      resolved: true,
+    });
+
+    const townUnit = 'census:990204';
+    const townOffices = [
+      office('zz-town-board', townUnit, 'township-board', 'Fixture Town Board', 5),
+      office('zz-town-clerk', townUnit, 'township-officer', 'Fixture Town Clerk', 1),
+    ];
+    expect(resolveBodyOffices({ office_type_ids: ['city-council'] }, townOffices)).toEqual({
+      offices: [townOffices[0]],
+      resolved: true,
+    });
+  });
+
+  it('refuses ambiguous multi-type units and never crosses board families or hits non-governing offices', () => {
+    const unit = 'census:990205';
+    const mixedSpecial = [
+      office('zz-sd-water', unit, 'water-district-board', 'Water Board', 5),
+      office('zz-sd-fire', unit, 'fire-district-board', 'Fire Board', 5),
+    ];
+    expect(
+      resolveBodyOffices({ office_type_ids: ['special-district-other'] }, mixedSpecial),
+    ).toEqual({ offices: [], resolved: false });
+
+    // A county body must never fall back to a county school board or sheriff.
+    const countyOther = [
+      office('zz-county-school', unit, 'school-board', 'County School Board', 5),
+      office('zz-county-sheriff', unit, 'sheriff', 'County Sheriff', 1),
+    ];
+    expect(resolveBodyOffices({ office_type_ids: ['county-commission'] }, countyOther)).toEqual({
+      offices: [],
+      resolved: false,
+    });
+  });
+
+  it('places members and emits facts when a special-district body resolves unambiguously in bodyFacts', () => {
+    const swcdUnit = 'census:990206';
+    const swcdBoard = office(
+      'zz-swcd',
+      swcdUnit,
+      'soil-water-conservation-board',
+      'Fixture County SWCD Supervisors',
+      5,
+    );
+    const pageUrl = 'https://www.fixtureswcd.example.org/board';
+    const page = stored(
+      pageUrl,
+      '<main><h1>Board of Supervisors</h1><p>The Board of Supervisors consists of five supervisors elected for four-year terms.</p><table><tr><th>Name</th><th>Title</th></tr><tr><td>Avery Quill</td><td>Supervisor</td></tr><tr><td>Blake Marrow</td><td>Supervisor</td></tr></table></main>',
+    );
+    const out = bodyFacts({
+      bodies: [
+        body(
+          swcdUnit,
+          ['water-district-board'],
+          'Board of Supervisors',
+          'https://www.fixtureswcd.example.org/',
+          [{ url: pageUrl, role: 'members' }],
+        ),
+      ],
+      offices: [swcdBoard],
+      pages: new Map([[pageUrl, page]]),
+      today: TODAY,
+    });
+    expect(out.counts['bodies_office_type_resolved']).toBe(1);
+    expect(out.counts['bodies_no_offices']).toBeUndefined();
+    expect(out.members.map((m) => [m.office_key, m.name])).toEqual([
+      ['zz-swcd', 'Avery Quill'],
+      ['zz-swcd', 'Blake Marrow'],
+    ]);
+    expect(factsOf(out.facts, 'zz-swcd')).toMatchObject({
+      body_size: 5,
+      term_years: 4,
+      body_page_url: pageUrl,
+    });
   });
 });
 

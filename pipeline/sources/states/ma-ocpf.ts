@@ -26,7 +26,7 @@
 // offered for a filer and window only where it counts the same payments as the items read.
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
-import { IsoDateSchema } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import { joinNameColumns } from '../../filings/name-parts.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
@@ -40,6 +40,7 @@ import type { CategoryResult, ContributorHash } from '../../money/categories/cla
 import {
   CategoryCentsTally,
   IndividualSums,
+  NO_CATEGORY,
   countColumnReadable,
   organisationProposal,
   textColumnReadable,
@@ -149,12 +150,6 @@ export const MA_OTHER_RECEIPTS: Readonly<Record<string, string>> = {
 /** The record types dropped that a report's receipts total does not count as itemised receipts. */
 export const MA_DROPPED_TYPES: Readonly<Record<string, string>> = {
   '220': 'unitemised',
-  '401': 'in_kind',
-  '402': 'in_kind',
-  '403': 'in_kind',
-  '404': 'in_kind',
-  '405': 'in_kind',
-  '420': 'in_kind',
   '801': 'bank_credit',
 };
 
@@ -224,11 +219,13 @@ export const MA_REPORT_COLUMNS = [
   'Report_ID',
   'CPF_ID',
   'Report_Type_ID',
+  'Amendment_To_Report_ID',
   'Filing_Date',
   'Start_Date',
   'End_Date',
   'Receipts_Total',
   'Expenditures_Total',
+  'Inkinds_Total',
   'Receipts_Unitemized_Total',
   'OCPF_Candidate_First_Name',
   'OCPF_Candidate_Last_Name',
@@ -286,6 +283,7 @@ export function maReadable(
 
 const REPORT_ID = /^[0-9]{1,12}$/u;
 const CPF_ID = /^[0-9]{1,9}$/u;
+const RECEIPT_TYPE = /^2\d{2}$/u;
 const SOURCE_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: \d{1,2}:\d{2}(?::\d{2})?(?: [AP]M)?)?$/u;
 /** A House district's TIGER code: the state's FIPS code, then three digits. */
 const HOUSE_GEOID = /^25(\d{3})$/u;
@@ -346,15 +344,22 @@ export class MaOcpfError extends Error {
 // The profile
 
 /**
- * The items' record types of a contribution as filed (INV-76): an individual's; a committee's,
- * a union's or association's and a business's as organisations. The office files no party class:
- * a party committee's gift is a committee contribution.
+ * The items' record types of a contribution as filed: monetary (`201`–`203`, `211`) and in-kind
+ * (`401`–`405`, `420`). Individuals (`201`, `401`) are summed without names; committees, unions,
+ * associations and businesses (`202`, `203`, `211`, `402`, `403`) are organisations; other and
+ * unitemised in-kind types (`404`, `405`, `420`) count in unclassified receipts without names.
  */
 const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   '201': 'individual',
   '202': 'organisation',
   '203': 'organisation',
   '211': 'organisation',
+  '401': 'individual',
+  '402': 'organisation',
+  '403': 'organisation',
+  '404': 'unclassified',
+  '405': 'unclassified',
+  '420': 'unclassified',
 };
 
 /** The office's page of a report, for check-links; null for an id that is not one. */
@@ -522,13 +527,21 @@ export type MaReport = {
   readonly reportId: string;
   readonly filerId: string;
   readonly type: string;
+  /** The earlier report id this amendment supersedes, when present and non-zero. */
+  readonly amendsReportId: string | null;
   readonly filed: string;
   readonly from: string | null;
   readonly to: string | null;
   /** The report's receipts total, as filed; null when unreadable. */
   readonly receiptsCents: number | null;
-  /** The report's unitemised receipts, as filed; null when it states none. */
+  /** The report's unitemised receipts, as filed; null when it states none or is unreadable. */
   readonly unitemisedCents: number | null;
+  /** True when the report states a non-empty unitemised figure that cannot be parsed. */
+  readonly unitemisedUnreadable: boolean;
+  /** The report's in-kind receipts total, as filed; null when it states none or is unreadable. */
+  readonly inKindCents: number | null;
+  /** True when the report states a non-empty in-kind figure that cannot be parsed. */
+  readonly inKindUnreadable: boolean;
   /** The report's expenditures total, as filed; null when unreadable. */
   readonly expenditureCents: number | null;
   readonly officeText: string;
@@ -558,17 +571,29 @@ export function parseMaReport(record: readonly string[], cols: Columns): ReportO
     return { kind: 'drop', reason: 'row_invalid' };
   }
   const unitemised = cell(record, cols.at('Receipts_Unitemized_Total'));
+  const unitemisedCents = unitemised === '' ? null : centsOf(unitemised);
+  const inKind = cell(record, cols.at('Inkinds_Total'));
+  const inKindCents = inKind === '' ? null : centsOf(inKind);
+  const amendsRaw = cell(record, cols.at('Amendment_To_Report_ID'));
+  const amendsReportId =
+    amendsRaw !== '' && amendsRaw !== '0' && amendsRaw !== reportId && REPORT_ID.test(amendsRaw)
+      ? amendsRaw
+      : null;
   return {
     kind: 'report',
     report: {
       reportId,
       filerId,
       type: cell(record, cols.at('Report_Type_ID')),
+      amendsReportId,
       filed: parseMaDate(cell(record, cols.at('Filing_Date'))) ?? '',
       from: parseMaDate(cell(record, cols.at('Start_Date'))),
       to: parseMaDate(cell(record, cols.at('End_Date'))),
       receiptsCents: centsOf(cell(record, cols.at('Receipts_Total'))),
-      unitemisedCents: unitemised === '' ? null : centsOf(unitemised),
+      unitemisedCents,
+      unitemisedUnreadable: unitemised !== '' && unitemisedCents === null,
+      inKindCents,
+      inKindUnreadable: inKind !== '' && inKindCents === null,
       expenditureCents: centsOf(cell(record, cols.at('Expenditures_Total'))),
       officeText: seat.officeText,
       district: seat.district,
@@ -656,7 +681,7 @@ export function maFilersOf(reports: Iterable<MaReport>): {
 export type MaReader = { readonly classifier: StateClassifier; readonly readable: MaReadable };
 
 export type MaItemOutcome =
-  | { kind: 'named'; report: MaReport; row: StateContributionRow }
+  | { kind: 'named'; report: MaReport; row: StateContributionRow; personalNameGuarded?: boolean }
   | {
       kind: 'individual';
       report: MaReport;
@@ -665,24 +690,26 @@ export type MaItemOutcome =
       amountCents: number;
       contributorClass: string;
       category: CategoryResult;
+      classified: boolean;
       contributor: ContributorHash | null;
       counted: boolean;
     }
-  /** A receipt that counts in the report's receipts total but is not a contribution. */
+  /** A receipt that counts in the report's receipts total but is not a listed contribution. */
   | { kind: 'other_receipt'; report: MaReport; reason: string; date: string | null }
   /** A contribution dated outside the window: not a row, but its report's total holds it. */
   | { kind: 'outside'; report: MaReport }
   /** Not a row; `date` the item's, so a read counts only the window's drops. */
-  | { kind: 'drop'; reason: string; date: string | null }
+  | { kind: 'drop'; reason: string; date: string | null; report?: MaReport }
   | { kind: 'skip' };
 
 /**
  * One items row of a wanted report: a contribution dated in the window is a row (an organisation's
- * by its name as filed with the classifier's proposal; an individual's a total's part with no name:
- * its name and ZIP code hashed and its employer and occupation classified here, then dropped); a
- * contribution of a late contribution report is dropped, as the committee's next report repeats it;
- * a receipt that is not a contribution, an unitemised aggregate, an in-kind gift, a bank credit and
- * any other item are dropped by reason.
+ * by its name as filed with the classifier's proposal, guarded against personal names; an
+ * individual's a total's part with no name: its name and ZIP code hashed and its employer and
+ * occupation classified here, then dropped; an unclassified in-kind type a total's part with no
+ * name and no category); a contribution of a late contribution report is dropped, as the
+ * committee's next report repeats it; a non-contribution receipt, an unlisted 2xx receipt type, an
+ * unitemised aggregate, a bank credit and any other item are dropped by reason.
  */
 export function parseMaItem(
   record: readonly string[],
@@ -702,20 +729,40 @@ export function parseMaItem(
   }
   const category = Object.hasOwn(CLASSES, type) ? CLASSES[type] : undefined;
   if (category === undefined) {
-    return { kind: 'drop', reason: MA_DROPPED_TYPES[type] ?? 'not_receipt', date };
+    if (Object.hasOwn(MA_DROPPED_TYPES, type)) {
+      return { kind: 'drop', reason: MA_DROPPED_TYPES[type] ?? 'not_receipt', date };
+    }
+    if (RECEIPT_TYPE.test(type)) {
+      return { kind: 'other_receipt', report, reason: 'receipt_unlisted', date };
+    }
+    return { kind: 'drop', reason: 'not_receipt', date };
   }
   if (report.type === MA_LATE_REPORT_TYPE) {
     return { kind: 'drop', reason: 'late_report_repeat', date };
   }
   if (date === null) {
-    return { kind: 'drop', reason: 'row_invalid', date };
+    return { kind: 'drop', reason: 'row_invalid', date, report };
   }
   if (date < window.from || date > window.to) {
     return { kind: 'outside', report };
   }
   const amountCents = centsOf(cell(record, cols.at('Amount')));
   if (amountCents === null) {
-    return { kind: 'drop', reason: 'row_invalid', date };
+    return { kind: 'drop', reason: 'row_invalid', date, report };
+  }
+  if (category === 'unclassified') {
+    return {
+      kind: 'individual',
+      report,
+      filerId: report.filerId,
+      date,
+      amountCents,
+      contributorClass: type,
+      category: NO_CATEGORY,
+      classified: false,
+      contributor: null,
+      counted: false,
+    };
   }
   if (category === 'individual') {
     const { classifier, readable } = reader;
@@ -749,14 +796,20 @@ export function parseMaItem(
       amountCents,
       contributorClass: type,
       category: result,
+      classified: true,
       contributor,
       counted: readable.count,
     };
   }
-  const organisationName = optional(record, cols.at('Name'));
+  const filed = optional(record, cols.at('Name'));
+  const first = optional(record, cols.at(MA_COUNT_COLUMNS.first));
+  const personalNameGuarded =
+    filed !== null && (looksPersonal(filed) || looksLikePersonName(filed) || first !== null);
+  const organisationName = personalNameGuarded ? null : filed;
   return {
     kind: 'named',
     report,
+    personalNameGuarded,
     row: {
       filerId: report.filerId,
       reportId: report.reportId,
@@ -898,12 +951,21 @@ export function maExpenditureTotalsOf(
 
 /** Why a filer's report totals are not offered for a window; the first that applies. */
 export type SummaryWithheld =
-  'other_receipts' | 'dated_outside' | 'report_kind' | 'report_outside' | 'unreadable';
+  | 'other_receipts'
+  | 'dated_outside'
+  | 'report_kind'
+  | 'report_outside'
+  | 'row_invalid'
+  | 'unreadable';
 
 /** What a window's read noted of each report, for the totals check. */
 export type ReportNotes = {
-  /** Reports that filed a receipt that is not a contribution. */
+  /** Reports that filed a receipt that is not a contribution (including unlisted 2xx types). */
   readonly otherReceipts: Set<string>;
+  /** Reports with an unlisted 2xx receipt type in the window. */
+  readonly unlistedReceipts: Set<string>;
+  /** Reports that hold an invalid receipt item (unreadable date or amount) in the window. */
+  readonly invalidItems: Set<string>;
   /** Reports that hold a contribution dated outside the window. */
   readonly datedOutside: Set<string>;
   /** The reports of the contributions kept as rows. */
@@ -911,7 +973,13 @@ export type ReportNotes = {
 };
 
 export function emptyNotes(): ReportNotes {
-  return { otherReceipts: new Set(), datedOutside: new Set(), kept: new Set() };
+  return {
+    otherReceipts: new Set(),
+    unlistedReceipts: new Set(),
+    invalidItems: new Set(),
+    datedOutside: new Set(),
+    kept: new Set(),
+  };
 }
 
 function inWindow(date: string | null, window: StateWindow): boolean {
@@ -919,11 +987,12 @@ function inWindow(date: string | null, window: StateWindow): boolean {
 }
 
 /**
- * The window's report summaries (D-944). A filer's summaries are offered only when its reports'
- * receipts totals count the same money as the rows read: every report of a summary kind whose period
- * ends in the window files no receipt but contributions and holds no contribution dated outside the
- * window, and every contribution kept is on such a report. Each such report yields its receipts
- * total and its unitemised receipts as filed. Otherwise the filer yields none, counted by reason.
+ * The window's report summaries. A filer's summaries are offered only when its reports' receipts
+ * totals count the same money as the rows read: every report of a summary kind whose period ends
+ * in the window files no receipt but contributions, no unreadable figures or items, and no
+ * contribution dated outside the window, and every contribution kept is on such a report. Each
+ * such report yields its receipts total (plus in-kind total) and its unitemised receipts as filed.
+ * Otherwise the filer yields none, counted by reason.
  */
 export function maSummariesOf(
   reports: ReadonlyMap<string, MaReport>,
@@ -950,6 +1019,14 @@ export function maSummariesOf(
     const summaryIds = new Set(summaries.map((report) => report.reportId));
     let reason: SummaryWithheld | null = null;
     for (const report of list) {
+      if (notes.invalidItems.has(report.reportId)) {
+        reason = 'row_invalid';
+        break;
+      }
+      if (notes.unlistedReceipts.has(report.reportId)) {
+        reason = 'other_receipts';
+        break;
+      }
       if (!notes.kept.has(report.reportId) || summaryIds.has(report.reportId)) {
         continue;
       }
@@ -960,7 +1037,13 @@ export function maSummariesOf(
       if (reason !== null) break;
       if (notes.otherReceipts.has(report.reportId)) reason = 'other_receipts';
       else if (notes.datedOutside.has(report.reportId)) reason = 'dated_outside';
-      else if (report.receiptsCents === null) reason = 'unreadable';
+      else if (
+        report.receiptsCents === null ||
+        report.unitemisedUnreadable ||
+        report.inKindUnreadable
+      ) {
+        reason = 'unreadable';
+      }
     }
     if (reason !== null) {
       bump(withheld, reason);
@@ -974,7 +1057,7 @@ export function maSummariesOf(
         reportId: report.reportId,
         periodFrom: from,
         periodTo: to,
-        contributionsCents: report.receiptsCents ?? 0,
+        contributionsCents: (report.receiptsCents ?? 0) + (report.inKindCents ?? 0),
         unitemisedCents: report.unitemisedCents,
       });
     }
@@ -1135,6 +1218,7 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
   const dropped: Record<string, number> = {};
   let rowsRead = 0;
   let requests = 0;
+  let duplicatesRemoved = 0;
   let filerList: StateFiler[] | null = null;
   /** The summaries a contributions pass read with the items, by window. */
   const summaryCache = new Map<string, StateSummaryRow[]>();
@@ -1289,11 +1373,18 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
       await stream(ctx, year, [[MA_REPORTS_MEMBER, reportsReader(counts, reports, () => true)]]);
     }
     bump(dropped, 'malformed_line', counts.malformed);
-    const built = maFilersOf(reports.values());
+    const superseded = new Set<string>();
+    for (const report of reports.values()) {
+      if (report.amendsReportId !== null) {
+        superseded.add(report.amendsReportId);
+      }
+    }
+    const active = [...reports.values()].filter((report) => !superseded.has(report.reportId));
+    const built = maFilersOf(active);
     filerList = built.filers;
     ctx.log.info('ma_ocpf_cf.filers', {
       dataset: MA_DATASET_ID,
-      reports: reports.size,
+      reports: active.length,
       filers: built.filers.length,
       variants: built.variants,
       seconds: Math.round((performance.now() - started) / 1000),
@@ -1303,7 +1394,8 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
 
   /**
    * The window's items of its filers' reports, the reports' summaries, and the filers'
-   * expenditures with their reports' totals, from each year's zip.
+   * expenditures with their reports' totals, from each year's zip. Years are streamed newest first
+   * so an amendment filed in a later year suppresses the original report before its items are read.
    */
   const readWindow = async (
     ctx: RunContext,
@@ -1322,19 +1414,37 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
     const started = performance.now();
     const counts: TsvCounts = { malformed: 0 };
     const reports = new Map<string, MaReport>();
+    const supersededIds = new Set<string>();
     const notes = emptyNotes();
-    const named: StateContributionRow[] = [];
+    const namedByYear: StateContributionRow[][] = [];
+    let personalNameGuarded = 0;
     const sums = new IndividualSums(counting ? tally : new CategoryCentsTally(), idOrder);
     const drops: Record<string, number> = {};
     let rows = 0;
+    let windowDuplicates = 0;
     const spendNotes = emptySpendNotes();
-    const spendRows: StateExpenditureRow[] = [];
+    const spendRowsByYear: StateExpenditureRow[][] = [];
     const spendDrops: Record<string, number> = {};
     let spendUnreadable = 0;
-    for (const year of maWindowYears(window, ctx.today)) {
+    for (const year of [...maWindowYears(window, ctx.today)].reverse()) {
       const yearReports = new Map<string, MaReport>();
+      const yearNamed: StateContributionRow[] = [];
+      const yearSpendRows: StateExpenditureRow[] = [];
       await stream(ctx, year, [
-        [MA_REPORTS_MEMBER, reportsReader(counts, yearReports, (r) => wanted.has(r.filerId))],
+        [
+          MA_REPORTS_MEMBER,
+          async (open) => {
+            const missing = await reportsReader(counts, yearReports, (r) => wanted.has(r.filerId))(
+              open,
+            );
+            for (const report of yearReports.values()) {
+              if (report.amendsReportId !== null) {
+                supersededIds.add(report.amendsReportId);
+              }
+            }
+            return missing;
+          },
+        ],
         [
           MA_ITEMS_MEMBER,
           async (open) => {
@@ -1358,6 +1468,29 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
                 if (cols === null) {
                   return;
                 }
+                const reportId = cell(record, cols.at('Report_ID'));
+                const report = yearReports.get(reportId);
+                if (report !== undefined && supersededIds.has(reportId)) {
+                  const type = cell(record, cols.at('Record_Type_ID'));
+                  const date = parseMaDate(cell(record, cols.at('Date')));
+                  if (
+                    Object.hasOwn(CLASSES, type) &&
+                    report.type !== MA_LATE_REPORT_TYPE &&
+                    (date === null || inWindow(date, window))
+                  ) {
+                    rows += 1;
+                    windowDuplicates += 1;
+                    bump(drops, 'superseded_amendment');
+                  }
+                  if (
+                    Object.hasOwn(MA_PURPOSE_CLASSES, type) &&
+                    MA_SPEND_REPORT_TYPES.has(report.type) &&
+                    (date === null || inWindow(date, window))
+                  ) {
+                    bump(spendDrops, 'expense_superseded_amendment');
+                  }
+                  return;
+                }
                 const spend = parseMaSpendItem(record, cols, window, yearReports);
                 switch (spend.kind) {
                   case 'skip':
@@ -1373,7 +1506,7 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
                   case 'row':
                     spendNotes.kept.add(spend.report.reportId);
                     if (spend.unreadable) spendUnreadable += 1;
-                    spendRows.push(spend.row);
+                    yearSpendRows.push(spend.row);
                     break;
                 }
                 // Every item is read as a receipt too: an expenditure counts there as `not_receipt`.
@@ -1386,13 +1519,39 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
                     return;
                   case 'other_receipt':
                     notes.otherReceipts.add(outcome.report.reportId);
-                    if (inWindow(outcome.date, window)) {
+                    if (
+                      outcome.reason === 'receipt_unlisted' &&
+                      outcome.report.type !== MA_LATE_REPORT_TYPE &&
+                      (inWindow(outcome.date, window) ||
+                        (outcome.date === null &&
+                          (inWindow(outcome.report.to, window) || outcome.report.to === null)))
+                    ) {
+                      notes.unlistedReceipts.add(outcome.report.reportId);
+                    }
+                    if (
+                      inWindow(outcome.date, window) ||
+                      (outcome.reason === 'receipt_unlisted' &&
+                        outcome.date === null &&
+                        inWindow(outcome.report.to, window))
+                    ) {
                       rows += 1;
                       bump(drops, outcome.reason);
                     }
                     return;
                   case 'drop':
-                    if (outcome.reason === 'row_invalid' || inWindow(outcome.date, window)) {
+                    if (outcome.reason === 'row_invalid') {
+                      rows += 1;
+                      bump(drops, outcome.reason);
+                      if (
+                        outcome.report !== undefined &&
+                        outcome.report.type !== MA_LATE_REPORT_TYPE &&
+                        (outcome.date !== null ||
+                          inWindow(outcome.report.to, window) ||
+                          outcome.report.to === null)
+                      ) {
+                        notes.invalidItems.add(outcome.report.reportId);
+                      }
+                    } else if (inWindow(outcome.date, window)) {
                       rows += 1;
                       bump(drops, outcome.reason);
                     }
@@ -1400,7 +1559,10 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
                   case 'named':
                     rows += 1;
                     notes.kept.add(outcome.report.reportId);
-                    named.push(outcome.row);
+                    if (outcome.personalNameGuarded) {
+                      personalNameGuarded += 1;
+                    }
+                    yearNamed.push(outcome.row);
                     return;
                   case 'individual':
                     rows += 1;
@@ -1412,7 +1574,7 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
                       date: outcome.date,
                       amountCents: outcome.amountCents,
                       category: outcome.category,
-                      classified: true,
+                      classified: outcome.classified,
                       contributor: outcome.contributor,
                       counted: outcome.counted,
                     });
@@ -1423,14 +1585,24 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
           },
         ],
       ]);
+      namedByYear.push(yearNamed);
+      spendRowsByYear.push(yearSpendRows);
       for (const [id, report] of yearReports) {
-        reports.set(id, report);
+        if (!supersededIds.has(id)) {
+          reports.set(id, report);
+        }
       }
+    }
+    const named = namedByYear.reverse().flat();
+    const spendRows = spendRowsByYear.reverse().flat();
+    for (const id of supersededIds) {
+      reports.delete(id);
     }
     const summaries = maSummariesOf(reports, notes, window);
     const spendTotals = maExpenditureTotalsOf(reports, spendNotes, window);
     if (counting) {
       rowsRead += rows;
+      duplicatesRemoved += windowDuplicates;
       for (const [reason, count] of Object.entries(drops)) {
         bump(dropped, reason, count);
       }
@@ -1438,11 +1610,14 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
         bump(dropped, reason, count);
       }
       bump(dropped, 'malformed_line', counts.malformed);
+      bump(dropped, 'organisation_name_personal', personalNameGuarded);
+      let unnamed = 0;
       for (const row of named) {
         if (row.organisationName === null) {
-          bump(dropped, 'entity_unnamed');
+          unnamed += 1;
         }
       }
+      bump(dropped, 'entity_unnamed', Math.max(0, unnamed - personalNameGuarded));
     }
     ctx.log.info('ma_ocpf_cf.pass', {
       dataset: MA_DATASET_ID,
@@ -1557,7 +1732,7 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
         datasets,
         rowsRead,
         requests,
-        duplicatesRemoved: 0,
+        duplicatesRemoved,
         rowsDropped: Object.entries(dropped)
           .filter(([, count]) => count > 0)
           .sort(([a], [b]) => byteOrder(a, b))

@@ -1487,7 +1487,17 @@ government_types:
           source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
           quote: 'shall be nominated and elected in the manner provided by general law for county officers'
           citation: 'Summit County Charter sec. 4.01(2)(c)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'The County Fiscal Officer shall exercise all powers now or hereafter vested in and perform all duties now or hereafter imposed upon county auditors, county recorders and county treasurers by general law, except where County Council changes those duties by ordinance or resolution.'
+            citation: 'Summit County Charter sec. 4.01(2)(b)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'The County Fiscal Officer shall exercise all powers now or hereafter vested in and perform all duties now or hereafter imposed upon county auditors, county recorders and county treasurers by general law, except where County Council changes those duties by ordinance or resolution.'
+            citation: 'Summit County Charter sec. 4.01(2)(b)'
         pay:
           local: true
         pay_range: null

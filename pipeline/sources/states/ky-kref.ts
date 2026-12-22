@@ -21,10 +21,11 @@
 // the candidate's name with the office and district sought. It names no amendment and carries no
 // report summary, so every person cycle reads `no_second_source` (D-944), and no row carries a
 // per-report link (D-583). Only the columns named below are read (INV-75, INV-86).
+import { createHash } from 'node:crypto';
 import { pipeline } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
-import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -87,6 +88,7 @@ export const KY_OFFICES: Readonly<Record<string, KyOffice>> = {
   'STATE SENATOR (EVEN)': { code: 'S', chamber: 'senate', officeType: null },
   'STATE SENATOR (ODD)': { code: 'S', chamber: 'senate', officeType: null },
   GOVERNOR: { code: 'GOV', chamber: null, officeType: 'governor' },
+  SLATE: { code: 'GOV', chamber: null, officeType: 'governor' },
   'ATTORNEY GENERAL': { code: 'AG', chamber: null, officeType: 'attorney-general' },
   'SECRETARY OF STATE': { code: 'SOS', chamber: null, officeType: 'secretary-of-state' },
   'STATE TREASURER': { code: 'TRE', chamber: null, officeType: 'state-treasurer' },
@@ -101,6 +103,7 @@ export const KY_OFFICES: Readonly<Record<string, KyOffice>> = {
     officeType: 'statewide-executive-other',
   },
   'SUPREME COURT JUDGE': { code: 'SCJ', chamber: null, officeType: 'state-appellate-judge' },
+  'SUPREME COURT JUSTICE': { code: 'SCJ', chamber: null, officeType: 'state-appellate-judge' },
   'COURT OF APPEALS JUDGE': { code: 'COA', chamber: null, officeType: 'state-appellate-judge' },
 };
 
@@ -261,7 +264,7 @@ function officeOf(officeText: string | null): KyOffice | null {
   if (officeText === null) {
     return null;
   }
-  const text = officeText.replace(/\s+/gu, ' ').trim();
+  const text = officeText.replace(/\s+/gu, ' ').trim().toUpperCase();
   return Object.hasOwn(KY_OFFICES, text) ? (KY_OFFICES[text] ?? null) : null;
 }
 
@@ -375,10 +378,22 @@ export function kyElectionDates(listed: readonly string[]): string[] {
 
 function slug(text: string): string {
   return text
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toUpperCase()
     .split(/[^A-Z0-9]+/u)
     .filter((part) => part !== '')
     .join('-');
+}
+
+function boundFilerId(raw: string): string {
+  const trimmed = raw.replace(/[.:-]+$/u, '');
+  if (trimmed.length <= FILER_ID_MAX) {
+    return trimmed;
+  }
+  const hash = createHash('sha256').update(raw, 'utf8').digest('hex').slice(0, 8);
+  const prefix = trimmed.slice(0, FILER_ID_MAX - 9).replace(/[.:-]+$/u, '');
+  return `${prefix}-${hash}`;
 }
 
 /** A filer as the export names it: the candidate, the office sought and the district. */
@@ -409,9 +424,7 @@ export function kyFilerOf(
   const digits = DISTRICT.exec(oneSpace(location).toUpperCase())?.[1] ?? null;
   const district = office.chamber === null ? null : digits === null ? null : String(Number(digits));
   const place = digits === null ? '' : String(Number(digits));
-  const filerId = `${office.code}${place}:${slug(family)}.${slug(given)}`
-    .slice(0, FILER_ID_MAX)
-    .replace(/[.:-]+$/u, '');
+  const filerId = boundFilerId(`${office.code}${place}:${slug(family)}.${slug(given)}`);
   return {
     filerId,
     officeText: oneSpace(officeText),
@@ -491,6 +504,9 @@ export async function readKyCsv(
       continue;
     }
     onRecord(record);
+  }
+  if (width < 0) {
+    return KY_EXPORT_COLUMNS[0];
   }
   return null;
 }
@@ -650,7 +666,9 @@ export function parseKyRow(
   const filed = optional(record, cols.at('From Organization Name'));
   const given = optional(record, cols.at(KY_COUNT_COLUMNS.first));
   const organisationName =
-    filed === null || given !== null || looksPersonal(filed) ? null : oneSpace(filed);
+    filed === null || given !== null || looksPersonal(filed) || looksLikePersonName(filed)
+      ? null
+      : oneSpace(filed);
   return {
     kind: 'named',
     ...base,
@@ -800,9 +818,21 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
           kyElectionTypesUrl(electionDate),
           'election types',
         )) {
-          const offices = (
-            await list(ctx, kyOfficesUrl(electionDate, electionType), 'offices')
-          ).filter((office) => officeOf(office) !== null);
+          const listedOffices = await list(
+            ctx,
+            kyOfficesUrl(electionDate, electionType),
+            'offices',
+          );
+          const uncoveredOffices = listedOffices.filter((office) => officeOf(office) === null);
+          if (uncoveredOffices.length > 0) {
+            ctx.log.info('ky_kref.offices_uncovered', {
+              dataset: KY_DATASET_ID,
+              election: electionDate,
+              electionType,
+              offices: uncoveredOffices,
+            });
+          }
+          const offices = listedOffices.filter((office) => officeOf(office) !== null);
           for (const office of offices) {
             exports += 1;
             await stream(

@@ -333,7 +333,7 @@ describe('the ks-sos parsers', () => {
     expect(ksSosProfile.classes).toEqual({ [KS_UNCLASSIFIED]: 'unclassified' });
   });
 
-  it('loans and refunds are dropped by reason, a return or an unreadable date or amount is dropped, and in-kind counts', async () => {
+  it('loans, refunds, transfers, interest and unknown tenders are dropped by reason, a return or an unreadable date or amount is dropped, and in-kind counts', async () => {
     const row = rowWhere(
       (r) => kept(r) && (r['Amount'] ?? '') !== '' && (r['InKindAmount'] ?? '') === '',
       'contribution',
@@ -341,6 +341,9 @@ describe('the ks-sos parsers', () => {
     const rows: Row[] = [
       { ...row, TypeofTender: 'Loan' },
       { ...row, TypeofTender: 'Refund' },
+      { ...row, TypeofTender: 'Transfer' },
+      { ...row, TypeofTender: 'Interest' },
+      { ...row, TypeofTender: 'Fixture Tender' },
       { ...row, Date: '02/30/2026' },
       { ...row, Amount: '$1.005' },
       { ...row, Amount: '($25.00)' },
@@ -355,9 +358,12 @@ describe('the ks-sos parsers', () => {
       }),
     ]);
     expect(result.report.rowsDropped).toEqual([
+      { reason: 'interest', count: 1 },
       { reason: 'loan', count: 1 },
       { reason: 'refund', count: 2 },
       { reason: 'row_invalid', count: 2 },
+      { reason: 'tender_unknown', count: 1 },
+      { reason: 'transfer', count: 1 },
     ]);
   });
 
@@ -371,6 +377,12 @@ describe('the ks-sos parsers', () => {
     expect(parseKsDate('02/30/2026')).toBeNull();
     expect(ksFilerId('Cindy  Holscher')).toBe('CINDY-HOLSCHER');
     expect(ksFilerId('cindy holscher')).toBe(ksFilerId('Cindy Holscher'));
+    expect(ksFilerId('José García')).toBe('JOSE-GARCIA');
+    const longA = ksFilerId('Alexandria Elizabeth Bartholomew Vanderbilt Montgomery Smythe Alpha');
+    const longB = ksFilerId('Alexandria Elizabeth Bartholomew Vanderbilt Montgomery Smythe Beta');
+    expect(longA.length).toBeLessThanOrEqual(64);
+    expect(longB.length).toBeLessThanOrEqual(64);
+    expect(longA).not.toBe(longB);
     expect(ksHeader(EXPORT)).toEqual([
       "Candidate's Name",
       "Contributor's Name",
@@ -424,6 +436,31 @@ describe('the ks-sos filers', () => {
       expect(proposal.filerId).toBe(filer.filerId);
     }
     expect(proposals.map((p) => p.cycle)).toEqual(CYCLES_SINCE_2018);
+
+    // Legislators are never matched against Kansas statewide filers through full_name.
+    const legislator: StatePerson = {
+      personKey: 'openstates:ocd-person/ks-leg-1',
+      role: 'officeholder',
+      name: `${variant.first ?? ''} ${variant.last ?? ''}`,
+      firstName: variant.first,
+      lastName: variant.last,
+      officeKey: 'ks-house-district-1',
+      chamber: 'house',
+      district: 1,
+      raceKey: null,
+      electionKey: null,
+      electionYear: null,
+    };
+    const legResult = proposeLinks({
+      persons: [legislator],
+      filers,
+      profile: ksSosProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    expect(legResult.proposals).toEqual([]);
+    expect(legResult.noFiler).toEqual([legislator.personKey]);
   });
 });
 

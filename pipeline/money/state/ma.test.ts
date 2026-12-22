@@ -641,7 +641,7 @@ describe('the ma-ocpf parsers', () => {
     });
   });
 
-  it('interest, loans, other receipts, unitemised aggregates, in-kind gifts and bank credits add no row', async () => {
+  it('interest, loans, other receipts, unitemised aggregates and bank credits add no row', async () => {
     const { year, row: template } = itemWhere(
       (row) => kept(row) && v(row, 'Record_Type_ID') === '201',
       "individual's item",
@@ -654,7 +654,6 @@ describe('the ma-ocpf parsers', () => {
         itemLike(template, cells('206', '2.0000')),
         itemLike(template, cells('204', '4.0000')),
         itemLike(template, cells('220', '8.0000')),
-        itemLike(template, cells('401', '16.0000')),
         itemLike(template, cells('801', '32.0000')),
         itemLike(template, cells('301', '64.0000')),
       ]),
@@ -667,34 +666,159 @@ describe('the ma-ocpf parsers', () => {
         { reason: 'loan', count: 1 },
         { reason: 'receipt_other', count: 1 },
         { reason: 'unitemised', count: 1 },
-        { reason: 'in_kind', count: 1 },
         { reason: 'bank_credit', count: 1 },
         { reason: 'not_receipt', count: 1 },
       ]),
     );
   });
 
-  it("a late contribution report's items add no row: the next report repeats them", async () => {
+  it('counts in-kind contributions (types 401 to 405 and 420) in receipts and guards organisation names', async () => {
+    const { year, row: indTemplate } = itemWhere(
+      (row) => kept(row) && v(row, 'Record_Type_ID') === '201',
+      "individual's item",
+    );
+    const { row: orgTemplate } = itemWhere(
+      (row) =>
+        kept(row) &&
+        v(row, 'Record_Type_ID') === '202' &&
+        filerOfItem(row) === filerOfItem(indTemplate),
+      "committee's item",
+    );
+    const reportId = v(indTemplate, 'Report_ID');
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER': 'naics-54' });
+    const { rows, report } = await run({
+      zips: withItems(year, [
+        itemLike(indTemplate, {
+          Report_ID: reportId,
+          Record_Type_ID: '401',
+          Amount: '10.0000',
+          Employer: 'FIXTURE EMPLOYER',
+          Occupation: 'FIXTURE OCC',
+        }),
+        itemLike(orgTemplate, {
+          Report_ID: reportId,
+          Record_Type_ID: '402',
+          Amount: '20.0000',
+          Name: '"Fixture Committee PAC"',
+          First_Name: '""',
+        }),
+        itemLike(orgTemplate, {
+          Report_ID: reportId,
+          Record_Type_ID: '403',
+          Amount: '30.0000',
+          Name: '"Fixture Union Local 100"',
+          First_Name: '""',
+        }),
+        itemLike(orgTemplate, {
+          Report_ID: reportId,
+          Record_Type_ID: '403',
+          Amount: '15.0000',
+          Name: '"Smith, Jane"',
+          First_Name: '""',
+        }),
+        itemLike(indTemplate, { Report_ID: reportId, Record_Type_ID: '404', Amount: '40.0000' }),
+        itemLike(indTemplate, { Report_ID: reportId, Record_Type_ID: '405', Amount: '50.0000' }),
+        itemLike(indTemplate, { Report_ID: reportId, Record_Type_ID: '420', Amount: '60.0000' }),
+      ]),
+      filerIds: [filerOfItem(indTemplate)],
+      deps: { ...RECORDED, classifier },
+    });
+    expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(22_500);
+    expect(
+      rows
+        .filter((r) => r.organisationName !== null)
+        .map((r) => [r.contributorClass, r.organisationName, r.amountCents]),
+    ).toEqual([
+      ['402', 'Fixture Committee PAC', 2_000],
+      ['403', 'Fixture Union Local 100', 3_000],
+    ]);
+    expect(rows.some((r) => r.contributorClass === '401' && r.industryKey === 'naics-54')).toBe(
+      true,
+    );
+    expect(
+      rows
+        .filter((r) => ['404', '405', '420'].includes(r.contributorClass))
+        .map((r) => [r.contributorClass, r.amountCents, r.organisationName, r.industryKey]),
+    ).toEqual([
+      ['404', 4_000, null, null],
+      ['405', 5_000, null, null],
+      ['420', 6_000, null, null],
+    ]);
+    expect(JSON.stringify(classifier.texts)).not.toContain('Smith, Jane');
+    expect(report.rowsDropped).toContainEqual({ reason: 'organisation_name_personal', count: 1 });
+    expect(classify(rows, maOcpfProfile).unknownClasses).toEqual([]);
+  });
+
+  it('deduplicates an original report superseded by an amendment across yearly zips', async () => {
     const { year, row: template } = itemWhere(
       (row) => kept(row) && v(row, 'Record_Type_ID') === '202',
       "committee's item",
     );
     const report = REPORT_BY_ID.get(v(template, 'Report_ID'));
     if (report === undefined) throw new Error('no report');
+    const next = PERIOD.cycle + 1;
+    const originalReport = {
+      ...report,
+      Report_ID: '9100001',
+      Is_Amendment: 'False',
+      Amendment_To_Report_ID: '0',
+      Receipts_Total: '100.0000',
+      Receipts_Unitemized_Total: '0.0000',
+    };
+    const amendedReport = {
+      ...report,
+      Report_ID: '9100002',
+      Report_Year: String(next),
+      Is_Amendment: 'True',
+      Amendment_To_Report_ID: '9100001',
+      Receipts_Total: '250.0000',
+      Receipts_Unitemized_Total: '0.0000',
+    };
+    const {
+      rows,
+      summaries,
+      report: runReport,
+    } = await run({
+      zips: only(
+        {
+          [year]: [itemLike(template, { Report_ID: '9100001', Amount: '100.0000' })],
+          [next]: [itemLike(template, { Report_ID: '9100002', Amount: '250.0000' })],
+        },
+        { [year]: [originalReport], [next]: [amendedReport] },
+      ),
+      filerIds: [filerOfItem(template)],
+    });
+    expect(rows.map((r) => [r.reportId, r.amountCents])).toEqual([['9100002', 25_000]]);
+    expect(summaries.some((s) => s.reportId === '9100001')).toBe(false);
+    expect(summaries.some((s) => s.reportId === '9100002')).toBe(true);
+    expect(runReport.duplicatesRemoved).toBe(1);
+    expect(runReport.rowsDropped).toContainEqual({ reason: 'superseded_amendment', count: 1 });
+  });
+
+  it("a late contribution report's items (monetary and in-kind) add no row and do not withhold regular summaries", async () => {
+    const { year, row: template } = itemWhere(
+      (row) => kept(row) && v(row, 'Record_Type_ID') === '202',
+      "committee's item",
+    );
+    const filerId = filerOfItem(template);
+    const report = REPORT_BY_ID.get(v(template, 'Report_ID'));
+    if (report === undefined) throw new Error('no report');
     const late = { ...report, Report_ID: '9000001', Report_Type_ID: '61' };
-    const { rows } = await run({
+    const { rows, report: runReport } = await run({
       zips: only(
         {
           [year]: [
             itemLike(template, { Amount: '100.0000' }),
-            itemLike(template, { Report_ID: '9000001', Amount: '100.0000' }),
+            itemLike(template, { Report_ID: '9000001', Record_Type_ID: '202', Amount: '100.0000' }),
+            itemLike(template, { Report_ID: '9000001', Record_Type_ID: '402', Amount: '50.0000' }),
           ],
         },
         { [year]: [late] },
       ),
-      filerIds: [filerOfItem(template)],
+      filerIds: [filerId],
     });
     expect(rows.map((row) => row.amountCents)).toEqual([10_000]);
+    expect(runReport.rowsDropped).toContainEqual({ reason: 'late_report_repeat', count: 2 });
   });
 
   it('an item dated outside the window adds no row; one dated in it on the next year counts', async () => {
@@ -1174,6 +1298,78 @@ describe('the ma-ocpf summaries and the totals check', () => {
     const windowYears = maWindowYears(window(), TODAY).length;
     expect(fetcher.urls).toHaveLength(2 + windowYears);
     expect(report.requests).toBe(2 + windowYears);
+  });
+
+  it('withholds summaries on a row_invalid item, an unreadable unitemised figure, or an unlisted 2xx type', async () => {
+    const filerId = comparableFiler();
+    const { year, row: template } = itemWhere(
+      (row) => filerOfItem(row) === filerId && kept(row),
+      "comparable filer's item",
+    );
+
+    // Baseline comparable filer has summaries.
+    const baseline = await run({ zips: zips(totalledFiles(filerId, 0)), filerIds: [filerId] });
+    expect(baseline.summaries.length).toBeGreaterThan(0);
+
+    // 1. row_invalid (unreadable amount) withholds summaries.
+    const badAmount = await run({
+      zips: totalledWith(filerId, year, {
+        items: [itemLike(template, { Amount: 'not-a-number' })],
+      }),
+      filerIds: [filerId],
+    });
+    expect(badAmount.summaries).toEqual([]);
+
+    // 2. row_invalid (impossible date) withholds summaries.
+    const badDate = await run({
+      zips: totalledWith(filerId, year, {
+        items: [itemLike(template, { Date: '2/30/2024' })],
+      }),
+      filerIds: [filerId],
+    });
+    expect(badDate.summaries).toEqual([]);
+
+    // 3. Unlisted 2xx record type withholds summaries and is counted.
+    const unlisted2xx = await run({
+      zips: totalledWith(filerId, year, {
+        items: [itemLike(template, { Record_Type_ID: '208', Amount: '50.0000' })],
+      }),
+      filerIds: [filerId],
+    });
+    expect(unlisted2xx.summaries).toEqual([]);
+    expect(unlisted2xx.report.rowsDropped).toContainEqual({ reason: 'receipt_unlisted', count: 1 });
+
+    // 4. Unreadable Receipts_Unitemized_Total withholds summaries.
+    const files = totalledFiles(filerId, 0);
+    const yr = files[year]?.reports ?? reportsOf(year);
+    const badUnitemised = yr.rows.map((r) =>
+      v(r, 'Report_ID') === v(template, 'Report_ID')
+        ? { ...r, Receipts_Unitemized_Total: 'N/A' }
+        : r,
+    );
+    files[year] = { reports: { header: yr.header, rows: badUnitemised } };
+    const unreadableUnitemised = await run({ zips: zips(files), filerIds: [filerId] });
+    expect(unreadableUnitemised.summaries).toEqual([]);
+  });
+
+  it('a type-61 late contribution report does not withhold the filer regular summaries', async () => {
+    const filerId = comparableFiler();
+    const { year, row: template } = itemWhere(
+      (row) => filerOfItem(row) === filerId && kept(row),
+      "comparable filer's item",
+    );
+    const report = REPORT_BY_ID.get(v(template, 'Report_ID'));
+    if (report === undefined) throw new Error('no report');
+    const lateReport = { ...report, Report_ID: '9100099', Report_Type_ID: '61' };
+    const withLate = await run({
+      zips: totalledWith(filerId, year, {
+        reports: [lateReport],
+        items: [itemLike(template, { Report_ID: '9100099', Record_Type_ID: '201' })],
+      }),
+      filerIds: [filerId],
+    });
+    expect(withLate.summaries.length).toBeGreaterThan(0);
+    expect(withLate.summaries.some((s) => s.reportId === '9100099')).toBe(false);
   });
 });
 

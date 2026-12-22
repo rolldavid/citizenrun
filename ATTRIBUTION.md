@@ -145,6 +145,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
 - Arizona Secretary of State: https://seethemoney.az.gov/
 - Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
 - Kansas Secretary of State: https://www.kssos.org/

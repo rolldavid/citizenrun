@@ -58,15 +58,23 @@ function pickOne(
   return dated.length === 1 && first !== undefined ? first.slug : null;
 }
 
-/** Splits Civera's `<Place> - <seatOrCode>` into its place name and optional trailing number. */
+/** Splits Civera's `<Place> - <seatOrCode>` (and `<Place> - <codePrefix>-<seat>`, `<Place> Ward <n>`) into its place name and optional trailing number. */
 function splitPlaceDistrict(raw: string): { place: string; number: number | null } {
   const trimmed = raw.trim();
+  const compound = /^(?<place>.+?)\s*-\s*\d{2,4}-0*(?<n>[1-9]\d?)$/u.exec(trimmed);
+  if (compound?.groups?.['place'] !== undefined && compound.groups['n'] !== undefined) {
+    return { place: compound.groups['place'].trim(), number: Number(compound.groups['n']) };
+  }
   const match =
     /^(?<place>.+?)\s*-\s*(?:district\s+|position\s+|ward\s+|seat\s+)?0*(?<n>[1-9]\d{0,3})$/iu.exec(
       trimmed,
     );
   if (match?.groups?.['place'] !== undefined && match.groups['n'] !== undefined) {
     return { place: match.groups['place'].trim(), number: Number(match.groups['n']) };
+  }
+  const ward = /^(?<place>.+?)\s+(?:ward|district)\s+0*(?<n>[1-9]\d?)$/iu.exec(trimmed);
+  if (ward?.groups?.['place'] !== undefined && ward.groups['n'] !== undefined) {
+    return { place: ward.groups['place'].trim(), number: Number(ward.groups['n']) };
   }
   return { place: trimmed, number: null };
 }
@@ -138,12 +146,18 @@ const SCHOOL_SUFFIXES = [
   'public schools',
   'school district',
   'schools',
+  'municipal',
+  'independent',
+  'consolidated',
+  'public',
 ] as const;
 const COLLEGE_SUFFIXES = [
   'community college district',
   'community college',
   'branch community college',
+  'branch community',
   'college district',
+  'community',
   'college',
 ] as const;
 const SWCD_SUFFIXES = [
@@ -159,15 +173,16 @@ const SPECIAL_SUFFIXES = [
   'hospital district',
   'flood control authority',
   'conservancy district',
+  'special',
   'district',
 ] as const;
 
 const COUNCIL_AT_LARGE =
-  /^(?:city|town|village) (?:councilor|council member|commissioner|trustee) at large$/u;
+  /^(?:city|town|village) (?:councilor|council member|commissioner|trustee) at large(?: [24][- ]year term)?$/u;
 const COUNCIL_ANY =
-  /^(?:(?:city|town|village) (?:councilor|council member|commissioner|trustee)|council ?member)$/u;
+  /^(?:(?:city|town|village) (?:councilor|council member|commissioner|trustee)|council ?member)(?: [24][- ]year term)?$/u;
 const SCHOOL_BOARD =
-  /^(?:member of the )?(?:school board|board of education)(?: member)?(?: at large)?$/u;
+  /^(?:member of the )?(?:school board|board of education)(?: member)?(?: (?<atLarge>at large)| position (?<pos>[1-9]\d?))?$/u;
 const COLLEGE_BOARD = /^(?:community )?college (?:board|trustee)(?: member)?(?: at large)?$/u;
 
 /** The slug of the one New Mexico office a results contest places; null otherwise. */
@@ -291,7 +306,12 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   if (row.district_text !== null) {
     const { place, number } = splitPlaceDistrict(row.district_text);
 
-    if (text === 'mayor') {
+    if (
+      text === 'mayor' ||
+      text === 'city mayor' ||
+      text === 'town mayor' ||
+      text === 'village mayor'
+    ) {
       const cityKey = matchUnitKey(parse, 'city', place, CITY_SUFFIXES);
       return cityKey === null ? null : resolveLocalSeat(parse, row, cityKey, 'mayor', null, true);
     }
@@ -310,11 +330,15 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       return resolveLocalSeat(parse, row, cityKey, 'city-council', number, atLarge);
     }
 
-    if (SCHOOL_BOARD.test(text)) {
+    const schoolMatch = SCHOOL_BOARD.exec(text);
+    if (schoolMatch) {
       const schoolKey = matchUnitKey(parse, 'school_district', place, SCHOOL_SUFFIXES);
       if (schoolKey === null) return null;
-      const atLarge = text.endsWith('at large') || number === null || number >= 100;
-      return resolveLocalSeat(parse, row, schoolKey, 'school-board', number, atLarge);
+      const pos =
+        schoolMatch.groups?.['pos'] === undefined ? null : Number(schoolMatch.groups['pos']);
+      const seat = number ?? pos;
+      const atLarge = schoolMatch.groups?.['atLarge'] !== undefined || seat === null || seat >= 100;
+      return resolveLocalSeat(parse, row, schoolKey, 'school-board', seat, atLarge);
     }
 
     if (COLLEGE_BOARD.test(text)) {
@@ -326,7 +350,9 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
 
     if (
       text === 'soil-water supervisor' ||
+      text === 'soil-water supervisor at large' ||
       text === 'soil water supervisor' ||
+      text === 'soil water supervisor at large' ||
       text === 'soil and water conservation district supervisor'
     ) {
       const swcdKey = matchUnitKey(parse, 'special_district', place, SWCD_SUFFIXES);
@@ -336,6 +362,10 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     }
 
     if (
+      text === 'water-sanitation director' ||
+      text === 'water-sanitation director at large' ||
+      text === 'water sanitation director' ||
+      text === 'water sanitation director at large' ||
       text === 'water and sanitation district board member' ||
       text === 'water and sanitation district director'
     ) {
@@ -345,17 +375,27 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
         : resolveLocalSeat(parse, row, key, 'water-district-board', null, true);
     }
 
-    if (text === 'hospital district board member' || text === 'hospital district trustee') {
+    if (
+      text === 'hospital district board of directors' ||
+      text === 'hospital district board of directors at large' ||
+      text === 'hospital district board member' ||
+      text === 'hospital district trustee'
+    ) {
       const key = matchUnitKey(parse, 'special_district', place, SPECIAL_SUFFIXES);
       return key === null
         ? null
         : resolveLocalSeat(parse, row, key, 'hospital-district-board', null, true);
     }
 
-    if (text === 'flood control authority director' || text === 'arroyo flood control authority') {
+    if (
+      text === 'flood control authority board of directors' ||
+      text === 'flood control authority board of directors at large' ||
+      text === 'flood control authority director' ||
+      text === 'arroyo flood control authority'
+    ) {
       const key = matchUnitKey(parse, 'special_district', place, SPECIAL_SUFFIXES);
       if (key === null) return null;
-      const atLarge = number === null || number >= 100;
+      const atLarge = text.endsWith('at large') || number === null || number >= 100;
       return resolveLocalSeat(parse, row, key, 'special-district-other', number, atLarge);
     }
   }

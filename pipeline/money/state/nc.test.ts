@@ -1789,9 +1789,9 @@ describe('the nc-sbe-cf expenditures', () => {
       ['materials', 'purpose_map', 100_000, 1],
       ['not_categorised', 'none', 25_000, 1],
     ]);
-    // Fewer than five distinct individuals: their total is withheld.
+    // No payee entity field: payees are unclassified, so individual totals are null and not few.
     expect(first.every((line) => line.individual_payees_cents === null)).toBe(true);
-    expect(first.every((line) => line.individual_payees_few)).toBe(true);
+    expect(first.every((line) => !line.individual_payees_few)).toBe(true);
     for (const line of mapped.lines) {
       expect(BMoneySpendingLineSchema.safeParse(line).success).toBe(true);
     }

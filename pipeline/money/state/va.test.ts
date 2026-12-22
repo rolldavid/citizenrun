@@ -1829,6 +1829,58 @@ describe('the va-elect expenditures', () => {
     expect(fetcher.fetchCalls + fetcher.downloadCalls).toBe(0);
   });
 
+  it('spending rows are assigned to windows by transaction date across boundary-straddling and late-filed reports', async () => {
+    // A report covering 2025-12-01..2026-01-15 in folder 2025_10 (and a late amendment in 2026_05)
+    // holds a 2025-12-20 row (belongs in 2025 House window) and a 2026-01-05 row (belongs in 2027).
+    const straddlingReport =
+      '1099,CC-25-00101,Friends of Avery Fixtureone,Candidate Campaign Committee,Avery Fixtureone,False,False,2025-12-01 00:00:00,2026-01-15 00:00:00,123 Fixture St,,Testville,ZZ,00000,2026-01-16 00:00:00,0,FIXTURE-A1,House of Delegates,12,2025 November General,True,555-0100,fixture@example.test,Fixture Person,FIXTURE-U99';
+    const straddlingRows = [
+      'FIXTURE-D91,1099,,,,Fixture Printing Company,,,123 Fixture St,,Testville,ZZ,00000,False,2025-12-20 00:00:00,250.00,Fixture Person,Yard signs,FIXTURE-U99',
+      'FIXTURE-D92,1099,,,,Fixture Printing Company,,,123 Fixture St,,Testville,ZZ,00000,False,2026-01-05 00:00:00,300.00,Fixture Person,Yard signs,FIXTURE-U99',
+    ].join('\n');
+    const fetcher = fakeFetcher({
+      transform: (month, file, text) => {
+        if (month !== '2025_10') return text;
+        const base = text.endsWith('\n') ? text : `${text}\n`;
+        if (file === 'Report.csv') return `${base}${straddlingReport}\n`;
+        if (file === 'ScheduleD.csv') return `${base}${straddlingRows}\n`;
+        return text;
+      },
+    });
+    const adapter = makeVaElectAdapter(NO_RECORD);
+    const ctx = context(fetcher);
+    await collect(adapter.filers(ctx));
+
+    const win2025 = houseWindow([AVERY]);
+    const rows2025 = await collect(expendituresOf(adapter, ctx, win2025));
+    expect(rows2025.filter((row) => row.reportId === '1099')).toEqual([
+      expect.objectContaining({
+        filerId: AVERY,
+        reportId: '1099',
+        date: '2025-12-20',
+        amountCents: 25_000,
+      }),
+    ]);
+
+    const win2027: StateWindow = {
+      rule: 'election_cycle_by_chamber',
+      cycle: 2027,
+      from: '2026-01-01',
+      to: '2027-12-31',
+      chamber: 'house',
+      filerIds: [AVERY],
+    };
+    const rows2027 = await collect(expendituresOf(adapter, ctx, win2027));
+    expect(rows2027.filter((row) => row.reportId === '1099')).toEqual([
+      expect.objectContaining({
+        filerId: AVERY,
+        reportId: '1099',
+        date: '2026-01-05',
+        amountCents: 30_000,
+      }),
+    ]);
+  });
+
   it('a missing Schedule D column fails with VaFieldsChanged naming it, and a window of another rule is refused', async () => {
     const renamed = fakeFetcher({
       transform: (_month, file, text) =>

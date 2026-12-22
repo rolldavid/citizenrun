@@ -139,6 +139,10 @@ import { KY_COURTS, readKyCourts } from '../sources/state-local-rosters/ky-court
 import { kyCourtSeats } from './local/ky-courts.ts';
 import { ohSeats } from './local/oh-courts.ts';
 import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
+import {
+  CO_DOLA_WEBSITES,
+  readCoDolaWebsites,
+} from '../sources/state-local-rosters/co-dola-websites.ts';
 import { coSeats } from './local/co-courts.ts';
 import {
   wvOffices,
@@ -257,6 +261,7 @@ import {
 } from '../sources/state-local-rosters/nj-sussex.ts';
 import { sussexSeats } from './local/nj-sussex.ts';
 import { NJ_DCA, njPeriod, readNjMayors } from '../sources/state-local-rosters/nj-mayors.ts';
+import { NJ_GOV_WEBSITES, readNjWebsites } from '../sources/state-local-rosters/nj-websites.ts';
 import { isSiteKey, siteDay, sitesFor } from '../sources/state-local-rosters/officer-sites.ts';
 import { unitHosts } from '../sources/state-local-rosters/official-site.ts';
 import { readOfficerSite } from '../sources/state-local-rosters/site-officers.ts';
@@ -328,6 +333,22 @@ import {
   NY_LOCALITY_WEBSITES,
   readNewYorkLocalityWebsites,
 } from '../sources/state-local-rosters/ny-websites.ts';
+import {
+  DE_LOCAL_WEBSITES,
+  readDelawareLocalWebsites,
+} from '../sources/state-local-rosters/de-websites.ts';
+import {
+  IA_LOCAL_WEBSITES,
+  readIowaLocalWebsites,
+} from '../sources/state-local-rosters/ia-websites.ts';
+import {
+  ND_CITY_WEBSITES,
+  readNorthDakotaCityWebsites,
+} from '../sources/state-local-rosters/nd-websites.ts';
+import {
+  RI_MUNICIPAL_WEBSITES,
+  readRhodeIslandMunicipalWebsites,
+} from '../sources/state-local-rosters/ri-websites.ts';
 import {
   WA_PDC_OFFICIALS,
   readWaPdcOfficials,
@@ -487,6 +508,7 @@ import {
   readVaSheriffs,
   vaSheriffPeriod,
 } from '../sources/state-local-rosters/va-sheriffs.ts';
+import { VA_GOV_WEBSITES, readVaWebsites } from '../sources/state-local-rosters/va-websites.ts';
 import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
   CLARK_PCOS,
@@ -1762,7 +1784,7 @@ export function placeDirectoryRows(input: {
         singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('ks-') ||
-        row.directory.startsWith('nd-') ||
+        (row.directory.startsWith('nd-') && row.directory !== ND_CITY_WEBSITES.key) ||
         row.directory.startsWith('ky-')) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
@@ -1831,7 +1853,7 @@ export function placeDirectoryRows(input: {
         singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('ks-') ||
-        row.directory.startsWith('nd-') ||
+        (row.directory.startsWith('nd-') && row.directory !== ND_CITY_WEBSITES.key) ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
         oregonCommittee(row.directory) ||
@@ -1845,7 +1867,7 @@ export function placeDirectoryRows(input: {
         row.directory === rockIsland.key ||
         isIllinoisTownship(row.directory) ||
         wiTownBook(row.directory) ||
-        row.directory.startsWith('ia-') ||
+        (row.directory.startsWith('ia-') && row.directory !== IA_LOCAL_WEBSITES.key) ||
         row.directory.startsWith('sc-masc-') ||
         row.directory === NJ_DCA ||
         isSiteKey(row.directory) ||
@@ -3641,7 +3663,22 @@ async function runRosters(
           inSouthDakotaManualPeriod(ctx.today) &&
           stored?.payload.outcomes[SD_MANUAL.key] === undefined) ||
         (state === 'TN' &&
-          [TN_COMPTROLLER, TN_SHERIFFS].some((s) => stored?.payload.outcomes[s.key] === undefined))
+          [TN_COMPTROLLER, TN_SHERIFFS].some(
+            (s) => stored?.payload.outcomes[s.key] === undefined,
+          )) ||
+        (() => {
+          const registered = DIRECTORY_READERS[state] ?? [];
+          const tracksRegistered =
+            deps.directories === LOCAL_ROSTERS.directories ||
+            registered.some(([key]) => stored?.payload.outcomes[key] !== undefined);
+          return (
+            tracksRegistered &&
+            registered.some(
+              ([key]) =>
+                !GATED_DIRECTORY_READERS.has(key) && stored?.payload.outcomes[key] === undefined,
+            )
+          );
+        })()
       );
     },
     async (stored) => {
@@ -4506,6 +4543,77 @@ type DirectoryReader = readonly [
   read: (ctx: RunContext, browser: LocalBrowser | null) => Promise<DirectoryRead>,
 ];
 
+/**
+ * Directory readers gated by an explicit period, review window, browser session, or owner save in
+ * the refresh predicate above. Every other entry in `DIRECTORY_READERS[state]` is always active
+ * and triggers an incremental read whenever its outcome is absent from stored state.
+ */
+const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
+  MO_MANUAL.key,
+  DC_ANC.key,
+  ...ctBooks.map((s) => s.key),
+  VT_JP,
+  ...vtBooks.map((s) => s.key),
+  ...wiTownBooks.map((s) => s.key),
+  WI_COUNTY_OFFICERS.key,
+  WI_CIRCUIT_CLERKS.key,
+  ...mnTownships.map((s) => s.key),
+  ...laSources.map((s) => s.key),
+  ...ksTownships.map((s) => s.key),
+  ...ndTownships.map((s) => s.key),
+  VA_SHERIFFS.key,
+  VA_CIRCUIT.key,
+  ...caCountySources.map((s) => s.key),
+  GA_TAX.key,
+  GA_SHERIFFS.key,
+  GA_CLERKS.key,
+  AR_CIRCUITS.key,
+  ...arCounties.map((s) => s.key),
+  ...okCounties.map((s) => s.key),
+  KY_COURTS.key,
+  ...kySources.map((s) => s.key),
+  SUSSEX_COMMITTEE.key,
+  NJ_DCA,
+  ...iowaDirectories.map((s) => s.key),
+  IL_CIRCUIT_CLERKS.key,
+  rockIsland.key,
+  ...illinoisTownships.map((s) => s.key),
+  SANGAMON_COMMITTEE.key,
+  KANE_COMMITTEE.key,
+  NYC_COUNCIL.key,
+  AK_COUNCILS.key,
+  IN_AIM.key,
+  OH_COURTS.key,
+  ...ohioCommitteeSources.map((s) => s.key),
+  ...idRegisters.map((s) => s.key),
+  TWIN_FALLS.key,
+  MULTNOMAH_PCP.key,
+  MARION_PCP.key,
+  LANE_PCP.key,
+  CO_COURTS.key,
+  WV_COURTS.key,
+  PA_PLEAS.key,
+  ALLEGHENY_COMMITTEE.key,
+  PHILADELPHIA_COMMITTEE.key,
+  PA_DCED_OFFICIALS.key,
+  SC_DIRECTORY.key,
+  SC_DNR.key,
+  SC_DEMOCRATIC_CHAIRS.key,
+  TX_DEMOCRATIC_CHAIRS.key,
+  ...txChairs.map((s) => s.key),
+  TX_COURTS,
+  TX_DISTRICT,
+  TX_STATUTORY,
+  ...waElectedSources.map((s) => s.key),
+  CLALLAM_PCOS.key,
+  CLARK_PCOS.key,
+  CLARK_DEMOCRATIC_PCOS.key,
+  MS_DIRECTORY.key,
+  SD_MANUAL.key,
+  TN_COMPTROLLER.key,
+  TN_SHERIFFS.key,
+]);
+
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   AK: [[AK_COUNCILS.key, readAkCouncils]],
@@ -4513,12 +4621,16 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
   ],
-  CO: [[CO_COURTS.key, readCoCourts]],
+  CO: [
+    [CO_COURTS.key, readCoCourts],
+    [CO_DOLA_WEBSITES.key, readCoDolaWebsites],
+  ],
   CT: [
     ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
     [CT_OPM_FORMS.key, readCtOpmForms],
   ],
   DC: [[DC_ANC.key, readAncDirectory]],
+  DE: [[DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)]],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
     [GA_CLERKS.key, readGaClerks],
@@ -4530,7 +4642,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
   ],
   IN: [[IN_AIM.key, readInAim]],
-  IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
+  IA: [
+    ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
+    [IA_LOCAL_WEBSITES.key, (ctx) => readIowaLocalWebsites(ctx)],
+  ],
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
@@ -4541,7 +4656,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MO: [[MO_MANUAL.key, readMissouriManual]],
   MS: [[MS_DIRECTORY.key, readMississippi]],
   KS: ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
-  ND: ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
+  ND: [
+    ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
+    [ND_CITY_WEBSITES.key, (ctx) => readNorthDakotaCityWebsites(ctx)],
+  ],
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -4551,6 +4669,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   NJ: [
     [NJ_DCA, readNjMayors],
     [SUSSEX_COMMITTEE.key, readSussex],
+    [NJ_GOV_WEBSITES.key, readNjWebsites],
   ],
   KY: [
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
@@ -4606,6 +4725,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SANGAMON_COMMITTEE.key, readSangamon],
     [KANE_COMMITTEE.key, readKane],
   ],
+  RI: [[RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)]],
   SC: [
     [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
     [SC_DIRECTORY.key, readScDirectory],
@@ -4627,6 +4747,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
     [VA_CIRCUIT.key, readVaCircuit],
     [VA_SHERIFFS.key, readVaSheriffs],
+    [VA_GOV_WEBSITES.key, readVaWebsites],
   ],
   VT: [
     ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),

@@ -1,27 +1,32 @@
-// Idaho's results contest map (08 section 8.4 rule 4): the contest names of the Secretary of State's
-// canvass workbooks and raw race files (`id-results`) placed on offices through the state's filing
-// contest map. Each rule rewrites one family of contest names into the office text the candidate
-// list adapter writes (`Office, District <n>, Seat <x>`), then the filing map places the row; a
-// primary's ` - <party>` suffix is dropped, the party being the tally's own. A name no rule rewrites
-// gets null.
+// Idaho results contest map: places federal, statewide, legislative, appellate and district court
+// judicial, county, party precinct committeeman, community college, highway district, school
+// board, municipal, and special-district contests from Secretary of State canvass workbooks and
+// raw race exports onto non-placeholder offices.
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { resolveOffice as resolveFilingOffice } from '../../../filings/adapters/id-sos/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
-import type { ParseContext } from '../../../filings/types.ts';
+import { filingParty } from '../../../filings/status-map.ts';
+import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
 
-/** One family of contest names: its test over the normalised name and the office text it becomes (null: not placed). */
+/** One family of contest names: its test over the normalised name and either a filing-map rewrite or direct resolver. */
 export type IdResultsContestRule = {
   readonly id: string;
   readonly test: RegExp;
   readonly officeText: (m: RegExpExecArray, county: string | null) => string | null;
+  readonly resolve?: (
+    m: RegExpExecArray,
+    row: AllowedFilingRow,
+    parse: ParseContext,
+  ) => string | null;
 };
 
-/** A primary's party after the office: ` - Republican`. */
-const PARTY = '(?: - [a-z ]+)?';
+/** Optional term-length or vacancy tail and optional primary party suffix. */
+const TERM_TAIL = String.raw`(?: ?- ?(?:\d+[- ]year(?: unexpired)? term|unexpired term|short term|to fill (?:a )?vacancy)| \((?:\d+[- ]year term|unexpired term)\))?`;
+const PARTY = String.raw`(?: ?- ?(?<party>[a-z ]+)| \((?<party2>republican|democratic|libertarian|constitution|rep|dem|lib|con)\))?`;
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}${PARTY}$`, 'u');
+  return new RegExp(`^${source}${TERM_TAIL}${PARTY}$`, 'u');
 }
 
 function group(m: RegExpExecArray, name: string): string {
@@ -39,18 +44,60 @@ export function countyOf(jurisdictionText: string | null): string | null {
   return text === '' ? null : text;
 }
 
+/** The one qualifying non-placeholder office's slug: alone, or the only one with an election on the row's date. */
+function pickOne(
+  offices: readonly ContestOffice[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const real = offices.filter((office) => !office.placeholder);
+  const [only] = real;
+  if (real.length === 1 && only !== undefined) return only.slug;
+  const dated = real.filter((office) =>
+    parse.elections.some(
+      (election) => election.officeSlug === office.slug && election.date === row.election_date,
+    ),
+  );
+  const [first] = dated;
+  return dated.length === 1 && first !== undefined ? first.slug : null;
+}
+
 const STATEWIDE =
   'governor|lieutenant governor|secretary of state|state controller|state treasurer|attorney general|superintendent of public instruction';
+
+const SPECIAL_DISTRICT_TYPES: Readonly<Record<string, string>> = {
+  'fire protection': 'fire-district-board',
+  'water and sewer': 'water-district-board',
+  'water & sewer': 'water-district-board',
+  'water sewer': 'water-district-board',
+  hospital: 'hospital-district-board',
+  'soil and water conservation': 'soil-water-conservation-board',
+  'soil & water conservation': 'soil-water-conservation-board',
+  cemetery: 'special-district-other',
+  'cemetery maintenance': 'special-district-other',
+  library: 'special-district-other',
+  recreation: 'special-district-other',
+  auditorium: 'special-district-other',
+};
+
+function stripCityName(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/^city of /u, '')
+    .replace(/(?: city)+$/u, '')
+    .trim();
+}
 
 export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'us-senate',
-    test: rx('(?:united states|us) senator'),
+    test: rx(String.raw`(?:united states|u\.? ?s\.?) (?:senator|senate)`),
     officeText: () => 'United States Senator',
   },
   {
     id: 'us-house',
-    test: rx(String.raw`(?:united states|us) representative,? district (?<number>\d{1,2})`),
+    test: rx(
+      String.raw`(?:(?:united states|u\.? ?s\.?) representative|representative in congress),? (?:congressional )?dist(?:rict|\.)? 0*(?<number>\d{1,2})`,
+    ),
     officeText: (m) => `United States Representative, ${district(m)}`,
   },
   {
@@ -59,38 +106,55 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
     officeText: (m) => group(m, 'office'),
   },
   {
-    // `LEGISLATIVE DIST 4 ST SEN` (canvass) or `State Senator District 4` (raw races).
+    // `LEGISLATIVE DIST 4 ST SEN`, `LD 4 State Senator`, or `State Senator District 4`.
     id: 'state-senate',
     test: rx(
-      String.raw`(?:legislative dist (?<number>\d{1,2}) st sen|state senator,? district (?<n2>\d{1,2}))`,
+      String.raw`(?:(?:legislative dist(?:rict|\.)?|ld) 0*(?<number>\d{1,2}) (?:st(?:ate)? )?sen(?:ator)?|state senat(?:or|e),? dist(?:rict|\.)? 0*(?<n2>\d{1,2}))`,
     ),
     officeText: (m) =>
       `State Senator, District ${String(Number(group(m, 'number') || group(m, 'n2')))}`,
   },
   {
-    // `LEGISLATIVE DIST 4 ST REP A` (canvass) or `State Representative District 4 Seat A` (raw races).
+    // `LEGISLATIVE DIST 4 ST REP A` or `State Representative District 4 Seat A` / `Position A`.
     id: 'state-house',
     test: rx(
-      String.raw`(?:legislative dist (?<number>\d{1,2}) st rep (?<seat>[ab])|state representative,? district (?<n2>\d{1,2}),? seat (?<s2>[ab]))`,
+      String.raw`(?:(?:legislative dist(?:rict|\.)?|ld) 0*(?<number>\d{1,2}) (?:st(?:ate)? )?rep(?:resentative)?(?: (?:seat|pos(?:ition)?))? (?<seat>[ab])|state rep(?:resentative)?,? dist(?:rict|\.)? 0*(?<n2>\d{1,2}),? (?:seat|pos(?:ition)?) (?<s2>[ab]))`,
     ),
     officeText: (m) =>
       `State Representative, District ${String(Number(group(m, 'number') || group(m, 'n2')))}, Seat ${(group(m, 'seat') || group(m, 's2')).toUpperCase()}`,
   },
   {
     id: 'supreme-court',
-    test: new RegExp(String.raw`^justice of the supreme court(?: - to succeed: .+)?$`, 'u'),
+    test: new RegExp(
+      String.raw`^(?:justice of the (?:idaho )?supreme court|(?:idaho )?supreme court justice)(?: - to succeed:? .+)?$`,
+      'u',
+    ),
     officeText: () => 'Supreme Court Justice',
   },
   {
     id: 'court-of-appeals',
-    test: new RegExp(String.raw`^judge of the court of appeals(?: - to succeed: .+)?$`, 'u'),
+    test: new RegExp(
+      String.raw`^(?:judge of the (?:idaho )?court of appeals|(?:idaho )?(?:court of appeals|appellate court) (?:judge|justice))(?: - to succeed:? .+)?$`,
+      'u',
+    ),
     officeText: () => 'Appellate Court Justice',
+  },
+  {
+    id: 'district-judge',
+    test: new RegExp(
+      String.raw`^(?:(?:(?:district judge|judge of the district court)(?:,? | - )?(?:dist(?:rict|\.)? 0*(?<n1>[1-7])|0*(?<n2>[1-7])(?:st|nd|rd|th) (?:judicial )?district))|0*(?<n3>[1-7])(?:st|nd|rd|th) (?:judicial )?district judge|district 0*(?<n4>[1-7]) judge)(?:(?:,? | - )(?:seat .+|to succeed:? .+))?$`,
+      'u',
+    ),
+    officeText: (m) => {
+      const n = group(m, 'n1') || group(m, 'n2') || group(m, 'n3') || group(m, 'n4');
+      return n === '' ? null : `District Judge, District ${String(Number(n))}`;
+    },
   },
   {
     // A county office of the raw files: the county is the row's own (`Ada County`).
     id: 'county-office',
     test: rx(
-      String.raw`county (?<office>commissioner|assessor|coroner|sheriff|treasurer|prosecuting attorney)(?: district (?<number>\d{1,2}))?`,
+      String.raw`(?:county )?(?<office>commissioner|assessor|coroner|sheriff|treasurer|prosecuting attorney)(?:(?:,? | - )?dist(?:rict|\.)? 0*(?<number>\d{1,2}))?`,
     ),
     officeText: (m, county) => {
       if (county === null) return null;
@@ -100,8 +164,162 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   },
   {
     id: 'county-clerk',
-    test: rx('(?:clerk of the district court|county clerk)'),
+    test: rx('(?:(?:county )?clerk of (?:the )?district court|county clerk)'),
     officeText: (_m, county) => (county === null ? null : `County Clerk, ${county}`),
+  },
+  {
+    id: 'precinct-committee',
+    test: rx(
+      String.raw`(?:(?<p1>.+?) precinct committeem[ae]n|precinct (?<p2>.+?) committeem[ae]n|precinct committeem[ae]n(?:,? | - )(?:precinct )?(?<p3>.+?))`,
+    ),
+    officeText: () => null,
+    resolve: (m, row, parse) => {
+      const county = countyOf(row.jurisdiction_text);
+      const rawPrecinct = (group(m, 'p1') || group(m, 'p2') || group(m, 'p3'))
+        .replace(/^precinct\s+/iu, '')
+        .trim();
+      const rawParty = group(m, 'party') || group(m, 'party2');
+      const party = row.party ?? (rawParty !== '' ? filingParty(rawParty) : null);
+      if (county === null || rawPrecinct === '' || party === null) return null;
+      return resolveFilingOffice(
+        {
+          ...row,
+          office_text: `Precinct Committeemen, ${county} - ${rawPrecinct}`,
+          district_text: `${county} - ${rawPrecinct}`,
+          party,
+        },
+        parse,
+        'primary',
+      );
+    },
+  },
+  {
+    id: 'community-college',
+    test: rx(
+      String.raw`(?:(?<d1>(?:college of [a-z ]+|[a-z ]+? college)) (?:board of )?trustees?|community college(?: trustee)?,? (?<d2>.+?))(?:(?:,? | - )(?:zone|seat|district) 0*\d{1,2})?`,
+    ),
+    officeText: (m) => {
+      const dist = (group(m, 'd1') || group(m, 'd2')).trim();
+      return dist === '' ? null : `Community College, ${dist}`;
+    },
+  },
+  {
+    id: 'highway-district',
+    test: rx(
+      String.raw`(?:(?<d1>.+? highway district) (?:board of )?commissioners?|highway district commissioner(?: \(county wide\))?,? (?<d2>.+?))(?:(?:,? | - )(?:subdistrict|zone|seat|district) 0*\d{1,2})?`,
+    ),
+    officeText: (m) => {
+      const dist = (group(m, 'd1') || group(m, 'd2')).trim();
+      return dist === '' ? null : `Highway District Commissioner, ${dist}`;
+    },
+  },
+  {
+    id: 'municipal-mayor',
+    test: rx(String.raw`(?:(?:city of )?(?<c1>.+?) mayor|mayor(?:,? (?:city of )?(?<c2>.+?))?)`),
+    officeText: () => null,
+    resolve: (m, row, parse) => {
+      const wanted = stripCityName(
+        group(m, 'c1') || group(m, 'c2') || (row.jurisdiction_text ?? ''),
+      );
+      if (wanted === '') return null;
+      const units = parse.jurisdictions.filter(
+        (unit) => unit.kind === 'city' && stripCityName(unit.name) === wanted,
+      );
+      const [unit] = units;
+      if (units.length !== 1 || unit === undefined) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === unit.key &&
+            office.officeTypeId === 'mayor',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'boise-city-council',
+    test: rx(
+      String.raw`(?:city of )?boise(?: city)? (?:city )?council(?: member)?(?:,? | - )(?:seat|dist(?:rict|\.)?) 0*(?<number>[1-6])`,
+    ),
+    officeText: () => null,
+    resolve: (m, row, parse) => {
+      const expected = `boise city city council, district ${String(Number(group(m, 'number')))}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'city-council' &&
+            normaliseOfficeText(office.title) === expected,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'school-board',
+    test: rx(
+      String.raw`(?<district>.+? (?:school district|schools?)(?: (?:#|no\.?\s*)?\d+)?) (?:board of )?trustees?(?:,? | - )(?:trustee )?zone 0*(?<zone>[1-5])`,
+    ),
+    officeText: () => null,
+    resolve: (m, row, parse) => {
+      const strip = (value: string) =>
+        normaliseOfficeText(value)
+          .replace(
+            /\s+(?:joint |independent |elementary )?(?:school district|schools?)(?:\s+(?:no\.?\s*)?#?\d+)?$/u,
+            '',
+          )
+          .trim();
+      const wanted = strip(group(m, 'district'));
+      if (wanted === '') return null;
+      const units = parse.jurisdictions.filter(
+        (unit) => unit.kind === 'school_district' && strip(unit.name) === wanted,
+      );
+      const [unit] = units;
+      if (units.length !== 1 || unit === undefined) return null;
+      const suffix = `, zone ${String(Number(group(m, 'zone')))}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === unit.key &&
+            office.officeTypeId === 'school-board' &&
+            normaliseOfficeText(office.title).endsWith(suffix),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'special-district',
+    test: rx(
+      String.raw`(?<district>.+? (?<kind>fire protection|water (?:and|&) sewer|water sewer|hospital|soil (?:and|&) water conservation|cemetery(?: maintenance)?|library|recreation|auditorium) district) (?:board of )?(?:commissioners?|directors?|trustees?|supervisors?)(?:(?:,? | - )(?:subdistrict|zone|seat|district) 0*\d{1,2})?`,
+    ),
+    officeText: () => null,
+    resolve: (m, row, parse) => {
+      const officeTypeId = SPECIAL_DISTRICT_TYPES[group(m, 'kind')];
+      if (officeTypeId === undefined) return null;
+      const wanted = normaliseOfficeText(group(m, 'district'));
+      const units = parse.jurisdictions.filter(
+        (unit) => unit.kind === 'special_district' && normaliseOfficeText(unit.name) === wanted,
+      );
+      const [unit] = units;
+      if (units.length !== 1 || unit === undefined) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === unit.key &&
+            office.officeTypeId === officeTypeId,
+        ),
+        row,
+        parse,
+      );
+    },
   },
 ];
 
@@ -117,10 +335,13 @@ export function idResultsRuleOf(
   return null;
 }
 
-/** The office slug of a results contest row; null when no rule rewrites its name or the filing map places none. */
+/** The office slug of a results contest row; null when no rule places a non-placeholder office. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   const found = idResultsRuleOf(row.office_text);
   if (found === null) return null;
+  if (found.rule.resolve !== undefined) {
+    return found.rule.resolve(found.match, row, parse);
+  }
   const officeText = found.rule.officeText(found.match, countyOf(row.jurisdiction_text));
   if (officeText === null) return null;
   const placed = resolveFilingOffice(

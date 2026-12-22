@@ -21,19 +21,20 @@
 // to the run's purpose lookup; a payee's name and ZIP code go only to the run's payee test, which
 // keeps an organisation's name (by the payee's entity code as filed) and counts an individual only
 // by a hash (A1b). Form 460 line 6, payments made (Schedule E line 4), is the second source.
-import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
-import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import { joinNameColumns } from '../../filings/name-parts.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
-import type { StreamResult } from '../../lib/fetch/types.ts';
+import type { StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
+import { readStageMeta } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { readZipSequential } from '../../lib/zip-stream.ts';
 import type { ZipEntryAction } from '../../lib/zip-stream.ts';
 import { AmountFormatError, parseCents } from '../../money/amounts.ts';
 import type { CategoryResult, ContributorHash } from '../../money/categories/classify.ts';
+import { cycleOfDate } from '../../money/period.ts';
 import {
   CategoryCentsTally,
   IndividualSums,
@@ -109,15 +110,21 @@ export const CA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
 export function caListedOffice(code: string): boolean {
   return Object.hasOwn(CA_CHAMBER_OFFICES, code) || Object.hasOwn(CA_STATEWIDE_OFFICES, code);
 }
-/** The receipts schedule read: Form 460 Schedule A, monetary contributions received. */
+/** The monetary receipts schedule: Form 460 Schedule A, monetary contributions received. */
 export const CA_RECEIPT_SCHEDULE = 'A';
-/** The summary line of the second source: Form 460 line 1, monetary contributions (Schedule A line 3). */
+/** The contribution schedules read: Form 460 Schedule A (monetary) and Schedule C (nonmonetary / in-kind). */
+export const CA_RECEIPT_SCHEDULES: readonly string[] = ['A', 'C'];
+/** The summary line of monetary contributions: Form 460 line 1 (Schedule A line 3). */
 export const CA_SUMMARY_CONTRIBUTIONS = { form: 'F460', line: '1' } as const;
-/** The summary line of the contributions not itemised: Schedule A line 2 (line 1 less it is the itemised sum). */
+/** The summary line of nonmonetary (in-kind) contributions: Form 460 line 4 (Schedule C line 3). */
+export const CA_SUMMARY_IN_KIND = { form: 'F460', line: '4' } as const;
+/** The summary line of monetary contributions not itemised: Schedule A line 2. */
 export const CA_SUMMARY_UNITEMISED: { readonly form: string; readonly line: string } | null = {
   form: 'A',
   line: '2',
 };
+/** The summary line of nonmonetary contributions not itemised: Schedule C line 2. */
+export const CA_SUMMARY_IN_KIND_UNITEMISED = { form: 'C', line: '2' } as const;
 
 export const CA_COVER_COLUMNS = [
   'FILING_ID',
@@ -134,6 +141,7 @@ export const CA_COVER_COLUMNS = [
   'DIST_NO',
   'FROM_DATE',
   'THRU_DATE',
+  'ELECT_DATE',
 ] as const;
 export const CA_RECEIPT_COLUMNS = [
   'FILING_ID',
@@ -410,6 +418,12 @@ function centsOf(text: string): number | null {
   }
 }
 
+/** True when `YYYY-MM-DD` names a real calendar day (rejects impossible dates such as 2/30). */
+function realDate(iso: string): boolean {
+  const at = new Date(`${iso}T00:00:00.000Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === iso;
+}
+
 /** The export's `M/D/YYYY h:mm:ss AM` as `YYYY-MM-DD`; null for an empty field or one that is not a real date. */
 export function parseCaDate(text: string): string | null {
   const match = SOURCE_DATE.exec(text.trim());
@@ -417,7 +431,7 @@ export function parseCaDate(text: string): string | null {
     return null;
   }
   const iso = `${match[3] ?? ''}-${(match[1] ?? '').padStart(2, '0')}-${(match[2] ?? '').padStart(2, '0')}`;
-  return IsoDateSchema.safeParse(iso).success ? iso : null;
+  return IsoDateSchema.safeParse(iso).success && realDate(iso) ? iso : null;
 }
 
 /** A table's column positions; the first named column the header lacks, or null. */
@@ -459,6 +473,7 @@ export type CaCover = {
   readonly candidateName: string;
   readonly from: string | null;
   readonly thru: string | null;
+  readonly electDate: string | null;
 };
 
 /** A Form 460 filing at its latest amendment: its listed cover, or null when that amendment is not one. */
@@ -521,6 +536,7 @@ export function parseCaCover(record: readonly string[], cols: Columns): CoverOut
       candidateName: name,
       from: parseCaDate(cell(record, cols.at('FROM_DATE'))),
       thru: parseCaDate(cell(record, cols.at('THRU_DATE'))),
+      electDate: parseCaDate(cell(record, cols.at('ELECT_DATE'))),
     },
   };
 }
@@ -618,12 +634,24 @@ export function caFilersOf(filings: ReadonlyMap<string, Amended>): {
         most = count;
       }
     }
+    let newestElect: CaCover | undefined;
+    for (const cover of covers) {
+      if (
+        cover.electDate !== null &&
+        (newestElect === undefined || newerCover(cover, newestElect))
+      ) {
+        newestElect = cover;
+      }
+    }
     filers.push({
       filerId,
       officeText: newest.officeText,
       district: newest.district,
       candidateName: name,
-      electionYear: null,
+      electionYear:
+        newestElect?.electDate !== undefined && newestElect.electDate !== null
+          ? cycleOfDate(newestElect.electDate)
+          : null,
     });
   }
   filers.sort((a, b) => idOrder(a.filerId, b.filerId));
@@ -660,10 +688,10 @@ export type CaRowOutcome =
   | { kind: 'invalid' }
   | { kind: 'skip' };
 
-/** True for a Schedule A row that is not a memo entry and files the transfer type. */
+/** True for a Schedule A or C row that is not a memo entry and files the transfer type. */
 function isTransfer(record: readonly string[], cols: Columns): boolean {
   return (
-    cell(record, cols.at('FORM_TYPE')).toUpperCase() === CA_RECEIPT_SCHEDULE &&
+    CA_RECEIPT_SCHEDULES.includes(cell(record, cols.at('FORM_TYPE')).toUpperCase()) &&
     cell(record, cols.at('MEMO_CODE')) === '' &&
     cell(record, cols.at('TRAN_TYPE')).toUpperCase() === CA_TRANSFER_TYPE
   );
@@ -673,6 +701,8 @@ function isTransfer(record: readonly string[], cols: Columns): boolean {
 export type CaTransfer = {
   readonly filingId: string;
   readonly amend: number;
+  /** The transfer's parsed date, or null when unreadable. */
+  readonly date: string | null;
   /** True when the row is dated in the window, so the window's read dropped it. */
   readonly inWindow: boolean;
 };
@@ -696,14 +726,16 @@ export function caTransferOf(
   return {
     filingId,
     amend: Number.parseInt(amendText, 10),
+    date,
     inWindow: date !== null && date >= window.from && date <= window.to,
   };
 }
 
 /**
  * The organisation's name a non-individual row files in its last-name column, or null when that
- * column holds an address, a phone number or an email (`looksPersonal`) or the row also fills the
- * first-name column, which only a person's name does: such a name is never yielded or classified.
+ * column holds an address, a phone number, an email (`looksPersonal`), a person-shaped comma name
+ * (`looksLikePersonName`), or the row also fills the first-name column: such a name is never
+ * yielded or classified.
  */
 function organisationNameOf(
   record: readonly string[],
@@ -713,10 +745,205 @@ function organisationNameOf(
   if (filed === null) {
     return { name: null, withheld: false };
   }
-  if (looksPersonal(filed) || optional(record, cols.at(CA_COUNT_COLUMNS.first)) !== null) {
+  if (
+    looksPersonal(filed) ||
+    looksLikePersonName(filed) ||
+    optional(record, cols.at(CA_COUNT_COLUMNS.first)) !== null
+  ) {
     return { name: null, withheld: true };
   }
   return { name: filed, withheld: false };
+}
+
+/** A parsed receipt row held in memory until the filing's latest amendment is known, before classification. */
+type ParsedReceipt =
+  | {
+      kind: 'named';
+      filingId: string;
+      amend: number;
+      date: string;
+      amountCents: number;
+      contributorClass: string;
+      organisationName: string | null;
+      nameWithheld: boolean;
+    }
+  | {
+      kind: 'individual';
+      filingId: string;
+      amend: number;
+      date: string;
+      amountCents: number;
+      contributorClass: string;
+      classified: boolean;
+      first: string | null;
+      last: string | null;
+      zip: string | null;
+      employer: string | null;
+      occupation: string | null;
+      counted: boolean;
+    }
+  | { kind: 'drop'; filingId: string; amend: number; date: string | null; reason: string }
+  | { kind: 'invalid'; filingId: string }
+  | { kind: 'skip' };
+
+/** Parses a receipts row structurally without invoking the contributor classifier. */
+function parseReceiptRaw(
+  record: readonly string[],
+  cols: Columns,
+  readable: CaReadable,
+  filings: ReadonlyMap<string, CaFiling> | null,
+): ParsedReceipt {
+  const filingId = cell(record, cols.at('FILING_ID'));
+  if (!FILING_ID.test(filingId)) {
+    return { kind: 'skip' };
+  }
+  if (filings !== null && !filings.has(filingId)) {
+    return { kind: 'skip' };
+  }
+  const amendText = cell(record, cols.at('AMEND_ID'));
+  if (!AMEND_ID.test(amendText)) {
+    return { kind: 'invalid', filingId };
+  }
+  const amend = Number.parseInt(amendText, 10);
+  const date = parseCaDate(cell(record, cols.at('RCPT_DATE')));
+  if (date === null) {
+    return { kind: 'drop', filingId, amend, date: null, reason: 'row_invalid' };
+  }
+  const form = cell(record, cols.at('FORM_TYPE')).toUpperCase();
+  if (!CA_RECEIPT_SCHEDULES.includes(form)) {
+    return { kind: 'drop', filingId, amend, date, reason: 'schedule_other' };
+  }
+  if (cell(record, cols.at('MEMO_CODE')) !== '') {
+    return { kind: 'drop', filingId, amend, date, reason: 'memo' };
+  }
+  if (cell(record, cols.at('TRAN_TYPE')).toUpperCase() === CA_TRANSFER_TYPE) {
+    return { kind: 'drop', filingId, amend, date, reason: 'transfer' };
+  }
+  const amountCents = centsOf(cell(record, cols.at('AMOUNT')));
+  if (amountCents === null) {
+    return { kind: 'drop', filingId, amend, date, reason: 'row_invalid' };
+  }
+  const contributorClass = cell(record, cols.at('ENTITY_CD'));
+  const category = Object.hasOwn(CLASSES, contributorClass) ? CLASSES[contributorClass] : undefined;
+  if (category === 'unclassified') {
+    return {
+      kind: 'individual',
+      filingId,
+      amend,
+      date,
+      amountCents,
+      contributorClass,
+      classified: false,
+      first: null,
+      last: null,
+      zip: null,
+      employer: null,
+      occupation: null,
+      counted: false,
+    };
+  }
+  if (category === 'individual') {
+    return {
+      kind: 'individual',
+      filingId,
+      amend,
+      date,
+      amountCents,
+      contributorClass,
+      classified: true,
+      first: readable.count ? optional(record, cols.at(CA_COUNT_COLUMNS.first)) : null,
+      last: readable.count ? optional(record, cols.at(CA_COUNT_COLUMNS.last)) : null,
+      zip: readable.count ? optional(record, cols.at(CA_COUNT_COLUMNS.zip)) : null,
+      employer: readable.employer ? optional(record, cols.at(CA_TEXT_COLUMNS.employer)) : null,
+      occupation: readable.occupation
+        ? optional(record, cols.at(CA_TEXT_COLUMNS.occupation))
+        : null,
+      counted: readable.count,
+    };
+  }
+  let organisationName: string | null = null;
+  let nameWithheld = false;
+  if (category === 'organisation' || category === 'party_caucus') {
+    const filed = organisationNameOf(record, cols);
+    organisationName = filed.name;
+    nameWithheld = filed.withheld;
+  }
+  return {
+    kind: 'named',
+    filingId,
+    amend,
+    date,
+    amountCents,
+    contributorClass,
+    organisationName,
+    nameWithheld,
+  };
+}
+
+/** Classifies a surviving receipt row after the amendment and window rules have been applied. */
+function classifyReceipt(
+  parsed: Extract<ParsedReceipt, { kind: 'named' | 'individual' }>,
+  filerId: string,
+  classifier: StateClassifier,
+): Extract<CaRowOutcome, { kind: 'named' | 'individual' }> {
+  if (parsed.kind === 'individual') {
+    if (!parsed.classified) {
+      return {
+        kind: 'individual',
+        filingId: parsed.filingId,
+        amend: parsed.amend,
+        filerId,
+        date: parsed.date,
+        amountCents: parsed.amountCents,
+        contributorClass: parsed.contributorClass,
+        category: NO_CATEGORY,
+        classified: false,
+        contributor: null,
+        counted: false,
+      };
+    }
+    let contributor: ContributorHash | null = null;
+    if (parsed.counted) {
+      const name = [parsed.first, parsed.last]
+        .filter((part): part is string => part !== null)
+        .join(' ');
+      contributor = name === '' ? null : classifier.hash(name, parsed.zip);
+    }
+    const result = classifier.classify(
+      { kind: 'individual', employer: parsed.employer, occupation: parsed.occupation },
+      contributor,
+      parsed.amountCents,
+    );
+    return {
+      kind: 'individual',
+      filingId: parsed.filingId,
+      amend: parsed.amend,
+      filerId,
+      date: parsed.date,
+      amountCents: parsed.amountCents,
+      contributorClass: parsed.contributorClass,
+      category: result,
+      classified: true,
+      contributor,
+      counted: parsed.counted,
+    };
+  }
+  return {
+    kind: 'named',
+    filingId: parsed.filingId,
+    amend: parsed.amend,
+    nameWithheld: parsed.nameWithheld,
+    row: {
+      filerId,
+      reportId: parsed.filingId,
+      date: parsed.date,
+      amountCents: parsed.amountCents,
+      contributorClass: parsed.contributorClass,
+      organisationName: parsed.organisationName,
+      industryKey: organisationProposal(classifier, parsed.organisationName, parsed.amountCents),
+      contributorsCapped: null,
+    },
+  };
 }
 
 /**
@@ -736,131 +963,44 @@ export function parseCaReceipt(
   filings: ReadonlyMap<string, CaFiling>,
   reader: CaReader = { classifier: unclassifiedStateClassifier(), readable: NOTHING_READABLE },
 ): CaRowOutcome {
-  const filingId = cell(record, cols.at('FILING_ID'));
-  const filing = filings.get(filingId);
+  const parsed = parseReceiptRaw(record, cols, reader.readable, filings);
+  if (parsed.kind === 'skip') {
+    return { kind: 'skip' };
+  }
+  if (parsed.kind === 'invalid') {
+    return { kind: 'invalid' };
+  }
+  if (parsed.kind === 'drop') {
+    if (parsed.date !== null && (parsed.date < window.from || parsed.date > window.to)) {
+      return { kind: 'skip' };
+    }
+    return { kind: 'drop', filingId: parsed.filingId, amend: parsed.amend, reason: parsed.reason };
+  }
+  if (parsed.date < window.from || parsed.date > window.to) {
+    return { kind: 'skip' };
+  }
+  const filing = filings.get(parsed.filingId);
   if (filing === undefined) {
     return { kind: 'skip' };
   }
-  const amendText = cell(record, cols.at('AMEND_ID'));
-  if (!AMEND_ID.test(amendText)) {
-    return { kind: 'invalid' };
-  }
-  const amend = Number.parseInt(amendText, 10);
-  const date = parseCaDate(cell(record, cols.at('RCPT_DATE')));
-  if (date === null) {
-    return { kind: 'drop', filingId, amend, reason: 'row_invalid' };
-  }
-  if (date < window.from || date > window.to) {
-    return { kind: 'skip' };
-  }
-  if (cell(record, cols.at('FORM_TYPE')).toUpperCase() !== CA_RECEIPT_SCHEDULE) {
-    return { kind: 'drop', filingId, amend, reason: 'schedule_other' };
-  }
-  if (cell(record, cols.at('MEMO_CODE')) !== '') {
-    return { kind: 'drop', filingId, amend, reason: 'memo' };
-  }
-  if (isTransfer(record, cols)) {
-    return { kind: 'drop', filingId, amend, reason: 'transfer' };
-  }
-  const amountCents = centsOf(cell(record, cols.at('AMOUNT')));
-  if (amountCents === null) {
-    return { kind: 'drop', filingId, amend, reason: 'row_invalid' };
-  }
-  const contributorClass = cell(record, cols.at('ENTITY_CD'));
-  const category = Object.hasOwn(CLASSES, contributorClass) ? CLASSES[contributorClass] : undefined;
-  if (category === 'unclassified') {
-    return {
-      kind: 'individual',
-      filingId,
-      amend,
-      filerId: filing.filerId,
-      date,
-      amountCents,
-      contributorClass,
-      category: NO_CATEGORY,
-      classified: false,
-      contributor: null,
-      counted: false,
-    };
-  }
-  if (category === 'individual') {
-    const { classifier, readable } = reader;
-    let contributor: ContributorHash | null = null;
-    if (readable.count) {
-      const name = [
-        optional(record, cols.at(CA_COUNT_COLUMNS.first)),
-        optional(record, cols.at(CA_COUNT_COLUMNS.last)),
-      ]
-        .filter((part): part is string => part !== null)
-        .join(' ');
-      contributor =
-        name === '' ? null : classifier.hash(name, optional(record, cols.at(CA_COUNT_COLUMNS.zip)));
-    }
-    const result = classifier.classify(
-      {
-        kind: 'individual',
-        employer: readable.employer ? optional(record, cols.at(CA_TEXT_COLUMNS.employer)) : null,
-        occupation: readable.occupation
-          ? optional(record, cols.at(CA_TEXT_COLUMNS.occupation))
-          : null,
-      },
-      contributor,
-      amountCents,
-    );
-    return {
-      kind: 'individual',
-      filingId,
-      amend,
-      filerId: filing.filerId,
-      date,
-      amountCents,
-      contributorClass,
-      category: result,
-      classified: true,
-      contributor,
-      counted: readable.count,
-    };
-  }
-  let organisationName: string | null = null;
-  let nameWithheld = false;
-  if (category === 'organisation' || category === 'party_caucus') {
-    const filed = organisationNameOf(record, cols);
-    organisationName = filed.name;
-    nameWithheld = filed.withheld;
-  }
-  return {
-    kind: 'named',
-    filingId,
-    amend,
-    nameWithheld,
-    row: {
-      filerId: filing.filerId,
-      reportId: filingId,
-      date,
-      amountCents,
-      contributorClass,
-      organisationName,
-      industryKey: organisationProposal(reader.classifier, organisationName, amountCents),
-      contributorsCapped: null,
-    },
-  };
+  return classifyReceipt(parsed, filing.filerId, reader.classifier);
 }
 
 /** One summary line of a wanted filing, or null for a line the adapter does not read. */
 export type CaSummaryLine = {
   readonly filingId: string;
   readonly amend: number;
-  readonly kind: 'contributions' | 'unitemised';
+  readonly kind: 'contributions' | 'in_kind' | 'unitemised' | 'in_kind_unitemised';
   readonly cents: number | null;
 };
 
 export function parseCaSummary(
   record: readonly string[],
   cols: Columns,
-  filings: ReadonlyMap<string, CaFiling>,
+  filings: ReadonlyMap<string, CaFiling> | null,
 ): CaSummaryLine | null {
   const filingId = cell(record, cols.at('FILING_ID'));
-  if (!filings.has(filingId)) {
+  if (!FILING_ID.test(filingId) || (filings !== null && !filings.has(filingId))) {
     return null;
   }
   const form = cell(record, cols.at('FORM_TYPE')).toUpperCase();
@@ -868,12 +1008,19 @@ export function parseCaSummary(
   let kind: CaSummaryLine['kind'];
   if (form === CA_SUMMARY_CONTRIBUTIONS.form && line === CA_SUMMARY_CONTRIBUTIONS.line) {
     kind = 'contributions';
+  } else if (form === CA_SUMMARY_IN_KIND.form && line === CA_SUMMARY_IN_KIND.line) {
+    kind = 'in_kind';
   } else if (
     CA_SUMMARY_UNITEMISED !== null &&
     form === CA_SUMMARY_UNITEMISED.form &&
     line === CA_SUMMARY_UNITEMISED.line
   ) {
     kind = 'unitemised';
+  } else if (
+    form === CA_SUMMARY_IN_KIND_UNITEMISED.form &&
+    line === CA_SUMMARY_IN_KIND_UNITEMISED.line
+  ) {
+    kind = 'in_kind_unitemised';
   } else {
     return null;
   }
@@ -893,7 +1040,7 @@ export function parseCaSummary(
 export type CaSummariesWithheld = Readonly<Record<string, number>>;
 
 /**
- * The filers whose summaries a window withholds (D-944): a filer with a transfer in on a filing at
+ * The filers whose summaries a window withholds: a filer with a transfer in on a filing at
  * its latest amendment, the transfer dated in the window or its filing's period ending in it.
  * Form 460 line 1 counts the transfer and the rows do not, so the two would not count the same
  * money.
@@ -920,10 +1067,10 @@ function transferFilers(
 
 /**
  * The window's report summaries: per filing of the index whose period ends in the window, at the
- * filing's latest amendment (the greatest of the cover's and every line's), the contributions
- * line and, when the filing states one, its unitemised line. A filing with no readable
- * contributions line at that amendment yields nothing. A filer with a transfer in that the rows
- * dropped (`transferFilers`) yields none, counted under `transfer`. Ascending report id.
+ * filing's latest amendment (the greatest of the cover's and every line's), monetary plus in-kind
+ * contributions (Form 460 lines 1 and 4) and unitemised lines (Schedules A and C line 2). A filer
+ * is withheld as a whole when any of its filings in the window has a transfer in, a missing or
+ * invalid FROM_DATE, an unreadable summary figure, or an unreadable receipt row. Ascending report id.
  */
 export function caSummariesOf(
   lines: readonly CaSummaryLine[],
@@ -931,22 +1078,72 @@ export function caSummariesOf(
   window: StateWindow,
   latest: (filingId: string) => number,
   transfers: readonly CaTransfer[] = [],
+  invalidFilers: ReadonlySet<string> = new Set(),
 ): { rows: StateSummaryRow[]; withheld: CaSummariesWithheld } {
-  const at = new Map<string, { contributions: number | null; unitemised: number | null }>();
+  const at = new Map<
+    string,
+    {
+      contributions: number | null;
+      inKind: number | null;
+      unitemised: number | null;
+      inKindUnitemised: number | null;
+    }
+  >();
+  const unreadableSummaryFilers = new Set<string>();
   for (const line of lines) {
-    if (line.amend !== latest(line.filingId) || line.cents === null) {
+    if (line.amend !== latest(line.filingId)) {
       continue;
     }
-    const entry = at.get(line.filingId) ?? { contributions: null, unitemised: null };
+    const filing = filings.get(line.filingId);
+    if (line.cents === null) {
+      if (
+        filing !== undefined &&
+        filing.thru !== null &&
+        filing.thru >= window.from &&
+        filing.thru <= window.to
+      ) {
+        unreadableSummaryFilers.add(filing.filerId);
+      }
+      continue;
+    }
+    const entry = at.get(line.filingId) ?? {
+      contributions: null,
+      inKind: null,
+      unitemised: null,
+      inKindUnitemised: null,
+    };
     if (line.kind === 'contributions') {
       entry.contributions = line.cents;
-    } else {
+    } else if (line.kind === 'in_kind') {
+      entry.inKind = line.cents;
+    } else if (line.kind === 'unitemised') {
       entry.unitemised = line.cents;
+    } else {
+      entry.inKindUnitemised = line.cents;
     }
     at.set(line.filingId, entry);
   }
   const wanted = new Set(window.filerIds);
-  const withheldFilers = transferFilers(transfers, filings, window, latest);
+  const byTransfer = transferFilers(transfers, filings, window, latest);
+  const missingFrom = new Set<string>();
+  for (const filing of filings.values()) {
+    if (
+      wanted.has(filing.filerId) &&
+      filing.thru !== null &&
+      filing.thru >= window.from &&
+      filing.thru <= window.to &&
+      (filing.from === null || filing.from > filing.thru)
+    ) {
+      missingFrom.add(filing.filerId);
+    }
+  }
+  const withheldReason = new Map<string, string>();
+  for (const filerId of wanted) {
+    if (byTransfer.has(filerId)) withheldReason.set(filerId, 'transfer');
+    else if (missingFrom.has(filerId)) withheldReason.set(filerId, 'missing_from_date');
+    else if (invalidFilers.has(filerId)) withheldReason.set(filerId, 'row_invalid');
+    else if (unreadableSummaryFilers.has(filerId)) withheldReason.set(filerId, 'unreadable');
+  }
   const rows: StateSummaryRow[] = [];
   for (const [filingId, entry] of [...at].sort(([a], [b]) => idOrder(a, b))) {
     const filing = filings.get(filingId);
@@ -954,7 +1151,7 @@ export function caSummariesOf(
       filing === undefined ||
       entry.contributions === null ||
       !wanted.has(filing.filerId) ||
-      withheldFilers.has(filing.filerId) ||
+      withheldReason.has(filing.filerId) ||
       filing.from === null ||
       filing.thru === null ||
       filing.thru < window.from ||
@@ -963,17 +1160,24 @@ export function caSummariesOf(
     ) {
       continue;
     }
+    const unitemisedCents =
+      entry.unitemised === null && entry.inKindUnitemised === null
+        ? null
+        : (entry.unitemised ?? 0) + (entry.inKindUnitemised ?? 0);
     rows.push({
       filerId: filing.filerId,
       reportId: filingId,
       periodFrom: filing.from,
       periodTo: filing.thru,
-      contributionsCents: entry.contributions,
-      unitemisedCents: entry.unitemised,
+      contributionsCents: entry.contributions + (entry.inKind ?? 0),
+      unitemisedCents,
     });
   }
-  const withheld = [...withheldFilers].filter((filerId) => wanted.has(filerId)).length;
-  return { rows, withheld: withheld === 0 ? {} : { transfer: withheld } };
+  const withheld: Record<string, number> = {};
+  for (const reason of withheldReason.values()) {
+    bump(withheld, reason);
+  }
+  return { rows, withheld };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1029,19 +1233,37 @@ function caPayee(
  * date empty, or its amount not a number). The amendment rule and the window are applied by the
  * caller.
  */
-export function parseCaExpense(
+/** A parsed expenditure row held until covers finish when the zip lists expenses before covers. */
+type ParsedExpense =
+  | {
+      kind: 'row';
+      filingId: string;
+      amend: number;
+      dateEmpty: boolean;
+      date: string | null;
+      amountCents: number | null;
+      purposeCode: string | null;
+      purposeText: string | null;
+      payeeName: string | null;
+      payeeEntityCode: string | null;
+      payeeZip: string | null;
+    }
+  | { kind: 'drop'; filingId: string; amend: number; reason: string }
+  | { kind: 'invalid'; filingId: string }
+  | { kind: 'skip' };
+
+function parseExpenseRaw(
   record: readonly string[],
   cols: Columns,
-  filings: ReadonlyMap<string, CaFiling>,
-): CaExpenseOutcome {
+  filings: ReadonlyMap<string, CaFiling> | null,
+): ParsedExpense {
   const filingId = cell(record, cols.at('FILING_ID'));
-  const filing = filings.get(filingId);
-  if (filing === undefined) {
+  if (!FILING_ID.test(filingId) || (filings !== null && !filings.has(filingId))) {
     return { kind: 'skip' };
   }
   const amendText = cell(record, cols.at('AMEND_ID'));
   if (!AMEND_ID.test(amendText)) {
-    return { kind: 'invalid' };
+    return { kind: 'invalid', filingId };
   }
   const amend = Number.parseInt(amendText, 10);
   if (cell(record, cols.at('FORM_TYPE')).toUpperCase() !== CA_EXPENSE_SCHEDULE) {
@@ -1051,23 +1273,57 @@ export function parseCaExpense(
     return { kind: 'drop', filingId, amend, reason: 'expense_memo' };
   }
   const dateText = cell(record, cols.at('EXPN_DATE'));
-  const date = dateText === '' ? filing.thru : parseCaDate(dateText);
-  const amountCents = centsOf(cell(record, cols.at('AMOUNT')));
   return {
     kind: 'row',
     filingId,
     amend,
-    unreadable: date === null || amountCents === null,
+    dateEmpty: dateText === '',
+    date: dateText === '' ? null : parseCaDate(dateText),
+    amountCents: centsOf(cell(record, cols.at('AMOUNT'))),
+    purposeCode: optional(record, cols.at('EXPN_CODE')),
+    purposeText: optional(record, cols.at('EXPN_DSCR')),
+    ...caPayee(record, cols),
+  };
+}
+
+function resolveExpense(
+  raw: Exclude<ParsedExpense, { kind: 'invalid' } | { kind: 'skip' }>,
+  filing: CaFiling,
+): Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }> {
+  if (raw.kind === 'drop') {
+    return raw;
+  }
+  const date = raw.dateEmpty ? filing.thru : raw.date;
+  return {
+    kind: 'row',
+    filingId: raw.filingId,
+    amend: raw.amend,
+    unreadable: date === null || raw.amountCents === null,
     row: {
       filerId: filing.filerId,
-      reportId: filingId,
+      reportId: raw.filingId,
       date: date ?? '',
-      amountCents: amountCents ?? Number.NaN,
-      purposeCode: optional(record, cols.at('EXPN_CODE')),
-      purposeText: optional(record, cols.at('EXPN_DSCR')),
-      ...caPayee(record, cols),
+      amountCents: raw.amountCents ?? Number.NaN,
+      purposeCode: raw.purposeCode,
+      purposeText: raw.purposeText,
+      payeeName: raw.payeeName,
+      payeeEntityCode: raw.payeeEntityCode,
+      payeeZip: raw.payeeZip,
     },
   };
+}
+
+export function parseCaExpense(
+  record: readonly string[],
+  cols: Columns,
+  filings: ReadonlyMap<string, CaFiling>,
+): CaExpenseOutcome {
+  const raw = parseExpenseRaw(record, cols, filings);
+  if (raw.kind === 'skip') return { kind: 'skip' };
+  if (raw.kind === 'invalid') return { kind: 'invalid' };
+  const filing = filings.get(raw.filingId);
+  if (filing === undefined) return { kind: 'skip' };
+  return resolveExpense(raw, filing);
 }
 
 /** One filing's Form 460 payments line (line 6), or null for any other summary line. */
@@ -1080,11 +1336,12 @@ export type CaPaymentsLine = {
 export function parseCaPaymentsLine(
   record: readonly string[],
   cols: Columns,
-  filings: ReadonlyMap<string, CaFiling>,
+  filings: ReadonlyMap<string, CaFiling> | null,
 ): CaPaymentsLine | null {
   const filingId = cell(record, cols.at('FILING_ID'));
   if (
-    !filings.has(filingId) ||
+    !FILING_ID.test(filingId) ||
+    (filings !== null && !filings.has(filingId)) ||
     cell(record, cols.at('FORM_TYPE')).toUpperCase() !== CA_SUMMARY_PAYMENTS.form ||
     cell(record, cols.at('LINE_ITEM')) !== CA_SUMMARY_PAYMENTS.line
   ) {
@@ -1198,14 +1455,54 @@ export function caSpendingOf(
 // ---------------------------------------------------------------------------------------------
 // Streaming the zip
 
-/** Each line of a tab-separated member split on tabs, header first. */
-export async function* tsvRecords(entry: Readable): AsyncIterable<readonly string[]> {
-  const lines = createInterface({ input: entry, crlfDelay: Infinity });
-  for await (const line of lines) {
-    if (line === '') {
-      continue;
+const UTF8_FATAL = new TextDecoder('utf-8', { fatal: true });
+const WIN1252 = new TextDecoder('windows-1252');
+
+/** Decodes one raw line buffer as strict UTF-8, falling back to Windows-1252 / Latin-1 on non-UTF-8 bytes. */
+function decodeLine(buf: Buffer): string {
+  for (let i = 0; i < buf.length; i += 1) {
+    if ((buf[i] ?? 0) >= 0x80) {
+      try {
+        return UTF8_FATAL.decode(buf);
+      } catch {
+        return WIN1252.decode(buf);
+      }
     }
-    yield line.split('\t');
+  }
+  return buf.toString('utf8');
+}
+
+/** Each line of a tab-separated member split on tabs, header first, decoding UTF-8 or Latin-1 cleanly. */
+export async function* tsvRecords(entry: Readable): AsyncIterable<readonly string[]> {
+  let leftover: Buffer = Buffer.alloc(0);
+  let first = true;
+  for await (const raw of entry) {
+    const chunk = Buffer.isBuffer(raw) ? raw : Buffer.from(raw as Uint8Array);
+    const data = leftover.length === 0 ? chunk : Buffer.concat([leftover, chunk]);
+    let start = 0;
+    for (let i = 0; i < data.length; i += 1) {
+      if (data[i] === 0x0a) {
+        const end = i > start && data[i - 1] === 0x0d ? i - 1 : i;
+        if (end > start) {
+          let line = decodeLine(data.subarray(start, end));
+          if (first) {
+            first = false;
+            if (line.startsWith('\uFEFF')) line = line.slice(1);
+          }
+          if (line !== '') yield line.split('\t');
+        }
+        start = i + 1;
+      }
+    }
+    leftover = start < data.length ? Buffer.from(data.subarray(start)) : Buffer.alloc(0);
+  }
+  if (leftover.length > 0) {
+    const end = leftover[leftover.length - 1] === 0x0d ? leftover.length - 1 : leftover.length;
+    if (end > 0) {
+      let line = decodeLine(leftover.subarray(0, end));
+      if (first && line.startsWith('\uFEFF')) line = line.slice(1);
+      if (line !== '') yield line.split('\t');
+    }
   }
 }
 
@@ -1289,14 +1586,24 @@ function refusal(result: Exclude<StreamResult, { kind: 'streamed' }>): Error {
   }
 }
 
+/** HTTP validators of a prior run, used to skip streaming when the export is unchanged. */
+export type CaExportValidator = {
+  readonly etag?: string | null;
+  readonly lastModified?: string | null;
+  readonly contentLength?: number | null;
+};
+
 export type CaAdapterDeps = {
   readonly sources?: () => Promise<readonly SourceEntry[]>;
   /** The run's classifier pass; one that classifies nothing when absent. */
   readonly classifier?: StateClassifier;
+  /** Prior export validators: when the remote export still matches, processing is skipped. */
+  readonly previous?: CaExportValidator;
 };
 
 type CaCalaccessAdapter = StateMoneyAdapter &
   Required<Pick<StateMoneyAdapter, 'expenditures' | 'expenditureTotals'>> & {
+    changed(ctx: RunContext, previous?: CaExportValidator): Promise<boolean>;
     report(): AdapterReport;
   };
 
@@ -1311,14 +1618,74 @@ type SpendRead = {
 /** A member reader of one pass: it reads the member and returns the column its header lacked, or null. */
 type MemberReader = (open: () => Readable) => Promise<string | null>;
 
-/** A buffered receipts outcome of a wanted filing, decided once the filing's latest amendment is known. */
-type Pending = Exclude<CaRowOutcome, { kind: 'invalid' } | { kind: 'skip' }>;
+/** Lightweight record of a superseded receipt row, holding no personal fields. */
+type SupersededReceipt = {
+  readonly kind: 'superseded';
+  readonly filingId: string;
+  readonly date: string | null;
+};
+
+type ExportReceipt = Exclude<ParsedReceipt, { kind: 'skip' }> | SupersededReceipt;
+
+type RawTransfer = {
+  readonly filingId: string;
+  readonly amend: number;
+  readonly date: string | null;
+};
+
+/** Everything extracted from the single stream of dbwebexport.zip for one adapter run. */
+type ExportSnapshot = {
+  readonly unchanged: boolean;
+  readonly filers: StateFiler[];
+  readonly index: Map<string, CaFiling>;
+  readonly receipts: ExportReceipt[];
+  readonly transfers: RawTransfer[];
+  readonly summaryLines: CaSummaryLine[];
+  readonly receiptAmend: Map<string, number>;
+  readonly expenses: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[];
+  readonly payments: CaPaymentsLine[];
+  readonly spendAmend: Map<string, number>;
+};
+
+const EMPTY_SNAPSHOT: ExportSnapshot = {
+  unchanged: true,
+  filers: [],
+  index: new Map(),
+  receipts: [],
+  transfers: [],
+  summaryLines: [],
+  receiptAmend: new Map(),
+  expenses: [],
+  payments: [],
+  spendAmend: new Map(),
+};
+
+function matchesValidator(
+  meta: StreamMeta,
+  validator: CaExportValidator | null,
+  storedEdition: string | null,
+): boolean {
+  if (validator !== null) {
+    if (validator.etag != null && meta.etag != null && meta.etag === validator.etag) {
+      return true;
+    }
+    if (
+      validator.lastModified != null &&
+      meta.lastModified === validator.lastModified &&
+      (validator.contentLength == null || meta.contentLength === validator.contentLength)
+    ) {
+      return true;
+    }
+    return false;
+  }
+  return storedEdition !== null && headerDate(meta.lastModified) === storedEdition;
+}
 
 function windowKey(window: StateWindow): string {
   return `${window.rule}|${String(window.cycle)}|${window.from}|${window.to}|${window.chamber ?? ''}|${window.filerIds.join(',')}`;
 }
 
-/** One fresh `ca-calaccess` adapter: it remembers its filings index, header checks and counts. */
+/** One fresh `ca-calaccess` adapter: streams the export once per run and skips when unchanged. */
 export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAdapter {
   const loadRegister = deps.sources ?? (() => loadSources());
   const classifier = deps.classifier ?? unclassifiedStateClassifier();
@@ -1331,10 +1698,11 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
   let rowsRead = 0;
   let requests = 0;
   let duplicatesRemoved = 0;
-  let covers: { filers: StateFiler[]; index: Map<string, CaFiling> } | null = null;
-  /** The summaries a contributions pass read with the receipts, by window. */
+  let snapshot: ExportSnapshot | null = null;
+  let skippedUnchanged = false;
+  /** The summaries a contributions pass computed, by window. */
   const summaryCache = new Map<string, StateSummaryRow[]>();
-  /** The expenditures and payments lines a contributions pass read with the receipts, by window. */
+  /** The expenditures and payments lines a contributions pass computed, by window. */
   const spendCache = new Map<string, SpendRead>();
 
   const sourceEntry = (): Promise<SourceEntry | null> => {
@@ -1368,23 +1736,234 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
   };
 
   /**
-   * One stream of the zip through the fetcher, reading the named members in whatever order the
-   * zip holds them and stopping once each was read; nothing is stored.
+   * Checks whether the remote export changed since the prior validator or stored stage metadata,
+   * using a conditional request that aborts before reading any zip entry.
    */
-  const stream = async (
-    ctx: RunContext,
-    readers: ReadonlyMap<string, MemberReader>,
-  ): Promise<{ entries: number }> => {
+  const checkChanged = async (ctx: RunContext, override?: CaExportValidator): Promise<boolean> => {
+    const explicit = override ?? deps.previous ?? null;
+    let storedEdition: string | null = null;
+    if (explicit === null) {
+      const prior = await readStageMeta(ctx.bucket, 's07-money-state', 'CA');
+      storedEdition = prior?.datasets[CA_DATASET_ID]?.edition ?? null;
+      if (storedEdition === null) {
+        return true;
+      }
+    }
     today = ctx.today;
     requests += 1;
+    const storedDate =
+      storedEdition !== null && IsoDateSchema.safeParse(storedEdition).success
+        ? new Date(`${storedEdition}T00:00:00.000Z`).toUTCString()
+        : null;
+    const conditional = {
+      etag: explicit?.etag ?? null,
+      lastModified: explicit?.lastModified ?? storedDate,
+    };
+    const probe: { meta: StreamMeta | null } = { meta: null };
+    const result = await ctx.fetcher.stream(
+      { url: CA_CALACCESS_ZIP, class: 'dataset', maxBytes: CA_ZIP_MAX_BYTES, conditional },
+      (_body, meta) => {
+        probe.meta = meta;
+        return Promise.resolve('abort' as const);
+      },
+    );
+    if (result.kind === 'not_modified') {
+      skippedUnchanged = true;
+      snapshot = EMPTY_SNAPSHOT;
+      ctx.log.info('ca_calaccess.unchanged', { dataset: CA_DATASET_ID, reason: 'not_modified' });
+      return false;
+    }
+    if (result.kind !== 'streamed') {
+      throw refusal(result);
+    }
+    if (result.status < 200 || result.status > 299) {
+      throw new CaFetchFailed(`status ${String(result.status)}`);
+    }
+    if (probe.meta !== null && matchesValidator(probe.meta, explicit, storedEdition)) {
+      skippedUnchanged = true;
+      snapshot = EMPTY_SNAPSHOT;
+      ctx.log.info('ca_calaccess.unchanged', { dataset: CA_DATASET_ID, reason: 'validator_match' });
+      return false;
+    }
+    return true;
+  };
+
+  /**
+   * Streams dbwebexport.zip once per run, reading covers, receipts, summaries and expenditures in
+   * whatever order the zip holds them; skips reading entries when prior validators still match.
+   */
+  const readExport = async (ctx: RunContext): Promise<ExportSnapshot> => {
+    if (snapshot !== null) {
+      return snapshot;
+    }
+    if (skippedUnchanged) {
+      snapshot = EMPTY_SNAPSHOT;
+      return snapshot;
+    }
+    await checkRecorded(ctx, CA_COVER_MEMBER, CA_COVER_COLUMNS);
+    await checkRecorded(ctx, CA_RECEIPTS_MEMBER, CA_RECEIPT_COLUMNS);
+    await checkRecorded(ctx, CA_SUMMARY_MEMBER, CA_SUMMARY_COLUMNS);
+    await checkRecorded(ctx, CA_EXPENSE_MEMBER, CA_EXPENSE_COLUMNS);
+    const recordedReceiptCols = await recordedColumns(CA_RECEIPTS_MEMBER);
+
+    today = ctx.today;
+    requests += 1;
+    const started = performance.now();
+    const counts: TsvCounts = { malformed: 0 };
+    const coverOutcomes: CoverOutcome[] = [];
+    const coverState: {
+      built: { filers: StateFiler[]; index: Map<string, CaFiling>; variants: number } | null;
+    } = { built: null };
+    let coverRows = 0;
+    const rawReceipts: Exclude<ParsedReceipt, { kind: 'skip' }>[] = [];
+    const rawTransfers: RawTransfer[] = [];
+    const rawSummaries: CaSummaryLine[] = [];
+    const rawExpenses: Exclude<ParsedExpense, { kind: 'skip' }>[] = [];
+    const rawPayments: CaPaymentsLine[] = [];
+
+    const readers = new Map<string, MemberReader>([
+      [
+        CA_COVER_MEMBER,
+        async (open) => {
+          let cols: Columns | null = null;
+          const missing = await readMember(
+            open(),
+            counts,
+            (header) => {
+              cols = columnsOf(header, CA_COVER_COLUMNS);
+              return cols.missing;
+            },
+            (record) => {
+              if (cols === null) return;
+              coverRows += 1;
+              const outcome = parseCaCover(record, cols);
+              if (outcome.kind === 'drop') {
+                bump(dropped, outcome.reason);
+              } else if (outcome.kind !== 'skip') {
+                coverOutcomes.push(outcome);
+              }
+            },
+          );
+          if (missing === null) {
+            coverState.built = caFilersOf(latestCovers(coverOutcomes));
+          }
+          return missing;
+        },
+      ],
+      [
+        CA_RECEIPTS_MEMBER,
+        async (open) => {
+          let cols: Columns | null = null;
+          let readable: CaReadable = NOTHING_READABLE;
+          return readMember(
+            open(),
+            counts,
+            (header) => {
+              cols = columnsOf(header, CA_RECEIPT_COLUMNS);
+              readable = caReadable(
+                header.map((c) => c.trim()),
+                recordedReceiptCols,
+              );
+              return cols.missing;
+            },
+            (record) => {
+              if (cols === null) return;
+              const knownIndex = coverState.built?.index ?? null;
+              const filingId = cell(record, cols.at('FILING_ID'));
+              if (knownIndex !== null && !knownIndex.has(filingId)) {
+                return;
+              }
+              if (FILING_ID.test(filingId) && isTransfer(record, cols)) {
+                const amendText = cell(record, cols.at('AMEND_ID'));
+                if (AMEND_ID.test(amendText)) {
+                  rawTransfers.push({
+                    filingId,
+                    amend: Number.parseInt(amendText, 10),
+                    date: parseCaDate(cell(record, cols.at('RCPT_DATE'))),
+                  });
+                }
+              }
+              const parsed = parseReceiptRaw(record, cols, readable, knownIndex);
+              if (parsed.kind !== 'skip') {
+                rawReceipts.push(parsed);
+              }
+            },
+          );
+        },
+      ],
+      [
+        CA_SUMMARY_MEMBER,
+        async (open) => {
+          let cols: Columns | null = null;
+          return readMember(
+            open(),
+            counts,
+            (header) => {
+              cols = columnsOf(header, CA_SUMMARY_COLUMNS);
+              return cols.missing;
+            },
+            (record) => {
+              if (cols === null) return;
+              const knownIndex = coverState.built?.index ?? null;
+              const line = parseCaSummary(record, cols, knownIndex);
+              if (line !== null) {
+                rawSummaries.push(line);
+              }
+              const paid = parseCaPaymentsLine(record, cols, knownIndex);
+              if (paid !== null) {
+                rawPayments.push(paid);
+              }
+            },
+          );
+        },
+      ],
+      [
+        CA_EXPENSE_MEMBER,
+        async (open) => {
+          let cols: Columns | null = null;
+          return readMember(
+            open(),
+            counts,
+            (header) => {
+              cols = columnsOf(header, CA_EXPENSE_COLUMNS);
+              return cols.missing;
+            },
+            (record) => {
+              if (cols === null) return;
+              const knownIndex = coverState.built?.index ?? null;
+              const parsed = parseExpenseRaw(record, cols, knownIndex);
+              if (parsed.kind !== 'skip') {
+                rawExpenses.push(parsed);
+              }
+            },
+          );
+        },
+      ],
+    ]);
+
+    const prior = deps.previous ?? null;
+    const conditional =
+      prior !== null && (prior.etag != null || prior.lastModified != null)
+        ? { etag: prior.etag ?? null, lastModified: prior.lastModified ?? null }
+        : undefined;
     const failure: { error: Error | null } = { error: null };
     const read = new Set<string>();
     let entries = 0;
+    const streamState: { unchanged: boolean } = { unchanged: false };
     const result = await ctx.fetcher.stream(
-      { url: CA_CALACCESS_ZIP, class: 'dataset', maxBytes: CA_ZIP_MAX_BYTES },
+      {
+        url: CA_CALACCESS_ZIP,
+        class: 'dataset',
+        maxBytes: CA_ZIP_MAX_BYTES,
+        ...(conditional === undefined ? {} : { conditional }),
+      },
       async (body, meta) => {
         if (meta.status < 200 || meta.status > 299) {
           failure.error = new CaFetchFailed(`status ${String(meta.status)}`);
+          return 'abort';
+        }
+        if (prior !== null && matchesValidator(meta, prior, null)) {
+          streamState.unchanged = true;
           return 'abort';
         }
         edition ??= headerDate(meta.lastModified);
@@ -1413,6 +1992,15 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     if (failure.error !== null) {
       throw failure.error;
     }
+    if (result.kind === 'not_modified' || streamState.unchanged) {
+      skippedUnchanged = true;
+      snapshot = EMPTY_SNAPSHOT;
+      ctx.log.info('ca_calaccess.unchanged', {
+        dataset: CA_DATASET_ID,
+        reason: result.kind === 'not_modified' ? 'not_modified' : 'validator_match',
+      });
+      return snapshot;
+    }
     if (result.kind !== 'streamed') {
       throw refusal(result);
     }
@@ -1422,105 +2010,100 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     if (read.size !== readers.size) {
       throw new CaCalaccessError('member_missing');
     }
-    return { entries };
-  };
-
-  const readCovers = async (
-    ctx: RunContext,
-  ): Promise<{ filers: StateFiler[]; index: Map<string, CaFiling> }> => {
-    if (covers !== null) {
-      return covers;
-    }
-    await checkRecorded(ctx, CA_COVER_MEMBER, CA_COVER_COLUMNS);
-    const started = performance.now();
-    const counts: TsvCounts = { malformed: 0 };
-    const outcomes: CoverOutcome[] = [];
-    let rows = 0;
-    const { entries } = await stream(
-      ctx,
-      new Map<string, MemberReader>([
-        [
-          CA_COVER_MEMBER,
-          async (open) => {
-            let cols: Columns | null = null;
-            return readMember(
-              open(),
-              counts,
-              (header) => {
-                cols = columnsOf(header, CA_COVER_COLUMNS);
-                return cols.missing;
-              },
-              (record) => {
-                if (cols === null) {
-                  return;
-                }
-                rows += 1;
-                const outcome = parseCaCover(record, cols);
-                if (outcome.kind === 'drop') {
-                  bump(dropped, outcome.reason);
-                } else if (outcome.kind !== 'skip') {
-                  outcomes.push(outcome);
-                }
-              },
-            );
-          },
-        ],
-      ]),
-    );
     bump(dropped, 'malformed_line', counts.malformed);
-    const built = caFilersOf(latestCovers(outcomes));
-    covers = { filers: built.filers, index: built.index };
+
+    const resolvedCovers = coverState.built ?? caFilersOf(latestCovers(coverOutcomes));
+    const { filers, index } = resolvedCovers;
+
+    // Filter any pre-cover buffered rows against the final cover index and determine latest amendments.
+    const summaryLines = rawSummaries.filter((line) => index.has(line.filingId));
+    const transfers = rawTransfers.filter((t) => index.has(t.filingId));
+    const payments = rawPayments.filter((line) => index.has(line.filingId));
+    const receiptAmend = new Map<string, number>();
+    const seeReceipt = (filingId: string, amend: number): void => {
+      if (amend > (receiptAmend.get(filingId) ?? -1)) {
+        receiptAmend.set(filingId, amend);
+      }
+    };
+    for (const [filingId, filing] of index) {
+      seeReceipt(filingId, filing.amend);
+    }
+    for (const line of summaryLines) {
+      seeReceipt(line.filingId, line.amend);
+    }
+    for (const item of rawReceipts) {
+      if (item.kind !== 'invalid' && index.has(item.filingId)) {
+        seeReceipt(item.filingId, item.amend);
+      }
+    }
+    const receipts: ExportReceipt[] = [];
+    for (const item of rawReceipts) {
+      if (!index.has(item.filingId)) continue;
+      if (item.kind === 'invalid') {
+        receipts.push(item);
+        continue;
+      }
+      if (item.amend < (receiptAmend.get(item.filingId) ?? -1)) {
+        // Drop personal fields from superseded amendments immediately.
+        receipts.push({ kind: 'superseded', filingId: item.filingId, date: item.date });
+      } else {
+        receipts.push(item);
+      }
+    }
+
+    const spendAmend = new Map<string, number>();
+    const seeSpend = (filingId: string, amend: number): void => {
+      if (amend > (spendAmend.get(filingId) ?? -1)) {
+        spendAmend.set(filingId, amend);
+      }
+    };
+    for (const [filingId, filing] of index) {
+      seeSpend(filingId, filing.amend);
+    }
+    for (const line of payments) {
+      seeSpend(line.filingId, line.amend);
+    }
+    const expenses: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[] = [];
+    for (const raw of rawExpenses) {
+      const filing = index.get(raw.filingId);
+      if (filing === undefined) continue;
+      if (raw.kind === 'invalid') {
+        bump(dropped, 'expense_row_invalid');
+        continue;
+      }
+      seeSpend(raw.filingId, raw.amend);
+      expenses.push(resolveExpense(raw, filing));
+    }
+
     ctx.log.info('ca_calaccess.pass', {
       dataset: CA_DATASET_ID,
       entries,
-      members: 1,
-      rows_read: rows,
+      members: readers.size,
+      rows_read: coverRows,
       seconds: Math.round((performance.now() - started) / 1000),
     });
     ctx.log.info('ca_calaccess.filers', {
-      filers: built.filers.length,
-      filings: built.index.size,
-      variants: built.variants,
+      filers: filers.length,
+      filings: index.size,
+      variants: resolvedCovers.variants,
     });
-    return covers;
+
+    snapshot = {
+      unchanged: false,
+      filers,
+      index,
+      receipts,
+      transfers,
+      summaryLines,
+      receiptAmend,
+      expenses,
+      payments,
+      spendAmend,
+    };
+    return snapshot;
   };
 
-  /** The reader of the expenditures member: each wanted filing's rows, and the amendments seen. */
-  const expenseReader =
-    (
-      filings: ReadonlyMap<string, CaFiling>,
-      counts: TsvCounts,
-      into: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[],
-      see: (filingId: string, amend: number) => void,
-    ): MemberReader =>
-    async (open) => {
-      let cols: Columns | null = null;
-      return readMember(
-        open(),
-        counts,
-        (header) => {
-          cols = columnsOf(header, CA_EXPENSE_COLUMNS);
-          return cols.missing;
-        },
-        (record) => {
-          if (cols === null) {
-            return;
-          }
-          const outcome = parseCaExpense(record, cols, filings);
-          if (outcome.kind === 'skip') {
-            return;
-          }
-          if (outcome.kind === 'invalid') {
-            bump(dropped, 'expense_row_invalid');
-            return;
-          }
-          see(outcome.filingId, outcome.amend);
-          into.push(outcome);
-        },
-      );
-    };
-
-  /** Ends a stream's spending read: its counts reported and the window's read kept for serving. */
+  /** Ends a window's spending read: its counts reported and the window's read kept for serving. */
   const keepSpending = (ctx: RunContext, window: StateWindow, spending: CaSpending): SpendRead => {
     for (const [reason, count] of Object.entries(spending.dropped)) {
       bump(dropped, reason, count);
@@ -1544,268 +2127,174 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     return read;
   };
 
-  /** The receipts of the window's filings, and their summaries in the same stream. */
+  /** Builds summaries for a window from the single-pass snapshot. */
+  const summariesForWindow = (
+    data: ExportSnapshot,
+    window: StateWindow,
+    filings: ReadonlyMap<string, CaFiling>,
+  ): { rows: StateSummaryRow[]; withheld: CaSummariesWithheld } => {
+    const latest = (filingId: string): number => data.receiptAmend.get(filingId) ?? -1;
+    const windowTransfers: CaTransfer[] = [];
+    for (const t of data.transfers) {
+      if (!filings.has(t.filingId)) continue;
+      windowTransfers.push({
+        filingId: t.filingId,
+        amend: t.amend,
+        date: t.date,
+        inWindow: t.date !== null && t.date >= window.from && t.date <= window.to,
+      });
+    }
+    const invalidFilers = new Set<string>();
+    for (const item of data.receipts) {
+      const filing = filings.get(item.filingId);
+      if (filing === undefined) continue;
+      if (item.kind === 'invalid') {
+        if (filing.thru === null || inWindowDate(filing.thru, window)) {
+          invalidFilers.add(filing.filerId);
+        }
+      } else if (item.kind === 'drop' && item.reason === 'row_invalid') {
+        if (
+          (item.date !== null && inWindowDate(item.date, window)) ||
+          (item.date === null && (filing.thru === null || inWindowDate(filing.thru, window)))
+        ) {
+          invalidFilers.add(filing.filerId);
+        }
+      }
+    }
+    const lines = data.summaryLines.filter((line) => filings.has(line.filingId));
+    return caSummariesOf(lines, filings, window, latest, windowTransfers, invalidFilers);
+  };
+
+  /** Builds spending for a window from the single-pass snapshot. */
+  const spendingForWindow = (
+    ctx: RunContext,
+    data: ExportSnapshot,
+    window: StateWindow,
+    filings: ReadonlyMap<string, CaFiling>,
+  ): SpendRead => {
+    const latestSpend = (filingId: string): number => data.spendAmend.get(filingId) ?? -1;
+    const windowExpenses = data.expenses.filter((e) => filings.has(e.filingId));
+    const windowPayments = data.payments.filter((p) => filings.has(p.filingId));
+    return keepSpending(
+      ctx,
+      window,
+      caSpendingOf(windowExpenses, windowPayments, filings, window, latestSpend),
+    );
+  };
+
+  /** Evaluates one window's contributions, summaries, and spending from the single-pass snapshot. */
   const readWindow = async (
     ctx: RunContext,
     window: StateWindow,
   ): Promise<{ named: StateContributionRow[]; individuals: StateContributionRow[] }> => {
-    const { index } = await readCovers(ctx);
-    await checkRecorded(ctx, CA_RECEIPTS_MEMBER, CA_RECEIPT_COLUMNS);
-    await checkRecorded(ctx, CA_SUMMARY_MEMBER, CA_SUMMARY_COLUMNS);
-    await checkRecorded(ctx, CA_EXPENSE_MEMBER, CA_EXPENSE_COLUMNS);
-    const recorded = await recordedColumns(CA_RECEIPTS_MEMBER);
+    const data = await readExport(ctx);
+    if (data.unchanged) {
+      summaryCache.set(windowKey(window), []);
+      spendCache.set(windowKey(window), {
+        rows: [],
+        totals: [],
+        rowsServed: false,
+        totalsServed: false,
+      });
+      return { named: [], individuals: [] };
+    }
     const wanted = new Set(window.filerIds);
     const filings = new Map<string, CaFiling>();
-    for (const [filingId, filing] of index) {
+    for (const [filingId, filing] of data.index) {
       if (wanted.has(filing.filerId)) {
         filings.set(filingId, filing);
       }
     }
-    const started = performance.now();
-    const counts: TsvCounts = { malformed: 0 };
-    const pending: Pending[] = [];
-    const lines: CaSummaryLine[] = [];
-    const transfers: CaTransfer[] = [];
-    const seenAmend = new Map<string, number>();
-    const see = (filingId: string, amend: number): void => {
-      if (amend > (seenAmend.get(filingId) ?? -1)) {
-        seenAmend.set(filingId, amend);
-      }
-    };
-    const expenses: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[] = [];
-    const payments: CaPaymentsLine[] = [];
-    const spendAmend = new Map<string, number>();
-    const seeSpend = (filingId: string, amend: number): void => {
-      if (amend > (spendAmend.get(filingId) ?? -1)) {
-        spendAmend.set(filingId, amend);
-      }
-    };
-    let rows = 0;
-    const { entries } = await stream(
-      ctx,
-      new Map<string, MemberReader>([
-        [CA_EXPENSE_MEMBER, expenseReader(filings, counts, expenses, seeSpend)],
-        [
-          CA_RECEIPTS_MEMBER,
-          async (open) => {
-            let cols: Columns | null = null;
-            let reader: CaReader = { classifier, readable: NOTHING_READABLE };
-            return readMember(
-              open(),
-              counts,
-              (header) => {
-                cols = columnsOf(header, CA_RECEIPT_COLUMNS);
-                reader = {
-                  classifier,
-                  readable: caReadable(
-                    header.map((c) => c.trim()),
-                    recorded,
-                  ),
-                };
-                return cols.missing;
-              },
-              (record) => {
-                if (cols === null) {
-                  return;
-                }
-                const transfer = caTransferOf(record, cols, window, filings);
-                if (transfer !== null) {
-                  transfers.push(transfer);
-                }
-                const outcome = parseCaReceipt(record, cols, window, filings, reader);
-                if (outcome.kind === 'skip') {
-                  return;
-                }
-                rows += 1;
-                if (outcome.kind === 'invalid') {
-                  bump(dropped, 'row_invalid');
-                  return;
-                }
-                see(outcome.filingId, outcome.amend);
-                pending.push(outcome);
-              },
-            );
-          },
-        ],
-        [
-          CA_SUMMARY_MEMBER,
-          async (open) => {
-            let cols: Columns | null = null;
-            return readMember(
-              open(),
-              counts,
-              (header) => {
-                cols = columnsOf(header, CA_SUMMARY_COLUMNS);
-                return cols.missing;
-              },
-              (record) => {
-                if (cols === null) {
-                  return;
-                }
-                const line = parseCaSummary(record, cols, filings);
-                if (line !== null) {
-                  see(line.filingId, line.amend);
-                  lines.push(line);
-                }
-                const paid = parseCaPaymentsLine(record, cols, filings);
-                if (paid !== null) {
-                  seeSpend(paid.filingId, paid.amend);
-                  payments.push(paid);
-                }
-              },
-            );
-          },
-        ],
-      ]),
-    );
-    bump(dropped, 'malformed_line', counts.malformed);
-    const latest = (filingId: string): number =>
-      Math.max(filings.get(filingId)?.amend ?? -1, seenAmend.get(filingId) ?? -1);
-    keepSpending(
-      ctx,
-      window,
-      caSpendingOf(expenses, payments, filings, window, (filingId) =>
-        Math.max(filings.get(filingId)?.amend ?? -1, spendAmend.get(filingId) ?? -1),
-      ),
-    );
+
+    spendingForWindow(ctx, data, window, filings);
+
     const named: StateContributionRow[] = [];
     const sums = new IndividualSums(tally, idOrder);
-    for (const outcome of pending) {
-      if (outcome.amend < latest(outcome.filingId)) {
+    let rows = 0;
+    for (const item of data.receipts) {
+      const filing = filings.get(item.filingId);
+      if (filing === undefined) continue;
+      if (item.kind === 'invalid') {
+        rows += 1;
+        bump(dropped, 'row_invalid');
+        continue;
+      }
+      if (item.kind === 'superseded') {
+        if (item.date !== null && !inWindowDate(item.date, window)) {
+          continue;
+        }
+        rows += 1;
         duplicatesRemoved += 1;
         bump(dropped, 'superseded_amendment');
         continue;
       }
-      switch (outcome.kind) {
-        case 'drop':
-          bump(dropped, outcome.reason);
-          break;
-        case 'named':
-          if (outcome.nameWithheld) {
-            bump(dropped, 'organisation_name_personal');
-          } else if (
-            outcome.row.organisationName === null &&
-            (CLASSES[outcome.row.contributorClass] === 'organisation' ||
-              CLASSES[outcome.row.contributorClass] === 'party_caucus')
-          ) {
-            bump(dropped, 'entity_unnamed');
-          }
-          named.push(outcome.row);
-          break;
-        case 'individual':
-          sums.add({
-            filerId: outcome.filerId,
-            contributorClass: outcome.contributorClass,
-            reportId: outcome.filingId,
-            date: outcome.date,
-            amountCents: outcome.amountCents,
-            category: outcome.category,
-            classified: outcome.classified,
-            contributor: outcome.contributor,
-            counted: outcome.counted,
-          });
-          break;
+      if (item.kind === 'drop') {
+        if (item.date !== null && !inWindowDate(item.date, window)) {
+          continue;
+        }
+        rows += 1;
+        bump(dropped, item.reason);
+        continue;
+      }
+      if (!inWindowDate(item.date, window)) {
+        continue;
+      }
+      rows += 1;
+      // Classify only surviving, latest-amendment, in-window rows.
+      const outcome = classifyReceipt(item, filing.filerId, classifier);
+      if (outcome.kind === 'named') {
+        if (outcome.nameWithheld) {
+          bump(dropped, 'organisation_name_personal');
+        } else if (
+          outcome.row.organisationName === null &&
+          (CLASSES[outcome.row.contributorClass] === 'organisation' ||
+            CLASSES[outcome.row.contributorClass] === 'party_caucus')
+        ) {
+          bump(dropped, 'entity_unnamed');
+        }
+        named.push(outcome.row);
+      } else {
+        sums.add({
+          filerId: outcome.filerId,
+          contributorClass: outcome.contributorClass,
+          reportId: outcome.filingId,
+          date: outcome.date,
+          amountCents: outcome.amountCents,
+          category: outcome.category,
+          classified: outcome.classified,
+          contributor: outcome.contributor,
+          counted: outcome.counted,
+        });
       }
     }
     rowsRead += rows;
-    const summaries = caSummariesOf(lines, filings, window, latest, transfers);
+    const summaries = summariesForWindow(data, window, filings);
     summaryCache.set(windowKey(window), summaries.rows);
-    ctx.log.info('ca_calaccess.pass', {
+    ctx.log.info('ca_calaccess.window', {
       dataset: CA_DATASET_ID,
-      entries,
-      members: 2,
+      cycle: window.cycle,
       rows_read: rows,
-      summary_lines: lines.length,
+      summaries: summaries.rows.length,
       summaries_withheld: summaries.withheld,
-      seconds: Math.round((performance.now() - started) / 1000),
     });
     return { named, individuals: sums.rows() };
   };
 
-  /**
-   * The window's summaries alone, when no contributions pass read them: the summary lines, and the
-   * receipts only for their transfers in, which withhold a filer's summaries.
-   */
+  /** The window's summaries alone, when no contributions pass computed them yet. */
   const readSummaries = async (
     ctx: RunContext,
     window: StateWindow,
   ): Promise<StateSummaryRow[]> => {
-    const { index } = await readCovers(ctx);
-    await checkRecorded(ctx, CA_RECEIPTS_MEMBER, CA_RECEIPT_COLUMNS);
-    await checkRecorded(ctx, CA_SUMMARY_MEMBER, CA_SUMMARY_COLUMNS);
+    const data = await readExport(ctx);
+    if (data.unchanged) return [];
     const wanted = new Set(window.filerIds);
     const filings = new Map<string, CaFiling>();
-    for (const [filingId, filing] of index) {
+    for (const [filingId, filing] of data.index) {
       if (wanted.has(filing.filerId)) {
         filings.set(filingId, filing);
       }
     }
-    const counts: TsvCounts = { malformed: 0 };
-    const lines: CaSummaryLine[] = [];
-    const transfers: CaTransfer[] = [];
-    await stream(
-      ctx,
-      new Map<string, MemberReader>([
-        [
-          CA_RECEIPTS_MEMBER,
-          async (open) => {
-            let cols: Columns | null = null;
-            return readMember(
-              open(),
-              counts,
-              (header) => {
-                cols = columnsOf(header, CA_RECEIPT_COLUMNS);
-                return cols.missing;
-              },
-              (record) => {
-                if (cols === null) {
-                  return;
-                }
-                const transfer = caTransferOf(record, cols, window, filings);
-                if (transfer !== null) {
-                  transfers.push(transfer);
-                }
-              },
-            );
-          },
-        ],
-        [
-          CA_SUMMARY_MEMBER,
-          async (open) => {
-            let cols: Columns | null = null;
-            return readMember(
-              open(),
-              counts,
-              (header) => {
-                cols = columnsOf(header, CA_SUMMARY_COLUMNS);
-                return cols.missing;
-              },
-              (record) => {
-                if (cols === null) {
-                  return;
-                }
-                const line = parseCaSummary(record, cols, filings);
-                if (line !== null) {
-                  lines.push(line);
-                }
-              },
-            );
-          },
-        ],
-      ]),
-    );
-    bump(dropped, 'malformed_line', counts.malformed);
-    const seen = new Map<string, number>();
-    for (const line of lines) {
-      seen.set(line.filingId, Math.max(seen.get(line.filingId) ?? -1, line.amend));
-    }
-    const summaries = caSummariesOf(
-      lines,
-      filings,
-      window,
-      (filingId) => Math.max(filings.get(filingId)?.amend ?? -1, seen.get(filingId) ?? -1),
-      transfers,
-    );
+    const summaries = summariesForWindow(data, window, filings);
     ctx.log.info('ca_calaccess.summaries', {
       dataset: CA_DATASET_ID,
       summaries: summaries.rows.length,
@@ -1814,76 +2303,27 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     return summaries.rows;
   };
 
-  /**
-   * The window's expenditures and payments lines alone, when no contributions pass read them: one
-   * more stream of the expenditures and summary members.
-   */
-  const readSpending = async (ctx: RunContext, window: StateWindow): Promise<SpendRead> => {
-    const { index } = await readCovers(ctx);
-    await checkRecorded(ctx, CA_SUMMARY_MEMBER, CA_SUMMARY_COLUMNS);
-    await checkRecorded(ctx, CA_EXPENSE_MEMBER, CA_EXPENSE_COLUMNS);
-    const wanted = new Set(window.filerIds);
-    const filings = new Map<string, CaFiling>();
-    for (const [filingId, filing] of index) {
-      if (wanted.has(filing.filerId)) {
-        filings.set(filingId, filing);
-      }
-    }
-    const counts: TsvCounts = { malformed: 0 };
-    const expenses: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[] = [];
-    const payments: CaPaymentsLine[] = [];
-    const spendAmend = new Map<string, number>();
-    const seeSpend = (filingId: string, amend: number): void => {
-      if (amend > (spendAmend.get(filingId) ?? -1)) {
-        spendAmend.set(filingId, amend);
-      }
-    };
-    await stream(
-      ctx,
-      new Map<string, MemberReader>([
-        [CA_EXPENSE_MEMBER, expenseReader(filings, counts, expenses, seeSpend)],
-        [
-          CA_SUMMARY_MEMBER,
-          async (open) => {
-            let cols: Columns | null = null;
-            return readMember(
-              open(),
-              counts,
-              (header) => {
-                cols = columnsOf(header, CA_SUMMARY_COLUMNS);
-                return cols.missing;
-              },
-              (record) => {
-                if (cols === null) {
-                  return;
-                }
-                const paid = parseCaPaymentsLine(record, cols, filings);
-                if (paid !== null) {
-                  seeSpend(paid.filingId, paid.amend);
-                  payments.push(paid);
-                }
-              },
-            );
-          },
-        ],
-      ]),
-    );
-    bump(dropped, 'malformed_line', counts.malformed);
-    return keepSpending(
-      ctx,
-      window,
-      caSpendingOf(expenses, payments, filings, window, (filingId) =>
-        Math.max(filings.get(filingId)?.amend ?? -1, spendAmend.get(filingId) ?? -1),
-      ),
-    );
-  };
-
-  /** The window's spending read: the one a contributions pass kept, else one more stream. */
+  /** The window's spending read: the one a contributions pass kept, else computed from the snapshot. */
   const spendingOf = async (ctx: RunContext, window: StateWindow): Promise<SpendRead> => {
     if (window.rule !== 'two_year_dated') {
       throw new CaCalaccessError('window_rule_unsupported');
     }
-    return spendCache.get(windowKey(window)) ?? (await readSpending(ctx, window));
+    const cached = spendCache.get(windowKey(window));
+    if (cached !== undefined) return cached;
+    const data = await readExport(ctx);
+    if (data.unchanged) {
+      const empty: SpendRead = { rows: [], totals: [], rowsServed: false, totalsServed: false };
+      spendCache.set(windowKey(window), empty);
+      return empty;
+    }
+    const wanted = new Set(window.filerIds);
+    const filings = new Map<string, CaFiling>();
+    for (const [filingId, filing] of data.index) {
+      if (wanted.has(filing.filerId)) {
+        filings.set(filingId, filing);
+      }
+    }
+    return spendingForWindow(ctx, data, window, filings);
   };
 
   /** Forgets a window's spending once both its rows and its totals have been served. */
@@ -1897,8 +2337,12 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     id: 'ca-calaccess',
     state: 'CA',
 
+    changed(ctx, previous) {
+      return checkChanged(ctx, previous);
+    },
+
     async *filers(ctx) {
-      yield* (await readCovers(ctx)).filers;
+      yield* (await readExport(ctx)).filers;
     },
 
     async *contributions(ctx, window) {
