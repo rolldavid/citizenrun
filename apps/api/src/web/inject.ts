@@ -88,6 +88,9 @@ export function buildPublicPageData(source: PublicPageSource): PublicPageData {
   }
 }
 
+/** A path to a WebP file, with or without a query. */
+const WEBP_PATH = /^[^?#]*\.webp(?:[?#]|$)/;
+
 // One `<meta>` element; the value through escapeHtml (L-html-escape).
 function metaTag(attribute: 'name' | 'property', key: string, content: string): string {
   return `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
@@ -135,8 +138,11 @@ export function renderHeadTags(
     lines.push(metaTag('name', 'apple-itunes-app', meta.appleItunesApp));
   }
   if (hero.preloadSrc !== null && isSafeHref(hero.preloadSrc)) {
+    // A WebP preload names its type, so a browser that cannot read WebP skips it and loads the
+    // picture's PNG instead.
+    const type = WEBP_PATH.test(hero.preloadSrc) ? ' type="image/webp"' : '';
     lines.push(
-      `<link rel="preload" as="image" href="${escapeHtml(hero.preloadSrc)}" fetchpriority="high">`,
+      `<link rel="preload" as="image" href="${escapeHtml(hero.preloadSrc)}"${type} fetchpriority="high">`,
     );
   }
   if (hero.heroCss) {

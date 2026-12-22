@@ -312,7 +312,7 @@ describe('the office page', () => {
     expect(metaContent(result.html, 'property', 'og:image:alt')).toBe(escapeHtml(image?.alt ?? ''));
     expect(head).not.toContain('apple-itunes-app');
     expect(head).toContain(
-      `<link rel="preload" as="image" href="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image?.shareLightHash ?? ''}" fetchpriority="high">`,
+      `<link rel="preload" as="image" href="/og/office/${office.id}.webp?format=share&amp;theme=light&amp;v=${image?.shareLightHash ?? ''}" type="image/webp" fetchpriority="high">`,
     );
     expect(head).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
   });
@@ -373,7 +373,11 @@ describe('the office page', () => {
     expect(hero).toContain('<h1 class="os-hero__title">County Clerk</h1>');
     expect(hero).toContain('<p class="os-hero__subtitle">Fixture County, ZZ</p>');
     expect(hero).toContain(
-      `<picture class="os-hero__media os-hero__media--card"><source media="(prefers-color-scheme: dark)" srcset="/og/office/${office.id}.png?format=share&amp;theme=dark&amp;v=${image.shareDarkHash}">`,
+      `<picture class="os-hero__media os-hero__media--card">` +
+        `<source type="image/webp" media="(prefers-color-scheme: dark)" srcset="/og/office/${office.id}.webp?format=share&amp;theme=dark&amp;v=${image.shareDarkHash}">` +
+        `<source type="image/webp" srcset="/og/office/${office.id}.webp?format=share&amp;theme=light&amp;v=${image.shareLightHash}">` +
+        `<source media="(prefers-color-scheme: dark)" srcset="/og/office/${office.id}.png?format=share&amp;theme=dark&amp;v=${image.shareDarkHash}">` +
+        `<img src="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image.shareLightHash}"`,
     );
     expect(hero).toContain(
       `<img src="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image.shareLightHash}" width="1080" height="1350" alt="${escapeHtml(image.alt)}" fetchpriority="high" decoding="async">`,

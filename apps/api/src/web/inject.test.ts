@@ -88,6 +88,22 @@ describe('the head and the data block', () => {
     expect(head).not.toContain('rel="preload"');
   });
 
+  it('a WebP preload names its type and no other does', () => {
+    const webp = renderHeadTags(META, 'Fixture App', {
+      preloadSrc: '/og/office/x.webp?format=share&theme=light&v=0123456789abcdef',
+      heroCss: false,
+    });
+    expect(webp.split('\n')).toContain(
+      '<link rel="preload" as="image" href="/og/office/x.webp?format=share&amp;theme=light&amp;v=0123456789abcdef" type="image/webp" fetchpriority="high">',
+    );
+    const jpeg = renderHeadTags(META, 'Fixture App', {
+      preloadSrc: '/m/u/x/1080.jpg?webp=no',
+      heroCss: false,
+    });
+    expect(jpeg).toContain('rel="preload"');
+    expect(jpeg).not.toContain('type="image/webp"');
+  });
+
   it('the hero stylesheet is written raw', () => {
     expect(PUBLIC_HERO_CSS).toContain('>');
     const head = renderHeadTags(META, 'Fixture App', { preloadSrc: null, heroCss: true });
