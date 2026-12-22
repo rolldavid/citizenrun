@@ -368,6 +368,33 @@ def make_matcher_lines(n: int = 200, rng: numpy.random.Generator | None = None) 
     return lines
 
 
+def make_matcher_line(
+    *,
+    name_sim: float | None = 0.9,
+    same_office: bool | None = True,
+    same_place: bool | None = True,
+    alias_hit: bool | None = False,
+    party_match: bool | None = None,
+    resolution: str = "matched",
+    features_null: bool = False,
+) -> dict[str, Any]:
+    """One matcher.ndjson.gz line with the values given; features_null gives a decision that stored no features."""
+    values = {
+        "name_sim": name_sim,
+        "same_office": same_office,
+        "same_place": same_place,
+        "alias_hit": alias_hit,
+        "party_match": party_match,
+        "last_sim": name_sim,
+        "first_sim": name_sim,
+        "nickname_hit": False,
+        "suffix_conflict": False,
+    }
+    features = None if features_null else {key: values[key] for key in MATCHER_FEATURE_KEYS}
+    line = {"features": features, "resolution": resolution}
+    return {key: line[key] for key in MATCHER_LINE_KEYS}
+
+
 def write_ndjson_gz(path: Path, lines: list[dict[str, Any]]) -> dict[str, Any]:
     """Writes the lines as gzip-compressed NDJSON with no time in the header; returns the manifest entry."""
     with path.open("wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, mtime=0) as gz:
@@ -415,6 +442,43 @@ def build_full_export(folder: Path) -> FullExport:
 @pytest.fixture
 def full_export(tmp_path: Path) -> FullExport:
     return build_full_export(tmp_path / "full-export")
+
+
+@pytest.fixture
+def matcher_line() -> Callable[..., dict[str, Any]]:
+    return make_matcher_line
+
+
+@pytest.fixture
+def synthetic_matcher_lines() -> Callable[..., list[dict[str, Any]]]:
+    return make_matcher_lines
+
+
+@pytest.fixture
+def matcher_export_factory(tmp_path: Path) -> Callable[..., Path]:
+    """Writes an export that holds only matcher.ndjson.gz, or no file at all, into a new folder per call."""
+
+    def make(lines: list[dict[str, Any]] | None = None, *, n: int = 200, include_file: bool = True) -> Path:
+        made = len(list(tmp_path.glob("matcher-export-*")))
+        folder = tmp_path / f"matcher-export-{made}"
+        folder.mkdir()
+        files: list[dict[str, Any]] = []
+        if include_file:
+            files.append(
+                write_ndjson_gz(folder / "matcher.ndjson.gz", make_matcher_lines(n) if lines is None else lines)
+            )
+        manifest = {
+            "export_id": "matcher-fixture",
+            "created_at": FIXTURE_CREATED_AT,
+            "window_days": 180,
+            "commit": "0" * 40,
+            "prefix": "ml/exports/matcher-fixture/",
+            "files": files,
+        }
+        (folder / "manifest.json").write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8")
+        return folder
+
+    return make
 
 
 def feed_matrix(lines: list[dict[str, Any]], feature_names: list[str]) -> numpy.ndarray:

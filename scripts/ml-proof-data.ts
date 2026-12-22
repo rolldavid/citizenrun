@@ -1,16 +1,22 @@
 // The feed ranker's gate-scale proof, against the seeded end-to-end stack only (TC-24):
 //   tsx scripts/ml-proof-data.ts --feed-scale [--impressions <n>] [--part first|second]
 //   tsx scripts/ml-proof-data.ts --export
-//   tsx scripts/ml-proof-data.ts --parity --versions <v>[,<v>...]
+//   tsx scripts/ml-proof-data.ts --parity --versions <v>[,<v>...] [--names <a,b,c>]
 //   tsx scripts/ml-proof-data.ts --feed-phase <phase> --v1 <v> --v2 <v> --sessions <dir>
 //   tsx scripts/ml-proof-data.ts --clear-models [--names <a,b,c>]
+//   tsx scripts/ml-proof-data.ts --ease --state <path>
+//   tsx scripts/ml-proof-data.ts --ease-files --version <v> --out <ml/out/...>
+//   tsx scripts/ml-proof-data.ts --ease-compare --weights <path>
+//   tsx scripts/ml-proof-data.ts --ease-check --phase before|active --state <path>
 // Every mode takes --base-url (http://localhost:8080 or http://127.0.0.1:8080). The database, the
 // data bucket and the base URL are checked before anything is opened: only citizenrun_e2e on this
 // machine, the e2e-data bucket of the local store and the local API pass.
 // --feed-scale writes synthetic proof users (handles test_mlproof_*) and synthetic feature-logged
 // impressions drawn from a fixed seed; nothing of it is real activity. --feed-phase checks the arm
 // of new snapshots after a model change; the change itself is made by the admin proof script (D-801),
-// and this file makes no admin call. Output is one `ml-proof.<event>` line per step, with counts,
+// and this file makes no admin call. --ease writes synthetic past general elections, certified
+// results, won candidacies and score snapshots (keys proof:ease:*, names "Fixture Ease ...") drawn
+// from a fixed seed; they describe no real election. Output is one `ml-proof.<event>` line per step, with counts,
 // model names, versions and phase names only (INV-08). Importing this file starts nothing.
 import {
   chmodSync,
@@ -20,29 +26,49 @@ import {
   realpathSync,
   writeFileSync,
 } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DeleteObjectsCommand, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
 import { createEnqueue, createPool } from '@citizenrun/db';
 import {
+  EASE_INPUT_KEYS,
+  EASE_WEIGHTS,
+  EASE_WEIGHT_KEYS,
+  EaseInputsSchema,
+  EaseWeightsSchema,
   FEATURE_CODES,
   FEED_GATE_IMPRESSIONS,
   FEED_GATE_WEEKLY_USERS,
   FEED_RANKER_MODELS,
   GbdtModelFileSchema,
+  LinearModelFileSchema,
   MODEL_MAX_BYTES,
   ParityFileSchema,
   compileGbdt,
+  easeFeatureValues,
   expectedModel,
   featureVector,
   isHoldout,
+  linearPredict,
+  linearRaw,
   newId,
   predict,
   predictRaw,
+  recomputeEase,
   validateModel,
 } from '@citizenrun/shared';
-import type { ExpectedModel, GbdtNode, ModelRejection } from '@citizenrun/shared';
+import type {
+  EaseInputKey,
+  EaseInputRow,
+  EaseWeightKey,
+  EaseWeights,
+  ExpectedModel,
+  GbdtNode,
+  ModelRejection,
+  TurnoutClass,
+} from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
 import { PgBoss } from 'pg-boss';
 import { repoRoot } from './lib/repo-root.ts';
@@ -164,7 +190,7 @@ export const FEED_PHASES: readonly FeedPhase[] = [
 export type ProofDataArgs =
   | { mode: 'feed-scale'; impressions: number; part: FeedScalePart; baseUrl: string }
   | { mode: 'export'; baseUrl: string }
-  | { mode: 'parity'; versions: string[]; baseUrl: string }
+  | { mode: 'parity'; versions: string[]; names: string[]; baseUrl: string }
   | {
       mode: 'feed-phase';
       phase: FeedPhase;
@@ -173,7 +199,13 @@ export type ProofDataArgs =
       sessionsDir: string;
       baseUrl: string;
     }
-  | { mode: 'clear-models'; names: string[]; baseUrl: string };
+  | { mode: 'clear-models'; names: string[]; baseUrl: string }
+  | { mode: 'ease'; statePath: string; baseUrl: string }
+  | { mode: 'ease-files'; version: string; outDir: string; baseUrl: string }
+  | { mode: 'ease-compare'; weightsPath: string; baseUrl: string }
+  | { mode: 'ease-check'; phase: EaseCheckPhase; statePath: string; baseUrl: string };
+
+export type EaseCheckPhase = 'before' | 'active';
 
 type Mode = ProofDataArgs['mode'];
 
@@ -183,14 +215,22 @@ const MODE_FLAGS: Readonly<Record<string, Mode>> = {
   '--parity': 'parity',
   '--feed-phase': 'feed-phase',
   '--clear-models': 'clear-models',
+  '--ease': 'ease',
+  '--ease-files': 'ease-files',
+  '--ease-compare': 'ease-compare',
+  '--ease-check': 'ease-check',
 };
 /** The options each mode takes, besides --base-url. */
 const MODE_OPTIONS: Readonly<Record<Mode, readonly string[]>> = {
   'feed-scale': ['--impressions', '--part'],
   export: [],
-  parity: ['--versions'],
+  parity: ['--versions', '--names'],
   'feed-phase': ['--v1', '--v2', '--sessions'],
   'clear-models': ['--names'],
+  ease: ['--state'],
+  'ease-files': ['--version', '--out'],
+  'ease-compare': ['--weights'],
+  'ease-check': ['--phase', '--state'],
 };
 const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--base-url',
@@ -201,12 +241,53 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--v2',
   '--sessions',
   '--names',
+  '--state',
+  '--version',
+  '--out',
+  '--weights',
+  '--phase',
 ]);
 // L-gbdt-format: YYYYMMDD and seven hex of the commit.
 const VERSION_PATTERN = /^[0-9]{8}-[0-9a-f]{7}$/;
 // J-models.poll's model name.
 const MODEL_NAME_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 const MAX_PARITY_VERSIONS = 4;
+const EASE_CALIBRATION = 'ease_calibration'; // L-ease-calibration
+/** The names --parity --names takes: one group, whole or in part (votes names per L-votes-model). */
+export const PARITY_NAME_GROUPS: readonly (readonly string[])[] = [
+  FEED_RANKER_MODELS,
+  ['votes_share', 'votes_share_q10', 'votes_share_q90'],
+  [EASE_CALIBRATION],
+];
+
+function parityNames(raw: string | undefined): string[] {
+  if (raw === undefined) {
+    return [...FEED_RANKER_MODELS];
+  }
+  const names = raw.split(',');
+  const group = PARITY_NAME_GROUPS.find((g) => g.includes(names[0] ?? ''));
+  if (
+    group === undefined ||
+    names.length > group.length ||
+    new Set(names).size !== names.length ||
+    names.some((name) => !group.includes(name))
+  ) {
+    throw new ProofDataUsageError(
+      '--names must be feed models, votes models, or ease_calibration, each once and of one group',
+    );
+  }
+  return names;
+}
+
+/** `--out` resolved; it must lie inside <repository root>/ml/out, which git ignores. */
+function easeOutDir(value: string): string {
+  const out = resolve(value);
+  const root = join(repoRoot(), 'ml', 'out');
+  if (isOutsideRoot(root, out) || realPathOf(root) === realPathOf(out)) {
+    throw new ProofDataUsageError('--out must be under ml/out');
+  }
+  return out;
+}
 
 function isFeedPhase(value: string): value is FeedPhase {
   return (FEED_PHASES as readonly string[]).includes(value);
@@ -263,7 +344,7 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
   const [first, second] = modes;
   if (first === undefined) {
     throw new ProofDataUsageError(
-      'one of --feed-scale, --export, --parity, --feed-phase or --clear-models is required',
+      'one of --feed-scale, --export, --parity, --feed-phase, --clear-models, --ease, --ease-files, --ease-compare or --ease-check is required',
     );
   }
   if (second !== undefined) {
@@ -304,7 +385,12 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
           `--versions takes one to ${String(MAX_PARITY_VERSIONS)} versions`,
         );
       }
-      return { mode, versions: list.map((v) => versionValue(v, '--versions')), baseUrl };
+      return {
+        mode,
+        versions: list.map((v) => versionValue(v, '--versions')),
+        names: parityNames(values.get('--names')),
+        baseUrl,
+      };
     }
     case 'feed-phase': {
       if (phaseValue === null || !isFeedPhase(phaseValue)) {
@@ -328,6 +414,24 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
         throw new ProofDataUsageError('--names must be model names like feed_engage');
       }
       return { mode, names, baseUrl };
+    }
+    case 'ease':
+      return { mode, statePath: resolve(requireValue(values, '--state')), baseUrl };
+    case 'ease-files':
+      return {
+        mode,
+        version: versionValue(requireValue(values, '--version'), '--version'),
+        outDir: easeOutDir(requireValue(values, '--out')),
+        baseUrl,
+      };
+    case 'ease-compare':
+      return { mode, weightsPath: resolve(requireValue(values, '--weights')), baseUrl };
+    case 'ease-check': {
+      const phase = requireValue(values, '--phase');
+      if (phase !== 'before' && phase !== 'active') {
+        throw new ProofDataUsageError('--phase must be before or active');
+      }
+      return { mode, phase, statePath: resolve(requireValue(values, '--state')), baseUrl };
     }
   }
 }
@@ -907,6 +1011,348 @@ export function proofLine(
 }
 
 // ---------------------------------------------------------------------------------------------
+// The Ease calibration proof: pure parts. Every value is a function of the seed and the offices.
+
+export const EASE_PROOF_SEED = 20270401;
+/** 60 offices, three decided elections each. */
+export const EASE_PROOF_OFFICES = 60;
+export const EASE_PROOF_ELECTIONS = [
+  { date: '2020-11-03', turnoutClass: 'presidential_general' },
+  { date: '2022-11-08', turnoutClass: 'midterm_general' },
+  { date: '2024-11-05', turnoutClass: 'presidential_general' },
+] as const satisfies readonly { date: string; turnoutClass: TurnoutClass }[];
+/** taken_on = filing_deadline = election day - 70. */
+export const EASE_PROOF_DEADLINE_DAYS = 70;
+/** filing_opens = election day - 100. */
+export const EASE_PROOF_OPENS_DAYS = 100;
+export const EASE_PROOF_HOLDER_SINCE = '2015-01-01';
+/** The holder held the office on every taken_on. */
+export const EASE_PROOF_HOLDER_UNTIL = '2025-01-31';
+/** The generator's own effects; open_seat is against its fixed sign. An input it never draws has none. */
+export const EASE_PROOF_TRUE_EFFECTS: {
+  readonly intercept: number;
+  readonly weights: Readonly<Partial<Record<EaseWeightKey, number>>>;
+} = {
+  intercept: 0.2,
+  weights: {
+    votes_to_win: -0.9,
+    uncontested: 1.0,
+    open_seat: -1.2,
+    margin: 0.8,
+    incumbent_cash: -0.6,
+    ballot_cost: -0.7,
+    deadline_pressure: -0.5,
+  },
+};
+/** The weights version whose hand-worked fixture values EASE_PROOF_FIXTURES records (D-949). */
+export const EASE_LAUNCH_VERSION = 'launch-2';
+
+export type EaseProofOffice = { id: string; slug: string };
+export type EaseProofPerson = {
+  id: string;
+  role: 'holder' | 'newcomer';
+  ordinal: number;
+  officeId: string;
+};
+export type EaseProofElection = {
+  officeId: string;
+  electionId: string;
+  sourceKey: string;
+  date: string;
+  turnoutClass: TurnoutClass;
+  filingOpens: string;
+  filingDeadline: string;
+  inputs: EaseInputRow[];
+  ease: number;
+  votesToWin: number | null;
+  newcomer: boolean;
+  winnerPersonId: string;
+  totalVotes: number;
+  winnerVotes: number;
+  marginVotes: number;
+};
+export type EaseProofPlan = { people: EaseProofPerson[]; elections: EaseProofElection[] };
+
+type DrawnKey = Exclude<EaseInputKey, 'cash_advantage' | 'lean' | 'turnout'>;
+const LEVELS = [0, 0.5, 1] as const;
+/** When each drawn input is known, and its value from a second draw. */
+const EASE_PROOF_DRAWS: Readonly<
+  Record<DrawnKey, { known: number; value: (u: number) => number; weight: EaseWeightKey }>
+> = {
+  votes_to_win: {
+    known: 0.9,
+    value: (u) => Math.round(10 ** (2 + 3 * u)),
+    weight: 'votes_to_win',
+  },
+  uncontested: { known: 0.8, value: (u) => pick(LEVELS, u), weight: 'uncontested' },
+  open_seat: { known: 0.9, value: (u) => (u < 0.3 ? 1 : 0), weight: 'open_seat' },
+  margin_pct: { known: 0.7, value: (u) => Math.round(600 * u) / 10, weight: 'margin' },
+  incumbent_cash: {
+    known: 0.5,
+    value: (u) => Math.floor(10 ** (3 + 6 * u)),
+    weight: 'incumbent_cash',
+  },
+  ballot_cost: { known: 0.8, value: (u) => Math.round(10000 * u) / 10000, weight: 'ballot_cost' },
+  deadline_pressure: { known: 0.95, value: (u) => pick(LEVELS, u), weight: 'deadline_pressure' },
+};
+
+function isDrawnKey(key: EaseInputKey): key is DrawnKey {
+  return Object.hasOwn(EASE_PROOF_DRAWS, key);
+}
+
+function inputRow(key: EaseInputKey, value: number | null): EaseInputRow {
+  return {
+    key,
+    value,
+    known: value !== null,
+    source_url: null,
+    checked_at: null,
+    contribution: 0,
+  };
+}
+
+/**
+ * The stored Ease input rows of one synthetic election, in EASE_INPUT_KEYS order. The seven drawn
+ * inputs are known by a first draw and valued by a second; cash_advantage, lean and turnout are never
+ * known and draw nothing. A known row's contribution is what the published weights give it.
+ */
+export function easeProofInputs(rnd: () => number): EaseInputRow[] {
+  const rows = EASE_INPUT_KEYS.map((key) => {
+    if (!isDrawnKey(key)) {
+      return inputRow(key, null);
+    }
+    const draw = EASE_PROOF_DRAWS[key];
+    const k = rnd();
+    return inputRow(key, k < draw.known ? draw.value(rnd()) : null);
+  });
+  const x = easeFeatureValues(rows, EASE_WEIGHTS);
+  return rows.map((row) =>
+    row.known && isDrawnKey(row.key)
+      ? {
+          ...row,
+          contribution:
+            EASE_WEIGHTS.weights[EASE_PROOF_DRAWS[row.key].weight] *
+              x[EASE_PROOF_DRAWS[row.key].weight] +
+            0,
+        }
+      : row,
+  );
+}
+
+/** Three decided general elections for each office, in office then date order; the draws follow a fixed order. */
+export function planEaseProof(
+  offices: readonly EaseProofOffice[],
+  rnd: () => number,
+  newId: () => string,
+): EaseProofPlan {
+  const people: EaseProofPerson[] = [];
+  const elections: EaseProofElection[] = [];
+  let newcomers = 0;
+  offices.forEach((office, index) => {
+    const holder: EaseProofPerson = {
+      id: newId(),
+      role: 'holder',
+      ordinal: index + 1,
+      officeId: office.id,
+    };
+    people.push(holder);
+    for (const e of EASE_PROOF_ELECTIONS) {
+      const electionId = newId();
+      const inputs = easeProofInputs(rnd);
+      const x = easeFeatureValues(inputs, EASE_WEIGHTS);
+      let zTrue = EASE_PROOF_TRUE_EFFECTS.intercept;
+      for (const key of EASE_WEIGHT_KEYS) {
+        zTrue += (EASE_PROOF_TRUE_EFFECTS.weights[key] ?? 0) * x[key];
+      }
+      const u = rnd();
+      const newcomer = u < 1 / (1 + Math.exp(-zTrue));
+      let winner = holder;
+      if (newcomer) {
+        newcomers += 1;
+        winner = { id: newId(), role: 'newcomer', ordinal: newcomers, officeId: office.id };
+        people.push(winner);
+      }
+      const votesRow = inputs.find((row) => row.key === 'votes_to_win');
+      const votesToWin = votesRow?.known === true ? votesRow.value : null;
+      const totalVotes = 2 * (votesToWin ?? 1000);
+      const winnerVotes = Math.floor((totalVotes * 3) / 5);
+      elections.push({
+        officeId: office.id,
+        electionId,
+        sourceKey: `proof:ease:${office.id}:${e.date}`,
+        date: e.date,
+        turnoutClass: e.turnoutClass,
+        filingOpens: addDays(e.date, -EASE_PROOF_OPENS_DAYS),
+        filingDeadline: addDays(e.date, -EASE_PROOF_DEADLINE_DAYS),
+        inputs,
+        ease: recomputeEase(inputs, EASE_WEIGHTS).ease,
+        votesToWin,
+        newcomer,
+        winnerPersonId: winner.id,
+        totalVotes,
+        winnerVotes,
+        marginVotes: 2 * winnerVotes - totalVotes,
+      });
+    }
+  });
+  return { people, elections };
+}
+
+export function easeOfficeCount(
+  available: number,
+): { count: number } | { error: 'too_few_offices'; needed: number } {
+  return available >= EASE_PROOF_OFFICES
+    ? { count: EASE_PROOF_OFFICES }
+    : { error: 'too_few_offices', needed: EASE_PROOF_OFFICES };
+}
+
+const DATE_PATTERN = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/;
+
+/** YYYY-MM-DD plus whole days, in UTC calendar days. */
+export function addDays(date: string, days: number): string {
+  const match = DATE_PATTERN.exec(date);
+  if (match === null) {
+    throw new RangeError('a date must be YYYY-MM-DD');
+  }
+  const at = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days);
+  return new Date(at).toISOString().slice(0, 10);
+}
+
+/** An office with no date in this window keeps its Ease inputs across two runs minutes apart (deadline pressure turns at 14 and 30 days). */
+export function easeStableWindow(today: string): { from: string; to: string } {
+  return { from: addDays(today, -1), to: addDays(today, 32) };
+}
+
+function fixtureRows(values: Readonly<Partial<Record<EaseInputKey, number>>>): EaseInputRow[] {
+  return EASE_INPUT_KEYS.map((key) => inputRow(key, values[key] ?? null));
+}
+
+/** The hand-worked Ease fixtures E3, E4 and E6 as stored rows, with their values under the launch weights. */
+export const EASE_PROOF_FIXTURES: readonly {
+  name: 'E3' | 'E4' | 'E6';
+  inputs: readonly EaseInputRow[];
+  launchZ: number;
+  launchEase: number;
+}[] = [
+  {
+    name: 'E3',
+    inputs: fixtureRows({
+      votes_to_win: 4523,
+      uncontested: 0,
+      open_seat: 0,
+      margin_pct: 8,
+      incumbent_cash: 12_500_000,
+      ballot_cost: 0.75,
+      deadline_pressure: 0.5,
+    }),
+    launchZ: -0.16909681234384455,
+    launchEase: 46,
+  },
+  {
+    name: 'E4',
+    inputs: fixtureRows({
+      votes_to_win: 212,
+      uncontested: 0.5,
+      open_seat: 1,
+      margin_pct: 40,
+      incumbent_cash: 0,
+      ballot_cost: 0.0125,
+      deadline_pressure: 1,
+    }),
+    launchZ: 2.4347805529783737,
+    launchEase: 92,
+  },
+  {
+    name: 'E6',
+    inputs: fixtureRows({
+      votes_to_win: 1_185_800,
+      uncontested: 0,
+      open_seat: 0,
+      margin_pct: 2.5,
+      incumbent_cash: 800_000_000,
+      ballot_cost: 1,
+      deadline_pressure: 0,
+    }),
+    launchZ: -2.6230792572765065,
+    launchEase: 7,
+  },
+];
+
+export type EaseFixtureLine = {
+  name: string;
+  beforeZ: number;
+  beforeEase: number;
+  afterZ: number;
+  afterEase: number;
+};
+
+export function easeFixtureComparison(before: EaseWeights, after: EaseWeights): EaseFixtureLine[] {
+  return EASE_PROOF_FIXTURES.map((fixture) => {
+    const b = recomputeEase(fixture.inputs, before);
+    const a = recomputeEase(fixture.inputs, after);
+    return { name: fixture.name, beforeZ: b.z, beforeEase: b.ease, afterZ: a.z, afterEase: a.ease };
+  });
+}
+
+export type EaseProofState = {
+  format: 'ease-proof-state-v1';
+  createdAt: string;
+  offices: number;
+  elections: number;
+  newcomerWins: number;
+  stable: { officeId: string; slug: string; ease: number | null; easeInputs: unknown }[] | null;
+};
+
+export type LinearParityReport = {
+  rows: number;
+  maxRawDiff: number;
+  maxPredictionDiff: number;
+  features: number;
+  bytes: number;
+  validate: ModelRejection | null;
+};
+
+/** L-model-validate's answer, and a linear-v1 file's parity against its own rows (L-linear-eval). */
+export function linearParityReport(
+  modelJson: string,
+  metricsJson: string,
+  parityJson: string,
+  expected: ExpectedModel,
+): LinearParityReport {
+  const validate = validateModel(modelJson, metricsJson, parityJson, expected);
+  const model = LinearModelFileSchema.safeParse(parseJsonOrUndefined(modelJson));
+  if (!model.success) {
+    return { rows: 0, maxRawDiff: 0, maxPredictionDiff: 0, features: 0, bytes: 0, validate };
+  }
+  let rows = 0;
+  let maxRawDiff = 0;
+  let maxPredictionDiff = 0;
+  const parity = ParityFileSchema.safeParse(parseJsonOrUndefined(parityJson));
+  if (parity.success) {
+    for (const row of parity.data.rows) {
+      const values: Record<string, number | null> = {};
+      for (const [key, value] of Object.entries(row.features)) {
+        values[key] = typeof value === 'number' ? value : null;
+      }
+      maxRawDiff = Math.max(maxRawDiff, Math.abs(linearRaw(model.data, values) - row.raw));
+      maxPredictionDiff = Math.max(
+        maxPredictionDiff,
+        Math.abs(linearPredict(model.data, values) - row.prediction),
+      );
+      rows += 1;
+    }
+  }
+  return {
+    rows,
+    maxRawDiff,
+    maxPredictionDiff,
+    features: model.data.features.length,
+    bytes: Buffer.byteLength(modelJson, 'utf8'),
+    validate,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
 // The side effects: the database, the bucket, the queue and the API.
 
 let currentStep = 'args';
@@ -1308,6 +1754,7 @@ async function runExport(p: ProofEnv): Promise<void> {
 }
 
 const PARITY_TOLERANCE = 1e-9; // L-model-parity
+const PARITY_ROWS = 200; // L-model-parity: the rows a parity file holds
 
 function numberAt(value: unknown, path: readonly string[]): number | null {
   let node: unknown = value;
@@ -1325,7 +1772,7 @@ async function runParity(
   const store = dataStore(p);
   let failed = false;
   for (const version of args.versions) {
-    for (const name of FEED_RANKER_MODELS) {
+    for (const name of args.names) {
       const prefix = `models/${name}/${version}/`;
       const [model, metrics, parity] = await Promise.all([
         readText(store, `${prefix}model.json`),
@@ -1335,6 +1782,12 @@ async function runParity(
       const expected = expectedModel(name);
       if (model === null || metrics === null || parity === null || expected === null) {
         throw new ProofFailure({ step: 'parity', reason: 'missing', name, version });
+      }
+      if (expected.format === 'linear-v1') {
+        if (!linearParityPasses(name, version, model, metrics, parity, expected)) {
+          failed = true;
+        }
+        continue;
       }
       const report = parityReport(model, metrics, parity, expected);
       const m = parseJsonOrUndefined(metrics);
@@ -1376,6 +1829,47 @@ async function runParity(
   if (failed) {
     throw new ProofFailure({ step: 'parity', reason: 'check_failed' });
   }
+}
+
+/** Prints the linear-v1 parity line (L-model-parity) and answers whether every check holds. */
+function linearParityPasses(
+  name: string,
+  version: string,
+  model: string,
+  metrics: string,
+  parity: string,
+  expected: ExpectedModel,
+): boolean {
+  const report = linearParityReport(model, metrics, parity, expected);
+  const m = parseJsonOrUndefined(metrics);
+  const clampedValue = recordOf(recordOf(m)?.gate)?.clamped;
+  const clamped = Array.isArray(clampedValue)
+    ? clampedValue.filter((v): v is string => typeof v === 'string' && MODEL_NAME_PATTERN.test(v))
+    : [];
+  emit('parity', {
+    name,
+    version,
+    format: 'linear-v1',
+    bytes: report.bytes,
+    features: report.features,
+    rows: report.rows,
+    max_raw_diff: report.maxRawDiff,
+    max_prediction_diff: report.maxPredictionDiff,
+    validate: report.validate ?? 'ok',
+    rows_train: numberAt(m, ['rows', 'train']),
+    rows_valid: numberAt(m, ['rows', 'valid']),
+    logloss: numberAt(m, ['eval', 'logloss']),
+    launch_logloss: numberAt(m, ['eval', 'launch_logloss']),
+    clamped: clamped.length === 0 ? 'none' : clamped.join(','),
+  });
+  return (
+    report.validate === null &&
+    report.maxRawDiff <= PARITY_TOLERANCE &&
+    report.maxPredictionDiff <= PARITY_TOLERANCE &&
+    report.rows === PARITY_ROWS &&
+    report.bytes < MODEL_MAX_BYTES &&
+    (name !== EASE_CALIBRATION || report.features === EASE_WEIGHT_KEYS.length)
+  );
 }
 
 const DELETE_BATCH = 1000; // DeleteObjects takes at most 1,000 keys
@@ -1853,6 +2347,498 @@ async function runFeedPhase(
 }
 
 // ---------------------------------------------------------------------------------------------
+// The Ease calibration proof: the modes.
+
+const SCORE_POLL_MS = 5_000;
+const SCORE_SEND_TRIES = 60;
+const SCORE_TIMEOUT_MS = 600_000;
+const MANUAL_SCORE = { scope: 'all', reason: 'manual' } as const;
+
+function openBoss(p: ProofEnv): PgBoss {
+  const boss = new PgBoss({
+    connectionString: p.databaseUrl,
+    supervise: false,
+    schedule: false,
+    migrate: false,
+    max: 2,
+    application_name: 'ml-proof-data',
+  });
+  boss.on('error', () => undefined);
+  return boss;
+}
+
+type ScoreJob = { id: string; state: string; startedOn: Date; completedOn: Date | null };
+
+async function finishedScoreJob(
+  boss: PgBoss,
+  id: string,
+  started: number,
+  timeoutMs: number,
+): Promise<ScoreJob> {
+  for (;;) {
+    // pg-boss 12 marks getJobById deprecated in favour of findJobs with an id.
+    const [job] = await boss.findJobs('score.offices', { id });
+    if (job?.state === 'completed') {
+      return job;
+    }
+    if (job === undefined || job.state === 'failed' || job.state === 'cancelled') {
+      throw new ProofFailure({ step: 'score', reason: 'score_failed' });
+    }
+    if (Date.now() - started >= timeoutMs) {
+      throw new ProofFailure({ step: 'score', reason: 'score_timeout' });
+    }
+    await delay(SCORE_POLL_MS);
+  }
+}
+
+/**
+ * Runs J-score.offices over every office once and waits for it. A send the stately queue drops is
+ * sent again; a job that found the civic lock held re-sends itself and scores nothing, so the later
+ * job is waited for too and counted as a deferral.
+ */
+export async function runScoreOffices(
+  boss: PgBoss,
+  timeoutMs: number,
+): Promise<{ durationMs: number; deferrals: number }> {
+  const started = Date.now();
+  const enqueue = createEnqueue(boss);
+  let sent: string | null = null;
+  for (let attempt = 0; sent === null; attempt += 1) {
+    sent = await enqueue('score.offices', MANUAL_SCORE, { singletonKey: 'score-all' });
+    if (sent === null) {
+      if (attempt + 1 >= SCORE_SEND_TRIES || Date.now() - started >= timeoutMs) {
+        throw new ProofFailure({ step: 'score', reason: 'score_timeout' });
+      }
+      await delay(SCORE_POLL_MS);
+    }
+  }
+  let id: string = sent;
+  let deferrals = 0;
+  for (;;) {
+    const current = id;
+    const job: ScoreJob = await finishedScoreJob(boss, current, started, timeoutMs);
+    const jobs = await boss.findJobs('score.offices', { data: MANUAL_SCORE });
+    const later = jobs
+      .filter((j) => j.id !== current && j.createdOn.getTime() >= job.startedOn.getTime())
+      .sort((a, b) => a.createdOn.getTime() - b.createdOn.getTime());
+    const next = later[0];
+    if (next === undefined) {
+      const durationMs = (job.completedOn ?? new Date()).getTime() - job.startedOn.getTime();
+      emit('score_run', { duration_ms: durationMs, deferrals });
+      return { durationMs, deferrals };
+    }
+    deferrals += 1;
+    id = next.id;
+  }
+}
+
+async function withBoss<T>(p: ProofEnv, body: (boss: PgBoss) => Promise<T>): Promise<T> {
+  const boss = openBoss(p);
+  await boss.start();
+  try {
+    return await body(boss);
+  } finally {
+    await boss.stop({ graceful: true, timeout: 5_000 });
+  }
+}
+
+const ROWS_PER_INSERT = 1000;
+
+function fourDigits(n: number): string {
+  return String(n).padStart(4, '0');
+}
+
+function personNames(person: EaseProofPerson): { sourceKey: string; slug: string; name: string } {
+  const n = fourDigits(person.ordinal);
+  const title = person.role === 'holder' ? 'Holder' : 'Newcomer';
+  return {
+    sourceKey: `proof:ease:${person.role}:${n}`,
+    slug: `fixture-ease-${person.role}-${n}`,
+    name: `Fixture Ease ${title} ${n}`,
+  };
+}
+
+/** One `insert ... select ... from unnest(...)` per chunk of at most 1,000 rows. */
+async function insertUnnest(
+  client: Client,
+  head: string,
+  types: readonly string[],
+  rows: readonly (readonly unknown[])[],
+): Promise<void> {
+  for (const part of chunk([...rows], ROWS_PER_INSERT)) {
+    const columns = types.map((_, c) => part.map((row) => row[c]));
+    const params = types.map((type, c) => `$${String(c + 1)}::${type}[]`).join(', ');
+    await client.query(`${head} select * from unnest(${params})`, columns);
+  }
+}
+
+async function insertEasePlan(pool: Pool, plan: EaseProofPlan): Promise<void> {
+  const byId = new Map(plan.people.map((person) => [person.id, person]));
+  await inTransaction(pool, async (client) => {
+    await insertUnnest(
+      client,
+      'insert into people (id, source_key, slug, name)',
+      ['uuid', 'text', 'text', 'text'],
+      plan.people.map((person) => {
+        const names = personNames(person);
+        return [person.id, names.sourceKey, names.slug, names.name];
+      }),
+    );
+    await insertUnnest(
+      client,
+      'insert into officeholders (id, source_key, office_id, person_id, since, until)',
+      ['uuid', 'text', 'uuid', 'uuid', 'date', 'date'],
+      plan.people
+        .filter((person) => person.role === 'holder')
+        .map((person) => [
+          newId(),
+          `proof:ease:holder:${person.officeId}`,
+          person.officeId,
+          person.id,
+          EASE_PROOF_HOLDER_SINCE,
+          EASE_PROOF_HOLDER_UNTIL,
+        ]),
+    );
+    await insertUnnest(
+      client,
+      `insert into elections (id, source_key, office_id, election_date, kind, filing_opens,
+         filing_deadline, turnout_class)`,
+      ['uuid', 'text', 'uuid', 'date', 'text', 'date', 'date', 'text'],
+      plan.elections.map((e) => [
+        e.electionId,
+        e.sourceKey,
+        e.officeId,
+        e.date,
+        'general',
+        e.filingOpens,
+        e.filingDeadline,
+        e.turnoutClass,
+      ]),
+    );
+    await insertUnnest(
+      client,
+      `insert into results (id, source_key, office_id, election_id, election_date, kind,
+         turnout_class, total_votes, winner_votes, margin_votes, contested, certified)`,
+      ['uuid', 'text', 'uuid', 'uuid', 'date', 'text', 'text', 'int', 'int', 'int', 'bool', 'bool'],
+      plan.elections.map((e) => [
+        newId(),
+        e.sourceKey,
+        e.officeId,
+        e.electionId,
+        e.date,
+        'general',
+        e.turnoutClass,
+        e.totalVotes,
+        e.winnerVotes,
+        e.marginVotes,
+        true,
+        true,
+      ]),
+    );
+    await insertUnnest(
+      client,
+      `insert into candidacies (id, filing_key, source, person_id, election_id, status,
+         status_history, raw_name)`,
+      ['uuid', 'text', 'text', 'uuid', 'uuid', 'text', 'jsonb', 'text'],
+      plan.elections.map((e) => {
+        const winner = byId.get(e.winnerPersonId);
+        if (winner === undefined) {
+          throw new ProofFailure({ step: 'ease', reason: 'bad_plan' });
+        }
+        return [
+          newId(),
+          e.sourceKey,
+          'proof',
+          e.winnerPersonId,
+          e.electionId,
+          'won',
+          '[]',
+          personNames(winner).name,
+        ];
+      }),
+    );
+    await insertUnnest(
+      client,
+      `insert into office_score_snapshots (office_id, election_id, taken_on, ease, ease_inputs,
+         votes_to_win)`,
+      ['uuid', 'uuid', 'date', 'numeric', 'jsonb', 'int'],
+      plan.elections.map((e) => [
+        e.officeId,
+        e.electionId,
+        e.filingDeadline,
+        e.ease,
+        JSON.stringify(e.inputs),
+        e.votesToWin,
+      ]),
+    );
+  });
+}
+
+function writeState(path: string, state: EaseProofState): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(state, null, 2)}\n`);
+}
+
+function readState(path: string): EaseProofState {
+  const value = recordOf(
+    existsSync(path) ? parseJsonOrUndefined(readFileSync(path, 'utf8')) : null,
+  );
+  const stable = value?.stable;
+  if (
+    value?.format !== 'ease-proof-state-v1' ||
+    !(stable === null || Array.isArray(stable)) ||
+    typeof value.offices !== 'number'
+  ) {
+    throw new ProofFailure({ step: currentStep, reason: 'state_invalid' });
+  }
+  return value as EaseProofState;
+}
+
+async function runEase(args: Extract<ProofDataArgs, { mode: 'ease' }>, p: ProofEnv): Promise<void> {
+  currentStep = 'ease';
+  const pool = openPool(p);
+  let plan: EaseProofPlan;
+  try {
+    const seeded = await pool.query(
+      `select count(*)::int as n from results where source_key like 'proof:ease:%'`,
+    );
+    if (countOf(seeded.rows, 'n') > 0) {
+      throw new ProofFailure({ step: 'ease', reason: 'already_seeded' });
+    }
+    // index: offices_pkey; results_contest_key and elections_contest_key by their office_id prefix
+    const found = await pool.query<{ id: string; slug: string }>(
+      `select o.id, o.slug from offices o
+       where o.retired_at is null and o.placeholder = false
+         and not exists (select 1 from results r where r.office_id = o.id)
+         and not exists (select 1 from elections e where e.office_id = o.id
+                           and e.election_date = any($1::date[]))
+       order by o.id`,
+      [EASE_PROOF_ELECTIONS.map((e) => e.date)],
+    );
+    const count = easeOfficeCount(found.rows.length);
+    if ('error' in count) {
+      throw new ProofFailure({
+        step: 'ease',
+        reason: count.error,
+        needed: count.needed,
+        available: found.rows.length,
+      });
+    }
+    plan = planEaseProof(found.rows.slice(0, count.count), mulberry32(EASE_PROOF_SEED), newId);
+    for (const e of plan.elections) {
+      EaseInputsSchema.parse(e.inputs);
+    }
+    await insertEasePlan(pool, plan);
+  } finally {
+    await pool.end();
+  }
+  const newcomerWins = plan.elections.filter((e) => e.newcomer).length;
+  emit('ease_data', {
+    offices: EASE_PROOF_OFFICES,
+    elections: plan.elections.length,
+    newcomer_wins: newcomerWins,
+    holder_wins: plan.elections.length - newcomerWins,
+  });
+  writeState(args.statePath, {
+    format: 'ease-proof-state-v1',
+    createdAt: new Date().toISOString(),
+    offices: EASE_PROOF_OFFICES,
+    elections: plan.elections.length,
+    newcomerWins,
+    stable: null,
+  });
+  await runExport(p);
+  currentStep = 'ease';
+  const files = recordOf(await readPointer(dataStore(p)))?.files;
+  const entry = (Array.isArray(files) ? files : [])
+    .map(recordOf)
+    .find((file) => file?.name === 'ease.ndjson.gz');
+  const rows = typeof entry?.rows === 'number' ? entry.rows : 0;
+  const needed = EASE_PROOF_OFFICES * EASE_PROOF_ELECTIONS.length;
+  emit('ease_export', { ease_rows: rows, needed });
+  if (rows < needed) {
+    throw new ProofFailure({ step: 'ease', reason: 'export_short' });
+  }
+}
+
+/** An object of the bucket as bytes; null when the key does not exist. */
+async function readBytes(store: Store, key: string): Promise<Uint8Array | null> {
+  try {
+    const answer = await store.client.send(
+      new GetObjectCommand({ Bucket: store.bucket, Key: key }),
+    );
+    return (await answer.Body?.transformToByteArray()) ?? null;
+  } catch (error) {
+    const name = recordOf(error)?.name;
+    if (name === 'NoSuchKey' || name === 'NotFound') {
+      return null;
+    }
+    throw error;
+  }
+}
+
+async function runEaseFiles(
+  args: Extract<ProofDataArgs, { mode: 'ease-files' }>,
+  p: ProofEnv,
+): Promise<void> {
+  currentStep = 'ease_files';
+  const store = dataStore(p);
+  const prefix = `models/${EASE_CALIBRATION}/${args.version}/`;
+  const [model, metrics] = await Promise.all([
+    readBytes(store, `${prefix}model.json`),
+    readBytes(store, `${prefix}metrics.json`),
+  ]);
+  if (model === null || metrics === null) {
+    throw new ProofFailure({ step: 'ease_files', reason: 'missing' });
+  }
+  mkdirSync(args.outDir, { recursive: true });
+  writeFileSync(join(args.outDir, 'model.json'), model);
+  writeFileSync(join(args.outDir, 'metrics.json'), metrics);
+  emit('ease_files', {
+    version: args.version,
+    model_bytes: model.byteLength,
+    metrics_bytes: metrics.byteLength,
+  });
+}
+
+const FIXTURE_TOLERANCE = 1e-9;
+
+function runEaseCompare(args: Extract<ProofDataArgs, { mode: 'ease-compare' }>): void {
+  currentStep = 'compare';
+  const before = EASE_WEIGHTS;
+  let after: EaseWeights;
+  try {
+    after = EaseWeightsSchema.parse(JSON.parse(readFileSync(args.weightsPath, 'utf8')));
+  } catch {
+    throw new ProofFailure({ step: 'compare', reason: 'weights_invalid' });
+  }
+  const lines = easeFixtureComparison(before, after);
+  if (before.version === EASE_LAUNCH_VERSION) {
+    for (const [index, line] of lines.entries()) {
+      const fixture = EASE_PROOF_FIXTURES[index];
+      if (
+        fixture === undefined ||
+        Math.abs(line.beforeZ - fixture.launchZ) > FIXTURE_TOLERANCE ||
+        line.beforeEase !== fixture.launchEase
+      ) {
+        throw new ProofFailure({ step: 'compare', reason: 'fixture_mismatch', name: line.name });
+      }
+    }
+  }
+  for (const line of lines) {
+    emit('ease_fixture', {
+      name: line.name,
+      before_version: before.version,
+      before_z: line.beforeZ,
+      before_ease: line.beforeEase,
+      after_version: after.version,
+      after_z: line.afterZ,
+      after_ease: line.afterEase,
+    });
+  }
+}
+
+async function activeEaseRows(pool: Pool): Promise<number> {
+  const result = await pool.query(
+    `select count(*)::int as n from model_versions where name = $1 and status = 'active'`,
+    [EASE_CALIBRATION],
+  );
+  return countOf(result.rows, 'n');
+}
+
+type StableRow = { id: string; slug: string; ease: string | null; ease_inputs: unknown };
+
+function easeNumber(value: string | number | null): number | null {
+  return value === null ? null : Number(value);
+}
+
+async function runEaseCheck(
+  args: Extract<ProofDataArgs, { mode: 'ease-check' }>,
+  p: ProofEnv,
+): Promise<void> {
+  currentStep = 'ease_check';
+  const state = readState(args.statePath);
+  const pool = openPool(p);
+  try {
+    const active = await activeEaseRows(pool);
+    if (args.phase === 'before') {
+      if (active > 0) {
+        throw new ProofFailure({ step: 'ease_check', reason: 'ease_model_active' });
+      }
+      await withBoss(p, (boss) => runScoreOffices(boss, SCORE_TIMEOUT_MS));
+      currentStep = 'ease_check';
+      const { from, to } = easeStableWindow(new Date().toISOString().slice(0, 10));
+      // index: offices_pkey; elections_contest_key by office_id; filing_tracks_track_key by election_id
+      const found = await pool.query<StableRow>(
+        `select o.id, o.slug, o.ease, o.ease_inputs from offices o
+         where o.retired_at is null and o.placeholder = false and o.ease is not null
+           and not exists (
+             select 1 from elections e
+             where e.office_id = o.id and e.retired_at is null
+               and (e.election_date between $1::date and $2::date
+                 or e.filing_deadline between $1::date and $2::date
+                 or e.filing_opens between $1::date and $2::date
+                 or exists (select 1 from filing_tracks t where t.election_id = e.id
+                              and (t.opens_on between $1::date and $2::date
+                                or t.closes_on between $1::date and $2::date))))
+         order by o.id
+         limit 200`,
+        [from, to],
+      );
+      if (found.rows.length === 0) {
+        throw new ProofFailure({ step: 'ease_check', reason: 'no_stable_office' });
+      }
+      writeState(args.statePath, {
+        ...state,
+        stable: found.rows.map((row) => ({
+          officeId: row.id,
+          slug: row.slug,
+          ease: easeNumber(row.ease),
+          easeInputs: row.ease_inputs,
+        })),
+      });
+      emit('ease_before', { offices: found.rows.length });
+      return;
+    }
+    const stable = state.stable;
+    if (stable === null) {
+      throw new ProofFailure({ step: 'ease_check', reason: 'no_before' });
+    }
+    if (active !== 1) {
+      throw new ProofFailure({ step: 'ease_check', reason: 'ease_model_not_active' });
+    }
+    await withBoss(p, (boss) => runScoreOffices(boss, SCORE_TIMEOUT_MS));
+    currentStep = 'ease_check';
+    const found = await pool.query<StableRow>(
+      `select o.id, o.slug, o.ease, o.ease_inputs from offices o where o.id = any($1::uuid[])`,
+      [stable.map((row) => row.officeId)],
+    );
+    const now = new Map(found.rows.map((row) => [row.id, row]));
+    let changed = 0;
+    for (const before of stable) {
+      const after = now.get(before.officeId);
+      const fields: string[] = [];
+      if (after === undefined || easeNumber(after.ease) !== before.ease) {
+        fields.push('ease');
+      }
+      if (after === undefined || !isDeepStrictEqual(after.ease_inputs, before.easeInputs)) {
+        fields.push('ease_inputs');
+      }
+      if (fields.length > 0) {
+        changed += 1;
+        emit('ease_changed', { office: before.slug, fields: fields.join(',') });
+      }
+    }
+    if (changed > 0) {
+      throw new ProofFailure({ step: 'ease_check', reason: 'ease_changed' });
+    }
+    emit('ease_inert', { offices: stable.length, changed: 0 });
+  } finally {
+    await pool.end();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 
 export async function main(argv: readonly string[], env: Env = process.env): Promise<number> {
   try {
@@ -1875,6 +2861,18 @@ export async function main(argv: readonly string[], env: Env = process.env): Pro
         break;
       case 'clear-models':
         await runClearModels(args, p);
+        break;
+      case 'ease':
+        await runEase(args, p);
+        break;
+      case 'ease-files':
+        await runEaseFiles(args, p);
+        break;
+      case 'ease-compare':
+        runEaseCompare(args);
+        break;
+      case 'ease-check':
+        await runEaseCheck(args, p);
         break;
     }
     return 0;

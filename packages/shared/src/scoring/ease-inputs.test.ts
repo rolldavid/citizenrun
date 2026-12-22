@@ -7,7 +7,7 @@ import {
   type EaseInputRow,
   type HolderUpNextProofs,
 } from './ease-inputs.ts';
-import { EASE_WEIGHTS } from './ease-weights.ts';
+import { LAUNCH_EASE_WEIGHTS } from '../testing/launch-ease-weights.ts';
 import type { ScoringHolder } from './holders.ts';
 import * as fixtures from './score-office.fixtures.ts';
 import { scoreOffice, type OfficeScoringInput } from './score-office.ts';
@@ -42,7 +42,7 @@ const ROW = {
 const BENCHMARK_AT = '2026-12-01T00:00:00.000Z';
 
 function rowsOf(input: OfficeScoringInput, now: Date): EaseInputRow[] {
-  const rows = scoreOffice(input, EASE_WEIGHTS, now).easeInputs;
+  const rows = scoreOffice(input, LAUNCH_EASE_WEIGHTS, now).easeInputs;
   if (rows === null) {
     throw new Error('no ease_inputs');
   }

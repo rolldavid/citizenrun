@@ -1,4 +1,5 @@
 export { FakeClock } from './clock.ts';
+export { LAUNCH_EASE_WEIGHTS } from './launch-ease-weights.ts';
 export { TEST_ZONES, eachZone } from './zones.ts';
 export { seededRandom } from './random.ts';
 export * from './synthetic-gbdt.ts';

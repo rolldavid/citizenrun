@@ -12,6 +12,8 @@ Run from this folder, with `uv` and the locked environment:
     uv run --locked python -m citizenrun_ml.fetch --out out/export
     uv run --locked python -m citizenrun_ml.train_feed --model feed_engage --export out/export \
         --out out/models --version <YYYYMMDD-sha7> --git-sha <sha>
+    uv run --locked python -m citizenrun_ml.train_ease --export out/export --out out/models --version <YYYYMMDD-sha7> --git-sha <sha>
+    uv run --locked python -m citizenrun_ml.train_matcher --export out/export --out out/models --version <YYYYMMDD-sha7> --git-sha <sha>
     uv run --locked python -m citizenrun_ml.upload --models out/models --log <train log>
     uv run --locked python -m tools.make_parity_fixture
     bash tools/train_local.sh
