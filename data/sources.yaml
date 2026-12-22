@@ -44312,3 +44312,374 @@
   notes: 'Single-page printable directory streamed in memory covering all 100 North Carolina County Boards of Elections; retains only county names and validated Board of Elections website URLs while discarding all addresses, phones, faxes, emails, and staff names.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-brazoria-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Brazoria County Democratic Party'
+  publisher: 'Brazoria County Democratic Party'
+  url: https://brazoriademocrats.com/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; reads only precinct number and sitting chair name and skips vacant seats.'
+  licence_spdx: null
+  attribution: 'Brazoria County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [brazoriademocrats.com]
+  robots_decisions:
+    - {
+        url: 'https://brazoriademocrats.com/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with empty Disallow for User-agent *. Reads only Precinct and Chair columns from the public HTML table; skips vacant entries and stores zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-jefferson-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precincts & Precinct Chairs - Jefferson County Democratic Party'
+  publisher: 'Jefferson County Democratic Party'
+  url: https://jeffersoncountydemocrats.com/precincts
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; reads only precinct number and sitting chair name while omitting email, phone, and vacant rows.'
+  licence_spdx: null
+  attribution: 'Jefferson County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [jeffersoncountydemocrats.com]
+  robots_decisions:
+    - {
+        url: 'https://jeffersoncountydemocrats.com/precincts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with empty Disallow. Reads only Precinct and Chair columns from the current precinct table; Email and Phone columns are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-parker-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Parker County Democratic Party'
+  publisher: 'Parker County Democratic Party'
+  url: https://parkercountydemocrats.org/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; reads only precinct number and sitting chair name.'
+  licence_spdx: null
+  attribution: 'Parker County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [parkercountydemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://parkercountydemocrats.org/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with empty Disallow for User-agent *. Reads precinct designations and chair names from public team cards; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-grayson-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Officers and Precinct Chairs - Grayson County Democratic Party'
+  publisher: 'Grayson County Democratic Party'
+  url: https://graysondemocrats.org/officers/
+  terms_url: https://graysondemocrats.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). Privacy policy states no restriction on reading or reusing public party-office facts; reads only precinct number and sitting chair name.'
+  licence_spdx: null
+  attribution: 'Grayson County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [graysondemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://graysondemocrats.org/officers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt allows /officers/. Reads precinct chair lines from the Precinct Chairs section only; omits contact details and non-precinct officers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-llano-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Llano County GOP Precinct Chairs'
+  publisher: 'Llano County Republican Party'
+  url: https://llanogop.org/who-we-are/county-precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; reads only precinct number and sitting chair name.'
+  licence_spdx: null
+  attribution: 'Llano County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [llanogop.org]
+  robots_decisions:
+    - {
+        url: 'https://llanogop.org/who-we-are/county-precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt allows /who-we-are/county-precinct-chairs/. Reads precinct numbers and chair names from figure captions; omits all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-kerr-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Officers and Precinct Chairs - Kerr County Democrats'
+  publisher: 'Kerr County Democratic Party'
+  url: https://kerrcountydemocrats.org/officers/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; reads only precinct number and sitting chair name while skipping organizers and open seats.'
+  licence_spdx: null
+  attribution: 'Kerr County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [kerrcountydemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://kerrcountydemocrats.org/officers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with empty Disallow. Reads precinct chair cells only; skips Organizer entries, open seats, and all contact text.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-caldwell-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Caldwell County Republican Party'
+  publisher: 'Caldwell County Republican Party'
+  url: https://ccrptx.org/about/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; reads only Chair NNN precinct rows and sitting chair names.'
+  licence_spdx: null
+  attribution: 'Caldwell County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [ccrptx.org]
+  robots_decisions:
+    - { url: 'https://ccrptx.org/about/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt disallows /wp-admin/ only; /about/ is allowed. Reads Chair NNN table rows only and omits all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-will-precinct-committeepersons
+  kind: crawl_host
+  name: 'Official Precinct Committeepersons (Term 2026-2028)'
+  publisher: 'Will County Clerk'
+  url: https://assets01.aws.connect.clarityelections.com/Assets/Connect/RootPublish/will-il.connect.clarityelections.com/PRECINCTCOMMITTEEPERSONS.pdf
+  terms_url: https://www.willcountyclerk.gov/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: 'Official Will County Clerk roster PDF of sitting Democratic and Republican precinct committeepersons for the 2026-2028 term (10 ILCS 5/7-8(b)). The county clerk disclaimer states no restriction on reading or reusing public election records.'
+  licence_spdx: null
+  attribution: 'Will County Clerk'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [assets01.aws.connect.clarityelections.com]
+  robots_decisions:
+    - {
+        url: 'https://assets01.aws.connect.clarityelections.com/Assets/Connect/RootPublish/will-il.connect.clarityelections.com/PRECINCTCOMMITTEEPERSONS.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on assets01.aws.connect.clarityelections.com answered 404 (allowed). Reads only the 21 townships matching the 2020 VTD inventory 1-to-1 and reads only precinct number, party, holder name, and appointment flag on the name baseline; never reads address lines or chair contact headers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-stclair-democratic-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepeople - St. Clair County, IL Democrats'
+  publisher: 'St. Clair County Democratic Central Committee'
+  url: https://www.stclaircountydems.com/precinct-committeepeople.html
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public county Democratic party directory of sitting precinct committeepersons in St. Clair County, Illinois (10 ILCS 5/7-8(b)). No terms of use page published; zero personal contact data on page.'
+  licence_spdx: null
+  attribution: 'St. Clair County Democratic Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [www.stclaircountydems.com]
+  robots_decisions:
+    - {
+        url: 'https://www.stclaircountydems.com/precinct-committeepeople.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt disallows /ajax/ and /apps/ only; /precinct-committeepeople.html is allowed. Keeps the 21 townships matching the 2020 VTD inventory 1-to-1 and skips East St. Louis and vacancies.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-cassia-committee
+  kind: crawl_host
+  name: 'Precinct Committeemen (2026-2028)'
+  publisher: 'Cassia County Elections'
+  url: https://www.cassia.gov/precinctcommitteemen
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Cassia County Elections page linking the current 2026-2028 Republican and Democratic precinct committeeman PDFs (Idaho Code § 34-624). No terms of use link is published on the live page; reads only Precinct, Party, and Name columns and omits the Address column.'
+  licence_spdx: null
+  attribution: 'Cassia County Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [www.cassia.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cassia.gov/precinctcommitteemen',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.cassia.gov/media/Elections/Precinct%20Committeeman/rep-current-precinct-committeemen.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.cassia.gov/media/Elections/Precinct%20Committeeman/dem-current-precinct-committeemen.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt explicitly allows /. Reads all 24 county precincts matching the 2020 VTD inventory across both party PDFs; drops Address column (x >= 410) at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-madison-committee
+  kind: crawl_host
+  name: 'Madison County Precinct Committeeman'
+  publisher: 'Madison County Elections'
+  url: https://www.madisoncountyid.gov/departments/elections/madison_county_precinct_committeeman.php
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Madison County Elections directory of sitting precinct committeemen (Idaho Code § 34-624). No terms of use page published; zero personal contact data on page.'
+  licence_spdx: null
+  attribution: 'Madison County Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [www.madisoncountyid.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.madisoncountyid.gov/departments/elections/madison_county_precinct_committeeman.php',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt blocks only named third-party crawlers and has no wildcard Disallow. Reads precincts #1-#17 and #19 matching the 2020 VTD inventory and skips vacancies and withheld #18/#20/#21.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-king-ld37-democratic-pcos
+  kind: crawl_host
+  name: '37th Legislative District Democratic Precinct Officers (2027-2028)'
+  publisher: '37th Legislative District Democrats'
+  url: https://37dems.org/our-precinct-officers/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public legislative district Democratic party roster of sitting Precinct Committee Officers for the 2027-2028 term beginning December 1, 2026 (RCW 29A.80.051). No terms of use page published; zero personal contact data on page.'
+  licence_spdx: null
+  attribution: '37th Legislative District Democrats'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [37dems.org]
+  robots_decisions:
+    - {
+        url: 'https://37dems.org/our-precinct-officers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with empty Disallow for User-agent *. Reads Precinct Committee Officer and Precinct columns mapped to 2026 King County precinct keys.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-whatcom-democratic-pcos
+  kind: crawl_host
+  name: 'Whatcom County Democratic Precinct Committee Officers'
+  publisher: 'Whatcom County Democrats'
+  url: https://whatcomdemocrats.org/pcos/find
+  terms_url: https://whatcomdemocrats.org/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public county Democratic party directory of sitting Precinct Committee Officers (RCW 29A.80.051). Privacy policy states no restriction on reading public party-office rosters; zero personal contact data on page.'
+  licence_spdx: null
+  attribution: 'Whatcom County Democrats'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [whatcomdemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://whatcomdemocrats.org/pcos/find',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt explicitly allows /. Queries non-overlapping 2-digit precinct prefixes (each well under the 25-row search cap), skips vacant seats and disputed precinct 239, and stores zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-wallawalla-democratic-pcos
+  kind: crawl_host
+  name: 'Walla Walla County Democratic Precinct Committee Officers'
+  publisher: 'Walla Walla County Democrats'
+  url: https://www.wallawallademocrats.com/pcos/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public county Democratic party directory of sitting elected and appointed Precinct Committee Officers (RCW 29A.80.051). No terms of use page published; zero personal contact data on page.'
+  licence_spdx: null
+  attribution: 'Walla Walla County Democrats'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [www.wallawallademocrats.com]
+  robots_decisions:
+    - {
+        url: 'https://www.wallawallademocrats.com/pcos/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt allows /pcos/ for User-agent *. Reads elected and appointed PCO cards mapped to verified Walla Walla County 2026 precinct keys and skips vacant entries.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
