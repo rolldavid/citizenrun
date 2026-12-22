@@ -58,3 +58,15 @@ overrides:
   'plist@<5.0.1': ^5.0.1
 
 engineStrict: true
+
+# GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr: cheerio 1.2 and css-select 5 need domutils' 3 line, which has no fixed
+# release; the 4 line breaks both. The patch brings 4.1's linear removeSubsets() and its outermost-items getFeed() to
+# 3.2.2, so neither advisory applies here. Remove the patch and both audit entries once cheerio and css-select accept
+# domutils 4.
+patchedDependencies:
+  domutils@3.2.2: patches/domutils@3.2.2.patch
+
+auditConfig:
+  ignoreGhsas:
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
