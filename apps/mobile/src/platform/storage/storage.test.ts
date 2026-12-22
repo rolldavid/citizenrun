@@ -655,3 +655,129 @@ describe('draft:message', () => {
     storageFake.reset();
   });
 });
+
+describe('nudge dismissals and the announcement bar', () => {
+  const DISMISSAL = 'nudge:dismissed:after_run' as const;
+
+  function instantAgo(ms: number): string {
+    return new Date(NOW.getTime() - ms).toISOString();
+  }
+
+  it('expiry rules', async () => {
+    vi.setSystemTime(NOW);
+    const stale = {
+      [DISMISSAL]: instantAgo(31 * DAY_MS),
+      'appBar.closedAt': instantAgo(15 * DAY_MS),
+    };
+    fs.files.set(FILE_NAME, JSON.stringify(stale));
+    for (const [key, value] of Object.entries(stale)) {
+      local.setItem(`s1:${key}`, JSON.stringify(value));
+    }
+    const native = await freshNative();
+    await native.hydrate();
+    expect(native.get(DISMISSAL)).toBeNull();
+    expect(native.get('appBar.closedAt')).toBeNull();
+    await native.flush();
+    expect(storedFile()).toEqual({});
+    const web = await freshWeb();
+    await web.hydrate();
+    expect(web.get(DISMISSAL)).toBeNull();
+    expect(web.get('appBar.closedAt')).toBeNull();
+    expect(local.getItem(`s1:${DISMISSAL}`)).toBeNull();
+    expect(local.getItem('s1:appBar.closedAt')).toBeNull();
+
+    // Exactly 30 and 14 days old: still in force.
+    const fresh = {
+      [DISMISSAL]: instantAgo(30 * DAY_MS),
+      'appBar.closedAt': instantAgo(14 * DAY_MS),
+    };
+    fs.files.set(FILE_NAME, JSON.stringify(fresh));
+    for (const [key, value] of Object.entries(fresh)) {
+      local.setItem(`s1:${key}`, JSON.stringify(value));
+    }
+    const nativeAgain = await freshNative();
+    await nativeAgain.hydrate();
+    expect(nativeAgain.get(DISMISSAL)).toBe(fresh[DISMISSAL]);
+    expect(nativeAgain.get('appBar.closedAt')).toBe(fresh['appBar.closedAt']);
+    const webAgain = await freshWeb();
+    await webAgain.hydrate();
+    expect(webAgain.get(DISMISSAL)).toBe(fresh[DISMISSAL]);
+    expect(webAgain.get('appBar.closedAt')).toBe(fresh['appBar.closedAt']);
+
+    // One millisecond more and both are gone.
+    vi.setSystemTime(new Date(NOW.getTime() + 1));
+    expect(nativeAgain.get(DISMISSAL)).toBeNull();
+    expect(nativeAgain.get('appBar.closedAt')).toBeNull();
+    expect(webAgain.get(DISMISSAL)).toBeNull();
+    expect(webAgain.get('appBar.closedAt')).toBeNull();
+  });
+
+  it('a dismissal for an id that is not a nudge is dropped', async () => {
+    vi.setSystemTime(NOW);
+    local.setItem('s1:nudge:dismissed:get_app_bar', JSON.stringify(NOW.toISOString()));
+    fs.files.set(
+      FILE_NAME,
+      JSON.stringify({
+        'nudge:dismissed:get_app_bar': NOW.toISOString(),
+        [DISMISSAL]: 'yesterday',
+      }),
+    );
+    const web = await freshWeb();
+    await web.hydrate();
+    expect(local.getItem('s1:nudge:dismissed:get_app_bar')).toBeNull();
+    const native = await freshNative();
+    await native.hydrate();
+    expect(native.get(DISMISSAL)).toBeNull();
+    await native.flush();
+    expect(storedFile()).toEqual({});
+  });
+
+  it('the bar key expires while the session runs', async () => {
+    vi.setSystemTime(NOW);
+    for (const storage of [await freshNative(), await freshWeb()]) {
+      vi.setSystemTime(NOW);
+      await storage.hydrate();
+      storage.set('appBar.closedAt', NOW.toISOString());
+      storage.set(DISMISSAL, NOW.toISOString());
+      vi.setSystemTime(new Date(NOW.getTime() + 14 * DAY_MS));
+      expect(storage.get('appBar.closedAt')).toBe(NOW.toISOString());
+      vi.setSystemTime(new Date(NOW.getTime() + 14 * DAY_MS + 1));
+      expect(storage.get('appBar.closedAt')).toBeNull();
+      expect(storage.get(DISMISSAL)).toBe(NOW.toISOString());
+      vi.setSystemTime(new Date(NOW.getTime() + 30 * DAY_MS + 1));
+      expect(storage.get(DISMISSAL)).toBeNull();
+    }
+  });
+
+  it('clearUserData removes drafts only', async () => {
+    vi.setSystemTime(NOW);
+    const draft = { text: 'fixture caption', savedAt: NOW.toISOString() };
+    for (const storage of [await freshNative(), await freshWeb()]) {
+      await storage.hydrate();
+      storage.set('draft:post', draft);
+      storage.set(DISMISSAL, NOW.toISOString());
+      storage.set('appBar.closedAt', NOW.toISOString());
+      storage.clearUserData();
+      expect(storage.get('draft:post')).toBeNull();
+      expect(storage.get(DISMISSAL)).toBe(NOW.toISOString());
+      expect(storage.get('appBar.closedAt')).toBe(NOW.toISOString());
+    }
+    expect(local.getItem(`s1:${DISMISSAL}`)).toBe(JSON.stringify(NOW.toISOString()));
+    expect(local.getItem('s1:appBar.closedAt')).toBe(JSON.stringify(NOW.toISOString()));
+  });
+
+  it('the fake applies the expiry rules', async () => {
+    vi.setSystemTime(NOW);
+    const { storage: fake, storageFake } =
+      await vi.importActual<typeof StorageFakeModule>('@/test/platform/storage');
+    storageFake.reset();
+    fake.set('appBar.closedAt', NOW.toISOString());
+    fake.set(DISMISSAL, NOW.toISOString());
+    vi.setSystemTime(new Date(NOW.getTime() + 14 * DAY_MS + 1));
+    expect(fake.get('appBar.closedAt')).toBeNull();
+    expect(fake.get(DISMISSAL)).toBe(NOW.toISOString());
+    fake.clearUserData();
+    expect(fake.get(DISMISSAL)).toBe(NOW.toISOString());
+    storageFake.reset();
+  });
+});

@@ -1,3 +1,5 @@
+import type { NudgeId } from '@citizenrun/shared';
+
 export type { Unsubscribe } from '../shared';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
@@ -15,6 +17,11 @@ export type StorageEntries = {
   'reload.upgradeReloaded': true; // visit scope
   'draft:post': DraftText; // user data
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
+  'appBar.closedAt': string; // ISO instant
+} & {
+  // PM-storage: ISO instant of the dismissal; a mapped type, because an index signature cannot range over
+  // the literal ids
+  [K in NudgeId as `nudge:dismissed:${K}`]: string;
 };
 
 export type StorageKey = Extract<keyof StorageEntries, string>;
