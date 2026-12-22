@@ -13,7 +13,9 @@ import {
   ApiEnvError,
   checkPublicUrlHost,
   checkReviewSignIn,
+  linkInputsPending,
   loadEnv,
+  logLinkInputsPending,
   logMissingOwnerInputs,
   missingOwnerInputs,
 } from './env.ts';
@@ -54,6 +56,9 @@ const OPTIONAL_OWNER_INPUTS = [
   { variable: 'GOOGLE_CLIENT_IDS', ownerInput: 'OI-google-oauth' },
   { variable: 'GEO_API_KEY', ownerInput: 'OI-geoapify' },
   { variable: 'RESEND_WEBHOOK_SECRET', ownerInput: 'OI-resend-webhook' },
+  { variable: 'ANDROID_CERT_FINGERPRINTS', ownerInput: 'OI-play-fingerprint' },
+  { variable: 'APP_STORE_URL', ownerInput: 'OI-store-records' },
+  { variable: 'PLAY_STORE_URL', ownerInput: 'OI-store-records' },
 ];
 // A fixture key, never a real one.
 const FIXTURE_GEO_KEY = 'fixture-geo-key';
@@ -1096,5 +1101,169 @@ describe('bounce webhook secret', () => {
       );
       expect(env.ownerInputReport.invalid).toEqual([]);
     }
+  });
+});
+
+// Generated fixture fingerprints, never a real certificate's.
+function fixtureFingerprint(seed: number): string {
+  return Array.from({ length: 32 }, (_, index) =>
+    ((seed + index * 11) % 256).toString(16).padStart(2, '0'),
+  ).join(':');
+}
+
+const FIXTURE_APP_STORE_URL = 'https://apps.apple.example.test/app/id1234567890';
+const FIXTURE_PLAY_STORE_URL = 'https://play.example.test/store/apps/details?id=fixture.package';
+
+describe('link inputs', () => {
+  it('link values are null when unset', () => {
+    const env = load(infra('ci'));
+    expect(env.ANDROID_CERT_FINGERPRINTS).toBeNull();
+    expect(env.APP_STORE_URL).toBeNull();
+    expect(env.PLAY_STORE_URL).toBeNull();
+  });
+
+  it('fingerprints are trimmed and upper-cased', () => {
+    const first = fixtureFingerprint(3);
+    const second = fixtureFingerprint(170);
+    for (const source of [
+      infra('ci', { ANDROID_CERT_FINGERPRINTS: ` ${first} ,  ${second} ` }),
+      deployed('staging', { ANDROID_CERT_FINGERPRINTS: `${first},${second}` }),
+    ]) {
+      expect(load(source).ANDROID_CERT_FINGERPRINTS).toEqual([
+        first.toUpperCase(),
+        second.toUpperCase(),
+      ]);
+    }
+  });
+
+  it('a malformed fingerprint stops the process in ci and staging', () => {
+    const value = `${fixtureFingerprint(9).slice(0, -3)}:ZZ`;
+    for (const source of [
+      infra('local', { ANDROID_CERT_FINGERPRINTS: value }),
+      infra('ci', { ANDROID_CERT_FINGERPRINTS: value }),
+      deployed('staging', { ANDROID_CERT_FINGERPRINTS: value }),
+      deployed('production', { ANDROID_CERT_FINGERPRINTS: `${fixtureFingerprint(9)},` }),
+    ]) {
+      const error = refusal(source);
+      expect(error.variables).toEqual(['ANDROID_CERT_FINGERPRINTS']);
+      expect(error.message).toContain('ANDROID_CERT_FINGERPRINTS');
+      expect(error.message).not.toContain(value);
+      expect(JSON.stringify(error)).not.toContain(value);
+    }
+  });
+
+  it('store urls must be https', () => {
+    const value = 'http://apps.apple.example.test/app/id1';
+    const env = load(infra('ci', { APP_STORE_URL: value }));
+    expect(env.APP_STORE_URL).toBeNull();
+    const log = captured();
+    logMissingOwnerInputs(env, log.logger);
+    const invalid = log.lines.filter((line) => line.event === 'env.input_invalid');
+    expect(invalid).toHaveLength(1);
+    expect(invalid[0]?.variable).toBe('APP_STORE_URL');
+    expect(invalid[0]?.ownerInput).toBe('OI-store-records');
+    expect(log.raw.join('\n')).not.toContain(value);
+    for (const name of ['APP_STORE_URL', 'PLAY_STORE_URL'] as const) {
+      const error = refusal(deployed('staging', { [name]: value }));
+      expect(error.variables).toEqual([name]);
+      expect(error.message).not.toContain(value);
+      expect(load(infra('ci', { [name]: '' }))[name]).toBeNull();
+      expect(load(deployed('staging', { [name]: '' }))[name]).toBeNull();
+    }
+    expect(refusal(deployed('production', { PLAY_STORE_URL: 'not a url' })).variables).toEqual([
+      'PLAY_STORE_URL',
+    ]);
+    expect(
+      refusal(
+        deployed('staging', {
+          APP_STORE_URL: `https://apps.apple.example.test/${'a'.repeat(2000)}`,
+        }),
+      ).variables,
+    ).toEqual(['APP_STORE_URL']);
+    const set = load(
+      deployed('staging', {
+        APP_STORE_URL: FIXTURE_APP_STORE_URL,
+        PLAY_STORE_URL: FIXTURE_PLAY_STORE_URL,
+      }),
+    );
+    expect(set.APP_STORE_URL).toBe(FIXTURE_APP_STORE_URL);
+    expect(set.PLAY_STORE_URL).toBe(FIXTURE_PLAY_STORE_URL);
+  });
+
+  it('the api starts in staging and production with every link value unset', () => {
+    for (const appEnv of ['staging', 'production'] as const) {
+      const env = load(deployed(appEnv));
+      expect(env.APPLE_TEAM_ID).toBeNull();
+      expect(env.ANDROID_CERT_FINGERPRINTS).toBeNull();
+      expect(env.APP_STORE_URL).toBeNull();
+      expect(env.PLAY_STORE_URL).toBeNull();
+      expect(linkInputsPending(env)).toEqual([
+        'APPLE_TEAM_ID',
+        'ANDROID_CERT_FINGERPRINTS',
+        'APP_STORE_URL',
+        'PLAY_STORE_URL',
+      ]);
+    }
+  });
+
+  it('link inputs pending names only unset variables', () => {
+    const fingerprint = fixtureFingerprint(42);
+    const none = load(infra('ci'));
+    expect(linkInputsPending(none)).toEqual([
+      'APPLE_TEAM_ID',
+      'ANDROID_CERT_FINGERPRINTS',
+      'APP_STORE_URL',
+      'PLAY_STORE_URL',
+    ]);
+    const some = load(
+      infra('ci', { APPLE_TEAM_ID: FIXTURE_APPLE.APPLE_TEAM_ID, APP_STORE_URL: FIXTURE_APP_STORE_URL }),
+    );
+    expect(linkInputsPending(some)).toEqual(['ANDROID_CERT_FINGERPRINTS', 'PLAY_STORE_URL']);
+    const all = load(
+      infra('ci', {
+        APPLE_TEAM_ID: FIXTURE_APPLE.APPLE_TEAM_ID,
+        ANDROID_CERT_FINGERPRINTS: fingerprint,
+        APP_STORE_URL: FIXTURE_APP_STORE_URL,
+        PLAY_STORE_URL: FIXTURE_PLAY_STORE_URL,
+      }),
+    );
+    expect(linkInputsPending(all)).toEqual([]);
+    const values = [
+      FIXTURE_APPLE.APPLE_TEAM_ID,
+      fingerprint,
+      fingerprint.toUpperCase(),
+      FIXTURE_APP_STORE_URL,
+      FIXTURE_PLAY_STORE_URL,
+    ];
+    for (const name of linkInputsPending(some)) {
+      for (const value of values) {
+        expect(name).not.toContain(value);
+      }
+    }
+  });
+
+  it('the start-up line names the unset link inputs once, never a value', () => {
+    const some = load(
+      infra('ci', { APPLE_TEAM_ID: FIXTURE_APPLE.APPLE_TEAM_ID, APP_STORE_URL: FIXTURE_APP_STORE_URL }),
+    );
+    const log = captured();
+    logLinkInputsPending(some, log.logger);
+    expect(log.lines).toHaveLength(1);
+    expect(log.lines[0]?.level).toBe('warn');
+    expect(log.lines[0]?.event).toBe('link_inputs_pending');
+    expect(log.lines[0]?.variables).toEqual(['ANDROID_CERT_FINGERPRINTS', 'PLAY_STORE_URL']);
+    expect(log.raw.join('\n')).not.toContain(FIXTURE_APPLE.APPLE_TEAM_ID);
+    expect(log.raw.join('\n')).not.toContain(FIXTURE_APP_STORE_URL);
+    const all = load(
+      infra('ci', {
+        APPLE_TEAM_ID: FIXTURE_APPLE.APPLE_TEAM_ID,
+        ANDROID_CERT_FINGERPRINTS: fixtureFingerprint(1),
+        APP_STORE_URL: FIXTURE_APP_STORE_URL,
+        PLAY_STORE_URL: FIXTURE_PLAY_STORE_URL,
+      }),
+    );
+    const quiet = captured();
+    logLinkInputsPending(all, quiet.logger);
+    expect(quiet.lines).toEqual([]);
   });
 });

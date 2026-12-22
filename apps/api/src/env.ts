@@ -4,6 +4,7 @@ import {
   EnvError,
   brandVariant,
   mailHost,
+  parseAndroidCertFingerprints,
   parseEnv,
   variantForAppEnv,
 } from '@citizenrun/shared';
@@ -27,7 +28,10 @@ export type ApiOwnerInputVariable = {
     | 'APPLE_SERVICES_ID'
     | 'GOOGLE_CLIENT_IDS'
     | 'GEO_API_KEY'
-    | 'RESEND_WEBHOOK_SECRET';
+    | 'RESEND_WEBHOOK_SECRET'
+    | 'ANDROID_CERT_FINGERPRINTS'
+    | 'APP_STORE_URL'
+    | 'PLAY_STORE_URL';
   ownerInput:
     | 'OI-resend'
     | 'OI-admin-emails'
@@ -35,7 +39,9 @@ export type ApiOwnerInputVariable = {
     | 'OI-apple-identifiers'
     | 'OI-google-oauth'
     | 'OI-geoapify'
-    | 'OI-resend-webhook';
+    | 'OI-resend-webhook'
+    | 'OI-play-fingerprint'
+    | 'OI-store-records';
 };
 
 /**
@@ -105,6 +111,12 @@ export type ApiEnv = Readonly<{
   GEO_DAILY_CAP: number;
   /** The bounce webhook's signing secret, or null: the webhook then answers 503 (D-557). A secret. */
   RESEND_WEBHOOK_SECRET: string | null;
+  /** The certificate fingerprints of `assetlinks.json`, trimmed and upper-cased, or null (D-166). */
+  ANDROID_CERT_FINGERPRINTS: readonly string[] | null;
+  /** The App Store listing, or null: no Smart App Banner, phones go to the site (D-167). */
+  APP_STORE_URL: string | null;
+  /** The Play Store listing, or null: phones go to the site (D-167). */
+  PLAY_STORE_URL: string | null;
   /** The provider that runs: `geoapify` only when it is asked for and its key is set (OI-geoapify). */
   geoProvider: 'geoapify' | 'none';
   /** What loadEnv found for the owner inputs, for the start-up report. */
@@ -143,6 +155,9 @@ export const API_OWNER_INPUTS: readonly ApiOwnerInputVariable[] = Object.freeze(
   Object.freeze({ variable: 'GOOGLE_CLIENT_IDS', ownerInput: 'OI-google-oauth' } as const),
   Object.freeze({ variable: 'GEO_API_KEY', ownerInput: 'OI-geoapify' } as const),
   Object.freeze({ variable: 'RESEND_WEBHOOK_SECRET', ownerInput: 'OI-resend-webhook' } as const),
+  Object.freeze({ variable: 'ANDROID_CERT_FINGERPRINTS', ownerInput: 'OI-play-fingerprint' } as const),
+  Object.freeze({ variable: 'APP_STORE_URL', ownerInput: 'OI-store-records' } as const),
+  Object.freeze({ variable: 'PLAY_STORE_URL', ownerInput: 'OI-store-records' } as const),
 ]);
 
 // The owner inputs a deployed service cannot start without (D-557); every other one is optional.
@@ -193,6 +208,8 @@ const GOOGLE_CLIENT_IDS_MAX_LENGTH = 4096;
 const GEO_API_KEY_PATTERN = /^[\x21-\x7e]{1,256}$/;
 // The signing secret Resend shows for a webhook: `whsec_` and base64.
 const RESEND_WEBHOOK_SECRET_PATTERN = /^whsec_[A-Za-z0-9+/]{20,200}={0,2}$/;
+// A store listing's URL: absolute https, bounded (E-WEB-23).
+const STORE_URL_MAX_LENGTH = 2000;
 const GEO_CAP_MAX = 10_000_000;
 const DEFAULT_GEO_MONTHLY_CAP = 85_000; // D-212
 const DEFAULT_GEO_DAILY_CAP = 2_800; // D-212
@@ -408,6 +425,26 @@ function parseGoogleClientIds(raw: string): Parsed<string> {
     : INVALID;
 }
 
+// Null for a blank value, 'malformed' refused in every environment (D-166), else the list.
+function parseFingerprints(raw: string): Parsed<readonly string[]> {
+  const parsed = parseAndroidCertFingerprints(raw);
+  if (parsed === null) {
+    return UNSET;
+  }
+  return parsed === 'malformed' ? INVALID : { kind: 'ok', value: parsed };
+}
+
+function parseStoreUrl(raw: string): Parsed<string> {
+  if (raw.length > STORE_URL_MAX_LENGTH) {
+    return INVALID;
+  }
+  try {
+    return new URL(raw).protocol === 'https:' ? { kind: 'ok', value: raw } : INVALID;
+  } catch {
+    return INVALID;
+  }
+}
+
 function isResendApiKey(value: string): boolean {
   return RESEND_API_KEY_PATTERN.test(value);
 }
@@ -450,6 +487,9 @@ type OwnerValues = {
   GOOGLE_CLIENT_IDS: string | null;
   GEO_API_KEY: string | null;
   RESEND_WEBHOOK_SECRET: string | null;
+  ANDROID_CERT_FINGERPRINTS: readonly string[] | null;
+  APP_STORE_URL: string | null;
+  PLAY_STORE_URL: string | null;
   /** Whether REVIEW_SIGNIN_EMAILS holds anything, and its parsed addresses, for the start checks. */
   reviewEmailsSet: boolean;
   reviewAddresses: readonly string[];
@@ -498,6 +538,9 @@ function parseOwnerInputs(
     GOOGLE_CLIENT_IDS: read('GOOGLE_CLIENT_IDS', parseGoogleClientIds),
     GEO_API_KEY: read('GEO_API_KEY', matching(GEO_API_KEY_PATTERN)),
     RESEND_WEBHOOK_SECRET: read('RESEND_WEBHOOK_SECRET', matching(RESEND_WEBHOOK_SECRET_PATTERN)),
+    ANDROID_CERT_FINGERPRINTS: read('ANDROID_CERT_FINGERPRINTS', parseFingerprints),
+    APP_STORE_URL: read('APP_STORE_URL', parseStoreUrl),
+    PLAY_STORE_URL: read('PLAY_STORE_URL', parseStoreUrl),
   } satisfies Record<OwnerVariable, Parsed<unknown>>;
 
   const unset = new Set<OwnerVariable>();
@@ -525,6 +568,10 @@ function parseOwnerInputs(
       problems.add(variable);
     }
   }
+  // A wrong fingerprint list is an error, not a missing input: it stops every process (D-166).
+  if (invalid.has('ANDROID_CERT_FINGERPRINTS')) {
+    problems.add('ANDROID_CERT_FINGERPRINTS');
+  }
 
   // RESEND_API_KEY and EMAIL_FROM are one input: a malformed half leaves both unset in local and ci.
   const pairUsable = !invalid.has('RESEND_API_KEY') && !invalid.has('EMAIL_FROM');
@@ -548,6 +595,9 @@ function parseOwnerInputs(
     GOOGLE_CLIENT_IDS: valueOf(parsed.GOOGLE_CLIENT_IDS),
     GEO_API_KEY: valueOf(parsed.GEO_API_KEY),
     RESEND_WEBHOOK_SECRET: valueOf(parsed.RESEND_WEBHOOK_SECRET),
+    ANDROID_CERT_FINGERPRINTS: valueOf(parsed.ANDROID_CERT_FINGERPRINTS),
+    APP_STORE_URL: valueOf(parsed.APP_STORE_URL),
+    PLAY_STORE_URL: valueOf(parsed.PLAY_STORE_URL),
     reviewEmailsSet: reviewEmails.kind !== 'unset',
     reviewAddresses: reviewEmails.kind === 'ok' ? reviewEmails.value : Object.freeze([]),
     missing: inReportOrder(reportedMissing),
@@ -727,6 +777,9 @@ export function loadEnv(
     GEO_PROVIDER: geoProvider,
     GEO_API_KEY: owner.GEO_API_KEY,
     RESEND_WEBHOOK_SECRET: owner.RESEND_WEBHOOK_SECRET,
+    ANDROID_CERT_FINGERPRINTS: owner.ANDROID_CERT_FINGERPRINTS,
+    APP_STORE_URL: owner.APP_STORE_URL,
+    PLAY_STORE_URL: owner.PLAY_STORE_URL,
     // An unset key means none, whatever GEO_PROVIDER says (OI-geoapify).
     geoProvider: geoProvider === 'geoapify' && owner.GEO_API_KEY !== null ? 'geoapify' : 'none',
     ownerInputReport: Object.freeze({ missing: owner.missing, invalid: owner.invalid }),
@@ -757,5 +810,30 @@ export function logMissingOwnerInputs(env: ApiEnv, logger: Logger): void {
   }
   for (const row of env.ownerInputReport.invalid) {
     logger.warn('env.input_invalid', { variable: row.variable, ownerInput: row.ownerInput });
+  }
+}
+
+/** A variable the link files, the go host and the Smart App Banner wait on (E-WEB-20 to E-WEB-23). */
+export type LinkInputVariable =
+  | 'APPLE_TEAM_ID'
+  | 'ANDROID_CERT_FINGERPRINTS'
+  | 'APP_STORE_URL'
+  | 'PLAY_STORE_URL';
+
+/** The unset link inputs, in that order; names only, never a value. */
+export function linkInputsPending(env: ApiEnv): LinkInputVariable[] {
+  const pending: LinkInputVariable[] = [];
+  if (env.APPLE_TEAM_ID === null) pending.push('APPLE_TEAM_ID');
+  if (env.ANDROID_CERT_FINGERPRINTS === null) pending.push('ANDROID_CERT_FINGERPRINTS');
+  if (env.APP_STORE_URL === null) pending.push('APP_STORE_URL');
+  if (env.PLAY_STORE_URL === null) pending.push('PLAY_STORE_URL');
+  return pending;
+}
+
+/** Writes one `warn` line `link_inputs_pending` naming the unset link inputs, when there is one. */
+export function logLinkInputsPending(env: ApiEnv, logger: Logger): void {
+  const variables = linkInputsPending(env);
+  if (variables.length > 0) {
+    logger.warn('link_inputs_pending', { variables });
   }
 }
