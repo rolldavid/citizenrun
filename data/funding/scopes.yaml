@@ -118,6 +118,14 @@
   totals_as_filed: false
   state_site_url: https://cfrs.sos.nd.gov/public/home
   statewide: true
+- scope: PA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [www.pa.gov]
+  totals_as_filed: false
+  state_site_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
+  statewide: true
 - scope: UT
   topic_lines_live: false
   window_rule: two_year_dated
