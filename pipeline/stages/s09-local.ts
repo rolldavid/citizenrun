@@ -924,6 +924,58 @@ import {
   FL_STPETE_COUNCIL,
   readStPeteCouncil,
 } from '../sources/state-local-rosters/fl-stpete-council.ts';
+import { AK_JUDGES, readAkJudges } from '../sources/state-local-rosters/ak-judges.ts';
+import {
+  AL_APPELLATE_JUDGES,
+  readAlAppellateJudges,
+} from '../sources/state-local-rosters/al-appellate-judges.ts';
+import {
+  AR_APPELLATE_JUDGES,
+  readArAppellateJudges,
+} from '../sources/state-local-rosters/ar-appellate-judges.ts';
+import {
+  CO_APPELLATE_JUDGES,
+  readCoAppellateJudges,
+} from '../sources/state-local-rosters/co-appellate-judges.ts';
+import {
+  CT_PROBATE_JUDGES,
+  readCtProbateJudges,
+} from '../sources/state-local-rosters/ct-probate-judges.ts';
+import {
+  IA_APPELLATE_JUDGES,
+  readIaAppellateJudges,
+} from '../sources/state-local-rosters/ia-appellate-judges.ts';
+import {
+  ID_APPELLATE_JUDGES,
+  readIdAppellateJudges,
+} from '../sources/state-local-rosters/id-appellate-judges.ts';
+import { IN_JUDGES, readInJudges } from '../sources/state-local-rosters/in-judges.ts';
+import {
+  MO_APPELLATE_JUDGES,
+  readMoAppellateJudges,
+} from '../sources/state-local-rosters/mo-appellate-judges.ts';
+import { ND_JUDGES, readNdJudges } from '../sources/state-local-rosters/nd-judges.ts';
+import {
+  NM_APPELLATE_JUDGES,
+  readNmAppellateJudges,
+} from '../sources/state-local-rosters/nm-appellate-judges.ts';
+import {
+  PA_APPELLATE_JUDGES,
+  readPaAppellateJudges,
+} from '../sources/state-local-rosters/pa-appellate-judges.ts';
+import { SD_JUDGES, readSdJudges } from '../sources/state-local-rosters/sd-judges.ts';
+import {
+  TX_APPELLATE_JUDGES,
+  readTxAppellateJudges,
+} from '../sources/state-local-rosters/tx-appellate-judges.ts';
+import { UT_JUDGES, readUtJudges } from '../sources/state-local-rosters/ut-judges.ts';
+import { WI_JUDGES, readWiJudges } from '../sources/state-local-rosters/wi-judges.ts';
+import {
+  WV_APPELLATE_JUDGES,
+  readWvAppellateJudges,
+} from '../sources/state-local-rosters/wv-appellate-judges.ts';
+import { WY_JUDGES, readWyJudges } from '../sources/state-local-rosters/wy-judges.ts';
+import { STATE_JUDGE_DIRECTORIES, stateJudgeSeats } from './local/state-judges.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -2233,6 +2285,7 @@ export function placeDirectoryRows(input: {
       row.directory === CO_COURTS.key ||
       row.directory === CO_DENVER_COURTS.key ||
       row.directory === WV_COURTS.key ||
+      STATE_JUDGE_DIRECTORIES.has(row.directory) ||
       idRegister(row.directory) ||
       row.directory === SC_DNR.key ||
       conservationGroups.includes(row.directory)
@@ -4721,6 +4774,28 @@ async function runRosters(
     appendAll(holdings, found);
   }
 
+  if (directories.read) {
+    const found = stateJudgeSeats({
+      state,
+      read: directories.read,
+      now: ctx.now,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders
+          .filter((h) => h.until === null || h.until >= ctx.today)
+          .map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    if (found.length > 0) {
+      counts['state_judges_supplemental'] = found.length;
+      appendAll(holdings, found);
+    }
+  }
+
   if (
     state === 'ID' &&
     directories.read &&
@@ -5193,10 +5268,14 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
 
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
-  AK: [[AK_COUNCILS.key, readAkCouncils]],
+  AK: [
+    [AK_COUNCILS.key, readAkCouncils],
+    [AK_JUDGES.key, readAkJudges],
+  ],
   AL: [
     [AL_COUNTY_OFFICERS.key, (ctx) => readAlabamaCountyOfficers(ctx)],
     [AL_DOR_OFFICERS.key, readAlDorOfficers],
+    [AL_APPELLATE_JUDGES.key, readAlAppellateJudges],
   ],
   AZ: [
     [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
@@ -5214,6 +5293,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   CO: [
     [CO_COURTS.key, readCoCourts],
     [CO_DENVER_COURTS.key, readDenverCourtJudges],
+    [CO_APPELLATE_JUDGES.key, readCoAppellateJudges],
     [CO_DOLA_WEBSITES.key, readCoDolaWebsites],
     [CO_DENVER_COUNCIL.key, readDenverCouncil],
   ],
@@ -5223,6 +5303,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CT_OPM_CEOS.key, (ctx) => readCtOpmCeos(ctx)],
     [CT_OPM_TAX_COLLECTORS.key, (ctx) => readCtOpmTaxCollectors(ctx)],
     [CT_GOV_WEBSITES.key, readCtWebsites],
+    [CT_PROBATE_JUDGES.key, readCtProbateJudges],
   ],
   DC: [[DC_ANC.key, readAncDirectory]],
   DE: [[DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)]],
@@ -5244,11 +5325,16 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NEZ_PERCE_COMMITTEE.key, readNezPerceCommittee],
     [BINGHAM_COMMITTEE.key, readBinghamCommittee],
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
+    [ID_APPELLATE_JUDGES.key, readIdAppellateJudges],
   ],
-  IN: [[IN_AIM.key, readInAim]],
+  IN: [
+    [IN_AIM.key, readInAim],
+    [IN_JUDGES.key, readInJudges],
+  ],
   IA: [
     ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
     [IA_LOCAL_WEBSITES.key, (ctx) => readIowaLocalWebsites(ctx)],
+    [IA_APPELLATE_JUDGES.key, readIaAppellateJudges],
   ],
   LA: [
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
@@ -5270,6 +5356,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_DPS_SHERIFFS.key, readMoDpsSheriffs],
     [MO_STLOUIS_OFFICIALS.key, readStLouisOfficials],
     [MO_JACKSON_OFFICIALS.key, readJacksonOfficials],
+    [MO_APPELLATE_JUDGES.key, readMoAppellateJudges],
   ],
   MS: [[MS_DIRECTORY.key, readMississippi]],
   MT: [[MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)]],
@@ -5281,13 +5368,17 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
     [ND_CITY_WEBSITES.key, (ctx) => readNorthDakotaCityWebsites(ctx)],
     [ND_COURTS_OFFICERS.key, (ctx) => readNorthDakotaCourtOfficers(ctx)],
+    [ND_JUDGES.key, readNdJudges],
   ],
   NC: [
     [NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)],
     [NC_COUNTY_WEBSITES.key, (ctx) => readNorthCarolinaCountyWebsites(ctx)],
   ],
   NE: [[NE_DOR_ASSESSORS.key, readNeDorAssessors]],
-  NM: [[NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)]],
+  NM: [
+    [NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)],
+    [NM_APPELLATE_JUDGES.key, readNmAppellateJudges],
+  ],
   NV: [
     [NV_CLARK_COMMISSION.key, readClarkCommission],
     [NV_LAS_VEGAS_COUNCIL.key, readLasVegasCouncil],
@@ -5311,6 +5402,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   AR: [
     [AR_CIRCUITS.key, readCircuitJudges],
+    [AR_APPELLATE_JUDGES.key, readArAppellateJudges],
     ...arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
   ],
   OK: [
@@ -5338,6 +5430,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],
+    [PA_APPELLATE_JUDGES.key, readPaAppellateJudges],
     [ALLEGHENY_COMMITTEE.key, readAlleghenyCommittee],
     [
       PHILADELPHIA_COMMITTEE.key,
@@ -5379,7 +5472,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SC_DIRECTORY.key, readScDirectory],
     [SC_DNR.key, readScDnr],
   ],
-  SD: [[SD_MANUAL.key, readSouthDakotaManual]],
+  SD: [
+    [SD_MANUAL.key, readSouthDakotaManual],
+    [SD_JUDGES.key, readSdJudges],
+  ],
   TN: [
     [TN_COMPTROLLER.key, readTennesseeComptroller],
     [TN_SHERIFFS.key, readTennesseeSheriffs],
@@ -5404,10 +5500,14 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_SOS_COUNTY_WEBSITES.key, readTxCountyWebsites],
     [TX_MUNICIPAL_WEBSITES.key, readTxMunicipalWebsites],
     [TX_OCA_ATTORNEYS.key, readTxOcaAttorneys],
+    [TX_APPELLATE_JUDGES.key, readTxAppellateJudges],
     [TX_HOUSTON_COUNCIL.key, readHoustonCouncil],
     [TX_SAN_ANTONIO_COUNCIL.key, readSanAntonioCouncil],
   ],
-  UT: [[UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)]],
+  UT: [
+    [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
+    [UT_JUDGES.key, readUtJudges],
+  ],
   VA: [
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
     [VA_CIRCUIT.key, readVaCircuit],
@@ -5431,6 +5531,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   WV: [
     [WV_COURTS.key, readWvCourts],
+    [WV_APPELLATE_JUDGES.key, readWvAppellateJudges],
     [WV_SOS_CLERKS.key, readWvCountyClerks],
     [WV_BERKELEY_COMMISSION.key, readBerkeleyCommission],
   ],
@@ -5439,9 +5540,13 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
     [WI_COUNTY_OFFICERS.key, readWisconsinCountyOfficers],
     [WI_DOJ_SHERIFFS.key, readWiDojSheriffs],
+    [WI_JUDGES.key, readWiJudges],
     ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
   ],
-  WY: [[WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)]],
+  WY: [
+    [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],
+    [WY_JUDGES.key, readWyJudges],
+  ],
 };
 
 /** The class of an error, for a log line: its name only, never its message. */

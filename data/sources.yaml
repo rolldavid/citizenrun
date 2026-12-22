@@ -42434,3 +42434,603 @@
   notes: 'Verified 2026-12-22: robots.txt answered 200 and allows /precinct-committeepersons/. Reads only the county township precinct table matching 1-to-1 with reviewed 2020 VTDs in Winnebago County (17201) and omits the City of Rockford ward table.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-courts-judges
+  kind: crawl_host
+  name: 'Wisconsin Court System: Supreme Court and Circuit Court Judges'
+  publisher: 'Wisconsin Court System'
+  url: https://www.wicourts.gov/contact/Circuit_Courts.html
+  terms_url: https://www.wicourts.gov/disclaimer.htm
+  terms_read_on: 2026-12-22
+  basis: 'Official Wisconsin Court System rosters of sitting Supreme Court justices and all 72 county circuit court judges. Site disclaimer places no limit on automated reading or civic reuse. Reads only county headings, judge names, and branch numbers; drops all addresses, phones, faxes, and court reporters.'
+  licence_spdx: null
+  attribution: 'Wisconsin Court System'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WI
+  hosts: [www.wicourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.wicourts.gov/contact/Circuit_Courts.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wicourts.gov/courts/supreme/justices/index.htm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.wicourts.gov answered 404 (all paths allowed). Reads sitting Supreme Court justices and all 72 county circuit court benches (69 statutory offices); strips all room numbers, PO boxes, phones, and staff.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-courts-judges
+  kind: crawl_host
+  name: 'Indiana Judicial Branch: Supreme Court and Trial Court Judges'
+  publisher: 'Indiana Office of Judicial Administration'
+  url: https://www.in.gov/courts/files/court-directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Indiana Judicial Branch directory PDF and Supreme Court roster listing sitting Supreme Court justices and Circuit, Superior, Probate, Small Claims, City, and Town court judges across all 92 counties. No terms page prohibiting automated reading was found.'
+  licence_spdx: null
+  attribution: 'Indiana Office of Judicial Administration'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IN
+  hosts: [www.in.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.in.gov/courts/files/court-directory.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.in.gov/courts/supreme/justices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.in.gov answered 200 with no disallow rules for /courts/. Parses only county headings, court headings, and Hon. <Name>, Judge lines; skips clerks, magistrates, and all contact blocks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-courts-judges
+  kind: crawl_host
+  name: 'Utah State Courts: Appellate, District, Juvenile, and Business & Chancery Judges'
+  publisher: 'Utah State Courts'
+  url: https://www.utcourts.gov/en/courts/other-court-info/judges-bios/appellate-courts/supreme-court.html
+  terms_url: https://www.utcourts.gov/privacy.html
+  terms_read_on: 2026-12-22
+  basis: 'Official Utah State Courts judicial biography directories across all 19 judicial benches. Privacy policy notes public access to court records and places no restriction on automated reading of public judge directories.'
+  licence_spdx: null
+  attribution: 'Utah State Courts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: UT
+  hosts: [www.utcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/appellate-courts/supreme-court.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/district-courts/first-district-court.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.utcourts.gov disallows legacy *judgesbios* (no hyphen) and /courts/juv/judges/ but allows /en/courts/other-court-info/judges-bios/*. Parses only sitting judge cards; skips commissioners and senior judges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-appellate-judges
+  kind: crawl_host
+  name: 'Texas Judicial Branch: Supreme Court, Court of Criminal Appeals, and Courts of Appeals'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/supreme/about-the-court/justices/
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-22
+  basis: 'Official Texas Judicial Branch appellate rosters covering the Supreme Court, Court of Criminal Appeals, and all 15 Courts of Appeals by Place number. Site policies state no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Texas Office of Court Administration'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.txcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.txcourts.gov/supreme/about-the-court/justices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.txcourts.gov/cca/about-the-court/judges/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.txcourts.gov/1stcoa/about-the-court/justices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.txcourts.gov allows all appellate court paths. Reads only justice/judge headings and Place numbers across all 17 appellate benches; omits biographies and contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-courts-judges
+  kind: crawl_host
+  name: 'North Dakota Court System: Supreme Court Justices and District Court Judges'
+  publisher: 'North Dakota Court System'
+  url: https://www.ndcourts.gov/district-court/district-court-judges
+  terms_url: https://www.ndcourts.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official North Dakota Court System rosters for the Supreme Court and all 8 Judicial Districts (Designation of Judgeships PDF). Disclaimer places no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'North Dakota Court System'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ND
+  hosts: [www.ndcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ndcourts.gov/district-court/district-court-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.ndcourts.gov/supreme-court/justices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.ndcourts.gov/Media/Default/district-courts/DESIGNATION%20OF%20JUDGESHIPS.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.ndcourts.gov answered 200 with no disallow rules. Reads sitting Supreme Court justices and District Judgeships by Judgeship No., skipping vacant seats and referees.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-courts-appellate-municipal
+  kind: crawl_host
+  name: 'Unified Judicial System of Pennsylvania: Appellate and Philadelphia Municipal Court Judges'
+  publisher: 'Unified Judicial System of Pennsylvania'
+  url: https://www.pacourts.us/courts/supreme-court/supreme-court-justices
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Unified Judicial System of Pennsylvania rosters covering the Supreme Court, Superior Court, Commonwealth Court, and Philadelphia Municipal Court. No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'Unified Judicial System of Pennsylvania'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [www.pacourts.us]
+  robots_decisions:
+    - {
+        url: 'https://www.pacourts.us/courts/supreme-court/supreme-court-justices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.pacourts.us/courts/superior-court/superior-court-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.pacourts.us/courts/commonwealth-court-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.pacourts.us/courts/minor-courts/philadelphia-municipal-court-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.pacourts.us allows /courts/ paths. Excludes Senior Judges sections and omits all chambers addresses, phones, and faxes.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-courts-judges
+  kind: crawl_host
+  name: 'Wyoming Judicial Branch: Supreme, Chancery, District, and Circuit Court Judges'
+  publisher: 'Wyoming Judicial Branch'
+  url: https://www.wyocourts.gov/supreme-court/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Wyoming Judicial Branch rosters for the Supreme Court, Chancery Court, all 9 Judicial District Courts, and all 9 Circuit Courts. No terms prohibiting automated reading were found.'
+  licence_spdx: null
+  attribution: 'Wyoming Judicial Branch'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WY
+  hosts: [www.wyocourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.wyocourts.gov/supreme-court/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wyocourts.gov/court/chancery-court/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.wyocourts.gov disallows only protected uploads and search URLs. Reads judge names and Term Expires fields from .judgeCard blocks; omits clerk names and contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-probate-judges
+  kind: crawl_host
+  name: 'Connecticut Directory of Probate Judges and Courts'
+  publisher: 'Connecticut Office of the Probate Court Administrator'
+  url: https://www.ctprobate.gov/Documents/Directory%20of%20Probate%20Judges%20and%20Courts.pdf
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Connecticut Office of the Probate Court Administrator directory PDF covering all 54 Probate Districts (PD-01 through PD-54). No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'Connecticut Office of the Probate Court Administrator'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CT
+  hosts: [www.ctprobate.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ctprobate.gov/Documents/Directory%20of%20Probate%20Judges%20and%20Courts.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.ctprobate.gov allows /Documents/. Parses only probate district codes PD-01 through PD-54 and sitting Hon. judge lines; omits clerks, hours, addresses, phones, and faxes.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-ujs-circuit-judges
+  kind: crawl_host
+  name: 'South Dakota Unified Judicial System: Circuit Court Judges'
+  publisher: 'South Dakota Unified Judicial System'
+  url: https://ujs.sd.gov/court-finder/first-judicial-circuit/circuit-contacts-first-judicial-circuit/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official South Dakota Unified Judicial System directories covering all 7 Judicial Circuits. No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'South Dakota Unified Judicial System'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SD
+  hosts: [ujs.sd.gov]
+  robots_decisions:
+    - {
+        url: 'https://ujs.sd.gov/court-finder/first-judicial-circuit/circuit-contacts-first-judicial-circuit/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on ujs.sd.gov answered 200 with Allow /. Reads only name and title of Circuit Judge and Presiding Circuit Judge rows; skips magistrates, staff, addresses, and phones.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-courts-appellate
+  kind: crawl_host
+  name: 'Missouri Courts: Supreme Court and Court of Appeals Judges'
+  publisher: 'Supreme Court of Missouri'
+  url: https://www.courts.mo.gov/page.jsp?id=2032
+  terms_url: https://www.courts.mo.gov/page.jsp?id=117
+  terms_read_on: 2026-12-22
+  basis: 'Official Missouri Courts appellate judge rosters covering the Supreme Court and Eastern, Southern, and Western Districts of the Court of Appeals. Privacy policy places no restriction on automated reading of public judge rosters.'
+  licence_spdx: null
+  attribution: 'Supreme Court of Missouri'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MO
+  hosts: [www.courts.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.courts.mo.gov/page.jsp?id=2032',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.courts.mo.gov/page.jsp?id=134',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.courts.mo.gov/page.jsp?id=212',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.courts.mo.gov/page.jsp?id=229',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.courts.mo.gov disallows only CaseNet/ECF/intranet and page IDs 236 and 38917; appellate roster pages 2032, 134, 212, and 229 are allowed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-courts-appellate
+  kind: crawl_host
+  name: 'Colorado Judicial Branch: Supreme Court Justices and Court of Appeals Judges'
+  publisher: 'Colorado Judicial Branch'
+  url: https://www.coloradojudicial.gov/supreme-court/supreme-court-judges-and-staff
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Colorado Judicial Branch rosters for the Supreme Court and Court of Appeals. No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'Colorado Judicial Branch'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CO
+  hosts: [www.coloradojudicial.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.coloradojudicial.gov/supreme-court/supreme-court-judges-and-staff',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.coloradojudicial.gov/court-appeals/court-appeals-judges-and-staff',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.coloradojudicial.gov allows appellate roster pages. Parses only sitting justice/judge names and titles; omits senior judges, staff, phones, and addresses.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: al-judicial-appellate
+  kind: crawl_host
+  name: 'Alabama Judicial System: Supreme Court, Civil Appeals, and Criminal Appeals'
+  publisher: 'Alabama Administrative Office of Courts'
+  url: https://judicial.alabama.gov/Appellate/SupremeCourt
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Alabama Judicial System rosters covering the Supreme Court, Court of Civil Appeals, and Court of Criminal Appeals. No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'Alabama Administrative Office of Courts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AL
+  hosts: [judicial.alabama.gov]
+  robots_decisions:
+    - {
+        url: 'https://judicial.alabama.gov/Appellate/SupremeCourt',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://judicial.alabama.gov/Appellate/CivilAppeals',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://judicial.alabama.gov/Appellate/CriminalAppeals',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on judicial.alabama.gov answered 404 (all paths allowed). Reads only Members of the Court widget; omits biographies and contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-courts-appellate
+  kind: crawl_host
+  name: 'Arkansas Judiciary: Supreme Court Justices and Court of Appeals Judges'
+  publisher: 'Arkansas Administrative Office of the Courts'
+  url: https://arcourts.gov/courts/supreme-court/justices
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Arkansas Judiciary rosters covering the Supreme Court (Positions 1–7) and Court of Appeals (Districts 1–7). No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'Arkansas Administrative Office of the Courts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AR
+  hosts: [arcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://arcourts.gov/courts/supreme-court/justices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://arcourts.gov/courts/court-of-appeals/judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on arcourts.gov allows /courts/ paths. Reads only name, district, and position columns; omits all contact info.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-courts-appellate
+  kind: crawl_host
+  name: 'Iowa Judicial Branch: Supreme Court Justices and Court of Appeals Judges'
+  publisher: 'Iowa Judicial Branch'
+  url: https://www.iowacourts.gov/iowa-courts/supreme-court/justices/
+  terms_url: https://www.iowacourts.gov/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official Iowa Judicial Branch rosters for the Supreme Court and Court of Appeals. Privacy policy places no restriction on non-commercial civic reading of judicial directories.'
+  licence_spdx: null
+  attribution: 'Iowa Judicial Branch'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IA
+  hosts: [www.iowacourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.iowacourts.gov/iowa-courts/supreme-court/justices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.iowacourts.gov/iowa-courts/court-of-appeals/judges/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.iowacourts.gov answered 200 with Allow / (Crawl-delay: 30 respected by fetcher). Parses only #staffdirectory_module name and role headers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-courts-appellate
+  kind: crawl_host
+  name: 'New Mexico Courts: Supreme Court Justices and Court of Appeals Judges'
+  publisher: 'New Mexico Administrative Office of the Courts'
+  url: https://supremecourt.nmcourts.gov/about-this-court/supreme-court-justices/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official New Mexico Judicial Branch rosters for the Supreme Court and Court of Appeals. No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'New Mexico Administrative Office of the Courts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NM
+  hosts: [supremecourt.nmcourts.gov, coa.nmcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://supremecourt.nmcourts.gov/about-this-court/supreme-court-justices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://coa.nmcourts.gov/about/judges/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on supremecourt.nmcourts.gov and coa.nmcourts.gov answered 200 with no disallow rules. Reads only justice/judge name headings; omits addresses, phones, and biographies.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-courts-appellate
+  kind: crawl_host
+  name: 'Idaho Supreme Court and Court of Appeals Justices and Judges'
+  publisher: 'Idaho Supreme Court'
+  url: https://isc.idaho.gov/about-the-courts/sc-justices
+  terms_url: https://idaho.gov/about-us/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official Idaho Judicial Branch rosters for the Supreme Court and Court of Appeals. State of Idaho privacy policy places no restriction on automated reading of public judicial rosters.'
+  licence_spdx: null
+  attribution: 'Idaho Supreme Court'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [isc.idaho.gov]
+  robots_decisions:
+    - {
+        url: 'https://isc.idaho.gov/about-the-courts/sc-justices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://isc.idaho.gov/about-the-courts/ica-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on isc.idaho.gov allows /about-the-courts/. Parses only .profile__info name headings; omits biographies and contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-courts-judges
+  kind: crawl_host
+  name: 'Alaska Court System: Supreme Court Justices and Court of Appeals Judges'
+  publisher: 'Alaska Court System'
+  url: https://courts.alaska.gov/judges/index.htm
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Alaska Court System directory of current Supreme Court justices and Court of Appeals judges. No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'Alaska Court System'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AK
+  hosts: [courts.alaska.gov]
+  robots_decisions:
+    - {
+        url: 'https://courts.alaska.gov/judges/index.htm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on courts.alaska.gov disallows only /cip/, /mediation/, and /covid19/deleted/. Reads only current Supreme Court and Court of Appeals tables; skips Senior Judges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-courts-appellate
+  kind: crawl_host
+  name: 'West Virginia Judiciary: Supreme Court of Appeals and Intermediate Court of Appeals'
+  publisher: 'Supreme Court of Appeals of West Virginia'
+  url: https://www.courtswv.gov/appellate-courts/supreme-court-of-appeals/justices-staff
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official West Virginia Judiciary rosters for the Supreme Court of Appeals and Intermediate Court of Appeals. No terms restricting automated reading were found.'
+  licence_spdx: null
+  attribution: 'Supreme Court of Appeals of West Virginia'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WV
+  hosts: [www.courtswv.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.courtswv.gov/appellate-courts/supreme-court-of-appeals/justices-staff',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.courtswv.gov/appellate-courts/intermediate-court-of-appeals/judges-staff',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.courtswv.gov allows /appellate-courts/. Parses only the justice/judge name in column 1 before links; omits staff, emails, rooms, addresses, and phones.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
