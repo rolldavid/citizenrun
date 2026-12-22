@@ -82,9 +82,13 @@ export async function signedInState(
   if (await stateIsValid(browser, baseURL, user)) {
     return file;
   }
+  // The sign-in starts from an empty state. Without one, the context takes the test's own
+  // `storageState` (another user's session, in a journey that signs a second person in), and a
+  // sign-in that carries a session ends it (L-session's Replace): the journey's user is signed out.
   const context = await browser.newContext({
     baseURL,
     extraHTTPHeaders: { 'x-real-ip': user.address },
+    storageState: { cookies: [], origins: [] },
   });
   try {
     const page = await context.newPage();
