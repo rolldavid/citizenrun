@@ -329,6 +329,35 @@ async function exploreMapCountySelected(page: Page): Promise<void> {
   await sheet.waitFor();
 }
 
+/** How many times the seeded feed is scrolled to find a new-filing card, and how far each time. */
+const NEW_FILING_TRIES = 40;
+const NEW_FILING_WHEEL_PX = 900;
+const NEW_FILING_WAIT_MS = 400;
+
+/**
+ * Scrolls the seeded Home feed until a new-filing card is drawn, and brings the first one into
+ * view. The card's box is a link named by the filing's alt text ("<name> filed for <office>, ..."),
+ * a phrase no other card of the feed holds. The feed draws only what is near the screen, so it is
+ * scrolled a little at a time.
+ */
+async function scrollToNewFilingCard(page: Page): Promise<void> {
+  const card = page.getByRole('link', { name: / filed for / });
+  // The wheel scrolls what is under the pointer: the feed, in the middle of the window.
+  const size = page.viewportSize();
+  if (size !== null) {
+    await page.mouse.move(size.width / 2, size.height / 2);
+  }
+  for (let i = 0; i < NEW_FILING_TRIES; i += 1) {
+    if ((await card.count()) > 0) {
+      await card.first().scrollIntoViewIfNeeded();
+      return;
+    }
+    await page.mouse.wheel(0, NEW_FILING_WHEEL_PX);
+    await page.waitForTimeout(NEW_FILING_WAIT_MS);
+  }
+  throw new Error('no new-filing card in the seeded feed');
+}
+
 export const SCREENS: ScreenEntry[] = [
   // The whole gallery, at either text size, is taller than one capture takes at every viewport, so
   // it has no entry of its own: the design review captures it one section at a time, in the
@@ -5858,6 +5887,9 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'user',
     prepare: exploreMapCountySelected,
   },
+  // The live Home feed on the running stack, at its first new-filing card. Its day counts depend on
+  // today.
+  { id: 'home-new-filing-live', path: '/', auth: 'user', prepare: scrollToNewFilingCard },
   // An unknown pair renders the not-found content.
   { id: 'dev-screens-unknown-pair', path: '/dev/screens/none/none', auth: 'none' },
   // The design review's 130% text size.
