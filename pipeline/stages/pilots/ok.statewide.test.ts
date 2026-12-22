@@ -596,9 +596,19 @@ describe('Oklahoma statute pass, statewide', () => {
     expect([...(defaults.get('insurance-commissioner') ?? [])]).toEqual([
       ['insurance-rate-review', 2],
     ]);
-    // The chambers write no powers, so they keep their type's national defaults: the Constitution
-    // grants them no power an id names beyond lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their national defaults grounded in the constitutional vesting clause.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
     expect([...(defaults.get('state-senate') ?? [])]).toEqual([
       ['state-legislation', 2],
       ['state-health-law', 2],

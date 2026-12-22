@@ -35,6 +35,8 @@ const TEMPLATE = 'rendered by renderLine from RenderedLine.template';
 const NESTED_PHRASE = 'nested phrase rendered by renderLine from a code in RenderedLine.values';
 const ENUMERATED = 'keyed by the enumerated value the API sends';
 const FEED_REASON_LABEL = 'returned by reasonLabelKey and translated from FeedReasonView.labelKey';
+const NUDGE_TEXT = 'useNudge reads nudges:<slot>.text by its slot id';
+const BAR_COPY = "read only through GET_APP_BAR, the announcement bar's one config file";
 
 /** One entry per key of a catalog family: `<namespace>:<prefix>.<key>` for each key of the object. */
 function family(
@@ -190,4 +192,11 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'method:coverage.both', reason: ENUMERATED },
   { key: 'method:coverage.neither', reason: ENUMERATED },
   ...FEED_REASON_LABEL_KEYS.map((key) => ({ key, reason: FEED_REASON_LABEL })),
+  { key: 'nudges:after_run.text', reason: NUDGE_TEXT },
+  { key: 'nudges:after_follow_office.text', reason: NUDGE_TEXT },
+  { key: 'nudges:messages_inbox.text', reason: NUDGE_TEXT },
+  { key: 'nudges:after_post.text', reason: NUDGE_TEXT },
+  { key: 'nudges:activity_empty.text', reason: NUDGE_TEXT },
+  { key: 'nudges:bar.text', reason: BAR_COPY },
+  { key: 'nudges:bar.button', reason: BAR_COPY },
 ];

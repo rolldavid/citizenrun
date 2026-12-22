@@ -8,17 +8,22 @@ import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
 
-const FEDERAL_AND_STATEWIDE: ReadonlySet<string> = new Set([
-  'u.s. senator',
-  'u.s. representative in congress',
-  'representative in congress',
-  'governor',
-  'lieutenant governor',
-  'insurance commissioner',
-  'attorney general',
-  'auditor of accounts',
-  'state treasurer',
-]);
+const FEDERAL_AND_STATEWIDE: Readonly<Record<string, string>> = {
+  'u.s. senator': 'U.S. Senator',
+  'united states senator': 'U.S. Senator',
+  'u.s. representative in congress': 'Representative in Congress',
+  'united states representative in congress': 'Representative in Congress',
+  'u.s. representative': 'Representative in Congress',
+  'united states representative': 'Representative in Congress',
+  'representative in congress': 'Representative in Congress',
+  governor: 'Governor',
+  'lieutenant governor': 'Lieutenant Governor',
+  'lt. governor': 'Lieutenant Governor',
+  'insurance commissioner': 'Insurance Commissioner',
+  'attorney general': 'Attorney General',
+  'auditor of accounts': 'Auditor of Accounts',
+  'state treasurer': 'State Treasurer',
+};
 
 /** The slug of the one Delaware federal or statewide office a results contest places; null otherwise. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
@@ -26,13 +31,12 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     return null;
   }
   const text = normaliseOfficeText(row.office_text);
-  if (!FEDERAL_AND_STATEWIDE.has(text)) {
+  const canonical = FEDERAL_AND_STATEWIDE[text];
+  if (canonical === undefined) {
     return null;
   }
-  const officeText =
-    text === 'u.s. representative in congress' ? 'Representative in Congress' : row.office_text;
-  const placed = resolveFilingOffice({ ...row, office_text: officeText }, parse);
-  if (placed !== null || text !== 'u.s. senator') {
+  const placed = resolveFilingOffice({ ...row, office_text: canonical }, parse);
+  if (placed !== null || canonical !== 'U.S. Senator') {
     return placed;
   }
   return senateSeatOfYear(row, parse);

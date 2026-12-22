@@ -5,6 +5,9 @@ import type * as StorageWebIndex from '@/platform/storage/index.web';
 import type * as WebIndex from './index.web';
 import type { Links } from './types';
 
+// The web file reads the build's variant for its app targets; this test reaches none of them.
+vi.mock('expo-constants', () => ({ default: { expoConfig: { extra: {} } } }));
+
 // The real web files of links and storage together, in place of the storage fake the setup file
 // installs: each call of loadPage() is one page load, with fresh modules over the same browser storage.
 

@@ -40,7 +40,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      quote: 'Until the first Monday in January 2029, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2029 are entitled to receive an annual base salary of $170,000.'
+      citation: 'NRS 2.050(3)'
     pay_range: null
     benefits: null
     eligibility:
@@ -122,7 +128,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      quote: 'Until the first Monday in January 2027, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2027 are entitled to receive an annual base salary of $170,000.'
+      citation: 'NRS 2.050(2)'
     pay_range: null
     benefits: null
     eligibility:
@@ -286,7 +298,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      quote: 'Until the first Monday in January 2027, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2027 are entitled to receive an annual base salary of $170,000.'
+      citation: 'NRS 2.050(2)'
     pay_range: null
     benefits: null
     eligibility:
@@ -368,7 +386,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      quote: 'Until the first Monday in January 2029, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2029 are entitled to receive an annual base salary of $170,000.'
+      citation: 'NRS 2.050(3)'
     pay_range: null
     benefits: null
     eligibility:
@@ -614,7 +638,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16500000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002A.html'
+      quote: 'Until the first Monday in January 2029, the annual base salary of each judge of the Court of Appeals is $165,000.'
+      citation: 'NRS 2A.080(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -696,7 +726,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16500000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002A.html'
+      quote: 'Until the first Monday in January 2029, the annual base salary of each judge of the Court of Appeals is $165,000.'
+      citation: 'NRS 2A.080(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -778,7 +814,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16500000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002A.html'
+      quote: 'Until the first Monday in January 2029, the annual base salary of each judge of the Court of Appeals is $165,000.'
+      citation: 'NRS 2A.080(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -865,7 +907,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -952,7 +1000,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1039,7 +1093,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1126,7 +1186,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1213,7 +1279,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1300,7 +1372,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1387,7 +1465,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1474,7 +1558,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1561,7 +1651,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1648,7 +1744,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1735,7 +1837,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1822,7 +1930,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1909,7 +2023,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1996,7 +2116,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2083,7 +2209,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2170,7 +2302,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2257,7 +2395,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2344,7 +2488,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2431,7 +2581,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2518,7 +2674,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2605,7 +2767,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2692,7 +2860,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2779,7 +2953,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2866,7 +3046,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2953,7 +3139,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3040,7 +3232,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3127,7 +3325,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3214,7 +3418,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3301,7 +3511,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3388,7 +3604,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3475,7 +3697,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3562,7 +3790,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3649,7 +3883,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3736,7 +3976,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3823,7 +4069,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3910,7 +4162,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3997,7 +4255,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4084,7 +4348,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4171,7 +4441,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4258,7 +4534,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4345,7 +4627,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4432,7 +4720,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4519,7 +4813,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4606,7 +4906,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4693,7 +4999,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4780,7 +5092,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4867,7 +5185,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4954,7 +5278,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5041,7 +5371,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5128,7 +5464,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5215,7 +5557,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5302,7 +5650,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5389,7 +5743,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5476,7 +5836,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5563,7 +5929,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5650,7 +6022,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5737,7 +6115,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5824,7 +6208,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5911,7 +6301,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5998,7 +6394,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6085,7 +6487,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6172,7 +6580,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6259,7 +6673,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6346,7 +6766,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6433,7 +6859,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6520,7 +6952,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6607,7 +7045,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6694,7 +7138,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6781,7 +7231,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6868,7 +7324,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6955,7 +7417,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7042,7 +7510,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7129,7 +7603,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7216,7 +7696,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7303,7 +7789,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7390,7 +7882,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7477,7 +7975,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7564,7 +8068,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7651,7 +8161,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7738,7 +8254,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7825,7 +8347,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7912,7 +8440,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7999,7 +8533,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
         quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
         citation: 'NRS 40.253(5)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-003.html'
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -8152,7 +8692,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-040.html'
             quote: 'may apply by affidavit of complaint for eviction to the justice court of the township in which the dwelling, apartment, mobile home or recreational vehicle are located or to the district court of the county in which the dwelling, apartment, mobile home or recreational vehicle are located, whichever has jurisdiction over the matter.'
             citation: 'NRS 40.253(5)(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -8204,7 +8745,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-005.html'
             quote: 'the municipal courts have jurisdiction of all misdemeanors committed in violation of the ordinances of their respective cities.'
             citation: 'NRS 5.050(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

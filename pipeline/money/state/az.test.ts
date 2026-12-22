@@ -19,9 +19,12 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   AZ_CYCLES,
   AZ_DATASET_ID,
+  AZ_EXPORT_HEADERS_TIMEOUT_MS,
   AZ_EXPORT_URL,
   AZ_NOT_CONTRIBUTION,
   AZ_SEARCH_PAGE,
+  AZ_TIMEOUT_RETRIES,
+  AzExportFailed,
   AzFieldsChanged,
   AzSosError,
   AzSourceNotCleared,
@@ -541,6 +544,21 @@ describe('the az-sos exports and the source', () => {
     expect(last.searchParams.get('ExportOptions')).toBe('CSV');
   });
 
+  it('passes extended headersTimeoutMs for CSV exports and keeps default for the search page', async () => {
+    const base = fakeFetcher();
+    const exportTimeouts: (number | undefined)[] = [];
+    const wrapped: FakeFetcher = {
+      ...base,
+      stream: (req, consume) => {
+        if (req.url.startsWith(AZ_EXPORT_URL)) exportTimeouts.push(req.headersTimeoutMs);
+        return base.stream(req, consume);
+      },
+    };
+    await run({ fetcher: wrapped });
+    expect(exportTimeouts.length).toBeGreaterThan(0);
+    expect(exportTimeouts.every((ms) => ms === AZ_EXPORT_HEADERS_TIMEOUT_MS)).toBe(true);
+  });
+
   it('starting in 2027, missing cycles are discovered from the search page and never throw cycle_unknown', async () => {
     expect(azCyclesThrough('2027-01-04').map((c) => c.cycle)).toEqual(CYCLES_SINCE_2018);
 
@@ -677,6 +695,109 @@ describe('the az-sos exports and the source', () => {
     await expect(run({ fetcher })).rejects.toBeInstanceOf(AzSourceRefused);
     const refused = fakeFetcher({ reports: { kind: 'disallowed', reason: 'blocked_host' } });
     await expect(run({ fetcher: refused })).rejects.toBeInstanceOf(AzSourceRefused);
+  });
+
+  it('retries pre-answer timeouts without losing or double-counting rows, and fails closed after answer or max retries', async () => {
+    const baseline = await run();
+    const targetUrl = azExportUrl({
+      category: 'Income',
+      cycle: CYCLE,
+      cycleId: AZ_CYCLES[CYCLE] ?? '',
+      today: TODAY,
+      officeId: '3101',
+    });
+
+    // Two consecutive pre-answer timeouts on one income export recover on the third try.
+    const events: { event: string; attempt?: number }[] = [];
+    const baseRecover = fakeFetcher();
+    let targetHits = 0;
+    const recoverFetcher: FakeFetcher = {
+      ...baseRecover,
+      urls: [],
+      async stream(req, consume) {
+        recoverFetcher.urls.push(req.url);
+        if (req.url === targetUrl) {
+          targetHits += 1;
+          if (targetHits <= AZ_TIMEOUT_RETRIES) {
+            return { kind: 'error', status: null, reason: 'timeout' };
+          }
+        }
+        return baseRecover.stream(req, consume);
+      },
+    };
+    const recoverLog = createLogger({
+      service: 'pipeline',
+      level: 'info',
+      sink: (line) => {
+        events.push(JSON.parse(line) as { event: string; attempt?: number });
+      },
+    });
+    const recoverAdapter = makeAzSosAdapter({
+      sources: () => Promise.resolve([sourceEntry(null)]),
+    });
+    const recoverCtx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: recoverFetcher,
+      now: NOW,
+      log: recoverLog,
+    });
+    const recoveredFilers = await collect(recoverAdapter.filers(recoverCtx));
+    const recoveredRows = await collect(recoverAdapter.contributions(recoverCtx, window()));
+    expect(recoveredFilers).toEqual(baseline.filers);
+    expect(recoveredRows).toEqual(baseline.rows);
+    expect(recoverAdapter.report().requests).toBe(baseline.report.requests + AZ_TIMEOUT_RETRIES);
+    expect(events.filter((e) => e.event === 'az_sos.timeout_retry').map((e) => e.attempt)).toEqual([
+      1, 2,
+    ]);
+
+    // Exhausting retries on pre-answer timeouts fails closed with AzExportFailed('timeout').
+    const baseExhaust = fakeFetcher();
+    let exhaustHits = 0;
+    const exhaustFetcher: FakeFetcher = {
+      ...baseExhaust,
+      urls: [],
+      async stream(req, consume) {
+        exhaustFetcher.urls.push(req.url);
+        if (req.url === targetUrl) {
+          exhaustHits += 1;
+          return { kind: 'error', status: null, reason: 'timeout' };
+        }
+        return baseExhaust.stream(req, consume);
+      },
+    };
+    await expect(run({ fetcher: exhaustFetcher })).rejects.toMatchObject({
+      name: 'AzExportFailed',
+      reason: 'timeout',
+    });
+    expect(exhaustHits).toBe(AZ_TIMEOUT_RETRIES + 1);
+
+    // Post-answer timeout (body callback already started) never retries and fails closed.
+    const basePost = fakeFetcher();
+    let postHits = 0;
+    const postFetcher: FakeFetcher = {
+      ...basePost,
+      urls: [],
+      async stream(req, consume) {
+        postFetcher.urls.push(req.url);
+        if (req.url === targetUrl) {
+          postHits += 1;
+          const rows = INCOME['3101'];
+          if (rows === undefined) throw new Error('missing fixture INCOME[3101]');
+          await consume(Readable.from([encodeWide(rows)]), {
+            status: 200,
+            contentType: 'text/csv',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: null,
+          });
+          return { kind: 'error', status: null, reason: 'timeout' };
+        }
+        return basePost.stream(req, consume);
+      },
+    };
+    await expect(run({ fetcher: postFetcher })).rejects.toBeInstanceOf(AzExportFailed);
+    expect(postHits).toBe(1);
   });
 
   it('a register entry that is missing, forbidden or link only asks for nothing', async () => {

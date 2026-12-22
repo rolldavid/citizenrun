@@ -106,6 +106,57 @@ describe('Enhanced Voting countywide results', () => {
     expect(
       match({ contestName: 'County Assessor - Democratic', partyText: 'Democratic' }),
     ).toMatchObject({ party: 'democratic', electionKey: 'other' });
+    expect(match({ contestName: 'County Assessor - DEM', partyText: 'Democratic' })).toMatchObject({
+      party: 'democratic',
+      electionKey: 'other',
+    });
+    const sheriffOffice = {
+      ...id.office,
+      slug: 'fixture-sheriff',
+      title: 'Ada County Sheriff',
+      officeTypeId: 'sheriff',
+    };
+    const prosecutorOffice = {
+      ...id.office,
+      slug: 'fixture-prosecutor',
+      title: 'Ada County Prosecuting Attorney',
+      officeTypeId: 'district-attorney',
+    };
+    expect(
+      match(
+        { contestName: 'County Sheriff - Republican', partyText: 'Republican' },
+        {
+          offices: [sheriffOffice],
+          elections: [{ ...id.primary, officeSlug: sheriffOffice.slug, key: 'sheriff-rep' }],
+        },
+      ),
+    ).toEqual({
+      officeSlug: sheriffOffice.slug,
+      electionKey: 'sheriff-rep',
+      party: 'republican',
+      kind: 'primary',
+    });
+    expect(
+      match(
+        { contestName: 'County Prosecuting Attorney - DEM', partyText: 'Democratic' },
+        {
+          offices: [prosecutorOffice],
+          elections: [
+            {
+              ...id.primary,
+              officeSlug: prosecutorOffice.slug,
+              party: 'democratic',
+              key: 'prosecutor-dem',
+            },
+          ],
+        },
+      ),
+    ).toEqual({
+      officeSlug: prosecutorOffice.slug,
+      electionKey: 'prosecutor-dem',
+      party: 'democratic',
+      kind: 'primary',
+    });
     for (const change of [
       { partyText: 'Democratic' },
       { partyText: null },

@@ -19,6 +19,7 @@ import {
 import type { TileWorld } from '@citizenrun/db/testing';
 import { tileOf, tilesInBox } from '@citizenrun/shared';
 import type { LngLat, LngLatBounds, TileXY } from '@citizenrun/shared';
+import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
@@ -291,6 +292,37 @@ describe('J-tiles.prewarm', () => {
       { version: second.version, band: 1, covered: true },
       { version: second.version, band: 2, covered: true },
     ]);
+  });
+
+  it('the retired tile version moves to the trash', { timeout: RUN_TIMEOUT_MS }, async () => {
+    // OPS-media-trash: the retired prefix passes through the media trash.
+    const clock = new FakeClock();
+    const trash = `trash/${clock.now().toISOString().slice(0, 10)}/`;
+    expect((await runJob(tilesPrewarmJob, SCORE, { clock })).outcome).toBe('completed');
+    const first = await currentVersion();
+    const retiredKeys = await listTestKeys('media', `tiles/${first.version}/`);
+    expect(retiredKeys).not.toEqual([]);
+    captureLogs().clear();
+
+    expect((await runJob(tilesPrewarmJob, SCORE, { clock })).outcome).toBe('completed');
+
+    const second = await currentVersion();
+    expect(await listTestKeys('media', `tiles/${first.version}/`)).toEqual([]);
+    expect(await listTestKeys('media', `${trash}tiles/${first.version}/`)).toEqual(
+      retiredKeys.map((entry) => `${trash}${entry}`),
+    );
+    expect(await listTestKeys('media', `tiles/${second.version}/`)).toEqual(
+      expectedKeys(second.version, world),
+    );
+    expect(await listTestKeys('media', `${trash}tiles/${second.version}/`)).toEqual([]);
+    const deleted = captureLogs()
+      .lines.filter((line) => line.parsed.event === 'media.deleted')
+      .map((line) => line.parsed);
+    expect(deleted.length).toBeGreaterThan(0);
+    expect(deleted.map((line) => line['reason'])).toEqual(deleted.map(() => 'cleanup'));
+    expect(deleted.reduce((sum, line) => sum + Number(line['trashed']), 0)).toBe(
+      retiredKeys.length,
+    );
   });
 
   it(

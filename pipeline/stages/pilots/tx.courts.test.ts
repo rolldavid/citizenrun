@@ -597,14 +597,16 @@ describe('Texas statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The milestone 2 trial courts keep an empty list, so their offices take the type's defaults
-    // with no quote (data/relevance-defaults.yaml: bail-and-sentencing 3, housing-court 2).
-    expect(entriesOf('trial-judge').every((e) => e.powers.length === 0)).toBe(true);
-    expect(
-      powerRows('District Judge, 143rd Judicial District').map((r) => [r[0], r[1], r[3]]),
-    ).toEqual([
-      ['bail-and-sentencing', 3, null],
-      ['housing-court', 2, null],
+    // District courts carry felony criminal jurisdiction (Code Crim. Proc. art. 4.05) and property
+    // appraisal review (Tax Code § 42.21(a)); statutory probate courts and civil-only county courts
+    // at law keep empty powers lists without statutory criminal/eviction mandates.
+    const districtJudges = entriesOf('trial-judge').filter((e) =>
+      e.key.startsWith('district-judge-'),
+    );
+    expect(districtJudges.every((e) => e.powers.length === 2)).toBe(true);
+    expect(powerRows('District Judge, 143rd Judicial District').map((r) => [r[0], r[1]])).toEqual([
+      ['assessment-appeals', 2],
+      ['bail-and-sentencing', 3],
     ]);
   });
 

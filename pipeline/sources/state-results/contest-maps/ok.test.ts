@@ -135,6 +135,13 @@ describe('Oklahoma general results contest map', () => {
     const contest = row('FOR LIEUTENANT GOVERNOR');
     expect(resolveOffice(contest, context(auditor, lieutenant))).toBe('lt');
     expect(resolveOffice(contest, context(auditor))).toBeNull();
+    expect(
+      resolveOffice(row('FOR STATE AUDITOR AND INSPECTOR'), context(auditor, lieutenant)),
+    ).toBe('auditor');
+    const spi = seat('spi', 'state-education-board', 'State Superintendent of Public Instruction');
+    expect(resolveOffice(row('FOR STATE SUPERINTENDENT OF PUBLIC INSTRUCTION'), context(spi))).toBe(
+      'spi',
+    );
   });
 
   it('uses the regular Senate class only when consistent with the date and calendar', () => {
@@ -179,13 +186,35 @@ describe('Oklahoma general results contest map', () => {
         'census:1',
       ),
       seat('sheriff', 'sheriff', 'Adair County Sheriff', 'tiger:county:40001', 'census:1'),
+      seat('clerk', 'county-clerk', 'Adair County Clerk', 'tiger:county:40001', 'census:1'),
+      seat(
+        'court-clerk',
+        'county-row-other',
+        'Adair County Court Clerk',
+        'tiger:county:40001',
+        'census:1',
+      ),
     );
     const name = 'FOR COUNTY COMMISSIONER DISTRICT NO. 1';
     expect(resolveOffice(row(name, 'ADAIR COUNTY'), parse)).toBe('adair');
+    expect(resolveOffice(row('FOR COUNTY COMMISSIONER DISTRICT 1', 'ADAIR COUNTY'), parse)).toBe(
+      'adair',
+    );
+    expect(
+      resolveOffice(
+        row('FOR COUNTY COMMISSIONER DISTRICT NO. 1 (UNEXPIRED TERM)', 'ADAIR COUNTY'),
+        parse,
+      ),
+    ).toBe('adair');
     expect(resolveOffice(row(name, 'OKLAHOMA COUNTY'), parse)).toBe('other');
     expect(resolveOffice(row(name), parse)).toBeNull();
     expect(resolveOffice(row(name, 'CITY OF ADAIR'), parse)).toBeNull();
     expect(resolveOffice(row('FOR COUNTY ASSESSOR', 'ADAIR COUNTY'), parse)).toBe('assessor');
+    expect(resolveOffice(row('FOR COUNTY CLERK', 'ADAIR COUNTY'), parse)).toBe('clerk');
+    expect(resolveOffice(row('FOR COURT CLERK', 'ADAIR COUNTY'), parse)).toBe('court-clerk');
+    expect(
+      resolveOffice(row('FOR COUNTY COURT CLERK (UNEXPIRED TERM)', 'ADAIR COUNTY'), parse),
+    ).toBe('court-clerk');
     expect(resolveOffice(row('FOR COUNTY SHERIFF (UNEXPIRED TERM)', 'ADAIR COUNTY'), parse)).toBe(
       'sheriff',
     );
@@ -219,11 +248,25 @@ describe('Oklahoma general results contest map', () => {
         'tiger:county:40003',
         'census:3',
       ),
+      seat(
+        'okc-judge',
+        'trial-judge',
+        'District Judge, District 7, Office 5',
+        'tiger:county:40109',
+        'census:109',
+      ),
     );
     expect(resolveOffice(row('FOR DISTRICT JUDGE DISTRICT 14, OFFICE 12'), parse)).toBe('twelve');
     expect(resolveOffice(row('FOR DISTRICT JUDGE DISTRICT 14, OFFICE 4'), parse)).toBeNull();
     expect(resolveOffice(row('FOR DISTRICT JUDGE DISTRICT 4, OFFICE 2'), parse)).toBe('two');
+    expect(resolveOffice(row('FOR DISTRICT JUDGE DISTRICT 7, OFFICE 5'), parse)).toBe('okc-judge');
+    expect(
+      resolveOffice(row('FOR DISTRICT JUDGE DISTRICT 7, OFFICE 5 (UNEXPIRED TERM)'), parse),
+    ).toBe('okc-judge');
     expect(resolveOffice(row('FOR ASSOCIATE DISTRICT JUDGE ALFALFA COUNTY'), parse)).toBe('county');
+    expect(
+      resolveOffice(row('FOR ASSOCIATE DISTRICT JUDGE ALFALFA COUNTY (UNEXPIRED TERM)'), parse),
+    ).toBe('county');
     expect(
       resolveOffice(row('FOR ASSOCIATE DISTRICT JUDGE ALFALFA COUNTY', 'ADAIR COUNTY'), parse),
     ).toBeNull();
@@ -245,9 +288,54 @@ describe('Oklahoma general results contest map', () => {
         'parent_fallback:census:5:ward-2',
         'census:5',
       ),
+      seat('tulsa-mayor', 'mayor', 'Tulsa city Mayor', 'tiger:place:4075000', 'census:4'),
+      seat(
+        'tulsa-auditor',
+        'city-officer',
+        'Tulsa city City Auditor',
+        'tiger:place:4075000',
+        'census:4',
+      ),
+      seat(
+        'edmond-council',
+        'city-council',
+        'Edmond city City Council',
+        'tiger:place:4023200',
+        'census:6',
+      ),
+      seat(
+        'fixture-town-trustees',
+        'city-council',
+        'Fixture town Board of Trustees',
+        'tiger:place:4099999',
+        'census:7',
+      ),
+      seat(
+        'fixture-town-clerk',
+        'city-officer',
+        'Fixture town Town Clerk',
+        'tiger:place:4099999',
+        'census:7',
+      ),
     );
     const name = 'FOR COUNCIL DISTRICT 1  CITY OF TULSA';
     expect(resolveOffice(row(name, 'CITY OF TULSA'), parse)).toBe('tulsa');
+    expect(resolveOffice(row('FOR MAYOR CITY OF TULSA', 'CITY OF TULSA'), parse)).toBe(
+      'tulsa-mayor',
+    );
+    expect(resolveOffice(row('FOR CITY AUDITOR CITY OF TULSA', 'CITY OF TULSA'), parse)).toBe(
+      'tulsa-auditor',
+    );
+    expect(resolveOffice(row('FOR CITY COUNCIL CITY OF EDMOND', 'CITY OF EDMOND'), parse)).toBe(
+      'edmond-council',
+    );
+    expect(
+      resolveOffice(row('FOR BOARD OF TRUSTEES TOWN OF FIXTURE', 'TOWN OF FIXTURE'), parse),
+    ).toBe('fixture-town-trustees');
+    expect(resolveOffice(row('FOR TOWN CLERK TOWN OF FIXTURE', 'TOWN OF FIXTURE'), parse)).toBe(
+      'fixture-town-clerk',
+    );
+    expect(resolveOffice(row('FOR MAYOR CITY OF TULSA', 'CITY OF LAWTON'), parse)).toBeNull();
     expect(resolveOffice(row(name, 'CITY OF LAWTON'), parse)).toBeNull();
     expect(
       resolveOffice(

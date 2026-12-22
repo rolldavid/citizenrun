@@ -601,7 +601,17 @@ legislature:
       citation: 'Kansas Legislative Coordinating Council, July 30, 2026 meeting, item 2(1)(a), minutes in the August 17 packet. Current annual member base in 2026, excluding leadership pay, session expenses and interim meetings.'
     schedule: 'ks_legislature'
     track_set: 'ks_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0001.html'
+        quote: 'The legislative power of this state shall be vested in a house of representatives and senate.'
+        citation: 'Kan. Const. art. 2, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0001.html'
+        quote: 'The legislative power of this state shall be vested in a house of representatives and senate.'
+        citation: 'Kan. Const. art. 2, § 1'
     eligibility:
       - kind: 'residency'
         value: 'a qualified elector who resides in the district, as a candidate and through the term'
@@ -663,7 +673,17 @@ legislature:
       citation: 'Kansas Legislative Coordinating Council, July 30, 2026 meeting, item 2(1)(a), minutes in the August 17 packet. Current annual member base in 2026, excluding leadership pay, session expenses and interim meetings.'
     schedule: 'ks_legislature'
     track_set: 'ks_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0001.html'
+        quote: 'The legislative power of this state shall be vested in a house of representatives and senate.'
+        citation: 'Kan. Const. art. 2, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0001.html'
+        quote: 'The legislative power of this state shall be vested in a house of representatives and senate.'
+        citation: 'Kan. Const. art. 2, § 1'
     eligibility:
       - kind: 'residency'
         value: 'a qualified elector who resides in the district, as a candidate and through the term'

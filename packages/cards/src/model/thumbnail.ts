@@ -15,7 +15,8 @@ import type { RunAgainstData } from './run-against.ts';
 // CARD-thumbnail: the models of the grid thumbnails, one kind per template of a card. The office
 // thumbnail makes the same choice of figure and takes the same estimate word as the office's card,
 // under a caption short enough for a cell, and no thumbnail shows a day count without its date. The
-// builders of the other kinds are in thumbnail-kinds.ts, which only the server reaches (D-1052).
+// builders of the other kinds are in thumbnail-kinds.ts, which the server reaches (D-1052); of
+// those the app takes only the filing's statement builder, from the root entry.
 
 /** CARD-thumbnail: one member per kind of thumbnail. */
 export type ThumbModel =

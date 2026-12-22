@@ -239,8 +239,10 @@ describe('NY statewide family', () => {
       ['min_age', '18'],
       ['other', 'a retired member of the retirement system, elected by the retired members'],
     ]);
-    // Pay is null: no section read states the executive salaries.
-    expect(office(GOVERNOR).pay_annual_cents).toBeNull();
+    // The Governor's $250,000 salary is stated in the NYSLRS actuarial assumptions schedule;
+    // the Comptroller remains null without a single current quoted table.
+    expect(office(GOVERNOR).pay_annual_cents).toBe(25000000);
+    expect(office(COMPTROLLER).pay_annual_cents).toBeNull();
     // Stage 2's offices: one per SLDU and SLDL district, and the congressional seats.
     const count = (type: string) =>
       units.knownRefs.filter((ref) => ref.office_type_id === type).length;
@@ -425,9 +427,10 @@ describe('New York statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Lieutenant Governor presides over the Senate with a casting vote (art. IV, § 6), which no
-    // power names, and the type has no default.
-    expect(powersOf(LIEUTENANT_GOVERNOR)).toEqual([]);
+    // The Lieutenant Governor presides over the Senate with a casting vote (art. IV, § 6).
+    expect(
+      powersOf(LIEUTENANT_GOVERNOR).map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([['state-legislation', 1, law('CNSA4S6')]]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

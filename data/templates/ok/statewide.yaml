@@ -834,7 +834,17 @@ legislature:
       citation: 'Oklahoma House, Dec 10, 2025. Annual base from Nov 18, 2026 (15 days after election). Excludes stipends and benefits. Legislative Compensation Board 2025 order (a), https://oklahoma.gov/content/dam/ok/en/omes/documents/lcb-2025-compensation-order.pdf'
     schedule: 'ok_legislature'
     track_set: 'ok_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'The Legislative authority of the State shall be vested in a Legislature, consisting of a Senate and a House of Representatives;'
+        citation: 'Okla. Const. art. V, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'The Legislative authority of the State shall be vested in a Legislature, consisting of a Senate and a House of Representatives;'
+        citation: 'Okla. Const. art. V, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -915,7 +925,17 @@ legislature:
       citation: 'Oklahoma House, Dec 10, 2025. Annual base from Nov 18, 2026 (15 days after election). Excludes stipends and benefits. Legislative Compensation Board 2025 order (a), https://oklahoma.gov/content/dam/ok/en/omes/documents/lcb-2025-compensation-order.pdf'
     schedule: 'ok_legislature'
     track_set: 'ok_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'The Legislative authority of the State shall be vested in a Legislature, consisting of a Senate and a House of Representatives;'
+        citation: 'Okla. Const. art. V, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+        quote: 'The Legislative authority of the State shall be vested in a Legislature, consisting of a Senate and a House of Representatives;'
+        citation: 'Okla. Const. art. V, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

@@ -603,13 +603,12 @@ describe('Tennessee statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No id covers a chancery court's equity jurisdiction (16-11-101), a probate court's estates, a
-    // juvenile court's minors or the environmental court's code cases: the trial judge's national
-    // defaults stand there, unquoted.
+    // No id covers a chancery court's equity jurisdiction (16-11-101), a probate court's estates or
+    // the environmental court's code cases: the trial judge's national defaults stand there,
+    // unquoted.
     for (const title of [
       'Shelby County Chancery Court Chancellor',
       'Shelby County Probate Court Judge',
-      'Shelby County Juvenile Court Judge',
       'Shelby County Environmental Court Judge',
     ]) {
       expect(powersOf(SHELBY, title), title).toEqual([
@@ -617,13 +616,36 @@ describe('Tennessee statute pass, court', () => {
         { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
       ]);
     }
-    // The appellate type has no default, and no id covers appellate review: no rows.
+    // The juvenile court carries quoted delinquency jurisdiction under Tenn. Code Ann. § 37-1-103.
+    expect(powersOf(SHELBY, 'Shelby County Juvenile Court Judge')).toEqual([
+      {
+        power_id: 'bail-and-sentencing',
+        relevance: 2,
+        quote:
+          'The juvenile court has exclusive original jurisdiction of the following proceedings, which are governed by this part: Proceedings in which a child is alleged to be delinquent, unruly or dependent and neglected, or to have committed a juvenile traffic offense as defined in § 37-1-146;',
+        source_url: `${CODE}/gov.tn.tca.title.37.html`,
+      },
+    ]);
+    // The civil Court of Appeals carries quoted assessment-appeals review under § 16-4-108; the
+    // Supreme Court and Court of Criminal Appeals carry quoted bail-and-sentencing powers under
+    // §§ 16-3-203 and 16-5-108.
+    expect(powersOf('state:TN', 'Judge of the Tennessee Court of Appeals')).toEqual([
+      {
+        power_id: 'assessment-appeals',
+        relevance: 2,
+        quote:
+          "The jurisdiction of the court of appeals is appellate only, and extends to all civil cases except workers' compensation cases and appeals pursuant to § 37-10-304(g).",
+        source_url: `${CODE}/gov.tn.tca.title.16.html`,
+      },
+    ]);
     for (const title of [
       'Justice of the Tennessee Supreme Court',
-      'Judge of the Tennessee Court of Appeals',
       'Judge of the Tennessee Court of Criminal Appeals',
     ]) {
-      expect(powersOf('state:TN', title), title).toEqual([]);
+      expect(
+        powersOf('state:TN', title).map((p) => [p.power_id, p.relevance, p.quote !== null]),
+        title,
+      ).toEqual([['bail-and-sentencing', 2, true]]);
     }
   });
 

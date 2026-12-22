@@ -14,38 +14,41 @@
     "apps/mobile/src/features/post/components/post-ready.tsx",
     "apps/mobile/src/features/profile/components/person-page.tsx",
     "apps/mobile/src/features/office/components/office-page.tsx",
-    "apps/mobile/src/features/profile/components/user-page.tsx"
+    "apps/mobile/src/features/profile/components/user-page.tsx",
+    "apps/mobile/src/ui/components/qr-code.tsx",
+    "apps/mobile/src/features/nudges/data/qr-matrix.ts",
+    "packages/shared/src/web/qr.ts"
   ],
   "baseline": {
     "(tabs)/index": {
-      "entry": 334279,
-      "common": 538176,
-      "route": 553,
-      "total": 873008
+      "entry": 329039,
+      "common": 522326,
+      "route": 630,
+      "total": 851995
     },
     "office/[slug]/index": {
-      "entry": 334279,
-      "common": 600603,
-      "route": 567,
-      "total": 935449
+      "entry": 329039,
+      "common": 589192,
+      "route": 568,
+      "total": 918799
     },
     "c/[slug]/index": {
-      "entry": 334279,
-      "common": 597690,
-      "route": 565,
-      "total": 932534
+      "entry": 329039,
+      "common": 585527,
+      "route": 568,
+      "total": 915134
     },
     "u/[handle]": {
-      "entry": 334279,
-      "common": 598610,
-      "route": 571,
-      "total": 933460
+      "entry": 329039,
+      "common": 586240,
+      "route": 575,
+      "total": 915854
     },
     "p/[id]": {
-      "entry": 334279,
-      "common": 591034,
-      "route": 562,
-      "total": 925875
+      "entry": 329039,
+      "common": 574175,
+      "route": 565,
+      "total": 903779
     }
   }
 }

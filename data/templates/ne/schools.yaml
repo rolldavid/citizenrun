@@ -158,7 +158,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -248,7 +254,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -338,7 +350,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -428,7 +446,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -518,7 +542,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -608,7 +638,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -698,7 +734,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -788,7 +830,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -878,7 +926,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
             quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-567'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -957,7 +1011,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
             quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-594'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -1026,7 +1086,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
             quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-594'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -1095,7 +1161,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
             quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-594'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -1164,7 +1236,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
             quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-594'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -1233,7 +1311,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
             quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-594'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -1302,7 +1386,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
             quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-594'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -1371,7 +1461,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
             quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
             citation: 'Neb. Rev. Stat. 79-594'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -1513,7 +1609,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1511'
             quote: '(3) Employ, for a period to be fixed by the board, executive officers, members of the faculty, and such other administrative officers and employees as may be necessary or appropriate and fix their salaries and duties;'
             citation: 'Neb. Rev. Stat. 85-1511(3)'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:
@@ -1587,7 +1689,13 @@ government_types:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1511'
             quote: '(3) Employ, for a period to be fixed by the board, executive officers, members of the faculty, and such other administrative officers and employees as may be necessary or appropriate and fix their salaries and duties;'
             citation: 'Neb. Rev. Stat. 85-1511(3)'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+          quote: 'Except as provided in section 79-1217 , all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+          citation: 'Neb. Rev. Stat. § 79-546'
         pay_range: null
         benefits: null
         eligibility:

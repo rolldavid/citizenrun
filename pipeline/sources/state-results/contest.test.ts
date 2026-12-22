@@ -110,6 +110,12 @@ describe('resolveResultContest', () => {
       party: null,
       electionKey: null,
     });
+    expect(resolveResultContest('LA', sheriff, '2026-05-16', URL_OF, laCtx)).toEqual({
+      officeSlug: 'la-jackson-parish-sheriff',
+      kind: 'primary',
+      party: null,
+      electionKey: null,
+    });
   });
 
   it('Virginia: a statewide office on its expand election', async () => {

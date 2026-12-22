@@ -568,12 +568,17 @@ describe('New Jersey statute pass, county', () => {
         'N.J.S.A. 19:63-25',
       ],
     ]);
-    // Every board, executive, sheriff and clerk entry of the fragment carries the statute rows,
-    // except the placeholder board: its office has no act-on value and no powers (PIPE-expand
-    // step 2), so the boards of Hudson and Warren get no rows.
+    // Every board, executive, sheriff and clerk entry of the fragment carries the statute rows;
+    // placeholder offices still emit no power rows, so the boards of Hudson and Warren get none.
     const ofType = (type: string) => countyEntries().filter((o) => o.office_type === type);
     expect(ofType('county-commission')).toHaveLength(9);
-    expect(mergedEntry('county-commission-placeholder').powers).toEqual([]);
+    expect(
+      mergedEntry('county-commission-placeholder').powers.map((p): PowerRow => [
+        p.power,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual(COMMISSION_POWERS);
     for (const unit of [HUDSON, WARREN]) {
       const [board, ...rest] = mergedOffices(unit, 'county-commission');
       expect([board?.placeholder, rest.length], unit).toEqual([true, 0]);

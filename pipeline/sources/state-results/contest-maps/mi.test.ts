@@ -73,6 +73,30 @@ describe('Michigan county result placement', () => {
     expect(
       resolveOffice(row('3RD DISTRICT STATE SENATOR 4 YEAR TERM (1) POSITION', '03'), parse),
     ).toBe(senate.slug);
+    expect(
+      resolveOffice(
+        row('3RD DISTRICT STATE SENATOR PARTIAL TERM ENDING 1/1/2027 (1) POSITION', '03'),
+        parse,
+      ),
+    ).toBe(senate.slug);
+    expect(
+      resolveOffice(
+        row(
+          '11TH DISTRICT REPRESENTATIVE IN CONGRESS - PARTIAL TERM ENDING 1/3/2027 (1) POSITION',
+          '11',
+        ),
+        parse,
+      ),
+    ).toBe(cd.slug);
+    expect(
+      resolveOffice(
+        row(
+          '101ST DISTRICT REPRESENTATIVE IN STATE LEGISLATURE PARTIAL TERM ENDING 1/1/2027 (1) POSITION',
+          '101',
+        ),
+        parse,
+      ),
+    ).toBe(house.slug);
     expect(resolveOffice({ ...lower, district_text: null }, parse)).toBe(house.slug);
     expect(resolveOffice({ ...lower, district_text: '100' }, parse)).toBeNull();
     expect(resolveOffice({ ...lower, district_text: '01A' }, parse)).toBeNull();

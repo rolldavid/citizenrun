@@ -1,0 +1,306 @@
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { resolveOffice } from './mn.ts';
+
+function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
+  return {
+    name: 'Fixture One',
+    first_name: null,
+    middle_name: null,
+    last_name: null,
+    suffix: null,
+    office_text: officeText,
+    district_text: null,
+    jurisdiction_text: null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: '2024-11-05',
+    source_url: 'https://electionresults.sos.mn.gov/',
+    ...overrides,
+  };
+}
+
+const JURISDICTIONS: readonly ContestJurisdiction[] = [
+  { key: 'state:MN', kind: 'state', name: 'Minnesota', parentKey: null },
+  { key: 'census:270001', kind: 'county', name: 'Hennepin County', parentKey: null },
+  { key: 'census:270002', kind: 'county', name: 'Olmsted County', parentKey: null },
+  { key: 'census:270100', kind: 'city', name: 'Minneapolis city', parentKey: null },
+  {
+    key: 'census:270200',
+    kind: 'school_district',
+    name: 'Minneapolis Public School District',
+    parentKey: null,
+  },
+];
+
+const OFFICES: readonly ContestOffice[] = [
+  {
+    slug: 'mn-us-sen-c1',
+    title: 'U.S. Senator, Class 1',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-us-sen-c2',
+    title: 'U.S. Senator, Class 2',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-cd-5',
+    title: 'U.S. Representative, Minnesota District 5',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:cd:2705',
+    officeTypeId: 'us-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-gov',
+    title: 'Governor of Minnesota',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'governor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-sos',
+    title: 'Minnesota Secretary of State',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'secretary-of-state',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-ag',
+    title: 'Minnesota Attorney General',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'attorney-general',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-auditor',
+    title: 'Minnesota State Auditor',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'statewide-executive-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-sen-62',
+    title: 'State Senator, District 62',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:sldu:27062',
+    officeTypeId: 'state-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-rep-62b',
+    title: 'State Representative, District 62B',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:sldl:2762B',
+    officeTypeId: 'state-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-sc-chief',
+    title: 'Chief Justice of the Minnesota Supreme Court',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'state-appellate-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-sc-assoc',
+    title: 'Associate Justice of the Minnesota Supreme Court',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'state-appellate-judge',
+    seats: 6,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-coa',
+    title: 'Judge of the Minnesota Court of Appeals',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'tiger:state:27',
+    officeTypeId: 'state-appellate-judge',
+    seats: 19,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-dc-4',
+    title: 'Judge of the District Court, Fourth Judicial District',
+    jurisdictionKey: 'state:MN',
+    districtKey: 'county_union:MN:court-judicial-district-4',
+    officeTypeId: 'trial-judge',
+    seats: 60,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-henn-comm-3',
+    title: 'Hennepin County Commissioner, District 3',
+    jurisdictionKey: 'census:270001',
+    districtKey: 'parent_fallback:census:270001:district-3',
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-henn-sheriff',
+    title: 'Hennepin County Sheriff',
+    jurisdictionKey: 'census:270001',
+    districtKey: 'census:270001',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-henn-atty',
+    title: 'Hennepin County Attorney',
+    jurisdictionKey: 'census:270001',
+    districtKey: 'census:270001',
+    officeTypeId: 'district-attorney',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-olm-rec',
+    title: 'Olmsted County Recorder',
+    jurisdictionKey: 'census:270002',
+    districtKey: 'census:270002',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-mpls-mayor',
+    title: 'Minneapolis city Mayor',
+    jurisdictionKey: 'census:270100',
+    districtKey: 'census:270100',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-mpls-w9',
+    title: 'Minneapolis city Council Member, Ward 9',
+    jurisdictionKey: 'census:270100',
+    districtKey: 'parent_fallback:census:270100:ward-9',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-mpls-sb-d4',
+    title: 'Minneapolis Public School District School Board, District 4',
+    jurisdictionKey: 'census:270200',
+    districtKey: 'parent_fallback:census:270200:district-4',
+    officeTypeId: 'school-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-mpls-sb-al',
+    title: 'Minneapolis Public School District School Board, At Large',
+    jurisdictionKey: 'census:270200',
+    districtKey: 'census:270200',
+    officeTypeId: 'school-board',
+    seats: 3,
+    placeholder: false,
+  },
+];
+
+const PARSE: ParseContext = {
+  today: '2026-12-20',
+  checkedAt: '2026-12-20T00:00:00Z',
+  state: 'MN',
+  jurisdictions: JURISDICTIONS,
+  districts: [],
+  offices: OFFICES,
+  elections: [],
+  tracks: [],
+  officeholders: [],
+};
+
+describe('MN results contest map', () => {
+  it('resolves federal, statewide, and legislative (including A/B House subdistricts)', () => {
+    expect(resolveOffice(row('U.S. Senator'), PARSE)).toBe('mn-us-sen-c1');
+    expect(resolveOffice(row('U.S. Senator - DFL', { election_date: '2026-08-11' }), PARSE)).toBe(
+      'mn-us-sen-c2',
+    );
+    expect(resolveOffice(row('U.S. Representative District 5 (DFL)'), PARSE)).toBe('mn-cd-5');
+    expect(resolveOffice(row('Governor & Lieutenant Governor'), PARSE)).toBe('mn-gov');
+    expect(resolveOffice(row('Secretary of State'), PARSE)).toBe('mn-sos');
+    expect(resolveOffice(row('Attorney General'), PARSE)).toBe('mn-ag');
+    expect(resolveOffice(row('State Auditor'), PARSE)).toBe('mn-auditor');
+    expect(resolveOffice(row('State Senator District 62'), PARSE)).toBe('mn-sen-62');
+    expect(resolveOffice(row('State Representative District 62B'), PARSE)).toBe('mn-rep-62b');
+    expect(
+      resolveOffice(
+        row('Special Election for State Representative', { district_text: '62B' }),
+        PARSE,
+      ),
+    ).toBe('mn-rep-62b');
+  });
+
+  it('resolves judicial, county, municipal, and school board contests', () => {
+    expect(resolveOffice(row('Chief Justice - Supreme Court'), PARSE)).toBe('mn-sc-chief');
+    expect(resolveOffice(row('Associate Justice - Supreme Court 6'), PARSE)).toBe('mn-sc-assoc');
+    expect(resolveOffice(row('Judge - Court of Appeals 12'), PARSE)).toBe('mn-coa');
+    expect(resolveOffice(row('Judge - 4th District Court 17'), PARSE)).toBe('mn-dc-4');
+    expect(resolveOffice(row('Judge of the District Court, Fourth Judicial District'), PARSE)).toBe(
+      'mn-dc-4',
+    );
+    expect(
+      resolveOffice(
+        row('Special Election for County Commissioner District 3', {
+          jurisdiction_text: 'Hennepin',
+        }),
+        PARSE,
+      ),
+    ).toBe('mn-henn-comm-3');
+    expect(resolveOffice(row('Hennepin County Sheriff'), PARSE)).toBe('mn-henn-sheriff');
+    expect(
+      resolveOffice(row('County Attorney', { jurisdiction_text: 'Hennepin County' }), PARSE),
+    ).toBe('mn-henn-atty');
+    expect(resolveOffice(row('Olmsted County Recorder'), PARSE)).toBe('mn-olm-rec');
+    expect(resolveOffice(row('Mayor', { jurisdiction_text: 'Minneapolis' }), PARSE)).toBe(
+      'mn-mpls-mayor',
+    );
+    expect(resolveOffice(row('Council Member Ward 9 (Minneapolis)'), PARSE)).toBe('mn-mpls-w9');
+    expect(resolveOffice(row('Minneapolis School Board District 4'), PARSE)).toBe('mn-mpls-sb-d4');
+    expect(resolveOffice(row('Minneapolis School Board At-Large'), PARSE)).toBe('mn-mpls-sb-al');
+  });
+
+  it('rejects ballot questions, presidential tickets, out-of-range districts, and wrong state', () => {
+    for (const label of [
+      'U.S. President & Vice President',
+      'Constitutional Amendment 1',
+      'School District Question 1',
+      'U.S. Representative District 9',
+      'State Senator District 68',
+      'State Representative District 68A',
+      'Judge - 11th District Court 1',
+    ]) {
+      expect(resolveOffice(row(label), PARSE), label).toBeNull();
+    }
+    expect(resolveOffice(row('Governor'), { ...PARSE, state: 'WI' })).toBeNull();
+  });
+});

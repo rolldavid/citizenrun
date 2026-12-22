@@ -28,6 +28,8 @@ export type FetchRequest = {
   readonly formPdf?: true;
   /** Render an approved registered district page whose HTTP document was an empty application shell. */
   readonly schoolShell?: true;
+  /** Optional pre-answer response-header timeout in milliseconds, clamped safely at MAX_HEADERS_TIMEOUT_MS. */
+  readonly headersTimeoutMs?: number;
 };
 
 export type FetchResult =

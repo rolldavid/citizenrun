@@ -50,7 +50,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'Appeals from a judgment of the district court imposing a sentence of death or life imprisonment shall be taken directly to the supreme court.'
+        citation: 'N.M. Const. art. VI, § 2'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://coa.nmcourts.gov/about/our-courts/'
+        quote: 'This court has mandatory appellate jurisdiction over : criminal matters in which the sentence imposed is life in prison or the death penalty, appeals from the Public Regulation Commission'
+        citation: 'New Mexico Courts, Our Court (N.M. Const. art. VI, § 2)'
     pay: null
     pay_range: null
     benefits: null
@@ -127,7 +137,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://coa.nmcourts.gov/about/our-courts/'
+        quote: 'Court of Appeals Ten judges preside, sitting in panels of three. The Court of Appeals has offices in Santa Fe and Albuquerque. This court has mandatory jurisdiction in : civil, non-capital criminal, juvenile cases'
+        citation: 'New Mexico Court of Appeals, Our Court (NMSA 1978, § 34-5-8)'
     pay: null
     pay_range: null
     benefits: null
@@ -218,7 +233,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -304,7 +325,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -390,7 +417,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -476,7 +509,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -562,7 +601,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -648,7 +693,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -734,7 +785,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -818,7 +875,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -904,7 +967,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -990,7 +1059,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1076,7 +1151,13 @@ statewide:
         source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
         quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
         citation: 'NMSA 1978, § 47-8-10(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22711849
+      period: 'year'
+      source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1235,7 +1316,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22711849
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9842JB District Judges $227,118.49'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1323,7 +1410,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22711849
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9842JB District Judges $227,118.49'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9842JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1410,7 +1503,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
             quote: 'Any party aggrieved by a judgment rendered by the metropolitan court in a civil action brought pursuant to the Uniform Owner-Resident Relations Act may appeal to the district court of the county in which the metropolitan court is located within fifteen days after the judgment was rendered.'
             citation: 'NMSA 1978, § 34-8A-6(C)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 21576256
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9566JB Metropolitan Judges $215,762.56'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9566JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1479,7 +1578,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1563,7 +1668,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1647,7 +1758,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1731,7 +1848,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1815,7 +1938,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1899,7 +2028,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1983,7 +2118,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2067,7 +2208,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2151,7 +2298,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2235,7 +2388,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2319,7 +2478,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2403,7 +2568,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2487,7 +2658,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2571,7 +2748,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2655,7 +2838,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2739,7 +2928,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2823,7 +3018,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2907,7 +3108,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2991,7 +3198,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3075,7 +3288,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3159,7 +3378,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3243,7 +3468,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3327,7 +3558,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3411,7 +3648,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3495,7 +3738,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3579,7 +3828,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3663,7 +3918,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3747,7 +4008,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3831,7 +4098,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3915,7 +4188,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3999,7 +4278,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4083,7 +4368,13 @@ government_types:
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
             quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
             citation: 'NMSA 1978, § 47-8-10(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 13335878
+          period: 'year'
+          source_url: 'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf'
+          quote: '9841JB Magistrate Judges $133,358.784'
+          citation: 'NM Judicial Branch, FY2027 Judicial Officer Compensation (9841JB)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4453,8 +4744,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4486,8 +4783,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4519,8 +4822,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4762,8 +5071,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4795,8 +5110,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4828,8 +5149,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4861,8 +5188,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -5104,8 +5437,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -5137,8 +5476,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -5170,8 +5515,14 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -5265,8 +5616,14 @@ government_types:
           source_url: 'https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English'
           quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
           citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -5360,8 +5717,14 @@ government_types:
           source_url: 'https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English'
           quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
           citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

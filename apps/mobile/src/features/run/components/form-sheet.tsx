@@ -1,8 +1,8 @@
 import { formatDate } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { TextInputInstance, ViewStyle } from 'react-native';
 
 import type { FormSource, RunPlanFill } from '@/features/run/view-models/run-plan.types';
 import { Button } from '@/ui/components/button';
@@ -115,6 +115,17 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
   }
 
   const text = held?.text ?? null;
+
+  // A wide window's sheet has no handle, so its first field takes the focus once the sheet stands.
+  // It asks for it here and not as it mounts, so the sheet has first noted what opened it, and
+  // gives the focus back there when it closes.
+  const firstField = useRef<TextInputInstance>(null);
+  const startsInField = fill !== null && text !== null && breakpoint !== 'compact';
+  useEffect(() => {
+    if (startsInField) {
+      firstField.current?.focus();
+    }
+  }, [startsInField]);
   const packet =
     view === null
       ? ''
@@ -270,8 +281,7 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
                               }),
                             })}
                         disabled={filling}
-                        // A wide window's sheet has no handle, so its first field takes focus.
-                        autoFocus={index === 0 && breakpoint !== 'compact'}
+                        {...(index === 0 ? { ref: firstField } : {})}
                         testID={`${FIELD_ID}-${formSourceId(field.source)}`}
                       />
                     );

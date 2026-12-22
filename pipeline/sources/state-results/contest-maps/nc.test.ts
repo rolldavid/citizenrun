@@ -93,6 +93,44 @@ describe('North Carolina ENRS board primary suffixes', () => {
       party: 'republican',
       electionKey: null,
     });
+    expect(resolve({}, {}, '2014-05-06')).toEqual({
+      officeSlug: board.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    const city = { key: 'census:999997', kind: 'city', name: 'Fixtureville city', parentKey: null };
+    const council = {
+      slug: 'fixture-city-council-1',
+      title: 'Fixtureville city Council, 001',
+      jurisdictionKey: city.key,
+      districtKey: 'parent_fallback:census:999997:001',
+      officeTypeId: 'city-council',
+      seats: 1,
+      placeholder: false,
+    };
+    expect(
+      resolve(
+        {
+          contestName: 'CITY OF FIXTUREVILLE CITY COUNCIL DISTRICT 01 (DEM)',
+          districtText: 'DISTRICT 01',
+          jurisdictionText: 'FIXTURE',
+        },
+        {
+          jurisdictions: [...parse.jurisdictions, city],
+          districts: [
+            ...parse.districts,
+            { key: council.districtKey, jurisdictionKey: city.key, name: 'Fixtureville city 001' },
+          ],
+          offices: [...parse.offices, council],
+        },
+      ),
+    ).toEqual({
+      officeSlug: council.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
     expect(resolveOffice(contestRow('NC', tally, date, url), parse)).toBeNull();
     for (const source of [
       undefined,

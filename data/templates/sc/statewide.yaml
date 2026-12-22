@@ -77,7 +77,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
         quote: 'Every bill or joint resolution which shall have passed the General Assembly, except on a question of adjournment, shall, before it becomes a law, be presented to the Governor, and if he approves he shall sign it; if not, he shall return it, with his objections, to the house in which it originated'
         citation: 'S.C. Const. art. IV, § 21'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10607800
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/prever/5018_20260402'
+      quote: 'The current salaries for the Governor and Lieutenant Governor were last changed on July 1, 1994, and are $106,078 for the Governor and $46,545 for the Lieutenant Governor.'
+      citation: 'S.C. Revenue and Fiscal Affairs Office, Fiscal Impact Statement on H. 5018 (Apr. 2, 2026); S.C. FY 2026-27 General Appropriations Act, Part IA'
     pay_range: null
     benefits: null
     eligibility:
@@ -142,7 +148,13 @@ statewide:
       quote: "The appropriate political party shall determine if its gubernatorial candidate's Lieutenant Governor designee is qualified."
       citation: 'S.C. Code § 7-11-12(B)(1)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4654500
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/prever/5018_20260402'
+      quote: 'The current salaries for the Governor and Lieutenant Governor were last changed on July 1, 1994, and are $106,078 for the Governor and $46,545 for the Lieutenant Governor.'
+      citation: 'S.C. Revenue and Fiscal Affairs Office, Fiscal Impact Statement on H. 5018 (Apr. 2, 2026); S.C. FY 2026-27 General Appropriations Act, Part IA'
     pay_range: null
     benefits: null
     eligibility:
@@ -192,7 +204,13 @@ statewide:
       quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
       citation: 'S.C. Code § 7-11-210'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13500000
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Secretary of State $135,000.00 $5,400.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. FY 2026-27 General Appropriations Act, Part IA'
     pay_range: null
     benefits: null
     eligibility: []
@@ -242,7 +260,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
         quote: 'The Attorney General shall be the chief prosecuting officer of the State with authority to supervise the prosecution of all criminal cases in courts of record.'
         citation: 'S.C. Const. art. V, § 24'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20800000
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Attorney General $208,000.00 $8,320.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. FY 2026-27 General Appropriations Act, Part IA'
     pay_range: null
     benefits: null
     eligibility: []
@@ -297,7 +321,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t11c009.php'
         quote: 'The State Treasurer has full power to invest and reinvest all funds of the State in any of the following:'
         citation: 'S.C. Code § 11-9-660(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16400000
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State State Treasurer $164,000.00 $6,560.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. FY 2026-27 General Appropriations Act, Part IA'
     pay_range: null
     benefits: null
     eligibility: []
@@ -347,7 +377,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t09c016.php'
         quote: '(A) There is established the "Retirement System Investment Commission" (RSIC) consisting of eight members, seven of which have voting privileges, as follows: (1) two members appointed by the Governor, one of which is an active member of the South Carolina Retirement System, Police Officers Retirement System, the Judges and Solicitors Retirement System, or the National Guard Retirement System; (2) one member appointed by the State Treasurer; (3) one member appointed by the Comptroller General;'
         citation: 'S.C. Code § 9-16-315(A)(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15100000
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Comptroller General $151,000.00 $6,040.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. FY 2026-27 General Appropriations Act, Part IA'
     pay_range: null
     benefits: null
     eligibility: []
@@ -392,7 +428,13 @@ statewide:
       quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
       citation: 'S.C. Code § 7-11-210'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16200000
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State Commissioner of Agriculture $162,000.00 $6,480.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026); S.C. FY 2026-27 General Appropriations Act, Part IA'
     pay_range: null
     benefits: null
     eligibility: []

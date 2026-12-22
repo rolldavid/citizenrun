@@ -26,12 +26,15 @@ export { illustrationFor, OfficeArtSvg } from './art/office-art.tsx';
 export type { OfficeArtSvgProps } from './art/office-art.tsx';
 export { OfficeGlyphSvg } from './art/office-glyph.tsx';
 export type { OfficeGlyphSvgProps } from './art/office-glyph.tsx';
-export { OFFICE_ART_IDS } from './generated/index.ts';
+export { OFFICE_ART_IDS, OFFICE_ART_META } from './generated/index.ts';
 export { eligiblePhotoUrl, feedCardCanvases, planStickers } from './feed.ts';
 export type { CanvasPage, CardContext, FeedCanvasOptions } from './feed.ts';
 export { CardCanvas } from './templates/card-canvas.tsx';
 export { ThumbnailCanvas } from './templates/thumbnail.tsx';
+export { StatementThumbnailCanvas } from './templates/thumbnail-statement.tsx';
+export type { StatementThumbnailCanvasProps } from './templates/thumbnail-statement.tsx';
 export { buildOfficeThumb } from './model/thumbnail.ts';
+export { buildStatementThumb } from './model/thumbnail-kinds.ts';
 export type { ThumbModel } from './model/thumbnail.ts';
 export {
   altText as runAgainstAltText,

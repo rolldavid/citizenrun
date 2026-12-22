@@ -88,7 +88,8 @@ government_types:
             source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24041
             quote: the mayor of a consolidated local government or his designated authorized representative shall represent the consolidated local government in collective bargaining with the labor organization.
             citation: KRS 67C.402(4)
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -173,7 +174,8 @@ government_types:
             source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35717
             quote: The General Assembly hereby authorizes cities, counties and urban-county governments to enact the provisions of the Uniform Residential Landlord and Tenant Act as set forth in KRS 383.505 to 383.705. If adopted, these provisions shall be adopted in their entirety and without amendment.
             citation: KRS 383.500; KRS 67C.101(2)(a)
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -216,7 +218,8 @@ government_types:
         track_set: ky_muni_urban_county_filing
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -277,7 +280,8 @@ government_types:
             source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23863
             quote: The urban-county legislative body shall fix by ordinance the number and classification of urban-county employees, and the salaries for each classification.
             citation: KRS 67A.300(1)
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -337,7 +341,8 @@ government_types:
             source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23863
             quote: The urban-county legislative body shall fix by ordinance the number and classification of urban-county employees, and the salaries for each classification.
             citation: KRS 67A.300(1)
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -406,7 +411,8 @@ government_types:
             source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25182
             quote: The mayor shall be the appointing authority with power to appoint and remove all city employees, including police officers, except as tenure and terms of employment are protected by statute, ordinance or contract and except for employees of the council.
             citation: KRS 83A.130(9)
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -496,7 +502,8 @@ government_types:
             source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43740
             quote: The legislative body of any city may, by ordinance, provide the city and its inhabitants with water, light, power, and heat, by contract or by works of its own, located either within or beyond the boundaries of the city, make regulations for the management thereof, and fix and regulate the prices to private consumers and customers.
             citation: KRS 96.170
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

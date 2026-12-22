@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 
 import { ActionRow } from './action-row';
 import { CardShell } from './card-shell';
+import { WordSpace } from './fact-row';
 import { OfficeMeta } from './office-card';
 import type { OfficeCardProps } from './office-card';
 import { OfficeTile } from './office-tile';
@@ -62,11 +63,16 @@ export function FilingCard({
         title: header.reason,
         titleHref: officeHref,
         ...(onOpenOffice === undefined ? {} : { onOpenTitle: onOpenOffice }),
+        // The two lines stand in boxes of their own with nothing between them in the page's text:
+        // the space keeps the link's words apart there, as its name says them.
         subtitle:
           secondLine === null ? null : (
-            <Text role="caption" tone="secondary" numberOfLines={1}>
-              {secondLine}
-            </Text>
+            <>
+              <WordSpace />
+              <Text role="caption" tone="secondary" numberOfLines={1}>
+                {secondLine}
+              </Text>
+            </>
           ),
         onOpenMenu,
       }}

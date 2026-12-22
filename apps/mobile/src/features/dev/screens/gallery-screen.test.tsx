@@ -83,6 +83,7 @@ import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
 import * as suggestedFollowsFixtures from '@/ui/components/suggested-follows.fixtures';
 import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
 import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
+import * as getAppBarFixtures from '@/ui/components/get-app-bar.fixtures';
 import * as getAppCardFixtures from '@/ui/components/get-app-card.fixtures';
 import * as deadlineLedgerFixtures from '@/ui/components/deadline-ledger.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
@@ -114,6 +115,7 @@ import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
 import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
+import * as nudgeFixtures from '@/ui/components/nudge.fixtures';
 import * as notificationRowFixtures from '@/ui/components/notification-row.fixtures';
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
@@ -130,6 +132,8 @@ import * as progressFixtures from '@/ui/components/progress.fixtures';
 import * as promptCardFixtures from '@/ui/components/prompt-card.fixtures';
 import * as proseFixtures from '@/ui/components/prose.fixtures';
 import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures';
+import * as qrCodeFixtures from '@/ui/components/qr-code.fixtures';
+import * as qrPopoverFixtures from '@/ui/components/qr-popover.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
@@ -148,6 +152,7 @@ import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
 import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
 import * as statRowFixtures from '@/ui/components/stat-row.fixtures';
+import * as storeBadgesFixtures from '@/ui/components/store-badges.fixtures';
 import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
 import * as swipeRowFixtures from '@/ui/components/swipe-row.fixtures';
 import * as switchFixtures from '@/ui/components/switch.fixtures';
@@ -460,6 +465,16 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(petitionTrackerFixtures.STATES),
   },
   { id: 'C-CalendarList', slug: 'calendar-list', states: Object.keys(calendarListFixtures.STATES) },
+  { id: 'C-GetAppBar', slug: 'get-app-bar', states: Object.keys(getAppBarFixtures.STATES) },
+  { id: 'C-Nudge', slug: 'nudge', states: Object.keys(nudgeFixtures.STATES) },
+  { id: 'C-QrCode', slug: 'qr-code', states: Object.keys(qrCodeFixtures.STATES) },
+  { id: 'C-QrPopover', slug: 'qr-popover', states: Object.keys(qrPopoverFixtures.STATES) },
+  {
+    // No store's artwork is committed yet, and the heading says so.
+    id: 'C-StoreBadges (no artwork committed)',
+    slug: 'store-badges',
+    states: Object.keys(storeBadgesFixtures.STATES),
+  },
   { id: 'C-GetAppCard', slug: 'get-app-card', states: Object.keys(getAppCardFixtures.STATES) },
   {
     id: 'C-DeadlineLedger',
@@ -848,6 +863,11 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-EligibilityRow',
       'C-PetitionTracker',
       'C-CalendarList',
+      'C-GetAppBar',
+      'C-Nudge',
+      'C-QrCode',
+      'C-QrPopover',
+      'C-StoreBadges (no artwork committed)',
       'C-GetAppCard',
       'C-DeadlineLedger',
       'C-Banner',

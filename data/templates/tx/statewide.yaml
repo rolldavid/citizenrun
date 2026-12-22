@@ -65,7 +65,12 @@ statewide:
         quote: 'Every bill which shall have passed both houses of the Legislature shall be presented to the Governor for his approval.'
         citation: 'Tex. Const. art. 4, § 14'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 0
+      max_cents: 15375000
+      source_url: 'https://capitol.texas.gov/tlodocs/89R/billtext/pdf/SB00001F.pdf'
+      quote: 'Schedule of Exempt Positions: Governor, Group 6 $153,750 $153,750'
+      citation: 'Tex. Gen. Appropriations Act, 89th Leg., R.S., S.B. 1, art. I, Office of the Governor (FY 2026–2027)'
     benefits: null
     eligibility:
       - kind: min_age
@@ -139,7 +144,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
         quote: 'The Lieutenant Governor shall by virtue of his office be President of the Senate, and shall have, when in Committee of the Whole, a right to debate and vote on all questions; and when the Senate is equally divided to give the casting vote.'
         citation: 'Tex. Const. art. 4, § 16(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 720000
+      period: 'year'
+      source_url: 'https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm'
+      quote: 'The Lieutenant Governor shall, while acting as President of the Senate, receive for his or her services the same compensation and mileage which shall be allowed to the members of the Senate'
+      citation: 'Tex. Const. art. IV, § 17(b); art. III, § 24(a)'
     pay_range: null
     benefits: null
     eligibility:
@@ -210,7 +221,12 @@ statewide:
       citation: Tex. Elec. Code § 172.001
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 0
+      max_cents: 15375000
+      source_url: 'https://capitol.texas.gov/tlodocs/89R/billtext/pdf/SB00001F.pdf'
+      quote: 'Schedule of Exempt Positions: Attorney General, Group 6 $153,750 $153,750'
+      citation: 'Tex. Gen. Appropriations Act, 89th Leg., R.S., S.B. 1, art. I, Office of the Attorney General (FY 2026–2027)'
     benefits: null
     eligibility:
       - kind: min_age
@@ -295,7 +311,12 @@ statewide:
         quote: 'state funds not deposited in state depositories shall be invested by the comptroller in:'
         citation: "Tex. Gov't Code § 404.024(b)"
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 0
+      max_cents: 15375000
+      source_url: 'https://capitol.texas.gov/tlodocs/89R/billtext/pdf/SB00001F.pdf'
+      quote: 'Schedule of Exempt Positions: Comptroller of Public Accounts, Group 6 $153,750 $153,750'
+      citation: 'Tex. Gen. Appropriations Act, 89th Leg., R.S., S.B. 1, art. I, Comptroller of Public Accounts (FY 2026–2027)'
     benefits: null
     eligibility:
       - kind: min_age
@@ -380,7 +401,12 @@ statewide:
         quote: 'the board may lease to any person for the production of oil and natural gas:'
         citation: 'Tex. Nat. Res. Code § 52.011 (the School Land Board, which the commissioner chairs, § 32.014)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 0
+      max_cents: 14093800
+      source_url: 'https://capitol.texas.gov/tlodocs/89R/billtext/pdf/SB00001F.pdf'
+      quote: 'Schedule of Exempt Positions: Land Commissioner, Group 5 $140,938 $140,938'
+      citation: 'Tex. Gen. Appropriations Act, 89th Leg., R.S., S.B. 1, art. VI, General Land Office and Veterans Land Board (FY 2026–2027)'
     benefits: null
     eligibility:
       - kind: min_age
@@ -460,7 +486,12 @@ statewide:
       citation: Tex. Elec. Code § 172.001
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 0
+      max_cents: 14093800
+      source_url: 'https://capitol.texas.gov/tlodocs/89R/billtext/pdf/SB00001F.pdf'
+      quote: 'Schedule of Exempt Positions: Commissioner of Agriculture, Group 5 $140,938 $140,938'
+      citation: 'Tex. Gen. Appropriations Act, 89th Leg., R.S., S.B. 1, art. VI, Department of Agriculture (FY 2026–2027)'
     benefits: null
     eligibility:
       - kind: min_age
@@ -563,7 +594,12 @@ statewide:
         quote: '(a) The railroad commission has exclusive original jurisdiction over the rates and services of a gas utility: (1) that distributes natural gas or synthetic natural gas in: (A) areas outside a municipality; and (B) areas inside a municipality that surrenders its jurisdiction to the railroad commission under Section 103.003; and'
         citation: 'Tex. Util. Code § 102.001(a)'
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 0
+      max_cents: 14093800
+      source_url: 'https://capitol.texas.gov/tlodocs/89R/billtext/pdf/SB00001F.pdf'
+      quote: 'Schedule of Exempt Positions: Railroad Commissioner, Group 5 (3) $140,938 (3) $140,938'
+      citation: 'Tex. Gen. Appropriations Act, 89th Leg., R.S., S.B. 1, art. VI, Railroad Commission (FY 2026–2027)'
     benefits: null
     eligibility:
       - kind: min_age
@@ -649,7 +685,13 @@ statewide:
         source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
         quote: '(a) The board of trustees shall: (1) invest the assets of the retirement system as a single fund without distinction as to their source; and'
         citation: "Tex. Gov't Code § 815.301(a)"
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm'
+      quote: 'Notwithstanding Subchapter C of Chapter 659, trustees who are contributing members of the retirement system serve without compensation but are entitled to reimbursement for all actual and necessary expenses that they incur in the performance of official board duties.'
+      citation: 'Tex. Gov. Code § 815.006(a)'
     pay_range: null
     benefits: null
     eligibility:

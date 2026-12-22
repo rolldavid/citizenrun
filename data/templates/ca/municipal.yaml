@@ -433,7 +433,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://docs.sandiego.gov/citycharter/Article%20V.pdf
+            quote: to prosecute for all offenses against the ordinances of the City and for such offenses against the laws of the State as may be required of the City Attorney by law
+            citation: San Diego City Charter art. V, § 40
         pay:
           local: true
         pay_range: null
@@ -470,7 +475,22 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.cityofsacramento.gov/mayor-council
+            quote: The City Council consists of a Mayor, elected by all City voters, and eight Council members, elected to represent separate districts in the City.
+            citation: City of Sacramento, Mayor and City Council
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.cityofsacramento.gov/mayor-council
+            quote: The City Council consists of a Mayor, elected by all City voters, and eight Council members, elected to represent separate districts in the City.
+            citation: City of Sacramento, Mayor and City Council
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.cityofsacramento.gov/mayor-council
+            quote: The City Council consists of a Mayor, elected by all City voters, and eight Council members, elected to represent separate districts in the City.
+            citation: City of Sacramento, Mayor and City Council
         pay:
           local: true
         pay_range: null
@@ -759,7 +779,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://www.longbeach.gov/globalassets/finance/media-library/documents/city-budget-and-finances/budget/budget-documents/fy-22-adopted-budget/16-city-prosecutor
+            quote: The City Prosecutor is responsible for the prosecution of adult misdemeanor and infraction violations of state and local law
+            citation: City of Long Beach, Adopted Budget — City Prosecutor Overview
         pay:
           local: true
         pay_range: null
@@ -845,7 +870,22 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.fresno.gov/cityofficials/
+            quote: The executive power of the City shall be vested in the office of the Mayor, who has the power to veto legislative and budgetary actions of the City Council.
+            citation: City of Fresno, City Officials
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.fresno.gov/cityofficials/
+            quote: The executive power of the City shall be vested in the office of the Mayor, who has the power to veto legislative and budgetary actions of the City Council.
+            citation: City of Fresno, City Officials
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.fresno.gov/cityofficials/
+            quote: The executive power of the City shall be vested in the office of the Mayor, who has the power to veto legislative and budgetary actions of the City Council.
+            citation: City of Fresno, City Officials
         pay:
           local: true
         pay_range: null

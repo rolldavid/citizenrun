@@ -690,14 +690,17 @@ describe('Iowa statute pass, merged', () => {
     );
   });
 
-  it('courts: the appellate courts keep no powers and start on January 1', () => {
-    // Iowa Code 602.4102, 602.4201 and 602.5103 grant no power an id names, and the type has no
-    // default; 46.16(1)(a): "until January 1 following the next judicial election".
+  it('courts: the appellate courts carry appellate review powers and start on January 1', () => {
+    // Iowa Code §§ 602.4102 and 602.5103 grant appellate review; 46.16(1)(a): "until January 1
+    // following the next judicial election".
     for (const title of [
       'Justice of the Iowa Supreme Court',
       'Judge of the Iowa Court of Appeals',
     ]) {
-      expect(powersOf(capture('courts'), STATE, title), title).toEqual([]);
+      expect(
+        powersOf(capture('courts'), STATE, title).map((p) => [p[0], p[1]]),
+        title,
+      ).toEqual([['bail-and-sentencing', 2]]);
     }
     const appellate = capture('courts').template.template.statewide.filter(
       (e) => e.office_type === 'state-appellate-judge',

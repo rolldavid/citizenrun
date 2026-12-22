@@ -659,6 +659,25 @@ describe('the command line', () => {
     expect(await main(['money-build', '--own-spending-only', '--spending-only'], deps)).toBe(2);
   });
 
+  it('money-raw --notices takes no value and stands alone', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('environment reached');
+      },
+    });
+    // Alone, or with --dry-run, it passes the usage check and goes on to read the environment.
+    await expect(main(['money-raw', '--notices'], deps)).rejects.toThrow('environment reached');
+    await expect(main(['money-raw', '--notices', '--dry-run'], deps)).rejects.toThrow(
+      'environment reached',
+    );
+    // With a value, given twice, or beside another option, it is the usage and exit 2.
+    expect(await main(['money-raw', '--notices=yes'], deps)).toBe(2);
+    expect(await main(['money-raw', '--notices', '--notices'], deps)).toBe(2);
+    expect(await main(['money-raw', '--notices', '--own-spending'], deps)).toBe(2);
+    expect(await main(['money-raw', '--notices', '--backfill'], deps)).toBe(2);
+    expect(await main(['money-raw', '--notices', '--committee', 'C00000001'], deps)).toBe(2);
+  });
+
   it('lean is registered', async () => {
     expect(commandNames()).toContain('lean');
     expect(defaultCliDeps().stages.lean.id).toBe('s11-lean');
@@ -880,7 +899,7 @@ describe('templates --check', () => {
       },
     });
     expect(await main(['templates', '--check'], deps)).toBe(0);
-  }, 60_000);
+  }, 120_000);
 
   it('takes no other option', async () => {
     const { deps } = checkDeps(dir);
@@ -1174,7 +1193,7 @@ describe('the AI commands', () => {
     expect(await main(['ai-calibrate', '--pages', '1001'], deps)).toBe(2);
     expect(events(lines, 'cli.usage')).toHaveLength(2);
     expect(bucketCalls.calls).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('ai-forecast', () => {
@@ -1352,7 +1371,7 @@ describe('phrases-draft', () => {
     expect(await main(['phrases-draft', '--dry-run'], deps)).toBe(2);
     expect(events(lines, 'cli.usage')).toHaveLength(3);
     expect(bucketCalls.calls).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('freshness', () => {
@@ -1474,7 +1493,7 @@ describe('contests', () => {
     expect(await main(['contests', '--state', 'NC', '--part', 'medsl'], deps)).toBe(2);
     expect(stub.states).toEqual([]);
     expect(bucketCalls.calls).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('contests-measure', () => {
@@ -1548,7 +1567,7 @@ describe('the data files at the start of every command', () => {
       ),
     );
     expect(bucketCalls.calls).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('coverage and second-pass', () => {

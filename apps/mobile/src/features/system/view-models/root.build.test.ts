@@ -74,8 +74,15 @@ describe('the suspended screen and banner', () => {
     const first = systemScreenFor({ ...base, me });
     expect(first).toBe('suspended');
     expect(
-      buildShell({ path: '/', system: first, session, me, unreadActivity: 0, unreadMessages: 0 })
-        .suspended,
+      buildShell({
+        path: '/',
+        system: first,
+        session,
+        me,
+        unreadActivity: 0,
+        unreadMessages: 0,
+        showGetAppBar: false,
+      }).suspended,
     ).toEqual(SUSPENSION);
 
     markContinued(me.id);
@@ -88,6 +95,7 @@ describe('the suspended screen and banner', () => {
       me,
       unreadActivity: 0,
       unreadMessages: 0,
+      showGetAppBar: false,
     });
     expect(shell.suspended).toEqual(SUSPENSION);
     expect(shell.mode).toBe('app');
@@ -105,6 +113,7 @@ describe('the suspended screen and banner', () => {
         me,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).suspended,
     ).toBeNull();
   });
@@ -136,6 +145,7 @@ describe('the suspended screen and banner', () => {
         me,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       });
       expect(shell.mode).toBe('bare');
       expect(shell.active).toBeNull();
@@ -159,6 +169,20 @@ describe('agreementsNeeded', () => {
 describe('buildShell', () => {
   const signedIn = guardSessionOf('present', fixtureMe());
 
+  it('copies the announcement bar flag', () => {
+    expect(
+      buildShell({
+        path: '/',
+        system: null,
+        session: signedIn,
+        me: null,
+        unreadActivity: 0,
+        unreadMessages: 0,
+        showGetAppBar: true,
+      }).showGetAppBar,
+    ).toBe(true);
+  });
+
   it('builds the shell with its empty members', () => {
     expect(
       buildShell({
@@ -168,6 +192,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }),
     ).toEqual({
       mode: 'app',
@@ -186,6 +211,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).mode,
     ).toBe('bare');
     expect(
@@ -196,6 +222,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).mode,
     ).toBe('bare');
     // The agreements sheet stands over the navigator, so the shell stays.
@@ -207,6 +234,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }),
     ).toMatchObject({
       mode: 'app',
@@ -220,6 +248,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).active,
     ).toBe('profile');
     expect(
@@ -230,6 +259,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).signedIn,
     ).toBe(false);
     expect(
@@ -240,6 +270,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).signedIn,
     ).toBe(false);
   });
@@ -263,6 +294,7 @@ describe('buildShell', () => {
         me,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).place,
     ).toEqual({
       name: 'Fixture City',
@@ -290,6 +322,7 @@ describe('buildShell', () => {
         me,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).place,
     ).toBeNull();
     expect(
@@ -300,6 +333,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).place,
     ).toBeNull();
   });
@@ -314,6 +348,7 @@ describe('buildShell', () => {
           me: null,
           unreadActivity: 0,
           unreadMessages: 0,
+          showGetAppBar: false,
         });
         expect(shell.mode).toBe('bare');
         expect(shell.active).toBeNull();
@@ -327,6 +362,7 @@ describe('buildShell', () => {
         me: null,
         unreadActivity: 0,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).mode,
     ).toBe('bare');
   });
@@ -341,6 +377,7 @@ describe('buildShell', () => {
         me,
         unreadActivity: 7,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).unread,
     ).toEqual({ messages: 0, activity: 7 });
   });
@@ -356,6 +393,7 @@ describe('buildShell', () => {
         me,
         unreadActivity: 1000,
         unreadMessages: 0,
+        showGetAppBar: false,
       }).unread.activity,
     ).toBe(1000);
   });
@@ -368,6 +406,7 @@ describe('buildShell', () => {
       me: fixtureMe(),
       unreadActivity: 2,
       unreadMessages: messagesBadgeCount({ messages: 3, requests: 5 }),
+      showGetAppBar: false,
     });
     expect(shell.unread).toEqual({ messages: 3, activity: 2 });
   });

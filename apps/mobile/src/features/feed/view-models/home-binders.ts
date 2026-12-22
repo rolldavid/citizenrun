@@ -117,9 +117,10 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
     const { runState, runUnavailable } = runStateFor(summary, true);
     const following = summary.viewer.following;
     const bookmarked = summary.viewer.bookmarked;
-    // One event per press, recorded before the toggle.
+    // One event per press, recorded before the toggle. The aside's suggestions have no origin and
+    // report nothing.
     const report = (event: ReturnType<typeof feedActionEvent>): void => {
-      if (event !== null) input.record(item, pageOfficeId, event);
+      if (item !== null && event !== null) input.record(item, pageOfficeId, event);
     };
     return {
       office: summary,

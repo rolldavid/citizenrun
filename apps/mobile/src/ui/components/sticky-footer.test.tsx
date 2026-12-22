@@ -1,4 +1,6 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createRef } from 'react';
+import type { HostInstance } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -56,6 +58,7 @@ const STATE_NAMES = [
   'withSecondary',
   'withInfo',
   'secondaryOnly',
+  'publicPage',
 ] as const;
 
 const ALL: Readonly<Record<StateName, StickyFooterProps>> = STATES;
@@ -156,7 +159,7 @@ describe('StickyFooter', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the six states', () => {
+  it('the fixtures hold the seven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.primaryDisabled.primary).toMatchObject({
       label: 'Pick 3 or more',
@@ -168,6 +171,17 @@ describe('StickyFooter', () => {
     expect(STATES.withInfo.info.helper).toBeDefined();
     expect(STATES.withInfo.primary.label).toBe('Continue');
     expect(Object.keys(STATES.secondaryOnly)).toEqual(['secondary']);
+    expect(STATES.publicPage.primary).toEqual({
+      label: 'Sign up',
+      href: '/sign-in?next=%2Foffice%2Fwren-county-clerk',
+      testID: 'public.sign-up',
+    });
+    expect(STATES.publicPage.secondary).toMatchObject({
+      label: 'Open in app',
+      variant: 'secondary',
+      testID: 'public.open-in-app',
+    });
+    expect(Object.keys(STATES.publicPage)).not.toContain('info');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -177,13 +191,20 @@ describe('StickyFooter', () => {
       const bar = draw(ALL[state]);
       const fixture = ALL[state];
       const actions = [fixture.secondary, fixture.primary].filter((action) => action !== undefined);
-      // Every button is named by its label, and the bar holds no other control.
-      const buttons = within(bar).getAllByRole('button');
-      expect(buttons, state).toHaveLength(actions.length);
-      actions.forEach((action, index) => {
-        expect(buttons[index]?.getAttribute('aria-label'), state).toBe(action.label);
-        expect(buttons[index], state).toBe(screen.getByTestId(action.testID));
-      });
+      // Every control is named by its label, a button, or a link where it goes somewhere, and the
+      // bar holds no other control.
+      const controls = [
+        ...within(bar).queryAllByRole('button'),
+        ...within(bar).queryAllByRole('link'),
+      ];
+      expect(controls, state).toHaveLength(actions.length);
+      for (const action of actions) {
+        const control = within(bar).getByRole('href' in action ? 'link' : 'button', {
+          name: action.label,
+        });
+        expect(control.getAttribute('aria-label'), state).toBe(action.label);
+        expect(control, state).toBe(screen.getByTestId(action.testID));
+      }
     }
     // A footer button that goes somewhere is a link.
     const bar = draw({
@@ -354,6 +375,62 @@ describe('StickyFooter', () => {
       expect(slotOf(bar, button).style.flexGrow).toBe('');
       expect(button.parentElement?.style.alignSelf).toBe('flex-start');
     }
+  });
+
+  it('the public form puts Open in app first', () => {
+    const bar = draw(STATES.publicPage);
+    const openInApp = screen.getByTestId(STATES.publicPage.secondary.testID);
+    const signUp = screen.getByTestId(STATES.publicPage.primary.testID);
+    expect(openInApp.compareDocumentPosition(signUp) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+      0,
+    );
+    expect(rowOf(bar).children).toHaveLength(2);
+    // "Open in app" at its own width, as the outline it is; "Sign up" across the rest, 12 after it.
+    expect(slotOf(bar, openInApp).style.flexGrow).toBe('');
+    expect(openInApp.parentElement?.style.alignSelf).toBe('flex-start');
+    expect(faceOf(openInApp).style.borderColor).toBe(written(color.light.ruleSoft));
+    expect(faceOf(openInApp).style.backgroundColor).toBe(written(color.light.surface));
+    expect(slotOf(bar, signUp).style.flexGrow).toBe('1');
+    expect(signUp.parentElement?.style.alignSelf).toBe('stretch');
+    expect(faceOf(signUp).style.backgroundColor).toBe(written(color.light.brand));
+    expect(rowOf(bar).style.gap).toBe(`${String(space.x3)}px`);
+    expect(rowOf(bar).style.justifyContent).toBe('');
+    // A press on "Open in app" reaches the caller.
+    const onPress = vi.fn();
+    draw({ ...STATES.publicPage, secondary: { ...STATES.publicPage.secondary, onPress } });
+    fireEvent.click(screen.getByTestId(STATES.publicPage.secondary.testID));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('the sign-up button is a link', () => {
+    const bar = draw(STATES.publicPage);
+    const signUp = within(bar).getByRole('link', { name: 'Sign up' });
+    expect(signUp).toBe(screen.getByTestId(STATES.publicPage.primary.testID));
+    expect(signUp.tagName).toBe('A');
+    expect(signUp.getAttribute('href')).toBe('/sign-in?next=%2Foffice%2Fwren-county-clerk');
+    // And "Open in app" is a button: it acts on the page it is on.
+    expect(within(bar).getByRole('button', { name: 'Open in app' })).toBe(
+      screen.getByTestId(STATES.publicPage.secondary.testID),
+    );
+    expect(within(bar).getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('the secondary ref reaches the secondary button', () => {
+    const secondaryRef = createRef<HostInstance>();
+    cleanup();
+    const view = renderWithProviders(
+      <StickyFooter {...STATES.publicPage} secondaryRef={secondaryRef} />,
+    );
+    const bar = barOf(view.container);
+    const openInApp = screen.getByTestId(STATES.publicPage.secondary.testID);
+    const holder: unknown = secondaryRef.current;
+    expect(holder).toBe(slotOf(bar, openInApp));
+    // Round the secondary button alone.
+    expect(holder instanceof HTMLElement && holder.textContent).toBe('Open in app');
+    expect(
+      holder instanceof HTMLElement &&
+        holder.contains(screen.getByTestId(STATES.publicPage.primary.testID)),
+    ).toBe(false);
   });
 
   it('a disabled primary says why in its label and takes no press, and a press reaches the caller', () => {

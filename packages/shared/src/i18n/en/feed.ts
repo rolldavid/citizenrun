@@ -7,6 +7,9 @@ export const feed = {
     postsInDistrict: 'Posts about offices near you',
     candidateInDistrict: 'Candidate for an office near you',
     candidateOnIssue: 'Candidate for an office on your issues',
+    similarOffice: 'Like offices you follow or bookmark',
+    officeName: '{{office}}, {{place}}',
+    mixedTitle: 'Suggested follows',
   },
   prompt: {
     useDevice: 'Use my location',
@@ -37,5 +40,13 @@ export const feed = {
     issue: 'It matches {{issue}}, one of your issues',
     deadline: 'A filing deadline for {{office}} is coming up',
     popular: 'Popular across the country',
+  },
+  landing: {
+    title: 'See the offices you could run for.',
+    body: 'What each one pays, what it decides, and how to file. Every figure links to its source.',
+    signUp: 'Sign up',
+    sampleTitle: 'Offices across the country',
+    cardReason: 'An office you could run for',
+    end: 'Sign up to see the offices where you live.',
   },
 } as const;

@@ -440,11 +440,9 @@ describe('California statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No charter of Los Angeles, Sacramento or Long Beach was readable, so their mayors keep the
-    // national defaults for the type, at low with no quote (D-319).
+    // Los Angeles and Long Beach mayors keep the national defaults for the type, unquoted.
     for (const [jurisdiction, title] of [
       [LOS_ANGELES, 'Mayor of Los Angeles'],
-      [SACRAMENTO, 'Mayor of Sacramento'],
       [LONG_BEACH, 'Mayor of Long Beach'],
     ] as const) {
       const office = mergedOffice(jurisdiction, title);
@@ -459,6 +457,17 @@ describe('California statute pass, municipal', () => {
         ['zoning-land-use', 3, null, null, 'low'],
       ]);
     }
+    // Sacramento's mayor sits on the City Council and carries quoted council powers.
+    const sacMayor = mergedOffice(SACRAMENTO, 'Mayor of Sacramento');
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === sacMayor.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([
+      ['police-jail-budget', 2, 'https://www.cityofsacramento.gov/mayor-council'],
+      ['property-tax-levy', 3, 'https://www.cityofsacramento.gov/mayor-council'],
+      ['zoning-land-use', 3, 'https://www.cityofsacramento.gov/mayor-council'],
+    ]);
     // The council placeholder carries the same statutes, but a placeholder office has no powers
     // (PIPE-expand step 2).
     expect(entry('city-council-member').powers.map((p) => [p.power, p.relevance])).toEqual(

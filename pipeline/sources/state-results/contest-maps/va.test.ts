@@ -161,4 +161,80 @@ describe('Virginia November 2025 general archive', () => {
       ).toBeNull();
     }
   });
+
+  it('places precinct-only Board of Supervisors, City Council, and School Board contests whose locality sits in districtText', () => {
+    const essexCounty = {
+      key: 'census:51057',
+      name: 'Essex County',
+      kind: 'county',
+      parentKey: null,
+    };
+    const essexSchools = {
+      key: 'census:51057s',
+      name: 'Essex County Public Schools',
+      kind: 'school_district',
+      parentKey: essexCounty.key,
+    };
+    const extended: ParseContext = {
+      ...parse,
+      jurisdictions: [...parse.jurisdictions, essexCounty, essexSchools],
+      offices: [
+        ...parse.offices,
+        {
+          slug: 'va-essex-bos',
+          title: 'Essex County Board of Supervisors',
+          officeTypeId: 'county-commission',
+          seats: 5,
+          placeholder: false,
+          districtKey: 'tiger:county:51057',
+          jurisdictionKey: essexCounty.key,
+        },
+        {
+          slug: 'va-essex-school',
+          title: 'Essex County Public Schools School Board',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+          districtKey: 'tiger:unsd:5101234',
+          jurisdictionKey: essexSchools.key,
+        },
+        {
+          slug: 'va-fixture-city-council',
+          title: 'Fixture city City Council',
+          officeTypeId: 'city-council',
+          seats: 7,
+          placeholder: false,
+          districtKey: place.key,
+          jurisdictionKey: city.key,
+        },
+      ],
+    };
+    expect(
+      resolve(
+        { ...district, contestName: 'Board of Supervisors', districtText: 'Essex County' },
+        extended,
+      ),
+    ).toEqual({
+      officeSlug: 'va-essex-bos',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolve({ ...district, contestName: 'School Board', districtText: 'Essex County' }, extended),
+    ).toEqual({
+      officeSlug: 'va-essex-school',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolve({ ...district, contestName: 'City Council', districtText: 'Fixture City' }, extended),
+    ).toEqual({
+      officeSlug: 'va-fixture-city-council',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
 });

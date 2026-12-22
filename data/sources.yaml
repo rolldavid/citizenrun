@@ -24880,15 +24880,15 @@
   name: 'The Code of Alabama sections'
   publisher: 'The site at alison.legislature.state.al.us'
   url: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://alaleg.gov/privacy-statement
+  terms_read_on: 2026-12-22
+  basis: 'Public statute text of the Legislature, quoted with a link to the page. The host redirects to alaleg.gov, whose only policy page is its privacy statement; it states no restriction on automated access to or reuse of the published laws.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: "Registered for browser collection (D-1005). Page: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5. The page draws its content with scripts, so the plain HTTP client reads no content; the plain PDFs under /files/pdf/ (the Constitution of 2022, /files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf, and enrolled Acts, /files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) are read by the HTTP client. The Alabama template's statute pass cites the Constitution PDF, the enrolled Act 2026 (HB475), and the code section pages /code-of-alabama?section= 11-3-10, 11-3-11, 11-14-10, 11-24-2, 11-43-5, 11-43-7, 11-43-81, 11-45-4, 11-45-8, 11-50-1, 11-52-76, 12-11-30, 12-12-32, 12-17-184, 14-6-1, 16-8-8, 16-9-21, 17-1-3, 17-6-4, 17-8-1, 17-11-2, 35-9A-461, 36-3-5, 36-3-6, 40-7-1, 40-9B-5, 45-22-100, 45-22-100.03, besides the wave's pages. The mode is provisional until the probe settles it."
+  notes: "Registered for browser collection (D-1005). Page: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5. The page draws its content with scripts, so the plain HTTP client reads no content; the plain PDFs under /files/pdf/ (the Constitution of 2022, /files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf, and enrolled Acts, /files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) redirect to the same path on alaleg.gov and are read as original files by the browser path's reviewed PDF reader. The Alabama template's statute pass cites the Constitution PDF, the enrolled Act 2026 (HB475), and the code section pages /code-of-alabama?section= 11-3-10, 11-3-11, 11-14-10, 11-24-2, 11-43-5, 11-43-7, 11-43-81, 11-45-4, 11-45-8, 11-50-1, 11-52-76, 12-11-30, 12-12-32, 12-17-184, 14-6-1, 16-8-8, 16-9-21, 17-1-3, 17-6-4, 17-8-1, 17-11-2, 35-9A-461, 36-3-5, 36-3-6, 40-7-1, 40-9B-5, 45-22-100, 45-22-100.03, besides the wave's pages. The mode is provisional until the probe settles it."
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
   mode: browser
@@ -26524,12 +26524,12 @@
   name: 'Alabama Legislature: Constitution of Alabama'
   publisher: 'The site at alaleg.gov'
   url: https://alaleg.gov/constitution
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://alaleg.gov/privacy-statement
+  terms_read_on: 2026-12-22
+  basis: "Public constitution and statute text of the Legislature, quoted with a link to the page. The site's only policy page is its privacy statement; it states no restriction on automated access to or reuse of the published laws."
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
   notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/constitution. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
@@ -26766,11 +26766,11 @@
   publisher: 'Alabama Legislature'
   url: https://alaleg.gov/
   terms_url: https://alaleg.gov/privacy-statement
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_read_on: 2026-12-22
+  basis: "Public pages of the Legislature, quoted with a link to the page. The site's only policy page is its privacy statement; it states no restriction on automated access to or reuse of its public pages."
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
   notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
@@ -35493,7 +35493,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: AK
-  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate, so Node's TLS refuses it (UNABLE_TO_VERIFY_LEAF_SIGNATURE) and the fetcher records network errors; curl on macOS reads it."
+  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate; the fetcher offers GlobalSign's intermediate from pipeline/lib/fetch/intermediates/, so the chain verifies against Node's roots."
   hosts: [ltgov.alaska.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -38738,7 +38738,7 @@
   ci_status: unknown
   state: CT
   hosts: [waterburyct.org]
-  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url) for the city offices, their terms, term start and powers; the school template also cites § 2B-2(b)(3) for the board of education's term start. The PDF is about 29.8 MB, over the fetcher's size limit, so stage 3 records its quotes as fetch errors (too_large). The public robots file does not disallow the path cited (/filestorage/ allowed, 2026-12-21). No separate terms page found."
+  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url) for the city offices, their terms, term start and powers; the school template also cites § 2B-2(b)(3) for the board of education's term start. The PDF is about 29.8 MB, over the fetcher's 20 MB page limit; no smaller official copy was found, so stage 3 reads it with the larger cap of pipeline/templates/ground.ts. The public robots file does not disallow the path cited (/filestorage/ allowed, 2026-12-21). No separate terms page found."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
 
@@ -39870,6 +39870,262 @@
     - data_as_of
     - data_loaded_at
 
+- id: tx-austincf-transactions
+  kind: dataset
+  name: 'Austin Campaign Finance - Transaction Detail, g4yx-aw9r'
+  publisher: "Austin City Clerk's Office"
+  url: https://datahub.austintexas.gov/resource/g4yx-aw9r.json
+  terms_url: https://data.austintexas.gov/stories/s/ranj-cccq
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Open Data Terms of Use page (the terms_url) answered 200, but its text is drawn by script and no sentence of it could be read; no published term seen limits automated reading or reuse. Individuals are kept only as totals."
+  licence_spdx: null
+  attribution: 'City of Austin, Texas - data.austintexas.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://datahub.austintexas.gov/resource/g4yx-aw9r.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [datahub.austintexas.gov]
+  notes: "Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://datahub.austintexas.gov/api/views/g4yx-aw9r.json (Public Domain, Austin City Clerk's Office, update frequency Daily, rowsUpdatedAt 2026-12-21T13:14:21Z) gives the 46 columns of fields. Every transaction of the electronic campaign finance reports filed with the City Clerk, 2022 on (by aggregate count, 149,706 rows). Candidates file form COH, corrected by CORCOH, a correction affidavit that re-files the whole report under a new report id (cor_flag X); a report id is R, the first day of the period covered, then a filing sequence. transaction_type Contribution rows of the COH, CORCOH and COHFR forms are the receipts; entity is INDIVIDUAL or ENTITY; office_sought names MAYOR or COUNCIL_MBR_DISTRICT_<nn>. The address, city, state and ZIP columns of a contributor and of a guarantor are never read; an individual's name is never requested and the employer and occupation are read only inside the adapter. robots.txt disallows only browse and page search paths; /resource/ and /api/views/ are allowed."
+  fetch_class: api
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: 'Read by money-state for scope TX-AUS once the scope has its data/funding/scopes.yaml entry and a reviewed donor table: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).',
+    }
+  fields:
+    - transaction_type
+    - filer_name
+    - transactor_name
+    - entity
+    - transaction_amount
+    - date_filed
+    - form
+    - report_id
+    - transaction
+    - transaction_id
+    - date_due
+    - report_type
+    - election_date
+    - election_type
+    - office_held
+    - office_sought
+    - link_to_report
+    - cor_flag
+    - schedule_reported
+    - transactor_address_2
+    - transactor_city
+    - transactor_state
+    - transactor_zip_code
+    - transaction_date
+    - transaction_description
+    - expense_description
+    - transactor_employer
+    - transactor_occupation
+    - lender_institution
+    - interest_rate
+    - maturity_date
+    - collateral
+    - personal_funds_deposited
+    - guarantor
+    - guarantor_name
+    - guarantor_address_2
+    - guarantor_city
+    - amount_guaranteed
+    - guarantor_employer
+    - guarantor_occupation
+    - outside_travel
+    - political_obligation
+    - reimbursement_intended
+    - returned_to_filer
+    - out_of_state_pac
+    - out_of_state_pac_id
+
+- id: tx-austincf-reports
+  kind: dataset
+  name: 'Austin Campaign Finance - Report Detail, b2pc-2s8n'
+  publisher: "Austin City Clerk's Office"
+  url: https://datahub.austintexas.gov/resource/b2pc-2s8n.json
+  terms_url: https://data.austintexas.gov/stories/s/ranj-cccq
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Open Data Terms of Use page (the terms_url) answered 200, but its text is drawn by script and no sentence of it could be read; no published term seen limits automated reading or reuse."
+  licence_spdx: null
+  attribution: 'City of Austin, Texas - data.austintexas.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://datahub.austintexas.gov/resource/b2pc-2s8n.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [datahub.austintexas.gov]
+  notes: "Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://datahub.austintexas.gov/api/views/b2pc-2s8n.json (Public Domain, update frequency Daily, rowsUpdatedAt 2026-12-21T13:05:22Z) gives the 29 columns of fields. One row per report, 2022 on, with its period, office sought, total of political contributions (contrib_total) and unitemised line (unitemized_contrib_total), the second source (D-944): on the reports compared on the day, contrib_total less the unitemised line equals the report's itemised Contribution rows to the cent. contrib_balance is the report's cash on hand. The filer's address and phone columns are never read."
+  fetch_class: api
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: 'Read by money-state for scope TX-AUS once the scope has its data/funding/scopes.yaml entry and a reviewed donor table: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).',
+    }
+  fields:
+    - filer_name
+    - form_type
+    - report_type
+    - report_type2
+    - link_to_report
+    - date_filed
+    - filer_address_2
+    - filer_city
+    - report_id
+    - date_due
+    - name_as_reported
+    - filer_phone
+    - period_from
+    - period_to
+    - election_date
+    - election_type
+    - office_held
+    - office_sought
+    - unitemized_contrib_total
+    - contrib_total
+    - unitemized_expend_total
+    - expend_total
+    - contrib_balance
+    - outstand_loan
+    - unitemized_inkind_total
+    - unitemized_pledge_total
+    - unitemized_loan_total
+    - unitemized_unpaid_total
+    - unitemized_cred_card_total
+
+- id: il-chicago-lobby-compensation
+  kind: dataset
+  name: 'Chicago Lobbyist Data - Compensation, dw2f-w78u'
+  publisher: 'City of Chicago Board of Ethics'
+  url: https://data.cityofchicago.org/resource/dw2f-w78u.json
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2026-12-22
+  basis: 'City of Chicago Data Terms of Use (read 2026-12-22): the City provides the data "as a service to the public" on an "as is" basis; an application using it must show, where it can be accessed, the City''s disclaimer that the data "has been modified for use from its original source, www.cityofchicago.org" and is used at one''s own risk. No term limits automated reading.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  robots_decisions:
+    - {
+        url: 'https://data.cityofchicago.org/resource/dw2f-w78u.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [data.cityofchicago.org]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://data.cityofchicago.org/api/views/dw2f-w78u.json (Board of Ethics, "Data are updated daily. Lobbyist reporting is quarterly.", rowsUpdatedAt 2026-12-22T10:19:21Z) gives the 11 columns of fields: compensation received by registered lobbyists, per lobbyist, client and quarter, 2014 on (by aggregate count, about 3,000 to 3,700 rows a year). The adapter requests only grouped sums per client id and year with the client''s name; the lobbyist name columns are never requested. Some clients are individuals: a name stays in memory and is named only through a reviewed entry. The Gifts set (5d79-9xqr) names the officials given a gift by lobbyist, not by client, and is not read. robots.txt disallows only /api/odata/ and /api/collocate.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule:
+    {
+      none: 'Read by a city lobbying run once the lobbying registry has a local scope; until then the adapter is built and tested only.',
+    }
+  fields:
+    - compensation_id
+    - period_start
+    - period_end
+    - lobbyist_id
+    - lobbyist_first_name
+    - lobbyist_middle_initial
+    - lobbyist_last_name
+    - compensation_amount
+    - client_id
+    - client_name
+    - created_date
+
+- id: md-moco-lobby-activity
+  kind: dataset
+  name: 'Montgomery County Lobbying Registration and Semi-Annual Activity Reporting, d6t5-ejmw'
+  publisher: 'Montgomery County Ethics Commission'
+  url: https://data.montgomerycountymd.gov/resource/d6t5-ejmw.json
+  terms_url: https://data.montgomerycountymd.gov/terms-of-use
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Terms of Use (read 2026-12-22) disclaim warranties and ask the user to indemnify the County; they place no limit on automated reading or reuse and ask for no attribution."
+  licence_spdx: null
+  attribution: 'Montgomery County, MD'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  robots_decisions:
+    - {
+        url: 'https://data.montgomerycountymd.gov/resource/d6t5-ejmw.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [data.montgomerycountymd.gov]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://data.montgomerycountymd.gov/api/views/d6t5-ejmw.json (Public Domain, Ethics Commission, update frequency Daily, rowsUpdatedAt 2026-12-21T11:50:25Z) gives the 10 columns of fields: one row per registered lobbyist and principal (the person or entity that hired the lobbyist) a year, 2013 on (116 to 229 rows a year). firsthalf and secondhalf are, by the dataset description, "the total of expenses reported by Registered Lobbyists for the semi-annual period"; urlfirsthalf and urlsecondhalf link the reports on www2.montgomerycountymd.gov. The adapter requests only grouped sums per principal and year; the lobbyist, firm and additional lobbyist columns are never requested. robots.txt disallows only /api/odata/ and /api/collocate.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule:
+    {
+      none: 'Read by a city lobbying run once the lobbying registry has a local scope; until then the adapter is built and tested only.',
+    }
+  fields:
+    - year
+    - lobbyistname
+    - principal
+    - lobbyistfirm
+    - additionallobbyists
+    - lobbyingmatter
+    - firsthalf
+    - secondhalf
+    - urlfirsthalf
+    - urlsecondhalf
+
+- id: pa-phila-campfin
+  kind: adapter
+  adapter: none
+  reason: terms
+  name: 'Philadelphia Campaign Finance Reports (OpenDataPhilly)'
+  publisher: 'City of Philadelphia Board of Ethics'
+  url: https://opendataphilly.org/datasets/campaign-finance-reports/
+  terms_url: https://www.phila.gov/terms-of-use/
+  terms_read_on: 2026-12-22
+  basis: 'Not read. The dataset page states: "Browsing City data on this site constitutes acceptance of the license, the City''s terms of use" and "The City of Philadelphia reserves all rights in the database". The City''s Terms of Use (read 2026-12-22): "Distribution or republication in any other form or for any other purpose ... are strictly prohibited without the prior written permission of the City."'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [opendataphilly.org, phl.carto.com]
+  notes: 'Checked through the fetcher host lock on 2026-12-22: the page (licence "City of Philadelphia License", updated monthly) lists yearly transaction and contribution files 2019 on and the Carto tables campfin_contributions and campfin_balances on phl.carto.com, whose columns (read with a zero-row query) give a filer id, the candidate''s office and district, report totals and a report''s ending cash balance. robots.txt of opendataphilly.org disallows only /preview/; that of phl.carto.com disallows /api/ for named search engines only. No row is read until the City''s permission or a terms ruling allows republication.'
+
+- id: or-portland-lobbying
+  kind: adapter
+  adapter: none
+  reason: blocked
+  name: 'City of Portland Auditor lobbying registration'
+  publisher: "City of Portland Auditor's Office"
+  url: https://www.portland.gov/auditor/lobbying
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the page answered 403 to the fetcher on 2026-12-22, so its terms and any download were not seen.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [www.portland.gov]
+  notes: "The 403 page held no known challenge marker; under the crawl policy the host is stopped for the run and nothing more was attempted. City candidates file in the state's ORESTAR system, read by the Oregon adapter."
+
 - id: dc-ocf-cf
   kind: dataset
   name: 'District of Columbia Campaign Financial Contributions (OCF - Contributions Table)'
@@ -40103,6 +40359,457 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: al-sos-county-officers
+  kind: crawl_host
+  name: 'Alabama Secretary of State County Official Lookup (Probate Judges and Circuit Clerks)'
+  publisher: 'Alabama Secretary of State'
+  url: https://www.sos.alabama.gov/city-county-lookup/probate-judges
+  terms_url: https://www.sos.alabama.gov/city-county-lookup/probate-judges
+  terms_read_on: 2026-12-22
+  basis: 'Public records published by the Alabama Secretary of State; the site publishes no restrictive terms of use and allows /city-county-lookup/ in robots.txt. Only county names, office labels, and sitting incumbent names are read.'
+  licence_spdx: null
+  attribution: 'Alabama Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AL
+  hosts: [www.sos.alabama.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.alabama.gov/city-county-lookup/probate-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.sos.alabama.gov/city-county-lookup/circuit-clerk',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Official Alabama Secretary of State County Official Lookup covering sitting Probate Judges and Circuit Clerks across all 67 Alabama counties in two HTTP requests (132 unambiguous county officers; multi-division Jefferson County skipped). Physical addresses, mailing addresses, and phone numbers are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-sos-county-clerks
+  kind: crawl_host
+  name: 'New Mexico Secretary of State County Clerk Information'
+  publisher: 'New Mexico Secretary of State'
+  url: https://www.sos.nm.gov/voting-and-elections/county-clerk-information/
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: 'Public records published by the New Mexico Secretary of State; the Disclaimer places no restriction on automated access, copying, or reuse, and robots.txt allows /voting-and-elections/. Only county names, clerk names, parties, and official county websites are read.'
+  licence_spdx: null
+  attribution: 'New Mexico Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NM
+  hosts: [www.sos.nm.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.nm.gov/voting-and-elections/county-clerk-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page directory of all 33 New Mexico sitting County Clerks with party designations and official county clerk websites in one HTTP request. Street addresses, post office boxes, phone numbers, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-sos-county-clerks
+  kind: crawl_host
+  name: 'Wyoming Secretary of State County Clerks Directory'
+  publisher: 'Wyoming Secretary of State'
+  url: https://sos.wyo.gov/Elections/Docs/WYCountyClerks.pdf
+  terms_url: https://sites.google.com/a/wyo.gov/wy-ag/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Public records of the Wyoming Secretary of State; the state privacy and terms page does not restrict automated access or reuse, and robots.txt allows /Elections/Docs/WYCountyClerks.pdf. Only county names, clerk names, and official county websites are read.'
+  licence_spdx: null
+  attribution: 'Wyoming Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WY
+  hosts: [sos.wyo.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wyo.gov/Elections/Docs/WYCountyClerks.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Three-page official PDF listing all 23 Wyoming sitting County Clerks and official county websites in one HTTP request. Addresses, phone numbers, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-courts-district-clerks
+  kind: crawl_host
+  name: 'Montana Judicial Branch Court Locator (Clerks of the District Court)'
+  publisher: 'Montana Judicial Branch'
+  url: https://courts.mt.gov/CourtLocator/
+  terms_url: https://mt.gov/1240-X06.pdf
+  terms_read_on: 2026-12-22
+  basis: 'Public judicial branch directory; the State of Montana Internet Privacy and Security Policy notes public records are posted for electronic access and imposes no restriction on automated reading or reuse. robots.txt returned 404 (absent), allowing all paths.'
+  licence_spdx: null
+  attribution: 'Montana Judicial Branch'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MT
+  hosts: [courts.mt.gov]
+  robots_decisions:
+    - {
+        url: 'https://courts.mt.gov/CourtLocator/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Reads the Montana Judicial Branch Court Locator index and all 22 Judicial District pages covering sitting Clerks of the District Court across all 56 Montana counties (54 placed onto county templates; consolidated city-counties excluded). Courthouse addresses, map links, and phone numbers are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-gov-county-websites
+  kind: crawl_host
+  name: 'North Carolina County Government Websites Directory'
+  publisher: 'State of North Carolina'
+  url: https://www.nc.gov/your-government/county-government-websites
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-22
+  basis: 'Official NC.gov portal directory; the State of North Carolina Disclaimer and Terms of Use explicitly grant permission to copy and distribute non-image files, documents, and information for non-commercial use without alteration and with source attribution (the service is non-commercial), and robots.txt allows all paths.'
+  licence_spdx: null
+  attribution: 'State of North Carolina'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NC
+  hosts: [www.nc.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nc.gov/your-government/county-government-websites',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page NC.gov directory listing all 100 North Carolina county government websites in one HTTP request with strict official-host validation and root-origin normalization; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-ltgov-county-websites
+  kind: crawl_host
+  name: 'Utah County Clerk and Elections Official Websites Directory'
+  publisher: 'Office of the Lieutenant Governor of Utah'
+  url: https://vote.utah.gov/county-clerk-contact-information/
+  terms_url: https://www.utah.gov/support/disclaimer.html
+  terms_read_on: 2026-12-22
+  basis: 'Official Utah Voter Information directory; State of Utah terms allow viewing, copying, and distributing public web page information for personal or informational use without modification and place no restriction on automated access. robots.txt allows all paths with a 10-second crawl delay.'
+  licence_spdx: null
+  attribution: 'Office of the Lieutenant Governor of Utah'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: UT
+  hosts: [vote.utah.gov]
+  robots_decisions:
+    - {
+        url: 'https://vote.utah.gov/county-clerk-contact-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page Utah Voter Information table listing all 29 Utah counties and their official county websites in one HTTP request. Phone, email, and address columns are never parsed or retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ks-sos-county-clerks
+  kind: crawl_host
+  name: 'Kansas Secretary of State County Election Officers (County Clerks)'
+  publisher: 'Kansas Secretary of State'
+  url: https://sos.ks.gov/elections/county_election_officers_all.aspx
+  terms_url: https://sos.ks.gov/general-services/kora-policy-statement.html
+  terms_read_on: 2026-12-22
+  basis: 'Public records published by the Kansas Secretary of State under the Kansas Open Records Act; the site publishes no restriction on automated access or reuse of public directory records, and robots.txt allows /elections/. Only county names and sitting elected County Clerk names are read.'
+  licence_spdx: null
+  attribution: 'Kansas Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: KS
+  hosts: [sos.ks.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.ks.gov/elections/county_election_officers_all.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official table listing Kansas county election officers across all 105 counties in one HTTP request; excludes the four statutory appointed Election Commissioner counties (Johnson, Sedgwick, Shawnee, Wyandotte) and vacant seats to emit sitting elected County Clerks only, dropping all emails, phones, faxes, and addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-municipal-mayors
+  kind: crawl_host
+  name: 'Louisiana Secretary of State Elected Officials Export (Municipal Mayors)'
+  publisher: 'Louisiana Secretary of State'
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public elected-official roster exported by the Louisiana Secretary of State; the Voter Portal disclaimer states no restriction on automated access or reuse, and robots.txt allows /ElectedOfficials/Office/Export. Only municipality names, parishes, incumbent Mayor names, parties, and expiration dates are read.'
+  licence_spdx: null
+  attribution: 'Louisiana Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Direct CSV export of sitting Louisiana municipal Mayors across cities, towns, and villages in all 64 parishes in one HTTP request; street addresses, phone numbers, race, and gender columns are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-sos-bluebook-counties
+  kind: crawl_host
+  name: 'Oregon Blue Book County Government Directory'
+  publisher: 'Oregon Secretary of State'
+  url: https://sos.oregon.gov/blue-book/government/Pages/local-county.aspx
+  terms_url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Public records published by the Oregon Secretary of State in the Oregon Blue Book; the site Terms and Conditions place no restriction on automated access or reuse, and robots.txt allows /blue-book/. Only county names, validated official county websites, and sitting elected county officers with explicit term-end years are read.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [sos.oregon.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.oregon.gov/blue-book/government/Pages/local-county.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Official Oregon Blue Book County Government directory covering all 36 Oregon counties; reads each county page for its official county website and sitting elected county officers with explicit term-end years (County Judge, Assessor, Clerk, District Attorney, Sheriff, Treasurer), dropping all phones, emails, and addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-courts-county-officers
+  kind: crawl_host
+  name: 'North Dakota Court System County Courthouse Directory (County Officers)'
+  publisher: 'North Dakota Court System'
+  url: https://www.ndcourts.gov/court-locations
+  terms_url: https://www.ndcourts.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public directory published by the North Dakota Court System as a convenience to the public; its Disclaimer, Privacy Statement, and Security Policy place no restriction on automated access or reuse, and /robots.txt is absent (404). Only county names and unambiguous single-office elected county officers are read.'
+  licence_spdx: null
+  attribution: 'North Dakota Court System'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ND
+  hosts: [www.ndcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ndcourts.gov/court-locations',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: "Official North Dakota Court System county courthouse directory covering all 53 counties; reads unambiguous single-office elected county officers (Sheriff, State's Attorney, Auditor, Treasurer, Recorder) while excluding court staff, combined offices, and all addresses, phones, faxes, and emails."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-dlg-county-websites
+  kind: crawl_host
+  name: 'Kentucky Department for Local Government County List'
+  publisher: 'Kentucky Department for Local Government'
+  url: https://dlg.ky.gov/counties/Pages/county-list.aspx
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Public county directory published by the Kentucky Department for Local Government; the Commonwealth of Kentucky disclaimer places no restriction on automated access or reuse, and robots.txt allows /counties/. Only county names and validated official county government website root origins are read.'
+  licence_spdx: null
+  attribution: 'Kentucky Department for Local Government'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: KY
+  hosts: [dlg.ky.gov]
+  robots_decisions:
+    - {
+        url: 'https://dlg.ky.gov/counties/Pages/county-list.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official Kentucky DLG directory listing Kentucky county government websites in one HTTP request; validates official county hosts, excludes tourism, chamber, and dedicated clerk-only domains, and normalizes URLs to root origins with zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-gov-county-websites
+  kind: crawl_host
+  name: 'Commonwealth of Pennsylvania County Election Officials Directory (County Websites)'
+  publisher: 'Commonwealth of Pennsylvania'
+  url: https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public directory published by the Commonwealth of Pennsylvania; its Privacy Policy places no restriction on automated access or reuse, and robots.txt allows /agencies/vote/contact-us/contact-your-election-officials. Only county names and validated official county website URLs are read.'
+  licence_spdx: null
+  attribution: 'Commonwealth of Pennsylvania'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [www.pa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page PA.gov directory covering all 67 Pennsylvania counties in one HTTP request; extracts validated official county websites and election office pages while dropping all staff names, street addresses, phone numbers, and emails at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-local-officials
+  kind: crawl_host
+  name: 'Louisiana Secretary of State Elected Officials (parish, school board, municipal and district)'
+  publisher: 'Louisiana Secretary of State'
+  url: https://voterportal.sos.la.gov/ElectedOfficials
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public officeholder exports published by the Louisiana Secretary of State on the Voter Portal; the disclaimer states no restriction on reuse.'
+  licence_spdx: null
+  attribution: 'Louisiana Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=243_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=245_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=255_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=310_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Streams per-office CSV exports in memory (243_0 parish presidents/mayor-presidents, 244_0 parish council at large, 245_0 police jurors and parish council members, 255_0 school board members, 308_0 municipal council at large, 310_0 municipal council/aldermen, 305_0 chiefs of police/marshals, 215_1 district attorneys). Excludes sheriffs, clerks, assessors, coroners, party committees and municipal mayors handled separately; discards all contact and demographic columns at parse and retains only non-expired sitting incumbents.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-sos-bluebook-cities
+  kind: crawl_host
+  name: 'Oregon Blue Book: Incorporated Cities (mayors and official websites)'
+  publisher: 'Oregon Secretary of State'
+  url: https://sos.oregon.gov/blue-book/government/Pages/cities.aspx
+  terms_url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Public records published in the Oregon Blue Book by the Oregon Secretary of State; the Terms and Conditions state that most information collected by state government is open to the public unless specifically exempted and impose no restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [sos.oregon.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.oregon.gov/blue-book/government/Pages/cities.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: "https://sos.oregon.gov/blue-book/government/_api/web/lists/getbytitle('Pages')/items",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Reads all 241 Oregon incorporated city entries from the Blue Book Pages REST endpoint in a single JSON request, citing each city page URL under /blue-book/government/Pages/. Extracts sitting regular mayors (excluding vacant, interim and pro tem entries) and validated official city root websites while discarding addresses and phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-sos-clerks-treasurers
+  kind: crawl_host
+  name: 'Vermont Secretary of State Town and City Clerks and Treasurers'
+  publisher: 'Vermont Secretary of State'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_clerk_contact_information.xlsx
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-22
+  basis: 'Official municipal clerk and treasurer records published by the Vermont Secretary of State Elections Division; the state portal policies impose no restriction on automated access or reuse of public list data.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: VT
+  hosts: [outside.vermont.gov]
+  robots_decisions:
+    - {
+        url: 'https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_clerk_contact_information.xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_treasurer_contact_information.xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Streams both Elections Division Excel workbooks in memory (outside.vermont.gov/robots.txt answered 404 on 2026-12-22). Keeps only sitting town/city clerks and treasurers and discards all email, phone, fax, street address, mailing address and hours columns at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sos-county-elections
+  kind: crawl_host
+  name: 'California Secretary of State County Elections Offices'
+  publisher: 'California Secretary of State'
+  url: https://www.sos.ca.gov/elections/voting-resources/county-elections-offices
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county elections office directory published by the California Secretary of State; the privacy policy allows viewing and downloading electronic public records with no reuse restriction.'
+  licence_spdx: null
+  attribution: 'California Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.sos.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.ca.gov/elections/voting-resources/county-elections-offices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Lists all 58 California counties in one HTML page (www.sos.ca.gov/robots.txt answered 200 with empty rules on 2026-12-22). Emits official county elections office URLs and county root websites for all 58 counties plus sitting elected County Clerks / Clerk-Recorders, excluding appointed-only Registrars of Voters, Los Angeles County, San Francisco and all contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-cook-municipal-websites
   kind: crawl_host
   name: 'Cook County Municipalities with City Hall Addresses and URLs'
@@ -40247,3 +40954,901 @@
   notes: 'Verified 2026-12-21: robots.txt on www.sos.texas.gov answered 200 and allows /elections/election-officials-and-officeholders. Reads only Sheriff (including ex-officio Sheriff/Tax Assessor-Collector under Tex. Const. art. VIII, § 14), County Treasurer, and official county website links. Appointed election roles and all address, phone, fax and email fields are never retained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-nez-perce-committee
+  kind: crawl_host
+  name: 'Precinct Committeeman'
+  publisher: 'Nez Perce County Elections'
+  url: https://nezpercecountyelections.gov/precinct-committeeman-list/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Nez Perce County Elections directory of sitting Democratic and Republican precinct committeemen. No terms of use or reuse restriction is linked on the site.'
+  licence_spdx: null
+  attribution: 'Nez Perce County Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [nezpercecountyelections.gov]
+  robots_decisions:
+    - {
+        url: 'https://nezpercecountyelections.gov/precinct-committeeman-list/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Current Democratic and Republican precinct committeeman rosters published by Nez Perce County Elections with update stamps. Skips executive chairman headers and vacant rows; requires the complete 32-precinct county set; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-bingham-committee
+  kind: crawl_host
+  name: 'Current Precinct Committeeman'
+  publisher: 'Bingham County Elections'
+  url: https://www.binghamid.gov/PrecinctCommitteeman
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Bingham County Elections directory of sitting Republican and Democratic precinct committeemen. No terms of use or reuse restriction is linked on the site.'
+  licence_spdx: null
+  attribution: 'Bingham County Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [www.binghamid.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.binghamid.gov/PrecinctCommitteeman',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Current Republican and Democratic precinct committeeman table published by Bingham County Elections. Requires all 28 precincts in both columns and skips vacant entries; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-henry-central-committee
+  kind: crawl_host
+  name: 'Central Committees'
+  publisher: 'Henry County Board of Elections'
+  url: https://www.henrycountyohio.gov/299/Central-Committees
+  terms_url: https://www.henrycountyohio.gov/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official Henry County Board of Elections public rosters of current Democratic and Republican precinct central committee members. The privacy and copyright notices impose no automated-reading or factual-reuse restriction.'
+  licence_spdx: null
+  attribution: 'Henry County Board of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.henrycountyohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.henrycountyohio.gov/300/Democratic-Central-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.henrycountyohio.gov/301/Republican-Central-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Current Democratic and Republican central committee precinct members published by the Henry County Board of Elections. Drops address and phone columns at parse time and requires the complete 23-precinct county set.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-mchenry-democratic-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons'
+  publisher: 'Democratic Party of McHenry County'
+  url: https://www.mchenrydems.org/precinct_committeepersons_all
+  terms_url: https://www.mchenrydems.org/privacy_policy
+  terms_read_on: 2026-12-22
+  basis: 'The county Democratic Party publishes a public directory of its sitting precinct committeepersons. Its privacy policy governs visitor personal information only and places no restriction on collecting public office facts.'
+  licence_spdx: null
+  attribution: 'Democratic Party of McHenry County'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [www.mchenrydems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.mchenrydems.org/precinct_committeepersons_all',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Paginated directory of sitting Democratic precinct committeepersons in McHenry County, Illinois. Keeps only the 11 townships whose precinct counts match the 2020 voting district inventory, drops duplicate precinct assignments, and omits all contact and biography fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-carroll-republican-central-committee
+  kind: crawl_host
+  name: 'Carroll County Republican Central Committee Members'
+  publisher: 'Carroll County Republican Central Committee'
+  url: https://www.ccgop.net/ccrcc_members.html
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party central committee page listing the elected 2026-2030 members of the nine-seat statutory committee under Md. Code, Election Law s. 4-203(e). No terms of use or reuse restriction is linked on the site.'
+  licence_spdx: null
+  attribution: 'Carroll County Republican Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [www.ccgop.net]
+  robots_decisions:
+    - {
+        url: 'https://www.ccgop.net/ccrcc_members.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Elected 2026-2030 members of the nine-seat Carroll County Republican Central Committee. Excludes non-member officers and drops all email links at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-nyc-policymakers
+  kind: crawl_host
+  name: 'NYC Policymakers List (citywide and borough elected officials)'
+  publisher: 'New York City Conflicts of Interest Board'
+  url: https://data.cityofnewyork.us/resource/wf8t-6cqt.json
+  terms_url: https://www.nyc.gov/opendata/get-started/FAQs
+  terms_read_on: 2026-12-22
+  basis: 'Official NYC Open Data dataset published by the New York City Conflicts of Interest Board; NYC Open Data FAQ and Terms of Use permit automated API access to public data.'
+  licence_spdx: null
+  attribution: 'New York City Conflicts of Interest Board'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NY
+  hosts: [data.cityofnewyork.us]
+  robots_decisions:
+    - {
+        url: 'https://data.cityofnewyork.us/resource/wf8t-6cqt.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Semiannual COIB Policymakers List (wf8t-6cqt). Selects only calendar_year, month, agency_name, title, first_name, and last_name for the 13 elected-office agencies (Mayor, Public Advocate, Comptroller, 5 Borough Presidents, 5 County District Attorneys) in the latest reporting snapshot; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sf-officials
+  kind: crawl_host
+  name: 'San Francisco Elected Officials (SF.gov)'
+  publisher: 'City and County of San Francisco'
+  url: https://www.sf.gov/departments--board-supervisors
+  terms_url: https://www.sf.gov/information--disclaimer-sfgov
+  terms_read_on: 2026-12-22
+  basis: 'Official City and County of San Francisco portal; its disclaimer limits liability and places no restriction on automated reading of public elected-official rosters.'
+  licence_spdx: null
+  attribution: 'City and County of San Francisco'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.sf.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sf.gov/departments--board-supervisors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.sf.gov/departments--office-mayor',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.sf.gov/departments--assessor-recorder',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Sitting San Francisco Board of Supervisors (Districts 1-11), Mayor, and Assessor-Recorder parsed from structured __NEXT_DATA__ payloads on www.sf.gov; zero contact data retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-la-officials
+  kind: crawl_host
+  name: 'City of Los Angeles Elected Officials Directory'
+  publisher: 'City of Los Angeles'
+  url: https://lacity.gov/directory
+  terms_url: https://disclaimer.lacity.gov/disclaimer.htm
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Los Angeles portal; the City disclaimer (disclaimer.lacity.gov) limits liability and places no restriction on automated reading of public directories.'
+  licence_spdx: null
+  attribution: 'City of Los Angeles'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [lacity.gov]
+  robots_decisions:
+    - { url: 'https://lacity.gov/directory', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Sitting Los Angeles Mayor, City Attorney, City Controller, and City Council Members (Districts 1-15) streamed without caching from lacity.gov/directory; sibling email and phone columns are never parsed or retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-maricopa-supervisors
+  kind: crawl_host
+  name: 'Maricopa County Board of Supervisors'
+  publisher: 'Maricopa County, Arizona'
+  url: https://www.maricopa.gov/224/Board-of-Supervisors
+  terms_url: https://www.maricopa.gov/124/Privacy-Policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Maricopa County government portal; Site Terms & Privacy Policy contain only a standard accuracy/liability disclaimer and unauthorized-upload prohibition with no restriction on reading public rosters.'
+  licence_spdx: null
+  attribution: 'Maricopa County, Arizona'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AZ
+  hosts: [www.maricopa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.maricopa.gov/224/Board-of-Supervisors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Sitting Maricopa County Board of Supervisors (Districts 1-5) read from www.maricopa.gov; zero personal contact data retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-tucson-council
+  kind: crawl_host
+  name: 'City of Tucson Mayor and Council'
+  publisher: 'City of Tucson'
+  url: https://www.tucsonaz.gov/Government/Mayor-Council-and-City-Manager
+  terms_url: https://www.tucsonaz.gov/Government/City-Information/Web-Policies
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Tucson website provided as a public service; Web Policies prohibit only unlawful activity and unauthorized alteration of content, with no restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'City of Tucson'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AZ
+  hosts: [www.tucsonaz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.tucsonaz.gov/Government/Mayor-Council-and-City-Manager',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Sitting City of Tucson Mayor and Ward 1-6 Council Members streamed without caching from www.tucsonaz.gov; appointed City Manager and sibling phone/email details are ignored.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-clark-commission
+  kind: crawl_host
+  name: 'Clark County Board of County Commissioners'
+  publisher: 'Clark County, Nevada'
+  url: https://www.clarkcountynv.gov/government/board_of_county_commissioners/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official Clark County, Nevada government roster; robots.txt explicitly allows all paths and no terms page restricting public access is linked.'
+  licence_spdx: null
+  attribution: 'Clark County, Nevada'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NV
+  hosts: [www.clarkcountynv.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.clarkcountynv.gov/government/board_of_county_commissioners/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Sitting Clark County Commissioners (Districts A-G) streamed without caching from www.clarkcountynv.gov; sibling phone and email divs are never parsed or retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-fulton-commission
+  kind: crawl_host
+  name: 'Fulton County Board of Commissioners'
+  publisher: 'Fulton County, Georgia'
+  url: https://www.fultoncountyga.gov/commissioners
+  terms_url: https://www.fultoncountyga.gov/Privacy-Statement
+  terms_read_on: 2026-12-22
+  basis: 'Official Fulton County, Georgia portal; Privacy Statement describes standard server analytics with no restriction on reading public government rosters.'
+  licence_spdx: null
+  attribution: 'Fulton County, Georgia'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: GA
+  hosts: [www.fultoncountyga.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.fultoncountyga.gov/commissioners',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Sitting Fulton County Board of Commissioners (Chairman At-Large and Districts 1-6) read from www.fultoncountyga.gov; zero contact data retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-opm-ceos
+  kind: crawl_host
+  name: 'Connecticut OPM Chief Executive Officer List'
+  publisher: 'Connecticut Office of Policy and Management'
+  url: https://portal.ct.gov/opm/-/media/opm/igpp/municipal-directories/chief-executive-officer-listing.pdf
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Connecticut OPM public directory; the CT.gov disclaimer and state privacy policy state no scraping, indemnification, or non-commercial restriction on public records.'
+  licence_spdx: null
+  attribution: 'Connecticut Office of Policy and Management'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/opm/-/media/opm/igpp/municipal-directories/chief-executive-officer-listing.pdf',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Official Connecticut OPM PDF listing municipal chief executive officers across all 169 Connecticut municipalities and boroughs; retains only sitting elected Mayors, First Selectmen/Selectwomen/Selectpersons and Borough Wardens while excluding appointed managers/administrators, acting/vacant entries and all phone and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-opm-tax-collectors
+  kind: crawl_host
+  name: 'Connecticut OPM Municipal Tax Collector List (Elected)'
+  publisher: 'Connecticut Office of Policy and Management'
+  url: https://portal.ct.gov/opm/-/media/opm/igpp/municipal-directories/tax-collector-list.pdf
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Connecticut OPM public directory; the CT.gov disclaimer and state privacy policy state no scraping, indemnification, or non-commercial restriction on public records.'
+  licence_spdx: null
+  attribution: 'Connecticut Office of Policy and Management'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/opm/-/media/opm/igpp/municipal-directories/tax-collector-list.pdf',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Official Connecticut OPM PDF listing municipal tax collectors with an explicit Appointed or Elected column; retains only sitting Elected tax collectors while excluding all Appointed collectors, vacant/acting entries and all phone and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-gov-municipal-websites
+  kind: crawl_host
+  name: 'Connecticut Cities and Towns Directory'
+  publisher: 'State of Connecticut'
+  url: https://portal.ct.gov/government/cities-and-towns
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Connecticut portal directory of all 169 cities and towns; the CT.gov disclaimer and state privacy policy state no scraping, indemnification, or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of Connecticut'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/government/cities-and-towns',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official State of Connecticut directory listing all 169 cities and towns with their official municipal websites; excludes state portal and social-media hosts and retains zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-county-websites
+  kind: crawl_host
+  name: 'Texas Secretary of State County Official Websites Directory'
+  publisher: 'Texas Secretary of State'
+  url: https://www.sos.texas.gov/elections/election-officials-and-officeholders?role=Voter%20registration%20official&page=0
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official Texas Secretary of State public directory; the site disclaimer states that linking functions are provided as a public service with no scraping, indemnification, or reuse restriction.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.sos.texas.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders?role=Voter%20registration%20official&page=0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Six paginated pages of the Texas Secretary of State county directory read strictly for county official website links (normalizing subpages to root origins for unitSite and preserving elections subpages as officePage); excludes social-media and state hosts and never reads officer names or contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-dos-county-clerks
+  kind: crawl_host
+  name: 'New Jersey Division of Elections County Clerks Directory'
+  publisher: 'New Jersey Division of Elections'
+  url: https://www.nj.gov/state/elections/vote-county-election-officials.shtml
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-22
+  basis: 'Official State of New Jersey directory; the NJ.gov Legal Statement explicitly allows anyone to view, copy or distribute State information found on its pages without obligation to the State.'
+  licence_spdx: null
+  attribution: 'New Jersey Division of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nj.gov/state/elections/vote-county-election-officials.shtml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official directory of all 21 New Jersey counties; reads only sitting constitutionally elected County Clerks and their official office websites while excluding Acting/Interim/Vacant clerks, appointed election offices and all address, phone, fax and office-hours lines.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-ag-county-sheriffs
+  kind: crawl_host
+  name: 'Ohio Attorney General Printable Law Enforcement Directory (Sheriffs)'
+  publisher: 'Ohio Attorney General'
+  url: https://www.ohioattorneygeneral.gov/Law-Enforcement/Law-Enforcement-Directory/Printable-Law-Enforcement-Directory/Printable-Law-Enforcement-Directory-Sheriffs
+  terms_url: https://www.ohioattorneygeneral.gov/Files/Services/OAGPrivacyNotice
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of all 88 elected Ohio county sheriffs (ORC § 311.01) published by the Ohio Attorney General. The Privacy Notice addresses visitor privacy and Ohio Public Records Act (ORC 149.43) disclosures with no restriction on reading or reusing published officer listings.'
+  licence_spdx: null
+  attribution: 'Ohio Attorney General'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohioattorneygeneral.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ohioattorneygeneral.gov/Law-Enforcement/Law-Enforcement-Directory/Printable-Law-Enforcement-Directory/Printable-Law-Enforcement-Directory-Sheriffs',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.ohioattorneygeneral.gov answered 404 (every path allowed). Reads only the county heading and sheriff name line in each .lePrint block across all 88 counties; street addresses, PO boxes, phones, faxes and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-doj-county-sheriffs
+  kind: crawl_host
+  name: 'Wisconsin Law Enforcement Directory (County Sheriffs)'
+  publisher: 'Wisconsin Department of Justice, Training and Standards Bureau (WILENET)'
+  url: https://wilenet.widoj.gov/training-standards/wi-law-enforcement-directory
+  terms_url: https://wilenet.widoj.gov/sites/default/files/public_files-2023-06/privacy-policy.pdf
+  terms_read_on: 2026-12-22
+  basis: 'Official quarterly Law Enforcement Directory CSV published by the Wisconsin Department of Justice on WILENET covering elected county sheriffs (Wis. Const. art. VI, § 4). The WILENET Privacy Policy addresses site privacy and Wisconsin Public Records Law disclosures with no restriction on reading, downloading, or reusing the published directory CSV.'
+  licence_spdx: null
+  attribution: 'Wisconsin Department of Justice, Training and Standards Bureau'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WI
+  hosts: [wilenet.widoj.gov]
+  robots_decisions:
+    - {
+        url: 'https://wilenet.widoj.gov/training-standards/wi-law-enforcement-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://wilenet.widoj.gov/sites/default/files/public_files-2026-10/wi_law_enforcement_directory_-_20261007.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields:
+    [
+      Organization,
+      PrimaryContactLastName,
+      PrimaryContactFirstName,
+      PrimaryContactMiddleName,
+      ContactType,
+      PrimaryCounty,
+    ]
+  notes: 'Verified 2026-12-22: robots.txt on wilenet.widoj.gov answered 200 and allows both /training-standards/wi-law-enforcement-directory and /sites/default/files/. Discovers the latest quarterly CSV dynamically, filters strictly to County Sheriff Office rows with ContactType Sheriff (excluding Chief Deputies, Administrators, and Academies), and drops all addresses, ZIP codes, phones and faxes at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-county-attorneys
+  kind: crawl_host
+  name: 'Texas Judicial Directory: District & County Attorneys'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/judicial-data/judicial-directory/
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-22
+  basis: 'Official judicial directory PDF published by the Texas Office of Court Administration listing sitting elected County Attorneys (Tex. Const. art. V, § 21) and statutory Criminal District Attorneys (Tex. Gov. Code § 44.001). Texas Judicial Branch site policies state no limit on automated reading or reuse of public directory pages.'
+  licence_spdx: null
+  attribution: 'Texas Office of Court Administration'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.txcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.txcourts.gov/judicial-data/judicial-directory/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.txcourts.gov/media/1462762/district-county-attorneys.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [Attorney, 'Title, County']
+  notes: 'Verified 2026-12-22: robots.txt on www.txcourts.gov answered 200 and allows /judicial-data/judicial-directory/ and /media/1462762/district-county-attorneys.pdf. Discovers the current District & County Attorneys PDF dynamically, parses only Attorney and Title/County columns (Phone column is excluded by x-bounds and never read), and maps single-county County Attorneys and statutory Criminal District Attorneys to canonical Texas county offices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-houston-council
+  kind: crawl_host
+  name: 'City of Houston City Council Directory'
+  publisher: 'City of Houston'
+  url: https://www.houstontx.gov/council
+  terms_url: https://www.houstontx.gov/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Houston City Council roster listing all 16 elected Council Members (Districts A-K and At-Large Positions 1-5) and term dates. The Privacy Policy addresses visitor privacy and Texas Public Information Act disclosures with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Houston'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.houstontx.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.houstontx.gov/council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.houstontx.gov answered 200 and allows /council. Reads only seat headings, council member names, leadership roles, and term dates; phone numbers and email addresses are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-jacksonville-council
+  kind: crawl_host
+  name: 'City of Jacksonville City Council Members Directory'
+  publisher: 'City of Jacksonville'
+  url: https://www.jacksonville.gov/city-council/city-council-members
+  terms_url: https://www.jacksonville.gov/disclaimer-and-privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Jacksonville City Council roster listing all 19 elected Council Members (Districts 1-14 and 5 At-Large Groups). Records are public records under Chapter 119, Florida Statutes, and the disclaimer contains standard liability disclaimers with no restriction on automated reading or reuse of officer facts.'
+  licence_spdx: null
+  attribution: 'City of Jacksonville'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.jacksonville.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksonville.gov/city-council/city-council-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.jacksonville.gov answered 200 (disallows only /specialpages/ and /admin/). Reads only member names, districts/at-large groups, and President/Vice President roles; phone numbers, email addresses and staff assistant names are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-denver-council
+  kind: crawl_host
+  name: 'City and County of Denver City Council Members Directory'
+  publisher: 'City and County of Denver'
+  url: https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-City-Council/Council-Members-Websites-Info
+  terms_url: https://www.denvergov.org/Terms-of-Use
+  terms_read_on: 2026-12-22
+  basis: 'Official City and County of Denver City Council roster listing all 13 elected Council Members (Districts 1-11 and 2 At-Large seats). The Terms of Use contain standard no-warranty and external-link disclaimers with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City and County of Denver'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CO
+  hosts: [www.denvergov.org]
+  robots_decisions:
+    - {
+        url: 'https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-City-Council/Council-Members-Websites-Info',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.denvergov.org answered 200 and allows the Denver City Council directory path. Reads only card name, seat, and member link slug; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-denton-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Denton County GOP'
+  publisher: 'Denton County Republican Party'
+  url: https://dentongop.org/our-party/precinct-chairs/
+  terms_url: https://dentongop.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; privacy policy states no reading or reuse restriction. Reads only precinct number and sitting chair name; omits City, ZIP, vacancies, and pending applications.'
+  licence_spdx: null
+  attribution: 'Denton County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [dentongop.org]
+  robots_decisions:
+    - {
+        url: 'https://dentongop.org/our-party/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with User-agent * Disallow empty (Crawl-delay 10; fetched at most once weekly). Reads only Precinct Number and Precinct Chair columns from TablePress table; drops City and ZIP at parse and skips Vacant and Application In rows.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-mclennan-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs – McLennan County Republican Party'
+  publisher: 'McLennan County Republican Party'
+  url: https://mclennanrepublicans.org/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use found in the 2026-12-22 review (/terms-of-use/ returned 404). Reads only precinct number and sitting chair name.'
+  licence_spdx: null
+  attribution: 'McLennan County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [mclennanrepublicans.org]
+  robots_decisions:
+    - {
+        url: 'https://mclennanrepublicans.org/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /wp-admin/ and search paths. Reads only precinct numbers and sitting chair names; skips duplicates and any non-incumbent markers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-bastrop-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs | Bastrop County Republican Party'
+  publisher: 'Bastrop County Republican Party'
+  url: https://www.bastropctygop.com/about/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use found in the 2026-12-22 review (/terms/ returned 404; commenting policy applies only to social-media comments). Reads only precinct number and sitting chair name; skips Vacant cards and contact links.'
+  licence_spdx: null
+  attribution: 'Bastrop County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.bastropctygop.com]
+  robots_decisions:
+    - {
+        url: 'https://www.bastropctygop.com/about/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow / and Disallow /admin and /rsvp. Reads only precinct code and chair name from semantic precinct cards; skips Vacant cards and never retains contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-comal-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs | Comal Democratic Party'
+  publisher: 'Comal County Democratic Party'
+  url: https://www.comaldemocrats.org/precinct-chairs
+  terms_url: https://www.comaldemocrats.org/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use found in the 2026-12-22 review (/terms-of-use returned 404); privacy policy states no reading or reuse restriction. Reads only precinct number and sitting chair name; skips Vacant, Captain, Adopted, duplicate-person rows, and all email addresses.'
+  licence_spdx: null
+  attribution: 'Comal County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.comaldemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.comaldemocrats.org/precinct-chairs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow / and no restriction on /precinct-chairs or /_files/ugd/*.pdf. Resolves the current chair PDF from the landing page, ignores the email column by x-coordinate, and omits Captains, Vacancies, Adopted precincts, and multi-precinct duplicate names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-boe-central-committees-batch2
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Central Committee Reports (Adams, Brown, Jefferson, Lawrence, Marion, Summit)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/lawrence/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public government records of sitting county central committee members (Ohio R.C. § 3517.03) published by Ohio county boards of elections on lookup.boe.ohio.gov. No terms of use page found in the 2026-12-22 review. Reads only precinct, party, member name, and term dates; drops all contact fields at parse.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/adams/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/brown/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/lawrence/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/marion/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Each county board publishes live current Central Committee Members (category 21) with exact 2020 Census TIGER VTD NAME20 matches in all-actual VTD counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ny-governor-executive-orders
+  kind: dataset
+  name: Governor of New York, executive orders list
+  publisher: Office of the Governor of New York
+  url: https://www.governor.ny.gov/executiveorders
+  terms_url: https://www.governor.ny.gov/website-disclaimer
+  terms_read_on: 2026-12-22
+  basis: "The website disclaimer covers only links to other sites and states no limit on reading or reusing the site's own pages. Executive orders are official acts of the State published by the Governor's office."
+  licence_spdx: null
+  attribution: 'Office of the Governor of New York, governor.ny.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NY
+  hosts: [www.governor.ny.gov]
+  notes: "Read through the fetcher host lock on 2026-12-22: /executive-orders redirects to /executiveorders, ten orders a page, ?page=1 to ?page=24 at that date. Each card is an article of type executive-order with the heading 'No. <n>: <title>' linking the order's page, the date the site gives the order and a link to the order's PDF under /sites/default/files/. robots.txt of www.governor.ny.gov disallows Drupal paths (/core/, /admin/, /search/, /user/ and the like); /executiveorders and its pages are allowed. Read newest first by records-executive for scope NY; the read stops at the first page with no order in its window, which starts on 2018-01-01 in the weekly state run and 31 days before the last part's day in the daily checks run, whose other orders are kept."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+  fields:
+    - article.node--type-executive-order
+    - .content-title a
+    - .content-dates .text-extra-bold
+    - .content-document a
+
+- id: tx-ag-opinions
+  kind: dataset
+  name: Attorney General of Texas, most recent opinions
+  publisher: Office of the Attorney General of Texas
+  url: https://www.texasattorneygeneral.gov/opinions
+  terms_url: https://www.texasattorneygeneral.gov/site-policies
+  terms_read_on: 2026-12-22
+  basis: 'The site policies page answered 200; its served text holds no sentence that limits automated reading or reuse. Attorney General opinions are official public acts of the State of Texas.'
+  licence_spdx: null
+  attribution: 'Office of the Attorney General of Texas, texasattorneygeneral.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.texasattorneygeneral.gov]
+  notes: 'Read through the fetcher host lock on 2026-12-22: the opinions index page lists the most recent opinions, each with its number (KP-0565), date, summary and a link to its PDF under /sites/default/files/opinion-files/. robots.txt disallows /*?page= and /node/ for every agent, so only the index page is read, once a day; older opinions are not paged.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Not read: an attorney general's opinion has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
+  fields:
+    - .sidebar-ag-opinion-content
+    - .sidebar-ag-opinion-casenum h4 a
+    - .sidebar-ag-opinion-casedate
+    - .sidebar-ag-opinion-text
+
+- id: ca-ag-press-releases
+  kind: dataset
+  name: Attorney General of California, press releases feed
+  publisher: California Department of Justice, Office of the Attorney General
+  url: https://oag.ca.gov/news/feed
+  terms_url: https://oag.ca.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: "The privacy policy, the site's only policy page linked from its pages, states no limit on reading or reusing the site's pages. Press releases are public statements of the office."
+  licence_spdx: null
+  attribution: 'California Department of Justice, Office of the Attorney General, oag.ca.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [oag.ca.gov]
+  notes: "RSS 2.0, read through the fetcher host lock on 2026-12-22: ten newest items, each with title, link and pubDate. Each item's description holds the release body and a press-office contact line, so it is never read. A release is kept only when its title states an enforcement act (a suit, a charge, a settlement, a judgment, a conviction, a sentence, an arrest, a penalty or restitution). robots.txt disallows Drupal paths (/admin/, /search/, /user/ and the like); /news/feed is allowed."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Not read: an attorney general's release has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
+  fields:
+    - title
+    - link
+    - pubDate
+
+- id: sd-puc-electric-orders
+  kind: dataset
+  name: South Dakota Public Utilities Commission, electric orders by year
+  publisher: South Dakota Public Utilities Commission
+  url: https://puc.sd.gov/orders/electric/default.aspx
+  terms_url: https://sd.gov/disclaim.aspx
+  terms_read_on: 2026-12-22
+  basis: 'The state disclaimer linked from every page redirected to a sign-in page when read, so no term could be read; no published term seen limits automated reading or reuse. Commission orders are public records of an elected commission.'
+  licence_spdx: null
+  attribution: 'South Dakota Public Utilities Commission, puc.sd.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SD
+  hosts: [puc.sd.gov]
+  notes: "Read through the fetcher host lock on 2026-12-22: /orders/electric/<year>/default.aspx lists, for each docket, its link ('EL25-003 - In the Matter of ...', to /Dockets/Electric/<year>/<docket>.aspx) followed by its orders' PDFs ('01/28/26 - Order Granting ...', under /commission/dockets/). Pages exist for 1995 to 2026. robots.txt names only some crawlers by user agent, most with Disallow: /, and has no * group, so the pages read are allowed. The commission's three seats are elected statewide."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Not read: a utility commission's order has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
+  fields:
+    - a[href$=.aspx] (docket)
+    - a[href$=.pdf] (order)

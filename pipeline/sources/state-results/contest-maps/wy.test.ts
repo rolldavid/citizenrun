@@ -203,26 +203,31 @@ describe('Wyoming results contest map', () => {
     }
   });
 
-  it('leaves legislative districts to legislative-contest.ts', () => {
+  it('leaves legislative districts to legislative-contest.ts and accepts federal/statewide aliases', () => {
+    const baseRow = {
+      name: 'Alex Fixture',
+      first_name: null,
+      middle_name: null,
+      last_name: null,
+      suffix: null,
+      office_text: 'House District 1',
+      district_text: null,
+      jurisdiction_text: null,
+      party: null,
+      filed_on: null,
+      status: 'filed' as const,
+      election_date: '2024-11-05',
+      source_url: URL_OF,
+    };
+    expect(resolveOffice(baseRow, PARSE)).toBeNull();
+    expect(resolveOffice({ ...baseRow, office_text: 'U.S. Senator' }, PARSE)).toBe(
+      'wy-us-senator-class-1',
+    );
     expect(
-      resolveOffice(
-        {
-          name: 'Fixture',
-          first_name: null,
-          middle_name: null,
-          last_name: null,
-          suffix: null,
-          office_text: 'House District 1',
-          district_text: null,
-          jurisdiction_text: null,
-          party: null,
-          filed_on: null,
-          status: 'filed',
-          election_date: '2024-11-05',
-          source_url: URL_OF,
-        },
-        PARSE,
-      ),
-    ).toBeNull();
+      resolveOffice({ ...baseRow, office_text: 'U.S. Representative in Congress' }, PARSE),
+    ).toBe('wy-us-house');
+    expect(resolveOffice({ ...baseRow, office_text: 'Wyoming Secretary of State' }, PARSE)).toBe(
+      'wy-sos',
+    );
   });
 });

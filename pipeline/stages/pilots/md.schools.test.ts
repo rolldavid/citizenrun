@@ -295,7 +295,7 @@ describe('MD school and education boards', () => {
     const rows = [
       // [title, body_size, term_years, pay_kind, pay_amount_cents]
       [ALLEGANY_TITLE, 5, 4, null, null], // § 3-201(b), (e)(1); pay left to the county
-      [MONTGOMERY_TITLE, 7, 4, null, null], // § 3-901(f)(1)
+      [MONTGOMERY_TITLE, 7, 4, 'salary', 2_500_000], // § 3-901(f)(1); § 3-902(b)(1)
       [`${BALTIMORE_COUNTY_TITLE}, District 1`, 11, 4, 'salary', 1_650_000], // § 3-2B-01(b)(1), § 3-2B-04(a); § 3-2B-06(a)(1)(i)
       [`${HOWARD_TITLE}, At Large`, 7, 4, 'salary', 1_600_000], // § 3-701(a)(1), (d)(2)(i)2; § 3-703(a)
       [`${HOWARD_TITLE}, District 3`, 7, 4, 'salary', 1_600_000], // § 3-701(d)(2)(i)1; § 3-703(a)
@@ -490,10 +490,10 @@ describe('Maryland statute pass, school', () => {
       ),
       [`${HOWARD_TITLE}, At Large`, 'salary', 1_600_000, 'year'],
       [`${HOWARD_TITLE}, District 5`, 'salary', 1_600_000, 'year'],
-      // Allegany's salary is set by the county commissioners (§ 3-203(1)); Montgomery's is either
-      // $25,000 or a salary set by county legislation (§ 3-902(b)(1)), so neither is written.
+      // Allegany's salary is set by the county commissioners (§ 3-203(1)); Montgomery's statutory
+      // annual compensation is $25,000 (§ 3-902(b)(1)).
       [ALLEGANY_TITLE, null, null, null],
-      [MONTGOMERY_TITLE, null, null, null],
+      [MONTGOMERY_TITLE, 'salary', 2_500_000, 'year'],
     ] as const;
     for (const [title, kind, cents, period] of rows) {
       const office = mergedOffice(title);

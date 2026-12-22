@@ -349,7 +349,10 @@ describe('Illinois statute pass, court', () => {
       ]);
     }
     for (const e of merged.statewide.filter((s) => s.office_type === 'state-appellate-judge')) {
-      expect(e.powers, e.key).toEqual([]);
+      expect(
+        e.powers.map((p) => [p.power, p.relevance]),
+        e.key,
+      ).toEqual([['bail-and-sentencing', 2]]);
     }
     // The expansion writes the entry's rows with its quote and source on the 23rd circuit judges.
     const judge = courtsOf(wave).find((o) => o.office_type_id === 'trial-judge');

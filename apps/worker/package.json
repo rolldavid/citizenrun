@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
-    "build": "tsx ../../scripts/build-service.ts src/main.ts dist/main.js && tsx ../../scripts/build-service.ts src/backup/main.ts dist/backup.js --no-externals",
+    "build": "tsx ../../scripts/build-service.ts src/main.ts dist/main.js && tsx ../../scripts/build-service.ts src/backup/main.ts dist/backup.js --no-externals && tsx ../../scripts/build-service.ts src/backup/reconcile.ts dist/reconcile.js",
     "start": "node --enable-source-maps dist/main.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",

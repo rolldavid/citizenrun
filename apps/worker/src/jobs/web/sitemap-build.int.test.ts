@@ -1,5 +1,10 @@
 import { gunzipSync } from 'node:zlib';
-import { DeleteObjectCommand, DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import {
+  CopyObjectCommand,
+  DeleteObjectCommand,
+  DeleteObjectsCommand,
+  PutObjectCommand,
+} from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
 import {
   captureLogs,
@@ -36,7 +41,7 @@ class FixtureNetworkError extends Error {
 
 type Send = (...args: Parameters<S3Client['send']>) => Promise<unknown>;
 
-/** The media bucket with a client that records every write and delete, and can fail one put. */
+/** The media bucket with a client that records every write, copy and delete, and can fail one put. */
 async function recordingMedia(options: { failFirstPut?: boolean } = {}): Promise<{
   bucket: Bucket;
   events: string[];
@@ -59,6 +64,8 @@ async function recordingMedia(options: { failFirstPut?: boolean } = {}): Promise
       }
     } else if (command instanceof DeleteObjectCommand) {
       events.push(`delete ${command.input.Key ?? ''}`);
+    } else if (command instanceof CopyObjectCommand) {
+      events.push(`copy ${command.input.Key ?? ''}`);
     }
     return (real.send as Send).apply(real, args);
   };
@@ -262,6 +269,33 @@ describe('J-sitemap.build', () => {
       'sitemaps/sitemap.xml',
     ]);
     expect(await getTestObject('media', 'sitemaps/notes.txt')).toEqual(stale);
+  });
+
+  it('an unlisted part moves to the trash after the index is written', async () => {
+    // OPS-media-trash: a stale part passes through the media trash.
+    await seedMixed();
+    const stale = new TextEncoder().encode('stale');
+    await putTestObject('media', 'sitemaps/offices-0003.xml.gz', stale, 'application/gzip');
+    const recording = await recordingMedia();
+    captureLogs().clear();
+
+    expect((await run({ media: recording.bucket })).outcome).toBe('completed');
+
+    const trashKey = `trash/${RUN_AT.slice(0, 10)}/sitemaps/offices-0003.xml.gz`;
+    const indexAt = recording.events.indexOf('put sitemaps/sitemap.xml application/xml');
+    expect(indexAt).toBeGreaterThan(-1);
+    expect(recording.events.indexOf(`copy ${trashKey}`)).toBeGreaterThan(indexAt);
+    expect(recording.events.indexOf('delete sitemaps/offices-0003.xml.gz')).toBeGreaterThan(
+      recording.events.indexOf(`copy ${trashKey}`),
+    );
+    expect(await getTestObject('media', 'sitemaps/offices-0003.xml.gz')).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashKey]);
+    expect(await getTestObject('media', trashKey)).toEqual(stale);
+    expect(
+      captureLogs()
+        .lines.filter((line) => line.parsed.event === 'media.deleted')
+        .map((line) => line.parsed['reason']),
+    ).toEqual(['cleanup']);
   });
 
   it('is idempotent', async () => {

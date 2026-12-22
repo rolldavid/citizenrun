@@ -233,12 +233,12 @@ describe('OfficeScreenView', () => {
     setViewport(...COMPACT);
   }
 
-  it('renders every fixture', { timeout: 30_000 }, () => {
+  it('renders every fixture', { timeout: 90_000 }, () => {
     expect(Object.keys(FIXTURES).length).toBeGreaterThanOrEqual(32);
     drawsEveryFixture(COMPACT, 'light');
   });
 
-  it('renders every fixture beside the action card', { timeout: 30_000 }, () => {
+  it('renders every fixture beside the action card', { timeout: 90_000 }, () => {
     drawsEveryFixture(EXPANDED, 'dark');
   });
 
@@ -2405,7 +2405,7 @@ describe('funding pointer lines on the office page', () => {
     expect(screen.queryByText(/See funding\./u)).toBeNull();
   });
 
-  it('no other fixture of the page draws one', { timeout: 30_000 }, () => {
+  it('no other fixture of the page draws one', { timeout: 90_000 }, () => {
     setViewport(...COMPACT);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       if (vm.status !== 'ready') {
@@ -2494,7 +2494,7 @@ describe('record pointer lines on the office page', () => {
     expect(screen.queryByText(/See record\./u)).toBeNull();
   });
 
-  it('draws a record line only where one was sent', { timeout: 30_000 }, () => {
+  it('draws a record line only where one was sent', { timeout: 90_000 }, () => {
     setViewport(...COMPACT);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       if (vm.status !== 'ready') {

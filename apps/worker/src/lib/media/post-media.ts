@@ -3,7 +3,8 @@ import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deleteKeys } from '../bucket-ops.ts';
+import { deleteMediaObjects } from '../media-delete.ts';
+import type { MediaDeleteReason } from '../media-delete.ts';
 import { decidePost } from './decide-post.ts';
 import type { DecideContext, DecideOutcome } from './decide-post.ts';
 import { movePost, postStatusOf } from './post-status.ts';
@@ -216,14 +217,24 @@ function ownUpload(target: PostMediaTarget): NonNullable<PostMediaTarget['upload
   return upload;
 }
 
-// After a failure: the original goes now; if the store refuses, the queued cleanup deletes it.
-async function dropOriginalAfterFailure(ctx: JobContext, target: PostMediaTarget): Promise<void> {
+// After a failure: the original goes now; if the store refuses, the queued cleanup deletes it. A
+// block-list refusal deletes it at once with no trash copy (D-491, D-757); any other failure passes
+// it through the media trash (OPS-media-trash).
+async function dropOriginalAfterFailure(
+  ctx: JobContext,
+  target: PostMediaTarget,
+  reason: Extract<MediaDeleteReason, 'cleanup' | 'restricted'>,
+): Promise<void> {
   const upload = ownUpload(target);
   if (upload === null || upload.objectDeletedAt !== null) {
     return;
   }
   try {
-    await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+    await deleteMediaObjects(ctx.storage.media, [upload.key], reason, {
+      now: ctx.now(),
+      log: ctx.log,
+      signal: ctx.signal,
+    });
   } catch {
     ctx.log.warn('media.original_delete_failed', { target: 'post_media' });
     return;
@@ -258,7 +269,7 @@ export async function failPostMedia(
   reason: MediaFailureReason,
 ): Promise<void> {
   await ctx.db.transaction((tx) => failPost(tx, target.post.id, ctx.enqueue));
-  await dropOriginalAfterFailure(ctx, target);
+  await dropOriginalAfterFailure(ctx, target, 'cleanup');
   logFailed(ctx, target, reason);
 }
 
@@ -279,7 +290,7 @@ export async function refuseExactBlocked(ctx: JobContext, target: PostMediaTarge
       resolution: 'removed',
     });
   });
-  await dropOriginalAfterFailure(ctx, target);
+  await dropOriginalAfterFailure(ctx, target, 'restricted');
   logFailed(ctx, target, 'blocklist_exact');
 }
 
@@ -421,12 +432,19 @@ export async function recordMediaOutcome(
   });
 }
 
-/** Deletes a passed medium's original and marks it deleted (CTL-63 "Upload original"). */
+/**
+ * Deletes a passed medium's original through the media trash and marks it deleted (CTL-63 "Upload
+ * original", OPS-media-trash).
+ */
 export async function deleteOriginal(
   ctx: JobContext,
   upload: NonNullable<PostMediaTarget['upload']>,
 ): Promise<void> {
-  await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+  await deleteMediaObjects(ctx.storage.media, [upload.key], 'cleanup', {
+    now: ctx.now(),
+    log: ctx.log,
+    signal: ctx.signal,
+  });
   await markOriginalDeleted(ctx, upload.id);
 }
 

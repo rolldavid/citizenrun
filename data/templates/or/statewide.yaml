@@ -90,7 +90,13 @@ statewide:
         source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors756.html'
         quote: '(1) There is created the Public Utility Commission of Oregon. The commission shall be composed of three members appointed by the Governor, subject to confirmation by the Senate pursuant to section 4, Article III of the Oregon Constitution.'
         citation: 'ORS 756.014(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9860000
+      period: 'year'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors292.html'
+      quote: '(1) Governor, $98,600 for the year beginning January 1, 2014, and for each year thereafter.'
+      citation: 'ORS 292.311(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -179,7 +185,13 @@ statewide:
         source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
         quote: '(1) The Governor, Secretary of State and State Treasurer shall constitute a State Land Board for the disposition and management of lands described in section 2 of this Article, and other lands owned by this state that are placed under their jurisdiction by law.'
         citation: 'Or. Const. art. VIII, § 5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7700000
+      period: 'year'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors292.html'
+      quote: '(2) Secretary of State, $77,000 for the year beginning January 1, 2014, and for each year thereafter.'
+      citation: 'ORS 292.311(2)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -248,7 +260,13 @@ statewide:
         source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
         quote: '(1) The Governor, Secretary of State and State Treasurer shall constitute a State Land Board for the disposition and management of lands described in section 2 of this Article, and other lands owned by this state that are placed under their jurisdiction by law.'
         citation: 'Or. Const. art. VIII, § 5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7700000
+      period: 'year'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors292.html'
+      quote: '(3) State Treasurer, $77,000 for the year beginning January 1, 2014, and for each year thereafter.'
+      citation: 'ORS 292.311(3)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -308,7 +326,13 @@ statewide:
         source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors652.html'
         quote: '(b) Notwithstanding ORS chapter 180, the Attorney General may accept the assignment of claims under this subsection, bring civil actions in the name of the State of Oregon on assigned claims and recover costs as provided in this section.'
         citation: 'ORS 652.197(3)(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8220000
+      period: 'year'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors292.html'
+      quote: '(4) Attorney General, $82,200 for the year beginning January 1, 2014, and for each year thereafter.'
+      citation: 'ORS 292.311(4)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -363,7 +387,13 @@ statewide:
         source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors651.html'
         quote: 'The Commissioner of the Bureau of Labor and Industries shall cause to be enforced: (1) All laws regulating the employment of adults and minors.'
         citation: 'ORS 651.050(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7700000
+      period: 'year'
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors292.html'
+      quote: '(5) Commissioner of the Bureau of Labor and Industries, $77,000 for the year beginning January 1, 2014, and for each year thereafter.'
+      citation: 'ORS 292.311(5)'
     pay_range: null
     benefits: null
     eligibility:
@@ -443,7 +473,17 @@ legislature:
     pay: null
     schedule: 'or_legislature'
     track_set: 'or_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: 'The legislative power of the state, except for the initiative and referendum powers reserved to the people, is vested in a Legislative Assembly, consisting of a Senate and a House of Representatives.'
+        citation: 'Or. Const. art. IV, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: 'The legislative power of the state, except for the initiative and referendum powers reserved to the people, is vested in a Legislative Assembly, consisting of a Senate and a House of Representatives.'
+        citation: 'Or. Const. art. IV, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '21'
@@ -503,7 +543,17 @@ legislature:
     pay: null
     schedule: 'or_legislature'
     track_set: 'or_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: 'The legislative power of the state, except for the initiative and referendum powers reserved to the people, is vested in a Legislative Assembly, consisting of a Senate and a House of Representatives.'
+        citation: 'Or. Const. art. IV, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: 'The legislative power of the state, except for the initiative and referendum powers reserved to the people, is vested in a Legislative Assembly, consisting of a Senate and a House of Representatives.'
+        citation: 'Or. Const. art. IV, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '21'

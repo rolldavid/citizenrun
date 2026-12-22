@@ -19,6 +19,7 @@ describe('SYSTEM_ADMIN_ACTIONS', () => {
       'admin.bootstrap',
       'legal_hold.create',
       'legal_hold.destroy',
+      'restore.reconcile',
       'admin.break_glass',
     ]);
     expect(new Set(SYSTEM_ADMIN_ACTIONS).size).toBe(SYSTEM_ADMIN_ACTIONS.length);

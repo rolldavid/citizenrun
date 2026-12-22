@@ -550,6 +550,15 @@ function personSuggestion(
   return { targetType: 'person', reason, reasonLabelKey: `feed:suggestion.${reason}`, person: who };
 }
 
+function officeSuggestionView(summary: OfficeSummary): SuggestionView {
+  return {
+    targetType: 'office',
+    reason: 'similar_office',
+    reasonLabelKey: 'feed:suggestion.similarOffice',
+    office: summary,
+  };
+}
+
 // The repost dialog, closed.
 const REPOST_CLOSED: RepostFlow = {
   target: null,
@@ -952,6 +961,73 @@ export const homeSuggestionsPerson = ready({
   aside: {
     ...ASIDE,
     suggestions: suggestionEntriesFor(CANDIDATE_SUGGESTIONS, NO_BLOCKS, BINDERS, null),
+  },
+}) satisfies HomeViewModel;
+
+// Suggested offices, like the ones the viewer follows or bookmarks: the base office's type, Ease
+// and Impact, in invented places.
+
+/** A suggested office numbered `number`, titled `title`, in the invented place `place`. */
+function suggestedOffice(
+  number: number,
+  title: string,
+  place: { id: string; name: string },
+  following: boolean,
+): OfficeSummary {
+  return {
+    ...TREASURER,
+    id: fid(number),
+    slug: `zz-${place.name.toLowerCase().replaceAll(' ', '-')}-${title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/-$/, '')}`,
+    title,
+    jurisdiction: { ...TREASURER.jurisdiction, id: place.id, name: place.name },
+    district: { ...TREASURER.district, name: place.name },
+    viewer: { ...TREASURER.viewer, following },
+  };
+}
+
+const SECOND_COUNTY = { id: fid(51), name: 'Fixture Second County' };
+const FAR_COUNTY = { id: fid(52), name: 'Fixture Far County' };
+const FIXTURE_COUNTY = { id: TREASURER.jurisdiction.id, name: TREASURER.jurisdiction.name };
+
+const SUGGESTED_OFFICE_A = suggestedOffice(41, 'Fixture Town Council', SECOND_COUNTY, false);
+const SUGGESTED_OFFICE_LONG = suggestedOffice(
+  42,
+  'Fixture Soil and Water Conservation District Supervisor',
+  FAR_COUNTY,
+  false,
+);
+const SUGGESTED_OFFICE_FOLLOWED = suggestedOffice(
+  43,
+  'Fixture Board of Education',
+  FIXTURE_COUNTY,
+  true,
+);
+
+export const homeFeedOfficeSuggestion = kindFirst(
+  suggestedFollowsItem([
+    officeSuggestionView(SUGGESTED_OFFICE_A),
+    userSuggestion(DIAZ, 'co_follow'),
+    personSuggestion(person(11), 'candidate_in_district'),
+  ]),
+) satisfies HomeViewModel;
+
+export const homeExpandedAsideOffice = feedWith({
+  aside: {
+    deadlines: ASIDE.deadlines,
+    suggestions: suggestionEntriesFor(
+      [
+        officeSuggestionView(SUGGESTED_OFFICE_LONG),
+        officeSuggestionView(SUGGESTED_OFFICE_FOLLOWED),
+        userSuggestion(FORD, 'co_follow'),
+      ],
+      NO_BLOCKS,
+      BINDERS,
+      null,
+    ),
+    showGetAppCard: false,
   },
 }) satisfies HomeViewModel;
 

@@ -30,6 +30,7 @@ import type { CategoryResult, ContributorHash } from '../../money/categories/cla
 import {
   CategoryCentsTally,
   IndividualSums,
+  NO_CATEGORY,
   countColumnReadable,
   organisationProposal,
   textColumnReadable,
@@ -37,6 +38,7 @@ import {
 } from '../../money/state/rows-individuals.ts';
 import type {
   AdapterReport,
+  CategoryCents,
   Chamber,
   ContributorCategory,
   StateAdapterEntry,
@@ -163,6 +165,7 @@ export const TX_COVER_COLUMNS = [
  * counted, so the itemised sum never double-counts credit-card charges and their bill payment.
  */
 export const TX_EXPEND_SCHEDULES: readonly string[] = ['F1', 'F2', 'F4', 'FL', 'G', 'H'];
+const EXPEND_SCHEDULE_SET: ReadonlySet<string> = new Set(TX_EXPEND_SCHEDULES);
 /** Category code for a Schedule F1 payment to a credit-card issuer. */
 export const TX_CREDIT_CARD_CATEGORY = 'CREDITCARD';
 
@@ -351,6 +354,15 @@ export function cleanAmount(text: string): string {
   return unsigned.replace(/(?<=\d),(?=\d)/gu, '');
 }
 
+const MONTH_DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+
+function daysInMonth(year: number, month: number): number {
+  if (month === 2 && ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0)) {
+    return 29;
+  }
+  return MONTH_DAYS[month] ?? 0;
+}
+
 /** `YYYYMMDD` as `YYYY-MM-DD`; null for an empty field; any other form, or no such day, throws. */
 export function parseSourceDate(text: string): string | null {
   const trimmed = text.trim();
@@ -364,11 +376,7 @@ export function parseSourceDate(text: string): string | null {
   const year = Number.parseInt(match[1] ?? '', 10);
   const month = Number.parseInt(match[2] ?? '', 10);
   const day = Number.parseInt(match[3] ?? '', 10);
-  if (month < 1 || month > 12 || day < 1) {
-    throw new TxRowInvalid();
-  }
-  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  if (day > days) {
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
     throw new TxRowInvalid();
   }
   return `${match[1] ?? ''}-${match[2] ?? ''}-${match[3] ?? ''}`;
@@ -756,7 +764,7 @@ export function parseTxExpenditure(
     return { kind: 'drop', reason: 'expend_info_only' };
   }
   const schedule = (read['schedFormTypeCd'] ?? '').trim();
-  if (!TX_EXPEND_SCHEDULES.includes(schedule)) {
+  if (!EXPEND_SCHEDULE_SET.has(schedule)) {
     return { kind: 'drop', reason: 'expend_schedule_other' };
   }
   const purposeCode = nonEmpty(read['expendCatCd']);
@@ -853,22 +861,42 @@ function latin1Text(): Transform {
 
 type CsvCounts = { csvErrors: number };
 
+type Columns = { readonly at: (column: string) => number; readonly missing: string | null };
+
+function columnsOf(header: readonly string[], required: readonly string[]): Columns {
+  const positions = new Map<string, number>();
+  for (let i = 0; i < header.length; i += 1) {
+    const name = header[i] ?? '';
+    if (!positions.has(name)) {
+      positions.set(name, i);
+    }
+  }
+  return {
+    at: (column) => positions.get(column) ?? -1,
+    missing: required.find((column) => !positions.has(column)) ?? null,
+  };
+}
+
+function recordOptional(record: readonly string[], index: number): string | null {
+  if (index < 0) return null;
+  const raw = record[index];
+  if (raw === undefined) return null;
+  const trimmed = raw.trim();
+  return trimmed === '' ? null : trimmed;
+}
+
 /**
- * The records of one zip entry as objects keyed by its header. `onHeader` sees the header first
- * and returns the column it lacks, or null; a lacking column ends the read with that column.
+ * The records of one zip entry as raw string arrays. `onHeader` sees the header row first and
+ * returns the required column it lacks, or null; a lacking column ends the read with that column.
+ * Reading raw arrays avoids building a full keyed object for every skipped row in the archive.
  */
-async function readEntry(
+async function readEntryRows(
   entry: Readable,
   counts: CsvCounts,
   onHeader: (header: readonly string[]) => string | null,
-  onRecord: (record: Readonly<Record<string, string>>) => void,
+  onRecord: (record: readonly string[]) => void,
 ): Promise<string | null> {
-  const header: { missing: string | null } = { missing: null };
   const parser = parse({
-    columns: (columns: string[]) => {
-      header.missing = onHeader(columns);
-      return columns;
-    },
     bom: true,
     skip_empty_lines: true,
     relax_column_count: true,
@@ -880,16 +908,23 @@ async function readEntry(
   });
   const piping = pipeline(entry, latin1Text(), parser);
   piping.catch(() => undefined);
-  for await (const record of parser as AsyncIterable<Record<string, string>>) {
-    if (header.missing !== null) {
-      break;
+  let headerSeen = false;
+  let missing: string | null = null;
+  for await (const record of parser as AsyncIterable<string[]>) {
+    if (!headerSeen) {
+      headerSeen = true;
+      missing = onHeader(record);
+      if (missing !== null) {
+        break;
+      }
+      continue;
     }
     onRecord(record);
   }
-  if (header.missing === null) {
+  if (missing === null) {
     await piping;
   }
-  return header.missing;
+  return missing;
 }
 
 /**
@@ -946,7 +981,7 @@ export type TxAdapterDeps = {
 };
 
 type TxTecAdapter = StateMoneyAdapter &
-  Required<Pick<StateMoneyAdapter, 'expenditures' | 'expenditureTotals'>> & {
+  Required<Pick<StateMoneyAdapter, 'planWindows' | 'expenditures' | 'expenditureTotals'>> & {
     report(): AdapterReport;
   };
 
@@ -976,6 +1011,29 @@ type SpendingPass = {
   missing: string | null;
 };
 
+/** What a multi-window contributions pass buffered for one window until it is yielded. */
+type CachedContributions = {
+  readonly named: StateContributionRow[];
+  readonly individuals: StateContributionRow[];
+  readonly rowsRead: number;
+  readonly dropped: Record<string, number>;
+  readonly duplicatesRemoved: number;
+  readonly categoryCents: CategoryCents;
+};
+
+/** Per-window accumulator used while streaming one archive pass across a batch of windows. */
+type WindowBatchTarget = {
+  readonly window: StateWindow;
+  readonly key: string;
+  readonly spending: SpendingPass;
+  readonly named: StateContributionRow[];
+  readonly tally: CategoryCentsTally;
+  readonly sums: IndividualSums;
+  readonly dropped: Record<string, number>;
+  rowsRead: number;
+  duplicatesRemoved: number;
+};
+
 function newSpendingPass(): SpendingPass {
   return {
     read: { rows: [], totals: [], rowsServed: false, totalsServed: false },
@@ -993,7 +1051,13 @@ function windowKey(window: StateWindow): string {
   return `${window.rule}|${String(window.cycle)}|${window.from}|${window.to}|${window.chamber ?? ''}|${window.filerIds.join(',')}`;
 }
 
-/** One fresh `tx-tec` adapter: it remembers its header checks and its counts. */
+function addTallySnapshot(tally: CategoryCentsTally, cents: CategoryCents): void {
+  if (cents.rule !== 0) tally.add({ code: null, method: 'rule' }, cents.rule);
+  if (cents.model !== 0) tally.add({ code: null, method: 'model' }, cents.model);
+  if (cents.none !== 0) tally.add(NO_CATEGORY, cents.none);
+}
+
+/** One fresh `tx-tec` adapter: it remembers its header checks, planned windows and counts. */
 export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
   const loadRegister = deps.sources ?? (() => loadSources());
   const classifier = deps.classifier ?? unclassifiedStateClassifier();
@@ -1006,7 +1070,11 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
   let rowsRead = 0;
   let requests = 0;
   let duplicatesRemoved = 0;
-  /** The expenditures and cover totals a contributions pass read with the receipts, by window. */
+  /** The windows planned for this run, read together in one pass of the archive. */
+  let plannedWindows: StateWindow[] = [];
+  /** The contributions a multi-window pass read, served and released one window at a time. */
+  const contribCache = new Map<string, CachedContributions>();
+  /** The expenditures and cover totals a pass read, by window. */
   const spendCache = new Map<string, SpendingRead>();
 
   const sourceEntry = (): Promise<SourceEntry | null> => {
@@ -1035,11 +1103,6 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       }
     }
   };
-
-  const missingOf =
-    (columns: readonly string[]) =>
-    (header: readonly string[]): string | null =>
-      columns.find((column) => !header.includes(column)) ?? null;
 
   /** One stream of the zip through the fetcher; nothing is stored. */
   const stream = async (ctx: RunContext, pass: Pass): Promise<{ entries: number }> => {
@@ -1083,59 +1146,308 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
     await checkRecorded(ctx, TX_COVER_ENTRY, TX_COVER_COLUMNS);
   };
 
+  /** Builds a lookup from filerId to the batch targets that want that filer. */
+  const indexTargets = (
+    targets: readonly WindowBatchTarget[],
+  ): Map<string, WindowBatchTarget[]> => {
+    const byFiler = new Map<string, WindowBatchTarget[]>();
+    for (const target of targets) {
+      const seen = new Set<string>();
+      for (const filerId of target.window.filerIds) {
+        if (seen.has(filerId)) continue;
+        seen.add(filerId);
+        const list = byFiler.get(filerId);
+        if (list === undefined) byFiler.set(filerId, [target]);
+        else list.push(target);
+      }
+    }
+    return byFiler;
+  };
+
   /**
-   * Reads an expenditure entry or the cover sheets into the window's spending; null when the entry
-   * is neither, so the pass decides what to do with it.
+   * Reads an expenditure entry or the cover sheets into every matching window in the batch; null
+   * when the entry is neither, so the pass decides what to do with it.
    */
-  const readSpendingEntry = async (
+  const readSpendingEntryBatch = async (
     name: string,
     open: () => Readable,
-    pass: SpendingPass,
-    window: StateWindow,
-    wanted: ReadonlySet<string>,
-    today: string,
+    targets: readonly WindowBatchTarget[],
+    byFiler: ReadonlyMap<string, readonly WindowBatchTarget[]>,
+    runToday: string,
     counts: CsvCounts,
   ): Promise<'consume' | 'stop' | null> => {
     if (TX_EXPEND_ENTRY.test(name)) {
-      pass.expendEntries += 1;
-      pass.missing = await readEntry(open(), counts, missingOf(TX_EXPEND_COLUMNS), (record) => {
-        const outcome = parseTxExpenditure(record, window, wanted, today);
-        if (outcome.kind === 'skip') {
-          return;
+      for (const target of targets) {
+        target.spending.expendEntries += 1;
+      }
+      let idxFiler = -1;
+      let idxReport = -1;
+      let idxReceived = -1;
+      let idxInfoOnly = -1;
+      let idxSchedule = -1;
+      let idxDate = -1;
+      let idxAmount = -1;
+      let idxCat = -1;
+      let idxDescr = -1;
+      let idxPayeeType = -1;
+      let idxPayeeOrg = -1;
+      let idxPayeeFirst = -1;
+      let idxPayeeLast = -1;
+      let idxPayeeZip = -1;
+      let requiredIdx: number[] = [];
+      const missing = await readEntryRows(
+        open(),
+        counts,
+        (header) => {
+          const cols = columnsOf(header, TX_EXPEND_COLUMNS);
+          idxFiler = cols.at('filerIdent');
+          idxReport = cols.at('reportInfoIdent');
+          idxReceived = cols.at('receivedDt');
+          idxInfoOnly = cols.at('infoOnlyFlag');
+          idxSchedule = cols.at('schedFormTypeCd');
+          idxDate = cols.at('expendDt');
+          idxAmount = cols.at('expendAmount');
+          idxCat = cols.at('expendCatCd');
+          idxDescr = cols.at('expendDescr');
+          idxPayeeType = cols.at('payeePersentTypeCd');
+          idxPayeeOrg = cols.at('payeeNameOrganization');
+          idxPayeeFirst = cols.at('payeeNameFirst');
+          idxPayeeLast = cols.at('payeeNameLast');
+          idxPayeeZip = cols.at('payeeStreetPostalCode');
+          requiredIdx = [
+            idxFiler,
+            idxReport,
+            idxReceived,
+            idxInfoOnly,
+            idxSchedule,
+            idxDate,
+            idxAmount,
+            idxCat,
+            idxDescr,
+            idxPayeeType,
+            idxPayeeOrg,
+            idxPayeeFirst,
+            idxPayeeLast,
+            idxPayeeZip,
+          ];
+          return cols.missing;
+        },
+        (record) => {
+          const filerRaw = record[idxFiler];
+          if (filerRaw === undefined) {
+            for (const target of targets) {
+              target.spending.rows += 1;
+              bump(dropped, 'expend_row_invalid');
+            }
+            return;
+          }
+          const filerId = filerRaw.trim();
+          const filerTargets = byFiler.get(filerId);
+          if (filerTargets === undefined) {
+            return;
+          }
+          for (let i = 0; i < requiredIdx.length; i += 1) {
+            if (record[requiredIdx[i] ?? -1] === undefined) {
+              for (const target of filerTargets) {
+                target.spending.rows += 1;
+                bump(dropped, 'expend_row_invalid');
+              }
+              return;
+            }
+          }
+          const own = readableDate(record[idxDate] ?? '', runToday);
+          const received = own === null ? readableDate(record[idxReceived] ?? '', runToday) : null;
+          const placeDate = own;
+          const checkDate = own ?? received;
+          const matched: WindowBatchTarget[] = [];
+          for (const target of filerTargets) {
+            if (
+              checkDate === null ||
+              (checkDate >= target.window.from && checkDate <= target.window.to)
+            ) {
+              matched.push(target);
+            }
+          }
+          if (matched.length === 0) {
+            return;
+          }
+          if ((record[idxInfoOnly] ?? '').trim() === 'Y') {
+            for (const target of matched) {
+              target.spending.rows += 1;
+              bump(dropped, 'expend_info_only');
+            }
+            return;
+          }
+          const schedule = (record[idxSchedule] ?? '').trim();
+          if (!EXPEND_SCHEDULE_SET.has(schedule)) {
+            for (const target of matched) {
+              target.spending.rows += 1;
+              bump(dropped, 'expend_schedule_other');
+            }
+            return;
+          }
+          const purposeCode = nonEmpty(record[idxCat]);
+          if (schedule === 'F1' && purposeCode?.toUpperCase() === TX_CREDIT_CARD_CATEGORY) {
+            for (const target of matched) {
+              target.spending.rows += 1;
+              bump(dropped, 'expend_credit_card_payment');
+            }
+            return;
+          }
+          const reportId = (record[idxReport] ?? '').trim();
+          const amountCents = centsOf(record[idxAmount] ?? '');
+          const unreadable =
+            placeDate === null || !REPORT_ID.test(reportId) || amountCents === null;
+          const code = nonEmpty(record[idxPayeeType]);
+          const first = nonEmpty(record[idxPayeeFirst]);
+          const last = nonEmpty(record[idxPayeeLast]);
+          const zip = nonEmpty(record[idxPayeeZip]);
+          const personal =
+            first !== null && last !== null ? `${first} ${last}` : (first ?? last ?? '');
+          let payeeName: string | null;
+          let payeeEntityCode: string | null;
+          if (
+            code !== null &&
+            Object.hasOwn(TX_PAYEE_ENTITY_CLASSES, code) &&
+            TX_PAYEE_ENTITY_CLASSES[code] === 'organisation'
+          ) {
+            if (first === null) {
+              payeeName = nonEmpty(record[idxPayeeOrg]);
+              payeeEntityCode = code;
+            } else {
+              payeeName = personal;
+              payeeEntityCode = null;
+            }
+          } else {
+            payeeName = personal === '' ? null : personal;
+            payeeEntityCode = code;
+          }
+          const row: StateExpenditureRow = {
+            filerId,
+            reportId,
+            date: placeDate ?? UNREADABLE_DATE,
+            amountCents: amountCents ?? Number.NaN,
+            purposeCode,
+            purposeText: nonEmpty(record[idxDescr]),
+            payeeName,
+            payeeEntityCode,
+            payeeZip: zip,
+          };
+          for (const target of matched) {
+            target.spending.rows += 1;
+            if (unreadable) {
+              target.spending.unreadableRows += 1;
+            }
+            target.spending.read.rows.push(row);
+          }
+        },
+      );
+      if (missing !== null) {
+        for (const target of targets) {
+          target.spending.missing = missing;
         }
-        pass.rows += 1;
-        if (outcome.kind === 'drop') {
-          bump(dropped, outcome.reason);
-          return;
-        }
-        if (outcome.unreadable) {
-          pass.unreadableRows += 1;
-        }
-        pass.read.rows.push(outcome.row);
-      });
-      return pass.missing === null ? 'consume' : 'stop';
+        return 'stop';
+      }
+      return 'consume';
     }
     if (name === TX_COVER_ENTRY) {
-      pass.coverEntries += 1;
-      pass.missing = await readEntry(open(), counts, missingOf(TX_COVER_COLUMNS), (record) => {
-        const outcome = parseTxCoverTotal(record, window, wanted, today);
-        if (outcome.kind === 'skip') {
-          return;
+      for (const target of targets) {
+        target.spending.coverEntries += 1;
+      }
+      let idxFiler = -1;
+      let idxReport = -1;
+      let idxReceived = -1;
+      let idxInfoOnly = -1;
+      let idxPeriodEnd = -1;
+      let idxTotal = -1;
+      let requiredIdx: number[] = [];
+      const missing = await readEntryRows(
+        open(),
+        counts,
+        (header) => {
+          const cols = columnsOf(header, TX_COVER_COLUMNS);
+          idxFiler = cols.at('filerIdent');
+          idxReport = cols.at('reportInfoIdent');
+          idxReceived = cols.at('receivedDt');
+          idxInfoOnly = cols.at('infoOnlyFlag');
+          idxPeriodEnd = cols.at('periodEndDt');
+          idxTotal = cols.at('totalExpendAmount');
+          requiredIdx = [idxFiler, idxReport, idxReceived, idxInfoOnly, idxPeriodEnd, idxTotal];
+          return cols.missing;
+        },
+        (record) => {
+          const filerRaw = record[idxFiler];
+          if (filerRaw === undefined) {
+            for (let t = 0; t < targets.length; t += 1) {
+              bump(dropped, 'cover_row_invalid');
+            }
+            return;
+          }
+          const filerId = filerRaw.trim();
+          const filerTargets = byFiler.get(filerId);
+          if (filerTargets === undefined) {
+            return;
+          }
+          for (let i = 0; i < requiredIdx.length; i += 1) {
+            if (record[requiredIdx[i] ?? -1] === undefined) {
+              for (let t = 0; t < filerTargets.length; t += 1) {
+                bump(dropped, 'cover_row_invalid');
+              }
+              return;
+            }
+          }
+          const own = readableDate(record[idxPeriodEnd] ?? '', runToday);
+          const received = own === null ? readableDate(record[idxReceived] ?? '', runToday) : null;
+          const placeDate = own;
+          const checkDate = own ?? received;
+          const matched: WindowBatchTarget[] = [];
+          for (const target of filerTargets) {
+            if (
+              checkDate === null ||
+              (checkDate >= target.window.from && checkDate <= target.window.to)
+            ) {
+              matched.push(target);
+            }
+          }
+          if (matched.length === 0) {
+            return;
+          }
+          if ((record[idxInfoOnly] ?? '').trim() === 'Y') {
+            for (let t = 0; t < matched.length; t += 1) {
+              bump(dropped, 'cover_info_only');
+            }
+            return;
+          }
+          const reportId = (record[idxReport] ?? '').trim();
+          const totalText = (record[idxTotal] ?? '').trim();
+          const blank = totalText === '';
+          const totalCents = blank ? null : centsOf(totalText);
+          const unreadable = placeDate === null || !REPORT_ID.test(reportId) || totalCents === null;
+          const total: StateExpenditureTotal = {
+            filerId,
+            reportId,
+            periodTo: placeDate ?? UNREADABLE_DATE,
+            totalCents: totalCents ?? Number.NaN,
+          };
+          for (const target of matched) {
+            if (blank) {
+              target.spending.blankTotals.push(total);
+            } else {
+              if (unreadable) {
+                target.spending.unreadableTotals += 1;
+              }
+              target.spending.read.totals.push(total);
+            }
+          }
+        },
+      );
+      if (missing !== null) {
+        for (const target of targets) {
+          target.spending.missing = missing;
         }
-        if (outcome.kind === 'drop') {
-          bump(dropped, outcome.reason);
-          return;
-        }
-        if (outcome.blank) {
-          pass.blankTotals.push(outcome.total);
-          return;
-        }
-        if (outcome.unreadable) {
-          pass.unreadableTotals += 1;
-        }
-        pass.read.totals.push(outcome.total);
-      });
-      return pass.missing === null ? 'consume' : 'stop';
+        return 'stop';
+      }
+      return 'consume';
     }
     return null;
   };
@@ -1178,26 +1490,58 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
     return pass.read;
   };
 
+  /** Creates a batch of per-window targets, including all uncached planned windows when applicable. */
+  const batchFor = (
+    window: StateWindow,
+    alreadyCached: (key: string) => boolean,
+  ): WindowBatchTarget[] => {
+    const requestedKey = windowKey(window);
+    const inPlan = plannedWindows.some((item) => windowKey(item) === requestedKey);
+    const windows = inPlan
+      ? plannedWindows.filter((item) => !alreadyCached(windowKey(item)))
+      : [window];
+    const batch: WindowBatchTarget[] = [];
+    for (const item of windows) {
+      if (item.rule !== 'two_year_dated') {
+        throw new TxTecError('window_rule_unsupported');
+      }
+      const windowTally = new CategoryCentsTally();
+      batch.push({
+        window: item,
+        key: windowKey(item),
+        spending: newSpendingPass(),
+        named: [],
+        tally: windowTally,
+        sums: new IndividualSums(windowTally),
+        dropped: {},
+        rowsRead: 0,
+        duplicatesRemoved: 0,
+      });
+    }
+    return batch;
+  };
+
   /**
-   * The window's expenditures and cover totals: those its contributions pass read, else one more
-   * pass that reads only the expenditure and cover-sheet entries (counted in `requests`).
+   * The window's expenditures and cover totals: those its contributions pass read, else one pass
+   * that reads only the expenditure and cover-sheet entries (batched across planned windows).
    */
   const spendingOf = async (ctx: RunContext, window: StateWindow): Promise<SpendingRead> => {
     if (window.rule !== 'two_year_dated') {
       throw new TxTecError('window_rule_unsupported');
     }
-    const cached = spendCache.get(windowKey(window));
+    const key = windowKey(window);
+    const cached = spendCache.get(key);
     if (cached !== undefined) {
       return cached;
     }
     await checkSpendingRecorded(ctx);
     const started = performance.now();
-    const wanted: ReadonlySet<string> = new Set(window.filerIds);
-    const pass = newSpendingPass();
+    const targets = batchFor(window, (k) => spendCache.has(k));
+    const byFiler = indexTargets(targets);
     const counts: CsvCounts = { csvErrors: 0 };
     const { entries } = await stream(ctx, {
       onEntry: async (name, open) =>
-        (await readSpendingEntry(name, open, pass, window, wanted, ctx.today, counts)) ?? 'skip',
+        (await readSpendingEntryBatch(name, open, targets, byFiler, ctx.today, counts)) ?? 'skip',
     });
     bump(dropped, 'csv_error', counts.csvErrors);
     ctx.log.info('tx_tec.pass', {
@@ -1205,9 +1549,17 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       entries,
       contribution_entries: 0,
       rows_read: 0,
+      windows: targets.length,
       seconds: Math.round((performance.now() - started) / 1000),
     });
-    return finishSpending(ctx, window, pass);
+    for (const target of targets) {
+      finishSpending(ctx, target.window, target.spending);
+    }
+    const read = spendCache.get(key);
+    if (read === undefined) {
+      throw new TxFetchFailed('spending_missing');
+    }
+    return read;
   };
 
   /** Forgets a window's read once both its expenditures and its totals have been served. */
@@ -1229,16 +1581,27 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
           return 'skip';
         }
         seen.found = true;
-        seen.missing = await readEntry(open(), counts, missingOf(TX_FILER_COLUMNS), (record) => {
-          const slim: Record<string, string> = {};
-          for (const column of TX_FILER_COLUMNS) {
-            const value = field(record, column);
-            if (value !== undefined) {
-              slim[column] = value;
+        let indices: { readonly column: (typeof TX_FILER_COLUMNS)[number]; readonly at: number }[] =
+          [];
+        seen.missing = await readEntryRows(
+          open(),
+          counts,
+          (header) => {
+            const cols = columnsOf(header, TX_FILER_COLUMNS);
+            indices = TX_FILER_COLUMNS.map((column) => ({ column, at: cols.at(column) }));
+            return cols.missing;
+          },
+          (record) => {
+            const slim: Record<string, string> = {};
+            for (const item of indices) {
+              const value = record[item.at];
+              if (value !== undefined) {
+                slim[item.column] = value;
+              }
             }
-          }
-          rows.push(slim);
-        });
+            rows.push(slim);
+          },
+        );
         return 'stop';
       },
     });
@@ -1267,9 +1630,36 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
     return parsed.filers;
   };
 
+  /** Applies one window's cached report deltas into the adapter totals and removes it from cache. */
+  const takeCachedContributions = (key: string): CachedContributions | undefined => {
+    const cached = contribCache.get(key);
+    if (cached === undefined) {
+      return undefined;
+    }
+    contribCache.delete(key);
+    rowsRead += cached.rowsRead;
+    duplicatesRemoved += cached.duplicatesRemoved;
+    for (const [reason, count] of Object.entries(cached.dropped)) {
+      bump(dropped, reason, count);
+    }
+    addTallySnapshot(tally, cached.categoryCents);
+    return cached;
+  };
+
   const adapter: TxTecAdapter = {
     id: 'tx-tec',
     state: 'TX',
+
+    planWindows(windows) {
+      const unique = new Map<string, StateWindow>();
+      for (const item of windows) {
+        const key = windowKey(item);
+        if (!unique.has(key)) {
+          unique.set(key, item);
+        }
+      }
+      plannedWindows = [...unique.values()];
+    },
 
     async *filers(ctx) {
       yield* await readFilers(ctx);
@@ -1279,76 +1669,216 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       if (window.rule !== 'two_year_dated') {
         throw new TxTecError('window_rule_unsupported');
       }
+      const key = windowKey(window);
+      const cached = takeCachedContributions(key);
+      if (cached !== undefined) {
+        yield* cached.named;
+        yield* cached.individuals;
+        return;
+      }
       await checkRecorded(ctx, TX_CONTRIBS_RECORDED, TX_CONTRIB_COLUMNS);
       await checkSpendingRecorded(ctx);
       const recordedColumns =
         (await sourceEntry())?.files?.find((file) => file.name === TX_CONTRIBS_RECORDED)?.columns ??
         null;
       const started = performance.now();
-      const wanted: ReadonlySet<string> = new Set(window.filerIds);
-      const named: StateContributionRow[] = [];
-      const sums = new IndividualSums(tally);
-      const reader: { current: TxReader } = {
-        current: { classifier, readable: NOTHING_READABLE },
-      };
+      const targets = batchFor(window, (k) => contribCache.has(k));
+      const byFiler = indexTargets(targets);
+      let minFrom = targets[0]?.window.from ?? window.from;
+      let maxTo = targets[0]?.window.to ?? window.to;
+      for (const target of targets) {
+        if (target.window.from < minFrom) minFrom = target.window.from;
+        if (target.window.to > maxTo) maxTo = target.window.to;
+      }
       const counts: CsvCounts = { csvErrors: 0 };
-      const pass: { consumed: number; rows: number; missing: string | null } = {
+      const pass: { consumed: number; missing: string | null } = {
         consumed: 0,
-        rows: 0,
         missing: null,
       };
-      const spending = newSpendingPass();
       const { entries } = await stream(ctx, {
         onEntry: async (name, open) => {
           if (!TX_CONTRIBS_ENTRY.test(name)) {
             return (
-              (await readSpendingEntry(name, open, spending, window, wanted, ctx.today, counts)) ??
+              (await readSpendingEntryBatch(name, open, targets, byFiler, ctx.today, counts)) ??
               'skip'
             );
           }
           pass.consumed += 1;
-          pass.missing = await readEntry(
+          let idxFiler = -1;
+          let idxReport = -1;
+          let idxDate = -1;
+          let idxAmount = -1;
+          let idxInfoOnly = -1;
+          let idxType = -1;
+          let idxOrg = -1;
+          let idxFirst = -1;
+          let idxLast = -1;
+          let idxZip = -1;
+          let idxEmployer = -1;
+          let idxOccupation = -1;
+          let requiredIdx: number[] = [];
+          let readable: TxReadable = NOTHING_READABLE;
+          pass.missing = await readEntryRows(
             open(),
             counts,
             (header) => {
-              reader.current = { classifier, readable: txReadable(header, recordedColumns) };
-              return missingOf(TX_CONTRIB_COLUMNS)(header);
+              const cols = columnsOf(header, TX_CONTRIB_COLUMNS);
+              readable = txReadable(header, recordedColumns);
+              idxFiler = cols.at('filerIdent');
+              idxReport = cols.at('reportInfoIdent');
+              idxDate = cols.at('contributionDt');
+              idxAmount = cols.at('contributionAmount');
+              idxInfoOnly = cols.at('infoOnlyFlag');
+              idxType = cols.at('contributorPersentTypeCd');
+              idxOrg = cols.at('contributorNameOrganization');
+              idxFirst = cols.at(TX_COUNT_COLUMNS.first);
+              idxLast = cols.at(TX_COUNT_COLUMNS.last);
+              idxZip = cols.at(TX_COUNT_COLUMNS.zip);
+              idxEmployer = cols.at(TX_TEXT_COLUMNS.employer);
+              idxOccupation = cols.at(TX_TEXT_COLUMNS.occupation);
+              requiredIdx = [idxFiler, idxReport, idxDate, idxAmount, idxInfoOnly, idxType, idxOrg];
+              return cols.missing;
             },
             (record) => {
-              const outcome = parseTxContribution(record, window, wanted, reader.current);
-              if (outcome.kind === 'skip') {
+              const filerRaw = record[idxFiler];
+              if (filerRaw === undefined) {
+                for (const target of targets) {
+                  target.rowsRead += 1;
+                  bump(target.dropped, 'row_invalid');
+                }
                 return;
               }
-              pass.rows += 1;
-              switch (outcome.kind) {
-                case 'drop':
-                  bump(dropped, outcome.reason);
-                  if (outcome.reason === 'info_only') {
-                    duplicatesRemoved += 1;
+              const filerId = filerRaw.trim();
+              const filerTargets = byFiler.get(filerId);
+              if (filerTargets === undefined) {
+                return;
+              }
+              for (let i = 0; i < requiredIdx.length; i += 1) {
+                if (record[requiredIdx[i] ?? -1] === undefined) {
+                  for (const target of filerTargets) {
+                    target.rowsRead += 1;
+                    bump(target.dropped, 'row_invalid');
                   }
                   return;
-                case 'named':
-                  if (
-                    outcome.row.organisationName === null &&
-                    CLASSES[outcome.row.contributorClass] === 'organisation'
-                  ) {
-                    bump(dropped, 'entity_unnamed');
+                }
+              }
+              let date: string | null;
+              try {
+                date = parseSourceDate(record[idxDate] ?? '');
+              } catch (error) {
+                if (error instanceof TxRowInvalid) {
+                  for (const target of filerTargets) {
+                    target.rowsRead += 1;
+                    bump(target.dropped, 'row_invalid');
                   }
-                  named.push(outcome.row);
                   return;
-                case 'individual':
-                  sums.add({
-                    filerId: outcome.filerId,
-                    contributorClass: outcome.contributorClass,
-                    reportId: outcome.reportId,
-                    date: outcome.date,
-                    amountCents: outcome.amountCents,
-                    category: outcome.category,
+                }
+                throw error;
+              }
+              if (date === null) {
+                for (const target of filerTargets) {
+                  target.rowsRead += 1;
+                  bump(target.dropped, 'row_invalid');
+                }
+                return;
+              }
+              if (date < minFrom || date > maxTo) {
+                return;
+              }
+              let firstMatch: WindowBatchTarget | null = null;
+              let extraMatches: WindowBatchTarget[] | null = null;
+              for (const target of filerTargets) {
+                if (date >= target.window.from && date <= target.window.to) {
+                  if (firstMatch === null) {
+                    firstMatch = target;
+                  } else {
+                    extraMatches ??= [firstMatch];
+                    extraMatches.push(target);
+                  }
+                }
+              }
+              if (firstMatch === null) {
+                return;
+              }
+              const matched = extraMatches ?? [firstMatch];
+              if ((record[idxInfoOnly] ?? '').trim() === 'Y') {
+                for (const target of matched) {
+                  target.rowsRead += 1;
+                  target.duplicatesRemoved += 1;
+                  bump(target.dropped, 'info_only');
+                }
+                return;
+              }
+              const reportId = (record[idxReport] ?? '').trim();
+              const amountCents = centsOf(record[idxAmount] ?? '');
+              if (!REPORT_ID.test(reportId) || amountCents === null) {
+                for (const target of matched) {
+                  target.rowsRead += 1;
+                  bump(target.dropped, 'row_invalid');
+                }
+                return;
+              }
+              const contributorClass = (record[idxType] ?? '').trim();
+              const category = Object.hasOwn(CLASSES, contributorClass)
+                ? CLASSES[contributorClass]
+                : undefined;
+              if (category === 'individual') {
+                let contributor: ContributorHash | null = null;
+                if (readable.count) {
+                  const first = recordOptional(record, idxFirst);
+                  const last = recordOptional(record, idxLast);
+                  const fullName =
+                    first !== null && last !== null ? `${first} ${last}` : (first ?? last ?? '');
+                  contributor =
+                    fullName === ''
+                      ? null
+                      : classifier.hash(fullName, recordOptional(record, idxZip));
+                }
+                const employer = readable.employer ? recordOptional(record, idxEmployer) : null;
+                const occupation = readable.occupation
+                  ? recordOptional(record, idxOccupation)
+                  : null;
+                for (const target of matched) {
+                  const result = classifier.classify(
+                    { kind: 'individual', employer, occupation },
+                    contributor,
+                    amountCents,
+                  );
+                  target.rowsRead += 1;
+                  target.sums.add({
+                    filerId,
+                    contributorClass,
+                    reportId,
+                    date,
+                    amountCents,
+                    category: result,
                     classified: true,
-                    contributor: outcome.contributor,
-                    counted: outcome.counted,
+                    contributor,
+                    counted: readable.count,
                   });
-                  return;
+                }
+                return;
+              }
+              let organisationName: string | null = null;
+              if (category === 'organisation') {
+                const orgName = (record[idxOrg] ?? '').trim();
+                organisationName = orgName === '' ? null : orgName;
+              }
+              for (const target of matched) {
+                target.rowsRead += 1;
+                if (organisationName === null && category === 'organisation') {
+                  bump(target.dropped, 'entity_unnamed');
+                }
+                target.named.push({
+                  filerId,
+                  reportId,
+                  date,
+                  amountCents,
+                  contributorClass,
+                  organisationName,
+                  industryKey: organisationProposal(classifier, organisationName, amountCents),
+                  contributorsCapped: null,
+                });
               }
             },
           );
@@ -1358,14 +1888,26 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       if (pass.missing !== null) {
         throw new TxFieldsChanged(TX_DATASET_ID, pass.missing);
       }
-      finishSpending(ctx, window, spending);
-      rowsRead += pass.rows;
+      let totalPassRows = 0;
+      for (const target of targets) {
+        finishSpending(ctx, target.window, target.spending);
+        totalPassRows += target.rowsRead;
+        contribCache.set(target.key, {
+          named: target.named,
+          individuals: target.sums.rows(),
+          rowsRead: target.rowsRead,
+          dropped: target.dropped,
+          duplicatesRemoved: target.duplicatesRemoved,
+          categoryCents: target.tally.snapshot(),
+        });
+      }
       bump(dropped, 'csv_error', counts.csvErrors);
       ctx.log.info('tx_tec.pass', {
         dataset: TX_DATASET_ID,
         entries,
         contribution_entries: pass.consumed,
-        rows_read: pass.rows,
+        rows_read: totalPassRows,
+        windows: targets.length,
         seconds: Math.round((performance.now() - started) / 1000),
       });
       const listed = ((await sourceEntry())?.notes ?? '').match(/contribs_\d+\.csv/gu) ?? [];
@@ -1377,8 +1919,11 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
           streamed: pass.consumed,
         });
       }
-      yield* named;
-      yield* sums.rows();
+      const served = takeCachedContributions(key);
+      if (served !== undefined) {
+        yield* served.named;
+        yield* served.individuals;
+      }
     },
 
     async *expenditures(ctx, window) {

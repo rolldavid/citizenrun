@@ -73,7 +73,8 @@ import {
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
-import type { ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
+import { CopyObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
+import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
@@ -130,6 +131,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N27: 'N27 old model files',
   N28: 'N28 clears removed messages after 14 days',
   N29: 'N29 preview images after 30 days',
+  N30: 'N30 the nightly run deletes trash folders more than seven days old',
   N31: 'N31 record reports a year after the decision',
   N32: 'N32 record holds a year after their release',
   N33: 'N33 record overrides a year after their retirement',
@@ -784,6 +786,18 @@ async function exists(
 ): Promise<boolean> {
   const rows = await getTestDb().select({ id: table.id }).from(table).where(eq(table.id, id));
   return rows.length === 1;
+}
+
+// The `media.deleted` lines captured so far (OPS-media-trash).
+function mediaDeleted(): Record<string, unknown>[] {
+  return captureLogs()
+    .lines.filter((line) => line.parsed.event === 'media.deleted')
+    .map((line) => line.parsed);
+}
+
+// Where a media object deleted for moderation or cleanup at `now` is kept.
+function trashed(key: string, now: Date): string {
+  return `trash/${isoDay(now)}/${key}`;
 }
 
 describe('J-cleanup.retention', () => {
@@ -2680,6 +2694,9 @@ describe('J-cleanup.retention', () => {
       retiredAt: now,
     });
 
+    // A media trash folder dated eight days ago (N30).
+    await putObject(`trash/${isoDay(shift(now, -8 * DAY_MS))}/og/office/${newId()}/x.png`);
+
     // A preview image the store lists as 31 days old, and one just written.
     const oldPreview = `og/office/${newId()}/share-light-en.png`;
     await putObject(oldPreview);
@@ -2781,7 +2798,337 @@ describe('J-cleanup.retention', () => {
       'N35',
       'N36',
       'N37',
+      'N30',
     ]);
+  });
+
+  it('unconsumed uploads move to the trash', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const stale = await insertUpload(getTestDb(), { createdAt: shift(now, -25 * HOUR_MS) });
+    const fresh = await insertUpload(getTestDb(), { createdAt: shift(now, -23 * HOUR_MS) });
+    for (const upload of [stale, fresh]) {
+      await putObject(upload.key);
+    }
+    captureLogs().clear();
+
+    await runScope('hourly', clock);
+
+    expect(stale.key.startsWith('incoming/')).toBe(true);
+    expect(await objectExists(stale.key)).toBe(false);
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(stale.key, now)]);
+    expect((await uploadDeletedAt(stale.id))?.getTime()).toBe(now.getTime());
+    expect(await objectExists(fresh.key)).toBe(true);
+    expect(await uploadDeletedAt(fresh.id)).toBeNull();
+    expect(mediaDeleted()).toEqual([
+      expect.objectContaining({ reason: 'cleanup', requested: 1, deleted: 1, trashed: 1 }),
+    ]);
+  });
+
+  it('expired export files are deleted at once', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const stale = await insertDataExport(getTestDb(), {
+      status: 'ready',
+      readyAt: shift(now, -25 * HOUR_MS),
+    });
+    const fresh = await insertDataExport(getTestDb(), {
+      status: 'ready',
+      readyAt: shift(now, -23 * HOUR_MS),
+    });
+    for (const row of [stale, fresh]) {
+      await putObject(row.objectKey ?? '');
+    }
+    captureLogs().clear();
+
+    await runScope('hourly', clock);
+
+    expect(await objectExists(stale.objectKey ?? '')).toBe(false);
+    expect(await objectExists(fresh.objectKey ?? '')).toBe(true);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    const rows = await getTestDb()
+      .select({ id: dataExports.id, status: dataExports.status })
+      .from(dataExports);
+    expect(new Map(rows.map((row) => [row.id, row.status]))).toEqual(
+      new Map([
+        [stale.id, 'expired'],
+        [fresh.id, 'ready'],
+      ]),
+    );
+    expect(mediaDeleted()).toEqual([
+      expect.objectContaining({ reason: 'restricted', requested: 1, deleted: 1, trashed: 0 }),
+    ]);
+  });
+
+  it('blocked message photos are deleted at once', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertPhotoMessage(shift(now, -25 * HOUR_MS), 'blocked');
+    const held = await insertPhotoMessage(shift(now, -25 * HOUR_MS), 'blocked');
+    await insertLegalHold(getTestDb(), { targetType: 'message', targetId: held.id });
+    captureLogs().clear();
+
+    await runScope('hourly', clock);
+
+    expect(await objectExists(gone.mediaKey)).toBe(false);
+    expect(await objectExists(gone.uploadKey)).toBe(false);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    const stored = await storedMessages();
+    expect(stored.get(gone.id)?.mediaKey).toBeNull();
+    expect(stored.get(held.id)?.mediaKey).toBe(held.mediaKey);
+    expect(await objectExists(held.mediaKey)).toBe(true);
+    expect(await objectExists(held.uploadKey)).toBe(true);
+    expect(mediaDeleted()).toEqual([
+      expect.objectContaining({ reason: 'restricted', requested: 2, deleted: 2, trashed: 0 }),
+    ]);
+  });
+
+  it('stale tile prefixes move to the trash', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const current = await insertTileVersion(getTestDb(), { status: 'current' });
+    const retired = await insertTileVersion(getTestDb(), {
+      status: 'retired',
+      retiredAt: shift(now, -HOUR_MS),
+    });
+    const oldWarming = await insertTileVersion(getTestDb(), {
+      status: 'warming',
+      createdAt: shift(now, -3 * HOUR_MS),
+    });
+    const recentWarming = await insertTileVersion(getTestDb(), {
+      status: 'warming',
+      createdAt: shift(now, -10 * MINUTE_MS),
+    });
+    const tiles = new Map<string, string>();
+    for (const version of [
+      current.version,
+      retired.version,
+      oldWarming.version,
+      recentWarming.version,
+      'abcdef123456',
+    ]) {
+      tiles.set(version, await putTile(version));
+    }
+    captureLogs().clear();
+
+    await runScope('nightly', clock);
+
+    expect(await listTestKeys('media', 'trash/')).toEqual(
+      [retired.version, oldWarming.version, 'abcdef123456']
+        .map((version) => trashed(tiles.get(version) ?? '', now))
+        .sort(),
+    );
+    expect(await tilePrefixesLeft()).toEqual(
+      [`tiles/${current.version}/`, `tiles/${recentWarming.version}/`].sort(),
+    );
+    for (const version of [current.version, recentWarming.version]) {
+      expect(await listTestKeys('media', `trash/${isoDay(now)}/tiles/${version}/`)).toEqual([]);
+    }
+    const lines = mediaDeleted();
+    expect(lines).toHaveLength(3);
+    for (const line of lines) {
+      expect(line).toMatchObject({ reason: 'cleanup', requested: 1, deleted: 1, trashed: 1 });
+    }
+  });
+
+  it('media of posts removed 30 days ago move to the trash', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertRemovedPostWithMedia(shift(now, -31 * DAY_MS));
+    const kept = await insertRemovedPostWithMedia(shift(now, -29 * DAY_MS));
+    captureLogs().clear();
+
+    await runScope('nightly', clock);
+
+    expect(await listTestKeys('media', `posts/${gone.postId}/`)).toEqual([]);
+    expect(await objectExists(gone.originalKey)).toBe(false);
+    expect(await listTestKeys('media', 'trash/')).toEqual(
+      [...gone.keys, gone.originalKey].map((key) => trashed(key, now)).sort(),
+    );
+    expect((await uploadDeletedAt(gone.uploadId))?.getTime()).toBe(now.getTime());
+    expect(await listTestKeys('media', `posts/${kept.postId}/`)).toEqual(kept.keys);
+    expect(await objectExists(kept.originalKey)).toBe(true);
+    expect(await uploadDeletedAt(kept.uploadId)).toBeNull();
+    const objects = gone.keys.length + 1;
+    expect(mediaDeleted()).toEqual([
+      expect.objectContaining({
+        reason: 'moderation',
+        requested: objects,
+        deleted: objects,
+        trashed: objects,
+      }),
+    ]);
+  });
+
+  it('purged removed messages move their photos to the trash', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const removedAt = shift(now, -15 * DAY_MS);
+    const purged = await insertConversation(getTestDb());
+    const photo = await insertMessage(getTestDb(), {
+      conversationId: purged.id,
+      senderId: purged.userA,
+      photo: true,
+      withObjects: true,
+      deletedAt: removedAt,
+    });
+    const reported = await insertConversation(getTestDb());
+    const kept = await insertMessage(getTestDb(), {
+      conversationId: reported.id,
+      senderId: reported.userA,
+      photo: true,
+      withObjects: true,
+      deletedAt: removedAt,
+    });
+    const other = await insertMessage(getTestDb(), {
+      conversationId: reported.id,
+      senderId: reported.userA,
+    });
+    await insertReport(getTestDb(), {
+      reporterId: reported.userB,
+      targetType: 'message',
+      targetId: other.id,
+    });
+    const photoKeys = await listTestKeys('media', (photo.mediaKey ?? '').replace(/[^/]+$/, ''));
+    const keptKeys = await listTestKeys('media', (kept.mediaKey ?? '').replace(/[^/]+$/, ''));
+    expect(photoKeys.length).toBeGreaterThan(0);
+    captureLogs().clear();
+
+    await runScope('nightly', clock);
+
+    const stored = await storedMessages();
+    expect(stored.get(photo.id)).toEqual({ body: null, mediaKey: null, hasMedia: false });
+    for (const key of photoKeys) {
+      expect(await objectExists(key)).toBe(false);
+    }
+    expect(await listTestKeys('media', 'trash/')).toEqual(
+      photoKeys.map((key) => trashed(key, now)).sort(),
+    );
+    expect(stored.get(kept.id)?.mediaKey).toBe(kept.mediaKey);
+    for (const key of keptKeys) {
+      expect(await objectExists(key)).toBe(true);
+    }
+    expect(mediaDeleted()).toEqual([
+      expect.objectContaining({
+        reason: 'moderation',
+        deleted: photoKeys.length,
+        trashed: photoKeys.length,
+      }),
+    ]);
+  });
+
+  it('old preview images move to the trash', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const oldPreview = `og/office/${newId()}/share-light-en.png`;
+    const newPreview = `og/office/${newId()}/share-dark-en.png`;
+    await putObject(oldPreview);
+    await putObject(newPreview);
+    const stopAging = await watchMedia('fixture-trashed-preview', (_input, output) => {
+      if ('Contents' in output) {
+        for (const item of output.Contents ?? []) {
+          if (item.Key === oldPreview && item.LastModified !== undefined) {
+            item.LastModified = shift(item.LastModified, -31 * DAY_MS);
+          }
+        }
+      }
+    });
+    onTestFinished(stopAging);
+    captureLogs().clear();
+
+    await runScope('nightly', clock);
+
+    expect(await objectExists(oldPreview)).toBe(false);
+    expect(await objectExists(newPreview)).toBe(true);
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(oldPreview, now)]);
+    expect(mediaDeleted()).toEqual([
+      expect.objectContaining({ reason: 'cleanup', requested: 1, deleted: 1, trashed: 1 }),
+    ]);
+  });
+
+  it(RULE_CASES.N30, async () => {
+    const clock = new FakeClock('2027-03-10T02:00:00Z');
+    const expired = [
+      `trash/2027-03-02/posts/${newId()}/a.jpg`,
+      `trash/2027-03-02/og/${newId()}.png`,
+    ];
+    const kept = [
+      `trash/2027-03-03/posts/${newId()}/a.jpg`,
+      `trash/2027-03-10/og/${newId()}.png`,
+      'trash/notadate/x',
+    ];
+    for (const key of [...expired, ...kept]) {
+      await putObject(key);
+    }
+    captureLogs().clear();
+
+    await runScope('nightly', clock);
+
+    expect(await listTestKeys('media', 'trash/')).toEqual([...kept].sort());
+    expect(ruleRows()['N30']).toBe(2);
+    const purged = captureLogs()
+      .lines.filter((line) => line.parsed.event === 'media.trash_purged')
+      .map((line) => line.parsed);
+    expect(purged).toEqual([expect.objectContaining({ objects: 2, skipped: 1 })]);
+    // The local store may still list a folder an earlier test emptied; it holds nothing.
+    expect(purged[0]?.['folders']).toBeGreaterThanOrEqual(1);
+    expect(mediaDeleted()).toEqual([]);
+  });
+
+  it('the nightly trash purge copies nothing back into the trash', async () => {
+    const clock = new FakeClock('2027-03-10T02:00:00Z');
+    await putObject(`trash/2027-03-02/posts/${newId()}/a.jpg`);
+    await putObject(`trash/2027-03-09/og/${newId()}.png`);
+    const copies: ServiceInputTypes[] = [];
+    const stop = await watchMedia('fixture-trash-copies', (input) => {
+      if ('CopySource' in input) {
+        copies.push(input);
+      }
+    });
+    try {
+      await runScope('nightly', clock);
+    } finally {
+      stop();
+    }
+
+    expect(copies).toEqual([]);
+    expect(await listTestKeys('media', 'trash/2027-03-10/trash/')).toEqual([]);
+    expect(await listTestKeys('media', 'trash/2027-03-02/')).toEqual([]);
+    expect(await listTestKeys('media', 'trash/2027-03-09/')).toHaveLength(1);
+  });
+
+  it("a failed copy leaves the rule's rows for the retry", async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const stale = await insertUpload(getTestDb(), { createdAt: shift(now, -25 * HOUR_MS) });
+    await putObject(stale.key);
+    const media = await getTestBucket('media');
+    const send = media.client.send.bind(media.client) as (...args: unknown[]) => Promise<unknown>;
+    // The store's copy fails; every other call reaches it.
+    const client = {
+      send: (command: unknown, ...rest: unknown[]): Promise<unknown> =>
+        command instanceof CopyObjectCommand
+          ? Promise.reject(
+              new S3ServiceException({
+                name: 'InternalError',
+                $fault: 'server',
+                $metadata: { httpStatusCode: 500 },
+                message: 'fixture failure',
+              }),
+            )
+          : send(command, ...rest),
+    } as unknown as S3Client;
+
+    const result = await runJob(
+      cleanupRetention,
+      { scope: 'hourly' },
+      { clock, media: { client, bucket: media.bucket } },
+    );
+
+    expect(result.outcome).toBe('failed');
+    expect(await uploadDeletedAt(stale.id)).toBeNull();
+    expect(await objectExists(stale.key)).toBe(true);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
   });
 
   it('every table with a retention rule has a case', async () => {

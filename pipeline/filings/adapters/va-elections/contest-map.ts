@@ -61,12 +61,23 @@ function numberedSeat(officeTypeId: string, layer: 'cd' | 'sldu' | 'sldl', width
   };
 }
 
-/** The county or independent city a row's locality names (normalised name equality). */
-function localityUnits(parse: ParseContext, row: AllowedFilingRow): ContestJurisdiction[] {
-  if (row.jurisdiction_text === null) {
+/** The county or independent city a row's locality names (normalised name equality), or when `fromDistrict` is true and jurisdiction_text is absent, a whole county or independent city named in district_text. */
+function localityUnits(
+  parse: ParseContext,
+  row: AllowedFilingRow,
+  fromDistrict = false,
+): ContestJurisdiction[] {
+  const raw =
+    row.jurisdiction_text ??
+    (fromDistrict &&
+    row.district_text !== null &&
+    /\b(?:county|city)$/iu.test(row.district_text.trim())
+      ? row.district_text
+      : null);
+  if (raw === null) {
     return [];
   }
-  const locality = normaliseOfficeText(row.jurisdiction_text);
+  const locality = normaliseOfficeText(raw);
   return parse.jurisdictions.filter(
     (unit) =>
       (unit.kind === 'county' || unit.kind === 'city') &&
@@ -169,10 +180,15 @@ function placeUnits(
 
 /** The school division of the row's locality: the school district named `<locality> public schools`, else the one school district whose parent is the locality. */
 function schoolUnits(parse: ParseContext, row: AllowedFilingRow): ContestJurisdiction[] {
-  if (row.jurisdiction_text === null) {
+  const raw =
+    row.jurisdiction_text ??
+    (row.district_text !== null && /\b(?:county|city)$/iu.test(row.district_text.trim())
+      ? row.district_text
+      : null);
+  if (raw === null) {
     return [];
   }
-  const locality = normaliseOfficeText(row.jurisdiction_text);
+  const locality = normaliseOfficeText(raw);
   const names = new Set([`${locality} public schools`, `${locality} schools`]);
   const byName = parse.jurisdictions.filter(
     (unit) => unit.kind === 'school_district' && names.has(normaliseOfficeText(unit.name)),
@@ -181,7 +197,7 @@ function schoolUnits(parse: ParseContext, row: AllowedFilingRow): ContestJurisdi
     return byName;
   }
   // `Alleghany Highlands Public Schools` is the division of Alleghany County without its name.
-  const parents = new Set(localityUnits(parse, row).map((unit) => unit.key));
+  const parents = new Set(localityUnits(parse, row, true).map((unit) => unit.key));
   const children = parse.jurisdictions.filter(
     (unit) =>
       unit.kind === 'school_district' && unit.parentKey !== null && parents.has(unit.parentKey),
@@ -261,7 +277,7 @@ export const VA_CONTEST_RULES: readonly ContestRule[] = [
         bySeat(
           officesIn(
             parse,
-            localityUnits(parse, row).filter((unit) => unit.kind === 'county'),
+            localityUnits(parse, row, true).filter((unit) => unit.kind === 'county'),
             (office) => office.officeTypeId === 'county-commission',
           ),
           row,
@@ -295,7 +311,7 @@ export const VA_CONTEST_RULES: readonly ContestRule[] = [
         bySeat(
           officesIn(
             parse,
-            localityUnits(parse, row).filter((unit) => unit.kind === 'city'),
+            localityUnits(parse, row, true).filter((unit) => unit.kind === 'city'),
             (office) => office.officeTypeId === 'city-council',
           ),
           row,

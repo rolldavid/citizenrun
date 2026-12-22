@@ -250,10 +250,13 @@ describe('Tennessee counties fragment', () => {
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([TN_COUNTY_PARTISAN]);
     expect(whole.template.county_pay).toBe('local');
     expect(tnCountiesPart.countyPay).toBeUndefined();
-    // The constitutional officers' pay is each county's (8-24-102 sets only a minimum).
+    // County officers' and commissioners' pay is set locally by each county.
     const officers = offices.filter((o) => o.pay !== null);
     expect(officers.map((o) => o.key)).toEqual([
       'county-mayor',
+      'shelby-county-commission',
+      'hamilton-county-commission',
+      'county-commission-placeholder',
       'sheriff',
       'trustee',
       'register-of-deeds',

@@ -432,9 +432,25 @@ describe('Indiana statute pass, municipal', () => {
       ['rent-tenant-rules', 3, null, null],
       ['zoning-land-use', 3, null, null],
     ]);
-    expect(entry('city-clerk').powers).toEqual([]);
+    // The city clerk or clerk-treasurer carries SBOA-sourced deputy salary and fiscal reporting
+    // powers under IC 36-4-7-3 and IC 36-4-10-4.5 in place of the city-officer default.
+    expect(entry('city-clerk').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['public-employee-bargaining', 1],
+      ['public-fund-investment', 1],
+    ]);
     expect(powerRows(FORT_WAYNE, 'Fort Wayne city Clerk or Clerk-Treasurer')).toEqual([
-      ['public-fund-investment', 2, null, null],
+      [
+        'public-employee-bargaining',
+        1,
+        SBOA_SALARY,
+        'Notwithstanding subsection (b), the city clerk may, with the approval of the legislative body, fix the salaries of deputies and employees appointed under IC 36-4-11-4.',
+      ],
+      [
+        'public-fund-investment',
+        1,
+        'https://www.in.gov/sboa/political-subdivisions/cities/',
+        'Per Statute, the Fiscal Officer (Controller/Clerk-Treasurer) is responsible for submitting the AFR not later than sixty days after the close of the fiscal year.',
+      ],
     ]);
     // The township trustee receives and pays out township funds and administers township
     // assistance under IC 36-6-4-3 and IC 12-20.

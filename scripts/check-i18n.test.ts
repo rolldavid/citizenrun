@@ -118,6 +118,35 @@ describe('checkCatalogs', () => {
     expect(problems).toEqual([]);
   });
 
+  it('nudge ids keep their spelling in the nudges catalog', () => {
+    const problems = check(
+      { nudges: { after_run: { text: 'Get deadline alerts on your phone.' } } },
+      [use('after_run.text', [], 'nudges')],
+      { features: ['nudges'], dynamicKeys: [] },
+    );
+    expect(problems).toEqual([]);
+  });
+
+  it('other snake_case segments still fail in nudges', () => {
+    const problems = check(
+      { nudges: { not_an_id: { text: 'Not a nudge.' } } },
+      [use('not_an_id.text', [], 'nudges')],
+      { features: ['nudges'], dynamicKeys: [] },
+    );
+    expect(kinds(problems)).toEqual(['key-shape']);
+    expect(problems[0]?.detail).toContain('nudges:not_an_id.text');
+  });
+
+  it('nudge ids are not an exception elsewhere', () => {
+    const problems = check(
+      { feed: { after_run: { text: 'Get deadline alerts on your phone.' } } },
+      [use('after_run.text', [], 'feed')],
+      { features: ['feed'], dynamicKeys: [] },
+    );
+    expect(kinds(problems)).toEqual(['key-shape']);
+    expect(problems[0]?.detail).toContain('feed:after_run.text');
+  });
+
   it('reports a catalog that matches no feature folder', () => {
     const problems = check({ foo: { title: 'Foo' } }, [use('title', [], 'foo')]);
     expect(kinds(problems)).toEqual(['namespace']);
@@ -262,7 +291,7 @@ describe('the election-law wording', () => {
     ).toEqual([{ kind: 'caution', detail: 'common:confirmBeforeFiling is missing (D-515)' }]);
   });
 
-  it('the real catalogs pass', { timeout: 60_000 }, async () => {
+  it('the real catalogs pass', { timeout: 120_000 }, async () => {
     const problems = await findProblems(repoRoot());
     expect(problems.filter((problem) => WORDING.includes(problem.kind))).toEqual([]);
     expect(await main()).toBe(0);

@@ -188,6 +188,24 @@ function titleParts(title: string): { office: string; qualifier: string | null }
   return { office: title.slice(0, at).trim(), qualifier: title.slice(at + 4).trim() || null };
 }
 
+/** Trailing closed-primary party marker on a workbook qualifier (`Democratic Party`, `District 1 - Republican Party`). */
+const CLOSED_PRIMARY_PARTY =
+  /(?:^|\s*-\s*)(?<party>Democratic|Republican|Libertarian|Green|Independent) Party$/iu;
+
+const PARTY_CODE_OF: Readonly<Record<string, string>> = {
+  democratic: 'DEM',
+  republican: 'REP',
+  libertarian: 'LIB',
+  green: 'GRN',
+  independent: 'IND',
+};
+
+function closedPrimaryParty(qualifier: string | null): string | null {
+  if (qualifier === null) return null;
+  const party = CLOSED_PRIMARY_PARTY.exec(qualifier.trim())?.groups?.['party'];
+  return party === undefined ? null : (PARTY_CODE_OF[party.toLowerCase()] ?? null);
+}
+
 /** The municipality a qualifier ends with: `Town of Arcadia`, `District 1, Town of Arcadia`. */
 const MUNICIPALITY = /(?:^|, )(?<place>(?:city|town|village) of .+)$/iu;
 
@@ -229,9 +247,10 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
     const { office, qualifier } = titleParts(titleText);
     const parish =
       sheet.name === MULTI_PARISH_SHEET ? (places.length === 1 ? places[0] : null) : sheet.name;
+    const contestParty = closedPrimaryParty(qualifier);
     const contest = new ContestAccumulator(office, {
       districtText: qualifier,
-      partyText: null,
+      partyText: contestParty,
       electionLabel: null,
     });
     for (let c = 1; c < choices.length; c += 1) {
@@ -247,8 +266,12 @@ function sheetTallies(sheet: Sheet, date: string): ContestTally[] {
         magnitude: null,
       });
     }
+    const cleanQualifier =
+      qualifier === null ? null : qualifier.replace(CLOSED_PRIMARY_PARTY, '').trim() || null;
     const municipality =
-      qualifier === null ? null : (MUNICIPALITY.exec(qualifier)?.groups?.['place'] ?? null);
+      cleanQualifier === null
+        ? null
+        : (MUNICIPALITY.exec(cleanQualifier)?.groups?.['place'] ?? null);
     tallies.push(contest.tally(SOURCE_ID, municipality ?? parish ?? null));
   }
   return tallies;
@@ -287,7 +310,8 @@ export const laResults: StateResultsSource = {
   id: SOURCE_ID,
   state: 'LA',
   status: 'export',
-  parserVersion: 3,
+  // 4: extract closed-primary party from workbook qualifiers so DEM/REP contests do not collide.
+  parserVersion: 4,
 
   listDates(): Promise<readonly string[] | null> {
     // The workbook host lists nothing; the dates come from the state's elections.

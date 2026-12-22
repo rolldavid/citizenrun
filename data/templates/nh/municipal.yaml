@@ -64,7 +64,8 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
             quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
             citation: 'RSA 273-A:1, II'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -134,7 +135,8 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
             quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
             citation: 'RSA 47:11-a, I'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -204,7 +206,8 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/III/47/47-mrg.htm'
             quote: 'The governing body of any city may, subject to the provisions of paragraphs II and III, raise and appropriate such sums of money as public convenience or necessity may require, to aid or to contribute to a mass transportation system.'
             citation: 'RSA 47:11-a, I'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -245,7 +248,8 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/III/44/44-mrg.htm'
             quote: 'Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.'
             citation: 'RSA 44:12'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -286,7 +290,8 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/III/44/44-mrg.htm'
             quote: 'Three selectmen, a moderator and a clerk shall be elected in each of the wards, who shall have the powers, perform the duties, and be subject to the liabilities, of those officers in towns, so far as relates to the warning of meetings, conducting elections, counting and declaring votes, recording the same, making returns of the votes received and certificates of elections, and all other matters relating to elections.'
             citation: 'RSA 44:12'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -333,7 +338,8 @@ government_types:
             source_url: 'https://gc.nh.gov/rsa/html/LXIII/658/658-mrg.htm'
             quote: 'In making appointments of inspectors of elections as provided in RSA 658:2, political committees or, in the absence of such appointments by a political committee, the town and ward selectmen, in consultation with the moderator, may designate a list of alternates to the list of appointed inspectors, who shall meet the same qualifications as inspectors of elections.'
             citation: 'RSA 658:5'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -417,7 +423,8 @@ government_types:
             source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
             quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
             citation: 'Concord City Charter § 10'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -507,7 +514,8 @@ government_types:
             source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
             quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
             citation: 'Concord City Charter § 10'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -591,7 +599,8 @@ government_types:
             source_url: 'https://www.concordnh.gov/DocumentCenter/View/103'
             quote: 'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.'
             citation: 'Concord City Charter § 10'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -653,7 +662,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
             quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
             citation: 'RSA 41:9, VII'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -704,7 +714,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/LXIII/658/658-7.htm
             quote: 'For all state elections, the moderator is authorized to appoint an assistant moderator'
             citation: 'RSA 658:7, state elections'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -757,7 +768,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/LXIII/654/654-25.htm
             quote: 'the supervisors of the checklist shall compile and correct the checklist.'
             citation: 'RSA 654:25'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -803,7 +815,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/LXIII/657/657-15.htm
             quote: 'The clerk shall mail absentee ballots in response to verified absentee ballot requests'
             citation: 'RSA 657:15, I'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -849,7 +862,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/41/41-29.htm
             quote: 'the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
             citation: 'RSA 41:29, IV, excess funds not immediately needed for expenditure'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -902,7 +916,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/31/31-25.htm
             quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents'
             citation: 'RSA 31:25, trust funds in their custody'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -953,7 +968,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/LXIII/658/658-7.htm
             quote: 'For all state elections, the moderator is authorized to appoint an assistant moderator'
             citation: 'RSA 658:7, state elections'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1006,7 +1022,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/LXIII/654/654-25.htm
             quote: 'the supervisors of the checklist shall compile and correct the checklist.'
             citation: 'RSA 654:25'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1052,7 +1069,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/LXIII/657/657-15.htm
             quote: 'The clerk shall mail absentee ballots in response to verified absentee ballot requests'
             citation: 'RSA 657:15, I'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1098,7 +1116,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/41/41-29.htm
             quote: 'the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
             citation: 'RSA 41:29, IV, excess funds not immediately needed for expenditure'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1151,7 +1170,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/31/31-25.htm
             quote: 'The trustees shall formally adopt an investment policy for all investments made by them or by their agents'
             citation: 'RSA 31:25, trust funds in their custody'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1204,7 +1224,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
             quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
             citation: 'RSA 41:9, VII'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1257,7 +1278,8 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/41/41-9.htm
             quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes'
             citation: 'RSA 41:9, VII'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1309,7 +1331,8 @@ government_types:
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1354,7 +1377,8 @@ government_types:
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1406,7 +1430,8 @@ government_types:
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1451,7 +1476,8 @@ government_types:
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1496,7 +1522,8 @@ government_types:
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1548,7 +1575,8 @@ government_types:
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1600,7 +1628,8 @@ government_types:
           quote: 'They shall use a Non-Partisan Official Ballot System as detailed in the election laws of the State of New Hampshire, on the second Tuesday in March, to choose Town Councilors and such other officials as specified by this Charter, each of whom shall be elected by the voters of the entire town.'
           citation: 'Salem Town Charter § 2.5'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

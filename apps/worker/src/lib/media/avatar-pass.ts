@@ -3,7 +3,7 @@ import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import { avatarKeys, uploadIdOfAvatarKey } from '@citizenrun/shared/storage';
 import { and, eq, gt, isNotNull, isNull } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deleteKeys } from '../bucket-ops.ts';
+import { deleteMediaObjects } from '../media-delete.ts';
 
 // An avatar's pass (J-media.process "Avatar" step 5; CTL-60, CTL-63): the
 // upload becomes the user's avatar, the previous one goes to the cleanup job, then the original
@@ -82,7 +82,12 @@ export async function finishAvatarPass(
   ctx: JobContext,
   upload: { id: string; key: string; consumedAt: Date | null },
 ): Promise<void> {
-  await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+  // OPS-media-trash: a passed original goes through the trash.
+  await deleteMediaObjects(ctx.storage.media, [upload.key], 'cleanup', {
+    now: ctx.now(),
+    log: ctx.log,
+    signal: ctx.signal,
+  });
   await ctx.db
     .update(uploads)
     .set({ objectDeletedAt: ctx.now() })

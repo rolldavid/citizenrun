@@ -485,6 +485,7 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
       'district-court-21': JUDGE_POWERS,
       'district-court-19-division-b': JUDGE_POWERS,
       'district-court-14-magistrate': ['bail-and-sentencing'],
+      'supreme-court': ['bail-and-sentencing'],
     };
     const byKey = entries();
     for (const [key, powers] of Object.entries(expected)) {
@@ -503,7 +504,6 @@ describe('Louisiana statute powers, eligibility and trial courts', () => {
     // The record lists no statute power of these offices among the power list's ids.
     for (const key of [
       'lieutenant-governor',
-      'supreme-court',
       'coroner',
       'ebr-mayor-president',
       'ebr-metropolitan-council',

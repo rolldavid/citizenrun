@@ -217,20 +217,26 @@ const AWAITING_SCREEN_MODULES: readonly string[] = [];
 /** Fixtures of a captured screen that draw a system screen not drawn yet, on the same terms. */
 const AWAITING_SCREEN_FIXTURES: readonly string[] = [];
 
-/** Every `apps/mobile/src/features/*\/view-models/*.fixtures.ts`, repository-relative. */
+/** The folders of a feature that hold screen fixtures: its view-models, and its screens' fixtures
+ *  for a screen whose states are drawn without a view-model hook of their own. */
+const FIXTURE_DIRS = ['view-models', 'screens/__fixtures__'] as const;
+
+/** Every `apps/mobile/src/features/*\/<fixture dir>/*.fixtures.ts`, repository-relative. */
 function fixtureFiles(): string[] {
   const featuresDir = join(ROOT, FEATURES_DIR);
   return readdirSync(featuresDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .flatMap((feature) => {
-      const dir = join(featuresDir, feature.name, 'view-models');
-      if (!existsSync(dir)) {
-        return [];
-      }
-      return readdirSync(dir)
-        .filter((name) => name.endsWith('.fixtures.ts'))
-        .map((name) => `${FEATURES_DIR}/${feature.name}/view-models/${name}`);
-    })
+    .flatMap((feature) =>
+      FIXTURE_DIRS.flatMap((sub) => {
+        const dir = join(featuresDir, feature.name, sub);
+        if (!existsSync(dir)) {
+          return [];
+        }
+        return readdirSync(dir)
+          .filter((name) => name.endsWith('.fixtures.ts'))
+          .map((name) => `${FEATURES_DIR}/${feature.name}/${sub}/${name}`);
+      }),
+    )
     .sort();
 }
 
