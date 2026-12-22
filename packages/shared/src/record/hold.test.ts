@@ -53,6 +53,16 @@ const TARGETS: Readonly<Record<RecordTargetType, { key: string; page: string; ho
       page: 'https://ethics.house.gov/fixture-statement/',
       hosts: ['ethics.house.gov'],
     },
+    committee_assignment: {
+      key: 'congress-committee:HSAG|bioguide:X000001',
+      page: 'https://clerk.house.gov/committees/AG00',
+      hosts: ['clerk.house.gov'],
+    },
+    executive_action: {
+      key: 'exec:ZZ:governor:fixture-1',
+      page: 'https://governor.fixture.example.test/actions/1',
+      hosts: ['governor.fixture.example.test'],
+    },
   };
 
 const ALL_TARGETS = Object.keys(TARGETS) as RecordTargetType[];
@@ -96,6 +106,18 @@ describe('reasonsFor', () => {
     expect(reasonsFor('finance_link')).toEqual(['wrong_person']);
     expect(reasonsFor('funding_none')).toEqual(['missing']);
     expect(reasonsFor('person_document')).toEqual(['wrong_person', 'wrong_value']);
+    expect(reasonsFor('committee_assignment')).toEqual([
+      'wrong_value',
+      'wrong_person',
+      'not_theirs',
+      'missing',
+    ]);
+    expect(reasonsFor('executive_action')).toEqual([
+      'wrong_value',
+      'wrong_person',
+      'not_theirs',
+      'missing',
+    ]);
   });
 });
 

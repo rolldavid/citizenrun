@@ -650,6 +650,8 @@ export async function checkReport(
     case 'topic_line':
     case 'entity_topic_link':
     case 'person_document':
+    case 'committee_assignment':
+    case 'executive_action':
       // The record targets: the loop counts them and never checks them.
       return result(report, ctx, 'not_supported');
   }

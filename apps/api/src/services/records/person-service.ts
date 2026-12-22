@@ -1,6 +1,12 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { personAttendance, personCommitteeSeats, recordBodies } from '@citizenrun/db/records';
-import type { AttendanceReadRow, CommitteeSeatReadRow } from '@citizenrun/db/records';
+import {
+  activeHoldsFor,
+  activeOverridesFor,
+  personAttendance,
+  personCommitteeSeats,
+  recordBodies,
+} from '@citizenrun/db/records';
+import type { AttendanceReadRow, CommitteeSeatReadRow, TargetRef } from '@citizenrun/db/records';
 import type {
   AttendancePeriod,
   CommitteeSeatView,
@@ -10,13 +16,34 @@ import type {
 } from '@citizenrun/shared';
 import { line, parseCommitteeKey, recordShownForScope } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
+import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { recordScopeOf } from './record-scope.ts';
 
 // A person's committee seats and attendance (`GET /v1/people/:id/service`), behind the Record
 // section's switches: committees of the scopes of the person's current seats' bodies, attendance
 // of those bodies whose coverage is `votes`. Data only (counts, dates, enums, names as written);
-// writes nothing and keeps nothing between requests (INV-87).
+// writes nothing and keeps nothing between requests (INV-87). A held seat is sent as the
+// under-review line; a withdrawn one is left out. Holds and overrides are read on every request.
+
+const SEAT_TARGET_TYPE = 'committee_assignment';
+
+/** A committee seat's dispute key: `<committee key>|<person key>`. */
+export function committeeSeatKey(committeeKey: string, personKey: string): string {
+  return `${committeeKey}|${personKey}`;
+}
+
+/** The committee key and person key of a seat's dispute key; null when it is not one. */
+export function parseCommitteeSeatKey(
+  key: string,
+): { committeeKey: string; personKey: string } | null {
+  const parts = key.split('|');
+  const [committeeKey, personKey] = parts;
+  if (parts.length !== 2 || committeeKey === undefined || personKey === undefined) {
+    return null;
+  }
+  return committeeKey === '' || personKey === '' ? null : { committeeKey, personKey };
+}
 
 /**
  * The page of each data/sources.yaml source that lists committee seats, as its `url` gives it. The
@@ -93,7 +120,12 @@ export function attendanceLines(
   return lines;
 }
 
-function seatOf(row: CommitteeSeatReadRow, log: Logger): CommitteeSeatView {
+function seatOf(
+  row: CommitteeSeatReadRow,
+  target: TargetRef,
+  held: boolean,
+  log: Logger,
+): CommitteeSeatView {
   const sources: CommitteeSeatView['sources'] = [];
   for (const sourceId of row.sources) {
     const url = seatSourceUrl(sourceId, row.committeeKey);
@@ -118,8 +150,20 @@ function seatOf(row: CommitteeSeatReadRow, log: Logger): CommitteeSeatView {
     sources,
     conflict: row.conflict,
     checkedAt: row.checkedAt.toISOString(),
-    line: seatLine(row),
+    line: held ? line('record.under_review', {}) : seatLine(row),
+    underReview: held,
+    reportTarget: { targetType: SEAT_TARGET_TYPE, targetKey: target.targetKey },
   };
+}
+
+/** The person's own key, which a seat's dispute key carries. */
+async function personKeyOf(tx: Db | Tx, personId: string): Promise<string | null> {
+  // index: people_pkey
+  const [row] = await tx.execute<{ source_key: string }>(
+    sql`select source_key from people where id = ${personId}::uuid`,
+    'objects',
+  );
+  return row?.source_key ?? null;
 }
 
 function periodOf(row: AttendanceReadRow): AttendancePeriod['period'] {
@@ -186,9 +230,29 @@ export async function getPersonService(
     .filter((body) => body.coverage === 'votes' && recordShownForScope(ctx, body.scope))
     .map((body) => body.id);
   const rows = await personAttendance(tx, person.id, attendanceBodyIds);
+  const personKey = seats.length === 0 ? null : await personKeyOf(tx, person.id);
+  const targeted =
+    personKey === null
+      ? []
+      : seats.map((row) => ({
+          row,
+          target: {
+            targetType: SEAT_TARGET_TYPE,
+            targetKey: committeeSeatKey(row.committeeKey, personKey),
+          },
+        }));
+  const targets = targeted.map((seat) => seat.target);
+  const held = new Set((await activeHoldsFor(tx, targets)).map((hold) => hold.targetKey));
+  const withdrawn = new Set(
+    (await activeOverridesFor(tx, targets))
+      .filter((row) => row.value.action === 'withdraw')
+      .map((row) => row.targetKey),
+  );
   return {
     personId: person.id,
-    committees: seats.map((row) => seatOf(row, ctx.log)),
+    committees: targeted
+      .filter((seat) => !withdrawn.has(seat.target.targetKey))
+      .map((seat) => seatOf(seat.row, seat.target, held.has(seat.target.targetKey), ctx.log)),
     attendance: rows.map(attendanceOf),
   };
 }

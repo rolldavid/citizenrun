@@ -1,5 +1,7 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
+  activeHoldsFor,
+  activeOverridesFor,
   executiveOffice,
   officeExecutiveActions,
   personExecutiveActions,
@@ -29,7 +31,11 @@ import { resolvePerson } from '../people/resolve-person.ts';
 // A person's or an office's executive actions (E-REC-12, E-REC-13): facts with their source, newest
 // first then by key, behind `records_on` and each action's scope rule, each with its sentence. The
 // Record section's executive block (E-REC-01) counts bills signed and vetoed per year by code
-// (D-414 rule 2, D-948); nothing scores an act, and nothing is cached (INV-87).
+// (D-414 rule 2, D-948); nothing scores an act, and nothing is cached (INV-87). A held act is sent
+// with the under-review line; a withdrawn one is left out. Holds and overrides are read on every
+// request.
+
+const TARGET_TYPE = 'executive_action';
 
 /** The latest acts the Record section's executive block carries. */
 const LATEST_ACTS = 3;
@@ -100,7 +106,7 @@ function isModel(value: string): value is Agreement287gModel {
 }
 
 /** The row as served; a stored value outside the vocabularies (which the table's checks forbid) is null. */
-function rowOf(row: ExecutiveActionListRow): ExecutiveActionRow | null {
+function rowOf(row: ExecutiveActionListRow, held: boolean): ExecutiveActionRow | null {
   if (!isKind(row.kind)) {
     return null;
   }
@@ -128,16 +134,41 @@ function rowOf(row: ExecutiveActionListRow): ExecutiveActionRow | null {
     measure: row.measure,
     links: row.links,
     checkedAt: row.checkedAt.toISOString(),
-    line: executiveLine({
-      kind: row.kind,
-      identifier: row.identifier,
-      title: row.title,
-      number: row.number,
-      agreementModel,
-      actionText: row.actionText,
-      date: row.actionDate,
-    }),
+    line: held
+      ? line('record.under_review', {})
+      : executiveLine({
+          kind: row.kind,
+          identifier: row.identifier,
+          title: row.title,
+          number: row.number,
+          agreementModel,
+          actionText: row.actionText,
+          date: row.actionDate,
+        }),
+    underReview: held,
+    reportTarget: { targetType: TARGET_TYPE, targetKey: row.sourceKey },
   };
+}
+
+/** The rows as served, held ones under review and withdrawn ones left out, in their order. */
+async function rowsOf(
+  tx: Db | Tx,
+  rows: readonly ExecutiveActionListRow[],
+): Promise<ExecutiveActionRow[]> {
+  const targets = rows.map((row) => ({ targetType: TARGET_TYPE, targetKey: row.sourceKey }));
+  const held = new Set((await activeHoldsFor(tx, targets)).map((hold) => hold.targetKey));
+  const withdrawn = new Set(
+    (await activeOverridesFor(tx, targets))
+      .filter((o) => o.value.action === 'withdraw')
+      .map((o) => o.targetKey),
+  );
+  return rows.flatMap((row) => {
+    if (withdrawn.has(row.sourceKey)) {
+      return [];
+    }
+    const item = rowOf(row, held.has(row.sourceKey));
+    return item === null ? [] : [item];
+  });
 }
 
 /** The scopes whose record shows (`records_on` and the scope's `lists` on), sorted. */
@@ -147,6 +178,7 @@ function shownScopes(ctx: RecordContext): string[] {
 
 /** One page read with `read`: one row more than the page decides whether a next cursor is sent. */
 async function pageOf(
+  tx: Db | Tx,
   read: (q: ExecutiveActionsQuery) => Promise<ExecutiveActionListRow[]>,
   scopes: readonly string[],
   input: PageInput,
@@ -161,10 +193,7 @@ async function pageOf(
   const shown = rows.slice(0, input.limit);
   const last = shown.at(-1);
   return {
-    items: shown.flatMap((row) => {
-      const item = rowOf(row);
-      return item === null ? [] : [item];
-    }),
+    items: await rowsOf(tx, shown),
     nextCursor:
       rows.length > input.limit && last !== undefined
         ? encodeCursor(ExecutiveCursorSchema, { d: last.actionDate, k: last.sourceKey })
@@ -194,7 +223,13 @@ export async function listPersonExecutiveActions(
   if (person === null) {
     return 'not_found';
   }
-  return pageOf((q) => personExecutiveActions(tx, person.id, q), shownScopes(ctx), input, after);
+  return pageOf(
+    tx,
+    (q) => personExecutiveActions(tx, person.id, q),
+    shownScopes(ctx),
+    input,
+    after,
+  );
 }
 
 /**
@@ -222,10 +257,7 @@ export async function personExecutiveBlock(
     summary: summary.years.map((y) =>
       line('record.exec_summary', { signed: y.signed, vetoed: y.vetoed, year: y.year }),
     ),
-    latest: latest.flatMap((row) => {
-      const item = rowOf(row);
-      return item === null ? [] : [item];
-    }),
+    latest: await rowsOf(tx, latest),
     total: summary.total,
     href: `/c/${person.slug}/record/actions`,
   };
@@ -248,5 +280,11 @@ export async function listOfficeExecutiveActions(
   if (office === null || office.retired || !recordShownForScope(ctx, office.scope)) {
     return 'not_found';
   }
-  return pageOf((q) => officeExecutiveActions(tx, office.id, q), shownScopes(ctx), input, after);
+  return pageOf(
+    tx,
+    (q) => officeExecutiveActions(tx, office.id, q),
+    shownScopes(ctx),
+    input,
+    after,
+  );
 }

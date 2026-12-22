@@ -929,6 +929,8 @@ export type CommitteeListProps = {
     /** Every source that lists the seat: both, where two disagree. */
     sources: readonly RecordSourceLink[];
     report: ReportControl;
+    /** The line of a held seat, drawn alone in place of the seat; null otherwise. */
+    underReview: string | null;
   }[];
   testID: string;
 };
@@ -1065,6 +1067,12 @@ export function presentCommitteeList(
       dropped += 1;
       return;
     }
+    const key = `${seat.committeeKey}:${String(index)}`;
+    if (seat.underReview || seat.line.template === UNDER_REVIEW.template) {
+      // A held seat is the notice and nothing of the seat.
+      shown.push({ key, line, parent: null, sources: [], report: null, underReview: line });
+      return;
+    }
     const sources: RecordSourceLink[] = [];
     for (const source of seat.sources) {
       const link = sourceLink(source.url);
@@ -1073,11 +1081,12 @@ export function presentCommitteeList(
       }
     }
     shown.push({
-      key: `${seat.committeeKey}:${String(index)}`,
+      key,
       line,
       parent: seat.parent === null ? null : seat.parent.name,
       sources,
       report: bind.report(seat),
+      underReview: null,
     });
   });
   return {

@@ -17,4 +17,6 @@ export const RecordTargetType = {
   entity_platform: 'entity_platform',
   finance_link: 'finance_link',
   person_document: 'person_document',
+  committee_assignment: 'committee_assignment',
+  executive_action: 'executive_action',
 } as const;

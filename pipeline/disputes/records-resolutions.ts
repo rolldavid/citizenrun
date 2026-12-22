@@ -52,7 +52,8 @@ function labelOfMeasure(labelKey: string, measureKey: string): boolean {
  * override's creation (UTC date): `measure_label` in label-overrides.yaml (the override's id, or a
  * label of the measure), `member_vote` and `person_quote` in corrections.yaml (the target key, or
  * the override's id); otherwise `bucket`. Null for a target with no record override (a claim has
- * none; the money and topic targets are the money bundle's).
+ * none, nor a committee seat or an executive act yet; the money and topic targets are the money
+ * bundle's).
  */
 export function recordOverrideResolution(
   override: OverrideExportRow,
@@ -87,6 +88,8 @@ export function recordOverrideResolution(
     case 'entity_link':
     case 'entity_platform':
     case 'finance_link':
+    case 'committee_assignment':
+    case 'executive_action':
       return null;
   }
   return BOverrideResolutionSchema.parse({
