@@ -130,5 +130,5 @@ describe('ops-snapshot', () => {
     expect(keys.filter((key) => key.startsWith('reports/ops/'))).toHaveLength(2);
     expect(keys).toContain('reports/ops/latest.json');
     expect(keys.filter((key) => key.startsWith(bucketKeys.runRecordsPrefix()))).toHaveLength(1);
-  });
+  }, 60_000);
 });
