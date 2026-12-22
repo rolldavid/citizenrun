@@ -33,6 +33,10 @@ export const cards = {
     vacant: 'seat is vacant',
     since: 'holder since {{year}}',
     current: 'current holder',
+    partySince: '{{party}} · holder since {{year}}',
+    partyCurrent: '{{party}} · holder',
+    nonpartisanSince: 'Nonpartisan · holder since {{year}}',
+    nonpartisanCurrent: 'Nonpartisan · holder',
   },
   run: {
     captionYearFullTime: 'a year · full time',
@@ -111,7 +115,12 @@ export const cards = {
     seatsUp: 'Seats up',
     noFiler: 'With no filer yet',
   },
-  figure: { moneyCompact: '${{value}}', percent: '{{value}}%' },
+  figure: {
+    moneyCompact: '${{value}}',
+    percent: '{{value}}%',
+    electoralVotes: 'electoral votes win it',
+    payUpTo: 'up to',
+  },
   sticker: {
     openSeat: 'Open seat',
     nobodyRan: 'Nobody ran in {{year}}',
@@ -242,6 +251,8 @@ export const cards = {
     openSeat: 'Open seat.',
     holderSince: 'Held by {{name}} since {{year}}.',
     holder: 'Held by {{name}}.',
+    holderParty: '{{name}}, {{party}}, holds it.',
+    holderPartySince: '{{name}}, {{party}}, has held it since {{year}}.',
     pay: 'Pays {{amount}} a year.',
     pay_about: 'Pays about {{amount}} a year.',
     payMonth: 'Pays {{amount}} a month.',

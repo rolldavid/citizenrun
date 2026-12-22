@@ -11,8 +11,12 @@ import {
   compactCountText,
   compactMoneyText,
   countText,
+  electoralVotesIn,
+  electoralVotesWords,
   moneyText,
   overflowsBigSlot,
+  payUpTo,
+  upToWord,
 } from './figures.ts';
 import type { BigNumberModel, FactModel } from './region-models.ts';
 
@@ -187,8 +191,22 @@ function aboutWordWhen(about: boolean, t: TFunction): string | null {
   return about ? t('common:about') : null;
 }
 
-/** Votes to win as a fact: the count, or the unknown phrase over the same label. */
+/**
+ * Votes to win as a fact: the count, or the unknown phrase over the same label. An office won by
+ * electoral votes states them in their place.
+ */
 function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel {
+  const electoral = electoralVotesIn('fact', office, t);
+  if (electoral !== null) {
+    return {
+      kind: 'figure',
+      value: countText(electoral, ctx),
+      aboutWord: null,
+      label: electoralVotesWords(t),
+      flag: false,
+      dateLine: null,
+    };
+  }
   const label = t('cards:fact.votesToWin');
   if (office.votesToWin === null) {
     return { kind: 'phrase', phrase: t('common:notKnownYet'), label, dateLine: null };
@@ -276,12 +294,37 @@ export function officeFigures(
       facts: [votes, days],
     };
   }
+  // A pay known only as its maximum stands in the pay's place after "up to" (D-317).
+  const max = payUpTo(office, pay);
+  if (max !== null) {
+    return {
+      big: bigFigure(
+        moneyText(max.cents, ctx),
+        () => compactMoneyText(max.cents, t, ctx),
+        upToWord(t),
+        payCaption({ ...max, about: false }, office, t, ctx),
+      ),
+      facts: [votes, days],
+    };
+  }
   const payUnknown: FactModel = {
     kind: 'phrase',
     phrase: t('common:notKnownYet'),
     label: t('cards:fact.pay'),
     dateLine: null,
   };
+  const electoral = electoralVotesIn('big', office, t);
+  if (electoral !== null) {
+    return {
+      big: bigFigure(
+        countText(electoral, ctx),
+        () => compactCountText(electoral, t, ctx),
+        null,
+        electoralVotesWords(t),
+      ),
+      facts: [payUnknown, days],
+    };
+  }
   const votesToWin = office.votesToWin;
   if (votesToWin !== null) {
     return {

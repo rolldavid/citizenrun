@@ -1,14 +1,20 @@
+import type { PartyLabel } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { CANVAS } from '../canvas.ts';
 import {
   FIXTURE_CTX,
   FIXTURE_OFFICE,
   RUN_AGAINST_FIXTURES,
+  runAgainstHolderNonpartisan,
+  runAgainstHolderParty,
 } from '../__fixtures__/office.fixtures.ts';
-import { setStrictGlyphs } from '../layout-text.ts';
+import { measureText, setStrictGlyphs } from '../layout-text.ts';
+import { STICKER_MAX_WIDTH } from '../regions/office-top.tsx';
 import { dataOf, officeWith, t } from '../regions/testing/support.ts';
 import { canDraw } from '../text/fold.ts';
 import {
   electionLineText,
+  holderLine,
   holderModel,
   kickerModel,
   kickerOfficeText,
@@ -138,10 +144,14 @@ describe('office text', () => {
       line1: 'Carol Wynn',
       line2: 'holder since 2019',
     });
+    // The fixture seat is on a nonpartisan ballot, and without a year the line has room to say so.
     expect(holderModel(dataOf(officeWith({ featuredHolderSince: null })), t)).toEqual({
       line1: 'Carol Wynn',
-      line2: 'current holder',
+      line2: 'Nonpartisan · holder',
     });
+    expect(
+      holderModel(dataOf(officeWith({ featuredHolderSince: null, partisan: null })), t),
+    ).toEqual({ line1: 'Carol Wynn', line2: 'current holder' });
     expect(holderModel(dataOf(officeWith({ featuredOfficeholder: null })), t)).toBeNull();
   });
 });
@@ -202,5 +212,169 @@ describe('the run for kicker', () => {
     expect(runForKicker(RUN_AGAINST_FIXTURES.runForAmpersand, t)?.label).toBe(
       'Run for Fixture Soil & Water District Supervisor',
     );
+  });
+});
+
+describe('the holder line names the party', () => {
+  /** The width the second holder line has, in its own face and size. */
+  const widthOf = (line: string): number =>
+    measureText(line, { face: 'regular', size: CANVAS.type.holderSecond });
+
+  /** A party label as a roster gives it: one party, or a fusion holder's lines. */
+  function partyOf(key: string, overrides: Partial<PartyLabel> = {}): PartyLabel {
+    return {
+      kind: 'party',
+      key,
+      name: key,
+      lines: [],
+      sourceUrl: 'https://elections.wrencounty.example/roster',
+      asOf: '2026-11-09',
+      stale: false,
+      conflict: false,
+      ...overrides,
+    };
+  }
+
+  /** The canvas data of the partisan fixture seat with its holder under `label`. */
+  function held(label: PartyLabel, overrides: Parameters<typeof officeWith>[0] = {}) {
+    const { office } = runAgainstHolderParty;
+    return dataOf({ ...office, featuredHolderParty: label, ...overrides });
+  }
+
+  it('party and year', () => {
+    const data = held(partyOf('green'));
+    expect(holderLine(data, t)).toEqual({ text: 'Green · holder since 2019', party: 'Green' });
+    expect(holderModel(data, t)).toEqual({
+      line1: 'Carol Wynn',
+      line2: 'Green · holder since 2019',
+    });
+    expect(widthOf('Green · holder since 2019')).toBeLessThanOrEqual(STICKER_MAX_WIDTH);
+  });
+
+  it('party with no year known', () => {
+    expect(holderLine(held(partyOf('democratic'), { featuredHolderSince: null }), t)).toEqual({
+      text: 'Democratic · holder',
+      party: 'Democratic',
+    });
+    expect(holderLine(held(partyOf('republican'), { featuredHolderSince: null }), t)?.text).toBe(
+      'Republican · holder',
+    );
+  });
+
+  it('nonpartisan', () => {
+    const { office } = runAgainstHolderNonpartisan;
+    // The seat's ballot decides, whatever the holder's own party is.
+    expect(office.featuredOfficeholder?.party).toBe('democratic');
+    expect(holderLine(dataOf({ ...office, featuredHolderSince: null }), t)).toEqual({
+      text: 'Nonpartisan · holder',
+      party: 'Nonpartisan',
+    });
+    // The label alone says so too, where the office's own flag is not known.
+    expect(
+      holderLine(dataOf({ ...office, partisan: null, featuredHolderSince: null }), t)?.text,
+    ).toBe('Nonpartisan · holder');
+  });
+
+  it('independent', () => {
+    const independent: PartyLabel = { ...partyOf('x'), kind: 'independent', key: null, name: null };
+    expect(holderLine(held(independent, { featuredHolderSince: null }), t)).toEqual({
+      text: 'Independent · holder',
+      party: 'Independent',
+    });
+  });
+
+  it('unknown party', () => {
+    const unknown: PartyLabel = {
+      kind: 'unknown',
+      key: null,
+      name: null,
+      lines: [],
+      sourceUrl: null,
+      asOf: null,
+      stale: false,
+      conflict: false,
+    };
+    expect(holderLine(held(unknown), t)).toEqual({ text: 'holder since 2019', party: null });
+    expect(holderLine(held(unknown, { featuredHolderSince: null }), t)).toEqual({
+      text: 'current holder',
+      party: null,
+    });
+    expect(holderModel(held(unknown), t)).toEqual({
+      line1: 'Carol Wynn',
+      line2: 'holder since 2019',
+    });
+  });
+
+  it('disputed party', () => {
+    // Sources differ: the page shows every word, a canvas none.
+    const disputed = partyOf('green', { conflict: true });
+    expect(holderLine(held(disputed), t)).toEqual({ text: 'holder since 2019', party: null });
+    expect(holderLine(held(disputed, { featuredHolderSince: null }), t)?.text).toBe(
+      'current holder',
+    );
+  });
+
+  it('a party word too long to fit', () => {
+    // The fixture's holder: the party and the year together are wider than the holder column.
+    expect(widthOf('Democratic · holder since 2019')).toBeGreaterThan(STICKER_MAX_WIDTH);
+    expect(holderLine(runAgainstHolderParty, t)).toEqual({
+      text: 'holder since 2019',
+      party: null,
+    });
+    expect(holderModel(runAgainstHolderParty, t)).toEqual({
+      line1: 'Carol Wynn',
+      line2: 'holder since 2019',
+    });
+    // So is the nonpartisan form beside a year: the year stays, the party word goes.
+    expect(widthOf('Nonpartisan · holder since 2019')).toBeGreaterThan(STICKER_MAX_WIDTH);
+    expect(holderLine(runAgainstHolderNonpartisan, t)).toEqual({
+      text: 'holder since 2019',
+      party: null,
+    });
+    // A fusion holder's lines stand together or not at all.
+    const fusion = partyOf('democratic', {
+      lines: [
+        { key: 'democratic', name: 'Democratic' },
+        { key: 'working_families', name: 'Working Families' },
+      ],
+    });
+    expect(holderLine(held(fusion, { featuredHolderSince: null }), t)).toEqual({
+      text: 'current holder',
+      party: null,
+    });
+  });
+
+  it('fusion lines in ballot order', () => {
+    const fusion = partyOf('green', {
+      lines: [
+        { key: 'green', name: 'Green' },
+        { key: 'libertarian', name: 'Libertarian' },
+      ],
+    });
+    expect(holderLine(held(fusion, { featuredHolderSince: null }), t)).toEqual({
+      text: 'Green, Libertarian · holder',
+      party: 'Green, Libertarian',
+    });
+  });
+
+  it('a party the face cannot draw', () => {
+    // A stored party key is data: one the Regular face lacks a character of is left off whole.
+    const data = held(partyOf('kaʻū'), { featuredHolderSince: null });
+    expect(holderLine(data, t)).toEqual({ text: 'current holder', party: null });
+  });
+
+  it('a featured person who is not the holder of record', () => {
+    const { office } = runAgainstHolderParty;
+    const other = {
+      ...runAgainstHolderParty.featuredPerson,
+      id: 'fixture-person-9',
+      name: 'Dana Okafor',
+      partyLabel: partyOf('green'),
+    } as NonNullable<typeof runAgainstHolderParty.featuredPerson>;
+    // The office's label is its own holder's; the person shown is read by their own.
+    expect(holderLine({ office, featuredPerson: other }, t)?.text).toBe(
+      'Green · holder since 2019',
+    );
+    expect(holderLine({ office, featuredPerson: null }, t)).toBeNull();
   });
 });

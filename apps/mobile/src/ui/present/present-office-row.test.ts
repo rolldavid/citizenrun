@@ -2,7 +2,12 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FIXTURE_NOW, LAST_RESULT_FIXTURES, OFFICE_FIXTURES } from './office-summary.fixtures';
+import {
+  FIXTURE_NOW,
+  LAST_RESULT_FIXTURES,
+  OFFICE_DEPTH_FIXTURES,
+  OFFICE_FIXTURES,
+} from './office-summary.fixtures';
 import { presentLastResult } from './present-last-result';
 import { presentOfficeRow } from './present-office-row';
 
@@ -64,6 +69,27 @@ describe('presentOfficeRow', () => {
       presentOfficeRow({ ...OFFICE_FIXTURES.known, officeTypeId: 'zz-unknown' }, t, ctx)
         .illustration,
     ).toBe('city-council');
+  });
+
+  it('payUpTo and president states render the line', () => {
+    expect(presentOfficeRow(OFFICE_DEPTH_FIXTURES.payUpTo, t, ctx)).toEqual({
+      illustration: 'city-council',
+      title: 'County Council, District 2',
+      line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
+      result: null,
+      deadline: 'closes Fri, Nov 27',
+      flag: null,
+      href: '/office/fixture-county-council-district-2',
+    });
+    expect(presentOfficeRow(OFFICE_DEPTH_FIXTURES.president, t, ctx)).toEqual({
+      illustration: 'us-president',
+      title: 'President',
+      line: 'Fixture Nation, US · pays $400,000 a year',
+      result: null,
+      deadline: 'filing deadline not known yet',
+      flag: null,
+      href: '/office/fixture-president',
+    });
   });
 
   it('the result is the last result in words', () => {
