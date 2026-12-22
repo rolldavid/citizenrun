@@ -5,6 +5,7 @@ import { congressMeasureKey } from '@citizenrun/shared/record';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import type { LegistarClientsFile } from '../lib/data-files-records.ts';
 import { StageMetaSchema, runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { dailyWindow, parseExecutiveOrdersPage } from '../sources/federal-register.ts';
@@ -24,11 +25,19 @@ import {
 import {
   EXECUTIVE_CHECKS_KEY,
   ExecutiveChecksSchema,
+  GOVERNOR_ORDER_FEEDS,
   createRecordsExecutiveStage,
+  governorOrdersFrom,
 } from './executive.ts';
 import type { ExecutiveReaders } from './executive.ts';
+import { buildExecutiveOutput } from './executive-holders.ts';
+import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
+import type { LocalVetoRead } from './executive-local.ts';
+import { GOVERNOR_OFFICE_TYPE } from './executive-states.ts';
 import type { StateExecutiveRead } from './executive-states.ts';
+import { REGULATORY_FEEDS } from './regulatory.ts';
+import type { FeedRead, RegulatoryFeed, VerifiedAct } from './regulatory.ts';
 
 const SOURCES = join(import.meta.dirname, '..', 'sources', '__fixtures__');
 const CASE_MS = 60_000;
@@ -161,6 +170,79 @@ async function run(
 
 async function metaOf(scope: string) {
   return bucket.getJson(bucketKeys.stageMeta(EXECUTIVE_STAGE, scope), StageMetaSchema);
+}
+
+/** A made-up governor's order list of North Carolina, read through the governor orders reader. */
+const NC_ORDERS_FEED: RegulatoryFeed = {
+  id: 'nc-fixture-executive-orders',
+  family: 'governor_executive_order',
+  state: 'NC',
+  officeTypeId: GOVERNOR_OFFICE_TYPE,
+  format: 'ny_governor_orders',
+  hosts: ['governor.example.test'],
+  paged: true,
+  pages: () => [],
+};
+
+function orderAct(number: string, date: string): VerifiedAct {
+  return {
+    number,
+    identifier: `No. ${number}`,
+    docket: null,
+    title: `Fixture order ${number}`,
+    actionText: 'Executive Order',
+    dateText: date,
+    date,
+    url: `https://governor.example.test/executive-order/no-${number}`,
+    documentUrl: null,
+    feedId: NC_ORDERS_FEED.id,
+    family: 'governor_executive_order',
+    state: 'NC',
+  };
+}
+
+function ordersRead(acts: readonly VerifiedAct[], stop: FeedRead['stop'] = 'done'): FeedRead {
+  return { feed: NC_ORDERS_FEED, acts, dropped: {}, pages: 1, stop };
+}
+
+/** A Legistar client of the fixture bundle's jurisdictions, with the veto key. */
+function vetoClient(client: string, jurisdiction: string): LegistarClientsFile[number] {
+  return {
+    client,
+    jurisdiction,
+    body: `legistar:${client}`,
+    office_type_ids: ['city-council'],
+    action_rules: [{ action_name: 'passed', final: true }],
+    from: '2023-01-01',
+    executive_actions: {
+      veto_status_names: ['Vetoed'],
+      veto_action_names: ['Vetoed'],
+      verified_on: '2026-12-01',
+    },
+  };
+}
+
+/** A veto reader's answer with no rows: every client given counts as read whole. */
+function vetoesRead(
+  index: HolderIndex,
+  scope: string,
+  done: readonly string[],
+): { output: ReturnType<typeof buildExecutiveOutput>; read: LocalVetoRead } {
+  return {
+    output: buildExecutiveOutput(index, { scope, drafts: [], checkedAt: DAY_1 }),
+    read: {
+      drafts: [],
+      dropped: {},
+      done,
+      failed: [],
+      waiting: [],
+      noMayorOffice: [],
+      severalMayorOffices: [],
+      unplaced: [],
+      requests: 0,
+      stop: 'done',
+    },
+  };
 }
 
 describe('records-executive', () => {
@@ -334,6 +416,149 @@ describe('records-executive', () => {
       expect(dailyUs?.rows.filter((row) => row.kind === 'executive_order').length).toBe(
         orders.length,
       );
+    },
+    CASE_MS,
+  );
+  it(
+    "a governor's order list is read whole in a full run, then for the lookback in a checks run that keeps the other orders",
+    async () => {
+      // Only the governors' feeds are read by this stage; the other families have no kind here.
+      expect(GOVERNOR_ORDER_FEEDS.map((feed) => feed.id)).toEqual(['ny-governor-executive-orders']);
+      expect(REGULATORY_FEEDS.filter((feed) => !GOVERNOR_ORDER_FEEDS.includes(feed)).length).toBe(
+        3,
+      );
+      const froms: string[] = [];
+      const reader =
+        (reads: FeedRead[]): ExecutiveReaders['governorOrders'] =>
+        (_ctx, scope, from) => {
+          froms.push(`${scope} ${from}`);
+          return Promise.resolve(scope === 'NC' ? reads : []);
+        };
+      const first = await fixtureReaders({
+        governorOrders: reader([
+          ordersRead([orderAct('1', '2025-02-01'), orderAct('2', '2025-03-01')]),
+        ]),
+      });
+      const full = await run(DAY_1, 'run-1', ['NC'], { readers: first.readers });
+      expect(full.exitCode).toBe(0);
+      expect(froms).toEqual(['NC 2018-01-01']);
+      expect(full.stage.polled.has(NC_ORDERS_FEED.id)).toBe(true);
+      const nc = await latestExecutiveOutput(full.ctx, 'NC');
+      const orders = nc?.rows.filter((row) => row.kind === 'executive_order') ?? [];
+      expect(orders.map((row) => [row.key, row.office_key, row.person_key])).toEqual([
+        ['exec:NC:executive_order:1', GOVERNOR_NC_OFFICE, GOVERNOR_2],
+        ['exec:NC:executive_order:2', GOVERNOR_NC_OFFICE, GOVERNOR_2],
+      ]);
+      expect(nc?.rows.some((row) => row.kind === 'bill_signed')).toBe(true);
+
+      // The next day's checks: ICE's workbook is unchanged, and the list gives one new order in
+      // the lookback before the last part's day. The part is written with all three orders.
+      froms.length = 0;
+      const second = await fixtureReaders({
+        governorOrders: reader([ordersRead([orderAct('3', '2026-12-12')])]),
+      });
+      const checked = await run(DAY_2, 'run-2', ['NC'], {
+        checksOnly: true,
+        readers: second.readers,
+      });
+      // The lookback ends on the day the last part was written.
+      const lastDay = Date.parse(`${nc?.meta.finished_at.slice(0, 10) ?? ''}T00:00:00.000Z`);
+      expect(froms).toEqual([
+        `NC ${new Date(lastDay - 31 * 86_400_000).toISOString().slice(0, 10)}`,
+      ]);
+      expect(governorOrdersFrom('checks', nc ?? null)).toBe(froms[0]?.slice(3));
+      expect(governorOrdersFrom('full', nc ?? null)).toBe('2018-01-01');
+      expect(governorOrdersFrom('daily', null)).toBe('2018-01-01');
+      expect(
+        governorOrdersFrom('daily', { meta: { finished_at: '2018-01-20T00:00:00.000Z' } }),
+      ).toBe('2018-01-01');
+      expect(checked.summaries.map((summary) => summary.status)).toEqual(['done']);
+      const after = await latestExecutiveOutput(checked.ctx, 'NC');
+      expect(
+        after?.rows.filter((row) => row.kind === 'executive_order').map((row) => row.key),
+      ).toEqual([
+        'exec:NC:executive_order:1',
+        'exec:NC:executive_order:2',
+        'exec:NC:executive_order:3',
+      ]);
+      expect(after?.rows.filter((row) => row.kind === 'bill_signed')).toEqual(
+        nc?.rows.filter((row) => row.kind === 'bill_signed'),
+      );
+
+      // The same order again changes nothing: the checks run writes no part.
+      const same = await fixtureReaders({
+        governorOrders: reader([ordersRead([orderAct('3', '2026-12-12')])]),
+      });
+      const again = await run(DAY_2, 'run-3', ['NC'], { checksOnly: true, readers: same.readers });
+      expect(again.summaries.map((summary) => summary.status)).toEqual(['skipped']);
+
+      // A full run whose read stopped keeps every order of the last part.
+      const refused = await fixtureReaders({
+        governorOrders: reader([ordersRead([], 'host_refused')]),
+      });
+      const stopped = await run(DAY_2, 'run-4', ['NC'], { readers: refused.readers });
+      expect(stopped.stage.polled.has(NC_ORDERS_FEED.id)).toBe(false);
+      const kept = await latestExecutiveOutput(stopped.ctx, 'NC');
+      expect(kept?.rows.filter((row) => row.kind === 'executive_order').length).toBe(3);
+
+      // A full run whose read was whole keeps only what the list still gives.
+      const whole = await fixtureReaders({
+        governorOrders: reader([ordersRead([orderAct('2', '2025-03-01')])]),
+      });
+      const rebuilt = await run(DAY_2, 'run-5', ['NC'], { readers: whole.readers });
+      const last = await latestExecutiveOutput(rebuilt.ctx, 'NC');
+      expect(
+        last?.rows.filter((row) => row.kind === 'executive_order').map((row) => row.key),
+      ).toEqual(['exec:NC:executive_order:2']);
+    },
+    CASE_MS,
+  );
+
+  it(
+    "a client whose jurisdiction has no mayor office is read again at its county's executive office",
+    async () => {
+      // Durham County gains a county executive office, which a checks run places its client at.
+      const base = fixtureHolderIndex();
+      const durhamSheriff = base.offices.get(SHERIFF_DURHAM_OFFICE);
+      if (durhamSheriff === undefined) throw new Error('the fixture has no Durham County sheriff');
+      const offices = new Map(base.offices);
+      offices.set('durham-county-executive', {
+        ...durhamSheriff,
+        officeTypeId: 'county-executive',
+      });
+      const index: HolderIndex = { ...base, offices };
+      const city = vetoClient('durham-fixture', 'census:990003');
+      const county = vetoClient('durham-county-fixture', 'census:990004');
+      const got = { mayors: [] as string[][], counties: [] as string[][], changed: [] as string[] };
+      const readers = (await fixtureReaders()).readers;
+      const vetoReaders: Partial<ExecutiveReaders> = {
+        ...readers,
+        holders: () => Promise.resolve(index),
+        legistarClients: () => [city, county],
+        localVetoes: (_ctx, input) => {
+          got.mayors.push(input.clients.map((entry) => entry.client));
+          return Promise.resolve(vetoesRead(index, input.scope, [city.client]));
+        },
+        countyVetoes: (_ctx, input) => {
+          got.counties.push(input.clients.map((entry) => entry.client));
+          return Promise.resolve(vetoesRead(index, input.scope, [county.client]));
+        },
+        legistarChanged: (_ctx, client) => {
+          got.changed.push(client);
+          return Promise.resolve(true);
+        },
+      };
+      const full = await run(DAY_1, 'run-1', ['NC'], { readers: vetoReaders });
+      expect(full.exitCode).toBe(0);
+      expect(got.mayors).toEqual([[city.client, county.client]]);
+      expect(got.counties).toEqual([[county.client]]);
+      expect(full.stage.polled.has('legistar')).toBe(true);
+      const stored = await bucket.getJson(EXECUTIVE_CHECKS_KEY, ExecutiveChecksSchema);
+      expect(Object.keys(stored?.legistar ?? {}).sort()).toEqual([county.client, city.client]);
+
+      // A checks run asks both clients whether their veto matters changed.
+      await run(DAY_2, 'run-2', ['NC'], { checksOnly: true, readers: vetoReaders });
+      expect([...got.changed].sort()).toEqual([county.client, city.client]);
     },
     CASE_MS,
   );

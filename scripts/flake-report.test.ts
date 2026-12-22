@@ -88,6 +88,44 @@ describe('flakyTests', () => {
     };
     expect(flakyTests(report).map((test) => test.title)).toEqual(['one', 'two']);
   });
+
+  it('counts a test whose final attempt failed only on screenshots after an earlier attempt failed another way', () => {
+    const differs = { message: 'Error: expect(page).toHaveScreenshot(expected) failed' };
+    const click = { message: 'Error: locator.click: Timeout 5000ms exceeded.' };
+    const unexpected = (title: string, results: unknown[]): unknown => ({
+      title,
+      file: 'a.spec.ts',
+      tests: [{ projectName: 'phone-light', status: 'unexpected', results }],
+    });
+    const report = {
+      suites: [
+        {
+          specs: [
+            unexpected('flaky behind its pictures', [
+              { retry: 0, status: 'failed', errors: [differs, click] },
+              { retry: 1, status: 'failed', errors: [differs] },
+            ]),
+            unexpected('only pictures', [
+              { retry: 0, status: 'failed', errors: [differs] },
+              { retry: 1, status: 'failed', errors: [differs] },
+            ]),
+            unexpected('fails on its final attempt', [
+              { retry: 0, status: 'failed', errors: [differs] },
+              { retry: 1, status: 'failed', errors: [differs, click] },
+            ]),
+          ],
+        },
+      ],
+    };
+    expect(flakyTests(report)).toEqual([
+      {
+        file: 'a.spec.ts',
+        title: 'flaky behind its pictures',
+        project: 'phone-light',
+        cause: 'locator.click: Timeout 5000ms exceeded.',
+      },
+    ]);
+  });
 });
 
 describe('warningLine', () => {
@@ -100,6 +138,14 @@ describe('warningLine', () => {
       }),
     ).toBe(
       '::warning title=Flaky test::e2e/web/hello.spec.ts > shows the hello screen [phone-dark]',
+    );
+  });
+
+  it('names what an earlier attempt failed on when the final one differed only in pictures', () => {
+    expect(
+      warningLine({ file: 'a.spec.ts', title: 'a journey', project: 'phone-light', cause: 'boom' }),
+    ).toBe(
+      '::warning title=Flaky test::a.spec.ts > a journey [phone-light]: an earlier attempt failed: boom',
     );
   });
 });

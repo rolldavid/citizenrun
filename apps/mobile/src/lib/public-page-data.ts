@@ -6,6 +6,8 @@ import { links } from '@/platform/links';
 let read = false;
 let answer: PublicPageData | null = null;
 let handedOut = false;
+/** Every screen hand-off's forget, for the test seam. */
+const handOffResets = new Set<() => void>();
 
 function readOnce(): PublicPageData | null {
   if (!read) {
@@ -44,9 +46,44 @@ export function publicPageDataRoute(): PublicPageData['route'] | null {
   return readOnce()?.route ?? null;
 }
 
+/** A screen's hold on its page data between the render that takes it and the commit that draws it. */
+export type ScreenHandOff<T> = {
+  /** The data a render thrown away took, when `matches` holds for it; else `takeFresh()`. */
+  take(matches: (held: T) => boolean, takeFresh: () => T | null): T | null;
+  /** The screen holding `held` is drawn: no other render is given it again. */
+  claim(held: T): void;
+};
+
+/**
+ * One screen's hand-off. React may throw a screen's first render away before it is drawn (a part
+ * beside it still loading); the data that render took is kept for the render React tries again,
+ * which would otherwise find it handed out, until a drawn screen claims it.
+ */
+export function createScreenHandOff<T>(): ScreenHandOff<T> {
+  let unclaimed: T | null = null;
+  handOffResets.add(() => {
+    unclaimed = null;
+  });
+  return {
+    take(matches, takeFresh) {
+      if (unclaimed !== null && matches(unclaimed)) {
+        return unclaimed;
+      }
+      unclaimed = takeFresh();
+      return unclaimed;
+    },
+    claim(held) {
+      if (unclaimed === held) {
+        unclaimed = null;
+      }
+    },
+  };
+}
+
 /** Test seam: forgets this page load's answer. Production code never calls it. */
 export function resetPublicPageDataForTests(): void {
   read = false;
   answer = null;
   handedOut = false;
+  for (const reset of handOffResets) reset();
 }

@@ -39,6 +39,7 @@ import { vtSosEntry } from '../../sources/states/vt-sos.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
 import { wySosEntry } from '../../sources/states/wy-sos.ts';
+import { austinCfEntry } from '../city-portals.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { BUILD_ENV } from '../build-testing.ts';
@@ -59,8 +60,8 @@ import { buildStatePersonCycles, stateScopeRow } from './scope.ts';
 import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './types.ts';
 
-// The registered states with no entry in data/funding/scopes.yaml, ascending; [] when none.
-const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA', 'NY', 'PA'];
+// The registered scopes with no entry in data/funding/scopes.yaml, ascending; [] when none.
+const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA', 'NY', 'PA', 'TX-AUS'];
 
 // The states with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
 // none. Each such entry says `statewide: true` with no adapter to list a statewide filer.
@@ -110,7 +111,7 @@ const LANE = [
 ] as const;
 const REGISTERED = [...PILOTS, ...LANE] as const;
 /** The local scopes with a registered adapter, in ascending order of scope code. */
-const LOCAL = ['CA-LAC', 'CA-SF', 'NY-NYC'] as const;
+const LOCAL = ['CA-LAC', 'CA-SF', 'NY-NYC', 'TX-AUS'] as const;
 /** Every registered scope: the states', then the local scopes'. */
 const SCOPES = [...REGISTERED, ...LOCAL] as const;
 type RegisteredScope = (typeof SCOPES)[number];
@@ -178,6 +179,7 @@ const RULE_OF: Readonly<Record<RegisteredScope, StateWindowRule>> = {
   'CA-LAC': 'latest_campaign',
   'CA-SF': 'two_year_dated',
   'NY-NYC': 'latest_campaign',
+  'TX-AUS': 'two_year_dated',
 };
 
 /** The lane adapters by state. */
@@ -205,6 +207,7 @@ const LOCAL_ENTRIES: readonly StateAdapterEntry[] = [
   caLaethicsEntry,
   caSfethicsEntry,
   nyNyccfbEntry,
+  austinCfEntry,
 ];
 
 /** The pilot entries, whose classes never map to unclassified. */
@@ -314,9 +317,16 @@ describe('the state funding registry', () => {
       'ca-laethics',
       'ca-sfethics',
       'ny-nyccfb',
+      'tx-austincf',
     ]);
     expect(STATE_ADAPTERS.map((entry) => adapterScope(entry))).toEqual([...SCOPES]);
-    expect(STATE_ADAPTERS.map((entry) => entry.state)).toEqual([...REGISTERED, 'CA', 'CA', 'NY']);
+    expect(STATE_ADAPTERS.map((entry) => entry.state)).toEqual([
+      ...REGISTERED,
+      'CA',
+      'CA',
+      'NY',
+      'TX',
+    ]);
     const later = STATE_ADAPTERS.slice(PILOTS.length, REGISTERED.length).map(
       (entry) => entry.state,
     );
@@ -339,6 +349,8 @@ describe('the state funding registry', () => {
     expect(stateAdapterFor('CA-SF')).toBe(caSfethicsEntry);
     expect(stateAdapterFor('NY')).toBe(nyBoeEntry);
     expect(stateAdapterFor('NY-NYC')).toBe(nyNyccfbEntry);
+    expect(stateAdapterFor('TX')).toBe(txTecEntry);
+    expect(stateAdapterFor('TX-AUS')).toBe(austinCfEntry);
     expect(stateAdapterFor('DC')).toBe(dcOcfEntry);
     for (const entry of LOCAL_ENTRIES) {
       const second: StateAdapterEntry = { ...entry, id: `${entry.id}-second` };
@@ -374,8 +386,11 @@ describe('the state funding registry', () => {
     const entries = scopeEntries();
     for (const entry of LOCAL_ENTRIES) {
       const scope = entries.get(adapterScope(entry));
-      expect(scope, entry.id).toBeDefined();
-      if (scope === undefined) continue;
+      if (scope === undefined) {
+        // A local scope awaiting its entry is refused before any request (no_scope_entry).
+        expect(STATES_AWAITING_SCOPE_ENTRY, entry.id).toContain(adapterScope(entry));
+        continue;
+      }
       const jurisdictions = scope.local?.jurisdictions;
       expect(Array.isArray(jurisdictions), entry.id).toBe(true);
       if (!Array.isArray(jurisdictions)) continue;
@@ -630,7 +645,7 @@ describe('the state funding registry', () => {
       const link = entry.profile.reportUrl('1', '1');
       const scope = entries.get(adapterScope(entry));
       if (scope === undefined) {
-        expect(STATES_AWAITING_SCOPE_ENTRY, entry.state).toContain(entry.state);
+        expect(STATES_AWAITING_SCOPE_ENTRY, entry.id).toContain(adapterScope(entry));
         continue;
       }
       expect(scope.state_site_url, entry.state).toMatch(/^https:\/\//);
