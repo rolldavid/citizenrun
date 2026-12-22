@@ -52,19 +52,29 @@ describe('parseOgRequest', () => {
     }
   });
 
-  it('not served yet', () => {
-    expect(parseOgRequest('office', FILE, {})).toEqual({ kind: 'notServed' });
-    expect(parseOgRequest('office', FILE, { format: 'preview' })).toEqual({ kind: 'notServed' });
-    expect(parseOgRequest('person', FILE, {})).toEqual({ kind: 'notServed' });
-    expect(parseOgRequest('user', FILE, {})).toEqual({ kind: 'notServed' });
-    expect(parseOgRequest('default', 'site.png', {})).toEqual({ kind: 'notServed' });
+  it('every type is served', () => {
+    expect(parseOgRequest('office', FILE, {})).toEqual({
+      kind: 'ok',
+      params: { type: 'office', id: ID, format: 'preview', theme: 'light', locale: 'en' },
+      v: null,
+    });
+    expect(parseOgRequest('person', FILE, {})).toEqual({
+      kind: 'ok',
+      params: { type: 'person', id: ID, format: 'preview', theme: 'light', locale: 'en' },
+      v: null,
+    });
+    expect(parseOgRequest('default', 'site.png', {})).toEqual({
+      kind: 'ok',
+      params: { type: 'default', id: 'site', format: 'preview', theme: 'light', locale: 'en' },
+      v: null,
+    });
   });
 });
 
 describe('ogDataHash', () => {
   const base = {
     type: 'office' as const,
-    format: 'share',
+    format: 'share' as const,
     theme: 'light' as const,
     locale: 'en',
     asOf: '2026-11-15',
@@ -81,13 +91,13 @@ describe('ogDataHash', () => {
     });
     expect(one).toMatch(/^[0-9a-f]{16}$/);
     expect(two).toBe(one);
-    // An absent key is left out, so it hashes as if it were never there.
-    expect(
+    // An undefined value is refused, so it can never hash as if the key were absent.
+    expect(() =>
       ogDataHash({
         ...base,
         data: { b: 1, c: undefined, a: { x: true, y: [1, 2, { p: 'x', q: null }] } },
       }),
-    ).toBe(one);
+    ).toThrow();
 
     const data = { b: 1, a: { y: [1, 2, { q: null, p: 'x' }], x: true } };
     expect(ogDataHash({ ...base, asOf: '2026-11-16', data })).not.toBe(one);
@@ -131,9 +141,19 @@ describe('ogPreviewInput', () => {
     } as unknown as RunAgainstData; // a stand-in the function only passes on
     const link = { host: 'app.example.test', path: '/office/fixture-office-1' };
     const source: OgSource = {
-      data,
+      input: {
+        type: 'office',
+        format: 'share',
+        theme: 'light',
+        data,
+        photoDataUri: null,
+        link,
+      },
+      data: { photoKey: 'people/fixture.jpg', link },
       photo: { key: 'people/fixture.jpg' },
       asOf: '2026-11-15',
+      imageKey: null,
+      noindex: false,
       link,
     };
     const params: OgParams = {
