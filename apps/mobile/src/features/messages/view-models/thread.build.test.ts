@@ -25,6 +25,7 @@ import {
   shareDecision,
   sharedHrefFor,
   threadMessages,
+  unverifiedCandidateOf,
 } from './thread.build';
 import type { ThreadBinders } from './thread.build';
 
@@ -558,5 +559,71 @@ describe('thread rules', () => {
       '2026-11-16T12:03:00.000Z',
     );
     vi.useRealTimers();
+  });
+});
+
+describe('help threads', () => {
+  // The offerer's side of an "I'll help" thread: active, the candidate not verified.
+  const help = (fields: Partial<ConversationView> = {}) =>
+    conversation({ canSend: false, linksClickable: false, unverifiedCandidate: true, ...fields });
+  const compose = (thread: ConversationView | null) =>
+    composerState({ ...FLAGS, conversation: thread, startMode: null, refusal: null });
+
+  it('closes the composer while the help gate holds', () => {
+    expect(compose(help())).toMatchObject({ mode: 'closed', closedReason: 'awaiting_reply' });
+    // The earlier closed reasons still come first.
+    expect(
+      composerState({
+        ...FLAGS,
+        suspended: true,
+        conversation: help(),
+        startMode: null,
+        refusal: null,
+      }),
+    ).toMatchObject({ mode: 'closed', closedReason: 'suspended' });
+    expect(
+      composerState({
+        ...FLAGS,
+        dmsOpen: { enabled: false, message: null },
+        conversation: help(),
+        startMode: null,
+        refusal: null,
+      }),
+    ).toMatchObject({ mode: 'closed', closedReason: 'dms_paused' });
+    expect(
+      composerState({ ...FLAGS, conversation: help(), startMode: null, refusal: 'not_allowed' }),
+    ).toMatchObject({ mode: 'closed', closedReason: 'not_allowed' });
+  });
+
+  it('opens it once the candidate replied', () => {
+    expect(compose(help({ canSend: true }))).toMatchObject({ mode: 'open', closedReason: null });
+  });
+
+  it('marks an unverified candidate', () => {
+    expect(unverifiedCandidateOf(help())).toBe(true);
+    expect(unverifiedCandidateOf(help({ unverifiedCandidate: false }))).toBe(false);
+    expect(unverifiedCandidateOf(null)).toBe(false);
+  });
+
+  it('keeps links as text in a help thread', () => {
+    const thread = help({ canSend: true });
+    expect(compose(thread).linksAllowed).toBe(false);
+    expect(compose({ ...thread, linksClickable: true }).linksAllowed).toBe(true);
+    // A bubble draws its links from composer.linksAllowed: the thread's messages carry no flag of
+    // their own, so the candidate's link is drawn as text like every other bubble.
+    const items = threadMessages({
+      confirmed: [
+        message(1, { body: "I'd like to help with your campaign" }),
+        theirs(2, { body: 'The sign-up sheet is at https://example.test/volunteer' }),
+      ],
+      local: [],
+      initialNewestId: idAt(2),
+      revealed: new Set(),
+      viewerId: VIEWER,
+      conversationId: CONVERSATION,
+      bind: binders(),
+    });
+    expect(items).toHaveLength(2);
+    for (const item of items) expect('linksClickable' in item).toBe(false);
   });
 });

@@ -19,12 +19,12 @@ import {
 import type { LocalSendState } from '../data/use-send-message';
 
 import { userEntryFor } from './inbox.build';
-import { seenMessageIdFor, threadMessages } from './thread.build';
+import { composerState, seenMessageIdFor, threadMessages } from './thread.build';
 import type { ThreadBinders } from './thread.build';
 import type { ThreadMessage, ThreadReady, ThreadViewModel } from './thread.types';
 
 // Invented threads for SCR-messages-id: the viewer test_jo ("Jo Fixture") with dana.okafor,
-// carol.wynn and test_longname, and an invented office in the state ZZ. No real person or official
+// carol.wynn, test_longname, test_rivera and test_ames, and an invented office in the state ZZ. No real person or official
 // appears. Message ids are version 7 UUIDs that hold their times, on 2026-11-16 in UTC.
 
 const ZONE = 'America/New_York';
@@ -50,6 +50,8 @@ const SAM = person(5, 'test_longname', 'Sam Fixture');
 const LONG_NAME = 'Maximiliana Featherstonehaugh-Montgomery Abernathy Wellingsy'; // 60 characters
 const LONG_HANDLE = 'test_maximiliana_featherstone1'; // 30 characters
 const LONG_PERSON = person(21, LONG_HANDLE, LONG_NAME);
+const RIVERA = person(9, 'test_rivera', 'Rivera Fixture');
+const AMES = person(10, 'test_ames', 'Ames Fixture');
 
 const BASE_OFFICE = fixtureOfficeSummary();
 const WARD_3 = fixtureOfficeSummary({
@@ -642,3 +644,86 @@ export const threadError: ThreadViewModel = { status: 'error', code: 'internal',
 export const threadOffline: ThreadViewModel = { status: 'offline', onRetry: noop };
 
 export const threadStale: ThreadViewModel = ready(ACTIVE_DATA, true);
+
+// "I'll help" threads. The fixed first message, as the API stores it in the offerer's
+// language.
+const HELP_MESSAGE = "I'd like to help with your campaign";
+
+/** The composer the rules give a thread, with the viewer able to send and upload. */
+function composerFor(thread: ConversationView): ThreadReady['composer'] {
+  return {
+    ...OPEN_COMPOSER,
+    ...composerState({
+      suspended: false,
+      dmsOpen: { enabled: true, message: null },
+      uploadsOpen: true,
+      conversation: thread,
+      startMode: null,
+      refusal: null,
+    }),
+  };
+}
+
+function helpData(
+  thread: ConversationView,
+  other: UserSummary,
+  confirmed: readonly MessageView[],
+): ThreadReady {
+  return data(thread, other, confirmed, {
+    composer: composerFor(thread),
+    unverifiedCandidate: thread.unverifiedCandidate,
+  });
+}
+
+// The offerer's side: the candidate has no approved claim, and has not answered yet.
+const HELP_ID = fixtureId(307);
+const HELP_OPENING = texted(HELP_ID, '2026-11-16T17:30:00.000Z', 71, JO, HELP_MESSAGE);
+const HELP_WAITING = conversation(HELP_ID, RIVERA, {
+  canSend: false,
+  linksClickable: false,
+  unverifiedCandidate: true,
+  createdAt: '2026-11-16T17:30:00.000Z',
+});
+
+export const threadHelpWaiting: ThreadViewModel = ready(
+  helpData(HELP_WAITING, RIVERA, [HELP_OPENING]),
+);
+
+// The candidate answered with a link, still drawn as text: the candidate is not verified.
+const HELP_REPLY = texted(
+  HELP_ID,
+  '2026-11-16T18:05:00.000Z',
+  72,
+  RIVERA,
+  'Thank you. The sign-up sheet is at https://example.test/volunteer',
+);
+
+export const threadHelpReplied: ThreadViewModel = ready(
+  helpData(
+    {
+      ...HELP_WAITING,
+      canSend: true,
+      lastReadId: HELP_REPLY.id,
+      otherLastReadId: HELP_OPENING.id,
+    },
+    RIVERA,
+    [HELP_OPENING, HELP_REPLY],
+  ),
+);
+
+// The candidate's side: the offer arrives as an ordinary message from test_ames.
+const HELP_CANDIDATE_ID = fixtureId(308);
+const HELP_INCOMING = texted(HELP_CANDIDATE_ID, '2026-11-16T17:30:00.000Z', 73, AMES, HELP_MESSAGE);
+
+export const threadHelpCandidate: ThreadViewModel = ready(
+  helpData(
+    conversation(HELP_CANDIDATE_ID, AMES, {
+      unread: true,
+      linksClickable: true,
+      unverifiedCandidate: false,
+      createdAt: '2026-11-16T17:30:00.000Z',
+    }),
+    AMES,
+    [HELP_INCOMING],
+  ),
+);
