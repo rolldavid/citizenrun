@@ -9,15 +9,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { riRules } from '@citizenrun/rules/states/ri';
 import { riSpecialDistrictsPart } from '@citizenrun/rules/states/ri/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
+import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -325,5 +328,131 @@ describe('RI special-districts fragment', () => {
     // 34 classified (40 per cent by unit count), 51 on the placeholder, 0 uncovered.
     expect(placeholders).toBe(51);
     expect(uncovered).toBe(0);
+  });
+});
+
+describe('Rhode Island statute pass, special-district', () => {
+  // The merged folder with the registered module, over this family's saved units. Rhode Island has
+  // no special district whose board the registered voters elect under a statute that fixes it for
+  // the kind: the eight blocks are boards appointed or chosen by land occupiers or account holders,
+  // and each fire, water and utility district keeps the officers its own act of the General
+  // Assembly gave it and stays on the placeholder. So no entry of this family's types exists to
+  // carry a statute power, a term start, statute pay or a maximum, and the pass's cases assert that.
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ri');
+  const FAMILY_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES['special-districts']);
+  const PLACEHOLDERS = [
+    UNION_FD,
+    CHARLESTOWN_FD,
+    HARRISVILLE_FD,
+    BONNET_SHORES_FD,
+    KINGSTON_WATER,
+    NASONVILLE_WATER,
+    QUONOCHONTAUG_WATER,
+    PASCOAG_UTILITY,
+    BOONE_LAKE_DAM,
+    PROVIDENCE_WARWICK_CVB,
+    WESQUAGE,
+  ];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: riRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('no special-district board is elected, so no entry of the family awaits statute values', () => {
+    const t = merged.template.template;
+    expect(t.special_districts.map((b) => [b.key, b.elected.value, b.offices.length])).toEqual([
+      ['kent-county-water-authority', false, 0],
+      ['bristol-county-water-authority', false, 0],
+      ['conservation-district', false, 0],
+      ['town-housing-authority', false, 0],
+      ['city-housing-authority', false, 0],
+      ['pawtuxet-river-authority', false, 0],
+      ['block-island-utility-district', false, 0],
+      ['east-providence-waterfront-commission', false, 0],
+    ]);
+    expect(t.special_districts.map((b) => b.elected.citation)).toEqual([
+      'R.I. Gen. Laws § 39-16-4(a)',
+      'P.L. 1981, ch. 102, § 7(a), as amended by 2014 -- H 8278',
+      'R.I. Gen. Laws § 2-4-9(d)',
+      'R.I. Gen. Laws § 45-26-4(a)(1)',
+      'R.I. Gen. Laws § 45-25-10(a)',
+      'R.I. Gen. Laws § 46-24-3(a)',
+      'R.I. Gen. Laws § 45-67-2(5)',
+      'P.L. 2003, ch. 344, § 5(a)',
+    ]);
+    expect(
+      templateOfficeEntries(t)
+        .filter((e) => FAMILY_TYPES.has(e.entry.office_type))
+        .map((e) => e.path),
+    ).toEqual([]);
+  });
+
+  it('the appointed boards carry no office, powers, pay or maximum on the merged folder', () => {
+    for (const key of [
+      KENT_WATER,
+      BRISTOL_WATER,
+      NORTHERN_CONSERVATION,
+      SOUTHERN_CONSERVATION,
+      BRISTOL_HOUSING,
+      LINCOLN_HOUSING,
+      NORTH_PROVIDENCE_HOUSING,
+      PROVIDENCE_HOUSING,
+      WOONSOCKET_HOUSING,
+      EAST_PROVIDENCE_HOUSING,
+      PAWTUXET,
+      BLOCK_ISLAND_UTILITY,
+      EAST_PROVIDENCE_WATERFRONT,
+    ]) {
+      expect(officesOf(merged, key), key).toEqual([]);
+    }
+  });
+
+  it('a placeholder district keeps no statute power, pay or maximum: its type has no defaults', async () => {
+    // special-district-other has no row in data/relevance-defaults.yaml, and no template entry
+    // gives the placeholder powers, so it has no office_powers rows (PIPE-data-relevance).
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect(defaults.has('special-district-other')).toBe(false);
+    for (const key of PLACEHOLDERS) {
+      const found = officesOf(merged, key);
+      expect(
+        found.map((o) => [
+          o.office_type_id,
+          o.placeholder,
+          o.pay_kind,
+          o.pay_amount_cents,
+          o.pay_period,
+          o.pay_max_cents,
+          o.pay_max_period,
+        ]),
+        key,
+      ).toEqual([['special-district-other', true, null, null, null, null, null]]);
+      const slugs = new Set(found.map((o) => o.slug));
+      expect(
+        merged.expand.officePowers.filter((p) => slugs.has(p.office_key)),
+        key,
+      ).toEqual([]);
+      for (const office of found) {
+        expect(electionsOf(merged, office.slug), key).toEqual([]);
+      }
+    }
+  });
+
+  it('no office of a special-district type on the saved units carries statute powers or pay', () => {
+    const family = merged.expand.offices.filter((o) => FAMILY_TYPES.has(o.office_type_id));
+    const byKey = (a: string, b: string): number => a.localeCompare(b);
+    expect(family.map((o) => o.jurisdiction_key).sort(byKey)).toEqual(
+      [...PLACEHOLDERS].sort(byKey),
+    );
+    expect(family.every((o) => o.placeholder)).toBe(true);
+    const slugs = new Set(family.map((o) => o.slug));
+    expect(merged.expand.officePowers.filter((p) => slugs.has(p.office_key))).toEqual([]);
   });
 });
