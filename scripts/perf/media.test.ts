@@ -958,6 +958,37 @@ describe('main', () => {
     ]);
   });
 
+  it('an unexpected error still deletes the posts made and is not reported as a missed sample', async () => {
+    const world = fakeWorld({ mode: 'photo' });
+    const inner = world.deps.fetch as typeof fetch;
+    let uploads = 0;
+    const broken = ((input: string | URL | Request, init?: RequestInit) => {
+      if (urlOf(input).endsWith('/v1/uploads') && init?.method === 'POST') {
+        uploads += 1;
+        // The third upload answers a body that cannot be read: an error that is none of the
+        // run's own kinds.
+        if (uploads === 3) {
+          return Promise.resolve({
+            status: 201,
+            text: () => Promise.reject(new TypeError('the body stream broke')),
+          } as unknown as Response);
+        }
+      }
+      return inner(input, init);
+    }) as typeof fetch;
+    const code = await main(['photo', '--base-url', BASE, '--out', OUT, ...TWO], {
+      ...world.deps,
+      fetch: broken,
+    });
+    expect(code).toBe(4);
+    expect(world.written.size).toBe(0);
+    expect(world.seen.filter((r) => r.method === 'DELETE')).toHaveLength(2);
+    expect(world.printed).toEqual([
+      'perf:media: the run stopped on an unexpected TypeError',
+      'perf:media: deleted 2 of 2 posts made',
+    ]);
+  });
+
   it('a post refused for the post limit waits for the next minute and is made then', async () => {
     // perf.yml's video run follows its photo run with the same account: ten photo posts and the
     // first video can fall in one minute of post.create, which allows ten.

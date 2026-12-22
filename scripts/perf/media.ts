@@ -760,7 +760,7 @@ const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 type Made = { postId: string; account: number };
 
-/** CLI: 0 passed, 1 a sample missed, 2 bad arguments, 3 a precondition, 4 a transport error. */
+/** CLI: 0 passed, 1 a sample missed, 2 bad arguments, 3 a precondition, 4 a transport or an unexpected error. */
 export async function main(argv: readonly string[], deps?: Partial<MediaDeps>): Promise<number> {
   const d: MediaDeps = { ...defaultDeps(), ...deps };
   const repoRoot = resolve(REPO_ROOT);
@@ -908,21 +908,27 @@ export async function main(argv: readonly string[], deps?: Partial<MediaDeps>): 
       samples.push({ ...result, index, account: accountIndex, uploadBytes: file.bytes.byteLength });
     }
   } catch (error) {
+    // Every error ends the run the same way: the posts made are deleted and no record is written,
+    // so a run that broke is never read as a missed sample.
+    await deleteAll();
     if (
       error instanceof PerfTransportError ||
       error instanceof PerfAccountError ||
       error instanceof PerfPreconditionError
     ) {
-      await deleteAll();
       d.stdout(`perf:media: ${error.message}`);
-      if (made.length > 0) {
-        d.stdout(
-          `perf:media: deleted ${String(cleanup.deleted)} of ${String(made.length)} posts made`,
-        );
-      }
-      return error instanceof PerfPreconditionError ? EXIT_PRECONDITION : EXIT_TRANSPORT;
+    } else {
+      // An error of no kind of the run's own is named by its kind only: its message may carry
+      // anything.
+      const kind = error instanceof Error ? error.name : typeof error;
+      d.stdout(`perf:media: the run stopped on an unexpected ${kind}`);
     }
-    throw error;
+    if (made.length > 0) {
+      d.stdout(
+        `perf:media: deleted ${String(cleanup.deleted)} of ${String(made.length)} posts made`,
+      );
+    }
+    return error instanceof PerfPreconditionError ? EXIT_PRECONDITION : EXIT_TRANSPORT;
   }
 
   await deleteAll();
