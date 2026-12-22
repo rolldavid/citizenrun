@@ -1,3 +1,4 @@
+import { illustrationFor } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { expect, it } from 'vitest';
@@ -15,6 +16,8 @@ import {
   presentReasonLabel,
   suggestionLine,
   suggestionRows,
+  suggestionToggle,
+  suggestionsTitle,
 } from './present-home';
 
 const i18n = createI18n();
@@ -188,4 +191,117 @@ it('keeps an account row as it was and leaves a roster-only person out', () => {
   expect(rows[1]?.id).toBe(listed.entry.person.id);
   expect(rows[2]).toEqual({ ...accountRow, canFollow: false });
   expect(rows.some((row) => row.id === roster.entry.person.id)).toBe(false);
+});
+
+type Office = Extract<SuggestionEntry, { kind: 'office' }>;
+
+/** A suggested office as Home's binders hand one over. */
+function suggestedOffice(number: number, following = false): Office {
+  const base = fixtureFeedOffice(number);
+  const office = {
+    ...base,
+    title: 'Fixture Town Council',
+    jurisdiction: { ...base.jurisdiction, name: 'Fixture Second County' },
+    viewer: { ...base.viewer, following },
+  };
+  return {
+    kind: 'office',
+    reason: 'similar_office',
+    entry: {
+      office,
+      href: `/office/${office.slug}`,
+      actions: {
+        runState: 'idle',
+        runUnavailable: null,
+        following,
+        bookmarked: false,
+        onRun: noop,
+        onToggleFollow: noop,
+        onToggleBookmark: noop,
+      },
+      itemKey: `office:${office.id}`,
+    },
+  };
+}
+
+/** A suggested account. */
+function suggestedUser(number: number): Extract<SuggestionEntry, { kind: 'user' }> {
+  const user = fixtureFeedUser(number);
+  return {
+    kind: 'user',
+    reason: 'co_follow',
+    entry: { user, href: `/u/${user.handle}`, onToggleFollow: noop },
+  };
+}
+
+/** An office, an account and a candidate, in that order. */
+function mixedModule(): readonly SuggestionEntry[] {
+  return [suggestedOffice(21), suggestedUser(22), suggestedPerson(23)];
+}
+
+it('office rows', () => {
+  const people = mixedModule();
+  const [first] = people;
+  if (first?.kind !== 'office') throw new Error('not an office');
+  const { office } = first.entry;
+  const rows = suggestionRows(people, t);
+  expect(rows.map((row) => row.kind)).toEqual(['office', 'user', 'person']);
+  expect(rows[0]).toEqual({
+    kind: 'office',
+    id: office.id,
+    image: null,
+    illustration: illustrationFor(office.officeTypeId),
+    name: 'Fixture Town Council, Fixture Second County',
+    handle: null,
+    line: 'Like offices you follow or bookmark',
+    href: `/office/${office.slug}`,
+    following: false,
+  });
+  // An office can always be followed: the row leaves the default in place.
+  expect(Object.hasOwn(rows[0] ?? {}, 'canFollow')).toBe(false);
+  // The follow state is the entry's own, which the optimistic patch turns at once.
+  expect(suggestionRows([suggestedOffice(24, true)], t)[0]?.following).toBe(true);
+});
+
+it('the module title', () => {
+  const people = mixedModule();
+  const peopleOnly = suggestionRows(
+    people.filter((entry) => entry.kind !== 'office'),
+    t,
+  );
+  expect(peopleOnly).toHaveLength(2);
+  expect(suggestionsTitle(peopleOnly, 'feed', t)).toBe(t('cards:suggestions.label'));
+  expect(suggestionsTitle(peopleOnly, 'aside', t)).toBe(t('feed:aside.people'));
+  expect(suggestionsTitle(peopleOnly, 'feed', t)).toBe('People in your races');
+  expect(suggestionsTitle(peopleOnly, 'aside', t)).toBe('People in your races');
+  expect(suggestionsTitle([], 'aside', t)).toBe('People in your races');
+  const mixed = suggestionRows(people, t);
+  expect(suggestionsTitle(mixed, 'feed', t)).toBe('Suggested follows');
+  expect(suggestionsTitle(mixed, 'aside', t)).toBe('Suggested follows');
+});
+
+it('the toggle of a row', () => {
+  const [office, user] = mixedModule();
+  if (office?.kind !== 'office' || user?.kind !== 'user') throw new Error('missing entries');
+  const followUser = (): void => undefined;
+  const followOffice = (): void => undefined;
+  const closed = suggestedPerson(8, { canFollow: false });
+  const people: SuggestionEntry[] = [
+    {
+      ...office,
+      entry: {
+        ...office.entry,
+        actions: { ...office.entry.actions, onToggleFollow: followOffice },
+      },
+    },
+    { ...user, entry: { ...user.entry, onToggleFollow: followUser } },
+    closed,
+  ];
+  expect(suggestionToggle(people, 'user', user.entry.user.id)).toBe(followUser);
+  expect(suggestionToggle(people, 'person', closed.entry.person.id)).toBeNull();
+  expect(suggestionToggle(people, 'office', office.entry.office.id)).toBe(followOffice);
+  expect(suggestionToggle(people, 'office', 'unknown')).toBeNull();
+  // A row is found by its kind and its id together: an account's id names no office.
+  expect(suggestionToggle(people, 'office', user.entry.user.id)).toBeNull();
+  expect(suggestionToggle(people, 'user', office.entry.office.id)).toBeNull();
 });

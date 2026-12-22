@@ -1,3 +1,4 @@
+import { illustrationFor } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import { filingWindowState } from '@citizenrun/shared';
 import type {
@@ -146,7 +147,26 @@ export function suggestionRows(
 ): SuggestedFollowsProps['items'] {
   const rows: SuggestedFollowsProps['items'][number][] = [];
   for (const person of people) {
-    if (person.kind === 'office' || person.entry.href === null) continue;
+    if (person.kind === 'office') {
+      const { office } = person.entry;
+      rows.push({
+        kind: 'office',
+        id: office.id,
+        image: null,
+        illustration: illustrationFor(office.officeTypeId),
+        // Two like offices often share a title: the place tells them apart.
+        name: t('feed:suggestion.officeName', {
+          office: office.title,
+          place: office.jurisdiction.name,
+        }),
+        handle: null,
+        line: suggestionLine('similar_office', t),
+        href: person.entry.href,
+        following: person.entry.actions.following,
+      });
+      continue;
+    }
+    if (person.entry.href === null) continue;
     const user = person.kind === 'user' ? person.entry.user : person.entry.person;
     const image = person.kind === 'user' ? person.entry.user.avatar : person.entry.person.photo;
     rows.push({
@@ -163,6 +183,37 @@ export function suggestionRows(
     });
   }
   return rows;
+}
+/** The module's title: "Suggested follows" when a row is an office, else the people title of its placement. */
+export function suggestionsTitle(
+  rows: SuggestedFollowsProps['items'],
+  placement: 'feed' | 'aside',
+  t: TFunction,
+): string {
+  if (rows.some((row) => row.kind === 'office')) return t('feed:suggestion.mixedTitle');
+  return placement === 'feed' ? t('cards:suggestions.label') : t('feed:aside.people');
+}
+/** The follow callback of the row C-SuggestedFollows reports, or null when it has none. */
+export function suggestionToggle(
+  people: readonly SuggestionEntry[],
+  kind: 'user' | 'person' | 'office',
+  id: string,
+): (() => void) | null {
+  for (const person of people) {
+    if (person.kind !== kind) continue;
+    switch (person.kind) {
+      case 'user':
+        if (person.entry.user.id === id) return person.entry.onToggleFollow;
+        break;
+      case 'person':
+        if (person.entry.person.id === id) return person.entry.onToggleFollow;
+        break;
+      case 'office':
+        if (person.entry.office.id === id) return person.entry.actions.onToggleFollow;
+        break;
+    }
+  }
+  return null;
 }
 export function presentHomeToast(
   toast: HomeToast,

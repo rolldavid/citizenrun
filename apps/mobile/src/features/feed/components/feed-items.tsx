@@ -38,7 +38,13 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { color, issue } from '@/ui/tokens';
 import type { HomeItem, HomeData } from '../view-models/home.types';
-import { currentOfficeEntry, presentItemReason, suggestionRows } from './present-home';
+import {
+  currentOfficeEntry,
+  presentItemReason,
+  suggestionRows,
+  suggestionToggle,
+  suggestionsTitle,
+} from './present-home';
 
 type Context = { locale: string; now: Date };
 type CanvasItem = Extract<HomeItem, { kind: 'office' | 'carousel' | 'prompt' }>;
@@ -103,18 +109,11 @@ export function Suggestions({
   return (
     <SuggestedFollows
       placement={placement}
-      title={placement === 'feed' ? t('cards:suggestions.label') : t('feed:aside.people')}
+      title={suggestionsTitle(items, placement, t)}
       items={items}
       testID={placement === 'feed' ? 'feed.suggestions' : 'feed.aside-people'}
       onToggleFollow={(kind, id) => {
-        for (const person of people) {
-          if (person.kind !== kind || person.kind === 'office') continue;
-          const target = person.kind === 'user' ? person.entry.user : person.entry.person;
-          if (target.id === id) {
-            person.entry.onToggleFollow?.();
-            return;
-          }
-        }
+        suggestionToggle(people, kind, id)?.();
       }}
     />
   );
