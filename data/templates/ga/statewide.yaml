@@ -124,7 +124,12 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The Lieutenant Governor shall be the President of the Senate and shall have such executive duties as prescribed by the Governor and as may be prescribed by law not inconsistent with the powers of the Governor or other provisions of this Constitution.'
+        citation: 'Ga. Const. art. V, § I, ¶ III'
     pay:
       kind: 'salary'
       amount_cents: 5492000
@@ -337,7 +342,12 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'soil-water-conservation'
+        relevance: 1
+        source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.02.html'
+        quote: 'The following persons shall serve ex officio in an advisory capacity to the State Soil and Water Conservation Commission: The associate dean for extension of the College of Agricultural and Environmental Sciences of the University of Georgia; The commissioner of natural resources; The associate dean of research of the College of Agricultural and Environmental Sciences of the University of Georgia; The executive director of the Agricultural Stabilization Conservation Service; The Georgia state director of the Farmer’s Home Administration; The director of the Southern Piedmont Conservation Research Center; The president of the Georgia Association of Conservation District Supervisors; The director of the State Forestry Commission; The Georgia supervisor of national forests of the U.S. Forestry Service; The state conservationist of the U.S. Natural Resources Conservation Service; The dean and director of the College of Agricultural and Environmental Sciences of the University of Georgia; The director of the Career, Technical, and Agricultural Education Division of the Department of Education; The Commissioner of Agriculture;'
+        citation: 'O.C.G.A. § 2-6-23'
     pay:
       kind: 'salary'
       amount_cents: 10042900
