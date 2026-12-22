@@ -187,8 +187,9 @@ function scopePairs(people: readonly PositionPerson[]): { persons: string[]; sco
 /**
  * The stored position summaries of the people on the issues (T-position_summaries, D-943), each
  * with the person's summary tiers now and every cited key resolved as the Record section lists it,
- * exactly as winPathSummaryRows resolves one person's. Holds and body stages are the caller's to
- * apply. One statement.
+ * exactly as winPathSummaryRows resolves one person's: an executive action under an active hold or
+ * withdrawal does not resolve, and the other holds and the body stages are the caller's to apply.
+ * One statement.
  */
 async function summaryRows(db: Db | Tx, q: PersonPositionQuery): Promise<WinPathSummaryRow[]> {
   const persons = sql`${sql.param(personIdsOf(q.people))}::uuid[]`;
@@ -201,7 +202,8 @@ async function summaryRows(db: Db | Tx, q: PersonPositionQuery): Promise<WinPath
   // index: position_summaries_pair_key, people primary key, roll_calls_source_key_key,
   // member_votes primary key, measures_source_key_key, measure_sponsors primary key,
   // executive_actions_source_key_key, person_quotes_source_key_key, measure_labels_measure,
-  // officeholders by person, candidacies by person
+  // record_holds_one_target, record_overrides_one_target, officeholders by person,
+  // candidacies by person
   const rows = await db.execute<SummaryDbRow>(
     sql`/* positions */
         with ps as (
@@ -244,6 +246,7 @@ async function summaryRows(db: Db | Tx, q: PersonPositionQuery): Promise<WinPath
           join executive_actions e on e.source_key = ci.key and e.person_id = ci.person_id
           join measures m on m.id = e.measure_id and m.retired_at is null
           where ${labelled(sql`m.id`)}
+            and ${notHeld('executive_action', sql`e.source_key`)}
             and (m.body_id is null or exists (
               select 1 from record_bodies b where b.id = m.body_id and b.stage <> 'off'))
           union all
@@ -381,6 +384,7 @@ async function factsRows(db: Db | Tx, q: PersonPositionQuery): Promise<PositionF
           join measure_labels l on l.measure_id = m.id and ${listedLabel(sql`l`)}
           where l.issue_id in (select issue_id from topics)
             and ${notHeld('measure_label', sql`m.source_key`)}
+            and ${notHeld('executive_action', sql`e.source_key`)}
             and (m.body_id is null or exists (
               select 1 from record_bodies b where b.id = m.body_id and b.stage <> 'off'))
           order by e.person_id, e.id, l.issue_id

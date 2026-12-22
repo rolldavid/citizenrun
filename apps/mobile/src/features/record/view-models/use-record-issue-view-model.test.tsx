@@ -868,7 +868,9 @@ describe('useRecordIssueViewModel', () => {
       ).toEqual(sending ? [{ ...FORM, ...target }] : []);
       expect(gets(otherRecord)).toHaveLength(cached ? 2 : 1);
       expect(gets(otherVotes)).toHaveLength(cached ? 2 : 1);
-      expect(gets(RECORD_PATH)).toHaveLength(1);
+      // A confirmed hold reads the reported person's summary again while the reader is online,
+      // though no view shows it now, so its counts never keep the held row.
+      expect(gets(RECORD_PATH)).toHaveLength(sending ? 2 : 1);
       expect(gets(VOTES_PATH)).toHaveLength(1);
       expect(current().section.report).toMatchObject({
         target: null,

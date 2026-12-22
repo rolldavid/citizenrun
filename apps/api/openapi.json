@@ -1638,6 +1638,12 @@
           },
           "line": {
             "$ref": "#/components/schemas/RenderedLine"
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
           }
         },
         "required": [
@@ -1654,7 +1660,9 @@
           "sources",
           "conflict",
           "checkedAt",
-          "line"
+          "line",
+          "underReview",
+          "reportTarget"
         ],
         "additionalProperties": false
       },
@@ -3357,6 +3365,12 @@
           },
           "line": {
             "$ref": "#/components/schemas/RenderedLine"
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
           }
         },
         "required": [
@@ -3376,7 +3390,9 @@
           "measure",
           "links",
           "checkedAt",
-          "line"
+          "line",
+          "underReview",
+          "reportTarget"
         ]
       },
       "ExecutiveActionRowPage": {
@@ -15368,7 +15384,9 @@
           "entity_link",
           "entity_platform",
           "finance_link",
-          "person_document"
+          "person_document",
+          "committee_assignment",
+          "executive_action"
         ]
       },
       "RecordTier": {

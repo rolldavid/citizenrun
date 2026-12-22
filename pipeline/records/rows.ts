@@ -36,7 +36,7 @@ import { z } from 'zod';
 export { PartyTallySchema, PersonKeySchema, RecordScopeSchema, Sha256Schema };
 
 // Keys: the bundle's grammar where it has one, and always the L-record-keys parser; a local key
-// (12a section 1.3: `legistar:<client>`, `legistar:<client>:<matter id>`,
+// (L-record-keys local forms: `legistar:<client>`, `legistar:<client>:<matter id>`,
 // `legistar:<client>:<event item id>`, a version `<measure key>@t<12 hex>`) by the local forms
 // below, which the L-record-keys parsers do not read yet.
 
@@ -85,7 +85,7 @@ function localPart(value: string, form: RegExp, what: string): string {
   return value;
 }
 
-/** `legistar:<client>`: a local body (12a section 1.3), whatever source reads it. */
+/** `legistar:<client>`: a local body (L-record-keys), whatever source reads it. */
 export function localBodyKey(client: string): string {
   return localKey(
     `legistar:${localPart(client, LOCAL_CLIENT, 'client slug')}`,
@@ -127,7 +127,7 @@ export function localMatterIdOf(measureKey: string): string | null {
   return LOCAL_ITEM_KEY.test(measureKey) ? (measureKey.split(':')[2] ?? null) : null;
 }
 
-// The value lists of 12a section 1.4 and T-roll_calls.
+// The value lists of T-roll_calls.
 
 export const MotionKindSchema = z.enum(ROLL_CALL_KINDS);
 export const YesRelationSchema = z.enum(YES_RELATIONS);

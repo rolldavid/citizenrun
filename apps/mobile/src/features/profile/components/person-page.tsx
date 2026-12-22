@@ -10,6 +10,7 @@ import {
   presentPersonFacts,
   presentPersonHeader,
   presentPersonPartyProof,
+  presentPersonSupport,
   presentSeat,
 } from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
@@ -41,6 +42,8 @@ import { ClaimDialog } from './claim-dialog';
 import { LinksSheet, useLinksSheet } from './links-sheet';
 import { personActions } from './person-actions';
 import { PersonNotices } from './person-notices';
+import { PersonPositionsGroup } from './person-positions';
+import { PersonSupportLinks } from './person-support';
 import { PersonTags, PersonTagsLine, useTagsUnder } from './person-tags';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import { PersonWhere } from './person-where';
@@ -272,9 +275,10 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
 const AT = '@';
 
 /**
- * The page itself: the header every person gets with its actions, what the page has to say under
- * it, the facts of a holder or a candidate, the filing timeline, the offices held, each a way to
- * its office, then the Record and Funding, then the posts that tag the person. One sheet shows the
+ * The page itself: the header every person gets with its actions and the campaign's own links,
+ * what the page has to say under it, the facts of a holder or a candidate, where they stand on the
+ * viewer's issues, the filing timeline, the offices held, each a way to its office, then the
+ * Record and Funding, then the posts that tag the person. One sheet shows the
  * footing of whichever fact was pressed (D-943 item 5). The posts never hold the page back:
  * until their first page answers the page ends at Funding, and from then on their grid scrolls the
  * page. The screen loads this module on demand (D-1058).
@@ -305,6 +309,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const { tags, ...header } = presentPersonHeader(data, t);
   const partyProof = presentPersonPartyProof(data, t, ctx, bind);
   const facts = presentPersonFacts(data, t, ctx, bind, layout.breakpoint === 'compact');
+  const support = presentPersonSupport(data, t, ctx);
   const tagsUnder = useTagsUnder(tags);
   const tagProps = {
     tags,
@@ -335,6 +340,9 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           ]}
           testID={PERSON_TEST_IDS.header}
         />
+        {/* The campaign's own pages stand under the header's words and its actions, so Follow
+            keeps its place on every person's page. */}
+        {support === null ? null : <PersonSupportLinks support={support} />}
       </GroupCard>
       <PersonNotices
         data={data}
@@ -342,6 +350,8 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         t={t}
       />
       <PersonFacts facts={facts} label={t('profile:section.facts')} onOpen={setProof} />
+      {/* Another person's page starts with every summary closed. */}
+      <PersonPositionsGroup key={`positions:${person.id}`} data={data} t={t} ctx={ctx} />
       <CandidacyTimeline data={data} t={t} ctx={ctx} />
       <View style={SECTION}>
         <SectionHeader label={t('profile:person.seats')} />

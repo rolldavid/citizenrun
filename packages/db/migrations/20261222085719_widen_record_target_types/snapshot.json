@@ -1,0 +1,150 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0a5ae662-2ba8-4cd8-9abf-e1ba46c2f841",
+  "prevIds": [
+    "954f78e9-0c67-467c-9ed4-8aa13a79fc27"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_holds"
+      ],
+      "writes": [
+        "s|ck|public.record_holds.record_holds_target_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.record_holds",
+        "n|sch|public",
+        "n|col|public.record_holds.target_type",
+        "e|col|public.record_holds.target_type"
+      ],
+      "sqlHash": "539a7bcc150c926f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_holds"
+      ],
+      "writes": [
+        "s|ck|public.record_holds.record_holds_target_parts_check"
+      ],
+      "reads": [
+        "n|tbl|public.record_holds",
+        "n|sch|public",
+        "n|col|public.record_holds.target_type",
+        "n|col|public.record_holds.person_id",
+        "n|col|public.record_holds.measure_id",
+        "n|col|public.record_holds.issue_id",
+        "e|col|public.record_holds.target_type",
+        "e|col|public.record_holds.person_id",
+        "e|col|public.record_holds.measure_id",
+        "e|col|public.record_holds.issue_id"
+      ],
+      "sqlHash": "57b537dbcd8811c6"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_overrides"
+      ],
+      "writes": [
+        "s|ck|public.record_overrides.record_overrides_target_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.record_overrides",
+        "n|sch|public",
+        "n|col|public.record_overrides.target_type",
+        "e|col|public.record_overrides.target_type"
+      ],
+      "sqlHash": "e011c867121f37f8"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_reports"
+      ],
+      "writes": [
+        "s|ck|public.record_reports.record_reports_target_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.record_reports",
+        "n|sch|public",
+        "n|col|public.record_reports.target_type",
+        "e|col|public.record_reports.target_type"
+      ],
+      "sqlHash": "e2d1bdd766a51159"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_reports"
+      ],
+      "writes": [
+        "s|ck|public.record_reports.record_reports_target_parts_check"
+      ],
+      "reads": [
+        "n|tbl|public.record_reports",
+        "n|sch|public",
+        "n|col|public.record_reports.target_type",
+        "n|col|public.record_reports.person_id",
+        "n|col|public.record_reports.measure_id",
+        "n|col|public.record_reports.issue_id",
+        "e|col|public.record_reports.target_type",
+        "e|col|public.record_reports.person_id",
+        "e|col|public.record_reports.measure_id",
+        "e|col|public.record_reports.issue_id"
+      ],
+      "sqlHash": "35067ad44582dfe4"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"record_holds\",\"record_holds_target_type_check\"]",
+      "set": {
+        "value": "target_type in (\n    'member_vote', 'measure_label', 'claim', 'person_quote', 'money_row', 'topic_line', 'funding_none',\n    'entity_topic_link', 'entity_link', 'entity_platform', 'finance_link', 'person_document',\n    'committee_assignment', 'executive_action')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"record_holds\",\"record_holds_target_parts_check\"]",
+      "set": {
+        "value": "(target_type not in ('member_vote', 'claim', 'person_quote', 'finance_link', 'person_document',\n    'committee_assignment') or person_id is not null)\n    and (target_type not in ('member_vote', 'measure_label') or measure_id is not null)\n    and (target_type <> 'entity_topic_link' or issue_id is not null)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"record_overrides\",\"record_overrides_target_type_check\"]",
+      "set": {
+        "value": "target_type in (\n    'member_vote', 'measure_label', 'claim', 'person_quote', 'money_row', 'topic_line', 'funding_none',\n    'entity_topic_link', 'entity_link', 'entity_platform', 'finance_link', 'person_document',\n    'committee_assignment', 'executive_action')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"record_reports\",\"record_reports_target_type_check\"]",
+      "set": {
+        "value": "target_type in (\n    'member_vote', 'measure_label', 'claim', 'person_quote', 'money_row', 'topic_line', 'funding_none',\n    'entity_topic_link', 'entity_link', 'entity_platform', 'finance_link', 'person_document',\n    'committee_assignment', 'executive_action')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"record_reports\",\"record_reports_target_parts_check\"]",
+      "set": {
+        "value": "(target_type not in ('member_vote', 'claim', 'person_quote', 'finance_link', 'person_document',\n    'committee_assignment') or person_id is not null)\n    and (target_type not in ('member_vote', 'measure_label') or measure_id is not null)\n    and (target_type <> 'entity_topic_link' or issue_id is not null)"
+      }
+    }
+  ]
+}

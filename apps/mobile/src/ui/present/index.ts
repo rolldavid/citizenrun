@@ -30,3 +30,7 @@ export { presentOfficeRow } from './present-office-row';
 export { presentRowCard } from './present-row-card';
 export { presentMapSheetOffice } from './present-map-sheet-office';
 export type { MapSheetOffice } from './present-map-sheet-office';
+export { presentWinLine, presentWinPath } from './present-win';
+export type { WinContext, WinPathBind } from './present-win';
+export { presentPosition } from './present-position';
+export type { PositionBind, PositionContext } from './present-position';

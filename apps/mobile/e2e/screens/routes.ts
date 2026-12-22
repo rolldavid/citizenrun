@@ -1053,6 +1053,36 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-get-app-bar',
+    path: '/dev/gallery?only=get-app-bar',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-nudge',
+    path: '/dev/gallery?only=nudge',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-qr-code',
+    path: '/dev/gallery?only=qr-code',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-qr-popover',
+    path: '/dev/gallery?only=qr-popover',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-store-badges',
+    path: '/dev/gallery?only=store-badges',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-get-app-card',
     path: '/dev/gallery?only=get-app-card',
     auth: 'none',
@@ -2011,6 +2041,36 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-calendar-list-x130',
     path: '/dev/gallery?only=calendar-list&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-get-app-bar-x130',
+    path: '/dev/gallery?only=get-app-bar&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-nudge-x130',
+    path: '/dev/gallery?only=nudge&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-qr-code-x130',
+    path: '/dev/gallery?only=qr-code&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-qr-popover-x130',
+    path: '/dev/gallery?only=qr-popover&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-store-badges-x130',
+    path: '/dev/gallery?only=store-badges&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -6789,6 +6849,22 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/c-slug/personPresident',
     auth: 'none',
   },
+  // On your issues and the campaign's own links.
+  {
+    id: 'c-slug-person-positions',
+    path: '/dev/screens/c-slug/personPositions',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-positions-none',
+    path: '/dev/screens/c-slug/personPositionsNone',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-support-links',
+    path: '/dev/screens/c-slug/personSupportLinks',
+    auth: 'none',
+  },
   // "I'll help" on a user's profile.
   { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
   { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },
@@ -6924,6 +7000,27 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreSearchPeopleOnly',
     auth: 'none',
   },
+  // The three sorts under the issue chips.
+  {
+    id: 'explore-explore-sort-easiest',
+    path: '/dev/screens/explore/exploreSortEasiest',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-impact',
+    path: '/dev/screens/explore/exploreSortImpact',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-pay',
+    path: '/dev/screens/explore/exploreSortPay',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-impact-no-issues',
+    path: '/dev/screens/explore/exploreSortImpactNoIssues',
+    auth: 'none',
+  },
   { id: 'activity-activity-social', path: '/dev/screens/activity/activitySocial', auth: 'none' },
   {
     id: 'activity-activity-follow-back',
@@ -7030,6 +7127,57 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-depth-text-scale',
     path: '/dev/screens/office-slug/officeDepthTextScale',
+    auth: 'none',
+  },
+  // What it takes to win, the listed people's positions and links, and how to run.
+  {
+    id: 'office-slug-office-win-all-known',
+    path: '/dev/screens/office-slug/officeWinAllKnown',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-win-some-unknown',
+    path: '/dev/screens/office-slug/officeWinSomeUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-win-switched-off',
+    path: '/dev/screens/office-slug/officeWinSwitchedOff',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-win-stale',
+    path: '/dev/screens/office-slug/officeWinStale',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-positions-model',
+    path: '/dev/screens/office-slug/officePositionsModel',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-positions-template',
+    path: '/dev/screens/office-slug/officePositionsTemplate',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-run-steps',
+    path: '/dev/screens/office-slug/officeRunSteps',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-run-no-obligations',
+    path: '/dev/screens/office-slug/officeRunNoObligations',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-support-links',
+    path: '/dev/screens/office-slug/officeSupportLinks',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-win-text-scale',
+    path: '/dev/screens/office-slug/officeWinTextScale',
     auth: 'none',
   },
   {
@@ -7254,4 +7402,50 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'legal-privacy', path: '/privacy', auth: 'none' },
   { id: 'legal-terms', path: '/terms', auth: 'none' },
   { id: 'legal-content-policy', path: '/content-policy', auth: 'none' },
+  // The landing page a visitor with no session sees on the web.
+  { id: 'landing-landing-sample', path: '/dev/screens/landing/landingSample', auth: 'none' },
+  { id: 'landing-landing-no-sample', path: '/dev/screens/landing/landingNoSample', auth: 'none' },
+  { id: 'landing-landing-no-stores', path: '/dev/screens/landing/landingNoStores', auth: 'none' },
+  { id: 'landing-landing-next', path: '/dev/screens/landing/landingNext', auth: 'none' },
+  {
+    id: 'landing-landing-fonts-pending',
+    path: '/dev/screens/landing/landingFontsPending',
+    auth: 'none',
+  },
+  // The get-the-app pieces, each alone.
+  { id: 'nudges-nudge-after-run', path: '/dev/screens/nudges/nudgeAfterRun', auth: 'none' },
+  {
+    id: 'nudges-nudge-after-follow-office',
+    path: '/dev/screens/nudges/nudgeAfterFollowOffice',
+    auth: 'none',
+  },
+  {
+    id: 'nudges-nudge-messages-inbox',
+    path: '/dev/screens/nudges/nudgeMessagesInbox',
+    auth: 'none',
+  },
+  { id: 'nudges-nudge-after-post', path: '/dev/screens/nudges/nudgeAfterPost', auth: 'none' },
+  {
+    id: 'nudges-nudge-activity-empty',
+    path: '/dev/screens/nudges/nudgeActivityEmpty',
+    auth: 'none',
+  },
+  { id: 'nudges-nudge-public-page', path: '/dev/screens/nudges/nudgePublicPage', auth: 'none' },
+  { id: 'nudges-nudge-right-rail', path: '/dev/screens/nudges/nudgeRightRail', auth: 'none' },
+  { id: 'nudges-nudge-held-by-bar', path: '/dev/screens/nudges/nudgeHeldByBar', auth: 'none' },
+  { id: 'nudges-nudge-dismissed', path: '/dev/screens/nudges/nudgeDismissed', auth: 'none' },
+  { id: 'nudges-nudge-qr-open', path: '/dev/screens/nudges/nudgeQrOpen', auth: 'none' },
+  { id: 'nudges-nudge-phone-browser', path: '/dev/screens/nudges/nudgePhoneBrowser', auth: 'none' },
+  { id: 'nudges-get-app-bar-showing', path: '/dev/screens/nudges/getAppBarShowing', auth: 'none' },
+  { id: 'nudges-get-app-bar-qr-open', path: '/dev/screens/nudges/getAppBarQrOpen', auth: 'none' },
+  { id: 'nudges-get-app-bar-narrow', path: '/dev/screens/nudges/getAppBarNarrow', auth: 'none' },
+  {
+    id: 'nudges-get-app-bar-reserved-slot',
+    path: '/dev/screens/nudges/getAppBarReservedSlot',
+    auth: 'none',
+  },
+  // The landing page live from the seeded sample, with the announcement bar and the footer.
+  { id: 'landing-live', path: '/', auth: 'none' },
+  // The announcement bar above the signed-in shell.
+  { id: 'app-bar-home-live', path: '/', auth: 'user' },
 ];

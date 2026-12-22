@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type { OfficeReadyData, OfficeViewModel } from '@/features/office/view-models/office.types';
+import type { BallotStepView, RunDepth } from '@/lib/view-models/win.types';
 import { presentPartyFacts, presentPersonRow } from '@/ui/present';
 
 import {
@@ -29,6 +30,7 @@ import {
   presentPageSources,
   presentPay,
   presentRecordMark,
+  presentRun,
   presentRunning,
   presentTracks,
   presentWhere,
@@ -37,6 +39,8 @@ import {
 } from './present-office';
 import type { Fact, OfficePageActions } from './present-office';
 import { presentResults } from './present-office-scores';
+import { presentHolderRecord, presentPersonDepth, presentWin } from './present-office-win';
+import type { PersonDepthBind } from './present-office-win';
 
 // The closing text and the map row's words are pure and live in their components' files. The parts
 // that draw them load modules only a page or a phone can, and this project has neither. The closing
@@ -1573,5 +1577,549 @@ describe('the office in depth', () => {
     expect(asked.every((field) => field === null || FIELD_REPORT_FIELDS.includes(field))).toBe(
       true,
     );
+  });
+});
+
+describe('what it takes to win, how to run and how to support', () => {
+  const WIN = dataOf(fixtures.officeWinAllKnown);
+  const CAROL = '01890000-0000-7000-8000-000000000111';
+
+  /** A step onto the ballot as the page would be sent it; every value invented. */
+  function step(
+    key: string,
+    dueOn: string | null,
+    over: Partial<BallotStepView> = {},
+  ): BallotStepView {
+    return {
+      key,
+      dueOn,
+      feeCents: null,
+      signatures: null,
+      place: null,
+      formUrl: null,
+      proof: null,
+      ...over,
+    };
+  }
+
+  /** How to run with the given steps and nothing due after filing. */
+  function runWith(steps: RunDepth['steps']): RunDepth {
+    return { steps, runPlanHref: null, afterFiling: null };
+  }
+
+  /** What a person's row is bound to, with nobody open. */
+  function depthBind(over: Partial<PersonDepthBind> = {}): PersonDepthBind {
+    return {
+      openPerson: null,
+      onTogglePerson: vi.fn(),
+      openQuotes: null,
+      onToggleQuotes: vi.fn(),
+      onOpenLink: vi.fn(),
+      ...over,
+    };
+  }
+
+  it('the win block follows the deal', () => {
+    const win = presentWin(WIN, t, ctx, pageActions());
+    // The block names itself and each of its parts, in the order the parts were sent.
+    expect(win?.title).toBe('What it takes to win');
+    expect(win?.testID).toBe('office.win-path');
+    expect(win?.parts.map((part) => [part.key, part.label])).toEqual([
+      ['last_result', 'Last time'],
+      ['votes_to_win', 'To win'],
+      ['money', 'Money'],
+      ['record', 'On your issues'],
+      ['ballot', 'To get on the ballot'],
+    ]);
+    expect(win?.partTestIDs).toEqual({
+      last_result: 'office.win-part-last_result',
+      votes_to_win: 'office.win-part-votes_to_win',
+      money: 'office.win-part-money',
+      record: 'office.win-part-record',
+      ballot: 'office.win-part-ballot',
+    });
+    // Each part is one sentence at a glance; the rest is its detail.
+    expect(win?.parts.map((part) => part.summary)).toEqual([
+      'Won by 1,903 votes (5.5 points) in 2024.',
+      'About 2,100 votes should win it next time (1,050 to 3,150).',
+      'Carol Wynn raised $152,000 for the 2025-26 race.',
+      'Carol Wynn has 7 recorded votes on Property taxes.',
+      'File by 5:00 pm Eastern on November 27, 2026.',
+    ]);
+    expect(win?.parts.find((part) => part.key === 'money')?.details.length).toBeGreaterThan(0);
+    // The open part is the view-model's, and a press tells it which part.
+    const onTogglePart = vi.fn();
+    const opened = presentWin(
+      { ...WIN, win: { ...WIN.win, openPart: 'money', onTogglePart } },
+      t,
+      ctx,
+      pageActions(),
+    );
+    expect(opened?.parts.map((part) => part.open)).toEqual([false, false, true, false, false]);
+    opened?.parts[4]?.onToggle();
+    expect(onTogglePart).toHaveBeenCalledWith('ballot');
+    // A footing of the block offers no report: the block shows it in a sheet of its own.
+    expect(win?.parts.every((part) => part.proof === null || part.proof.onReport === null)).toBe(
+      true,
+    );
+  });
+
+  it('the headline leads the block', () => {
+    const win = presentWin(WIN, t, ctx, pageActions());
+    expect(win?.headline.map((sentence) => sentence.text)).toEqual([
+      'Won by 1,903 votes (5.5 points) in 2024.',
+      'Carol Wynn raised $152,000 for the 2025-26 race, the largest share from individuals who gave more than $200; winners here usually raise about $98,000.',
+      'On Property taxes, Carol Wynn has 7 recorded votes, most recently yes on Res. 2026-31.',
+      'File by 5:00 pm Eastern on November 27, 2026.',
+    ]);
+    // A sentence whose part names a source and the day it was checked is one press from it. The
+    // record's sentence rests on the measure's own page, which the record part lists when open.
+    expect(win?.headline.map((sentence) => sentence.proof !== null)).toEqual([
+      true,
+      true,
+      false,
+      true,
+    ]);
+    expect(win?.parts.find((part) => part.key === 'record')?.links).toEqual([
+      {
+        label: 'Res. 2026-31',
+        url: 'https://wrencounty.example/board/roll-calls/res.-2026-31',
+        host: 'wrencounty.example',
+      },
+      {
+        label: 'Res. 2026-18',
+        url: 'https://wrencounty.example/board/roll-calls/res.-2026-18',
+        host: 'wrencounty.example',
+      },
+      {
+        label: 'Res. 2026-07',
+        url: 'https://wrencounty.example/board/roll-calls/res.-2026-07',
+        host: 'wrencounty.example',
+      },
+    ]);
+  });
+
+  it('switched-off parts are absent', () => {
+    const off = presentWin(dataOf(fixtures.officeWinSwitchedOff), t, ctx, pageActions());
+    expect(off?.parts.map((part) => part.key)).toEqual(['last_result', 'votes_to_win', 'ballot']);
+    expect(off?.headline).toHaveLength(2);
+    expect(off?.partTestIDs).not.toHaveProperty('money');
+    // Switched off is not unknown: nothing of the block says "not known yet".
+    expect(off?.parts.every((part) => part.unknown === null)).toBe(true);
+    // Not known is said, with the page we look at.
+    const unknown = presentWin(dataOf(fixtures.officeWinSomeUnknown), t, ctx, pageActions());
+    const money = unknown?.parts.find((part) => part.key === 'money');
+    expect(money?.summary).toBeNull();
+    expect(money?.unknown).toEqual({
+      text: 'not known yet',
+      whereWeLook: {
+        label: 'example.test',
+        url: 'https://example.test/fixture-state-finance/search',
+      },
+    });
+    // An office with every part off has no block at all.
+    expect(
+      presentWin({ ...WIN, win: { ...WIN.win, parts: [] } }, t, ctx, pageActions()),
+    ).toBeNull();
+  });
+
+  it('next step is the first not yet due', () => {
+    const page = pageActions();
+    // The clock reads November 15, 2026 in the office's zone.
+    const run = presentRun(
+      runWith([
+        step('collect_signatures', '2026-11-01', { signatures: 25 }),
+        step('pay_filing_fee', '2026-11-27', { feeCents: 5000 }),
+        step('file_paperwork', '2026-11-27'),
+      ]),
+      OFFICE,
+      t,
+      ctx,
+      page,
+    );
+    expect(run.nextStep?.head).toBe('Next step');
+    expect(run.nextStep?.step.title).toBe('Pay the filing fee');
+    expect(run.nextStep?.step.due).toBe('Due Nov 27, 2026');
+    // A step due today is not past, and a step with no day never is.
+    const today = presentRun(runWith([step('file_paperwork', '2026-11-15')]), OFFICE, t, ctx, page);
+    expect(today.nextStep?.step.title).toBe('File your paperwork');
+    const undated = presentRun(
+      runWith([step('collect_signatures', '2026-11-01'), step('confirm_on_ballot', null)]),
+      OFFICE,
+      t,
+      ctx,
+      page,
+    );
+    expect(undated.nextStep?.step.title).toBe('Check that you are on the ballot');
+    expect(undated.nextStep?.step.due).toBeNull();
+    // Every step past: there is no next one.
+    const past = presentRun(runWith([step('file_paperwork', '2026-11-14')]), OFFICE, t, ctx, page);
+    expect(past.nextStep).toBeNull();
+    expect(past.steps).toHaveLength(1);
+  });
+
+  it('all steps in order in the sheet', () => {
+    const page = pageActions();
+    const proof = dataOf(fixtures.officeDepthReady).depth.proofs['filingFeeCents'] ?? null;
+    expect(proof?.meta).not.toBeNull();
+    const run = presentRun(
+      runWith([
+        step('check_eligibility', null),
+        step('collect_signatures', '2026-11-20', { signatures: 1200 }),
+        step('pay_filing_fee', '2026-11-27', {
+          feeCents: 5000,
+          place: 'Fixture county clerk, room 2',
+          formUrl: 'https://example.test/fixture-forms/fee-receipt',
+          proof,
+        }),
+        step('file_paperwork', '2026-11-27', { feeCents: 0, formUrl: 'http://example.test/form' }),
+      ]),
+      OFFICE,
+      t,
+      ctx,
+      page,
+    );
+    expect(run.steps.map((each) => [each.title, each.due])).toEqual([
+      ['Check you can run', null],
+      ['Collect petition signatures', 'Due Nov 20, 2026'],
+      ['Pay the filing fee', 'Due Nov 27, 2026'],
+      ['File your paperwork', 'Due Nov 27, 2026'],
+    ]);
+    expect(run.steps.map((each) => each.testID)).toEqual([
+      'office.run-step-1',
+      'office.run-step-2',
+      'office.run-step-3',
+      'office.run-step-4',
+    ]);
+    // A step states its fee, its signatures and its place only where they are sent.
+    expect(run.steps.map((each) => each.rows.map((row) => [row.label, row.value.text]))).toEqual([
+      [],
+      [['Signatures', '1,200']],
+      [
+        ['Fee', '$50'],
+        ['Where to file', 'Fixture county clerk, room 2'],
+      ],
+      [['Fee', 'No fee']],
+    ]);
+    // The form is a link only where it is one an app may open.
+    expect(run.steps.map((each) => each.form)).toEqual([
+      null,
+      null,
+      {
+        label: 'Official form',
+        url: 'https://example.test/fixture-forms/fee-receipt',
+        host: 'example.test',
+        testID: 'office.run-step-3-form',
+      },
+      null,
+    ]);
+    // A step with a proof names its source, which opens the footing.
+    expect(run.steps.map((each) => each.source !== null)).toEqual([false, false, true, false]);
+    run.steps[2]?.source?.onPress();
+    expect(page.openProof).toHaveBeenCalledTimes(1);
+    expect(page.openProof.mock.calls[0]?.[0].label).toBe('Pay the filing fee');
+    // The button counts the steps and opens the sheet that lists them.
+    expect(run.allSteps?.label).toBe('See all 4 steps');
+    expect(run.allSteps?.testID).toBe('office.steps-open');
+    run.allSteps?.onPress();
+    expect(page.openSteps).toHaveBeenCalledTimes(1);
+    expect(
+      presentRun(runWith([step('file_paperwork', null)]), OFFICE, t, ctx, page).allSteps?.label,
+    ).toBe('See the step');
+
+    // No steps sent: no next step and no count, and the way to the filing tracks stays as it is.
+    const unsent = presentRun(WIN.run, WIN.office, t, ctx, page);
+    expect(WIN.run.steps).toBeNull();
+    expect(unsent.steps).toEqual([]);
+    expect(unsent.nextStep).toBeNull();
+    expect(unsent.allSteps).toBeNull();
+    // A step this build has no title for is never shown as its id, and the list is not cut short.
+    const strange = presentRun(
+      runWith([step('file_paperwork', null), step('a_step_of_a_later_build', null)]),
+      OFFICE,
+      t,
+      ctx,
+      page,
+    );
+    expect(strange.steps).toEqual([]);
+    expect(strange.nextStep).toBeNull();
+    expect(strange.allSteps).toBeNull();
+  });
+
+  it('obligations: null draws nothing, empty draws the none sentence', () => {
+    const page = pageActions();
+    expect(presentRun(runWith(null), OFFICE, t, ctx, page).afterFiling).toBeNull();
+    // The fixture with no report known sends none, which draws nothing: never "none due".
+    const noneKnown = dataOf(fixtures.officeRunNoObligations);
+    expect(presentRun(noneKnown.run, noneKnown.office, t, ctx, page).afterFiling).toBeNull();
+    const empty = presentRun({ ...runWith(null), afterFiling: [] }, OFFICE, t, ctx, page);
+    expect(empty.afterFiling).toEqual({
+      head: 'After you file',
+      rows: [],
+      none: 'No reports are due after filing for this office.',
+    });
+
+    const due = dataOf(fixtures.officeRunSteps);
+    const after = presentRun(due.run, due.office, t, ctx, page).afterFiling;
+    expect(after?.none).toBeNull();
+    expect(after?.rows.map((row) => [row.label, row.value.text, row.testID])).toEqual([
+      ['Campaign finance report', 'Due Jan 31, 2027', 'office.obligation-1'],
+      ['Pre-election campaign finance report', 'Due Mar 29, 2027', 'office.obligation-2'],
+    ]);
+    expect(after?.rows.every((row) => row.mark === null)).toBe(true);
+    // A report opens its sources: the statute, and the agency's calendar where one is published.
+    after?.rows[0]?.onPress?.();
+    expect(page.openSources).toHaveBeenLastCalledWith('Campaign finance report', [
+      expect.objectContaining({
+        covers: 'Campaign finance report',
+        domain: 'wrencounty.example',
+        quote: 'A semiannual report is due January 31.',
+        confidence: 'high',
+      }),
+      expect.objectContaining({
+        url: 'https://wrencounty.example/elections/finance-calendar-2027',
+        quote: null,
+      }),
+    ]);
+    after?.rows[1]?.onPress?.();
+    expect(page.openSources).toHaveBeenLastCalledWith('Pre-election campaign finance report', [
+      expect.objectContaining({
+        quote: 'A pre-election report is due eight days before the election.',
+      }),
+    ]);
+    // A calendar that disagrees with the statute is said under the row.
+    const [first] = due.run.afterFiling ?? [];
+    if (first === undefined) {
+      throw new Error('the fixture has no report');
+    }
+    const disputed = presentRun(
+      { ...due.run, afterFiling: [{ ...first, disputed: true }] },
+      due.office,
+      t,
+      ctx,
+      page,
+    );
+    expect(disputed.afterFiling?.rows[0]?.mark).toEqual({
+      kind: 'disputed',
+      text: 'Sources differ.',
+    });
+  });
+
+  it('support links only where sent, on the same screen as the money part', () => {
+    const data = dataOf(fixtures.officeSupportLinks);
+    // The page that draws the links draws the money part too.
+    expect(presentWin(data, t, ctx, pageActions())?.parts.map((part) => part.key)).toContain(
+      'money',
+    );
+    const [luis, dana] = data.candidates.entries;
+    if (luis === undefined || dana === undefined) {
+      throw new Error('the fixture lists two candidates');
+    }
+    const onOpenLink = vi.fn();
+    const depthOf = (item: typeof luis, index: number) =>
+      presentPersonDepth(
+        {
+          index,
+          person: item.candidacy.person,
+          href: item.entry.href,
+          positions: data.positions[item.candidacy.person.id],
+          support: data.support[item.candidacy.id],
+          issues: data.issues,
+        },
+        t,
+        ctx,
+        depthBind({ openPerson: data.openPerson.id, onOpenLink }),
+      );
+    const all = depthOf(dana, 2);
+    expect(all?.control).toMatchObject({
+      label: 'Ways to help',
+      open: true,
+      testID: 'office.person-open-2',
+    });
+    expect(all?.positions).toEqual([]);
+    expect(all?.support?.testID).toBe('office.support-2');
+    // With nothing else in the opened area, the control is its head.
+    expect(all?.support?.head).toBeNull();
+    expect(all?.support?.links.map((link) => [link.label, link.url, link.host])).toEqual([
+      ['Campaign site', 'https://example.test/fixture-campaign/dana-okafor', 'example.test'],
+      [
+        "Donate on the campaign's site",
+        'https://example.test/fixture-campaign/dana-okafor/donate',
+        'example.test',
+      ],
+      [
+        'Volunteer with the campaign',
+        'https://example.test/fixture-campaign/dana-okafor/volunteer',
+        'example.test',
+      ],
+    ]);
+    // Where the links were read, and when: one line for the one filing, which opens it.
+    expect(all?.support?.sources.map((source) => source.text)).toEqual([
+      'Links from an official filing, checked Nov 9, 2026.',
+    ]);
+    all?.support?.sources[0]?.onPress?.();
+    expect(onOpenLink).toHaveBeenCalledWith(
+      'https://example.test/fixture-state-finance/dana-okafor',
+    );
+
+    // A campaign that publishes its site alone shows that link alone, in the same layout.
+    const site = depthOf(luis, 1);
+    expect(site?.control.open).toBe(false);
+    expect(site?.support?.links.map((link) => link.key)).toEqual(['site']);
+    // Links read on the campaign's own page say so.
+    const [link] = Object.values(data.support);
+    if (link?.site == null) {
+      throw new Error('the fixture has a campaign site');
+    }
+    const own = presentPersonDepth(
+      {
+        index: 1,
+        person: luis.candidacy.person,
+        href: luis.entry.href,
+        positions: undefined,
+        support: {
+          site: { ...link.site, sourceKind: 'campaign_site', sourceUrl: 'not a link' },
+          donate: null,
+          volunteer: null,
+        },
+        issues: data.issues,
+      },
+      t,
+      ctx,
+      depthBind(),
+    );
+    expect(own?.support?.sources).toEqual([
+      {
+        text: "Links from the campaign's own site, checked Nov 9, 2026.",
+        // A source with no page an app may open is words alone.
+        onPress: null,
+        testID: 'office.support-1-source-1',
+      },
+    ]);
+    // The holder's row has no links: the block is of candidates' campaigns.
+    const [holder] = data.officeholders;
+    expect(
+      presentPersonDepth(
+        {
+          index: 0,
+          person: holder?.holder.person ?? luis.candidacy.person,
+          href: null,
+          positions: undefined,
+          support: undefined,
+          issues: data.issues,
+        },
+        t,
+        ctx,
+        depthBind(),
+      ),
+    ).toBeNull();
+  });
+
+  it("a person's row opens to their positions, three at most, the same for a model and a fixed rule", () => {
+    const model = dataOf(fixtures.officePositionsModel);
+    const template = dataOf(fixtures.officePositionsTemplate);
+    const onTogglePerson = vi.fn();
+    const onToggleQuotes = vi.fn();
+    const depthOf = (data: OfficeReadyData, over: Partial<PersonDepthBind> = {}) =>
+      presentPersonDepth(
+        {
+          index: 0,
+          person: { id: CAROL, name: 'Carol Wynn' },
+          href: '/c/carol-wynn',
+          positions: data.positions[CAROL],
+          support: undefined,
+          issues: data.issues,
+        },
+        t,
+        ctx,
+        depthBind({ openPerson: CAROL, onTogglePerson, onToggleQuotes, ...over }),
+      );
+    const byModel = depthOf(model);
+    const byRule = depthOf(template);
+    expect(byModel?.control).toMatchObject({
+      label: 'On your issues',
+      open: true,
+      testID: 'office.person-open-0',
+    });
+    byModel?.control.onPress();
+    expect(onTogglePerson).toHaveBeenCalledWith(CAROL);
+    expect(byModel?.positions.map((position) => position.testID)).toEqual([
+      'office.position-0-property-taxes',
+      'office.position-0-rent-housing',
+      'office.position-0-corporate-subsidies',
+    ]);
+    expect(byModel?.positions[0]).toMatchObject({
+      text: 'Voted for each of the 7 fixture resolutions on this issue.',
+      basis: 'Based on 7 votes.',
+      provenance: 'Summarized by an AI model from the record. Medium confidence.',
+    });
+    expect(byRule?.positions[0]?.provenance).toBe('Written from the record by a fixed rule.');
+    // The same issues, names and basis whoever wrote the sentence.
+    expect(byRule?.positions.map((position) => [position.issue, position.basis])).toEqual(
+      byModel?.positions.map((position) => [position.issue, position.basis]),
+    );
+    // Three fit, so nothing points to the person's page; a fourth does.
+    expect(byModel?.allPositions).toBeNull();
+    const [first] = model.positions[CAROL] ?? [];
+    if (first === undefined) {
+      throw new Error('the fixture has positions');
+    }
+    const four = presentPersonDepth(
+      {
+        index: 0,
+        person: { id: CAROL, name: 'Carol Wynn' },
+        href: '/c/carol-wynn',
+        positions: [...(model.positions[CAROL] ?? []), { ...first, issueId: 'public-safety' }],
+        support: undefined,
+        issues: model.issues,
+      },
+      t,
+      ctx,
+      depthBind({ openPerson: CAROL }),
+    );
+    expect(four?.positions).toHaveLength(3);
+    expect(four?.allPositions).toEqual({
+      label: 'See all positions',
+      href: '/c/carol-wynn',
+      testID: 'office.position-0-all',
+    });
+    // The quotes of one issue open at a time, and only in the open row.
+    const quoted = depthOf(model, { openQuotes: 'rent-housing' });
+    expect(quoted?.positions.map((position) => position.open)).toEqual([false, true, false]);
+    quoted?.positions[1]?.onToggle();
+    expect(onToggleQuotes).toHaveBeenCalledWith('rent-housing');
+    expect(
+      depthOf(model, { openPerson: null, openQuotes: 'rent-housing' })?.positions.some(
+        (position) => position.open,
+      ),
+    ).toBe(false);
+  });
+
+  it('holder record sentences when sent', () => {
+    const record = presentHolderRecord(WIN.win, t, ctx);
+    expect(record?.lead).toBe("The holder's record:");
+    expect(record?.items).toEqual([
+      {
+        key: 'property-taxes',
+        text: 'Carol Wynn has 7 recorded votes on Property taxes.',
+        href: '/c/carol-wynn/record/property-taxes',
+        testID: 'office.impact-record-property-taxes',
+      },
+      {
+        key: 'rent-housing',
+        text: 'Carol Wynn has 3 recorded votes on Housing costs.',
+        href: '/c/carol-wynn/record/rent-housing',
+        testID: 'office.impact-record-rent-housing',
+      },
+      {
+        key: 'corporate-subsidies',
+        text: 'Carol Wynn has 2 recorded votes on Tax breaks.',
+        href: '/c/carol-wynn/record/corporate-subsidies',
+        testID: 'office.impact-record-corporate-subsidies',
+      },
+    ]);
+    // Switched off, and known with nothing to say: no lead standing alone.
+    expect(presentHolderRecord(dataOf(fixtures.officeWinSwitchedOff).win, t, ctx)).toBeNull();
+    expect(presentHolderRecord(dataOf(fixtures.officeWinSomeUnknown).win, t, ctx)).toBeNull();
   });
 });

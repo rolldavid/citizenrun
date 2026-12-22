@@ -1,6 +1,8 @@
 import {
   cloneElement,
   isValidElement,
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -56,7 +58,12 @@ import { FilingTimeline } from '@/ui/components/filing-timeline';
 import { FilterSheet } from '@/ui/components/filter-sheet';
 import { Flag } from '@/ui/components/flag';
 import { FollowButton } from '@/ui/components/follow-button';
+import { GetAppBar } from '@/ui/components/get-app-bar';
 import { GetAppCard } from '@/ui/components/get-app-card';
+import { Nudge } from '@/ui/components/nudge';
+import type { QrCodeProps } from '@/ui/components/qr-code';
+import { QrPopover } from '@/ui/components/qr-popover';
+import { StoreBadges } from '@/ui/components/store-badges';
 import { NewPostsPill } from '@/ui/components/new-posts-pill';
 import { useGestureParts } from '@/ui/components/gesture-parts-loader';
 import { FormField } from '@/ui/components/form-field';
@@ -189,6 +196,7 @@ import type {
   FilingCardProps,
   FilterSheetProps,
   FollowButtonProps,
+  GetAppBarProps,
   GradientSurfaceProps,
   HandleFieldProps,
   HeldMediaProps,
@@ -205,11 +213,13 @@ import type {
   MoneyRowDetailProps,
   MoneyRowProps,
   NamedShadow,
+  NudgeProps,
   OfficeCardProps,
   PopoverProps,
   PostCardProps,
   PromptCardProps,
   PullToRefreshProps,
+  QrPopoverProps,
   RadioGroupProps,
   ReplyEditorProps,
   RadioProps,
@@ -282,7 +292,12 @@ import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixture
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
+import * as getAppBarFixtures from '@/ui/components/get-app-bar.fixtures';
 import * as getAppCardFixtures from '@/ui/components/get-app-card.fixtures';
+import * as nudgeFixtures from '@/ui/components/nudge.fixtures';
+import * as qrCodeFixtures from '@/ui/components/qr-code.fixtures';
+import * as qrPopoverFixtures from '@/ui/components/qr-popover.fixtures';
+import * as storeBadgesFixtures from '@/ui/components/store-badges.fixtures';
 import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
 import * as fundingFooterFixtures from '@/ui/components/funding-footer.fixtures';
@@ -807,6 +822,81 @@ function PopoverSpecimen({
       <Popover {...fixture} anchor={anchor} open={open} onClose={close}>
         {closingRows(fixture.children, close)}
       </Popover>
+    </>
+  );
+}
+
+// The bar runs from edge to edge of what holds it: the cell's own room is taken back.
+const BAR_BLEED: ViewStyle = { marginHorizontal: -space.x3 };
+
+/** One state of C-GetAppBar across its cell, as it runs across the top of a window. */
+function GetAppBarSpecimen({ fixture }: { fixture: GetAppBarProps }): JSX.Element {
+  return (
+    <View style={BAR_BLEED}>
+      <GetAppBar {...fixture} />
+    </View>
+  );
+}
+
+// An inline nudge stands in the column of the screen that draws it: never wider than the feed's.
+const NUDGE_COLUMN: ViewStyle = { maxWidth: size.feedColumn };
+
+/** One state of C-Nudge in a column as wide as a feed's, where the sentence has its room. */
+function NudgeSpecimen({ fixture }: { fixture: NudgeProps }): JSX.Element {
+  return (
+    <View style={NUDGE_COLUMN}>
+      <Nudge {...fixture} />
+    </View>
+  );
+}
+
+// C-QrCode is loaded when it is first drawn, here as in the app (D-164).
+const LoadedQrCode = lazy(async () => ({
+  default: (await import('@/ui/components/qr-code')).QrCode,
+}));
+
+/** One state of C-QrCode: a block the size of the code stands for it until it has loaded. */
+function QrCodeSpecimen({ fixture }: { fixture: QrCodeProps }): JSX.Element {
+  return (
+    <Suspense fallback={<Skeleton shape="block" width={size.qrCode} height={size.qrCode} />}>
+      <LoadedQrCode {...fixture} />
+    </Suspense>
+  );
+}
+
+/**
+ * One state of C-QrPopover: the button that opens it, which is its anchor, and the popover, closed
+ * until then.
+ */
+function QrPopoverSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: QrPopoverProps;
+}): JSX.Element {
+  const anchor = useRef<HostInstance>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <View ref={anchor} style={ANCHOR_START}>
+        <Button
+          variant="secondary"
+          label={`Open ${state}`}
+          testID={`gallery.open-qr-popover-${kebab(state)}`}
+          onPress={() => {
+            setOpen(true);
+          }}
+        />
+      </View>
+      <QrPopover
+        {...fixture}
+        anchor={anchor}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
     </>
   );
 }
@@ -2636,6 +2726,36 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     petitionTrackerFixtures,
   ),
   section('C-CalendarList', 'calendar-list', 'wide', CalendarList, calendarListFixtures),
+  // The bar runs from edge to edge of the window.
+  fixtureSection<GetAppBarProps>(
+    'C-GetAppBar',
+    'get-app-bar',
+    'full',
+    getAppBarFixtures,
+    (fixture) => <GetAppBarSpecimen fixture={fixture} />,
+  ),
+  fixtureSection<NudgeProps>('C-Nudge', 'nudge', 'full', nudgeFixtures, (fixture) => (
+    <NudgeSpecimen fixture={fixture} />
+  )),
+  fixtureSection<QrCodeProps>('C-QrCode', 'qr-code', 'wide', qrCodeFixtures, (fixture) => (
+    <QrCodeSpecimen fixture={fixture} />
+  )),
+  fixtureSection<QrPopoverProps>(
+    'C-QrPopover',
+    'qr-popover',
+    'wide',
+    qrPopoverFixtures,
+    (fixture, state) => <QrPopoverSpecimen state={state} fixture={fixture} />,
+  ),
+  // No store's artwork is committed yet (OI-store-badges), so every state draws nothing: the
+  // heading says so until the artwork is there.
+  section(
+    'C-StoreBadges (no artwork committed)',
+    'store-badges',
+    'wide',
+    StoreBadges,
+    storeBadgesFixtures,
+  ),
   section('C-GetAppCard', 'get-app-card', 'wide', GetAppCard, getAppCardFixtures),
   section('C-DeadlineLedger', 'deadline-ledger', 'wide', DeadlineLedger, deadlineLedgerFixtures),
   // A banner runs from edge to edge of what holds it.

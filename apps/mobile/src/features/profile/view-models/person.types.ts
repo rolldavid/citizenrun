@@ -1,5 +1,6 @@
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type { PersonDepth } from '@/lib/view-models/depth.types';
+import type { PositionView, SupportLinks } from '@/lib/view-models/win.types';
 import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 
 import type { FundingSectionModel } from '@/features/funding';
@@ -102,6 +103,8 @@ export type PersonReadyData = {
   soliciting: boolean; // showsSolicitingControl
   record: { href: Href; section: PersonRecordSection | null } | null; // null when person.record is null, or the person is retired, merged or roster-only; section is null when soliciting
   funding: { href: Href; section: PersonFundingSection | null } | null; // null when person.funding is null or the person is retired; section is null when soliciting
+  positions: readonly PositionView[] | null; // "On your issues": starred first; null while the Record section does not show, [] when no issue has a summary
+  support: SupportLinks | null; // the campaign's own site, donation and volunteer pages (D-948); null when it publishes none
   posts: Paged<PostCell> | null; // E-PPL-02, the posts that tag the person; null while its first page loads or has failed
   share: (() => void) | null;
   shareMenu: ShareMenuViewModel; // SCR-c-slug: the share menu (PM-share)

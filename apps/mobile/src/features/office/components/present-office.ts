@@ -3,6 +3,7 @@ import type { CardContext } from '@citizenrun/cards';
 import {
   FIELD_REPORT_FIELDS,
   assertNever,
+  daysUntil,
   filingWindowState,
   formatCompact,
   formatDate,
@@ -30,6 +31,7 @@ import type { OfficeReadyData } from '@/features/office/view-models/office.types
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
 import type { HolderDepth, OfficeDepth, PartyFacts, Proof } from '@/lib/view-models/depth.types';
+import type { BallotStepView, ObligationView, RunDepth } from '@/lib/view-models/win.types';
 import type { ActionRowProps } from '@/ui/components/action-row';
 import type { BigNumberProps } from '@/ui/components/big-number';
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
@@ -77,6 +79,7 @@ export type OfficeBlockId =
   | 'notices'
   | 'deal'
   | 'electoral'
+  | 'win'
   | 'where'
   | 'pay'
   | 'controls'
@@ -2350,6 +2353,225 @@ export function presentTracks(
     none: tracks.length === 0 ? t('office:filing.noTracks') : null,
     caution: t('common:confirmBeforeFiling'),
     runHint: t('office:filing.runHint'),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 12: how to run: every step onto the ballot, and what is due after filing (D-945)
+
+export type RunStepProps = {
+  key: string;
+  title: string;
+  /** "Due Nov 27, 2026"; null for a step with no date. */
+  due: string | null;
+  /** The fee, the signatures and the place, each only where the step states it. */
+  rows: Fact[];
+  /** The step's official form, where it has one an app may open. */
+  form: { label: string; url: string; host: string; testID: string } | null;
+  source: SourceLinkProps | null;
+  testID: string;
+};
+
+export type RunProps = {
+  /** The first step that is not yet due; null where no step is sent or every one is past. */
+  nextStep: { head: string; step: RunStepProps } | null;
+  /** Every step in the order sent; none where the API sends none. */
+  steps: RunStepProps[];
+  /** "See all 6 steps", which opens the steps sheet; null with no step to list. */
+  allSteps: { label: string; onPress: () => void; testID: string } | null;
+  /** The reports due after filing: null where none is sent, which draws nothing. */
+  afterFiling: { head: string; rows: Fact[]; none: string | null } | null;
+};
+
+/** The catalog's title of a run-plan step; null for a step this build has no words for. */
+function runStepTitle(key: string, t: TFunction): string | null {
+  const name = key.replaceAll(/_([a-z0-9])/g, (_match, letter: string) => letter.toUpperCase());
+  const id = `run:steps.${name}.title`;
+  const text = t(id);
+  return text === id || text === id.slice(id.indexOf(':') + 1) ? null : text;
+}
+
+function runStep(
+  step: BallotStepView,
+  title: string,
+  index: number,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
+): RunStepProps {
+  const testID = `${OFFICE_TEST_IDS.runStep}-${String(index + 1)}`;
+  const due =
+    step.dueOn === null
+      ? null
+      : t('office:run.due', { date: formatDate(step.dueOn, ctx.locale, 'medium') });
+  const rows: Fact[] = [];
+  if (step.feeCents !== null) {
+    rows.push({
+      key: 'feeCents',
+      label: t('office:trackField.feeCents'),
+      value: words(
+        step.feeCents === 0 ? t('office:filing.noFee') : formatMoney(step.feeCents, ctx.locale),
+      ),
+    });
+  }
+  if (step.signatures !== null) {
+    rows.push({
+      key: 'signatures',
+      label: t('office:trackField.signatures'),
+      value: words(formatNumber(step.signatures, ctx.locale)),
+    });
+  }
+  if (step.place !== null) {
+    rows.push({
+      key: 'whereToFile',
+      label: t('office:trackField.whereToFile'),
+      value: words(step.place),
+    });
+  }
+  const host = sourceDomain(step.formUrl);
+  const meta = step.proof?.meta ?? null;
+  let source: SourceLinkProps | null = null;
+  if (step.proof !== null && meta !== null) {
+    const sheet = presentFieldProof(title, due ?? title, step.proof, t, ctx, page.proofBind(null));
+    source = {
+      confidence: meta.confidence,
+      text: sourceLine(meta, t, ctx),
+      onPress: () => {
+        page.openProof(sheet);
+      },
+      testID: `${testID}-source`,
+    };
+  }
+  return {
+    key: step.key,
+    title,
+    due,
+    rows,
+    form:
+      host === null || step.formUrl === null
+        ? null
+        : { label: t('office:run.form'), url: step.formUrl, host, testID: `${testID}-form` },
+    source,
+    testID,
+  };
+}
+
+/** A report due after filing: its name, the day it is due, and the statute and calendar it rests on. */
+function obligationRow(
+  report: ObligationView,
+  index: number,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openSources'>,
+): Fact {
+  const id = `obligation-${String(index + 1)}`;
+  const { confidence, checkedAt } = report;
+  const domain = sourceDomain(report.sourceUrl);
+  const entries: SourceEntry[] = [
+    {
+      id,
+      covers: report.name,
+      line: sourceLine(
+        {
+          sourceUrl: report.sourceUrl,
+          quote: report.quote,
+          confidence,
+          checkedAt,
+          ruleCitation: report.citation,
+        },
+        t,
+        ctx,
+      ),
+      confidence,
+      quote: report.quote,
+      url: domain === null ? null : report.sourceUrl,
+      domain,
+    },
+  ];
+  // The agency's published calendar is the second source of the same day.
+  const calendar = sourceDomain(report.calendarSourceUrl);
+  if (calendar !== null) {
+    entries.push({
+      id: `${id}-calendar`,
+      covers: report.name,
+      line: sourceLine(
+        {
+          sourceUrl: report.calendarSourceUrl,
+          quote: null,
+          confidence,
+          checkedAt,
+          ruleCitation: null,
+        },
+        t,
+        ctx,
+      ),
+      confidence,
+      quote: null,
+      url: report.calendarSourceUrl,
+      domain: calendar,
+    });
+  }
+  return {
+    key: id,
+    label: report.name,
+    value: words(t('office:run.due', { date: formatDate(report.dueOn, ctx.locale, 'medium') })),
+    // The calendar and the statute give different days (D-944).
+    mark: report.disputed ? { kind: 'disputed', text: t('common:mark.disputed') } : null,
+    onPress: () => {
+      page.openSources(report.name, entries);
+    },
+    testID: `${OFFICE_TEST_IDS.obligation}-${String(index + 1)}`,
+  };
+}
+
+/**
+ * How to run, after the deadline and the tiles: the next step onto the ballot and the way to every
+ * step, then the reports a candidate files afterwards. Steps are drawn only as sent, in the order
+ * sent: an office the API sends none for has no next step, and a step this build has no title for
+ * leaves the list undrawn rather than short. The next step is the first whose day has not passed
+ * in the office's own zone; a step with no day is not past.
+ */
+export function presentRun(
+  run: RunDepth,
+  office: Pick<OfficeDetail, 'jurisdiction'>,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openSources' | 'openProof' | 'proofBind' | 'openSteps'>,
+): RunProps {
+  const sent = run.steps ?? [];
+  const titles = sent.map((step) => runStepTitle(step.key, t));
+  const steps: RunStepProps[] = [];
+  if (titles.every((title) => title !== null)) {
+    sent.forEach((step, index) => {
+      steps.push(runStep(step, titles[index] ?? '', index, t, ctx, page));
+    });
+  }
+  const zone = office.jurisdiction.timezone;
+  const nextAt =
+    steps.length === 0
+      ? -1
+      : sent.findIndex((step) => step.dueOn === null || daysUntil(step.dueOn, zone, ctx.now) >= 0);
+  const next = steps[nextAt];
+  const { afterFiling } = run;
+  return {
+    nextStep: next === undefined ? null : { head: t('office:run.nextStep'), step: next },
+    steps,
+    allSteps:
+      steps.length === 0
+        ? null
+        : {
+            label: t('office:run.allSteps', { count: steps.length }),
+            onPress: page.openSteps,
+            testID: OFFICE_TEST_IDS.stepsOpen,
+          },
+    afterFiling:
+      afterFiling === null
+        ? null
+        : {
+            head: t('office:run.afterFiling'),
+            rows: afterFiling.map((report, index) => obligationRow(report, index, t, ctx, page)),
+            none: afterFiling.length === 0 ? t('office:run.afterFilingNone') : null,
+          },
   };
 }
 

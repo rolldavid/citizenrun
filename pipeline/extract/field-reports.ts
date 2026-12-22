@@ -361,6 +361,61 @@ export const SHARED_HOSTING_DOMAINS: ReadonlySet<string> = new Set([
   'site123.me',
 ]);
 
+/**
+ * Hosts on which many owners publish under one host name, told apart only by the path
+ * (sites.google.com/view/<name>, www.facebook.com/<name>, s3.amazonaws.com/<bucket>). A
+ * website or an indexed page on such a host says nothing about who wrote another page there,
+ * so neither admits a link on it; the host and every host under it count.
+ */
+export const PATH_TENANCY_DOMAINS: ReadonlySet<string> = new Set([
+  'google.com',
+  'googleapis.com',
+  'googleusercontent.com',
+  'facebook.com',
+  'fb.com',
+  'fb.me',
+  'instagram.com',
+  'twitter.com',
+  'x.com',
+  'linkedin.com',
+  'youtube.com',
+  'tiktok.com',
+  'nextdoor.com',
+  'medium.com',
+  'substack.com',
+  'github.com',
+  'githubusercontent.com',
+  'gitlab.com',
+  'bitbucket.org',
+  'dropbox.com',
+  'box.com',
+  'live.com',
+  'issuu.com',
+  'scribd.com',
+  'yumpu.com',
+  'flickr.com',
+  'pinterest.com',
+  'reddit.com',
+  'smore.com',
+  'padlet.com',
+  'linktr.ee',
+  'canva.com',
+  'wix.com',
+]);
+
+/** Path-style object storage hosts: s3.amazonaws.com and its regional forms. */
+const PATH_STYLE_STORAGE = /^s3([.-][a-z0-9-]+)*\.amazonaws\.com$/;
+
+/** Whether owners on this host are told apart only by the path (see PATH_TENANCY_DOMAINS). */
+export function isPathTenancyHost(host: string): boolean {
+  const h = normaliseHost(host);
+  if (PATH_STYLE_STORAGE.test(h)) return true;
+  for (const domain of PATH_TENANCY_DOMAINS) {
+    if (h === domain || h.endsWith(`.${domain}`)) return true;
+  }
+  return false;
+}
+
 export type HostBasis = 'website' | 'website_domain' | 'gov' | 'page_index';
 export type HostDecision =
   { readonly allowed: false } | { readonly allowed: true; readonly basis: HostBasis };
@@ -401,7 +456,7 @@ export function decideHost(input: {
   const host = normaliseHost(parsed.hostname);
   if (host === '' || isIpLiteral(host) || !host.includes('.')) return REFUSED;
   const site = input.websiteHost === null ? null : normaliseHost(input.websiteHost);
-  if (site !== null && site !== '') {
+  if (site !== null && site !== '' && !isPathTenancyHost(site)) {
     if (host === site) return { allowed: true, basis: 'website' };
     const domain = registrableDomain(site);
     if (!SHARED_HOSTING_DOMAINS.has(domain) && (host === domain || host.endsWith(`.${domain}`))) {
@@ -409,7 +464,9 @@ export function decideHost(input: {
     }
   }
   if (host.endsWith('.gov')) return { allowed: true, basis: 'gov' };
-  if (input.stateHosts.has(host)) return { allowed: true, basis: 'page_index' };
+  if (input.stateHosts.has(host) && !isPathTenancyHost(host)) {
+    return { allowed: true, basis: 'page_index' };
+  }
   return REFUSED;
 }
 

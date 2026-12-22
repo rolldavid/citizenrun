@@ -1,5 +1,11 @@
 import type { FieldMeta, OfficeSummary } from '@citizenrun/shared';
 
+import {
+  fixtureWinLineCivic,
+  fixtureWinLineLong,
+  fixtureWinLineMoneyRecord,
+} from '@/lib/view-models/__fixtures__/civic';
+
 // The offices the presenter and component tests of the app share. Every place here is invented:
 // place names start with "Fixture", and ZZ is no state. Only tests and gallery fixtures import this.
 
@@ -358,3 +364,15 @@ export const OFFICE_DEPTH_FIXTURES: Readonly<Record<'payUpTo' | 'president', Off
     },
   },
 };
+
+/**
+ * The treasurer's card line (D-943, D-948): its civic clauses alone, with the holder's money and
+ * record clauses, and every clause at its longest (three lines at 360 wide, the ballot clause the
+ * last to go).
+ */
+export const WIN_LINE_FIXTURES: Readonly<Record<'civic' | 'moneyRecord' | 'long', OfficeSummary>> =
+  {
+    civic: { ...KNOWN, winLine: fixtureWinLineCivic },
+    moneyRecord: { ...KNOWN, winLine: fixtureWinLineMoneyRecord },
+    long: { ...KNOWN, winLine: fixtureWinLineLong },
+  };

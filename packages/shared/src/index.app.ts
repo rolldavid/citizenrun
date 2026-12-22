@@ -32,7 +32,14 @@ export { dealLine } from './text/deal-line.ts';
 export { leanLabel } from './text/lean-label.ts';
 export { partyLabel } from './text/party-label.ts';
 export type { DealInput } from './text/deal-line.ts';
+// The win path's sentences are drawn only by the pages that show them. Import
+// @citizenrun/shared/win-path there.
 export * from './web/index.ts';
+// encodeQr is not here: the app loads it from `@citizenrun/shared/qr` through a dynamic import, so
+// the encoder stays off every route's first load (D-164).
+// The data the API inlines in a public page: the web links module checks it (PM-links-handoff).
+export { PublicPageDataSchema } from './schemas/web.ts';
+export type { OfficeDetailPublic, PersonDetailPublic, PublicPageData } from './schemas/web.ts';
 export * from './schemas/common.ts';
 export * from './schemas/auth.ts';
 export * from './schemas/me.ts';

@@ -23,6 +23,9 @@ import * as officeFixtures from './office.fixtures';
 import {
   officeCandidates,
   officeDepthReady,
+  officePositionsModel,
+  officeSupportLinks,
+  officeWinSwitchedOff,
   officePayUpTo,
   officePresident,
   officeReady,
@@ -431,5 +434,61 @@ describe('the depth facts', () => {
       period: 'year',
     });
     expect(dealDepthOf(officeDepthOf(OFFICE))).toEqual({ payMax: null, electoral: null });
+  });
+});
+
+describe('the win block, positions and links on the office page', () => {
+  const ISSUES = [
+    { id: 'property-taxes', name: 'Property taxes', icon: 'property-taxes', sort: 6 },
+    { id: 'corporate-subsidies', name: 'Tax breaks', icon: 'corporate-subsidies', sort: 5 },
+    { id: 'rent-housing', name: 'Rent and housing costs', icon: 'rent-housing', sort: 1 },
+  ];
+
+  it("keys each listed person's positions by person, starred issue first", () => {
+    const office = officeOf(officePositionsModel);
+    const built = buildOffice(input({ office, issues: ISSUES }));
+    const [holder] = office.officeholders;
+    const [luis, dana] = office.candidates;
+    expect(Object.keys(built.positions).sort()).toEqual(
+      [holder?.person.id, luis?.person.id, dana?.person.id].sort(),
+    );
+    // property-taxes is starred; then the issues' own order: housing (1), then tax breaks (5).
+    expect(built.positions[holder?.person.id ?? '']?.map((each) => each.issueId)).toEqual([
+      'property-taxes',
+      'rent-housing',
+      'corporate-subsidies',
+    ]);
+  });
+
+  it('keys the campaign links by candidacy, leaving out a campaign with none', () => {
+    const office = officeOf(officeSupportLinks);
+    const built = buildOffice(input({ office }));
+    const [luis, dana] = office.candidates;
+    expect(built.support[dana?.id ?? '']?.donate?.host).toBe('example.test');
+    expect(built.support[luis?.id ?? '']?.donate).toBeNull();
+    expect(buildOffice(input()).support).toEqual({});
+  });
+
+  it('draws no part the API sends switched off, and opens what the viewer opened', () => {
+    const onTogglePart = (): void => undefined;
+    const onTogglePerson = (): void => undefined;
+    const built = buildOffice(
+      input({
+        office: officeOf(officeWinSwitchedOff),
+        open: { part: 'ballot', person: 'someone' },
+        callbacks: { ...input().callbacks, onTogglePart, onTogglePerson },
+      }),
+    );
+    expect(built.win.parts.map((part) => part.key)).toEqual([
+      'last_result',
+      'votes_to_win',
+      'ballot',
+    ]);
+    expect(built.win.openPart).toBe('ballot');
+    expect(built.win.onTogglePart).toBe(onTogglePart);
+    expect(built.openPerson).toEqual({ id: 'someone', onToggle: onTogglePerson });
+    // Closed at first.
+    expect(buildOffice(input()).win.openPart).toBeNull();
+    expect(buildOffice(input()).openPerson.id).toBeNull();
   });
 });

@@ -4,15 +4,19 @@ import type { CardContext } from '@citizenrun/cards';
 
 import type { OfficeRowProps } from '@/ui/components/office-row';
 
-import { officeRowClosing, officeRowLine } from './office-row-parts';
-import { presentLastResult } from './present-last-result';
+import {
+  officeRowClosing,
+  officeRowLine,
+  officeWinLine,
+  WIN_LINE_BUDGET,
+} from './office-row-parts';
 
 /**
- * An office as one row of a list: its tile, its title, the row line every office row shares, how
- * its last general election went where that is known, and the closing text in every state, after a
- * flag at seven days or fewer. A row never shows a blank:
- * a deadline nobody knows, or no election, is said in words. The action, the tag and the test id
- * are the caller's.
+ * An office as one row of a list: its tile, its title, the row line every office row shares, the
+ * win line (what winning took and takes, or how the last general election went until that is
+ * known), and the closing text in every state, after a flag at seven days or fewer. A row never
+ * shows a blank: a deadline nobody knows, or no election, is said in words. The action, the tag
+ * and the test id are the caller's.
  */
 export function presentOfficeRow(
   office: OfficeSummary,
@@ -24,7 +28,7 @@ export function presentOfficeRow(
     illustration: illustrationFor(office.officeTypeId),
     title: office.title,
     line: officeRowLine(office, t, ctx),
-    result: presentLastResult(office, t, ctx),
+    win: officeWinLine(office, t, ctx, WIN_LINE_BUDGET.row),
     deadline: closing.text,
     flag: closing.flagLabel,
     href: `/office/${office.slug}`,

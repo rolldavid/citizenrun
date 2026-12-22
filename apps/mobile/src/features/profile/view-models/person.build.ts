@@ -3,6 +3,8 @@ import { emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { personDepthOf } from '@/lib/view-models/depth';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
+import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
+import type { ViewerIssue } from '@/lib/view-models/win.types';
 
 import type { ItemFocus, RecordSectionModel } from '@/features/record';
 import type { FeedOriginEvent } from '@/lib/navigation';
@@ -29,6 +31,8 @@ export type BuildPersonInput = {
   help?: object | null;
   /** A Record section given whole (the screen registry's states); else the person's own is read. */
   recordSection?: RecordSectionModel;
+  /** The viewer's issues with their stars, for "On your issues"; none when signed out. */
+  viewerIssues?: readonly ViewerIssue[];
 };
 
 /** Whether the page has a Record block at all: the section sent, and a page still listed. */
@@ -108,6 +112,7 @@ export function buildPerson({
   onRefresh,
   help = null,
   recordSection,
+  viewerIssues = [],
 }: BuildPersonInput): Omit<PersonReadyData, PersonSocialKey> {
   const links = {
     website: opener(person.website, openExternal),
@@ -154,6 +159,8 @@ export function buildPerson({
     funding: personHasFunding(person)
       ? { href: `/c/${person.slug}/funding`, section: soliciting ? null : { personId: person.id } }
       : null,
+    positions: positionsOf(person.positions, viewerIssues),
+    support: supportLinksOf(person),
     onRefresh,
   };
 }

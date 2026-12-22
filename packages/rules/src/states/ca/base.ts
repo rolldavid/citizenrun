@@ -1150,6 +1150,14 @@ const VOTER_NOMINATED_LINE: Note = {
   sourceUrl: constitutionUrl('II', '5'),
   ruleCitation: 'Cal. Const. art. II, § 5(a)',
 };
+// The Superintendent of Public Instruction is a nonpartisan office (art. II, § 6(a)), not a
+// voter-nominated one.
+const NONPARTISAN_OFFICE_LINE: Note = {
+  quote:
+    '(a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.',
+  sourceUrl: constitutionUrl('II', '6'),
+  ruleCitation: 'Cal. Const. art. II, § 6(a)',
+};
 // The statement of intention comes before the first contribution, an event the data does not hold:
 // no anchor (D-330).
 const STATEMENT_OF_INTENTION = note(
@@ -1285,10 +1293,46 @@ export const CA_RUN_PLANS: RunPlanTable = [
       template('2005-07-19', { prepare_declaration: { note: DISTRICT_DECLARATION_NOTE } }, true),
     ),
   },
+  // The county offices, the county superintendent of schools and the appellate courts are
+  // nonpartisan (art. II, § 6(a)), not voter-nominated: their ballot-line step cites § 6(a), as the
+  // Superintendent of Public Instruction's does below.
+  {
+    officeTypes: [
+      'county-commission',
+      'county-executive',
+      'sheriff',
+      'district-attorney',
+      'county-assessor',
+      'county-clerk',
+      'county-treasurer',
+      'county-row-other',
+      'school-superintendent',
+      'state-appellate-judge',
+    ],
+    tracks: ['nonpartisan'],
+    versions: only(
+      template(
+        NOMINATION_TEXT_FROM,
+        { ...PRIMARY_CHANGES, choose_ballot_line: { note: NONPARTISAN_OFFICE_LINE } },
+        true,
+      ),
+    ),
+  },
   {
     officeTypes: ['trial-judge'],
     tracks: ['nonpartisan'],
     versions: only(template(INTENTION_GUIDE_FROM, SUPERIOR_COURT_CHANGES, true)),
+  },
+  {
+    officeTypes: ['state-education-board'],
+    tracks: ['nonpartisan'],
+    versions: only(
+      template(
+        NOMINATION_TEXT_FROM,
+        { ...PRIMARY_CHANGES, choose_ballot_line: { note: NONPARTISAN_OFFICE_LINE } },
+        true,
+      ),
+    ),
   },
   {
     officeTypes: 'all',

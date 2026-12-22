@@ -1,6 +1,6 @@
-import type { JSX } from 'react';
+import type { JSX, Ref } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { HostInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -23,6 +23,8 @@ export type StickyFooterProps = {
   secondary?: Pick<ButtonProps, 'label' | 'onPress' | 'href' | 'testID'> & {
     variant: 'secondary' | 'quiet';
   };
+  /** Reaches a view round the secondary button, so a caller can stand something by it. */
+  secondaryRef?: Ref<HostInstance>;
 };
 
 const BAR: ViewStyle = {
@@ -38,11 +40,17 @@ const INFO: ViewStyle = { flex: 1 };
 const FILLS: ViewStyle = { flex: 1 };
 
 /**
- * C-StickyFooter: the bar at the bottom of a flow. `bg` under a hairline of `rule`, clear of the
- * bottom inset. With `info` the buttons stand at the right at their own width; without it the
- * primary button fills the row, after the secondary one. It is never drawn with neither button.
+ * C-StickyFooter: the bar at the bottom of a flow or of a public page. `bg` under a hairline of
+ * `rule`, clear of the bottom inset. With `info` the buttons stand at the right at their own width;
+ * without it the primary button fills the row, after the secondary one, as "Open in app" stands
+ * before "Sign up" on a public page. It is never drawn with neither button.
  */
-export function StickyFooter({ info, primary, secondary }: StickyFooterProps): JSX.Element {
+export function StickyFooter({
+  info,
+  primary,
+  secondary,
+  secondaryRef,
+}: StickyFooterProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const tight = useTight();
@@ -79,7 +87,7 @@ export function StickyFooter({ info, primary, secondary }: StickyFooterProps): J
           </View>
         )}
         {secondary === undefined ? null : (
-          <View>
+          <View ref={secondaryRef}>
             <Button {...secondary} size="md" />
           </View>
         )}

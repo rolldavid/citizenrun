@@ -30,26 +30,22 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
-            quote: The mayor is elected at-large and serves a four-year term.
+            source_url: https://www.opkansas.org/city-government/city-council-committees/city-council/
+            quote: Overland Park's Governing Body is made up of the mayor and 12 City Council members.
             citation: Overland Park governing body
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
-          quote: The mayor is elected at-large and serves a four-year term.
+          source_url: https://www.opkansas.org/city-government/city-council-committees/city-council/
+          quote: Overland Park's Governing Body is made up of the mayor and 12 City Council members.
           citation: Overland Park governing body
         stagger:
           - group: A
             seats: 1
             every: 4
             first: 2025
-        term_years:
-          value: 4
-          source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
-          quote: The mayor is elected at-large and serves a four-year term.
-          citation: Overland Park governing body
+        term_years: null
         term_limit_terms: null
         term_start: null
         schedule: ks_muni_city
@@ -94,8 +90,8 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
-          quote: Two councilmembers are elected from each of the city's six wards and serve staggered four-year terms.
+          source_url: https://www.opkansas.org/city-government/city-council-committees/city-council/
+          quote: Council members are elected from each of the city's six wards and serve staggered, four-year terms.
           citation: Overland Park governing body
         term_limit_terms: null
         term_start: null

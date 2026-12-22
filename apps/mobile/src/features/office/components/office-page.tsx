@@ -26,6 +26,7 @@ import { OfficeResults } from '@/features/office/components/office-results';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OfficeSheets } from '@/features/office/components/office-sheets';
 import { OfficeSources } from '@/features/office/components/office-sources';
+import { OfficeWin } from '@/features/office/components/office-win';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
 import { presentActions } from '@/features/office/components/present-office';
@@ -42,11 +43,14 @@ import { Screen, useHeroTop, useScreenScrollProps } from '@/ui/components/screen
 import { focusTarget } from '@/ui/focus';
 import { useEntrance } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 
 const FILL: ViewStyle = { flex: 1 };
+// The room a focus ring takes outside its control. The scroll area cuts off what leaves it, so it
+// reaches at least that far past its content at both sides, and the content keeps its place.
+const RING_ROOM = rule.focus + rule.focusGap;
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
 // The hero's tiles ride over its edge, so the hero is drawn over the block after it.
 const HERO: ViewStyle = { zIndex: 1 };
@@ -163,6 +167,7 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
   const controls = useRef<ViewInstance>(null);
   const holders = useRef<ViewInstance>(null);
   const filing = useRef<ViewInstance>(null);
+  const win = useRef<ViewInstance>(null);
   const shortcuts = [
     { id: 'controls', icon: 'layers', target: controls, label: t('office:jump.controls') },
     { id: 'holders', icon: 'people', target: holders, label: t('office:jump.holders') },
@@ -194,27 +199,30 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
     [scrollToBlock],
   );
 
+  // The deal's votes sentence lands on the block that says what winning takes.
+  const openWin = useCallback((): void => {
+    if (win.current !== null) focusTarget(win.current);
+    scrollToBlock('win');
+  }, [scrollToBlock]);
+
   const { data, stale } = vm;
   const { office } = data;
+  // An office whose every part is switched off has no such block.
+  const hasWin = data.win.parts.length > 0;
   const block = { data, t, ctx };
   const lean = presentLean(office, t);
   const compact = layout.breakpoint === 'compact';
   // On a phone the scroll area leaves the frame's gutters, so the hero reaches both edges, and its
   // content takes them back. Beside the rail the column is centered and the scroll area runs to
-  // both edges of the window, so the page scrolls from anywhere in it.
-  const spare = compact
-    ? 0
-    : Math.max(0, (layout.mainWidth - (size.officeContent + layout.gutter * 2)) / 2);
-  const area: ViewStyle = compact
-    ? { marginHorizontal: -layout.gutter }
-    : layout.showsRightColumn
-      ? {}
-      : { marginHorizontal: -spare };
-  const inside: ViewStyle = compact
-    ? { paddingHorizontal: layout.gutter }
-    : layout.showsRightColumn
-      ? {}
-      : { paddingHorizontal: spare };
+  // both edges of the window, so the page scrolls from anywhere in it. Beside the action card,
+  // and in a window with nothing to spare, it reaches out by a focus ring's room and no more.
+  const spare =
+    compact || layout.showsRightColumn
+      ? 0
+      : Math.max(0, (layout.mainWidth - (size.officeContent + layout.gutter * 2)) / 2);
+  const reach = compact ? layout.gutter : Math.max(RING_ROOM, spare);
+  const area: ViewStyle = { marginHorizontal: -reach };
+  const inside: ViewStyle = { paddingHorizontal: reach };
   const bleed: ViewStyle = compact ? { marginHorizontal: -layout.gutter } : {};
 
   return (
@@ -257,17 +265,22 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
                 />
               ))}
             </View>
-            <OfficeDeal {...block} onOpenPanel={openPanel} />
+            <OfficeDeal {...block} onOpenPanel={openPanel} onOpenWin={hasWin ? openWin : null} />
           </Block>
           {data.depth.electoral === null ? null : (
             <Block id="electoral" style={SECTION} onPlace={place}>
               <OfficeElectoral {...block} />
             </Block>
           )}
-          <Block id="where" enter={3} style={SECTION} onPlace={place}>
+          {hasWin ? (
+            <Block id="win" target={win} enter={3} style={SECTION} onPlace={place}>
+              <OfficeWin {...block} />
+            </Block>
+          ) : null}
+          <Block id="where" enter={4} style={SECTION} onPlace={place}>
             <OfficeWhere data={data} t={t} />
           </Block>
-          <Block id="pay" enter={4} style={SECTION} onPlace={place}>
+          <Block id="pay" enter={5} style={SECTION} onPlace={place}>
             <OfficePay {...block} />
           </Block>
           <Block id="controls" target={controls} style={SECTION} onPlace={place}>

@@ -55,6 +55,7 @@ import {
   buildSearchSections,
   cellsOf,
   exploreParams,
+  filtersForSortChip,
   gridSourceOf,
   highlightOf,
   initialLevel,
@@ -63,6 +64,7 @@ import {
   officeListParams,
   pagedStatusOf,
   sheetPlaceOf,
+  sortChipOf,
 } from './explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
@@ -738,6 +740,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           selectedIssueId,
           filters,
           activeFilterCount: activeFilterCount(filters),
+          sortChip: {
+            selected: sortChipOf(filters),
+            onSelect: (chip) => {
+              update((current) => ({ filters: filtersForSortChip(current.filters, chip) }));
+            },
+          },
           grid: {
             items: gridCells,
             // A first page that failed after the screen was drawn offers its retry in the results.

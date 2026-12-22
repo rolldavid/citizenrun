@@ -3,7 +3,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { z } from 'zod';
-import { ERROR_CODES } from '@citizenrun/shared';
+import { ERROR_CODES, NUDGE_IDS } from '@citizenrun/shared';
 import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS } from '@citizenrun/shared/record';
 import {
   FEATURE_NAMESPACES,
@@ -97,6 +97,9 @@ const PLURAL = /_(?:one|other)$/;
 const SEGMENT = /^[a-z][a-zA-Z0-9]*$/;
 const LAST_SEGMENT = /^[a-z][a-zA-Z0-9]*(?:_about)?(?:_one|_other)?$/;
 const MAX_SEGMENTS = 3;
+/** The one catalog whose segments may be a nudge id, spelled as the API spells it (nudges:after_run.text). */
+const NUDGE_NAMESPACE = 'nudges';
+const NUDGE_ID_SET: ReadonlySet<string> = new Set(NUDGE_IDS);
 
 /** The catalogs whose values may never urge a vote about a person (INV-28, D-356). */
 export const ADVOCACY_SCAN_NAMESPACES = ['cards', 'notifications'] as const;
@@ -533,13 +536,15 @@ export function checkFeatureCatalogs(locale: Locale, catalogs: Catalogs): Proble
   return problems;
 }
 
-function shapeIsValid(key: string): boolean {
+function shapeIsValid(namespace: string, key: string): boolean {
   const segments = key.split('.');
   if (segments.length > MAX_SEGMENTS) {
     return false;
   }
-  return segments.every((segment, index) =>
-    index === segments.length - 1 ? LAST_SEGMENT.test(segment) : SEGMENT.test(segment),
+  return segments.every(
+    (segment, index) =>
+      (namespace === NUDGE_NAMESPACE && NUDGE_ID_SET.has(segment)) ||
+      (index === segments.length - 1 ? LAST_SEGMENT.test(segment) : SEGMENT.test(segment)),
   );
 }
 
@@ -602,7 +607,7 @@ export function checkCatalogs(
       if (general && key.endsWith('_other') && !catalog.has(`${base}_one`)) {
         problems.push({ kind: 'plural-pair', detail: `${id} has no ${base}_one` });
       }
-      if (general && !isRegistryKey && !shapeIsValid(key)) {
+      if (general && !isRegistryKey && !shapeIsValid(namespace, key)) {
         problems.push({
           kind: 'key-shape',
           detail: `${id} must be at most three camelCase segments, with an optional _about, _one or _other suffix`,

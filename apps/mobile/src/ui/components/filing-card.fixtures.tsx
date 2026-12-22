@@ -21,7 +21,7 @@ function card(item: Extract<FeedItem, { type: 'new_filing' }>, name: string): Fi
     href: `/c/${item.candidacy.person.slug}`,
     officeHref: `/office/${item.office.slug}`,
     ...fixtureOfficeRows(item.office, testID),
-    resultLine: null,
+    winLine: null,
     onOpenMenu: press,
     itemKey: item.key,
     testID,

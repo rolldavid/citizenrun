@@ -235,6 +235,13 @@ export const SELECTORS = {
     // A declared runner's row menu, which offers Report.
     runnerMenu: 'office.runner-menu',
     proofSheet: 'office.proof-sheet',
+    // "What it takes to win": the block, and each part by its key (`last_result`, `money`, ...).
+    winPath: 'office.win-path',
+    winPart: derived('office.win-part', (key: string) => `office.win-part-${key}`),
+    // A holder's or candidate's row control, from 0 in order; its positions by issue; its links.
+    personOpen: derived('office.person-open', (n: string) => `office.person-open-${n}`),
+    position: derived('office.position', (part: string) => `office.position-${part}`),
+    support: derived('office.support', (n: string) => `office.support-${n}`),
     electoral: 'office.electoral',
     resultTurnout: 'office.result-turnout',
     resultRetention: 'office.result-retention',
@@ -293,6 +300,11 @@ export const SELECTORS = {
     sort: derived(
       'explore.sort',
       (sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline') => `explore.sort-${sort}`,
+    ),
+    // The three sort chips under the issue chips.
+    sortChip: derived(
+      'explore.sort-chip',
+      (sort: 'ease' | 'impact' | 'pay') => `explore.sort-chip-${sort}`,
     ),
     filterOpen: 'explore.filter-open',
     // The filter sheet, with its footer's buttons.
@@ -875,5 +887,29 @@ export const SELECTORS = {
     rollCall: derived('measure.roll-call', (n: string) => `measure.roll-call-${n}`),
     changes: 'measure.changes',
     notFound: 'measure.not-found',
+  },
+  // The landing page a visitor with no session sees on the web.
+  landing: {
+    signUp: 'landing.sign-up',
+    sampleCard: 'landing.sample-card',
+    storeApple: 'landing.store-apple',
+    storeGoogle: 'landing.store-google',
+  },
+  // The footer of the public pages and the landing page, for a visitor with no session.
+  public: {
+    footer: 'public.footer',
+    signUp: 'public.sign-up',
+    openInApp: 'public.open-in-app',
+    qr: 'public.qr',
+  },
+  // The announcement bar above every web page.
+  appbar: {
+    close: 'appbar.close',
+    getApp: 'appbar.get-app',
+    qr: 'appbar.qr',
+  },
+  // An inline nudge's close button.
+  nudge: {
+    dismiss: 'nudge.dismiss',
   },
 } as const;

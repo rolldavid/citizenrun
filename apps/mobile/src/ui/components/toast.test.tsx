@@ -659,6 +659,22 @@ describe('the toast of a failed toggle', () => {
     expect(within(toast()).getByText('Repost was not removed. Try again.')).toBeDefined();
   });
 
+  it('a failed metrics refresh says so', () => {
+    mount();
+    fail({ action: 'metricsRefresh', code: 'internal' });
+    expect(toasts()).toHaveLength(1);
+    expect(
+      within(toast()).getByText('The figures were not counted again. Try again.'),
+    ).toBeDefined();
+    expect(toast().getAttribute('role')).toBe('alert');
+    expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
+
+    // A code that says what to do reads its own sentence.
+    fail({ action: 'metricsRefresh', code: 'rate_limited' });
+    expect(toasts()).toHaveLength(1);
+    expect(within(toast()).getByText(t('errors:rate_limited'))).toBeDefined();
+  });
+
   it('unsubscribes on unmount', () => {
     mount();
     cleanup();

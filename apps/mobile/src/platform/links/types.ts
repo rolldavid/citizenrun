@@ -1,3 +1,5 @@
+import type { NudgeId, PublicPageData } from '@citizenrun/shared';
+
 import type { Unsubscribe } from '../shared';
 export type { Unsubscribe } from '../shared';
 
@@ -18,6 +20,20 @@ export type PageKeyEvent = {
 
 /** A face to wait for, as the design system's font list names it (family plus weight). */
 export type PageFontFace = { family: string; weight: number };
+
+/** Where "Get the app" or "Open in app" sends a web visitor (D-167, R-010). */
+export type AppTarget =
+  | { kind: 'link'; href: string; device: 'ios' | 'android' } // a phone browser: the go host on iOS, an intent URL with a Play Store fallback on Android
+  | {
+      kind: 'qr';
+      qrValue: string;
+      appStoreUrl: string | null;
+      playStoreUrl: string | null;
+      device: 'desktop';
+    }; // a desktop browser: the QR popover
+
+/** The device class E-WEB-34 records with a logged-out click. */
+export type BeaconTarget = 'ios' | 'android' | 'desktop';
 
 export type LinksErrorCode = 'links.open_failed';
 
@@ -49,4 +65,22 @@ export interface Links {
   /** Web: true once every face has loaded; false when a face fails to load or matches no `@font-face` rule.
    *  Phones: true at once (the faces are in the binary). */
   fontsReady(faces: readonly PageFontFace[]): Promise<boolean>;
+
+  // ---- PM-links-handoff, milestone 9 ----
+  /** True on the web, where the visitor is not in the app; false in the phone apps, where the announcement bar
+   *  and the app nudges never render. */
+  readonly appPromotionSupported: boolean;
+  /** The target for a path of this app ('/office/x'); null in the phone apps. */
+  appTarget(path: string): AppTarget | null;
+  /** Web: navigates the page to a 'link' target, or to a server page of this origin by its path (a full page load).
+   *  Phones: does nothing. */
+  followAppTarget(target: { kind: 'link'; href: string }): void;
+  /** Web: the page data the API inlined in #os-page-data, once per page load; null when absent,
+   *  already read, or invalid. Phones: null. */
+  readPublicPageData(): PublicPageData | null;
+  /** Web: removes #os-hero. Idempotent. Phones: does nothing. */
+  removePublicHero(): void;
+  /** Web: records a logged-out nudge click through POST /r/:nudgeId (E-WEB-34) without delaying navigation.
+   *  Phones: does nothing. */
+  sendBeacon(nudgeId: NudgeId, target: BeaconTarget | null): void;
 }
