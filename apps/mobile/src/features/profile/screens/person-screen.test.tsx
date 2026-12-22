@@ -2018,9 +2018,7 @@ describe('On your issues and the campaign links', () => {
     const rule = screen.getByTestId('person.position-property-taxes');
     // The same lines in the same type, on the same card: only the words differ.
     const typeOf = (root: Element): string[] =>
-      [...root.querySelectorAll('[dir="auto"]')].map(
-        (each) => (each as HTMLElement).style.cssText,
-      );
+      [...root.querySelectorAll('[dir="auto"]')].map((each) => (each as HTMLElement).style.cssText);
     expect(typeOf(model)).toEqual(typeOf(rule));
     expect(model.parentElement?.style.cssText).toBe(rule.parentElement?.style.cssText);
     // Nothing in the group judges: no tag, and no word of support or opposition.

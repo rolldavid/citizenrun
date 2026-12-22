@@ -970,11 +970,7 @@ describe('presentPersonSupport', () => {
     expect(presentPersonSupport({ ...CLAIMED, support: same }, t, CTX)).toBeNull();
     // A page the header does not offer stands, alone.
     const give = onSite(`${website}/give`);
-    const other = presentPersonSupport(
-      { ...CLAIMED, support: { ...same, donate: give } },
-      t,
-      CTX,
-    );
+    const other = presentPersonSupport({ ...CLAIMED, support: { ...same, donate: give } }, t, CTX);
     expect(other?.links.map((link) => [link.id, link.href])).toEqual([['donate', give.url]]);
     // Where the page draws no Donate button, the campaign's donation page is no repeat.
     const unoffered = presentPersonSupport(
