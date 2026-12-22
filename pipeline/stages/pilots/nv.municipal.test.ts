@@ -536,9 +536,19 @@ describe('Nevada statute pass, municipal', () => {
       ['zoning-land-use', 2, YERINGTON_CHARTER],
       ['property-tax-levy', 2, YERINGTON_CHARTER],
     ]);
-    // The elected city attorneys are not of a core type: no powers are written for them.
+    // Reno's city attorney has no powers written; Sparks's carries its charter criminal and
+    // contract-approval duties (§§ 3.055, 3.050(1)(e)).
     expect(entry('reno-city-attorney').powers).toEqual([]);
-    expect(entry('sparks-city-attorney').powers).toEqual([]);
+    expect(
+      entry('sparks-city-attorney').powers.map((p): PowerRow => [
+        p.power,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      ['charging-decisions', 2, `${LEG}/CityCharters/CtySCC.html`],
+      ['public-fund-investment', 1, `${LEG}/CityCharters/CtySCC.html`],
+    ]);
   });
 
   it('terms start as the law says', () => {

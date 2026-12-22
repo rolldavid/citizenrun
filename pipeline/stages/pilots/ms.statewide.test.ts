@@ -373,9 +373,38 @@ describe('Mississippi statute pass, statewide', () => {
     expect(powerRows('Mississippi Attorney General').map((row) => row[0])).toEqual([
       'election-administration',
     ]);
-    // The State Auditor and the Transportation Commissioners hold no power an id names: no rows.
-    expect(powerRows('Mississippi State Auditor')).toEqual([]);
-    expect(powerRows('Transportation Commissioner, Northern District')).toEqual([]);
+    // The State Auditor carries public-fund-investment (§ 7-7-211(a)) and the Transportation
+    // Commissioners carry local-transport-funding (§ 65-1-8(1)(a)), both quoted.
+    expect(
+      powerRows('Mississippi State Auditor').map(([id, rel, quote, url]) => [
+        id,
+        rel,
+        quote !== null,
+        url,
+      ]),
+    ).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        true,
+        'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1000-1099/HB1010IN.htm',
+      ],
+    ]);
+    expect(
+      powerRows('Transportation Commissioner, Northern District').map(([id, rel, quote, url]) => [
+        id,
+        rel,
+        quote !== null,
+        url,
+      ]),
+    ).toEqual([
+      [
+        'local-transport-funding',
+        3,
+        true,
+        'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1000-1099/HB1049PS.htm',
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

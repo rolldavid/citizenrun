@@ -490,12 +490,18 @@ describe('Nebraska statute pass, county', () => {
 
   it('defaults are replaced only where the statute speaks', () => {
     // The clerk of a county of more than 400,000 has no election power (32-218(1): the county has
-    // an election commissioner, 32-207), so its entry writes no powers and keeps the type's
-    // national defaults, unquoted.
-    expect(entry('county-clerk-over-400000').powers).toEqual([]);
+    // an election commissioner, 32-207), and instead carries 23-1302(3)'s warrant-countersigning
+    // power, replacing the county-clerk election defaults.
+    expect(
+      entry('county-clerk-over-400000').powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([['public-fund-investment', 1, 'Neb. Rev. Stat. § 23-1302(3)']]);
     expect(powersOf(DOUGLAS_COUNTY, 'Douglas County Clerk')).toEqual([
-      ['election-administration', 3, null, null],
-      ['election-rules-enforcement', 3, null, null],
+      [
+        'public-fund-investment',
+        1,
+        `${STATUTE}23-1302`,
+        '(3) To countersign all warrants issued by the board and signed by its chairperson;',
+      ],
     ]);
     // A county row office of no core type has no defaults and no statute powers.
     expect(powersOf(DOUGLAS_COUNTY, 'Douglas County Register of Deeds')).toEqual([]);

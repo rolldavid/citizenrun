@@ -641,7 +641,7 @@ describe('Mississippi statute pass, merged', () => {
     expect([office.pay_kind, office.pay_max_cents]).toEqual([null, null]);
   });
 
-  it('courts: a county court hears evictions; the chancellors keep the unquoted defaults', () => {
+  it('courts: a county court hears evictions; chancellors decree real-estate possession', () => {
     const r = capture('courts');
     const HARRISON = 'census:168569';
     // 9-9-21(1) (2026 H.B. 1668's print): criminal matters assigned (2), unlawful entry and
@@ -651,10 +651,9 @@ describe('Mississippi statute pass, merged', () => {
       ['bail-and-sentencing', 2, HB1668, true],
       ['housing-court', 3, HB1668, true],
     ]);
-    // Const. art. VI, sec. 159 names no power id: the type's two defaults, with no quote.
+    // Const. art. VI, sec. 160 grants real-estate possession jurisdiction, replacing the defaults.
     expect(powers(r, STATE, 'Chancellor of the First Chancery Court District')).toEqual([
-      ['bail-and-sentencing', 3, null, false],
-      ['housing-court', 2, null, false],
+      ['housing-court', 2, CONSTITUTION, true],
     ]);
     // 9-5-1: January 1 after the election (a 2026 chancellor takes office on 1 January 2027).
     expect(startIn(r, 'chancellor-district-1', 2026)).toBe('2027-01-01');

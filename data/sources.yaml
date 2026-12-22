@@ -40872,7 +40872,7 @@
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ny-nyc-policymakers
-  kind: dataset
+  kind: crawl_host
   name: 'NYC Policymakers List (citywide and borough elected officials)'
   publisher: 'New York City Conflicts of Interest Board'
   url: https://data.cityofnewyork.us/resource/wf8t-6cqt.json

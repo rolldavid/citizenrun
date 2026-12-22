@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="7 23" data-placeholder-of="county-treasurer">
-  <path d="M24 12H72A12 12 0 0 1 84 24V66A12 12 0 0 1 72 78H24A12 12 0 0 1 12 66V24A12 12 0 0 1 24 12ZM22 78H34V84A4 4 0 0 1 30 88H26A4 4 0 0 1 22 84V78ZM62 78H74V84A4 4 0 0 1 70 88H66A4 4 0 0 1 62 84V78Z" fill="#111111"/>
-  <path d="M27 20H69A7 7 0 0 1 76 27V63A7 7 0 0 1 69 70H27A7 7 0 0 1 20 63V27A7 7 0 0 1 27 20Z" fill="#7A7A7A"/>
-  <circle cx="41" cy="45" r="13" fill="#FFFFFF"/>
-  <circle cx="41" cy="45" r="8.5" fill="#111111"/>
-  <circle cx="41" cy="45" r="3" fill="#FFFFFF"/>
-  <path d="M65 31H65A6 6 0 0 1 71 37V53A6 6 0 0 1 65 59H65A6 6 0 0 1 59 53V37A6 6 0 0 1 65 31Z" fill="#FFFFFF"/>
-  <path d="M65 33.5H65A3.5 3.5 0 0 1 68.5 37V53A3.5 3.5 0 0 1 65 56.5H65A3.5 3.5 0 0 1 61.5 53V37A3.5 3.5 0 0 1 65 33.5Z" fill="#D93A1E"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="14 14">
+  <path d="M9 47a41 41 0 1 1 82 0a41 41 0 1 1 -82 0ZM6 29H14A3 3 0 0 1 17 32V37A3 3 0 0 1 14 40H6A3 3 0 0 1 3 37V32A3 3 0 0 1 6 29ZM6 54H14A3 3 0 0 1 17 57V62A3 3 0 0 1 14 65H6A3 3 0 0 1 3 62V57A3 3 0 0 1 6 54ZM24 80H76V85A3 3 0 0 1 73 88H27A3 3 0 0 1 24 85V80Z" fill="#111111"/>
+  <circle cx="50" cy="47" r="31" fill="#7A7A7A"/>
+  <path d="M35 47a15 15 0 1 1 30 0a15 15 0 1 1 -30 0ZM47 23A3 3 0 0 1 53 23L53 71A3 3 0 0 1 47 71ZM27.5 37.5A3 3 0 0 1 30.5 32.5L72.5 56.5A3 3 0 0 1 69.5 61.5ZM30.5 61.5A3 3 0 0 1 27.5 56.5L69.5 32.5A3 3 0 0 1 72.5 37.5Z" fill="#111111"/>
+  <circle cx="50" cy="47" r="10" fill="#FFFFFF"/>
+  <circle cx="50" cy="47" r="7" fill="#D93A1E"/>
 </svg>

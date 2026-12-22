@@ -443,11 +443,19 @@ describe('Colorado statute pass, court', () => {
     expect(powersOf('Judge of the Colorado Court of Appeals').map((p) => p.power_id)).toEqual([
       'bail-and-sentencing',
     ]);
-    // Denver's probate and juvenile courts get no statute powers (no id covers estates or the
-    // children's code), so the trial judge's national defaults stand for them, unquoted.
-    for (const key of ['denver-probate-court-judge', 'denver-juvenile-court-judge']) {
-      expect(entry(key).powers, key).toEqual([]);
-    }
+    // Denver's juvenile court carries C.R.S. § 13-8-103; Denver's probate court has no matching
+    // power id, so its entry keeps no statute powers and the trial judge's national defaults stand.
+    expect(entry('denver-probate-court-judge').powers).toEqual([]);
+    expect(
+      entry('denver-juvenile-court-judge').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+        p.source_url,
+      ]),
+    ).toEqual([
+      ['bail-and-sentencing', 2, 'C.R.S. § 13-8-103', 'https://olls.info/crs/crs2026-title-13.htm'],
+    ]);
   });
 
   it('trial courts sit on their county unions', () => {

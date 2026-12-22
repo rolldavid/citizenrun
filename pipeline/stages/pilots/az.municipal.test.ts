@@ -448,15 +448,15 @@ describe('Arizona statute pass, municipal', () => {
     }
   });
 
-  it('a mayor no source read places on the council writes no powers', () => {
-    // Tucson's and Mesa's pages read give no sentence on the mayor's seat on the council, so their
-    // entries write none and their offices keep the type's defaults (D-319); Glendale's page puts
-    // its mayor on the seven-member council.
-    expect(entry('tucson-mayor').powers).toEqual([]);
-    expect(entry('mesa-mayor').powers).toEqual([]);
-    expect(entry('glendale-mayor').powers.map((p) => p.power)).toEqual(
-      CITY_POWERS.map(([power]) => power),
-    );
+  it('charter mayors carry the municipal council powers', () => {
+    for (const key of ['tucson-mayor', 'mesa-mayor', 'glendale-mayor']) {
+      expect(
+        entry(key)
+          .powers.map((p): PowerRow => [p.power, p.relevance, p.source_url])
+          .sort(byPower),
+        key,
+      ).toEqual([...CITY_POWERS].sort(byPower));
+    }
   });
 
   it('no municipal entry carries a term start no statute fixes', () => {

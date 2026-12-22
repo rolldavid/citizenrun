@@ -713,8 +713,8 @@ describe('New Mexico statute pass, court', () => {
     ] as const) {
       expect(powersOf(key, title), title).toEqual([MUNICIPAL_ORDINANCES]);
     }
-    // Rio Rancho's judge is its entry's placeholder, which has no powers (PIPE-expand step 2), so
-    // the placeholder entries are given none.
+    // Rio Rancho's judge is its entry's placeholder, whose expanded office emits no power rows
+    // even though the placeholder entries record the municipal court statute power.
     expect(powersOf(RIO_RANCHO, 'Rio Rancho city Municipal Judge')).toEqual([]);
     const lists = (pattern: RegExp) =>
       courts()
@@ -741,7 +741,11 @@ describe('New Mexico statute pass, court', () => {
     for (const list of municipal) {
       expect(list).toEqual([['bail-and-sentencing', 2, 'NMSA 1978, § 35-14-2(A)']]);
     }
-    expect(lists(/^municipal-judges-/).flat()).toEqual([]);
+    const municipalPlaceholders = lists(/^municipal-judges-/);
+    expect(municipalPlaceholders).toHaveLength(12);
+    for (const list of municipalPlaceholders) {
+      expect(list).toEqual([['bail-and-sentencing', 2, 'NMSA 1978, § 35-14-2(A)']]);
+    }
   });
 
   it('defaults are replaced only where the statute speaks', () => {
