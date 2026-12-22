@@ -40044,3 +40044,137 @@
   notes: 'Single-page PA.gov directory covering all 67 Pennsylvania counties in one HTTP request; extracts validated official county websites and election office pages while dropping all staff names, street addresses, phone numbers, and emails at parse.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-local-officials
+  kind: crawl_host
+  name: 'Louisiana Secretary of State Elected Officials (parish, school board, municipal and district)'
+  publisher: 'Louisiana Secretary of State'
+  url: https://voterportal.sos.la.gov/ElectedOfficials
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public officeholder exports published by the Louisiana Secretary of State on the Voter Portal; the disclaimer states no restriction on reuse.'
+  licence_spdx: null
+  attribution: 'Louisiana Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=243_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=245_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=255_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=310_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Streams per-office CSV exports in memory (243_0 parish presidents/mayor-presidents, 244_0 parish council at large, 245_0 police jurors and parish council members, 255_0 school board members, 308_0 municipal council at large, 310_0 municipal council/aldermen, 305_0 chiefs of police/marshals, 215_1 district attorneys). Excludes sheriffs, clerks, assessors, coroners, party committees and municipal mayors handled separately; discards all contact and demographic columns at parse and retains only non-expired sitting incumbents.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-sos-bluebook-cities
+  kind: crawl_host
+  name: 'Oregon Blue Book: Incorporated Cities (mayors and official websites)'
+  publisher: 'Oregon Secretary of State'
+  url: https://sos.oregon.gov/blue-book/government/Pages/cities.aspx
+  terms_url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Public records published in the Oregon Blue Book by the Oregon Secretary of State; the Terms and Conditions state that most information collected by state government is open to the public unless specifically exempted and impose no restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [sos.oregon.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.oregon.gov/blue-book/government/Pages/cities.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: "https://sos.oregon.gov/blue-book/government/_api/web/lists/getbytitle('Pages')/items",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Reads all 241 Oregon incorporated city entries from the Blue Book Pages REST endpoint in a single JSON request, citing each city page URL under /blue-book/government/Pages/. Extracts sitting regular mayors (excluding vacant, interim and pro tem entries) and validated official city root websites while discarding addresses and phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-sos-clerks-treasurers
+  kind: crawl_host
+  name: 'Vermont Secretary of State Town and City Clerks and Treasurers'
+  publisher: 'Vermont Secretary of State'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_clerk_contact_information.xlsx
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-22
+  basis: 'Official municipal clerk and treasurer records published by the Vermont Secretary of State Elections Division; the state portal policies impose no restriction on automated access or reuse of public list data.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: VT
+  hosts: [outside.vermont.gov]
+  robots_decisions:
+    - {
+        url: 'https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_clerk_contact_information.xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_treasurer_contact_information.xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Streams both Elections Division Excel workbooks in memory (outside.vermont.gov/robots.txt answered 404 on 2026-12-22). Keeps only sitting town/city clerks and treasurers and discards all email, phone, fax, street address, mailing address and hours columns at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sos-county-elections
+  kind: crawl_host
+  name: 'California Secretary of State County Elections Offices'
+  publisher: 'California Secretary of State'
+  url: https://www.sos.ca.gov/elections/voting-resources/county-elections-offices
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county elections office directory published by the California Secretary of State; the privacy policy allows viewing and downloading electronic public records with no reuse restriction.'
+  licence_spdx: null
+  attribution: 'California Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.sos.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.ca.gov/elections/voting-resources/county-elections-offices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Lists all 58 California counties in one HTML page (www.sos.ca.gov/robots.txt answered 200 with empty rules on 2026-12-22). Emits official county elections office URLs and county root websites for all 58 counties plus sitting elected County Clerks / Clerk-Recorders, excluding appointed-only Registrars of Voters, Los Angeles County, San Francisco and all contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
