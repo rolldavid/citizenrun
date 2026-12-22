@@ -427,13 +427,14 @@ describe('the art sources', () => {
     }
   });
 
-  it('the six drawn offices carry their spot size and their count of elements', () => {
+  // The two presidency offices still copy a relative until their own drawings land.
+  const PLACEHOLDERS = ['us-president', 'us-vice-president'] as const;
+
+  it('every office but the placeholders is drawn, and the six reference drawings keep their spot size and count of elements', () => {
     const offices = new Map(sourcesOf('offices'));
     const drawn = [...offices].filter(([, text]) => !text.includes('data-placeholder-of='));
     expect(drawn.map(([name]) => name).sort()).toEqual(
-      Object.keys(DRAWN)
-        .map((id) => `${id}.svg`)
-        .sort(),
+      [...offices.keys()].filter((name) => !PLACEHOLDERS.some((id) => name === `${id}.svg`)).sort(),
     );
     for (const [id, [spot, elements]] of Object.entries(DRAWN)) {
       const text = offices.get(`${id}.svg`) ?? '';
@@ -445,18 +446,18 @@ describe('the art sources', () => {
   it("every placeholder is its relative's source with its relative named on the root", () => {
     for (const group of ['offices', 'pins'] as const) {
       const sources = new Map(sourcesOf(group));
-      let placeholders = 0;
+      const placeholders: string[] = [];
       for (const [name, text] of sources) {
         const relative = / data-placeholder-of="([a-z-]+)"/.exec(text)?.[1];
         if (relative !== undefined) {
-          placeholders += 1;
+          placeholders.push(name);
           expect(Object.keys(DRAWN), `${group}/${name}`).toContain(relative);
           expect(text.replace(` data-placeholder-of="${relative}"`, ''), `${group}/${name}`).toBe(
             sources.get(`${relative}.svg`),
           );
         }
       }
-      expect(placeholders, group).toBe(35);
+      expect(placeholders.sort(), group).toEqual(PLACEHOLDERS.map((id) => `${id}.svg`));
     }
   });
 });
