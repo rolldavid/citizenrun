@@ -27,6 +27,8 @@ import {
   listKeys,
   listPrefixes,
 } from '../../lib/bucket-ops.ts';
+import { deleteMediaObjects, purgeExpiredMediaTrash } from '../../lib/media-delete.ts';
+import type { MediaDeleteOptions } from '../../lib/media-delete.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
@@ -186,6 +188,7 @@ export type RetentionRuleId =
   | 'N27'
   | 'N28'
   | 'N29'
+  | 'N30'
   | 'N31'
   | 'N32'
   | 'N33'
@@ -214,6 +217,11 @@ function floorBefore(now: Date, ms: number): SQL {
 
 function instant(now: Date): SQL {
   return sql`${now.toISOString()}::timestamptz`;
+}
+
+// OPS-media-trash: the options of every media delete of a run, dated by the run's one instant.
+function mediaOptions(ctx: JobContext, now: Date): MediaDeleteOptions {
+  return { now, log: ctx.log, signal: ctx.signal };
 }
 
 // The rows a delete or update statement changed.
@@ -305,10 +313,12 @@ const H4: RetentionRule = {
       if (rows.length === 0) {
         return 0;
       }
-      await deleteKeys(
+      // The originals pass through the media trash; a throw leaves the rows for the retry.
+      await deleteMediaObjects(
         ctx.storage.media,
         rows.map((row) => row.key),
-        { signal: ctx.signal, afterBatch: () => ctx.touch() },
+        'cleanup',
+        mediaOptions(ctx, now),
       );
       // Re-checked, so an upload consumed since the select keeps its row as it is.
       return changed(
@@ -339,12 +349,8 @@ const H5: RetentionRule = {
         return 0;
       }
       const keys = rows.flatMap((row) => (row.object_key === null ? [] : [row.object_key]));
-      if (keys.length > 0) {
-        await deleteKeys(ctx.storage.media, keys, {
-          signal: ctx.signal,
-          afterBatch: () => ctx.touch(),
-        });
-      }
+      // At once, with no trash copy, so an export file keeps its 24 hours.
+      await deleteMediaObjects(ctx.storage.media, keys, 'restricted', mediaOptions(ctx, now));
       return changed(
         ctx,
         sql`update data_exports set status = 'expired'
@@ -388,11 +394,9 @@ const H8: RetentionRule = {
       const keys = rows.flatMap((row) =>
         [row.media_key, row.upload_key].filter((key): key is string => key !== null),
       );
-      // Objects go first, outside any transaction; a missing key is not an error.
-      await deleteKeys(ctx.storage.media, keys, {
-        signal: ctx.signal,
-        afterBatch: () => ctx.touch(),
-      });
+      // Objects go first, outside any transaction; a missing key is not an error. At once, with no
+      // trash copy: a blocked photo can be a block-list match (D-491, D-757).
+      await deleteMediaObjects(ctx.storage.media, keys, 'restricted', mediaOptions(ctx, now));
       const uploadIds = rows.flatMap((row) => (row.upload_id === null ? [] : [row.upload_id]));
       return ctx.db.transaction(async (tx) => {
         const cleared = await clearBlockedMessageMedia(
@@ -948,6 +952,30 @@ async function servedTileVersions(ctx: JobContext, now: Date): Promise<Set<strin
   return new Set([...current, ...warming].map((row) => row.version));
 }
 
+// Every key under `prefix`, one listed page of at most DELETE_BATCH_MAX keys to a call, into the
+// media trash; touch after each. Returns the objects deleted.
+async function trashPrefixPages(ctx: JobContext, now: Date, prefix: string): Promise<number> {
+  let deleted = 0;
+  let pending: string[] = [];
+  const flush = async (): Promise<void> => {
+    deleted += (
+      await deleteMediaObjects(ctx.storage.media, pending, 'cleanup', mediaOptions(ctx, now))
+    ).deleted;
+    pending = [];
+    await ctx.touch();
+  };
+  for await (const item of listKeys(ctx.storage.media, prefix, ctx.signal)) {
+    pending.push(item.key);
+    if (pending.length >= DELETE_BATCH_MAX) {
+      await flush();
+    }
+  }
+  if (pending.length > 0) {
+    await flush();
+  }
+  return deleted;
+}
+
 const N15: RetentionRule = {
   id: 'N15',
   scope: 'nightly',
@@ -973,10 +1001,7 @@ const N15: RetentionRule = {
       if (ctx.signal.aborted) {
         throw new RetryableJobError('shutdown');
       }
-      deleted += await deletePrefix(ctx.storage.media, prefix, {
-        signal: ctx.signal,
-        afterBatch: () => ctx.touch(),
-      });
+      deleted += await trashPrefixPages(ctx, now, prefix);
       await ctx.touch();
     }
     // The stored mask unions of every version whose prefix is not served (D-929), decided in one
@@ -1044,19 +1069,19 @@ const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 // DELETE_BATCH_MAX keys each.
 const N18_POSTS_PER_BATCH = 100;
 
-// Deletes every object of one batch of removed posts and the originals of their uploads, marking
-// each original deleted. Returns the objects deleted and the upload rows marked.
+// Moves every object of one batch of removed posts and the originals of their uploads into the
+// media trash in one call, then marks each original deleted. Returns the post objects listed and
+// the upload rows marked.
 async function deleteRemovedPostMedia(
   ctx: JobContext,
   now: Date,
   postIds: readonly string[],
 ): Promise<number> {
-  let changedRows = 0;
+  const postKeys: string[] = [];
   for (const postId of postIds) {
-    changedRows += await deletePrefix(ctx.storage.media, postPrefix(postId), {
-      signal: ctx.signal,
-      afterBatch: () => ctx.touch(),
-    });
+    for await (const item of listKeys(ctx.storage.media, postPrefix(postId), ctx.signal)) {
+      postKeys.push(item.key);
+    }
   }
   // index: post_media_position_key, uploads_pkey
   const originals = await ctx.db.execute<{ id: string; key: string }>(
@@ -1064,16 +1089,18 @@ async function deleteRemovedPostMedia(
         where m.post_id in ${postIds} and u.object_deleted_at is null`,
     'objects',
   );
-  if (originals.length === 0) {
-    return changedRows;
-  }
-  await deleteKeys(
+  await deleteMediaObjects(
     ctx.storage.media,
-    originals.map((row) => row.key),
-    { signal: ctx.signal, afterBatch: () => ctx.touch() },
+    [...postKeys, ...originals.map((row) => row.key)],
+    'moderation',
+    mediaOptions(ctx, now),
   );
+  await ctx.touch();
+  if (originals.length === 0) {
+    return postKeys.length;
+  }
   return (
-    changedRows +
+    postKeys.length +
     (await changed(
       ctx,
       sql`update uploads set object_deleted_at = ${instant(now)}
@@ -1180,13 +1207,12 @@ const N28: RetentionRule = {
       if (rows.length === 0) {
         return 0;
       }
-      const keys = rows.flatMap((row) => row.objectKeys);
-      if (keys.length > 0) {
-        await deleteKeys(ctx.storage.media, keys, {
-          signal: ctx.signal,
-          afterBatch: () => ctx.touch(),
-        });
-      }
+      await deleteMediaObjects(
+        ctx.storage.media,
+        rows.flatMap((row) => row.objectKeys),
+        'moderation',
+        mediaOptions(ctx, now),
+      );
       return ctx.db.transaction((tx) =>
         clearRemovedMessageContent(
           tx,
@@ -1485,11 +1511,11 @@ const N29: RetentionRule = {
       if (ctx.signal.aborted) {
         throw new RetryableJobError('shutdown');
       }
-      deleted += await deleteKeys(ctx.storage.media, pending, {
-        signal: ctx.signal,
-        afterBatch: () => ctx.touch(),
-      });
+      deleted += (
+        await deleteMediaObjects(ctx.storage.media, pending, 'cleanup', mediaOptions(ctx, now))
+      ).deleted;
       pending = [];
+      await ctx.touch();
     };
     for await (const item of listKeys(ctx.storage.media, PREVIEW_PREFIX, ctx.signal)) {
       if (item.lastModified.getTime() < cutoff) {
@@ -1503,6 +1529,24 @@ const N29: RetentionRule = {
       await flush();
     }
     return deleted;
+  },
+};
+
+// J-cleanup.retention N30 (OPS-media-trash): trash folders dated more than seven days ago, with
+// DeleteObjects directly, never through deleteMediaObjects, which would copy them again. No other
+// rule lists or touches trash/. Returns the objects deleted.
+const N30: RetentionRule = {
+  id: 'N30',
+  scope: 'nightly',
+  tables: [],
+  run: async (ctx, now) => {
+    const result = await purgeExpiredMediaTrash(ctx.storage.media, {
+      now,
+      log: ctx.log,
+      signal: ctx.signal,
+      touch: () => ctx.touch(),
+    });
+    return result.objects;
   },
 };
 
@@ -1682,6 +1726,8 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N35,
   N36,
   N37,
+  // Last: it never sees a copy this run made, which is dated today.
+  N30,
 ];
 
 /**
