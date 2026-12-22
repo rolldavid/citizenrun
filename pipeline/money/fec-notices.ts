@@ -8,17 +8,22 @@
 // employer and occupation is dropped with its line (D-084, INV-75). Form 24 itemises on SE lines
 // and becomes the same text-free notice rows the independent-expenditure file gives. A posted
 // filing is held under `raw/fec-filings/` only while it is parsed (INV-86).
+//
+// `money-raw --notices` (D-945: daily for new electronic filings) keeps the three notice files in
+// the raw output (`stage-out/s07-money-raw/US`), every other file of which it carries over; the
+// weekly and backfill raw runs carry the notice files over in turn.
 import { IsoDateSchema } from '@citizenrun/shared';
 import { CycleSchema, FecCandidateIdSchema, FecCommitteeIdSchema } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
-import type { RunContext, StageId, StageOutput } from '../lib/runner.ts';
-import { StageOutputMissingError, readStageRows } from '../lib/runner.ts';
+import { repoRoot } from '../lib/paths.ts';
+import type { RunContext, StageId, StageModule, StageOutput } from '../lib/runner.ts';
+import { StageOutputMissingError, readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import { readFilingsFeed } from '../sources/fec/rss.ts';
 import type { FeedFiling } from '../sources/fec/rss.ts';
 import { toCents, toIsoDate } from '../sources/fec-raw/amounts.ts';
 import { amendmentOf, parseHdr } from '../sources/fec-raw/header.ts';
 import { splitFields, splitLines } from '../sources/fec-raw/lines.ts';
-import { fieldsFor } from '../sources/fec-raw/mapping.ts';
+import { fieldsFor, loadFecMapping } from '../sources/fec-raw/mapping.ts';
 import type { FecMapping } from '../sources/fec-raw/mapping.ts';
 import { positionOf } from './bulk-format.ts';
 import { cycleOfDate } from './period.ts';
@@ -1037,4 +1042,84 @@ export async function runDailyNotices(
   });
   const files = input.dryRun ? [] : await writeNoticeOutput(input.out, result.output);
   return { files, checks: noticeChecks(result.counts), result };
+}
+
+// ---------------------------------------------------------------------------------------------
+// `money-raw --notices`: the notices in the raw output
+
+/** The stage and scope that hold the notice files: the raw output, beside its other files. */
+export const NOTICES_STAGE = 's07-money-raw' as const satisfies StageId;
+export const NOTICES_SCOPE = 'US';
+
+const NOTICE_FILE_NAMES: ReadonlySet<string> = new Set(Object.values(NOTICE_FILES));
+const LooseRowSchema = z.record(z.string(), z.unknown());
+
+/** Copies the previous raw output's files that `keep` names, row for row, into `out`. */
+async function copyRawFiles(
+  ctx: RunContext,
+  out: StageOutput,
+  keep: (name: string) => boolean,
+): Promise<{ name: string; rows: number; sha256: string }[]> {
+  const meta = await readStageMeta(ctx.bucket, NOTICES_STAGE, NOTICES_SCOPE);
+  const written: { name: string; rows: number; sha256: string }[] = [];
+  for (const file of meta?.files ?? []) {
+    if (!keep(file.name)) continue;
+    written.push(
+      await out.writeRows(
+        file.name,
+        readStageRows(ctx.bucket, NOTICES_STAGE, NOTICES_SCOPE, file.name, LooseRowSchema),
+      ),
+    );
+  }
+  return written;
+}
+
+/**
+ * The weekly and backfill raw runs keep the previous output's notice files, which only
+ * `money-raw --notices` rewrites.
+ */
+export function carryNoticeFiles(
+  ctx: RunContext,
+  out: StageOutput,
+): Promise<{ name: string; rows: number; sha256: string }[]> {
+  return copyRawFiles(ctx, out, (name) => NOTICE_FILE_NAMES.has(name));
+}
+
+/**
+ * `money-raw --notices`: the feed's new Form 6 and Form 24 filings read into the raw output's three
+ * notice files, every other NDJSON file of the raw output carried over unchanged (a JSON report is
+ * the run's own and is not). A feed that cannot be read fails the run, and the last output stays.
+ * Returns the stage's exit code.
+ */
+export async function runNoticesRaw(
+  ctx: RunContext,
+  opts: { readonly mapping?: FecMapping; readonly maxFilings?: number } = {},
+): Promise<number> {
+  const mapping = opts.mapping ?? loadFecMapping(repoRoot());
+  const module: StageModule = {
+    id: NOTICES_STAGE,
+    milestone: 14,
+    blockingChecks: [],
+    states: () => Promise.resolve([NOTICES_SCOPE]),
+    async run(runCtx, scope, stageOpts) {
+      const carried = await copyRawFiles(
+        runCtx,
+        stageOpts.out,
+        (name) => !NOTICE_FILE_NAMES.has(name) && !name.endsWith('.json'),
+      );
+      const ran = await runDailyNotices(runCtx, {
+        stage: NOTICES_STAGE,
+        scope,
+        mapping,
+        out: stageOpts.out,
+        dryRun: stageOpts.dryRun,
+        ...(opts.maxFilings === undefined ? {} : { maxFilings: opts.maxFilings }),
+      });
+      return { files: [...carried, ...ran.files], checks: ran.checks, datasets: {} };
+    },
+  };
+  const { exitCode } = await runStage(module, ctx, [NOTICES_SCOPE], {
+    dryRun: ctx.bucket.dryRun,
+  });
+  return exitCode;
 }

@@ -39897,7 +39897,7 @@
   cadence: daily
   schedule:
     {
-      none: "Read by money-state for scope TX-AUS once the adapter is registered and the scope's donor table is reviewed.",
+      none: 'Read by money-state for scope TX-AUS once the scope has its data/funding/scopes.yaml entry and a reviewed donor table: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).',
     }
   fields:
     - transaction_type
@@ -39974,7 +39974,7 @@
   cadence: daily
   schedule:
     {
-      none: "Read by money-state for scope TX-AUS once the adapter is registered and the scope's donor table is reviewed.",
+      none: 'Read by money-state for scope TX-AUS once the scope has its data/funding/scopes.yaml entry and a reviewed donor table: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).',
     }
   fields:
     - filer_name
@@ -40518,12 +40518,11 @@
   ci_status: unknown
   state: NY
   hosts: [www.governor.ny.gov]
-  notes: "Read through the fetcher host lock on 2026-12-22: /executive-orders redirects to /executiveorders, ten orders a page, ?page=1 to ?page=24 at that date. Each card is an article of type executive-order with the heading 'No. <n>: <title>' linking the order's page, the date the site gives the order and a link to the order's PDF under /sites/default/files/. robots.txt of www.governor.ny.gov disallows Drupal paths (/core/, /admin/, /search/, /user/ and the like); /executiveorders and its pages are allowed. Read newest first; the read stops at the first page with no order since 2018-01-01."
+  notes: "Read through the fetcher host lock on 2026-12-22: /executive-orders redirects to /executiveorders, ten orders a page, ?page=1 to ?page=24 at that date. Each card is an article of type executive-order with the heading 'No. <n>: <title>' linking the order's page, the date the site gives the order and a link to the order's PDF under /sites/default/files/. robots.txt of www.governor.ny.gov disallows Drupal paths (/core/, /admin/, /search/, /user/ and the like); /executiveorders and its pages are allowed. Read newest first by records-executive for scope NY; the read stops at the first page with no order in its window, which starts on 2018-01-01 in the weekly state run and 31 days before the last part's day in the daily checks run, whose other orders are kept."
   fetch_class: dataset
   credit: false
   cadence: daily
-  schedule:
-    { none: 'Read by the regulatory records reader for scope NY once records-executive calls it.' }
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
   fields:
     - article.node--type-executive-order
     - .content-title a
@@ -40549,7 +40548,9 @@
   credit: false
   cadence: daily
   schedule:
-    { none: 'Read by the regulatory records reader for scope TX once records-executive calls it.' }
+    {
+      none: "Not read: an attorney general's opinion has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
   fields:
     - .sidebar-ag-opinion-content
     - .sidebar-ag-opinion-casenum h4 a
@@ -40575,7 +40576,9 @@
   credit: false
   cadence: daily
   schedule:
-    { none: 'Read by the regulatory records reader for scope CA once records-executive calls it.' }
+    {
+      none: "Not read: an attorney general's release has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
   fields:
     - title
     - link
@@ -40600,7 +40603,9 @@
   credit: false
   cadence: daily
   schedule:
-    { none: 'Read by the regulatory records reader for scope SD once records-executive calls it.' }
+    {
+      none: "Not read: a utility commission's order has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
   fields:
     - a[href$=.aspx] (docket)
     - a[href$=.pdf] (order)

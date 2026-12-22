@@ -1,18 +1,23 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
-import { runStage } from '../lib/runner.ts';
+import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule } from '../lib/runner.ts';
 import { parseFilingsFeed, RSS_ALL_URL } from '../sources/fec/rss.ts';
 import type { FeedFiling } from '../sources/fec/rss.ts';
 import { fecLine, filingBytes, hdrLine } from '../sources/fec-raw/__fixtures__/zz-build-filing.ts';
+import { writeStageOutput } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   ContributionNoticeRowSchema,
   EMPTY_NOTICES,
+  NOTICES_SCOPE,
+  NOTICES_STAGE,
   NOTICE_FILES,
+  carryNoticeFiles,
   countedContributionNotices,
   countedIeNotices,
   isPeriodicForm,
@@ -27,6 +32,7 @@ import {
   reconcileContributionNotices,
   reconcileIeWithBulk,
   runDailyNotices,
+  runNoticesRaw,
 } from './fec-notices.ts';
 import type { ContributionNoticeRow, NoticeOutput } from './fec-notices.ts';
 import { MAPPING, rawContext } from './raw-testing.ts';
@@ -870,5 +876,66 @@ describe('the daily read', () => {
     const second = await runOnce();
     expect(second.requests().filter((url) => url.includes('/dcdev/posted/'))).toEqual([]);
     expect(await readPreviousNotices(second.ctx, 's07-money-raw', 'ZZ')).toEqual(held);
+  });
+  it("money-raw --notices keeps the raw output's other files, and the weekly raw run keeps its notice files", async () => {
+    const bucket = createMemoryBucket();
+    const raw = { committeeId: CAMPAIGN, fileNumber: 1, cycle: 2026 };
+    await writeStageOutput(bucket, NOTICES_STAGE, NOTICES_SCOPE, {
+      rows_2026: [raw],
+      own_spending_2026: [{ ...raw, fileNumber: 2 }],
+    });
+    const xml = feedXml([
+      { committeeId: SPENDER, fileNumber: 2_000_001, formType: 'F24N' },
+      { committeeId: CAMPAIGN, fileNumber: 2_000_101, formType: 'F6N' },
+    ]);
+    const other = (url: URL) =>
+      url.href === RSS_ALL_URL
+        ? { status: 200, headers: { 'content-type': 'application/rss+xml' }, body: xml }
+        : null;
+    const made = await rawContext(bucket, posted, { other });
+    expect(await runNoticesRaw(made.ctx, { mapping: MAPPING })).toBe(0);
+    const meta = await readStageMeta(bucket, NOTICES_STAGE, NOTICES_SCOPE);
+    expect(meta?.files.map((file) => file.name).sort()).toEqual(
+      ['own_spending_2026', 'rows_2026', ...Object.values(NOTICE_FILES)].sort(),
+    );
+    const rows = async (name: string): Promise<unknown[]> => {
+      const out: unknown[] = [];
+      for await (const row of readStageRows(
+        bucket,
+        NOTICES_STAGE,
+        NOTICES_SCOPE,
+        name,
+        z.record(z.string(), z.unknown()),
+      )) {
+        out.push(row);
+      }
+      return out;
+    };
+    expect(await rows('rows_2026')).toEqual([raw]);
+    expect(await rows('own_spending_2026')).toEqual([{ ...raw, fileNumber: 2 }]);
+    const held = await readPreviousNotices(made.ctx, NOTICES_STAGE, NOTICES_SCOPE);
+    expect(held.contributions.map((row) => row.amountCents)).toEqual([330_000]);
+    expect(held.expenditures.map((row) => row.amountCents)).toEqual([123_456, 7]);
+
+    // A run of the raw stage that rewrites its own files carries the notice files as they were.
+    const weekly: StageModule = {
+      id: NOTICES_STAGE,
+      milestone: 14,
+      blockingChecks: [],
+      states: () => Promise.resolve([NOTICES_SCOPE]),
+      async run(ctx, _state, opts) {
+        const files = [await opts.out.writeRows('rows_2026', [{ ...raw, fileNumber: 3 }])];
+        files.push(...(await carryNoticeFiles(ctx, opts.out)));
+        return { files, checks: [], datasets: {} };
+      },
+    };
+    const before = new Map(meta?.files.map((file) => [file.name, file.sha256]));
+    expect((await runStage(weekly, made.ctx, [NOTICES_SCOPE], { dryRun: false })).exitCode).toBe(0);
+    const after = await readStageMeta(bucket, NOTICES_STAGE, NOTICES_SCOPE);
+    for (const name of Object.values(NOTICE_FILES)) {
+      expect(after?.files.find((file) => file.name === name)?.sha256, name).toBe(before.get(name));
+    }
+    expect(await readPreviousNotices(made.ctx, NOTICES_STAGE, NOTICES_SCOPE)).toEqual(held);
+    expect(await rows('rows_2026')).toEqual([{ ...raw, fileNumber: 3 }]);
   });
 });

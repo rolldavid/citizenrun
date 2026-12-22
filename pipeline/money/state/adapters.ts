@@ -26,6 +26,7 @@ import { vtSosEntry } from '../../sources/states/vt-sos.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
 import { wySosEntry } from '../../sources/states/wy-sos.ts';
+import { austinCfEntry } from '../city-portals.ts';
 import { LOCAL_SCOPE_PATTERN } from './local.ts';
 import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateAdapterEntry } from './types.ts';
@@ -120,6 +121,7 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   caLaethicsEntry,
   caSfethicsEntry,
   nyNyccfbEntry,
+  austinCfEntry,
 ];
 
 assertAdapterRegistry(STATE_ADAPTERS);
