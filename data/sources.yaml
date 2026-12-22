@@ -41932,3 +41932,29 @@
   notes: 'Verified 2026-12-22: robots.txt on resources.finalsite.net answered 200 with all rules commented out (all paths allowed). Grounds Fargo Public School District 1 (9 members, 4-year terms) and Grand Forks Public School District 1 (9 members) in data/templates/nd/schools.yaml.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-boe-central-committee-batch4
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Central Committee Reports (Ashland, Champaign, Darke, Defiance, Gallia, Geauga, Harrison, Jackson, Medina, Montgomery, Preble, Richland, Shelby)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public county board of elections elected-officials screens for sitting county party central committee members (Ohio Rev. Code § 3517.03). No terms of use page or link appears on the screens; public office facts only are read in memory.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: GET /robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Covers 13 Ohio county boards (Ashland, Champaign, Darke, Defiance, Gallia, Geauga, Harrison, Jackson, Medina, Montgomery, Preble, Richland, Shelby) via cmbDistrictCat=21 public screen posts. Maps only reviewed one-to-one 2020 voting districts, withholds split wards/townships and multi-precinct cards, requires fresh report timestamps and active single-seat terms, and drops all address, phone and email fields at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

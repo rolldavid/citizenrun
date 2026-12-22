@@ -441,6 +441,14 @@ import {
   readOhioCommittee,
 } from '../sources/state-local-rosters/oh-committee.ts';
 import {
+  ohioBatch4Sources,
+  ohioBatch4Source,
+  ohioBatch4Title,
+  ohioBatch4District,
+  ohioBatch4Unit,
+  readOhioBatch4,
+} from '../sources/state-local-rosters/oh-committee-batch4.ts';
+import {
   SANGAMON_COMMITTEE,
   readSangamon,
   sangamonTitle,
@@ -1840,6 +1848,7 @@ const exactTitles = new Map<
   [CA_LA_OFFICIALS.key, laCityOfficeTitle],
   [GA_FULTON_COMMISSION.key, fultonCommissionOfficeTitle],
   ...ohioCommitteeSources.map((s) => [s.key, ohioCommitteeTitle] as const),
+  ...ohioBatch4Sources.map((s) => [s.key, ohioBatch4Title] as const),
   [DC_ANC.key, (_unitName, title) => title],
   [MO_MANUAL.key, manualOfficeTitle],
   [TN_COMPTROLLER.key, tennesseeOfficeTitle],
@@ -1890,6 +1899,9 @@ const exactTitles = new Map<
 // Numbered rosters have an independent VTD key as well as a printed name.
 // Uniqueness is per party since the precincts are shared across parties.
 const numberedPrecincts = new Map([
+  ...ohioBatch4Sources.map(
+    (s) => [s.key, { fips: s.fips, district: ohioBatch4District, unit: ohioBatch4Unit }] as const,
+  ),
   ...txChairs.map(
     (s) => [s.key, { fips: s.fips, district: txChairDistrict, unit: txChairUnit }] as const,
   ),
@@ -2188,7 +2200,9 @@ export function placeDirectoryRows(input: {
           ) ||
           row.read_on > input.today ||
           (row.as_of !== undefined && row.as_of > row.read_on) ||
-          (row.as_of === undefined && ohioCommitteeSource(row.directory) !== undefined) ||
+          (row.as_of === undefined &&
+            (ohioCommitteeSource(row.directory) !== undefined ||
+              ohioBatch4Source(row.directory) !== undefined)) ||
           !(
             Date.parse(input.today) - Date.parse(row.as_of ?? row.read_on) <=
             ROSTER_REFRESH_DAYS * 86400000
@@ -4023,7 +4037,8 @@ async function runRosters(
           ohCourtPeriod(ctx.today) &&
           stored?.payload.outcomes[OH_COURTS.key] === undefined) ||
         (state === 'OH' &&
-          ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+          (ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined) ||
+            ohioBatch4Sources.some((s) => stored?.payload.outcomes[s.key] === undefined))) ||
         (state === 'OH' &&
           henryPeriod(ctx.today) &&
           stored?.payload.outcomes[HENRY_OH_COMMITTEE.key] === undefined) ||
@@ -5041,6 +5056,7 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   OH_COURTS.key,
   ...ohioCommitteeSources.map((s) => s.key),
   HENRY_OH_COMMITTEE.key,
+  ...ohioBatch4Sources.map((s) => s.key),
   ...idRegisters.map((s) => s.key),
   TWIN_FALLS.key,
   NEZ_PERCE_COMMITTEE.key,
@@ -5197,6 +5213,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readOhioCommittee(ctx, s),
     ]),
     [HENRY_OH_COMMITTEE.key, readHenryCommittee],
+    ...ohioBatch4Sources.map((s): DirectoryReader => [s.key, (ctx) => readOhioBatch4(ctx, s)]),
   ],
   OR: [
     [OR_PORTLAND_COUNCIL.key, readPortlandCouncil],

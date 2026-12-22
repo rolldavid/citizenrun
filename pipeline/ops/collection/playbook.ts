@@ -1,5 +1,6 @@
 // Discovery order and suggested retry intervals. Source permissions and evidence checks apply separately.
 import { ohioCommitteeCounties } from '../../sources/state-local-rosters/oh-committee-counties.ts';
+import { ohioBatch4Counties } from '../../sources/state-local-rosters/oh-committee-batch4.ts';
 import type { Scope } from './learning.ts';
 export type { Scope } from './learning.ts';
 
@@ -238,7 +239,7 @@ function ohioCommittee({ state, unit, office, district, seats }: Scope) {
   if (state !== 'OH' || seats !== 1 || !office || !district) return false;
   const [, fips, party] = /^party:OH:(39\d{3}):(democratic|republican)$/u.exec(unit) ?? [];
   if (!fips || !party || !district.startsWith('tiger:vtd:' + fips)) return false;
-  const county = ohioCommitteeCounties.get(fips);
+  const county = ohioCommitteeCounties.get(fips) ?? ohioBatch4Counties.get(fips);
   if (!county) return false;
   return office.startsWith(
     'oh-' +
