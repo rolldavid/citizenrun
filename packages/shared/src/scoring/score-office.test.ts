@@ -15,6 +15,9 @@ import { overall } from './overall.ts';
 import { scoreOffice, type OfficeScoringInput } from './score-office.ts';
 import type { ScoringElection } from './target-election.ts';
 import type { ScoringResult } from './votes.ts';
+import { VOTES_MODEL_CODES, votesModelEstimate } from './votes-model.ts';
+import { compileVotesModels } from './votes-model-compile.ts';
+import { leafVotesModels, votesModelFile } from './votes-model.fixtures.ts';
 
 function expectNear(actual: number | null | undefined, expected: number): void {
   expect(actual).not.toBeNull();
@@ -955,6 +958,85 @@ describe('scoreOffice, pay, relevance and the combined rank', () => {
         confidenceFactor: 0.85,
       });
       expect(scores.overallBase).toBeCloseTo((scores.rankBase ?? Number.NaN) * 0.6 * 0.85, 15);
+    });
+  });
+});
+
+describe('scoreOffice with the votes models', () => {
+  const STATE_A = VOTES_MODEL_CODES.state[3] ?? '';
+  const LEAVES = leafVotesModels(0.23, 0.11, 0.41);
+  // Fixture Office E2's votes come from an estimate on its population_18 of 38,200.
+  const ESTIMATE_OFFICE = fixtures.fixtureOfficeE2;
+  const ESTIMATE_NOW = fixtures.fixtureNowE2;
+
+  it('scores an estimate office with the models', async () => {
+    await eachZone(() => {
+      const table = scoreOffice(ESTIMATE_OFFICE, EASE_WEIGHTS, ESTIMATE_NOW);
+      const scores = scoreOffice(
+        { ...ESTIMATE_OFFICE, votesModels: LEAVES },
+        EASE_WEIGHTS,
+        ESTIMATE_NOW,
+      );
+      const expected = votesModelEstimate(LEAVES, 38_200, {});
+      expect(table.votesToWin).not.toBe(expected.votesToWin);
+      expect([scores.votesToWin, scores.votesLow, scores.votesHigh, scores.votesEstimated]).toEqual(
+        [expected.votesToWin, expected.votesLow, expected.votesHigh, true],
+      );
+      const votesRow = rowOf(scores.easeInputs, 'votes_to_win');
+      expect(votesRow.value).toBe(expected.votesToWin);
+      expect(votesRow.note).toBe('votes_estimated');
+      expect(scores.easeConfidence).toBe('low');
+      // No model changes Impact.
+      expect(scores.scale).toBe(table.scale);
+      expect(scores.pivot).toBe(table.pivot);
+      expect(scores.termFactor).toBe(table.termFactor);
+    });
+  });
+
+  it('the state reaches the model', async () => {
+    const stateCode = VOTES_MODEL_CODES.state.indexOf(STATE_A);
+    expect(stateCode).toBe(3);
+    const models = compileVotesModels({
+      point: votesModelFile('point', [
+        {
+          split_feature: 1,
+          decision_type: '==',
+          threshold: [stateCode],
+          default_left: false,
+          missing_type: 'None',
+          left_child: { leaf_value: 0.3 },
+          right_child: { leaf_value: 0.1 },
+        },
+      ]),
+      q10: votesModelFile('q10', [{ leaf_value: 0.11 }]),
+      q90: votesModelFile('q90', [{ leaf_value: 0.41 }]),
+    });
+    const office: OfficeScoringInput = {
+      ...ESTIMATE_OFFICE,
+      population18: 12_000,
+      electorateCount: null,
+      geometryQuality: 'exact',
+      votesModels: models,
+    };
+    await eachZone(() => {
+      const listed = scoreOffice({ ...office, state: STATE_A }, EASE_WEIGHTS, ESTIMATE_NOW);
+      expect([listed.votesToWin, listed.votesLow, listed.votesHigh]).toEqual([1980, 726, 2706]);
+      const unlisted = scoreOffice({ ...office, state: 'ZZ' }, EASE_WEIGHTS, ESTIMATE_NOW);
+      expect([unlisted.votesToWin, unlisted.votesLow, unlisted.votesHigh]).toEqual([
+        660, 660, 2706,
+      ]);
+    });
+  });
+
+  it('a results office ignores the models', async () => {
+    await eachZone(() => {
+      expect(
+        scoreOffice(
+          { ...fixtures.fixtureOfficeE3, votesModels: LEAVES },
+          EASE_WEIGHTS,
+          fixtures.fixtureNowE3,
+        ),
+      ).toEqual(scoreOffice(fixtures.fixtureOfficeE3, EASE_WEIGHTS, fixtures.fixtureNowE3));
     });
   });
 });

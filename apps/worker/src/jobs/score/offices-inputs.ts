@@ -653,6 +653,8 @@ export async function loadScoringBatch(
       powers: (powers.get(office.id) ?? []).map(toPower),
       recordActivity: office.record_activity,
       cashBenchmark,
+      state: office.state,
+      votesModels: null,
     };
     inputs.set(office.id, {
       input,

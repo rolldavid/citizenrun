@@ -208,6 +208,8 @@ describe('loadScoringBatch', () => {
       powers: [],
       recordActivity: null,
       cashBenchmark: { state: null, national: null, fundingShown: false },
+      state: 'ZZ',
+      votesModels: null,
     });
   });
 

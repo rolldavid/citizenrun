@@ -8,6 +8,13 @@ import {
   type ScoringResult,
   type VotesInput,
 } from './votes.ts';
+import { compileVotesModels } from './votes-model-compile.ts';
+import {
+  VOTES_MODEL_CODES,
+  type CompiledVotesModels,
+  type VotesModelContext,
+} from './votes-model.ts';
+import { leafVotesModels, votesModelFile } from './votes-model.fixtures.ts';
 
 function election(
   turnoutClass: TurnoutClass,
@@ -52,6 +59,7 @@ function input(overrides: Partial<VotesInput>): VotesInput {
     electorateCount: null,
     population18: null,
     geometryQuality: 'exact',
+    votesModel: null,
     ...overrides,
   };
 }
@@ -622,5 +630,234 @@ describe('votesToWin from a measured turnout (rule 6a)', () => {
     );
     // 22,000,000 × 7,123 × 5,500 = 861,883,000,000,000; ÷ 10^8 = 8,618,830 exactly.
     expect(out.votesToWin).toBe(8_618_830);
+  });
+});
+
+const TYPE_A = VOTES_MODEL_CODES.office_type[5] ?? '';
+const STATE_A = VOTES_MODEL_CODES.state[3] ?? '';
+
+function context(models: CompiledVotesModels): VotesModelContext {
+  return { models, officeTypeId: TYPE_A, state: STATE_A };
+}
+
+const LEAVES = context(leafVotesModels(0.23, 0.11, 0.41));
+
+describe('votesToWin with the votes models (rule 8)', () => {
+  const v3 = input({ target: election('odd_year_general'), population18: 12_000 });
+
+  it('rule 8: the model replaces the share', () => {
+    const out = votesToWin({ ...v3, votesModel: LEAVES });
+    expect(out).toEqual({
+      votesToWin: 1518,
+      votesLow: 726,
+      votesHigh: 2706,
+      votesEstimated: true,
+      source: 'estimate',
+      lastResult: null,
+      turnout: null,
+    });
+    expect(out.lastResult).toBe(votesToWin(v3).lastResult);
+  });
+
+  it.each([
+    ['V1', 'presidential_general', 1850, 'odd_year_general', 4523],
+    ['V2', 'midterm_general', 2000, 'midterm_general', 2200],
+    ['V5', 'odd_year_general', 3214, 'presidential_general', 1591],
+    ['V12', 'spring_local', 931, 'odd_year_general', 569],
+  ] as const)(
+    'rule 8: results are never replaced, %s',
+    (_name, next, winnerVotes, lastClass, expected) => {
+      const last = result({ id: 'r1', turnoutClass: lastClass, winnerVotes });
+      expect(
+        votesToWin(
+          input({
+            target: election(next),
+            results: [last],
+            population18: 12_000,
+            votesModel: LEAVES,
+          }),
+        ),
+      ).toEqual({
+        votesToWin: expected,
+        votesLow: null,
+        votesHigh: null,
+        votesEstimated: false,
+        source: 'results',
+        lastResult: last,
+        turnout: null,
+      });
+    },
+  );
+
+  it('rule 8: results are never replaced, V9 and V11', () => {
+    const v9 = votesToWin(
+      input({
+        target: election('runoff', 'general_runoff'),
+        results: [result({ id: 'r1', turnoutClass: 'primary', winnerVotes: 5400 })],
+        population18: 12_000,
+        votesModel: LEAVES,
+      }),
+    );
+    expect([v9.votesToWin, v9.votesLow, v9.votesHigh, v9.votesEstimated]).toEqual([
+      4243,
+      null,
+      null,
+      false,
+    ]);
+    const v11 = votesToWin(
+      input({
+        target: election('midterm_general'),
+        results: [
+          result({
+            id: 'r2024',
+            electionDate: '2024-11-05',
+            turnoutClass: 'presidential_general',
+            winnerVotes: 0,
+          }),
+          result({
+            id: 'r2020',
+            electionDate: '2020-11-03',
+            turnoutClass: 'presidential_general',
+            winnerVotes: 2000,
+          }),
+        ],
+        population18: 12_000,
+        votesModel: LEAVES,
+      }),
+    );
+    expect([v11.votesToWin, v11.votesLow, v11.votesHigh, v11.votesEstimated]).toEqual([
+      1650,
+      null,
+      null,
+      false,
+    ]);
+  });
+
+  it.each([
+    ['V6', input({ target: election('standalone_local') })],
+    [
+      'V7',
+      input({
+        target: election('standalone_local'),
+        population18: 40_000,
+        geometryQuality: 'county_approx',
+      }),
+    ],
+    [
+      'V10',
+      input({
+        results: [result({ id: 'r1', turnoutClass: 'midterm_general', winnerVotes: 2000 })],
+        population18: 10_000,
+      }),
+    ],
+    [
+      'V15',
+      input({ target: election('midterm_general'), electorateKind: 'party', population18: 30_000 }),
+    ],
+  ] as const)('rule 8: no base is still not known, %s', (_name, votesInput) => {
+    expect(votesToWin({ ...votesInput, votesModel: LEAVES })).toEqual(NOT_KNOWN);
+  });
+
+  it('rule 8: a members electorate uses its count', () => {
+    const out = votesToWin(
+      input({
+        target: election('standalone_local'),
+        electorateKind: 'members',
+        electorateCount: 24_000,
+        votesModel: LEAVES,
+      }),
+    );
+    expect([out.votesToWin, out.votesLow, out.votesHigh, out.votesEstimated]).toEqual([
+      3036,
+      1452,
+      5412,
+      true,
+    ]);
+  });
+
+  it("rule 8: the primary's class reaches the model", () => {
+    const primaryCode = VOTES_MODEL_CODES.turnout_class.indexOf('primary');
+    expect(primaryCode).toBe(3);
+    const models = compileVotesModels({
+      point: votesModelFile('point', [
+        {
+          split_feature: 2,
+          decision_type: '==',
+          threshold: [primaryCode],
+          default_left: false,
+          missing_type: 'None',
+          left_child: { leaf_value: 0.1 },
+          right_child: { leaf_value: 0.3 },
+        },
+      ]),
+      q10: votesModelFile('q10', [{ leaf_value: 0.05 }]),
+      q90: votesModelFile('q90', [{ leaf_value: 0.2 }]),
+    });
+    const out = votesToWin(
+      input({
+        target: election('primary', 'primary', 'democratic'),
+        population18: 50_000,
+        votesModel: context(models),
+      }),
+    );
+    // The right leaf, any other class, would give 8250, 1375, 8250.
+    expect([out.votesToWin, out.votesLow, out.votesHigh]).toEqual([2750, 1375, 5500]);
+  });
+
+  it('rule 8: contested_last reaches the model', () => {
+    const models = compileVotesModels({
+      point: votesModelFile('point', [
+        {
+          split_feature: 4,
+          decision_type: '<=',
+          threshold: 0.5,
+          default_left: false,
+          missing_type: 'NaN',
+          left_child: { leaf_value: 0.35 },
+          right_child: { leaf_value: 0.2 },
+        },
+      ]),
+      q10: votesModelFile('q10', [{ leaf_value: 0.11 }]),
+      q90: votesModelFile('q90', [{ leaf_value: 0.41 }]),
+    });
+    const base = input({
+      target: election('standalone_local'),
+      population18: 12_000,
+      votesModel: context(models),
+    });
+    // A general with no winner votes is no usable stage result (rule 3), but its contested counts.
+    const uncontested = result({
+      id: 'r1',
+      turnoutClass: 'standalone_local',
+      winnerVotes: 0,
+      contested: false,
+    });
+    const withResult = votesToWin({ ...base, results: [uncontested] });
+    expect([withResult.votesToWin, withResult.votesLow, withResult.votesHigh]).toEqual([
+      2310, 726, 2706,
+    ]);
+    const noResults = votesToWin(base);
+    expect([noResults.votesToWin, noResults.votesLow, noResults.votesHigh]).toEqual([
+      1320, 726, 2706,
+    ]);
+  });
+
+  it('rule 8: a base of 0 keeps the table', () => {
+    const zero = input({
+      target: election('midterm_general'),
+      electorateKind: 'members',
+      electorateCount: 0,
+    });
+    expect(votesToWin({ ...zero, votesModel: LEAVES })).toEqual(votesToWin(zero));
+    expect(votesToWin({ ...zero, votesModel: LEAVES })).toEqual(NOT_KNOWN);
+  });
+
+  it('rule 8: a measured turnout keeps its rule 6a figure', () => {
+    const measuredInput = input({
+      target: election('odd_year_general'),
+      population18: 12_000,
+      measuredTurnout: measured('odd_year_general', 2_600, 'adults'),
+    });
+    expect(votesToWin({ ...measuredInput, votesModel: LEAVES })).toEqual(votesToWin(measuredInput));
   });
 });
