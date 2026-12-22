@@ -43775,3 +43775,360 @@
   notes: 'Verified 2026-12-22: robots.txt on www.scottsdaleaz.gov answered 200 with no Disallow lines. Reads only /council/ member cards and term start months; staff contact details are never parsed.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-ojd-judges
+  kind: crawl_host
+  name: 'Oregon Judicial Department Statewide Judges Directory'
+  publisher: 'Oregon Judicial Department'
+  url: https://www.courts.oregon.gov/courts/Pages/judges.aspx
+  terms_url: https://www.courts.oregon.gov/Pages/privacy.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Official public judicial directory published by the Oregon Judicial Department covering the Supreme Court, Court of Appeals, Tax Court Regular Division, and all 27 Circuit Court judicial districts. Privacy page states no restriction on reading or reusing published rosters. Requests only non-contact judicial fields via $select and skips appointed Tax Court Magistrates.'
+  licence_spdx: null
+  attribution: 'Oregon Judicial Department'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [www.courts.oregon.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.courts.oregon.gov/courts/Pages/judges.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: "https://www.courts.oregon.gov/courts/_api/web/lists/getbytitle('Judges')/items",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only SharePoint system/search/test paths; /courts/_api/ and /courts/Pages/judges.aspx are allowed. Reads only name, court category, judicial district, position, role, and term expiration.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-isc-trial-judges
+  kind: crawl_host
+  name: 'Idaho Supreme Court Judicial Directory (District and Magistrate Judges)'
+  publisher: 'Idaho Supreme Court'
+  url: https://isc.idaho.gov/about-the-courts/judicial-directory
+  terms_url: https://idaho.gov/about-us/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official public judicial directory published by the Idaho Supreme Court covering all seven judicial districts and county magistrate judges. Linked State of Idaho privacy policy states no restriction on reading published rosters. Reads only name, judicial function, county, and district; omits Senior Judges and all contact columns.'
+  licence_spdx: null
+  attribution: 'Idaho Supreme Court'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [isc.idaho.gov]
+  robots_decisions:
+    - {
+        url: 'https://isc.idaho.gov/about-the-courts/judicial-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only /admin, /cdn-cgi/, /isc-network/, /__preview, and /api/cms-page-preview. Parses only non-contact judge entries from the directory page.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-supreme-court-justices
+  kind: crawl_host
+  name: 'Supreme Court of Ohio Justices Overview'
+  publisher: 'Supreme Court of Ohio'
+  url: https://www.supremecourt.ohio.gov/courts/judicial-system/supreme-court-of-ohio/justices-overview/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the Chief Justice and six Justices of the Supreme Court of Ohio. No terms of use page found in the 2026-12-22 review. Reads only justice role and name.'
+  licence_spdx: null
+  attribution: 'Supreme Court of Ohio'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.supremecourt.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.supremecourt.ohio.gov/courts/judicial-system/supreme-court-of-ohio/justices-overview/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only /cms/ and /Content/ODCMB/. Extracts the sitting Chief Justice and six Associate Justices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-appellate-judges
+  kind: crawl_host
+  name: 'Kentucky Court of Justice Appellate Rosters (Supreme Court and Court of Appeals)'
+  publisher: 'Kentucky Court of Justice'
+  url: https://www.kycourts.gov/Courts/Supreme-Court/Pages/default.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public rosters of sitting Justices of the Supreme Court of Kentucky and Judges of the Court of Appeals of Kentucky. No terms of use page found in the 2026-12-22 review. Reads only name, role, district, and division; skips vacant seats.'
+  licence_spdx: null
+  attribution: 'Kentucky Court of Justice'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: KY
+  hosts: [www.kycourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.kycourts.gov/Courts/Supreme-Court/Pages/default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.kycourts.gov/Courts/Court-of-Appeals/Pages/default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only SharePoint system directories. Covers all 7 Supreme Court districts and all 7 Court of Appeals districts (14 divisions).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-supreme-court-justices
+  kind: crawl_host
+  name: 'South Dakota Unified Judicial System Supreme Court Justices'
+  publisher: 'South Dakota Unified Judicial System'
+  url: https://ujs.sd.gov/supreme-court/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster and biographies of the five Justices of the South Dakota Supreme Court. No terms of use page found in the 2026-12-22 review. Reads only justice name, role, and Supreme Court District (First through Fifth).'
+  licence_spdx: null
+  attribution: 'South Dakota Unified Judicial System'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SD
+  hosts: [ujs.sd.gov]
+  robots_decisions:
+    - {
+        url: 'https://ujs.sd.gov/supreme-court/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow /. Extracts all five Supreme Court Justices and their exact Supreme Court District from their official biography pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-supreme-court-justices
+  kind: crawl_host
+  name: 'Supreme Court of Georgia Justices Biographies'
+  publisher: 'Supreme Court of Georgia'
+  url: https://www.gasupreme.gov/court-information/biographies/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the nine Justices of the Supreme Court of Georgia. No terms of use page found in the 2026-12-22 review. Reads only justice names from the biographies index.'
+  licence_spdx: null
+  attribution: 'Supreme Court of Georgia'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: GA
+  hosts: [www.gasupreme.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.gasupreme.gov/court-information/biographies/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only /wp-content/uploads/ and /readme.html. Extracts all nine sitting Justices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-court-of-appeals-judges
+  kind: crawl_host
+  name: 'Court of Appeals of Georgia Judges Roster'
+  publisher: 'Court of Appeals of Georgia'
+  url: https://www.gaappeals.gov/judges/
+  terms_url: https://www.gaappeals.gov/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the fifteen Judges of the Court of Appeals of Georgia. Privacy statement addresses visitor privacy with no restriction on reading published rosters. Reads only sitting judge names.'
+  licence_spdx: null
+  attribution: 'Court of Appeals of Georgia'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: GA
+  hosts: [www.gaappeals.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.gaappeals.gov/judges/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only /wp-admin/. Extracts all fifteen sitting Court of Appeals Judges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-supreme-and-pjs
+  kind: crawl_host
+  name: 'Arizona Judicial Branch Supreme Court Justices and Presiding Judges'
+  publisher: 'Arizona Supreme Court'
+  url: https://www.azcourts.gov/meetthejustices
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public rosters of the seven Justices of the Arizona Supreme Court and Presiding Judges of Arizona Superior Courts. No terms of use page found in the 2026-12-22 review. Reads only justice and presiding judge names and counties; skips temporary assignments.'
+  licence_spdx: null
+  attribution: 'Arizona Supreme Court'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AZ
+  hosts: [www.azcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.azcourts.gov/meetthejustices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - { url: 'https://www.azcourts.gov/pjs', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only administrative/DNN system paths. Covers all 7 Supreme Court Justices and single-seat county Superior Court Presiding Judges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-maricopa-superior-judges
+  kind: crawl_host
+  name: 'Superior Court of Arizona in Maricopa County Judicial Biographies'
+  publisher: 'Superior Court of Arizona in Maricopa County'
+  url: https://www.superiorcourt.maricopa.gov/JudicialBiographies/index.asp
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting judicial officers of the Superior Court of Arizona in Maricopa County. No terms of use page found in the 2026-12-22 review. Filters strictly to Superior Court Judge entries, omitting Commissioners, Special Masters, phone numbers, and courtroom locations.'
+  licence_spdx: null
+  attribution: 'Superior Court of Arizona in Maricopa County'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AZ
+  hosts: [www.superiorcourt.maricopa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.superiorcourt.maricopa.gov/JudicialBiographies/index.asp',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Extracts sitting Superior Court Judges for Maricopa County.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-supreme-court-justices
+  kind: crawl_host
+  name: 'Illinois Courts Meet the Supreme Court Justices'
+  publisher: 'Administrative Office of the Illinois Courts'
+  url: https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the seven Justices of the Supreme Court of Illinois across Judicial Districts 1-5. No terms of use page found in the 2026-12-22 review. Reads only justice name, role, and judicial district.'
+  licence_spdx: null
+  attribution: 'Administrative Office of the Illinois Courts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [www.illinoiscourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow / and disallows only /antilles/, /App_Code/, and /Bin/. Extracts all seven sitting Supreme Court Justices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-supreme-court-chief
+  kind: crawl_host
+  name: 'Montana Supreme Court Justice Biographies (Chief Justice)'
+  publisher: 'Montana Judicial Branch'
+  url: https://courts.mt.gov/Courts/Supreme/About/bios/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public biographies page of the Montana Supreme Court. No terms of use page found in the 2026-12-22 review. Extracts only the sitting Chief Justice seat because associate justice seat numbers are not printed on the page.'
+  licence_spdx: null
+  attribution: 'Montana Judicial Branch'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MT
+  hosts: [courts.mt.gov]
+  robots_decisions:
+    - {
+        url: 'https://courts.mt.gov/Courts/Supreme/About/bios/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Extracts the sitting Chief Justice of the Montana Supreme Court.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-courts-directory
+  kind: crawl_host
+  name: 'Washington State Courts County Court Directory (Superior and District Judges)'
+  publisher: 'Washington State Administrative Office of the Courts'
+  url: https://www.courts.wa.gov/court_dir/?fa=court_dir.county
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public Washington State Court Directory county pages covering the nine single-seat Superior Court judicial districts and county District Court judges. No terms of use page found in the 2026-12-22 review. Reads only court section headings and judge name cells; omits Commissioners, Administrators, and all contact columns.'
+  licence_spdx: null
+  attribution: 'Washington State Administrative Office of the Courts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [www.courts.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.courts.wa.gov/court_dir/?fa=court_dir.county',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.courts.wa.gov/court_dir/orgs/124.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and allows all /court_dir/ paths. Extracts single-seat Superior Court Judges and county District Court Judges across Washington.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-magisterial-district-judges
+  kind: crawl_host
+  name: 'Unified Judicial System of Pennsylvania Magisterial District Judges Directory'
+  publisher: 'Unified Judicial System of Pennsylvania'
+  url: https://www.pacourts.us/courts/minor-courts/magisterial-district-judges/print-view
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public printable roster of sitting Pennsylvania Magisterial District Judges. No terms of use page found in the 2026-12-22 review. Reads only the magisterial district code and bold judge heading; skips Vacant entries, two-county districts, and all address and contact lines.'
+  licence_spdx: null
+  attribution: 'Unified Judicial System of Pennsylvania'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [www.pacourts.us]
+  robots_decisions:
+    - {
+        url: 'https://www.pacourts.us/courts/minor-courts/magisterial-district-judges/print-view',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Maps the 53 single-county judicial districts by two-digit district code without reading address or contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
