@@ -6,6 +6,7 @@ import { createRouter } from '../router.ts';
 import type { ApiEnv, RouteContext } from '../router.ts';
 import { shellHandler, webOnly } from '../web/catch-all.ts';
 import { registerDocumentRoutes } from '../web/documents/routes.ts';
+import { mediaRedirectRoutes } from '../web/media-redirect.ts';
 import { ogRoutes } from '../web/og.ts';
 import { robotsHandler } from '../web/robots.ts';
 import { staticFiles } from '../web/static.ts';
@@ -88,6 +89,9 @@ export function registerRoutes(
 
   // D-163 row 2: the share images, outside /v1 so no session is read.
   app.route('/og', ogRoutes(deps));
+
+  // D-163 row 3: public media, redirected to a presigned URL; no session is read. E-WEB-19
+  app.route('/m', mediaRedirectRoutes(deps));
 
   // D-163 row 4: the tile routes, the map file routes, then the /tiles and /map fallback, last in the row.
   registerTileRoutes(app, deps);

@@ -62,6 +62,7 @@ export const RATE_LIMIT_POLICIES = {
   web_page: [{ subject: 'ip', action: 'web_page', limit: 240, window: '1m', store: 'memory' }], // E-WEB-05
   web_seo: [{ subject: 'ip', action: 'web_seo', limit: 120, window: '1m', store: 'memory' }], // E-WEB-03
   web_og: [{ subject: 'ip', action: 'web_og', limit: 120, window: '1m', store: 'memory' }], // E-WEB-14
+  web_media: [{ subject: 'ip', action: 'web_media', limit: 600, window: '1m', store: 'memory' }], // E-WEB-19
   // E-WEB-14: renders, checked inside the handler on a miss of both caches; no route names it
   web_og_render: [
     { subject: 'ip', action: 'web_og_render', limit: 20, window: '1m', store: 'memory' },
