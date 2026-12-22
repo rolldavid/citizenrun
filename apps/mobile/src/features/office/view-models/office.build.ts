@@ -14,15 +14,16 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
-import type { OfficeReadyData, OfficeSocialKey } from './office.types';
+import type { OfficeReadyData, OfficeSocialKey, OfficeViewModel } from './office.types';
+
+type OfficeReady = Extract<OfficeViewModel, { status: 'ready' }>['data'];
 
 export type OfficeBuildInput = {
   meta?: MapMeta | null;
   office: OfficeDetail;
   issues: readonly Issue[];
   signedIn: boolean;
-  allCandidates: readonly OfficeCandidateView[] | null; // E-OFF-02 pages once "Show all" ran, else null
-  candidatesComplete: boolean; // the pages are all loaded
+  allCandidates: readonly OfficeCandidateView[] | null; // every E-OFF-02 item once "Show all" ran and the last page arrived, else null
   fieldReport: FieldReportState;
   /** The declared runners as useOfficeDeclarations answers them. */
   declaredRunners: {
@@ -34,6 +35,7 @@ export type OfficeBuildInput = {
     onRun: () => void;
     onToggleFollow: () => void;
     onToggleBookmark: () => void;
+    onToggleFollowPerson: (person: PersonSummary) => void; // E-PPL-03 / E-PPL-04 for a listed person
     onShowAll: () => void;
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
@@ -61,13 +63,53 @@ export function officeActionEvent(
   }
 }
 
-/** A person's row: a link to their page, or none for a person kept only on a roster. */
-function personEntry(person: PersonSummary): PersonEntry {
+/** A PersonEntry for a candidate or an officeholder (06b section 1.4). */
+export function personEntry(
+  person: PersonSummary,
+  signedIn: boolean,
+  onToggleFollowPerson: (person: PersonSummary) => void,
+): PersonEntry {
   return {
     person,
+    // A person kept only on a roster has no page.
     href: person.rosterOnly ? null : `/c/${person.slug}`,
-    // Person follows are not offered here.
-    onToggleFollow: null,
+    onToggleFollow: signedIn
+      ? () => {
+          onToggleFollowPerson(person);
+        }
+      : null,
+  };
+}
+
+/** Block 15's candidates: OfficeDetail.candidates until "Show all" has loaded E-OFF-02, then every loaded candidacy. */
+export function buildCandidates(input: {
+  office: OfficeDetail;
+  allPages: readonly OfficeCandidateView[] | null; // E-OFF-02 items in API order, null until "Show all" was pressed and every page loaded
+  signedIn: boolean;
+  onToggleFollowPerson: (person: PersonSummary) => void;
+  onShowAll: () => void;
+}): OfficeReady['candidates'] {
+  const { office, allPages, signedIn, onToggleFollowPerson } = input;
+  const seen = new Set<string>();
+  const entries: OfficeReady['candidates']['entries'][number][] = [];
+  for (const candidacy of allPages ?? office.candidates) {
+    // A candidacy sent twice (it moved between pages) is listed once, where it came first.
+    if (seen.has(candidacy.id)) {
+      continue;
+    }
+    seen.add(candidacy.id);
+    entries.push({
+      candidacy,
+      entry: personEntry(candidacy.person, signedIn, onToggleFollowPerson),
+    });
+  }
+  return {
+    entries,
+    total: office.candidatesCount,
+    onShowAll:
+      allPages === null && office.candidatesCount > office.candidates.length
+        ? input.onShowAll
+        : null,
   };
 }
 
@@ -93,13 +135,7 @@ export function declaredRunnerEntry(declaration: PublicDeclarationView): {
  * office itself is passed through unchanged.
  */
 export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, OfficeSocialKey> {
-  const { office, callbacks, fieldReport } = input;
-  const candidates = input.allCandidates ?? office.candidates;
-  const entries = candidates.map((candidacy) => ({
-    candidacy,
-    entry: personEntry(candidacy.person),
-  }));
-  const total = office.candidatesCount;
+  const { office, callbacks, fieldReport, signedIn } = input;
   return {
     office,
     actions: {
@@ -111,16 +147,18 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       onToggleBookmark: callbacks.onToggleBookmark,
     },
     issues: input.issues,
-    signedIn: input.signedIn,
+    signedIn,
     singleIssue:
       office.impactMode === 'single_issue'
         ? { issueId: office.impactIssueId, onSelect: callbacks.onSelectIssue }
         : null,
-    candidates: {
-      entries,
-      total,
-      onShowAll: total > entries.length && !input.candidatesComplete ? callbacks.onShowAll : null,
-    },
+    candidates: buildCandidates({
+      office,
+      allPages: input.allCandidates,
+      signedIn,
+      onToggleFollowPerson: callbacks.onToggleFollowPerson,
+      onShowAll: callbacks.onShowAll,
+    }),
     declaredRunners: {
       entries: input.declaredRunners.entries.map(declaredRunnerEntry),
       total: input.declaredRunners.total,
@@ -128,10 +166,10 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
     },
     officeholders: office.officeholders.map((holder) => ({
       holder,
-      entry: personEntry(holder.person),
+      entry: personEntry(holder.person, signedIn, callbacks.onToggleFollowPerson),
     })),
     where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
-    fieldReport: input.signedIn
+    fieldReport: signedIn
       ? {
           status: fieldReport.status,
           errorCode: fieldReport.errorCode,

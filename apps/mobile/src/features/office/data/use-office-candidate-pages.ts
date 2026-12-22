@@ -9,26 +9,25 @@ const PAGE_SIZE = 50;
 /** A page of E-OFF-02 as its schema has it. */
 type CandidacyPage = { items: readonly OfficeCandidateView[]; nextCursor: string | null };
 
-export type OfficeCandidates = {
+export type OfficeCandidatePages = {
+  /** Every candidacy in the API's order once the last page has arrived; null before. */
   items: readonly OfficeCandidateView[] | null;
-  hasNextPage: boolean;
-  isFetching: boolean;
   refetch: () => void;
 };
 
 /**
  * E-OFF-02, every page: once enabled it loads page after page until the last, so one press of
- * "Show all" shows every candidate. `items` is null until the first page arrives.
+ * "Show all" shows every candidate at once.
  */
-export function useOfficeCandidates(officeId: string | null, enabled: boolean): OfficeCandidates {
-  const active = enabled && officeId !== null;
+export function useOfficeCandidatePages(officeId: string, enabled: boolean): OfficeCandidatePages {
+  const active = enabled && officeId !== '';
   // Typed as the shared OfficeCandidateView, the response's schema: the generated model marks the
   // candidacy's person as nullable, which the schema does not.
   const query = useListOfficeCandidatesInfinite<
     InfiniteData<CandidacyPage, string | undefined>,
     Error
   >(
-    officeId ?? '',
+    officeId,
     { limit: PAGE_SIZE },
     {
       query: {
@@ -38,34 +37,22 @@ export function useOfficeCandidates(officeId: string | null, enabled: boolean): 
       },
     },
   );
-  const { data, hasNextPage, isFetching, fetchNextPage, refetch } = query;
+  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = query;
 
   useEffect(() => {
-    if (active && hasNextPage && !isFetching) {
+    if (active && hasNextPage && !isFetchingNextPage) {
       void fetchNextPage();
     }
-  }, [active, hasNextPage, isFetching, fetchNextPage]);
+  }, [active, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const items = useMemo(() => {
-    if (data === undefined) {
-      return null;
-    }
-    const seen = new Set<string>();
-    return data.pages
-      .flatMap((page) => page.items)
-      .filter((candidacy) => {
-        if (seen.has(candidacy.id)) {
-          return false;
-        }
-        seen.add(candidacy.id);
-        return true;
-      });
-  }, [data]);
+  const complete = active && !hasNextPage;
+  const items = useMemo(
+    () => (complete && data !== undefined ? data.pages.flatMap((page) => page.items) : null),
+    [complete, data],
+  );
 
   return {
-    items: active ? items : null,
-    hasNextPage: active && hasNextPage,
-    isFetching: active && isFetching,
+    items,
     refetch: () => {
       if (active) {
         void refetch();

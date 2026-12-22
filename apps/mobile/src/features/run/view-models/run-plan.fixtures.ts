@@ -466,3 +466,37 @@ export const runPlanError = {
 export const runPlanOffline = { status: 'offline', onRetry: noop } satisfies RunPlanViewModel;
 
 export const runPlanStale = ready(BASE, true) satisfies RunPlanViewModel;
+
+/** The open plan's ready data, for the states drawn over it. */
+function openPlan(): PlanReady {
+  const vm: RunPlanViewModel = runPlanOpen;
+  if (vm.status !== 'ready' || vm.data.kind !== 'plan') {
+    throw new Error('expected the plan');
+  }
+  return vm.data;
+}
+
+// The filing question right after the runner ticked "I filed".
+export const runPlanFiledSurvey = (() => {
+  const open = openPlan();
+  return ready({
+    ...open,
+    declaration: { ...open.declaration, filed: true },
+    plan: { ...open.plan, filed: true },
+    filedSurvey: { open: true, onAnswer: noop },
+  });
+})() satisfies RunPlanViewModel;
+
+// The filing question once after an approved claim linked the plan to a candidacy.
+export const runPlanClaimApproved = (() => {
+  const open = openPlan();
+  return ready({
+    ...open,
+    declaration: {
+      ...open.declaration,
+      candidacyId: '01890000-0000-7000-8000-000000000171',
+      filed: false,
+    },
+    filedSurvey: { open: true, onAnswer: noop },
+  });
+})() satisfies RunPlanViewModel;

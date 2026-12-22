@@ -1,11 +1,21 @@
-import type { OfficeCandidateView, OfficeDetail, PublicDeclarationView } from '@citizenrun/shared';
+import type {
+  OfficeCandidateView,
+  OfficeDetail,
+  PersonSummary,
+  PublicDeclarationView,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
-import { buildOffice, declaredRunnerEntry, officeActionEvent } from './office.build';
+import {
+  buildCandidates,
+  buildOffice,
+  declaredRunnerEntry,
+  officeActionEvent,
+} from './office.build';
 import type { OfficeBuildInput } from './office.build';
 import * as officeFixtures from './office.fixtures';
 import { officeCandidates, officeReady, officeRecordPointer } from './office.fixtures';
@@ -32,13 +42,13 @@ function input(overrides: Partial<OfficeBuildInput> = {}): OfficeBuildInput {
     issues: [],
     signedIn: true,
     allCandidates: null,
-    candidatesComplete: false,
     fieldReport: REPORT,
     declaredRunners: { entries: [], total: 0, onShowAll: null },
     callbacks: {
       onRun: noop,
       onToggleFollow: noop,
       onToggleBookmark: noop,
+      onToggleFollowPerson: noop,
       onShowAll: noop,
       onSelectIssue: noop,
       onOpenSource: noop,
@@ -158,11 +168,10 @@ describe('buildOffice', () => {
     );
     expect(built.officeholders.map((each) => each.entry.href)).toEqual([null, '/c/carol-wynn']);
     expect(built.candidates.entries.map((each) => each.entry.href)).toEqual([
-      '/c/luis-marrero',
+      '/c/fixture-candidate-lee',
       null,
     ]);
     expect(built.officeholders[1]?.holder).toBe(linkedHolder);
-    expect(built.officeholders.every((each) => each.entry.onToggleFollow === null)).toBe(true);
   });
 
   it('show all', () => {
@@ -186,7 +195,6 @@ describe('buildOffice', () => {
       input({
         office: { ...WITH_CANDIDATES, candidates: [FIRST_CANDIDACY], candidatesCount: 3 },
         allCandidates: [SECOND_CANDIDACY, FIRST_CANDIDACY, third],
-        candidatesComplete: true,
         callbacks,
       }),
     );
@@ -241,6 +249,125 @@ describe('buildOffice', () => {
       office.candidates.map((each) => each.recordPointer),
     );
     expect(built.candidates.entries.map(({ candidacy }) => candidacy)).toEqual(office.candidates);
+  });
+});
+
+/** A candidacy of the fixture office with its own id and person. */
+function candidacyN(n: number, person: Partial<PersonSummary> = {}): OfficeCandidateView {
+  const id = `01890000-0000-7000-8000-${String(300 + n).padStart(12, '0')}`;
+  return {
+    ...FIRST_CANDIDACY,
+    id,
+    person: {
+      ...FIRST_CANDIDACY.person,
+      id: `01890000-0000-7000-8000-${String(400 + n).padStart(12, '0')}`,
+      slug: `fixture-candidate-${String(n)}`,
+      ...person,
+    },
+  };
+}
+
+function candidatesInput(
+  overrides: Partial<Parameters<typeof buildCandidates>[0]> = {},
+): Parameters<typeof buildCandidates>[0] {
+  return {
+    office: WITH_CANDIDATES,
+    allPages: null,
+    signedIn: true,
+    onToggleFollowPerson: noop,
+    onShowAll: noop,
+    ...overrides,
+  };
+}
+
+describe('buildCandidates', () => {
+  it('lists the office candidates in the order the API sent', () => {
+    const three = [candidacyN(3), candidacyN(1), candidacyN(2)];
+    const office: OfficeDetail = { ...WITH_CANDIDATES, candidates: three, candidatesCount: 3 };
+    const built = buildCandidates(candidatesInput({ office }));
+    expect(built.entries.map((each) => each.candidacy)).toEqual(three);
+    expect(built.entries.map((each) => each.entry.person)).toEqual(three.map((c) => c.person));
+    expect(built.total).toBe(office.candidatesCount);
+  });
+
+  it('links each candidate to its person page', () => {
+    const office: OfficeDetail = {
+      ...WITH_CANDIDATES,
+      candidates: [candidacyN(1), candidacyN(2, { rosterOnly: true })],
+      candidatesCount: 2,
+    };
+    const built = buildCandidates(candidatesInput({ office }));
+    expect(built.entries.map((each) => each.entry.href)).toEqual(['/c/fixture-candidate-1', null]);
+  });
+
+  it('offers show all only while more exist', () => {
+    const twenty = Array.from({ length: 20 }, (_each, index) => candidacyN(index));
+    const onShowAll = (): void => undefined;
+    const more = buildCandidates(
+      candidatesInput({
+        office: { ...WITH_CANDIDATES, candidates: twenty, candidatesCount: 27 },
+        onShowAll,
+      }),
+    );
+    expect(more.onShowAll).toBe(onShowAll);
+    const every = buildCandidates(
+      candidatesInput({
+        office: { ...WITH_CANDIDATES, candidates: twenty, candidatesCount: 20 },
+        onShowAll,
+      }),
+    );
+    expect(every.onShowAll).toBeNull();
+    const loaded = buildCandidates(
+      candidatesInput({
+        office: { ...WITH_CANDIDATES, candidates: twenty, candidatesCount: 27 },
+        allPages: twenty,
+        onShowAll,
+      }),
+    );
+    expect(loaded.onShowAll).toBeNull();
+  });
+
+  it('uses every loaded page after show all', () => {
+    const pages = Array.from({ length: 26 }, (_each, index) => candidacyN(index));
+    const [, second] = pages as [OfficeCandidateView, OfficeCandidateView];
+    // The second candidacy is sent again on a later page.
+    const withDuplicate = [...pages.slice(0, 13), second, ...pages.slice(13)];
+    expect(withDuplicate).toHaveLength(27);
+    const built = buildCandidates(
+      candidatesInput({
+        office: { ...WITH_CANDIDATES, candidates: pages.slice(0, 20), candidatesCount: 27 },
+        allPages: withDuplicate,
+      }),
+    );
+    expect(built.entries).toHaveLength(26);
+    expect(built.entries.map((each) => each.candidacy.id)).toEqual(pages.map((each) => each.id));
+    expect(built.total).toBe(27);
+  });
+
+  it('follows only when signed in', () => {
+    const office = officeOf(officeCandidates);
+    const signedOut = buildOffice(input({ office, signedIn: false }));
+    expect(
+      [...signedOut.candidates.entries, ...signedOut.officeholders].map(
+        (each) => each.entry.onToggleFollow,
+      ),
+    ).toEqual([...signedOut.candidates.entries, ...signedOut.officeholders].map(() => null));
+
+    const followed: PersonSummary[] = [];
+    const onToggleFollowPerson = (person: PersonSummary): void => {
+      followed.push(person);
+    };
+    const signedIn = buildOffice(
+      input({ office, callbacks: { ...input().callbacks, onToggleFollowPerson } }),
+    );
+    const [candidate] = signedIn.candidates.entries;
+    candidate?.entry.onToggleFollow?.();
+    expect(followed).toEqual([candidate?.entry.person]);
+    expect(followed[0]).toBe(office.candidates[0]?.person);
+    const [holder] = signedIn.officeholders;
+    holder?.entry.onToggleFollow?.();
+    expect(followed).toHaveLength(2);
+    expect(followed[1]).toBe(holder?.holder.person);
   });
 });
 
