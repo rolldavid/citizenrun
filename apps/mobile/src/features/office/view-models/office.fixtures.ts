@@ -8,6 +8,7 @@ import type {
   FilingTrack,
   OfficeDetail,
   OfficeLastResult,
+  PersonPosition,
   PersonSummary,
   PostView,
   PublicDeclarationView,
@@ -24,6 +25,14 @@ import {
   fixtureShareMenu,
 } from '@/lib/view-models/__fixtures__/social';
 import {
+  fixtureCampaignLinks,
+  fixtureFinanceReports,
+  fixturePositionModel,
+  fixturePositionTemplate,
+  fixtureWinLineMoneyRecord,
+  fixtureWinPathAllKnown,
+  fixtureWinPathSomeUnknown,
+  fixtureWinPathSwitchedOff,
   fixtureWinLineNotKnown,
   fixtureWinPathNotKnown,
 } from '@/lib/view-models/__fixtures__/civic';
@@ -31,7 +40,8 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { RepostFlow } from '@/features/post';
 
-import { buildCandidates, declaredRunnerEntry } from './office.build';
+import { buildCandidates, declaredRunnerEntry, officeWinOf } from './office.build';
+import type { OfficeOpenState } from './office.build';
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
 
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
@@ -646,6 +656,15 @@ const REPOST_CLOSED: RepostFlow = {
 const officeReadyData: OfficeReadyData = {
   office: OFFICE,
   depth: officeDepthOf(OFFICE),
+  // ready() builds these again from the fixture's own office, issues and candidates.
+  ...officeWinOf({
+    office: OFFICE,
+    issues: [],
+    candidates: [],
+    open: { part: null, person: null },
+    onTogglePart: noop,
+    onTogglePerson: noop,
+  }),
   actions: {
     ...runStateFor(OFFICE, true),
     following: false,
@@ -705,12 +724,22 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
         ? null
         : { styleUrl: FIXTURE_LIVE_STYLE_URL, styleUrlDark: FIXTURE_LIVE_STYLE_URL, sources: [] },
   };
+  const open: OfficeOpenState = { part: data.win.openPart, person: data.openPerson.id };
   return {
     status: 'ready',
     data: {
       ...data,
-      // The depth facts are always those of the fixture's own office.
+      // The depth facts, the win block and the rows' positions and links are always those of the
+      // fixture's own office, as the page builds them.
       depth: officeDepthOf(data.office),
+      ...officeWinOf({
+        office: data.office,
+        issues: data.issues,
+        candidates: data.candidates.entries.map((entry) => entry.candidacy),
+        open,
+        onTogglePart: noop,
+        onTogglePerson: noop,
+      }),
       where,
       actions: { ...data.actions, ...runStateFor(data.office, true) },
     },
@@ -2239,4 +2268,195 @@ export const officeDepthTextScale: OfficeViewModel = ready(
     }),
     title: LONG_TITLE,
   }),
+);
+
+// What it takes to win, the positions and campaign links of the listed people, and how to run
+// (D-943, D-945, D-948): the office in depth above, with Carol Wynn holding the seat and Luis
+// Marrero and Dana Okafor running for it. Every amount, vote, quote, report and page is invented.
+
+const WIN_OFFICE: OfficeDetail = {
+  ...DEPTH_OFFICE,
+  winPath: fixtureWinPathAllKnown,
+  winLine: {
+    ...fixtureWinLineMoneyRecord,
+    result: {
+      kind: 'margin',
+      year: 2024,
+      marginVotes: 1903,
+      marginPoints: 5.5,
+      seats: 1,
+      certified: true,
+    },
+  },
+};
+
+/** The ready office with the win part and the person row open as given. */
+function opened(
+  data: OfficeReadyData,
+  open: { part?: OfficeOpenState['part']; person?: string },
+): OfficeReadyData {
+  return {
+    ...data,
+    win: { ...data.win, openPart: open.part ?? null },
+    openPerson: { ...data.openPerson, id: open.person ?? null },
+  };
+}
+
+export const officeWinAllKnown: OfficeViewModel = ready(depthData(WIN_OFFICE));
+
+export const officeWinSomeUnknown: OfficeViewModel = ready(
+  depthData({ ...WIN_OFFICE, winPath: fixtureWinPathSomeUnknown }),
+);
+
+export const officeWinSwitchedOff: OfficeViewModel = ready(
+  depthData({
+    ...WIN_OFFICE,
+    winPath: fixtureWinPathSwitchedOff,
+    winLine: { ...WIN_OFFICE.winLine, money: null, record: null },
+  }),
+);
+
+// The filing deadline past its freshness target. A part's WinProof carries no age, so the mark
+// comes from the office's own proof of the deadline.
+export const officeWinStale: OfficeViewModel = ready(
+  depthData({
+    ...WIN_OFFICE,
+    fieldMeta: {
+      ...WIN_OFFICE.fieldMeta,
+      filingDeadline: staleProof(proof(FILING_SOURCE, 'Filing closes at 5:00 pm on November 27.')),
+    },
+  }),
+);
+
+type PositionInput = { issueId: string; topicName: string; votes: number; quote: string | null };
+
+const CAROL_ISSUES: readonly PositionInput[] = [
+  { issueId: 'property-taxes', topicName: 'Property taxes', votes: 7, quote: null },
+  {
+    issueId: 'rent-housing',
+    topicName: 'Housing costs',
+    votes: 3,
+    quote: 'Fixture words on keeping assessments fair for renters.',
+  },
+  { issueId: 'corporate-subsidies', topicName: 'Tax breaks', votes: 2, quote: null },
+];
+const LUIS_ISSUES: readonly PositionInput[] = [
+  {
+    issueId: 'property-taxes',
+    topicName: 'Property taxes',
+    votes: 0,
+    quote: 'Fixture words on publishing every assessment online.',
+  },
+];
+const DANA_ISSUES: readonly PositionInput[] = [
+  {
+    issueId: 'rent-housing',
+    topicName: 'Housing costs',
+    votes: 0,
+    quote: 'Fixture words on tax relief for older homeowners.',
+  },
+];
+
+/** Each issue's position, written by the model or by the fixed rule. */
+function positionsFor(
+  slug: string,
+  inputs: readonly PositionInput[],
+  method: 'model' | 'template',
+): PersonPosition[] {
+  return inputs.map((input) => {
+    const basis = { votes: input.votes, bills: 0, statements: input.quote === null ? 0 : 1 };
+    return method === 'model'
+      ? fixturePositionModel({
+          slug,
+          issueId: input.issueId,
+          topicName: input.topicName,
+          sentence:
+            input.votes > 0
+              ? `Voted for each of the ${String(input.votes)} fixture resolutions on this issue.`
+              : 'Has said the county should publish more of its fixture figures.',
+          quote: input.quote,
+          basis,
+        })
+      : fixturePositionTemplate({
+          slug,
+          issueId: input.issueId,
+          topicName: input.topicName,
+          quote: input.quote,
+          basis,
+        });
+  });
+}
+
+/** The office in full with every listed person's positions written one way. */
+function positionsOffice(method: 'model' | 'template'): OfficeDetail {
+  return {
+    ...WIN_OFFICE,
+    officeholders: WIN_OFFICE.officeholders.map((each) => ({
+      ...each,
+      positions: positionsFor('carol-wynn', CAROL_ISSUES, method),
+    })),
+    candidates: [
+      { ...LUIS_FILED, positions: positionsFor('luis-marrero', LUIS_ISSUES, method) },
+      { ...DANA_COMMITTEE, positions: positionsFor('dana-okafor', DANA_ISSUES, method) },
+    ],
+  };
+}
+
+// The holder's row open on her positions.
+export const officePositionsModel: OfficeViewModel = ready(
+  opened(depthData(positionsOffice('model')), { person: CAROL_WYNN.id }),
+);
+
+export const officePositionsTemplate: OfficeViewModel = ready(
+  opened(depthData(positionsOffice('template')), { person: CAROL_WYNN.id }),
+);
+
+// The run plan's page and two reports due after filing. The API sends no ballot-access steps on
+// the office, so the steps stay unsent.
+export const officeRunSteps: OfficeViewModel = ready(
+  depthData({ ...WIN_OFFICE, financeReports: fixtureFinanceReports }),
+);
+
+// No report known after filing: drawn as nothing, never as "none due".
+export const officeRunNoObligations: OfficeViewModel = ready(
+  depthData({ ...WIN_OFFICE, financeReports: [] }),
+);
+
+// Dana Okafor's campaign publishes its site, donation and volunteer pages; Luis Marrero's its site.
+export const officeSupportLinks: OfficeViewModel = ready(
+  opened(
+    depthData({
+      ...WIN_OFFICE,
+      candidates: [
+        { ...LUIS_FILED, campaignLinks: fixtureCampaignLinks('luis-marrero', ['website']) },
+        {
+          ...DANA_COMMITTEE,
+          campaignLinks: fixtureCampaignLinks('dana-okafor', ['website', 'donate', 'volunteer']),
+        },
+      ],
+    }),
+    { person: DANA_OKAFOR.id },
+  ),
+);
+
+// A four-line title and long names in the money and record sentences, for text at 130%.
+export const officeWinTextScale: OfficeViewModel = ready(
+  opened(
+    depthData({
+      ...WIN_OFFICE,
+      title: LONG_TITLE,
+      winPath: {
+        ...fixtureWinPathAllKnown,
+        money: {
+          ...fixtureWinPathAllKnown.money,
+          holders: fixtureWinPathAllKnown.money.holders.map((each) => ({
+            ...each,
+            name: LONG_HOLDER.name,
+          })),
+        },
+        record: { ...fixtureWinPathAllKnown.record, name: LONG_HOLDER.name },
+      },
+    }),
+    { part: 'money' },
+  ),
 );

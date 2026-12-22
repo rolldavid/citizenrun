@@ -30,6 +30,9 @@ export type ExploreFilters = {
   sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline';
 };
 
+/** The three sorts a chip under the issue chips sets (D-943 item 4). */
+export type ExploreSortChip = 'ease' | 'impact' | 'pay';
+
 export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   scope: null,
   minPayCents: null,
@@ -89,6 +92,10 @@ export type ExploreReadyData = {
   selectedIssueId: string | null; // null: "My issues"
   filters: ExploreFilters;
   activeFilterCount: number;
+  sortChip: {
+    selected: ExploreSortChip | null; // filters.sort when it is one of the three, else null
+    onSelect: (sort: ExploreSortChip) => void; // sets filters.sort, the filter sheet's one sort; the selected chip sets 'opportunity'
+  };
   grid: Paged<ExploreCell> & { source: 'mix' | 'offices' };
   total: number | null; // D-518
   pendingTotal: number | null; // D-518

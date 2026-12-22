@@ -409,6 +409,29 @@ describe('useExploreViewModel', () => {
     expect(dataOf(hook).grid.items.map(idOf)).toEqual([TREASURER.id, COMMISSION.id]);
   });
 
+  it('a sort chip and the filter sheet set the one sort', async () => {
+    const hook = await loaded();
+    expect(dataOf(hook).sortChip.selected).toBeNull();
+    act(() => {
+      dataOf(hook).sortChip.onSelect('pay');
+    });
+    await until(() => dataOf(hook).filters.sort === 'pay');
+    expect(dataOf(hook).sortChip.selected).toBe('pay');
+    expect(dataOf(hook).grid.source).toBe('offices');
+    // The sheet applies another sort: the chips follow it.
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, sort: 'ease' });
+    });
+    await until(() => dataOf(hook).sortChip.selected === 'ease');
+    // Pressing the selected chip returns to the default order and the mixed grid.
+    act(() => {
+      dataOf(hook).sortChip.onSelect('ease');
+    });
+    await until(() => dataOf(hook).filters.sort === 'opportunity');
+    expect(dataOf(hook).sortChip.selected).toBeNull();
+    expect(dataOf(hook).grid.source).toBe('mix');
+  });
+
   it('counts pending filters after 300 ms and drops the earlier count', async () => {
     const signals: { maxHours: string | null; signal: AbortSignal | null }[] = [];
     useRoutes({
