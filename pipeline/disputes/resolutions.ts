@@ -169,6 +169,8 @@ export function overrideResolution(
     case 'topic_line':
     case 'entity_topic_link':
     case 'person_document':
+    case 'committee_assignment':
+    case 'executive_action':
       repository = false; // the record targets get no row from this loop
       break;
   }

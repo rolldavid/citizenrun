@@ -288,6 +288,11 @@ export const OverrideValueSchema = z
     z.strictObject({ targetType: z.literal('member_vote'), action: z.literal('withdraw') }),
     z.strictObject({ targetType: z.literal('person_quote'), action: z.literal('withdraw') }),
     z.strictObject({ targetType: z.literal('person_document'), action: z.literal('withdraw') }),
+    z.strictObject({
+      targetType: z.literal('committee_assignment'),
+      action: z.literal('withdraw'),
+    }),
+    z.strictObject({ targetType: z.literal('executive_action'), action: z.literal('withdraw') }),
     z.strictObject({ targetType: z.literal('topic_line'), action: z.literal('under_review') }),
     z.strictObject({ targetType: z.literal('entity_topic_link'), action: z.literal('withdraw') }),
   ])
@@ -400,8 +405,11 @@ export const CommitteeSeatViewSchema = z
     sources: z.array(z.strictObject({ sourceId: z.string().min(1).max(60), url: HttpsUrlSchema })),
     conflict: z.boolean(),
     checkedAt: InstantSchema,
-    // The seat as a sentence: one `record.committee_*` line by its role.
+    // The seat as a sentence: one `record.committee_*` line by its role; `record.under_review`
+    // while the seat is held.
     line: RenderedLineSchema,
+    underReview: z.boolean(),
+    reportTarget: ReportTargetSchema,
   })
   .meta({ id: 'CommitteeSeatView' });
 export type CommitteeSeatView = z.infer<typeof CommitteeSeatViewSchema>;
@@ -472,8 +480,11 @@ export const ExecutiveActionRowSchema = z
       z.object({ kind: z.enum(['source', 'document']), url: z.string(), host: z.string() }),
     ),
     checkedAt: InstantSchema,
-    // The act as a sentence: one `record.exec_*` line by its kind.
+    // The act as a sentence: one `record.exec_*` line by its kind; `record.under_review` while the
+    // act is held.
     line: RenderedLineSchema,
+    underReview: z.boolean(),
+    reportTarget: ReportTargetSchema,
   })
   .meta({ id: 'ExecutiveActionRow' });
 export type ExecutiveActionRow = z.infer<typeof ExecutiveActionRowSchema>;

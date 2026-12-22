@@ -104,6 +104,10 @@ export function itemUrl(target: {
     case 'person_document':
       // A person document is reported by its target alone; it has no item link (E-REC-11).
       throw new RangeError('a person document has no item link');
+    case 'committee_assignment':
+    case 'executive_action':
+      // A committee seat and an executive act are reported by their target alone, like a document.
+      throw new RangeError('this item has no item link');
   }
 }
 

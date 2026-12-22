@@ -5145,3 +5145,68 @@ describe('the office rank columns migration', () => {
     }
   });
 });
+
+describe('the record target types migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('a committee seat dispute needs its person; an executive act dispute may have none', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const report = (
+      targetType: string,
+      targetKey: string,
+      personId: string | null,
+    ): Promise<unknown> =>
+      db.execute(
+        sql`insert into record_reports (id, channel, target_type, target_id, person_id, target_key,
+                                        source_url, source_host, reason, due_at, election_window)
+            values (${newId()}::uuid, 'app', ${targetType}, ${newId()}::uuid, ${personId}::uuid,
+                    ${targetKey}, 'https://fixture.example.test/committees/1',
+                    'fixture.example.test', 'wrong_value', '2026-06-08T00:00:00Z', false)`,
+      );
+    const seatKey = 'congress-committee:HSZZ|bioguide:Z000001';
+    expect(await violation(report('committee_assignment', seatKey, person.id))).toBeNull();
+    expect(await violation(report('committee_assignment', seatKey, null))).toEqual({
+      code: CHECK_VIOLATION,
+      constraint: 'record_reports_target_parts_check',
+    });
+    expect(await violation(report('executive_action', 'exec:ZZ:governor:1', null))).toBeNull();
+    expect(await violation(report('not_a_target', 'fixture', person.id))).toEqual({
+      code: CHECK_VIOLATION,
+      constraint: 'record_reports_target_type_check',
+    });
+
+    const hold = (targetType: string, targetKey: string, personId: string | null) =>
+      db.execute(
+        sql`insert into record_holds (id, target_type, target_id, person_id, target_key, placed_by)
+            values (${newId()}::uuid, ${targetType}, ${newId()}::uuid, ${personId}::uuid,
+                    ${targetKey}, 'admin')`,
+      );
+    expect(await violation(hold('committee_assignment', seatKey, person.id))).toBeNull();
+    expect(
+      await violation(hold('committee_assignment', 'congress-committee:HSZZ|other', null)),
+    ).toEqual({ code: CHECK_VIOLATION, constraint: 'record_holds_target_parts_check' });
+    expect(await violation(hold('executive_action', 'exec:ZZ:governor:2', null))).toBeNull();
+
+    for (const targetType of ['committee_assignment', 'executive_action']) {
+      expect(
+        await violation(
+          db.execute(
+            sql`insert into record_overrides (id, target_type, target_id, person_id, target_key, action, value)
+                values (${newId()}::uuid, ${targetType}, ${newId()}::uuid, ${person.id}::uuid,
+                        ${`fixture-${targetType}`}, 'withdraw',
+                        ${JSON.stringify({ target_type: targetType, action: 'withdraw' })}::jsonb)`,
+          ),
+        ),
+        targetType,
+      ).toBeNull();
+    }
+  });
+});

@@ -37,6 +37,8 @@ export function allowedHostsFor(
     entityHosts: readonly HostPattern[];
     /** A person document's own hosts: its document's and its listing's (absent: none). */
     documentHosts?: readonly HostPattern[];
+    /** A committee seat's or an executive act's own source hosts (absent: none). */
+    itemHosts?: readonly HostPattern[];
   },
 ): HostPattern[] {
   let hosts: readonly HostPattern[];
@@ -64,6 +66,10 @@ export function allowedHostsFor(
       break;
     case 'person_document':
       hosts = facts.documentHosts ?? [];
+      break;
+    case 'committee_assignment':
+    case 'executive_action':
+      hosts = facts.itemHosts ?? [];
       break;
   }
   return [...new Set(hosts.map((h) => h.toLowerCase()))];

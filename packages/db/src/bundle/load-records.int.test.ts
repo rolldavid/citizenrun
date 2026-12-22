@@ -59,6 +59,7 @@ import {
   stagedCount,
 } from './__fixtures__/records/world.ts';
 import type { InsertedRecordsWorld } from './__fixtures__/records/world.ts';
+import { countOrphanedRecordHolds } from './load-records-after.ts';
 import type { RecordsLoadResult } from './load-records.ts';
 
 // PIPE-records-loader: loadRecordsBundle on fixture bundles from disk.
@@ -635,6 +636,20 @@ describe('loadRecordsBundle', () => {
       sql`select status from record_holds where id = ${holdId}::uuid`,
     );
     expect(hold.status).toBe('active');
+  });
+
+  it('a hold on a committee seat or an executive act no longer loaded counts as orphaned', async () => {
+    await loaded(baseRecordsRows(world));
+    const count = (): Promise<number> => db.transaction((tx) => countOrphanedRecordHolds(tx));
+    const before = await count();
+    await db.execute(
+      sql`insert into record_holds (id, target_type, target_id, person_id, target_key, placed_by)
+          values (${newId()}::uuid, 'committee_assignment', ${newId()}::uuid,
+                  ${world.personAId}::uuid, ${`congress-committee:HSZZ|${world.personA}`}, 'admin'),
+                 (${newId()}::uuid, 'executive_action', ${newId()}::uuid, null,
+                  'exec:ZZ:governor:gone', 'admin')`,
+    );
+    expect(await count()).toBe(before + 2);
   });
 
   it('a failed assertion rolls everything back', async () => {

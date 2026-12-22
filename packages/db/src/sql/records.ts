@@ -13,6 +13,7 @@ import type { RollCallReadFrom } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { executiveNotWithdrawn } from './records-executive.ts';
 
 // The holds and overrides in force, read on every request through their one-target indexes and
 // never cached (PC12C-01).
@@ -1010,9 +1011,9 @@ export type ExecutiveYearRead = { year: number; signed: number; vetoed: number }
 export type ExecutiveSummaryRead = { total: number; years: ExecutiveYearRead[] };
 
 /**
- * The person's executive acts of the given scopes, counted by code (D-414 rule 2): every act, and per
- * UTC year of `action_date` the bills signed and the bills vetoed, newest year first. A year with
- * neither is left out. One statement.
+ * The person's executive acts of the given scopes, counted by code (D-414 rule 2): every act no
+ * active override withdraws, and per UTC year of `action_date` the bills signed and the bills
+ * vetoed, newest year first. A year with neither is left out. One statement.
  */
 export async function personExecutiveSummary(
   db: Db | Tx,
@@ -1022,7 +1023,7 @@ export async function personExecutiveSummary(
   if (scopes.length === 0) {
     return { total: 0, years: [] };
   }
-  // index: executive_actions_person
+  // index: executive_actions_person, record_overrides_one_target
   const rows = await db.execute<{
     year: number | null;
     signed: number | string;
@@ -1036,6 +1037,7 @@ export async function personExecutiveSummary(
         from executive_actions e
         where e.person_id = ${personId}::uuid
           and e.scope = any(${sql.param([...scopes])}::text[])
+          and ${executiveNotWithdrawn(sql`e`)}
         group by grouping sets ((extract(year from e.action_date)::int), ())
         order by year desc nulls last`,
     'objects',

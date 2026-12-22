@@ -75,7 +75,7 @@ function bump(counts: Record<string, number>, key: string, by = 1): void {
 
 /**
  * A value over `max` code points cut at the last space at or before code point `max - 1`, ending
- * with `…` (CONTRACT GAP 5); a value with no space there is cut at `max - 1`. `cut` is true when cut.
+ * with `…`; a value with no space there is cut at `max - 1`. `cut` is true when cut.
  */
 export function cutAtSpace(value: string, max: number): { text: string; cut: boolean } {
   const points = Array.from(value);
