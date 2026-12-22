@@ -27,7 +27,7 @@ import {
   sectionTestID,
   sectionTitles,
 } from '../components/money-sections';
-import type { MoneyPart } from '../components/money-sections';
+import type { MoneyPart, PageAnchor } from '../components/money-sections';
 import {
   LINK_ROW,
   PageFailed,
@@ -41,7 +41,6 @@ import { CoverageSection, RUBRIC_ANCHORS, RubricSections } from '../components/r
 import { ReportSheetHost } from '../components/report-sheet-host';
 import { TopicsSection, topicAnchor } from '../components/topic-sections';
 import type { MoneyTopic } from '../components/topic-sections';
-import type { MethodSectionAnchor } from '../view-models/how-we-count.build';
 import type { HowWeCountViewModel } from '../view-models/how-we-count.types';
 import { METHOD_TEST_IDS } from '../view-models/test-ids';
 import { useHowWeCountViewModel } from '../view-models/use-how-we-count-view-model';
@@ -216,10 +215,11 @@ function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
   const topics = money?.status === 'ready' ? money.data.topics : null;
   // The sections the contents list names, in the page's order: a part that is switched off has
   // none, and the money sections are named from the first view, while they load.
-  const listed: readonly MethodSectionAnchor[] = [
+  const listed: readonly PageAnchor[] = [
     ...(money === null ? [] : MONEY_ANCHORS),
     ...(topics === null ? [] : (['topics'] as const)),
-    ...(rubric === null ? [] : RUBRIC_ANCHORS),
+    // Where executive actions are read stands with the record part, after its rules.
+    ...(rubric === null ? [] : ([...RUBRIC_ANCHORS, 'executive'] as const)),
     ...(coverage === null ? [] : (['coverage'] as const)),
     'corrections',
   ];
@@ -291,6 +291,17 @@ function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
           landingRef={landed}
           words={words}
         />
+      )}
+
+      {rubric === null ? null : (
+        <MethodSection
+          anchor="executive"
+          title={titles.executive}
+          {...(anchor === 'executive' ? { ref: landed } : {})}
+          testID={sectionTestID('executive')}
+        >
+          <Paragraphs texts={[t('method:executive.body')]} />
+        </MethodSection>
       )}
 
       {coverage === null ? null : (

@@ -272,6 +272,14 @@ export const funding = {
       earmarked: "Individuals' contributions earmarked through a committee",
       bundled: 'Reported on FEC Form 3L',
       state: 'Organizations, as filed with the state',
+      spending: 'How the campaign spent',
+      lobbying: 'Reported by lobbyists to the state',
+    },
+    sources: {
+      title: 'Where the money comes from',
+      method: 'How donors are grouped',
+      group: 'Group',
+      share: 'Share',
     },
     showAll_one: 'Show the 1 row',
     showAll_other: 'Show all {{count, number}} rows',
@@ -291,7 +299,7 @@ export const funding = {
     notFound: { title: 'That page is not available.' },
     topicRows: 'Rows of the committees named on the topic line.',
     topicLine: { unchecked: 'Could not be checked yet' },
-    scope: { federal: 'Federal' },
+    scope: { federal: 'Federal', system: 'Filed with {{system}}' },
     state: {
       seeAll: 'See all on the state site',
       matchedByName: 'Matched to this person by name, office and district.',

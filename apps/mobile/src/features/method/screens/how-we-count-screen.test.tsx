@@ -68,14 +68,40 @@ const STATUS_ORDER = [
   'held',
   'partial',
 ] as const;
+/**
+ * Every section of the page, in the page's order: the anchors an address may name, and the two
+ * sections that say how donors are grouped and where executive actions are read.
+ */
+const PAGE_ANCHORS = [
+  'money',
+  'kinds',
+  'numbers',
+  'order',
+  'pages',
+  'platforms',
+  'sources',
+  'status',
+  'not-shown',
+  'cannot-show',
+  'topics',
+  'record',
+  'counting',
+  'rubric',
+  'motions',
+  'executive',
+  'coverage',
+  'corrections',
+] as const;
 /** The heading of each section, by its anchor. */
-const TITLES: Readonly<Record<(typeof METHOD_ANCHORS)[number], string>> = {
+const TITLES: Readonly<Record<(typeof PAGE_ANCHORS)[number], string>> = {
   money: 'What Funding shows',
   kinds: 'The kinds of row',
   numbers: 'The numbers',
   order: 'Order and comparison',
   pages: 'Which committees have a page',
   platforms: 'Payment platforms',
+  sources: 'How we group donors',
+  executive: 'Where executive actions come from',
   status: "How complete each committee's rows are",
   'not-shown': 'Committees whose rows are not shown',
   'cannot-show': 'What public records do not show',
@@ -94,11 +120,14 @@ const MONEY_SECTIONS = [
   'order',
   'pages',
   'platforms',
+  'sources',
   'status',
   'not-shown',
   'cannot-show',
 ] as const;
 const RUBRIC_SECTIONS = ['record', 'counting', 'rubric', 'motions'] as const;
+/** The sections that stand while the record part is switched on, whatever its own state. */
+const RECORD_SECTIONS = [...RUBRIC_SECTIONS, 'executive'] as const;
 /** The sections of the page when only its money part is switched on. */
 const MONEY_PAGE = [...MONEY_SECTIONS, 'corrections'] as const;
 
@@ -147,13 +176,13 @@ function withData(vm: HowWeCountViewModel, over: Partial<ReadyData>): ReadyModel
 }
 
 /** The sections a ready page draws, in the page's order: a part that is switched off has none. */
-function sectionsOf(vm: ReadyModel): (typeof METHOD_ANCHORS)[number][] {
+function sectionsOf(vm: ReadyModel): (typeof PAGE_ANCHORS)[number][] {
   const { money, rubric, coverage } = vm.data;
   const topics = money?.status === 'ready' && money.data.topics !== null;
   return [
     ...(money === null ? [] : MONEY_SECTIONS),
     ...(topics ? (['topics'] as const) : []),
-    ...(rubric === null ? [] : RUBRIC_SECTIONS),
+    ...(rubric === null ? [] : RECORD_SECTIONS),
     ...(coverage === null ? [] : (['coverage'] as const)),
     'corrections',
   ];
@@ -161,7 +190,7 @@ function sectionsOf(vm: ReadyModel): (typeof METHOD_ANCHORS)[number][] {
 
 /** The ids of the sections drawn inside `root`, in the order drawn. */
 function drawnSections(root: HTMLElement): string[] {
-  const sections: readonly string[] = METHOD_ANCHORS.map((anchor) => `method.section-${anchor}`);
+  const sections: readonly string[] = PAGE_ANCHORS.map((anchor) => `method.section-${anchor}`);
   return [...root.querySelectorAll('[data-testid^="method.section-"]')]
     .map((part) => part.getAttribute('data-testid') ?? '')
     .filter((id) => sections.includes(id));
@@ -723,19 +752,21 @@ describe('HowWeCountScreenView', () => {
     for (const anchor of [null, 'topics', '']) {
       draw(withData(fixtures.howWeCountMoney, { anchor }));
       expect(
-        METHOD_ANCHORS.some((each) => each === focused()),
+        PAGE_ANCHORS.some((each) => each === focused()),
         String(anchor),
       ).toBe(false);
     }
   });
 
-  it('sixteen sections in order', () => {
+  it('eighteen sections in order', () => {
     setViewport(...EXPANDED);
     const root = draw(fixtures.howWeCountFull);
-    expect(drawnSections(root)).toEqual(METHOD_ANCHORS.map((anchor) => `method.section-${anchor}`));
-    expect(drawnSections(root)).toHaveLength(16);
+    expect(drawnSections(root)).toEqual(PAGE_ANCHORS.map((anchor) => `method.section-${anchor}`));
+    expect(drawnSections(root)).toHaveLength(18);
+    // Every anchor an address may name has its section.
+    expect(PAGE_ANCHORS).toEqual(expect.arrayContaining([...METHOD_ANCHORS]));
     // Each section's heading carries its anchor, so the page's address can name it.
-    for (const anchor of METHOD_ANCHORS) {
+    for (const anchor of PAGE_ANCHORS) {
       const heading = section(anchor).querySelector(`[id="${anchor}"]`);
       expect(heading?.textContent, anchor).toBe(TITLES[anchor]);
     }
@@ -751,24 +782,93 @@ describe('HowWeCountScreenView', () => {
     };
     // The records switch off: no link to sections 10 to 15, and none of them drawn.
     expect(linked(fixtures.howWeCountMoneyOnly)).toEqual([...MONEY_PAGE]);
-    for (const anchor of ['topics', ...RUBRIC_SECTIONS, 'coverage']) {
+    for (const anchor of ['topics', ...RECORD_SECTIONS, 'coverage']) {
       expect(screen.queryByTestId(`method.section-${anchor}`), anchor).toBeNull();
     }
     expect(document.querySelector('[data-testid^="method.topic-"]')).toBeNull();
-    // The funding switch off: no link to sections 1 to 10.
+    // The funding switch off: no link to the money sections, how donors are grouped among them.
     expect(linked(fixtures.howWeCountRecordOnly)).toEqual([
-      ...RUBRIC_SECTIONS,
+      ...RECORD_SECTIONS,
       'coverage',
       'corrections',
     ]);
     expect(screen.queryByTestId('method.section-money')).toBeNull();
+    expect(screen.queryByTestId('method.section-sources')).toBeNull();
     expect(screen.queryByTestId('method.section-topics')).toBeNull();
     // The topic lists not published: every section but the tenth.
     expect(linked(fixtures.howWeCountTopicsNotPublished)).toEqual(
-      METHOD_ANCHORS.filter((anchor) => anchor !== 'topics'),
+      PAGE_ANCHORS.filter((anchor) => anchor !== 'topics'),
     );
     expect(screen.queryByTestId('method.section-topics')).toBeNull();
-    expect(linked(fixtures.howWeCountFull)).toEqual([...METHOD_ANCHORS]);
+    expect(linked(fixtures.howWeCountFull)).toEqual([...PAGE_ANCHORS]);
+  });
+
+  it('the two new sections', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountFull);
+    // How donors are grouped stands with the money sections, after the payment platforms.
+    const sources = section('sources');
+    expect(within(sources).getByRole('heading', { level: 2 }).textContent).toBe(
+      'How we group donors',
+    );
+    expect(sources.querySelector('[id="sources"]')).not.toBeNull();
+    for (const said of [
+      'by the employer and the occupation each contributor reported',
+      'An AI model proposes a group for the ones the rule cannot place',
+      'A group with fewer than five contributions is not shown.',
+      'No individual is named',
+      'The groups are updated when new filings are loaded.',
+    ]) {
+      expect(sources.textContent, said).toContain(said);
+    }
+    expect(section('platforms').compareDocumentPosition(sources)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(sources.compareDocumentPosition(section('status'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // Where executive actions are read stands with the record part, after the motion rules.
+    const executive = section('executive');
+    expect(within(executive).getByRole('heading', { level: 2 }).textContent).toBe(
+      'Where executive actions come from',
+    );
+    expect(executive.querySelector('[id="executive"]')).not.toBeNull();
+    for (const said of [
+      "the legislature's own record of each bill's actions",
+      'the official register that publishes them',
+      'only when the list published by U.S. Immigration and Customs Enforcement names the agency',
+    ]) {
+      expect(executive.textContent, said).toContain(said);
+    }
+    expect(section('motions').compareDocumentPosition(executive)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(executive.compareDocumentPosition(section('coverage'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // Statements only: neither section holds a table, a figure or a control.
+    for (const part of [sources, executive]) {
+      expect(part.querySelector('[role="table"], [role="button"], a, svg, img')).toBeNull();
+    }
+    // Each is named in the contents list, and each goes with its part's switch.
+    expect(screen.getByTestId('method.contents-sources').getAttribute('href')).toBe(
+      '/how-we-count#sources',
+    );
+    expect(screen.getByTestId('method.contents-executive').getAttribute('href')).toBe(
+      '/how-we-count#executive',
+    );
+    draw(fixtures.howWeCountMoneyOnly);
+    expect(screen.queryByTestId('method.section-executive')).toBeNull();
+    expect(screen.getByTestId('method.section-sources')).toBeTruthy();
+    draw(fixtures.howWeCountRecordOnly);
+    expect(screen.queryByTestId('method.section-sources')).toBeNull();
+    expect(screen.getByTestId('method.section-executive')).toBeTruthy();
+    // An address that names either lands on its heading, as on any section's.
+    for (const anchor of ['sources', 'executive'] as const) {
+      draw(withData(fixtures.howWeCountFull, { anchor }));
+      expect(document.activeElement?.getAttribute('id'), anchor).toBe(anchor);
+      expect(document.activeElement?.textContent, anchor).toBe(TITLES[anchor]);
+    }
   });
 
   it('the list opens on demand', () => {
@@ -1088,7 +1188,7 @@ describe('HowWeCountScreenView', () => {
     // will stand; the first section's statements are the catalog's, and stand already.
     const loading = draw(fixtures.howWeCountRecordPartLoading);
     expect(drawnSections(loading)).toEqual(
-      METHOD_ANCHORS.map((anchor) => `method.section-${anchor}`),
+      PAGE_ANCHORS.map((anchor) => `method.section-${anchor}`),
     );
     expect(section('record').textContent).toContain(
       'Directions are measured against effects the app chose for its 19 issues.',
@@ -1230,7 +1330,7 @@ describe('HowWeCountScreenView', () => {
     expect(section('corrections')).toBeTruthy();
     expect(
       within(within(loading).getByTestId('method.contents')).getAllByRole('link'),
-    ).toHaveLength(10);
+    ).toHaveLength(11);
 
     // Failed: what went wrong, and another try.
     const onRetry = vi.fn<() => void>();
