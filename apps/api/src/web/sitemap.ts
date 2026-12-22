@@ -1,4 +1,4 @@
-// E-WEB-24 and E-WEB-25: the sitemap index and its parts, as J-sitemap.build writes them (03e §9.12).
+// E-WEB-24 and E-WEB-25: the sitemap index and its parts, as J-sitemap.build writes them.
 import { GetObjectCommand, NoSuchKey } from '@aws-sdk/client-s3';
 import { Hono } from 'hono';
 import type { Context } from 'hono';

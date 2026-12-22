@@ -42,7 +42,7 @@ type FieldName =
 export type FormValues = Partial<Record<FieldName, string>>;
 /** The catalog key of each field's error. */
 export type FormErrors = Partial<Record<FieldName, string>>;
-/** Which of the money and record kinds the `/support` form offers (contracts/12c section 10.3). */
+/** Which of the money and record kinds the `/support` form offers. */
 export type SupportItemKindsShown = { money: boolean; record: boolean };
 type FormInput = {
   token: string;
@@ -523,7 +523,7 @@ async function earlierNumber(
   return row === undefined ? null : Number(row.number);
 }
 
-/** A money or record request through the record service (contracts/12c section 10.3). */
+/** A money or record request through the record service. */
 async function submitSupportItem(
   tx: Tx,
   deps: Deps,

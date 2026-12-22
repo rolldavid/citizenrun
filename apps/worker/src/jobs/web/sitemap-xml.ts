@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib';
 
-// The sitemap files of 03e §9.12 (sitemaps.org 0.9): pure writers, no bucket and no database.
+// The sitemap files (sitemaps.org 0.9): pure writers, no bucket and no database.
 
 /** The most URLs one urlset may hold (sitemaps.org 0.9). */
 export const SITEMAP_PART_URLS = 50_000;
