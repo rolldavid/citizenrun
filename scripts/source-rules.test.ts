@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { issue, ISSUE_IDS } from '@citizenrun/shared';
+import { issue, ISSUE_IDS, VOTES_MODEL_CODES } from '@citizenrun/shared';
 import { stackBuckets } from './e2e-stack.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
@@ -555,6 +555,20 @@ describe('office art and data', () => {
       }
       expect(found, folder).toEqual(expected);
     }
+  });
+});
+
+describe('votes model codes', () => {
+  it('votes model office types equal the data file', () => {
+    // The record starts of the office types file, read with the illustration reader's line format.
+    const ids = readFileSync(join(ROOT, 'data', 'office-types.yaml'), 'utf8')
+      .split('\n')
+      .flatMap((line) => {
+        const id = OFFICE_TYPE_START.exec(line)?.[1];
+        return id === undefined ? [] : [id];
+      });
+    expect(ids).toHaveLength(48);
+    expect(ids.sort()).toEqual(VOTES_MODEL_CODES.office_type);
   });
 });
 
