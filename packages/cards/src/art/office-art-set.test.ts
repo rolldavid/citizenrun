@@ -5,11 +5,14 @@ import { OFFICE_ART, OFFICE_ART_META, PIN_GLYPHS } from '../generated/index.ts';
 // `data-placeholder-of`, which the generator writes as `placeholderOf`, so a copy cannot ship unseen.
 
 const IDS = Object.keys(OFFICE_ART) as (keyof typeof OFFICE_ART)[];
+/** The drawing a drawing copies, or null when it is its own. Typed wide: a final set holds no copy. */
+const relativeOf = (id: keyof typeof OFFICE_ART): string | null =>
+  OFFICE_ART_META[id].placeholderOf;
 
 describe('office art set', () => {
   it('no office drawing is a placeholder', () => {
     expect(IDS.length).toBeGreaterThan(0);
-    const placeholders = IDS.filter((id) => OFFICE_ART_META[id].placeholderOf !== null);
+    const placeholders = IDS.filter((id) => relativeOf(id) !== null);
     expect(placeholders).toEqual([]);
   });
 

@@ -76,10 +76,15 @@ const GROUNDS = ['surface', 'page'] as const;
 /** One drawing that is a copy: its id and the drawing it copies until its own is drawn. */
 type Copy = { id: string; relative: string };
 
+/** The drawing a drawing copies, or null when it is its own. Typed wide: the set may hold no copy. */
+function relativeOf(id: (typeof OFFICE_ART_IDS)[number]): string | null {
+  return OFFICE_ART_META[id].placeholderOf;
+}
+
 /** The drawings of the set that are copies, in the set's order. */
 function copies(): readonly Copy[] {
   return OFFICE_ART_IDS.flatMap((id) => {
-    const relative = OFFICE_ART_META[id].placeholderOf;
+    const relative = relativeOf(id);
     return relative === null ? [] : [{ id, relative }];
   });
 }

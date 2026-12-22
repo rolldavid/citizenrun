@@ -272,8 +272,8 @@ export const OFFICE_ART_META = {
   'township-board': { spot: [12, 16], placeholderOf: null },
   'transit-board': { spot: [22, 8], placeholderOf: null },
   'trial-judge': { spot: [22, 15], placeholderOf: null },
-  'us-president': { spot: [12, 21], placeholderOf: 'city-council' },
-  'us-vice-president': { spot: [12, 21], placeholderOf: 'city-council' },
+  'us-president': { spot: [24, 10], placeholderOf: null },
+  'us-vice-president': { spot: [10, 16], placeholderOf: null },
   'utility-commission': { spot: [14, 24], placeholderOf: null },
   'water-district-board': { spot: [24, 8], placeholderOf: null },
 } as const satisfies Readonly<

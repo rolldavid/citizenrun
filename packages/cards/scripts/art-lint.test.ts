@@ -427,10 +427,10 @@ describe('the art sources', () => {
     }
   });
 
-  // The two presidency offices still copy a relative until their own drawings land.
-  const PLACEHOLDERS = ['us-president', 'us-vice-president'] as const;
+  // The set is final: no office copies a relative.
+  const PLACEHOLDERS: readonly string[] = [];
 
-  it('every office but the placeholders is drawn, and the six reference drawings keep their spot size and count of elements', () => {
+  it('every office is drawn, and the six reference drawings keep their spot size and count of elements', () => {
     const offices = new Map(sourcesOf('offices'));
     const drawn = [...offices].filter(([, text]) => !text.includes('data-placeholder-of='));
     expect(drawn.map(([name]) => name).sort()).toEqual(

@@ -29,20 +29,30 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-// The set as it is; and, for one case, the set once its last copy is drawn: no drawing names a relative.
-const set = vi.hoisted(() => ({ everyDrawingItsOwn: false }));
+// The set as it is: every drawing is its own. For one case, two drawings are made to name a relative,
+// so the list of copies is still drawn.
+const set = vi.hoisted(() => ({
+  twoCopies: false,
+  copies: [
+    { id: 'us-president', relative: 'city-council' },
+    { id: 'us-vice-president', relative: 'city-council' },
+  ] as const,
+}));
 vi.mock('@citizenrun/cards', async (importOriginal) => {
   const cards = await importOriginal<typeof Cards>();
-  const itsOwn = Object.fromEntries(
-    Object.entries(cards.OFFICE_ART_META).map(([id, meta]) => [
-      id,
-      { ...meta, placeholderOf: null },
-    ]),
-  );
+  const withCopies = {
+    ...cards.OFFICE_ART_META,
+    ...Object.fromEntries(
+      set.copies.map(({ id, relative }) => [
+        id,
+        { ...cards.OFFICE_ART_META[id], placeholderOf: relative },
+      ]),
+    ),
+  };
   return {
     ...cards,
     get OFFICE_ART_META(): unknown {
-      return set.everyDrawingItsOwn ? itsOwn : cards.OFFICE_ART_META;
+      return set.twoCopies ? withCopies : cards.OFFICE_ART_META;
     },
   };
 });
@@ -64,9 +74,13 @@ const FIRST_SIX = {
   sheriff: [14, 8],
   'utility-commission': [14, 24],
 } as const;
+/** The drawing a drawing copies, or null when it is its own. Typed wide: the set may hold no copy. */
+function relativeOf(id: (typeof OFFICE_ART_IDS)[number]): string | null {
+  return OFFICE_ART_META[id].placeholderOf;
+}
 /** The drawings that are copies, with the drawing each copies, and the drawings that are their own. */
 const COPIES = OFFICE_ART_IDS.flatMap((id) => {
-  const relative = OFFICE_ART_META[id].placeholderOf;
+  const relative = relativeOf(id);
   return relative === null ? [] : [{ id, relative }];
 });
 const COPY_IDS: readonly string[] = COPIES.map(({ id }) => id);
@@ -533,53 +547,59 @@ describe('ArtScreen', () => {
   });
 
   it('every placeholder once', () => {
-    draw();
-    press('art.theme-light');
-    const light = color.light;
-    const { at, drawingAt } = indexed();
-    const specimens = [...document.querySelectorAll('[data-testid^="art.placeholder-"]')];
-    // One specimen for each drawing that names a relative, and no line that says there is none.
-    expect(COPY_IDS).toEqual(['us-president', 'us-vice-president']);
-    expect(
-      specimens.map((specimen) =>
-        (specimen.getAttribute('data-testid') ?? '').slice('art.placeholder-'.length),
-      ),
-    ).toEqual(COPY_IDS);
-    expect(document.querySelectorAll('[data-testid="art.placeholders-none"]')).toHaveLength(0);
-    for (const { id, relative } of COPIES) {
-      expect(at(`art.placeholder-${id}`).textContent, id).toBe(`${id} · copy of ${relative}`);
-      // A copy copies a drawing that is its own.
-      expect(OWN_IDS, id).toContain(relative);
-      const drawing = drawingAt(`art.placeholder-${id}`);
-      expect(drawing.getAttribute('width'), id).toBe('96');
-      // Its relative's drawing in the same roles: the art tint, never a grey of its own.
-      expectRoles(
-        drawing,
-        {
-          body: [light.artStart, light.artEnd],
-          paper: light.surface,
-          tone: light.artTint,
-          spot: light.accent,
-        },
-        id,
-      );
-      expect(fillsOf(drawing), id).not.toContain(light.textSecondary);
-      expect(outlineOf(drawing), id).toBe(outlineOf(drawingAt(`art.office-${relative}-surface`)));
+    // No drawing of the set names a relative, so two are made to.
+    expect(COPY_IDS).toEqual([]);
+    set.twoCopies = true;
+    try {
+      draw();
+      press('art.theme-light');
+      const light = color.light;
+      const { at, drawingAt } = indexed();
+      const specimens = [...document.querySelectorAll('[data-testid^="art.placeholder-"]')];
+      // One specimen for each drawing that names a relative, and no line that says there is none.
+      expect(
+        specimens.map((specimen) =>
+          (specimen.getAttribute('data-testid') ?? '').slice('art.placeholder-'.length),
+        ),
+      ).toEqual(set.copies.map(({ id }) => id));
+      expect(document.querySelectorAll('[data-testid="art.placeholders-none"]')).toHaveLength(0);
+      for (const { id, relative } of set.copies) {
+        expect(at(`art.placeholder-${id}`).textContent, id).toBe(`${id} · copy of ${relative}`);
+        // A copy copies a drawing that is its own.
+        expect(OWN_IDS, id).toContain(relative);
+        const drawing = drawingAt(`art.placeholder-${id}`);
+        expect(drawing.getAttribute('width'), id).toBe('96');
+        // Its source's drawing in the same roles: the art tint, never a grey of its own.
+        expectRoles(
+          drawing,
+          {
+            body: [light.artStart, light.artEnd],
+            paper: light.surface,
+            tone: light.artTint,
+            spot: light.accent,
+          },
+          id,
+        );
+        expect(fillsOf(drawing), id).not.toContain(light.textSecondary);
+        // The drawing its source holds, as the sheet shows it on the surface.
+        expect(outlineOf(drawing), id).toBe(outlineOf(drawingAt(`art.office-${id}-surface`)));
+      }
+      // Every drawing is still on the sheet.
+      expect(document.querySelectorAll('[data-testid^="art.office-"]')).toHaveLength(123);
+    } finally {
+      set.twoCopies = false;
     }
   });
 
-  it('says none under Placeholders once every drawing is its own', () => {
-    set.everyDrawingItsOwn = true;
-    try {
-      draw();
-      expect(document.querySelectorAll('[data-testid^="art.placeholder-"]')).toHaveLength(0);
-      expect(screen.getByTestId('art.placeholders-none').textContent).toBe('none');
-      // The section keeps its heading, and every drawing is still on the sheet.
-      expect(screen.getByRole('heading', { level: 2, name: 'Placeholders' })).toBeDefined();
-      expect(document.querySelectorAll('[data-testid^="art.office-"]')).toHaveLength(123);
-    } finally {
-      set.everyDrawingItsOwn = false;
-    }
+  it('says none under Placeholders, as every drawing is its own', () => {
+    draw();
+    expect(COPY_IDS).toEqual([]);
+    expect(OWN_IDS).toEqual(OFFICE_ART_IDS);
+    expect(document.querySelectorAll('[data-testid^="art.placeholder-"]')).toHaveLength(0);
+    expect(screen.getByTestId('art.placeholders-none').textContent).toBe('none');
+    // The section keeps its heading, and every drawing is still on the sheet.
+    expect(screen.getByRole('heading', { level: 2, name: 'Placeholders' })).toBeDefined();
+    expect(document.querySelectorAll('[data-testid^="art.office-"]')).toHaveLength(123);
   });
 
   it('every glyph as a tile and two pins', () => {
