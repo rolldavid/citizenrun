@@ -422,6 +422,52 @@ describe("the Record section's executive block (E-REC-01)", () => {
     expect((await recordOf(legislator.member.id)).executive).toBeNull();
   });
 
+  /** An active override withdrawing the fixture person's act `key`. */
+  async function withdrawAct(key: string): Promise<void> {
+    const [row] = await db.execute<{ id: string }>(
+      sql`select id from executive_actions where source_key = ${key}`,
+      'objects',
+    );
+    if (row === undefined) throw new Error('no fixture act');
+    await insertRecordOverride(db, {
+      targetType: 'executive_action',
+      targetKey: key,
+      targetId: row.id,
+      personId: f.person.id,
+      action: 'withdraw',
+      value: { target_type: 'executive_action', action: 'withdraw' },
+    });
+  }
+
+  it('a withdrawn act is neither counted nor among the latest, and the next act takes its place', async () => {
+    await insertOfficeholder(db, { personId: f.person.id, officeId: f.governor.id });
+    await withdrawAct('exec:US:bill_signed:congress:119:hr:9001');
+    await on({ US: 'on', NC: 'on' });
+    const record = await recordOf(f.person.id);
+    expect(record.executive?.total).toBe(3);
+    expect(record.executive?.summary).toEqual([
+      { template: 'record.exec_summary', values: { signed: 0, vetoed: 1, year: 2025 } },
+      { template: 'record.exec_summary', values: { signed: 0, vetoed: 1, year: 2023 } },
+    ]);
+    expect(record.executive?.latest.map((a) => a.key)).toEqual([
+      'exec:US:executive_order:99003',
+      'exec:US:bill_vetoed:congress:119:hr:9002',
+      'exec:NC:bill_vetoed:openstates:ocd-bill/fixture-1',
+    ]);
+    // A page of the list is read without it too, so the page is full.
+    expect((await page('?limit=2')).items.map((a) => a.key)).toEqual([
+      'exec:US:executive_order:99003',
+      'exec:US:bill_vetoed:congress:119:hr:9002',
+    ]);
+  });
+
+  it('a person whose only act shown is withdrawn has no executive block', async () => {
+    await insertOfficeholder(db, { personId: f.person.id, officeId: f.governor.id });
+    await withdrawAct('exec:NC:bill_vetoed:openstates:ocd-bill/fixture-1');
+    await on({ US: 'off', NC: 'on' });
+    expect((await recordOf(f.person.id)).executive).toBeNull();
+  });
+
   it('a scope whose lists rule is off counts none of its acts', async () => {
     await insertOfficeholder(db, { personId: f.person.id, officeId: f.governor.id });
     await on({ US: 'off', NC: 'on' });

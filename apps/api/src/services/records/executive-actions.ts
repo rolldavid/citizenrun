@@ -252,7 +252,8 @@ export async function listPersonExecutiveActions(
 /**
  * The Record section's executive block (E-REC-01): `record.exec_summary` per year with a bill signed
  * or vetoed, newest first, the latest acts and the count of every act, of the scopes whose record
- * shows; null for a person with no act shown (an office that takes no executive action has none).
+ * shows; a withdrawn act is neither counted nor among the latest. Null for a person with no act
+ * shown (an office that takes no executive action has none).
  */
 export async function personExecutiveBlock(
   tx: Db | Tx,
@@ -264,17 +265,24 @@ export async function personExecutiveBlock(
   if (summary.total === 0) {
     return null;
   }
-  const latest = await personExecutiveActions(tx, person.id, {
-    kinds: null,
-    scopes,
-    cursor: null,
-    limit: LATEST_ACTS,
-  });
+  const latest = await rowsOf(
+    tx,
+    await personExecutiveActions(tx, person.id, {
+      kinds: null,
+      scopes,
+      cursor: null,
+      limit: LATEST_ACTS,
+    }),
+  );
+  // An act withdrawn between the two reads leaves nothing to link to: no block.
+  if (latest.length === 0) {
+    return null;
+  }
   return {
     summary: summary.years.map((y) =>
       line('record.exec_summary', { signed: y.signed, vetoed: y.vetoed, year: y.year }),
     ),
-    latest: await rowsOf(tx, latest),
+    latest,
     total: summary.total,
     href: `/c/${person.slug}/record/actions`,
   };

@@ -162,8 +162,11 @@ async function insertAction(a: {
   return id;
 }
 
-/** The member's executive order on the fixture issue (two passes) and a 287(g) agreement (rule). */
-async function executiveActs(): Promise<void> {
+/**
+ * The member's executive order on the fixture issue (two passes) and a 287(g) agreement (rule);
+ * returns the chief executive's office.
+ */
+async function executiveActs(): Promise<string> {
   const nation = await insertJurisdiction(db, { state: 'US' });
   const nc = await insertJurisdiction(db, { state: 'NC' });
   const chief = await insertOffice(db, {
@@ -209,6 +212,7 @@ async function executiveActs(): Promise<void> {
           ${POLICING}, null, null, null, 'rule', 'fixture-287g', null, null,
           ${CHECKED_AT}::timestamptz)`,
   );
+  return chief.id;
 }
 
 async function signedIn(
@@ -429,6 +433,51 @@ describe('GET /v1/people/:id/issues', () => {
       }) as unknown,
     ]);
     expect(lineOf(body, POLICING).executive.latest).toEqual([]);
+  });
+
+  it('a withdrawn act is not counted, and the next newest takes its place in the three', async () => {
+    await on();
+    const chiefId = await executiveActs();
+    // Three more orders tied to the fixture issue by rule, each newer than the first.
+    const second = 'exec:US:executive_order:93002';
+    const third = 'exec:US:executive_order:93003';
+    const newest = 'exec:US:executive_order:93004';
+    for (const [index, key] of [second, third, newest].entries()) {
+      const id = await insertAction({
+        key,
+        kind: 'executive_order',
+        scope: 'US',
+        officeId: chiefId,
+        date: `2025-0${String(index + 3)}-01`,
+      });
+      await db.execute(
+        sql`insert into executive_action_labels (
+              id, source_key, executive_action_id, issue_id, family_id, quote, quote_source, method,
+              rule_basis, rubric_version, model, checked_at)
+            values (
+              ${newId()}::uuid, ${`${key}|${f.issueId}|`}, ${id}::uuid, ${f.issueId}, null, null,
+              null, 'rule', 'fixture-rule', null, null, ${CHECKED_AT}::timestamptz)`,
+      );
+    }
+    const before = lineOf(await lens()).executive;
+    expect(before.count).toBe(4);
+    expect(before.latest.map((item) => item.action.key)).toEqual([newest, third, second]);
+    const [row] = await db.execute<{ id: string }>(
+      sql`select id from executive_actions where source_key = ${newest}`,
+      'objects',
+    );
+    if (row === undefined) throw new Error('no fixture act');
+    await insertRecordOverride(db, {
+      targetType: 'executive_action',
+      targetKey: newest,
+      targetId: row.id,
+      action: 'withdraw',
+      value: { target_type: 'executive_action', action: 'withdraw' },
+    });
+    // Counted and ranked after the withdrawal: three acts, the oldest back among the newest three.
+    const after = lineOf(await lens()).executive;
+    expect(after.count).toBe(3);
+    expect(after.latest.map((item) => item.action.key)).toEqual([third, second, ORDER_KEY]);
   });
 
   it('the response holds no direction for an executive document', async () => {

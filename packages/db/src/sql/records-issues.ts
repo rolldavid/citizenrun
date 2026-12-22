@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { executiveNotWithdrawn } from './records-executive.ts';
 import type { ExecutiveActionLink, ExecutiveActionListRow } from './records-executive.ts';
 
 // The reads of the issue lens (E-REC-15, `GET /v1/people/:id/issues`): the issues with their
@@ -277,8 +278,8 @@ function actionOf(row: ExecutiveDbRow): ExecutiveActionListRow {
  * The person's executive actions of the given scopes tied to each issue: through their measure's
  * shown labels (the measure's body not `off`, its scope among `scopes`), their own labels
  * (`two_pass` and `tag_only`), or a rule label. An action tied more than one way counts once, by
- * its own label first. Per issue the count and the newest three, `action_date` descending then key.
- * No direction is read. One statement.
+ * its own label first; a withdrawn action is neither counted nor ranked. Per issue the count and
+ * the newest three, `action_date` descending then key. No direction is read. One statement.
  */
 export async function executiveByIssue(
   db: Db | Tx,
@@ -292,11 +293,13 @@ export async function executiveByIssue(
   }
   const issues = sql.param([...issueIds]);
   const shownScopes = sql.param([...scopes]);
-  // index: executive_actions_person, measure_labels_measure, executive_action_labels_action
+  // index: executive_actions_person, measure_labels_measure, executive_action_labels_action,
+  // record_overrides_one_target
   const rows = await db.execute<ExecutiveDbRow>(
     sql`with mine as (
           select e.* from executive_actions e
           where e.person_id = ${personId}::uuid and e.scope = any(${shownScopes}::text[])
+            and ${executiveNotWithdrawn(sql`e`)}
         ),
         ties as (
           select e.id as action_id, l.issue_id, 'measure_label' as via, l.quote,
