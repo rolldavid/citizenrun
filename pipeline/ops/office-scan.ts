@@ -57,6 +57,13 @@ import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
+import {
+  buildGapPriorityQueue,
+  officeClustersFromPlanMetrics,
+  renderGapPriorityMarkdown,
+  yieldInputsFromDemotedMethods,
+} from './gap-priority.ts';
+import type { OfficeGapClusterInput } from './gap-priority.ts';
 
 const bodyDiscoveryUnitSchema = z.object({
   kind: z.string(),
@@ -708,6 +715,7 @@ export async function publishPriorities(
   const partyRoutes = new Set<string>();
   const untriedUnitsByRoute = new Map<string, number>();
   const gapAcc = createGapDiagnosticsAccumulator();
+  const priorityClusters: OfficeGapClusterInput[] = [];
   const starvedByRoute = new Map<
     string,
     { lane: string; method: string; field: string; overdue: number; oldest: string; scopes: number }
@@ -809,6 +817,7 @@ export async function publishPriorities(
             untriedUnitsByRoute.set(fullKey, (untriedUnitsByRoute.get(fullKey) ?? 0) + count);
           }
           gapAcc.add(ledger.dispatch, feedback.plan);
+          priorityClusters.push(...officeClustersFromPlanMetrics(code, feedback.plan.metrics));
           noReaderDue += ledger.health.noReaderDue;
           noReaderOverdue += ledger.health.noReaderOverdue;
           if (
@@ -1162,6 +1171,11 @@ export async function publishPriorities(
     );
   }
   lines.push(...renderGapDiagnosticsMarkdown(gapReport));
+  const priorityQueue = buildGapPriorityQueue({
+    officeClusters: priorityClusters,
+    adapterYields: yieldInputsFromDemotedMethods(diagnostics.demotedMethods),
+  });
+  lines.push(...renderGapPriorityMarkdown(priorityQueue));
   lines.push(
     '',
     '### Collection decisions',
