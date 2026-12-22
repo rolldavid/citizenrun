@@ -293,7 +293,13 @@ special_districts:
             citation: 'A.R.S. § 48-5565(A)'
         # O-C: directors serve without compensation but may draw a meeting per diem up to the cap of
         # 32-1604 (48-5505(3)); the amount each board pays is not in the statute.
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://www.azleg.gov/ars/48/05505.htm
+          quote: 'Members of the board of directors shall serve without compensation, but each is allowed:'
+          citation: 'A.R.S. § 48-5505'
         pay_range: null
         benefits: null
         eligibility:
@@ -356,7 +362,13 @@ special_districts:
             citation: 'A.R.S. § 48-5565(A)'
         # O-C: directors serve without compensation but may draw a meeting per diem up to the cap of
         # 32-1604 (48-5505(3)); the amount each board pays is not in the statute.
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://www.azleg.gov/ars/48/05505.htm
+          quote: 'Members of the board of directors shall serve without compensation, but each is allowed:'
+          citation: 'A.R.S. § 48-5505'
         pay_range: null
         benefits: null
         eligibility:

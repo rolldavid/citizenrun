@@ -165,7 +165,13 @@ statewide:
       quote: 'The candidate of each political party for election to the office of Lieutenant Governor shall be selected by the candidate of that party nominated for election to the office of Governor.'
       citation: 'N.J. Const. art. V, § I, ¶ 4'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21000000
+      period: 'year'
+      source_url: 'https://pub.njleg.gov/Bills/2022/PL23/349_.HTM'
+      quote: 'The Lieutenant Governor, serving as the head of a principal department otherwise eligible to a salary adjustment pursuant to section 1 of P.L.1974, c.55 (C.52:14-15.107) as amended by P.L.2023, c.349 (C.52:14-15.107a et al.) shall be ineligible for such salary adjustment until the commencement of the term of office of the Governor and Lieutenant Governor inaugurated in January of 2026.'
+      citation: 'N.J.S.A. 52:14-15.107, 52:14-15.107a (P.L.2023, c.349, §§ 5, 7)'
     pay_range: null
     benefits: null
     eligibility:

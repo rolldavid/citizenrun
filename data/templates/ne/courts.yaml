@@ -316,7 +316,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -406,7 +412,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -496,7 +508,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -586,7 +604,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -676,7 +700,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -766,7 +796,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -856,7 +892,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -946,7 +988,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -1036,7 +1084,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -1126,7 +1180,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -1216,7 +1276,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -1306,7 +1372,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -1396,7 +1468,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -1486,7 +1564,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -1576,7 +1660,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -1666,7 +1756,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -1756,7 +1852,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -1846,7 +1948,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -1936,7 +2044,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -2026,7 +2140,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -2116,7 +2236,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -2206,7 +2332,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -2296,7 +2428,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -2386,7 +2524,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
         quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
         citation: 'Neb. Rev. Stat. 25-21,219'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513'
     pay_range: null
     benefits: null
     eligibility:
@@ -2465,8 +2609,19 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=43-247
+        quote: 'The juvenile court in each county shall have jurisdiction of: (1) Any juvenile who has committed an act other than a traffic offense which would constitute a misdemeanor or an infraction under the laws of this state, or violation of a city or village ordinance, and who was eleven years of age or older at the time the act was committed; (2) Any juvenile who has committed an act which would constitute a felony under the laws of this state and who was eleven years of age or older at the time the act was committed;'
+        citation: 'Neb. Rev. Stat. § 43-247(1)-(2)'
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -2545,8 +2700,19 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=43-247
+        quote: 'The juvenile court in each county shall have jurisdiction of: (1) Any juvenile who has committed an act other than a traffic offense which would constitute a misdemeanor or an infraction under the laws of this state, or violation of a city or village ordinance, and who was eleven years of age or older at the time the act was committed; (2) Any juvenile who has committed an act which would constitute a felony under the laws of this state and who was eleven years of age or older at the time the act was committed;'
+        citation: 'Neb. Rev. Stat. § 43-247(1)-(2)'
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -2625,8 +2791,19 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=43-247
+        quote: 'The juvenile court in each county shall have jurisdiction of: (1) Any juvenile who has committed an act other than a traffic offense which would constitute a misdemeanor or an infraction under the laws of this state, or violation of a city or village ordinance, and who was eleven years of age or older at the time the act was committed; (2) Any juvenile who has committed an act which would constitute a felony under the laws of this state and who was eleven years of age or older at the time the act was committed;'
+        citation: 'Neb. Rev. Stat. § 43-247(1)-(2)'
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01'
     pay_range: null
     benefits: null
     eligibility:

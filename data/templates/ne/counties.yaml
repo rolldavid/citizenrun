@@ -999,7 +999,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
           quote: 'The county clerk shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-517'
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-1302
+            quote: '(3) To countersign all warrants issued by the board and signed by its chairperson;'
+            citation: 'Neb. Rev. Stat. § 23-1302(3)'
         pay:
           local: true
         pay_range: null

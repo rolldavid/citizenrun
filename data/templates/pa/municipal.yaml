@@ -72,7 +72,8 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
             quote: 'The mayor shall have full charge and control of the chief of police and the police force.'
             citation: '8 Pa.C.S. § 1123.1(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -176,7 +177,8 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
             quote: 'Council shall invest borough funds consistent with sound business practice.'
             citation: '8 Pa.C.S. § 1316(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -226,7 +228,8 @@ government_types:
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM
             quote: "Within sixty days of the effective date of this section, a tax collector shall open an account which includes the name of an office, title or position and may include the name of the municipality for which the tax collector was elected or appointed. No payment of taxes shall be deposited into an account bearing only an individual's name."
             citation: '72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -286,9 +289,20 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
-        pay: null
-        pay_range: null
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.041.000..HTM
+            quote: 'The auditors: (1) Shall audit, adjust and settle the accounts of the tax collectors, the magisterial district judge and all officers of the borough. (2) May audit, adjust and settle the accounts of any person, corporation, association, organization, committee or commission receiving or expending borough funds.'
+            citation: '8 Pa.C.S. § 1041(b)(1)-(2)'
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 200000
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.053.000..HTM
+          quote: 'No auditor in a borough having a population of 10,000 or less shall be entitled to receive more than $1,000 for completing the annual audit, settlement and adjustment. No auditor in a borough having a population in excess of 10,000 shall be entitled to receive more than $2,000 for completing the annual audit, settlement and adjustment.'
+          citation: '8 Pa.C.S. § 1053(b)'
         benefits: null
         eligibility: []
         job_restrictions: []
@@ -347,7 +361,8 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
             quote: 'The chief of police shall obey the orders of the mayor and make report to the mayor, which shall be presented monthly by the mayor to council.'
             citation: '11 Pa.C.S. § 12007'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -459,7 +474,8 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
             quote: 'Council shall invest city money consistent with sound business practices.'
             citation: '11 Pa.C.S. § 11804.1(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -559,7 +575,8 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
             quote: 'The city treasurer shall keep public funds in banks or financial depositories as directed by council and under the restrictions and safeguards as provided by council.'
             citation: '11 Pa.C.S. § 11406(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -643,7 +660,8 @@ government_types:
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-265070
             quote: 'City Council may by ordinance, establish an independent rate-making body to be responsible for fixing and regulating rates and charges for water and sewer services'
             citation: 'Philadelphia Home Rule Charter § 5-801'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -727,7 +745,8 @@ government_types:
             source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-265070
             quote: 'City Council may by ordinance, establish an independent rate-making body to be responsible for fixing and regulating rates and charges for water and sewer services'
             citation: 'Philadelphia Home Rule Charter § 5-801'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -775,8 +794,19 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
-        pay: null
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1919/0/0274..HTM
+            quote: 'That in each city of the the first class of this Commonwealth, the executive power shall be vested in the mayor and in the departments authorized by this act.'
+            citation: '53 P.S. § 12121'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1919/0/0274..HTM
+            quote: 'The mayor shall be the chief executive officer of the city.'
+            citation: '53 P.S. § 12122'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -804,8 +834,24 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
-        pay: null
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: "Every ordinance enacted by council shall be presented to the mayor for the mayor's approval."
+            citation: '8 Pa.C.S. § 3301.3(a)(1)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: "If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections."
+            citation: '8 Pa.C.S. § 3301.3(c)(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'The mayor shall have full charge and control of the chief of police and the police force.'
+            citation: '8 Pa.C.S. § 1123.1(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -834,8 +880,64 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
-        pay: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations.'
+            citation: '8 Pa.C.S. § 1202(21)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'To adopt and enforce a construction code, a property maintenance code and a fire prevention code and exercise any additional reserved powers pursuant to Chapter 32A (relating to uniform construction code, property maintenance code and reserved powers).'
+            citation: '8 Pa.C.S. § 1202(15)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'The council of the borough shall have power, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, to levy and collect annually a tax not exceeding 30 mills for general borough purposes'
+            citation: '8 Pa.C.S. § 1302(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
+            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
+            citation: '72 P.S. § 4724(a)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Council shall fix the rates to be charged for the water furnished to individuals, partnerships, associations or corporations and shall provide for the collection of water rents from users of water supplied by the borough.'
+            citation: '8 Pa.C.S. § 2401(c)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'A borough may, either singly or jointly, manufacture or purchase electricity for the use of its inhabitants and own, construct, acquire by lease, purchase or otherwise gain an interest in, operate and manage or cause to be operated and managed an electric plant or project located within or without this Commonwealth.'
+            citation: '8 Pa.C.S. § 24A02(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Council may, by ordinance, establish a police department.'
+            citation: '8 Pa.C.S. § 1121(a)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'To appropriate money annually for the expense of community nurse services to any nonprofit associations or corporations that provide community nursing services for the elderly and other needy persons, the control of communicable disease, the immunization of children, the operation of child health centers (Well-Baby Clinics), instructive visits to parents of new babies, beginning in the prenatal period, and family health guidance, including nutrition, detection and correction of defects all of which relate to the responsibilities of local boards of health.'
+            citation: '8 Pa.C.S. § 1202(40)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Any borough shall be empowered, within its general power to levy taxes, to collect annually a tax upon all real property taxable for borough purposes, not to exceed five mills on the dollar in any one year, for the purpose of creating and maintaining a special fund to be used by its borough in making permanent street improvements and to pay contract prices for paving and other permanent street improvements'
+            citation: '8 Pa.C.S. § 1304(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Appointed officers and employees of the borough shall receive compensation for their services as the council shall prescribe.'
+            citation: '8 Pa.C.S. § 1101'
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Council shall invest borough funds consistent with sound business practice.'
+            citation: '8 Pa.C.S. § 1316(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1074,7 +1176,8 @@ government_types:
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
             quote: 'The board of auditors shall determine the compensations for the current year authorized in section 606 for supervisors employed by the township.'
             citation: '53 P.S. § 65901(a), pay for supervisors employed by the township under § 65606(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

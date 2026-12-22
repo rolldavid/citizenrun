@@ -797,7 +797,13 @@ statewide:
         source_url: 'https://www.azleg.gov/const/11/2.htm'
         quote: 'The general conduct and supervision of the public school system shall be vested in a state board of education, a state superintendent of public instruction, county school superintendents, and such governing boards for the state institutions as may be provided by law.'
         citation: 'Ariz. Const. art. 11, § 2'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 8500000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Superintendent of Public Instruction $85,000 $85,000 $85,000 $85,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426'
     pay_range: null
     benefits: null
     eligibility: []
