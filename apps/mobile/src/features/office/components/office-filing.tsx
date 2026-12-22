@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
 import { DeadlineBlock } from '@/ui/components/deadline-block';
+import { FactRow } from '@/ui/components/fact-row';
 import { GroupCard } from '@/ui/components/group-card';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
@@ -14,24 +15,34 @@ import { FactGrid, SOURCES, UNDER } from './office-facts';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { presentFiling } from './present-office';
+import { presentFiling, presentRun } from './present-office';
 
 const PARTY_SEAT: ViewStyle = { gap: space.x2 };
 const ABOVE_DEADLINE: ViewStyle = { paddingBottom: space.x3 };
 const STEPS: ViewStyle = { marginTop: space.x4 };
+const NEXT_STEP: ViewStyle = { gap: space.x1 };
+const AFTER: ViewStyle = { marginTop: space.x6 };
+// The caption of a report whose sources differ, under its row.
+const MARK: ViewStyle = { paddingBottom: space.x2 };
 
 /**
- * Block 12: the deadline with its date, its confidence, its source and the caution, said once;
- * then what filing asks as tiles, and the way to the steps. A party seat filled at a caucus or a meeting
- * has the sentence that says so in the deadline's place.
+ * Block 12, "How to run": the deadline with its date, its confidence, its source and the caution,
+ * said once; then what filing asks as tiles; then the next step onto the ballot and the way to
+ * every step, where the steps are sent; then the reports a candidate files after filing, each with
+ * the day it is due and its source (D-945). A party seat filled at a caucus or a meeting has the
+ * sentence that says so in the deadline's place.
  */
 export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
   const filing = presentFiling(data.office, t, ctx, page, data.depth);
-  const { partySeat, primaryBallotLine, deadline, steps } = filing;
+  const run = presentRun(data.run, data.office, t, ctx, page);
+  const { partySeat, primaryBallotLine, deadline } = filing;
+  const { nextStep, afterFiling } = run;
+  // With every step sent, the button counts them; else it stays the way to the filing tracks.
+  const steps = run.allSteps ?? filing.steps;
   return (
     <View>
-      <SectionHeader label={t('office:section.filing')} />
+      <SectionHeader label={t('office:section.howToRun')} />
       {partySeat === null ? null : (
         <GroupCard>
           <View style={PARTY_SEAT}>
@@ -68,6 +79,23 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           ))}
         </View>
       )}
+      {nextStep === null ? null : (
+        <View style={STEPS}>
+          <GroupCard>
+            <View style={NEXT_STEP} testID={OFFICE_TEST_IDS.runNextStep}>
+              <Text role="eyebrow" tone="secondary">
+                {nextStep.head}
+              </Text>
+              <Text role="label">{nextStep.step.title}</Text>
+              {nextStep.step.due === null ? null : (
+                <Text role="caption" tone="secondary">
+                  {nextStep.step.due}
+                </Text>
+              )}
+            </View>
+          </GroupCard>
+        </View>
+      )}
       {steps === null ? null : (
         <View style={STEPS}>
           <Button
@@ -78,6 +106,29 @@ export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
             onPress={steps.onPress}
             testID={steps.testID}
           />
+        </View>
+      )}
+      {afterFiling === null ? null : (
+        <View style={AFTER} testID={OFFICE_TEST_IDS.afterFiling}>
+          <SectionHeader label={afterFiling.head} level={3} />
+          {afterFiling.none === null ? (
+            <GroupCard>
+              {afterFiling.rows.map(({ key, mark, proof: _proof, ...row }) => (
+                <View key={key}>
+                  <FactRow {...row} />
+                  {mark == null ? null : (
+                    <View style={MARK}>
+                      <Text role="caption" tone="secondary">
+                        {mark.text}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              ))}
+            </GroupCard>
+          ) : (
+            <Text role="body">{afterFiling.none}</Text>
+          )}
         </View>
       )}
     </View>
