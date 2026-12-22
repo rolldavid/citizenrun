@@ -2205,7 +2205,7 @@ export function placeDirectoryRows(input: {
                 ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
                 : vaSchool
                   ? vaSchoolUnit(row, input.units)
-                : directoryUnit(row, input.units);
+                  : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
         bump('directory_out_of_scope');

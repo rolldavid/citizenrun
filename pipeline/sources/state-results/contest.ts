@@ -25,23 +25,36 @@ import type { LocalContestRule } from '../../stages/contests/rules.ts';
 import { resolveOffice as resolveAk } from './contest-maps/ak.ts';
 import { resolveOffice as resolveAl } from './contest-maps/al.ts';
 import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
+import { resolveOffice as resolveAz } from './contest-maps/az.ts';
 import { resolveOffice as resolveCa } from './contest-maps/ca.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
+import { resolveOffice as resolveDc } from './contest-maps/dc.ts';
 import { resolveOffice as resolveDe } from './contest-maps/de.ts';
 import { resolveOffice as resolveHi } from './contest-maps/hi.ts';
 import { resolveOffice as resolveIa } from './contest-maps/ia.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
 import { resolveOffice as resolveLa } from './contest-maps/la.ts';
+import { resolveOffice as resolveMe } from './contest-maps/me.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
+import { resolveOffice as resolveMn } from './contest-maps/mn.ts';
+import { resolveOffice as resolveMo } from './contest-maps/mo.ts';
+import { resolveOffice as resolveMt } from './contest-maps/mt.ts';
 import { resolveNcBoardPrimary } from './contest-maps/nc.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
+import { resolveOffice as resolveNe } from './contest-maps/ne.ts';
+import { resolveOffice as resolveNh } from './contest-maps/nh.ts';
 import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
+import { resolveOffice as resolveNv } from './contest-maps/nv.ts';
+import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
+import { resolveOffice as resolveOh } from './contest-maps/oh.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
+import { resolveOffice as resolveTn } from './contest-maps/tn.ts';
 import { resolveOffice as resolveTx } from './contest-maps/tx.ts';
 import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
+import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
@@ -90,8 +103,10 @@ const CONTEST_MAPS: Readonly<
   AK: resolveAk,
   AL: resolveAl,
   AR: resolveAr,
+  AZ: resolveAz,
   CA: resolveCa,
   CO: resolveCo,
+  DC: resolveDc,
   DE: resolveDe,
   HI: resolveHi,
   IA: resolveIa,
@@ -99,15 +114,26 @@ const CONTEST_MAPS: Readonly<
   KS: resolveKs,
   LA: resolveLa,
   MD: resolveMd,
+  ME: resolveMe,
+  MN: resolveMn,
+  MO: resolveMo,
+  MT: resolveMt,
   NC: resolveNc,
   ND: resolveNd,
+  NE: resolveNe,
+  NH: resolveNh,
   NM: resolveNm,
+  NV: resolveNv,
+  NY: resolveNy,
+  OH: resolveOh,
   RI: resolveRi,
   SC: resolveSc,
+  TN: resolveTn,
   TX: resolveTx,
   VA: resolveVa,
   VT: resolveVt,
   WA: resolveWa,
+  WI: resolveWi,
   WY: resolveWy,
 };
 
