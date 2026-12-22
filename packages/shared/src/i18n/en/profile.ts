@@ -87,6 +87,18 @@ export const profile = {
   },
   section: {
     facts: 'Facts',
+    positions: 'On your issues',
+  },
+  positions: {
+    none: 'No summary yet: there are no votes, bills or statements on your issues to summarize.',
+  },
+  support: {
+    site: 'Campaign site',
+    donate: "Donate on the campaign's site",
+    volunteer: 'Volunteer with the campaign',
+    source: "Links from the campaign's own site, checked {{date}}.",
+    sourceRecords: 'Links from public records, checked {{date}}.',
+    sourceBoth: "Links from the campaign's own site and from public records, checked {{date}}.",
   },
   facts: {
     party: 'Party',
