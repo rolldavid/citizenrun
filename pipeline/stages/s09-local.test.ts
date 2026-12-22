@@ -1892,6 +1892,15 @@ describe('s09-local roster sources (B4)', () => {
               failed: [],
               unreadLines: [],
             },
+            {
+              kind: 'ok',
+              directory: 'co-denver-council',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
           ]);
         },
       },

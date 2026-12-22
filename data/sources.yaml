@@ -41153,3 +41153,181 @@
   notes: 'Single-page official directory of all 21 New Jersey counties; reads only sitting constitutionally elected County Clerks and their official office websites while excluding Acting/Interim/Vacant clerks, appointed election offices and all address, phone, fax and office-hours lines.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-ag-county-sheriffs
+  kind: crawl_host
+  name: 'Ohio Attorney General Printable Law Enforcement Directory (Sheriffs)'
+  publisher: 'Ohio Attorney General'
+  url: https://www.ohioattorneygeneral.gov/Law-Enforcement/Law-Enforcement-Directory/Printable-Law-Enforcement-Directory/Printable-Law-Enforcement-Directory-Sheriffs
+  terms_url: https://www.ohioattorneygeneral.gov/Files/Services/OAGPrivacyNotice
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of all 88 elected Ohio county sheriffs (ORC § 311.01) published by the Ohio Attorney General. The Privacy Notice addresses visitor privacy and Ohio Public Records Act (ORC 149.43) disclosures with no restriction on reading or reusing published officer listings.'
+  licence_spdx: null
+  attribution: 'Ohio Attorney General'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohioattorneygeneral.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ohioattorneygeneral.gov/Law-Enforcement/Law-Enforcement-Directory/Printable-Law-Enforcement-Directory/Printable-Law-Enforcement-Directory-Sheriffs',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.ohioattorneygeneral.gov answered 404 (every path allowed). Reads only the county heading and sheriff name line in each .lePrint block across all 88 counties; street addresses, PO boxes, phones, faxes and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-doj-county-sheriffs
+  kind: crawl_host
+  name: 'Wisconsin Law Enforcement Directory (County Sheriffs)'
+  publisher: 'Wisconsin Department of Justice, Training and Standards Bureau (WILENET)'
+  url: https://wilenet.widoj.gov/training-standards/wi-law-enforcement-directory
+  terms_url: https://wilenet.widoj.gov/sites/default/files/public_files-2023-06/privacy-policy.pdf
+  terms_read_on: 2026-12-22
+  basis: 'Official quarterly Law Enforcement Directory CSV published by the Wisconsin Department of Justice on WILENET covering elected county sheriffs (Wis. Const. art. VI, § 4). The WILENET Privacy Policy addresses site privacy and Wisconsin Public Records Law disclosures with no restriction on reading, downloading, or reusing the published directory CSV.'
+  licence_spdx: null
+  attribution: 'Wisconsin Department of Justice, Training and Standards Bureau'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WI
+  hosts: [wilenet.widoj.gov]
+  robots_decisions:
+    - {
+        url: 'https://wilenet.widoj.gov/training-standards/wi-law-enforcement-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://wilenet.widoj.gov/sites/default/files/public_files-2026-10/wi_law_enforcement_directory_-_20261007.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields:
+    [
+      Organization,
+      PrimaryContactLastName,
+      PrimaryContactFirstName,
+      PrimaryContactMiddleName,
+      ContactType,
+      PrimaryCounty,
+    ]
+  notes: 'Verified 2026-12-22: robots.txt on wilenet.widoj.gov answered 200 and allows both /training-standards/wi-law-enforcement-directory and /sites/default/files/. Discovers the latest quarterly CSV dynamically, filters strictly to County Sheriff Office rows with ContactType Sheriff (excluding Chief Deputies, Administrators, and Academies), and drops all addresses, ZIP codes, phones and faxes at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-county-attorneys
+  kind: crawl_host
+  name: 'Texas Judicial Directory: District & County Attorneys'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/judicial-data/judicial-directory/
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-22
+  basis: 'Official judicial directory PDF published by the Texas Office of Court Administration listing sitting elected County Attorneys (Tex. Const. art. V, § 21) and statutory Criminal District Attorneys (Tex. Gov. Code § 44.001). Texas Judicial Branch site policies state no limit on automated reading or reuse of public directory pages.'
+  licence_spdx: null
+  attribution: 'Texas Office of Court Administration'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.txcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.txcourts.gov/judicial-data/judicial-directory/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.txcourts.gov/media/1462762/district-county-attorneys.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [Attorney, 'Title, County']
+  notes: 'Verified 2026-12-22: robots.txt on www.txcourts.gov answered 200 and allows /judicial-data/judicial-directory/ and /media/1462762/district-county-attorneys.pdf. Discovers the current District & County Attorneys PDF dynamically, parses only Attorney and Title/County columns (Phone column is excluded by x-bounds and never read), and maps single-county County Attorneys and statutory Criminal District Attorneys to canonical Texas county offices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-houston-council
+  kind: crawl_host
+  name: 'City of Houston City Council Directory'
+  publisher: 'City of Houston'
+  url: https://www.houstontx.gov/council
+  terms_url: https://www.houstontx.gov/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Houston City Council roster listing all 16 elected Council Members (Districts A-K and At-Large Positions 1-5) and term dates. The Privacy Policy addresses visitor privacy and Texas Public Information Act disclosures with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Houston'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.houstontx.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.houstontx.gov/council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.houstontx.gov answered 200 and allows /council. Reads only seat headings, council member names, leadership roles, and term dates; phone numbers and email addresses are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-jacksonville-council
+  kind: crawl_host
+  name: 'City of Jacksonville City Council Members Directory'
+  publisher: 'City of Jacksonville'
+  url: https://www.jacksonville.gov/city-council/city-council-members
+  terms_url: https://www.jacksonville.gov/disclaimer-and-privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Jacksonville City Council roster listing all 19 elected Council Members (Districts 1-14 and 5 At-Large Groups). Records are public records under Chapter 119, Florida Statutes, and the disclaimer contains standard liability disclaimers with no restriction on automated reading or reuse of officer facts.'
+  licence_spdx: null
+  attribution: 'City of Jacksonville'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.jacksonville.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksonville.gov/city-council/city-council-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.jacksonville.gov answered 200 (disallows only /specialpages/ and /admin/). Reads only member names, districts/at-large groups, and President/Vice President roles; phone numbers, email addresses and staff assistant names are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-denver-council
+  kind: crawl_host
+  name: 'City and County of Denver City Council Members Directory'
+  publisher: 'City and County of Denver'
+  url: https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-City-Council/Council-Members-Websites-Info
+  terms_url: https://www.denvergov.org/Terms-of-Use
+  terms_read_on: 2026-12-22
+  basis: 'Official City and County of Denver City Council roster listing all 13 elected Council Members (Districts 1-11 and 2 At-Large seats). The Terms of Use contain standard no-warranty and external-link disclaimers with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City and County of Denver'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CO
+  hosts: [www.denvergov.org]
+  robots_decisions:
+    - {
+        url: 'https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Denver-City-Council/Council-Members-Websites-Info',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.denvergov.org answered 200 and allows the Denver City Council directory path. Reads only card name, seat, and member link slug; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
