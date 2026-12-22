@@ -214,6 +214,8 @@ describe('RecordIssueScreenView', () => {
       'recordIssueRecentlyReviewed',
       'recordIssueTwoBodies',
       'recordIssueLocal',
+      'recordLegistarVotes',
+      'recordMinutesVotes',
     ]);
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -1932,5 +1934,60 @@ describe('RecordIssueScreenView', () => {
     draw({ status: 'offline', onRetry });
     fireEvent.click(screen.getByTestId('record.issue-retry'));
     expect(onRetry).toHaveBeenCalledTimes(2);
+  });
+
+  it('minutes marker and quote', () => {
+    setViewport(...COMPACT);
+    vi.useFakeTimers();
+    const vm = readyOf(fixtures.recordMinutesVotes);
+    const [first] = vm.data.votes.items;
+    if (first === undefined || first.sourceQuote === null) {
+      throw new Error('the fixture holds a vote read from the minutes');
+    }
+    draw(vm);
+    // Each row says where it was read, as its own line under its own id.
+    const marker = screen.getByTestId('record.vote-source-0');
+    expect(marker.textContent).toBe('From the published minutes of Wednesday, March 4, 2026.');
+    expect(screen.getByTestId('record.vote-0').contains(marker)).toBe(true);
+    expect(screen.getByTestId('record.vote-source-1').textContent).toBe(
+      'From the published minutes of Wednesday, February 18, 2026.',
+    );
+    // The minutes' own words are one tap behind the row, above the link to the minutes.
+    expect(document.body.textContent).not.toContain(first.sourceQuote);
+    fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    const detail = screen.getByTestId('record.vote-detail');
+    const minutes = within(detail).getByTestId('record.vote-detail-minutes');
+    expect(minutes.textContent).toBe(`In the minutes"${first.sourceQuote}"`);
+    const source = within(detail).getByTestId('record.vote-detail-source');
+    expect(source.getAttribute('href')).toBe(
+      first.links.find((link) => link.kind === 'roll_call')?.url,
+    );
+    expect(minutes.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('a Legistar row names the record it was read from, and quotes no minutes', () => {
+    setViewport(...COMPACT);
+    vi.useFakeTimers();
+    const vm = readyOf(fixtures.recordLegistarVotes);
+    draw(vm);
+    vm.data.votes.items.forEach((_row, index) => {
+      expect(screen.getByTestId(`record.vote-source-${String(index)}`).textContent).toBe(
+        'From the Fixture City Council voting record.',
+      );
+    });
+    fireEvent.click(screen.getByTestId('record.vote-0-receipt'));
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    expect(screen.getByTestId('record.vote-detail')).toBeTruthy();
+    expect(screen.queryByTestId('record.vote-detail-minutes')).toBeNull();
+    // A row from a vote source carries no such line.
+    draw(fixtures.recordIssueDirected);
+    expect(screen.queryByTestId('record.vote-source-0')).toBeNull();
+    vi.useRealTimers();
   });
 });
