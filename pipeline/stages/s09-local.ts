@@ -1218,6 +1218,66 @@ import {
   FL_MIAMI_OFFICIALS,
   readMiamiOfficials,
 } from '../sources/state-local-rosters/fl-miami-officials.ts';
+import {
+  NC_SWCD_SUPERVISORS,
+  readNcSwcdSupervisors,
+} from '../sources/state-local-rosters/nc-swcd.ts';
+import {
+  MT_CONSERVATION_SUPERVISORS,
+  readMtConservationSupervisors,
+} from '../sources/state-local-rosters/mt-conservation.ts';
+import {
+  WV_CONSERVATION_SUPERVISORS,
+  readWvConservationSupervisors,
+} from '../sources/state-local-rosters/wv-conservation.ts';
+import {
+  WA_CONSERVATION_DISTRICTS,
+  readWaConservationDistricts,
+} from '../sources/state-local-rosters/wa-conservation.ts';
+import {
+  WY_CONSERVATION_WEBSITES,
+  readWyConservationWebsites,
+} from '../sources/state-local-rosters/wy-conservation-websites.ts';
+import {
+  WI_MADISON_COUNCIL,
+  readMadisonCouncil,
+} from '../sources/state-local-rosters/wi-madison-council.ts';
+import {
+  PA_PHILADELPHIA_COUNCIL,
+  readPhiladelphiaCouncil,
+} from '../sources/state-local-rosters/pa-philadelphia-council.ts';
+import {
+  WI_MILWAUKEE_COUNCIL,
+  readMilwaukeeCouncil,
+} from '../sources/state-local-rosters/wi-milwaukee-council.ts';
+import {
+  MA_BOSTON_COUNCIL,
+  readBostonCouncil,
+} from '../sources/state-local-rosters/ma-boston-council.ts';
+import {
+  OR_PORTLAND_COUNCIL,
+  readPortlandCouncil,
+} from '../sources/state-local-rosters/or-portland-council.ts';
+import {
+  NC_CHARLOTTE_COUNCIL,
+  readCharlotteCouncil,
+} from '../sources/state-local-rosters/nc-charlotte-council.ts';
+import {
+  OH_COLUMBUS_COUNCIL,
+  readColumbusCouncil,
+} from '../sources/state-local-rosters/oh-columbus-council.ts';
+import {
+  WA_SEATTLE_COUNCIL,
+  readSeattleCouncil,
+} from '../sources/state-local-rosters/wa-seattle-council.ts';
+import {
+  HI_HONOLULU_COUNCIL,
+  readHonoluluCouncil,
+} from '../sources/state-local-rosters/hi-honolulu-council.ts';
+import {
+  DE_SUSSEX_COUNCIL,
+  readSussexCouncil,
+} from '../sources/state-local-rosters/de-sussex-council.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -5709,7 +5769,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)],
     [DE_SCHOOL_BOARDS.key, readDeSchoolBoards],
     [DE_SCHOOL_WEBSITES.key, readDeSchoolWebsites],
+    [DE_SUSSEX_COUNCIL.key, readSussexCouncil],
   ],
+  HI: [[HI_HONOLULU_COUNCIL.key, readHonoluluCouncil]],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
     [GA_CLERKS.key, readGaClerks],
@@ -5752,6 +5814,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [LA_EBR_SCHOOL_BOARDS.key, readLaEbrSchoolBoards],
     [LA_EBR_COUNCILS.key, readLaEbrCouncils],
   ],
+  MA: [[MA_BOSTON_COUNCIL.key, readBostonCouncil]],
   MD: [
     [MD_MANUAL.key, (ctx) => readMarylandManual(ctx)],
     [MD_CARROLL_PARTY.key, readCarrollParty],
@@ -5774,6 +5837,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MT: [
     [MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)],
     [MT_SUPREME_COURT.key, readMtSupremeCourt],
+    [MT_CONSERVATION_SUPERVISORS.key, readMtConservationSupervisors],
   ],
   KS: [
     ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
@@ -5790,6 +5854,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)],
     [NC_COUNTY_WEBSITES.key, (ctx) => readNorthCarolinaCountyWebsites(ctx)],
     [NC_BOE_WEBSITES.key, (ctx) => readNcBoeWebsites(ctx)],
+    [NC_SWCD_SUPERVISORS.key, readNcSwcdSupervisors],
+    [NC_CHARLOTTE_COUNCIL.key, readCharlotteCouncil],
   ],
   NE: [[NE_DOR_ASSESSORS.key, readNeDorAssessors]],
   NM: [
@@ -5840,6 +5906,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OH_AG_SHERIFFS.key, readOhAgSheriffs],
     [OH_CLEVELAND_COUNCIL.key, readClevelandCouncil],
     [OH_CINCINNATI_COUNCIL.key, (ctx) => readCincinnatiCouncil(ctx)],
+    [OH_COLUMBUS_COUNCIL.key, readColumbusCouncil],
     ...ohioCommitteeSources.map((s): DirectoryReader => [
       s.key,
       (ctx) => readOhioCommittee(ctx, s),
@@ -5856,6 +5923,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OR_MULTNOMAH_COMMISSION.key, readMultnomahCommission],
     [OR_JUDGES.key, readOrJudges],
     [OR_ODA_SWCD.key, (ctx) => readOrOdaSwcd(ctx)],
+    [OR_PORTLAND_COUNCIL.key, readPortlandCouncil],
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],
@@ -5882,6 +5950,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ],
     [PA_COUNTY_WEBSITES.key, (ctx) => readPennsylvaniaCountyWebsites(ctx)],
     [PA_PITTSBURGH_COUNCIL.key, readPittsburghCouncil],
+    [PA_PHILADELPHIA_COUNCIL.key, readPhiladelphiaCouncil],
   ],
   IL: [
     ...illinoisTownships.map((s): DirectoryReader => [
@@ -5967,6 +6036,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_DOR_COUNTY_WEBSITES.key, readWaDorCountyWebsites],
     [WA_PDC_OFFICIALS.key, (ctx) => readWaPdcOfficials(ctx)],
+    [WA_CONSERVATION_DISTRICTS.key, readWaConservationDistricts],
+    [WA_SEATTLE_COUNCIL.key, readSeattleCouncil],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
     [CLALLAM_PCOS.key, readClallam],
     [CLARK_PCOS.key, readClark],
@@ -5982,6 +6053,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WV_APPELLATE_JUDGES.key, readWvAppellateJudges],
     [WV_SOS_CLERKS.key, readWvCountyClerks],
     [WV_BERKELEY_COMMISSION.key, readBerkeleyCommission],
+    [WV_CONSERVATION_SUPERVISORS.key, readWvConservationSupervisors],
   ],
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
@@ -5989,11 +6061,14 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WI_COUNTY_OFFICERS.key, readWisconsinCountyOfficers],
     [WI_DOJ_SHERIFFS.key, readWiDojSheriffs],
     [WI_JUDGES.key, readWiJudges],
+    [WI_MADISON_COUNCIL.key, readMadisonCouncil],
+    [WI_MILWAUKEE_COUNCIL.key, readMilwaukeeCouncil],
     ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
   ],
   WY: [
     [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],
     [WY_JUDGES.key, readWyJudges],
+    [WY_CONSERVATION_WEBSITES.key, readWyConservationWebsites],
   ],
 };
 

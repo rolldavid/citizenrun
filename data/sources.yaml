@@ -44683,3 +44683,471 @@
   notes: 'Verified 2026-12-22: robots.txt allows /pcos/ for User-agent *. Reads elected and appointed PCO cards mapped to verified Walla Walla County 2026 precinct keys and skips vacant entries.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-swcd-supervisors
+  kind: crawl_host
+  name: 'North Carolina Soil and Water Conservation District Directory'
+  publisher: 'North Carolina Department of Agriculture and Consumer Services'
+  url: https://www.ncagr.gov/divisions/soil-water/district-directory/open
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-22
+  basis: 'Official statewide Soil and Water Conservation District Directory PDF published by NCDA&CS. State of North Carolina terms explicitly grant permission to copy and distribute non-image documents and information for non-commercial use without alteration and with source attribution.'
+  licence_spdx: null
+  attribution: 'North Carolina Department of Agriculture and Consumer Services'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NC
+  hosts: [www.ncagr.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ncagr.gov/divisions/soil-water/district-directory/open',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.ncagr.gov answered 200 and allows the Soil and Water district directory PDF. Reads only Elected supervisors, official district websites, and board meeting schedules; Appointed supervisors, district/NRCS staff, and all contact fields are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-conservation-supervisors
+  kind: crawl_host
+  name: 'Montana State Conservation District Directory'
+  publisher: 'Montana Association of Conservation Districts'
+  url: https://macdnet.org/wp-content/uploads/2026/10/MACD_CDDirectory_PUBLICVERSION-2.pdf
+  terms_url: https://macdnet.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Public 2026 Montana State Conservation District Directory co-published with Montana DNRC and USDA NRCS covering all 58 Montana conservation districts. The site privacy policy covers comment spam filtering only and states no restriction on reading or reusing the public directory.'
+  licence_spdx: null
+  attribution: 'Montana Association of Conservation Districts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MT
+  hosts: [macdnet.org]
+  robots_decisions:
+    - {
+        url: 'https://macdnet.org/wp-content/uploads/2026/10/MACD_CDDirectory_PUBLICVERSION-2.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on macdnet.org answered 200 (disallows only /wp-admin/). Extracts only elected supervisors (excluding appointed Urban Supervisors, Associate Supervisors, and staff), official district websites, and sanitized meeting schedules; phone numbers, emails, and addresses are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-conservation-supervisors
+  kind: crawl_host
+  name: 'West Virginia Conservation Agency District Supervisors Directory'
+  publisher: 'West Virginia Conservation Agency'
+  url: https://www.wvca.us/
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-22
+  basis: 'Official public district pages published by the West Virginia Conservation Agency covering all 14 conservation districts (all 55 West Virginia counties). No terms page is published on www.wvca.us, and the State of West Virginia legal notices place no restriction on reading or reusing public officer listings.'
+  licence_spdx: null
+  attribution: 'West Virginia Conservation Agency'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WV
+  hosts: [www.wvca.us]
+  robots_decisions:
+    - {
+        url: 'https://www.wvca.us/district/ccd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/epcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/ecd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/gvcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/gcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/lkcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/mcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/npcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/pvcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/scd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/tvcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/uocd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/wfcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.wvca.us/district/wcd.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.wvca.us answered 200 and allows all /district/*.cfm paths. Reads only the District Supervisors section (board role and sitting supervisor name); Administrative Specialist staff, phone numbers, emails, and addresses are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-conservation-districts
+  kind: crawl_host
+  name: 'Washington State Conservation Commission District Directory'
+  publisher: 'Washington State Conservation Commission'
+  url: https://www.scc.wa.gov/conservation-district-map
+  terms_url: https://www.scc.wa.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Washington State Conservation Commission directory covering all 45 Washington Conservation Districts. The SCC privacy policy explicitly states that public site content may be copied, downloaded, or distributed for non-commercial use.'
+  licence_spdx: null
+  attribution: 'Washington State Conservation Commission'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [www.scc.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.scc.wa.gov/conservation-district-map',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.scc.wa.gov answered 200 with no disallow rules. Reads all 45 Washington conservation districts, SCC profile URLs, and sanitized recurring board meeting schedules; embedded street addresses and contact details are stripped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-conservation-websites
+  kind: crawl_host
+  name: 'Wyoming Association of Conservation Districts Directory'
+  publisher: 'Wyoming Association of Conservation Districts'
+  url: https://conservewy.com/conservation-district/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Single-page directory of Wyoming conservation districts and their official websites published by WACD. No terms of use or privacy policy page found on 2026-12-22 (/privacy-policy/ answered 404). Reads only district name and non-social official website link.'
+  licence_spdx: null
+  attribution: 'Wyoming Association of Conservation Districts'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WY
+  hosts: [conservewy.com]
+  robots_decisions:
+    - {
+        url: 'https://conservewy.com/conservation-district/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on conservewy.com answered 200 (disallows only /wp-admin/). Extracts only official non-social district websites; district manager names, emails, and social-media links are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-madison-council
+  kind: crawl_host
+  name: 'City of Madison Common Council Members Directory'
+  publisher: 'City of Madison'
+  url: https://www.cityofmadison.com/council/council-members
+  terms_url: https://www.cityofmadison.com/policy/conditions
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Madison Common Council directory listing all 20 sitting elected Alderpersons (Districts 1-20). The City Conditions and Use policy explicitly states that website data is public information and generally available to copy or distribute.'
+  licence_spdx: null
+  attribution: 'City of Madison'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WI
+  hosts: [www.cityofmadison.com]
+  robots_decisions:
+    - {
+        url: 'https://www.cityofmadison.com/council/council-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.cityofmadison.com answered 200 and allows /council/council-members. Reads only Alderperson name, district number, and Council President / Vice President role; zero contact data retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-philadelphia-council
+  kind: crawl_host
+  name: 'Philadelphia City Council Members Directory'
+  publisher: 'Philadelphia City Council'
+  url: https://phlcouncil.com/council-members/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Philadelphia City Council directory listing all 17 sitting elected Council Members (Districts 1-10 and 7 At-Large seats). No terms of use or privacy policy page found on 2026-12-22 (/privacy-policy/ answered 404).'
+  licence_spdx: null
+  attribution: 'Philadelphia City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [phlcouncil.com]
+  robots_decisions:
+    - {
+        url: 'https://phlcouncil.com/council-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on phlcouncil.com answered 200 with empty Disallow and Crawl-delay: 10. Reads only card front faces (member name, district or at-large seat, and leadership role); office room, phone, and fax fields on card backs are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-milwaukee-council
+  kind: crawl_host
+  name: 'City of Milwaukee Common Council Directory'
+  publisher: 'City of Milwaukee'
+  url: https://city.milwaukee.gov/CommonCouncil
+  terms_url: https://city.milwaukee.gov/Information-and-Services/webpolicies
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Milwaukee Common Council directory listing all 15 sitting elected Alderpersons (Districts 1-15). City web policies note that site information is published to enhance public knowledge and state Wisconsin public records applicability with no reading or reuse restriction.'
+  licence_spdx: null
+  attribution: 'City of Milwaukee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WI
+  hosts: [city.milwaukee.gov]
+  robots_decisions:
+    - {
+        url: 'https://city.milwaukee.gov/CommonCouncil',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on city.milwaukee.gov answered 200 with Allow: /. Reads only district number, Alderperson name, and Council President role; zero contact data retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-boston-council
+  kind: crawl_host
+  name: 'City of Boston City Council Directory'
+  publisher: 'City of Boston'
+  url: https://www.boston.gov/departments/city-council
+  terms_url: https://www.boston.gov/government/cabinets/innovation-and-technology/terms-use-and-privacy-policy-city-boston-digital
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Boston page listing all 13 sitting elected City Councilors (Districts 1-9 and 4 At-Large seats). City Terms of Use and Privacy Policy reference Massachusetts Public Records Law and prohibit only unlawful or malicious conduct, with no restriction on reading or reusing published council rosters.'
+  licence_spdx: null
+  attribution: 'City of Boston'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MA
+  hosts: [www.boston.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.boston.gov/departments/city-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.boston.gov answered 200 and allows /departments/city-council. Reads only councilor name, district or at-large seat, and City Council President role; zero contact data retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-portland-council
+  kind: crawl_host
+  name: 'City of Portland City Council Directory'
+  publisher: 'City of Portland'
+  url: https://www.portland.gov/council/council-contact-list
+  terms_url: https://www.portland.gov/help/about/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Portland page listing all 12 sitting elected City Councilors (3 per district across Districts 1-4). City Privacy Policy governs visitor analytics only and states no restriction on reading or reusing published council rosters.'
+  licence_spdx: null
+  attribution: 'City of Portland'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [www.portland.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.portland.gov/council/council-contact-list',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.portland.gov answered 200 and allows /council/council-contact-list. Reads only district heading and Councilor name prefix; all email addresses and office staff lines are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-charlotte-council
+  kind: crawl_host
+  name: 'City of Charlotte City Council Directory'
+  publisher: 'City of Charlotte'
+  url: https://www.charlottenc.gov/City-Government/Leadership/City-Council
+  terms_url: https://www.charlottenc.gov/City-Government/Privacy-and-Legal-Notices
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Charlotte page listing the sitting elected Mayor and all 11 sitting City Council Members (4 At-Large and Districts 1-7). City Privacy and Legal Notices state standard privacy and as-is warranty disclaimers with no restriction on reading or reusing published council rosters.'
+  licence_spdx: null
+  attribution: 'City of Charlotte'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NC
+  hosts: [www.charlottenc.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.charlottenc.gov/City-Government/Leadership/City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.charlottenc.gov answered 200 and allows /City-Government/Leadership/City-Council. Reads only elected Mayor and Council Member articles; appointed officers and contact info are excluded.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-columbus-council
+  kind: crawl_host
+  name: 'City of Columbus City Council Directory'
+  publisher: 'City of Columbus'
+  url: https://www.columbus.gov/Government/City-Council
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Columbus page listing all 9 sitting elected City Councilmembers (Districts 1-9). The footer privacy and disclaimer page (/Privacy-Policy) answered 404 on 2026-12-22, and no reading or reuse restriction was found.'
+  licence_spdx: null
+  attribution: 'City of Columbus'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.columbus.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.columbus.gov/Government/City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.columbus.gov answered 200 and allows /Government/City-Council. Reads only the 9 elected Councilmember cards (name, district, and Council President / President Pro Tem role); Chief of Staff and contact fields are excluded.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-seattle-council
+  kind: crawl_host
+  name: 'City of Seattle City Councilmembers Directory'
+  publisher: 'City of Seattle'
+  url: https://www.seattle.gov/council/members
+  terms_url: https://www.seattle.gov/tech/data-privacy/privacy-statement
+  terms_read_on: 2026-12-22
+  basis: 'Official City of Seattle page listing all 9 sitting elected City Councilmembers (Districts 1-7 and citywide Positions 8-9). City Privacy Statement governs data privacy and public records with no restriction on reading or reusing published councilmember rosters.'
+  licence_spdx: null
+  attribution: 'City of Seattle'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [www.seattle.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.seattle.gov/council/members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.seattle.gov answered 200 with Allow: /. Reads only the seat-summary list (Districts 1-7 and Positions 8-9); phone numbers and email addresses in contact cards are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: hi-honolulu-council
+  kind: crawl_host
+  name: 'Honolulu City Council Members Directory'
+  publisher: 'Honolulu City Council'
+  url: https://www.honolulucitycouncil.org/
+  terms_url: https://www.honolulucitycouncil.org/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Honolulu City Council directory listing all 9 sitting elected Councilmembers (Districts I-IX). The Privacy Policy covers site analytics and cookies only and states no restriction on reading or reusing published council rosters.'
+  licence_spdx: null
+  attribution: 'Honolulu City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: HI
+  hosts: [www.honolulucitycouncil.org]
+  robots_decisions:
+    - {
+        url: 'https://www.honolulucitycouncil.org/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.honolulucitycouncil.org answered 200 and allows / for standard crawlers. Reads only district numerals, member names, and Chair / Vice Chair / Floor Leader roles; zero contact data retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-sussex-council
+  kind: crawl_host
+  name: 'Sussex County Council Members Directory'
+  publisher: 'Sussex County, Delaware'
+  url: https://sussexcountyde.gov/county-council
+  terms_url: https://sussexcountyde.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official Sussex County, Delaware page listing all 5 sitting elected County Council Members (Districts 1-5). County Privacy Policy covers visitor traffic statistics only and states no restriction on reading or reusing published council rosters.'
+  licence_spdx: null
+  attribution: 'Sussex County, Delaware'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: DE
+  hosts: [sussexcountyde.gov]
+  robots_decisions:
+    - {
+        url: 'https://sussexcountyde.gov/county-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on sussexcountyde.gov answered 200 and allows /county-council with Crawl-delay: 10. Reads only member heading name, district number, and Council President / Vice President role; Clerk of the Council, phone numbers, fax numbers, and office addresses are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
