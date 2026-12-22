@@ -1,19 +1,29 @@
 import { DeleteObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { CANVAS } from '@citizenrun/cards';
+import { CANVAS, runAgainstAltText } from '@citizenrun/cards';
+import type { RunAgainstData } from '@citizenrun/cards';
 import { buildShareModel, PREVIEW_TEMPLATE_VERSION } from '@citizenrun/cards/server';
-import { offices } from '@citizenrun/db';
+import type { PreviewInput } from '@citizenrun/cards/server';
+import { candidacies, offices, posts, users } from '@citizenrun/db';
 import {
+  getTestObject,
+  insertCandidacy,
+  insertElection,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
+  insertOfficeShare,
   insertPerson,
+  insertPost,
+  insertPostMedia,
+  insertRepost,
   insertTileVersion,
+  insertUser,
   listTestKeys,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { BRAND, createI18n, newId } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -21,8 +31,9 @@ import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
 import { TILE_VERSION_CACHE_MS } from '../services/tiles/tile-version.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
-import { buildOgInput, loadOgSource } from './og.ts';
-import type { OgParams } from './og.ts';
+import { defaultPreviewDataHash, ogDataHash } from './og-hash.ts';
+import { buildOgInput, cutCaption, loadOgSource, personPreviewStatus, renderOg } from './og.ts';
+import type { OgParams, OgSource } from './og.ts';
 
 // TEST-share-image and the office share of TEST-og (E-WEB-14, L-og-input).
 
@@ -135,6 +146,14 @@ async function officeWithHolder(photo: PhotoSpec | null = null): Promise<{
   return { officeId: office.id, personId: person.id, photoKey };
 }
 
+/** The run-against data of an office source. */
+function officeData(source: OgSource): RunAgainstData {
+  if (source.input.type !== 'office') {
+    throw new Error('not an office source');
+  }
+  return source.input.data;
+}
+
 function paramsOf(id: string, theme: 'light' | 'dark' = 'light'): OgParams {
   return {
     type: 'office',
@@ -190,7 +209,7 @@ describe('the office share image', () => {
       // The typed t accepts catalog keys only; the card builders pass each key as a plain string.
       const t = createI18n().getFixedT('en') as unknown as TFunction;
       const model = buildShareModel(
-        source.data,
+        officeData(source),
         t,
         { locale: 'en', now: params.now },
         {
@@ -203,8 +222,8 @@ describe('the office share image', () => {
       // The test origin's office link is longer than 22 characters, so it is not printed (D-516).
       expect(source.link.host.length + source.link.path.length).toBeGreaterThan(22);
       expect(model.link).toBeNull();
-      expect(source.data.featuredPerson).not.toBeNull();
-      expect(source.data.lastResult).toBeNull();
+      expect(officeData(source).featuredPerson).not.toBeNull();
+      expect(officeData(source).lastResult).toBeNull();
     },
     RENDER_TIMEOUT_MS,
   );
@@ -487,20 +506,6 @@ describe('what the route refuses', () => {
     expect(await response.text()).toBe('Not found');
   });
 
-  it('only the office share is served', async () => {
-    const { officeId } = await officeWithHolder();
-    for (const path of [
-      `/og/office/${officeId}.png`,
-      `/og/person/${newId()}.png`,
-      '/og/default/site.png',
-      '/og/office',
-    ]) {
-      const response = await send(path);
-      expect(response.status, path).toBe(404);
-      expect(response.headers.get('content-type'), path).toMatch(/^text\/plain/);
-    }
-  });
-
   it('bad requests are 400', async () => {
     const id = newId();
     for (const path of [
@@ -602,7 +607,7 @@ describe('what the route refuses', () => {
     async () => {
       const { officeId, personId } = await officeWithHolder();
       expect((await send(shareUrl(officeId))).status).toBe(200);
-      expect((await send(`/og/office/${officeId}.png`)).status).toBe(404);
+      expect((await send(`/og/person/${newId()}.png`)).status).toBe(404);
       const done = testApp.logs.filter((line) => line.parsed['event'] === 'request.done');
       expect(done).toHaveLength(2);
       for (const line of done) {
@@ -621,6 +626,787 @@ describe('what the route refuses', () => {
           expect(line.parsed).not.toHaveProperty(field);
         }
       }
+    },
+    RENDER_TIMEOUT_MS,
+  );
+});
+
+// TEST-og: the link previews of an office, a candidate, a user, a post and the default page.
+
+const PREVIEW_SIZE = { width: 1200, height: 630 };
+const TEN_MINUTES = 'public, max-age=600, s-maxage=600';
+const PHOTO_ON = { photoSlotEnabled: true };
+const VERSION = String(PREVIEW_TEMPLATE_VERSION);
+// Owner values of a deployed environment, all fixtures (never real).
+const DEPLOYED_FIXTURE_VALUES = {
+  RESEND_API_KEY: 're_fixture_0000000000',
+  EMAIL_FROM: 'Fixture <alerts@mail.example.test>',
+  ADMIN_EMAILS: 'admin@example.test',
+};
+
+type CandidacyStatus = (typeof candidacies.$inferInsert)['status'];
+type PersonInput = Extract<PreviewInput, { type: 'person' }>;
+type PostInput = Extract<PreviewInput, { type: 'post' }>;
+
+/** The production app over the same database and clock: the middleware sends no blanket noindex. */
+function productionApp(): Promise<TestApp> {
+  return createTestApp({
+    env: { APP_ENV: 'production', ...DEPLOYED_FIXTURE_VALUES },
+    clock: testApp.fakes.clock,
+  });
+}
+
+function previewParams(type: OgParams['type'], id: string): OgParams {
+  return {
+    type,
+    id,
+    format: 'preview',
+    theme: 'light',
+    locale: 'en',
+    now: testApp.deps.clock.now(),
+  };
+}
+
+async function sourceOf(
+  type: OgParams['type'],
+  id: string,
+  options?: { photoSlotEnabled: boolean },
+): Promise<OgSource> {
+  const source = await loadOgSource(testApp.deps, previewParams(type, id), options);
+  if (source === null) {
+    throw new Error(`the fixture ${type} has no source`);
+  }
+  return source;
+}
+
+function personInput(source: OgSource): PersonInput {
+  if (source.input.type !== 'person') {
+    throw new Error('not a person source');
+  }
+  return source.input;
+}
+
+function postInput(source: OgSource): PostInput {
+  if (source.input.type !== 'post') {
+    throw new Error('not a post source');
+  }
+  return source.input;
+}
+
+async function expectPreviewPng(response: Response, label: string): Promise<void> {
+  expect(response.status, label).toBe(200);
+  expect(response.headers.get('content-type'), label).toBe('image/png');
+  expect(pngSize(await bodyOf(response)), label).toEqual(PREVIEW_SIZE);
+}
+
+async function officeTitleOf(officeId: string): Promise<string> {
+  const [row] = await testApp.deps.db
+    .select({ title: offices.title })
+    .from(offices)
+    .where(eq(offices.id, officeId));
+  if (row === undefined) {
+    throw new Error('no such office');
+  }
+  return row.title;
+}
+
+/**
+ * A person whose newest candidacy has the status, for an office in `America/Chicago` held by
+ * another person (with the given photo); with `ownPhoto` the candidate has a portrait of their own.
+ */
+async function candidateFor(
+  status: CandidacyStatus,
+  options: { holderPhoto?: PhotoSpec | null; ownPhoto?: PhotoSpec | null } = {},
+): Promise<{
+  personId: string;
+  officeId: string;
+  holderPhotoKey: string | null;
+  ownPhotoKey: string | null;
+}> {
+  const db = testApp.deps.db;
+  const holder = await officeWithHolder(options.holderPhoto ?? null);
+  const election = await insertElection(db, {
+    officeId: holder.officeId,
+    electionDate: '2027-11-02',
+  });
+  const own = options.ownPhoto ?? null;
+  const ownPhotoKey = own === null ? null : `people/fixture-${newId()}.jpg`;
+  const person = await insertPerson(db, {
+    photoKey: ownPhotoKey,
+    photoWidth: own?.width ?? null,
+    photoHeight: own?.height ?? null,
+    photoLicense: own?.license ?? null,
+  });
+  await insertCandidacy(db, { personId: person.id, electionId: election.id, status });
+  return {
+    personId: person.id,
+    officeId: holder.officeId,
+    holderPhotoKey: holder.photoKey,
+    ownPhotoKey,
+  };
+}
+
+/** A person with a lost candidacy and no seat: the preview names no office. */
+async function personWithNothing(): Promise<string> {
+  const db = testApp.deps.db;
+  const person = await insertPerson(db);
+  await insertCandidacy(db, { personId: person.id, status: 'lost' });
+  return person.id;
+}
+
+/** In Unicode mode a pair is one code point, so this matches only a lone surrogate. */
+const LONE_SURROGATE = /[\uD800-\uDFFF]/u;
+
+const SEED_CAPTION = `${'Fixture words '.repeat(14).trim()} and the end of it`;
+
+function personDetailFixture(parts: {
+  candidacies: { status: CandidacyStatus; title: string }[];
+  seats: { current: boolean; title: string }[];
+}): PersonDetail {
+  const officeRef = (title: string) => ({
+    id: newId(),
+    slug: title.toLowerCase().replaceAll(' ', '-'),
+    title,
+    state: 'ZZ',
+    jurisdictionName: 'Fixture County',
+    retiredAt: null,
+  });
+  return {
+    candidacies: parts.candidacies.map(({ status, title }) => ({
+      status,
+      office: officeRef(title),
+    })),
+    seats: parts.seats.map(({ current, title }) => ({ current, office: officeRef(title) })),
+  } as unknown as PersonDetail; // personPreviewStatus reads only these keys of the detail
+}
+
+describe('link previews', () => {
+  it(
+    'an office preview is a 1200 by 630 PNG',
+    async () => {
+      const { officeId } = await officeWithHolder();
+      const response = await send(`/og/office/${officeId}.png`);
+      expect(response.headers.get('cache-control')).toBe(HOURLY);
+      expect(etagOf(response)).toMatch(/^[0-9a-f]{16}$/);
+      await expectPreviewPng(response, 'office');
+
+      const production = await productionApp();
+      const deployed = await send(`/og/office/${officeId}.png`, { app: production });
+      expect(deployed.status).toBe(200);
+      expect(deployed.headers.get('x-robots-tag')).toBeNull();
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'the office share is unchanged',
+    async () => {
+      const { officeId } = await officeWithHolder();
+      const response = await send(shareUrl(officeId));
+      expect(response.status).toBe(200);
+      expect(pngSize(await bodyOf(response))).toEqual(SHARE_SIZE);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'a person preview for each status',
+    async () => {
+      const committee = await candidateFor('committee_registered');
+      const filed = await candidateFor('filed');
+      const won = await candidateFor('won');
+      const holds = await officeWithHolder();
+      const none = await personWithNothing();
+      const cases = [
+        { id: committee.personId, officeId: committee.officeId, status: 'committee' },
+        { id: filed.personId, officeId: filed.officeId, status: 'filed' },
+        { id: won.personId, officeId: won.officeId, status: 'won' },
+        { id: holds.personId, officeId: holds.officeId, status: 'holds' },
+        { id: none, officeId: null, status: 'none' },
+      ] as const;
+      for (const entry of cases) {
+        await expectPreviewPng(await send(`/og/person/${entry.id}.png`), entry.status);
+        const source = await sourceOf('person', entry.id);
+        const input = personInput(source);
+        expect(input.status, entry.status).toBe(entry.status);
+        if (entry.officeId === null) {
+          expect(input.officeTitle).toBeNull();
+          expect(input.officeCard).toBeNull();
+          expect(source.asOf).toBeNull();
+        } else {
+          expect(input.officeTitle, entry.status).toBe(await officeTitleOf(entry.officeId));
+          expect(input.officeCard?.office.id, entry.status).toBe(entry.officeId);
+          expect(source.asOf, entry.status).toBe('2026-11-16');
+        }
+        expect(source.noindex).toBe(false);
+      }
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it('personPreviewStatus maps every candidacy status', () => {
+    for (const status of ['qualified', 'on_ballot', 'advanced'] as const) {
+      expect(
+        personPreviewStatus(
+          personDetailFixture({ candidacies: [{ status, title: 'Fixture Clerk' }], seats: [] }),
+        ),
+      ).toMatchObject({ status: 'filed', office: { title: 'Fixture Clerk' } });
+    }
+    for (const status of ['withdrawn', 'disqualified', 'lost'] as const) {
+      expect(
+        personPreviewStatus(
+          personDetailFixture({
+            candidacies: [{ status, title: 'Fixture Clerk' }],
+            seats: [
+              { current: false, title: 'Fixture Old Seat' },
+              { current: true, title: 'Fixture Treasurer' },
+            ],
+          }),
+        ),
+      ).toMatchObject({ status: 'holds', office: { title: 'Fixture Treasurer' } });
+      expect(
+        personPreviewStatus(
+          personDetailFixture({
+            candidacies: [{ status, title: 'Fixture Clerk' }],
+            seats: [{ current: false, title: 'Fixture Old Seat' }],
+          }),
+        ),
+      ).toEqual({ status: 'none', office: null });
+    }
+    expect(personPreviewStatus(personDetailFixture({ candidacies: [], seats: [] }))).toEqual({
+      status: 'none',
+      office: null,
+    });
+    expect(
+      personPreviewStatus(
+        personDetailFixture({
+          candidacies: [
+            { status: 'filed', title: 'Fixture Mayor' },
+            { status: 'won', title: 'Fixture Clerk' },
+          ],
+          seats: [{ current: true, title: 'Fixture Clerk' }],
+        }),
+      ),
+    ).toMatchObject({ status: 'filed', office: { title: 'Fixture Mayor' } });
+  });
+
+  it(
+    "a candidate preview never uses the candidate's own photo",
+    async () => {
+      const candidate = await candidateFor('filed', {
+        ownPhoto: { width: 400, height: 500, license: 'CC0-1.0' },
+      });
+      if (candidate.ownPhotoKey === null) {
+        throw new Error('the fixture has a photo');
+      }
+      const source = await sourceOf('person', candidate.personId, PHOTO_ON);
+      expect(source.photo).toBeNull();
+      expect(JSON.stringify(source)).not.toContain(candidate.ownPhotoKey);
+      const input = await buildOgInput(
+        testApp.deps,
+        previewParams('person', candidate.personId),
+        PHOTO_ON,
+      );
+      expect(input.found).toBe(true);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it('the officeholder photo follows the licence rule', async () => {
+    const bySa = await candidateFor('filed', {
+      holderPhoto: { width: 400, height: 500, license: 'CC-BY-SA-4.0' },
+    });
+    expect((await sourceOf('person', bySa.personId, PHOTO_ON)).photo).toBeNull();
+    const federal = await candidateFor('filed', {
+      holderPhoto: { width: 400, height: 500, license: 'LicenseRef-PD-USGov' },
+    });
+    expect((await sourceOf('person', federal.personId, PHOTO_ON)).photo).toEqual({
+      key: federal.holderPhotoKey,
+    });
+    for (const id of [bySa.personId, federal.personId]) {
+      const input = await buildOgInput(testApp.deps, previewParams('person', id), PHOTO_ON);
+      expect(input.found).toBe(true);
+    }
+  });
+
+  it("a candidate preview's hash ignores the signing window", async () => {
+    const candidate = await candidateFor('filed', {
+      holderPhoto: { width: 400, height: 500, license: 'LicenseRef-PD-USGov' },
+    });
+    // 00:30 and 12:30 in America/Chicago: one local day, two signing windows.
+    testApp.fakes.clock.set('2026-11-16T06:30:00Z');
+    const morning = await send(`/og/person/${candidate.personId}.png`, { method: 'HEAD' });
+    testApp.fakes.clock.set('2026-11-16T18:30:00Z');
+    const evening = await send(`/og/person/${candidate.personId}.png`, { method: 'HEAD' });
+    expect(etagOf(evening)).toBe(etagOf(morning));
+  });
+
+  it('a merged, roster-only or unknown person is 404', async () => {
+    const db = testApp.deps.db;
+    const survivor = await insertPerson(db);
+    const merged = await insertPerson(db, { mergedInto: survivor.id });
+    const rosterOnly = await insertPerson(db, { rosterOnly: true });
+    for (const id of [merged.id, rosterOnly.id, newId()]) {
+      const response = await send(`/og/person/${id}.png`);
+      expect(response.status, id).toBe(404);
+      expect(response.headers.get('cache-control'), id).toBe('no-store');
+      expect(await response.text(), id).toBe('Not found');
+    }
+  });
+
+  it(
+    'a user preview',
+    async () => {
+      const user = await insertUser(testApp.deps.db, {
+        handle: 'test_wren',
+        name: 'Wren Fixture',
+        avatarKey: `avatars/${newId()}/320.jpg`,
+      });
+      const production = await productionApp();
+      const response = await send(`/og/user/${user.id}.png`, { app: production });
+      expect(response.headers.get('cache-control')).toBe(TEN_MINUTES);
+      expect(response.headers.get('x-robots-tag')).toBe('noindex');
+      await expectPreviewPng(response, 'user');
+      const source = await sourceOf('user', user.id);
+      expect(source.photo).toBeNull();
+      expect(source.imageKey).toBeNull();
+      expect(source.noindex).toBe(true);
+      expect(JSON.stringify(source)).not.toContain('avatars/');
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'a user whose name the canvas cannot draw',
+    async () => {
+      const user = await insertUser(testApp.deps.db, { name: '李 Fixture' });
+      await expectPreviewPng(await send(`/og/user/${user.id}.png`), 'user');
+      const source = await sourceOf('user', user.id);
+      const rendered = await renderOg(testApp.deps, source, {
+        ...previewParams('user', user.id),
+      });
+      expect(rendered.alt).toBe(`李 Fixture on ${BRAND.displayName}.`);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it('users without a public page are 404', async () => {
+    const db = testApp.deps.db;
+    const now = testApp.deps.clock.now();
+    const suspended = await insertUser(db, { status: 'suspended', suspendedAt: now });
+    const deleting = await insertUser(db, { status: 'deleting' });
+    const onboarding = await insertUser(db, { handle: null, onboardingStep: 'handle' });
+    for (const id of [suspended.id, deleting.id, onboarding.id, newId()]) {
+      const response = await send(`/og/user/${id}.png`);
+      expect(response.status, id).toBe(404);
+      expect(response.headers.get('cache-control'), id).toBe('no-store');
+    }
+  });
+
+  it(
+    'a post preview',
+    async () => {
+      const db = testApp.deps.db;
+      const caption = 'word '.repeat(40).trim();
+      expect(Array.from(caption)).toHaveLength(199);
+      const post = await insertPost(db, { caption: `${caption}!` });
+      const first = await insertPostMedia(db, { postId: post.id, position: 0, withObject: true });
+      await insertPostMedia(db, { postId: post.id, position: 1, withObject: true });
+      const production = await productionApp();
+      const response = await send(`/og/post/${post.id}.png`, { app: production });
+      expect(response.headers.get('cache-control')).toBe(TEN_MINUTES);
+      expect(response.headers.get('x-robots-tag')).toBe('noindex');
+      await expectPreviewPng(response, 'post');
+
+      const source = await sourceOf('post', post.id);
+      expect(source.imageKey).toBe(first.objectKey);
+      expect(source.noindex).toBe(true);
+      expect(postInput(source).caption).toBe(cutCaption(`${caption}!`, 140));
+      const [author] = await db
+        .select({ name: users.name })
+        .from(users)
+        .where(eq(users.id, post.authorId));
+      const rendered = await renderOg(testApp.deps, source, previewParams('post', post.id));
+      expect(rendered.alt).toBe(`A post by ${author?.name ?? ''} on ${BRAND.displayName}.`);
+      expect(rendered.width).toBe(1200);
+      expect(rendered.height).toBe(630);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it('a video post preview uses the poster', async () => {
+    const post = await insertPost(testApp.deps.db);
+    const video = await insertPostMedia(testApp.deps.db, { postId: post.id, kind: 'video' });
+    expect(video.posterKey).not.toBeNull();
+    expect((await sourceOf('post', post.id)).imageKey).toBe(video.posterKey);
+  });
+
+  it(
+    'a post with no media and no caption',
+    async () => {
+      const post = await insertPost(testApp.deps.db, { caption: null });
+      await expectPreviewPng(await send(`/og/post/${post.id}.png`), 'post');
+      const source = await sourceOf('post', post.id);
+      expect(source.imageKey).toBeNull();
+      expect(postInput(source).caption).toBeNull();
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    "a removed post's preview is 404 although a cached PNG exists",
+    async () => {
+      const post = await insertPost(testApp.deps.db);
+      const first = await send(`/og/post/${post.id}.png`);
+      expect(first.status).toBe(200);
+      const [key] = await listTestKeys('media', `og/post/${post.id}/`);
+      if (key === undefined) {
+        throw new Error('nothing was stored');
+      }
+      expect(await getTestObject('media', key)).not.toBeNull();
+      await testApp.deps.db
+        .update(posts)
+        .set({ status: 'removed', removedAt: testApp.deps.clock.now() })
+        .where(eq(posts.id, post.id));
+      const after = await send(`/og/post/${post.id}.png`);
+      expect(after.status).toBe(404);
+      expect(after.headers.get('cache-control')).toBe('no-store');
+      expect(await getTestObject('media', key)).not.toBeNull();
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it('posts that are not public are 404', async () => {
+    const db = testApp.deps.db;
+    const now = testApp.deps.clock.now();
+    const ids: string[] = [];
+    for (const status of ['processing', 'held', 'failed'] as const) {
+      ids.push((await insertPost(db, { status })).id);
+    }
+    ids.push((await insertRepost(db)).id);
+    ids.push((await insertOfficeShare(db)).id);
+    const suspended = await insertUser(db, { status: 'suspended', suspendedAt: now });
+    ids.push((await insertPost(db, { authorId: suspended.id })).id);
+    for (const id of ids) {
+      const response = await send(`/og/post/${id}.png`);
+      expect(response.status, id).toBe(404);
+      expect(response.headers.get('cache-control'), id).toBe('no-store');
+    }
+  });
+
+  it('the caption is cut at a word boundary', () => {
+    const exact = 'a'.repeat(140);
+    expect(cutCaption(exact, 140)).toBe(exact);
+
+    const words = SEED_CAPTION.repeat(2).slice(0, 200);
+    expect(words).toHaveLength(200);
+    const cut = cutCaption(words, 140);
+    const points = Array.from(cut);
+    expect(points.length).toBeLessThanOrEqual(140);
+    expect(cut.endsWith('\u2026')).toBe(true);
+    const kept = cut.slice(0, -1);
+    expect(words.startsWith(kept)).toBe(true);
+    // The cut falls before a space, so the last word is whole.
+    expect(words.charAt(kept.length)).toBe(' ');
+
+    const oneWord = 'x'.repeat(200);
+    expect(cutCaption(oneWord, 140)).toBe(`${'x'.repeat(139)}\u2026`);
+
+    const emoji = `${'y'.repeat(138)}\u{1F600}${'z'.repeat(20)}`;
+    const withEmoji = cutCaption(emoji, 140);
+    expect(Array.from(withEmoji)).toHaveLength(140);
+    expect(withEmoji).toBe(`${'y'.repeat(138)}\u{1F600}\u2026`);
+    for (const result of [cut, cutCaption(oneWord, 140), withEmoji]) {
+      expect(result).not.toMatch(LONE_SURROGATE);
+    }
+  });
+
+  it(
+    'the default preview',
+    async () => {
+      const response = await send('/og/default/site.png');
+      const hash = defaultPreviewDataHash(testApp.deps.env.PUBLIC_URL, 'en');
+      expect(response.headers.get('etag')).toBe(`"${hash}"`);
+      expect(response.headers.get('cache-control')).toBe(HOURLY);
+      await expectPreviewPng(response, 'default');
+      expect(await listTestKeys('media', 'og/default/site/')).toEqual([
+        `og/default/site/${VERSION}-preview-light-en-none-${hash}.png`,
+      ]);
+
+      const production = await productionApp();
+      const deployed = await send('/og/default/site.png', { app: production });
+      expect(deployed.status).toBe(200);
+      expect(deployed.headers.get('x-robots-tag')).toBeNull();
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it('other default paths are refused', async () => {
+    expect((await send('/og/default/other.png')).status).toBe(404);
+    expect((await send('/og/default/site.png?format=share')).status).toBe(400);
+    expect((await send('/og/default/site.png?theme=dark')).status).toBe(400);
+  });
+
+  it('bad preview requests are 400', async () => {
+    const id = newId();
+    for (const path of [
+      `/og/nope/${id}.png`,
+      '/og/person/not-a-uuid.png',
+      `/og/person/${id}.png?format=share`,
+      `/og/user/${id}.png?theme=dark`,
+      `/og/user/${id}.png?locale=xx`,
+      `/og/user/${id}.png?v=XYZ`,
+    ]) {
+      const response = await send(path);
+      expect(response.status, path).toBe(400);
+      expect(response.headers.get('content-type'), path).toMatch(/^text\/plain/);
+    }
+  });
+
+  it(
+    'cache keys follow the layout',
+    async () => {
+      const { personId } = await candidateFor('filed');
+      const user = await insertUser(testApp.deps.db);
+      const post = await insertPost(testApp.deps.db);
+      for (const [type, id] of [
+        ['person', personId],
+        ['user', user.id],
+        ['post', post.id],
+      ] as const) {
+        const hash = etagOf(await send(`/og/${type}/${id}.png`));
+        expect(await listTestKeys('media', `og/${type}/${id}/`), type).toEqual([
+          `og/${type}/${id}/${VERSION}-preview-light-en-none-${hash}.png`,
+        ]);
+      }
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'the same preview twice renders once',
+    async () => {
+      const { personId } = await candidateFor('filed');
+      const first = await bodyOf(await send(`/og/person/${personId}.png`));
+      const second = await bodyOf(await send(`/og/person/${personId}.png`));
+      expect(same(first, second)).toBe(true);
+      expect(renderLines()).toBe(1);
+      expect(await listTestKeys('media', `og/person/${personId}/`)).toHaveLength(1);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'what is drawn changes the hash',
+    async () => {
+      const db = testApp.deps.db;
+      const { personId } = await candidateFor('filed');
+      const user = await insertUser(db);
+      const post = await insertPost(db);
+      const before = {
+        person: etagOf(await send(`/og/person/${personId}.png`)),
+        user: etagOf(await send(`/og/user/${user.id}.png`)),
+        post: etagOf(await send(`/og/post/${post.id}.png`)),
+      };
+      await db.update(candidacies).set({ status: 'won' }).where(eq(candidacies.personId, personId));
+      await db.update(users).set({ name: 'Renamed Fixture' }).where(eq(users.id, user.id));
+      await db.update(posts).set({ caption: 'A changed caption' }).where(eq(posts.id, post.id));
+      const after = {
+        person: etagOf(await send(`/og/person/${personId}.png`)),
+        user: etagOf(await send(`/og/user/${user.id}.png`)),
+        post: etagOf(await send(`/og/post/${post.id}.png`)),
+      };
+      for (const [type, id] of [
+        ['person', personId],
+        ['user', user.id],
+        ['post', post.id],
+      ] as const) {
+        expect(after[type], type).not.toBe(before[type]);
+        expect(await listTestKeys('media', `og/${type}/${id}/`), type).toHaveLength(2);
+      }
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'a template raise changes the key, not dataHash',
+    async () => {
+      const { officeId } = await officeWithHolder();
+      for (const [type, id] of [
+        ['office', officeId],
+        ['default', 'site'],
+      ] as const) {
+        const source = await sourceOf(type, id);
+        const path = type === 'default' ? '/og/default/site.png' : `/og/office/${id}.png`;
+        const response = await send(path);
+        expect(response.status, type).toBe(200);
+        const hash = ogDataHash({
+          type,
+          format: 'preview',
+          theme: 'light',
+          locale: 'en',
+          asOf: source.asOf,
+          data: source.data,
+        });
+        expect(response.headers.get('etag'), type).toBe(`"${hash}"`);
+        expect(await listTestKeys('media', `og/${type}/${id}/`), type).toEqual([
+          `og/${type}/${id}/${VERSION}-preview-light-en-none-${hash}.png`,
+        ]);
+      }
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it("the next local day changes a candidate preview's hash", async () => {
+    const { personId } = await candidateFor('filed');
+    const none = await personWithNothing();
+    // 23:30 in America/Chicago, then 00:30 on the next local day.
+    testApp.fakes.clock.set('2026-11-17T05:30:00Z');
+    const lateFiled = etagOf(await send(`/og/person/${personId}.png`, { method: 'HEAD' }));
+    const lateNone = etagOf(await send(`/og/person/${none}.png`, { method: 'HEAD' }));
+    testApp.fakes.clock.advance(3_600_000);
+    expect(etagOf(await send(`/og/person/${personId}.png`, { method: 'HEAD' }))).not.toBe(
+      lateFiled,
+    );
+    expect(etagOf(await send(`/og/person/${none}.png`, { method: 'HEAD' }))).toBe(lateNone);
+  });
+
+  it(
+    'v equal to the hash is immutable for every preview',
+    async () => {
+      const { personId } = await candidateFor('filed');
+      const user = await insertUser(testApp.deps.db);
+      const post = await insertPost(testApp.deps.db);
+      for (const [path, short] of [
+        [`/og/person/${personId}.png`, HOURLY],
+        [`/og/user/${user.id}.png`, TEN_MINUTES],
+        [`/og/post/${post.id}.png`, TEN_MINUTES],
+        ['/og/default/site.png', HOURLY],
+      ] as const) {
+        const hash = etagOf(await send(path, { method: 'HEAD' }));
+        const pinned = await send(`${path}?v=${hash}`, { method: 'HEAD' });
+        expect(pinned.headers.get('cache-control'), path).toBe(IMMUTABLE);
+        const stale = await send(`${path}?v=0000000000000000`, { method: 'HEAD' });
+        expect(stale.headers.get('cache-control'), path).toBe(short);
+      }
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it('If-None-Match gives 304 for a user preview', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const production = await productionApp();
+    const path = `/og/user/${user.id}.png`;
+    const hash = etagOf(await send(path, { app: production, method: 'HEAD' }));
+    const response = await send(path, {
+      app: production,
+      headers: { 'If-None-Match': `"${hash}"` },
+    });
+    expect(response.status).toBe(304);
+    expect(response.headers.get('etag')).toBe(`"${hash}"`);
+    expect(response.headers.get('cache-control')).toBe(TEN_MINUTES);
+    expect(response.headers.get('x-robots-tag')).toBe('noindex');
+    expect((await bodyOf(response)).byteLength).toBe(0);
+  });
+
+  it(
+    'previews read no session',
+    async () => {
+      const user = await insertUser(testApp.deps.db);
+      const response = await send(`/og/user/${user.id}.png`, {
+        headers: { Authorization: 'Bearer x' },
+      });
+      expect(response.status).toBe(200);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'HEAD answers like GET',
+    async () => {
+      const post = await insertPost(testApp.deps.db);
+      const get = await send(`/og/post/${post.id}.png`);
+      const head = await send(`/og/post/${post.id}.png`, { method: 'HEAD' });
+      expect(head.status).toBe(200);
+      for (const name of ['content-type', 'etag', 'cache-control', 'x-robots-tag']) {
+        expect(head.headers.get(name), name).toBe(get.headers.get(name));
+      }
+      expect((await bodyOf(head)).byteLength).toBe(0);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'preview alt text',
+    async () => {
+      const db = testApp.deps.db;
+      const t = createI18n().getFixedT('en') as unknown as TFunction; // the card builders take any key
+      const { officeId } = await officeWithHolder();
+      const filed = await candidateFor('filed');
+      const user = await insertUser(db, { name: 'Alt Fixture' });
+      const post = await insertPost(db, { authorId: user.id });
+      const now = testApp.deps.clock.now();
+
+      const office = await sourceOf('office', officeId);
+      const officeAlt = (await renderOg(testApp.deps, office, previewParams('office', officeId)))
+        .alt;
+      expect(officeAlt).toBe(runAgainstAltText(officeData(office), t, { locale: 'en', now }));
+
+      const person = await sourceOf('person', filed.personId);
+      const [detail] = await db
+        .select({ name: users.name })
+        .from(users)
+        .where(eq(users.id, user.id));
+      expect(
+        (await renderOg(testApp.deps, person, previewParams('person', filed.personId))).alt,
+      ).toBe(`${personInput(person).name}. Filed for ${await officeTitleOf(filed.officeId)}`);
+      expect(
+        (
+          await renderOg(
+            testApp.deps,
+            await sourceOf('user', user.id),
+            previewParams('user', user.id),
+          )
+        ).alt,
+      ).toBe(`${detail?.name ?? ''} on ${BRAND.displayName}.`);
+      expect(
+        (
+          await renderOg(
+            testApp.deps,
+            await sourceOf('post', post.id),
+            previewParams('post', post.id),
+          )
+        ).alt,
+      ).toBe(`A post by Alt Fixture on ${BRAND.displayName}.`);
+      expect(
+        (
+          await renderOg(
+            testApp.deps,
+            await sourceOf('default', 'site'),
+            previewParams('default', 'site'),
+          )
+        ).alt,
+      ).toBe('See the offices you could run for.');
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    "the document page's image hash is the default image's ETag",
+    async () => {
+      const page = await send('/privacy');
+      expect(page.status).toBe(200);
+      const html = await page.text();
+      const url = /<meta property="og:image" content="([^"]+)">/.exec(html)?.[1];
+      if (url === undefined) {
+        throw new Error('the page has no og:image');
+      }
+      const v = new URL(url).searchParams.get('v');
+      expect(v).toMatch(/^[0-9a-f]{16}$/);
+      const image = await send('/og/default/site.png', { method: 'HEAD' });
+      expect(image.headers.get('etag')).toBe(`"${v ?? ''}"`);
+      const pinned = await send(`/og/default/site.png?v=${v ?? ''}`, { method: 'HEAD' });
+      expect(pinned.headers.get('cache-control')).toBe(IMMUTABLE);
     },
     RENDER_TIMEOUT_MS,
   );

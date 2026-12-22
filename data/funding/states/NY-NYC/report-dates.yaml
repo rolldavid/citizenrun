@@ -1,0 +1,55 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-21 from the Campaign Finance Board's disclosure deadlines for the 2029 citywide
+# elections: each disclosure statement's number, the period it discloses and its filing deadline.
+# The date below is the filing deadline. Each quote is the table's row: the statement's number,
+# its disclosure period and its filing deadline. Statement 1 (due July 15, 2026) has passed; the
+# daily pre-election disclosures name no single deadline.
+state: NY-NYC
+source_url: https://www.nyccfb.info/candidate-services/disclosure-deadlines/2029/
+checked_on: 2026-12-21
+dates:
+  - date: 2027-01-15
+    report: Disclosure statement 2
+    quote: '2 July 12, 2026 –January 11, 2027 January 15, 2027 (January 2027 periodic)'
+  - date: 2027-07-15
+    report: Disclosure statement 3
+    quote: '3 January 12, 2027 – July 11, 2027 July 15, 2027 (July 2027 periodic)'
+  - date: 2028-01-18
+    report: Disclosure statement 4
+    quote: '4 July 12, 2027 – January 14, 2028 January 18, 2028 (January 2028 periodic)'
+  - date: 2028-07-17
+    report: Disclosure statement 5
+    quote: '5 January 15, 2028 – July 13, 2028 July 17, 2028 (July 2028 periodic)'
+  - date: 2028-10-16
+    report: Disclosure statement 6
+    quote: '6 July 14, 2028 – October 12, 2028 October 16, 2028'
+  - date: 2029-01-16
+    report: Disclosure statement 7
+    quote: '7 October 13, 2028 – January 12, 2029 January 16, 2029 (January 2029 periodic)'
+  - date: 2029-03-15
+    report: Disclosure statement 8
+    quote: '8 January 13, 2029 – March 11, 2029 March 15, 2029'
+  - date: 2029-05-25
+    report: Disclosure statement 9
+    quote: '9 March 12, 2029 – May 21, 2029 Friday, May 25, 2029 (32 day pre-primary)'
+  - date: 2029-06-15
+    report: Disclosure statement 10
+    quote: '10 May 22, 2029 – June 11, 2029 Friday, June 15, 2029 (11 day pre-primary)'
+  - date: 2029-07-16
+    report: Disclosure statement 11
+    quote: '11 June 26, 2029 – July 12, 2029 Monday, July 16, 2029 (10 day post-primary/July 2029 periodic)'
+  - date: 2029-08-24
+    report: Disclosure statement 12
+    quote: '12 July 13, 2029 – August 20, 2029 Friday, August 24, 2029'
+  - date: 2029-10-05
+    report: Disclosure statement 13
+    quote: '13 August 21, 2029 – October 1, 2029 Friday, October 5, 2029 (32 day pre-general)'
+  - date: 2029-10-26
+    report: Disclosure statement 14
+    quote: '14 October 2, 2029 – October 22, 2029 Friday, October 26, 2029 (11 day pre-general)'
+  - date: 2029-12-03
+    report: Disclosure statement 15
+    quote: '15 October 23, 2029 – November 29, 2029 Monday, December 3, 2029 (27 day post-election)'
+  - date: 2030-01-15
+    report: Disclosure statement 16
+    quote: '16 November 30, 2029 – January 11, 2030 Tuesday, January 15, 2030 (January 2030 periodic)'

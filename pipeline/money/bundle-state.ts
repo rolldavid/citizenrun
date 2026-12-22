@@ -20,6 +20,7 @@ import type { RunContext, StageMeta } from '../lib/runner.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { loadStateDonorTable } from './state/inputs.ts';
 import type { StateDonorTable } from './state/inputs.ts';
+import { MONEY_STATE_SCOPE_PATTERN } from './state/local.ts';
 import type { MoneyRows } from './bundle-rows.ts';
 import type { GateResult } from './gates.ts';
 
@@ -75,16 +76,15 @@ export type StateInput = {
 };
 
 const LooseRowSchema = z.record(z.string(), z.unknown());
-const STATE_FOLDER = /^[A-Z]{2}$/;
 const TABLE_SHA = /^sha256=([0-9a-f]{64});/;
 
-/** The state folders under `stage-out/s07-money-state/`, ascending. */
+/** The state and local scope folders under `stage-out/s07-money-state/`, ascending. */
 async function stateFolders(ctx: RunContext): Promise<string[]> {
   const prefix = `stage-out/${STATE_STAGE}/`;
   const found = new Set<string>();
   for await (const info of ctx.bucket.list(prefix)) {
     const folder = info.key.slice(prefix.length).split('/')[0] ?? '';
-    if (STATE_FOLDER.test(folder)) {
+    if (MONEY_STATE_SCOPE_PATTERN.test(folder)) {
       found.add(folder);
     }
   }

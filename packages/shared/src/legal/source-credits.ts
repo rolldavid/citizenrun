@@ -155,4 +155,12 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Rhode Island Board of Elections', url: 'https://ricampaignfinance.com/' },
   { name: 'South Carolina State Ethics Commission', url: 'https://ethicsfiling.sc.gov/' },
   { name: 'South Dakota Secretary of State', url: 'https://sdcfr.sdsos.gov/' },
+  { name: 'New York City Campaign Finance Board', url: 'https://www.nyccfb.info/' },
+  { name: 'New York City Campaign Finance Board', url: 'https://www.nyccfb.info/' },
+  { name: 'Los Angeles City Ethics Commission', url: 'https://data.lacity.org/' },
+  { name: 'Los Angeles City Ethics Commission', url: 'https://data.lacity.org/' },
+  { name: 'San Francisco Ethics Commission', url: 'https://data.sf.gov/' },
+  { name: 'San Francisco Ethics Commission', url: 'https://data.sf.gov/' },
+  { name: 'San Francisco Ethics Commission', url: 'https://data.sf.gov/' },
+  { name: 'Office of Campaign Finance', url: 'https://maps2.dcgis.dc.gov/' },
 ] as const;

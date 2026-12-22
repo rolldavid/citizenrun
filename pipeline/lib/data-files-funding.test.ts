@@ -290,6 +290,33 @@ describe('the funding files', () => {
     expect(problemsOf(notAPerson).join('\n')).toContain('[0].person');
   });
 
+  it("a state link to a local holder's legistar: people key parses", async () => {
+    const local = LINK.replace('bioguide:Z000001', 'legistar:fixtureville:12345')
+      .replace('scope: federal', 'scope: ZZ')
+      .replace('cycle: 2026', 'cycle: 2025')
+      .replace('fec_candidate_id: H0ZZ00001', 'fec_candidate_id: null')
+      .replace('state_filer_id: null', 'state_filer_id: ZZ-0001')
+      .replace('link_kind: null', 'link_kind: campaign');
+    const root = await fixtureRoot({ 'links.yaml': local });
+    expect(problemsOf(root)).toEqual([]);
+    expect(loadFundingFiles(root).links.map((entry) => entry.person)).toEqual([
+      'legistar:fixtureville:12345',
+    ]);
+    // Only the local holder's form: a client name and a numeric person id.
+    for (const key of [
+      'legistar:fixtureville',
+      'legistar:fixtureville:12345:1',
+      'legistar:Fixtureville:12345',
+      'legistar:fixtureville:fixture',
+      'legistar::12345',
+    ]) {
+      const bad = await fixtureRoot({
+        'links.yaml': local.replace('legistar:fixtureville:12345', `'${key}'`),
+      });
+      expect(problemsOf(bad).join('\n'), key).toContain('[0].person');
+    }
+  });
+
   it('a federal link of a committee needs its link kind', async () => {
     const root = await fixtureRoot({
       'links.yaml': LINK.replace('fec_candidate_id: H0ZZ00001', 'fec_candidate_id: null').replace(
@@ -346,6 +373,49 @@ describe('the funding files', () => {
       ),
     });
     expect(problemsOf(federal).length).toBeGreaterThan(0);
+  });
+
+  it('a local scope loads with its jurisdictions, and a state scope may cover local offices', async () => {
+    const LOCAL = `- scope: ZZ-TOWN
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: ['*.fixture.example']
+  totals_as_filed: false
+  state_site_url: https://search.fixture.example/town
+`;
+    const scopesOf = (root: string) => loadFundingFiles(root).scopes;
+    const listed = await fixtureRoot({
+      'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}  local:\n    jurisdictions: all\n${LOCAL}  local:\n    jurisdictions: [tiger:place:9912345]\n`,
+    });
+    expect(problemsOf(listed)).toEqual([]);
+    expect(
+      scopesOf(listed).map((s): [string, unknown] => [s.scope, 'local' in s ? s.local : null]),
+    ).toEqual([
+      ['federal', null],
+      ['ZZ', { jurisdictions: 'all' }],
+      ['ZZ-TOWN', { jurisdictions: ['tiger:place:9912345'] }],
+    ]);
+    // A local scope lists its jurisdictions, covers no statewide office and never `all`.
+    for (const local of [
+      '',
+      '  local:\n    jurisdictions: all\n',
+      '  statewide: true\n  local:\n    jurisdictions: [tiger:place:9912345]\n',
+      '  local:\n    jurisdictions: [state:ZZ]\n',
+      '  local:\n    jurisdictions: []\n',
+    ]) {
+      const root = await fixtureRoot({
+        'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}${LOCAL}${local}`,
+      });
+      expect(problemsOf(root).join('\n')).toContain('scopes.yaml: [2]');
+    }
+    // A scope's local part is upper case, two to eight letters or digits.
+    for (const scope of ['zz-town', 'ZZ-', 'ZZ-TOWNSHIPS', 'ZZTOWN']) {
+      const root = await fixtureRoot({
+        'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}${LOCAL.replace('ZZ-TOWN', scope)}  local:\n    jurisdictions: [tiger:place:9912345]\n`,
+      });
+      expect(problemsOf(root).length).toBeGreaterThan(0);
+    }
   });
 
   it('scopes need exactly one federal entry and ascending cycles', async () => {

@@ -53,7 +53,8 @@ export const STATE_TOPIC_QUEUE_REASONS = [
 export type StateTopicQueueReason = (typeof STATE_TOPIC_QUEUE_REASONS)[number];
 
 const Count = z.int().min(0);
-const StateCodeSchema = z.string().regex(/^[A-Z]{2}$/);
+// A state code, or a local money scope `<ST>-<LOCAL>` (D-942).
+const StateCodeSchema = z.string().regex(/^[A-Z]{2}(-[A-Z0-9]{2,8})?$/);
 
 export const StateTopicQueueEntrySchema = z.strictObject({
   entity_key: z.string().min(1).max(200),

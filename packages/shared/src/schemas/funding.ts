@@ -87,7 +87,7 @@ const PeriodSchema = z.number().int().min(1976).max(2100);
 const CentsSchema = z.number().int();
 const CountSchema = z.number().int().min(0);
 const DateSchema = z.iso.date();
-const MoneyScopeSchema = z.string().regex(/^(federal|[A-Z]{2})$/);
+const MoneyScopeSchema = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/); // federal, a state or a local scope
 const LinesSchema = z.array(RenderedLineSchema);
 
 /** One money row: a receipt or a spending line, as the app shows it. */
@@ -518,9 +518,9 @@ const ROWS_LIMIT_DEFAULT = 25;
 
 const RequestCycleSchema = z.coerce.number().int().min(2000).max(2100);
 
-const STATE_SCOPE = /^[A-Z]{2}$/;
+const STATE_SCOPE = /^[A-Z]{2}(-[A-Z0-9]{2,8})?$/; // a state or local scope
 
-/** A federal cycle is even; a state scope's period year may be odd. */
+/** A federal cycle is even; a state or local scope's period year may be odd. */
 function cycleFitsScope(query: {
   cycle?: number | undefined;
   scope?: string | undefined;

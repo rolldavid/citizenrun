@@ -32,12 +32,33 @@ describe('the privacy and data fixtures', () => {
         'privacyAll',
         'privacyDmFollowing',
         'privacyDmSaving',
+        'privacyHelpOff',
+        'privacySavingHelp',
+        'privacyNoHelpSwitch',
       ].sort(),
     );
-    // The person, the tag policy's control and the personalization switch; no AI-screening choice.
+    // The person, the tag policy's control, the personalization switch, who can message and the
+    // help switch; no AI-screening choice.
     expect(Object.keys(privacyFixtures.privacyM1.data).sort()).toEqual(
-      ['me', 'saving', 'errorCode', 'onSetTagPolicy', 'onSetPersonalize', 'onSetDmPolicy'].sort(),
+      [
+        'me',
+        'saving',
+        'errorCode',
+        'onSetTagPolicy',
+        'onSetPersonalize',
+        'onSetDmPolicy',
+        'onSetAcceptsHelp',
+        'showAcceptsHelp',
+      ].sort(),
     );
+    expect(privacyFixtures.privacyAll.data).toMatchObject({
+      showAcceptsHelp: true,
+      me: { acceptsHelp: true },
+    });
+    expect(privacyFixtures.privacyHelpOff.data.me.acceptsHelp).toBe(false);
+    expect(privacyFixtures.privacySavingHelp.data.saving).toBe('acceptsHelp');
+    expect(privacyFixtures.privacyNoHelpSwitch.data.showAcceptsHelp).toBe(false);
+    expect(privacyFixtures.privacyM1.data.showAcceptsHelp).toBe(false);
     expect(privacyFixtures.privacyM1.data.me.consents).not.toHaveProperty('aiScreening');
     expect(privacyFixtures.privacyM1.data).toMatchObject({ saving: null, errorCode: null });
     expect(privacyFixtures.privacyTags.data.me.tagPolicy).toBe('following');

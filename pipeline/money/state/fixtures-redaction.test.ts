@@ -173,6 +173,10 @@ const NAMES_INDIVIDUALS = [
   /^vt\/contributions\.csv$/,
   /^wi\/(committees|transactions)\.csv$/,
   /^wy\/export\.txt$/,
+  /^wa\/local-filers\.json$/,
+  /^ny-nyc\/contributions-\d{4}\.csv$/,
+  /^ca-sf\/sums\.json$/,
+  /^dc\/contributions\.json$/,
 ];
 const LDA_XML = /^ld2(03)?-[^/]*\.xml$/;
 const HOUSE_LDA = join(PIPELINE, 'sources', '__fixtures__', 'house-lda');
@@ -513,6 +517,52 @@ const fixturePlace = (value: unknown) =>
   isFixtureValue(value) ||
   (typeof value === 'string' && ['Fixture City', '123 Fixture St'].includes(value.trim())) ||
   (typeof value === 'string' && value.trim() === '');
+
+/** New York City's classes of a person: an individual, a family member, a spouse, the candidate, unknown. */
+const NYC_INDIVIDUAL = ['IND', 'FAM', 'SPO', 'CAN', 'UNKN'];
+/** New York City's contributor and employer address columns. */
+const NYC_CONTACT = [
+  'STRNO',
+  'STRNAME',
+  'APARTMENT',
+  'BOROUGHCD',
+  'CITY',
+  'STATE',
+  'ZIP',
+  'OCCUPATION',
+  'EMPNAME',
+  'EMPSTRNO',
+  'EMPSTRNAME',
+  'EMPCITY',
+  'EMPSTATE',
+];
+/** The District's contributor types of a person, and a row filed with no type. */
+const DC_INDIVIDUAL = [
+  'Individual',
+  'Elected Official',
+  'Senator',
+  'Representative',
+  'Candidate',
+  '',
+];
+/** San Francisco's contributor name and contact columns. */
+const SF_CONTACT =
+  /^transaction_(first_name|last_name|middle_name|street|city|state|zip|employer|occupation)/;
+/** A value San Francisco's capture tool writes for a redacted employer or occupation. */
+const sfNumbered = (value: unknown) =>
+  isFixtureValue(value) ||
+  (typeof value === 'string' && /^Fixture (Employer|Occupation) \d+$/.test(value));
+
+/** An ArcGIS REST query answer's rows: each feature's attributes, the attributes' names as columns. */
+function arcgisTable(text: string): { columns: string[]; rows: Row[] } {
+  const value = JSON.parse(text) as unknown;
+  const features = isRecord(value) && Array.isArray(value.features) ? value.features : [];
+  const rows = features
+    .map((feature) => (isRecord(feature) ? feature.attributes : null))
+    .filter(isRecord);
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  return { columns, rows };
+}
 
 /** The Kansas viewer's rows: each row's labelled spans by their label, the header's cells as columns. */
 function ksTable(text: string): { columns: string[]; rows: Row[] } {
@@ -1067,6 +1117,96 @@ const TABLE: readonly [RegExp, (columns: readonly string[]) => TableRule][] = [
       ],
     }),
   ],
+  [
+    /^wa\/local-filers\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: ['filer_name', 'filer_id'],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: () => [
+        check('filer_name', exactly('Fixture Person')),
+        check('filer_id', exactly('Fixture')),
+      ],
+    }),
+  ],
+  [
+    /^ny-nyc\/contributions-\d{4}\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: ['C_CODE', 'NAME', 'REFNO', ...NYC_CONTACT],
+      isIndividual: (row) =>
+        NYC_INDIVIDUAL.includes(typeof row.C_CODE === 'string' ? row.C_CODE : ''),
+      onIndividual: () => [check('NAME', exactly('Fixture Person'))],
+      onEvery: (columns) => [
+        ...NYC_CONTACT.map((c) => check(c, isFixtureValue)),
+        // Every intermediary column but the intermediary's class code.
+        ...columns
+          .filter((c) => c.startsWith('INT') && c !== 'INT_C_CODE')
+          .map((c) => check(c, isFixtureValue)),
+        check('REFNO', transactionId),
+      ],
+    }),
+  ],
+  [
+    /^ca-lac\/sums\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: ['cmt_id', 'amount_sum'],
+      // Sums by committee and schedule: no row names a contributor.
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: (columns) =>
+        columns
+          .filter((c) => /^con_(?!amount|date)|name|addr|city|zip|employ|occup/.test(c))
+          .map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^ca-sf\/sums\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: ['entity_code', 'transaction_employer', 'transaction_occupation'],
+      isIndividual: (row) => row.entity_code === 'IND',
+      onIndividual: () => [],
+      onEvery: (columns) =>
+        columns.filter((c) => SF_CONTACT.test(c)).map((c) => check(c, sfNumbered)),
+    }),
+  ],
+  [
+    /^ca-sf\/named\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: ['entity_code', 'transaction_last_name'],
+      // Named rows are the committees' and organisations' only; a person's row holds fixture text.
+      isIndividual: (row) =>
+        row.entity_code === 'IND' || (isRecord(row) && 'transaction_first_name' in row),
+      onIndividual: () => [check('transaction_last_name', exactly('Fixture Person'))],
+      onEvery: (columns) =>
+        columns
+          .filter((c) => SF_CONTACT.test(c) && c !== 'transaction_last_name')
+          .map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^dc\/contributions\.json$/,
+    () => ({
+      rows: arcgisTable,
+      required: ['CONTRIBUTORTYPE', 'CONTRIBUTORNAME', 'EMPLOYER'],
+      isIndividual: (row) =>
+        row.CONTRIBUTORTYPE === null ||
+        DC_INDIVIDUAL.includes(
+          typeof row.CONTRIBUTORTYPE === 'string' ? row.CONTRIBUTORTYPE.trim() : '',
+        ),
+      onIndividual: () => [check('CONTRIBUTORNAME', exactly('Fixture Person'))],
+      onEvery: (columns) => [
+        check('EMPLOYER', isFixtureValue),
+        ...columns
+          .filter((c) => /ADDRESS|CITY|ZIP|WARD|LATITUDE|LONGITUDE|^X$|^Y$/.test(c))
+          .map((c) => check(c, isFixtureValue)),
+      ],
+    }),
+  ],
 ];
 
 /** The table row of a state fixture, by its path below the state root with `zz-` removed. */
@@ -1270,6 +1410,61 @@ describe('the checker', () => {
     expect(rows.some((finding) => finding.includes('column CTRIB_EMP'))).toBe(true);
     for (const finding of rows) {
       expect(finding).not.toContain('Realname');
+      expect(finding).not.toContain('Real Employer');
+    }
+  });
+
+  it("the test finds a planted name and street in a local scope's export", () => {
+    const source = join(STATE_ROOT, 'ny-nyc', 'contributions-2025.csv');
+    expect(existsSync(source)).toBe(true);
+    const text = readFileSync(source, 'utf8');
+    expect(rowFindings('copy', 'ny-nyc/contributions-2025.csv', text)).toEqual([]);
+    const records = csvRecords(text);
+    const header = records[0] ?? [];
+    const codeAt = header.indexOf('C_CODE');
+    const nameAt = header.indexOf('NAME');
+    const streetAt = header.indexOf('STRNAME');
+    const row = records.findIndex((record, i) => i > 0 && record[codeAt] === 'IND');
+    expect(row).toBeGreaterThan(0);
+    const quote = (value: string) =>
+      /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+    const leaked = `${records
+      .map((record, i) =>
+        i === row
+          ? record.map((value, j) =>
+              j === nameAt ? 'Real Name' : j === streetAt ? 'Main Street' : value,
+            )
+          : record,
+      )
+      .map((record) => record.map(quote).join(','))
+      .join('\n')}\n`;
+    const rows = rowFindings('copy', 'ny-nyc/contributions-2025.csv', leaked);
+    expect(rows.some((finding) => finding.includes('column NAME'))).toBe(true);
+    expect(rows.some((finding) => finding.includes('column STRNAME'))).toBe(true);
+    for (const finding of rows) {
+      expect(finding).not.toContain('Real Name');
+      expect(finding).not.toContain('Main Street');
+    }
+  });
+
+  it("the test finds a planted contributor name in the District's ArcGIS answer", () => {
+    const source = join(STATE_ROOT, 'dc', 'contributions.json');
+    expect(existsSync(source)).toBe(true);
+    const text = readFileSync(source, 'utf8');
+    expect(rowFindings('copy', 'dc/contributions.json', text)).toEqual([]);
+    const value = JSON.parse(text) as { features: { attributes: Record<string, unknown> }[] };
+    const feature = value.features.find(
+      (candidate) => candidate.attributes.CONTRIBUTORTYPE === 'Individual',
+    );
+    expect(feature).toBeDefined();
+    if (feature === undefined) return;
+    feature.attributes.CONTRIBUTORNAME = 'Real Name';
+    feature.attributes.EMPLOYER = 'Real Employer';
+    const rows = rowFindings('copy', 'dc/contributions.json', JSON.stringify(value));
+    expect(rows.some((finding) => finding.includes('column CONTRIBUTORNAME'))).toBe(true);
+    expect(rows.some((finding) => finding.includes('column EMPLOYER'))).toBe(true);
+    for (const finding of rows) {
+      expect(finding).not.toContain('Real Name');
       expect(finding).not.toContain('Real Employer');
     }
   });

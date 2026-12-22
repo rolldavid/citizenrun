@@ -6,11 +6,13 @@ import { useTranslation } from 'react-i18next';
 import type { Href } from '@/lib/view-models/common.types';
 import { Button } from '@/ui/components/button';
 import { ProfileHeader } from '@/ui/components/profile-header';
+import { Tag } from '@/ui/components/tag';
 import { Tabs } from '@/ui/components/tabs';
 import type { TabsProps } from '@/ui/components/tabs';
 
 import type { OwnProfileTab } from '../view-models/own-profile.types';
 
+import type { CandidacyTag } from './candidacy-status';
 import { presentUserHeader } from './present-user-header';
 
 /** The translate function of the header's parts, as a presenter takes it. */
@@ -24,6 +26,8 @@ export type OwnProfileHeaderProps = {
   me: Me;
   /** The viewer's public profile, for its counts; null draws none. */
   profile: UserProfile | null;
+  /** The status of the newest candidacy of the person the viewer owns; null draws no tag. */
+  tag: CandidacyTag | null;
   editHref: Href;
   onOpenFollowers: () => void;
   onOpenFollowing: () => void;
@@ -41,13 +45,14 @@ function ownerNote(me: Me, t: TFunction): string | null {
 
 /**
  * The viewer's own header (SCR-profile): the photo or the initials, the name as the screen's first
- * heading, the bio, the link by its domain, the counts of the public profile, and the one way into
- * editing them. The words are the viewer's own record, so a bio or a photo still being checked is
+ * heading with the status of the viewer's own candidacy beside it, the bio, the link by its domain,
+ * the counts of the public profile, and the one way into editing them. The words are the viewer's own record, so a bio or a photo still being checked is
  * shown with its note; the counts are the public profile's, and two of them open their lists.
  */
 export function OwnProfileHeader({
   me,
   profile,
+  tag,
   editHref,
   onOpenFollowers,
   onOpenFollowing,
@@ -69,7 +74,7 @@ export function OwnProfileHeader({
       image={me.avatar === null ? null : { key: me.avatar.key, url: me.avatar.url }}
       name={me.name}
       handle={me.handle}
-      tag={null}
+      tag={tag === null ? null : <Tag label={tag.label} variant={tag.variant} />}
       lines={[]}
       bio={me.bio}
       link={me.link === null || link === null ? null : { href: me.link, domain: link.domain }}

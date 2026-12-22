@@ -1,55 +1,36 @@
 import type { ReactElement } from 'react';
 import type { TFunction } from '@citizenrun/shared';
-import type { CanvasColors, CardTheme } from '../colors.ts';
+import { CANVAS } from '../canvas.ts';
+import type { CanvasColors } from '../colors.ts';
 import type { CardContext } from '../feed.ts';
 import { altText as runAgainstAltText } from '../model/run-against.ts';
-import type { RunAgainstData } from '../model/run-against.ts';
 import { buildShareModel } from '../model/share.ts';
+import { PreviewFrameCanvas } from '../templates/preview-frame.tsx';
 import { ShareCanvas } from '../templates/share.tsx';
+import { buildPreviewFrameModel } from './preview-model.ts';
+import type { PreviewFrameInput, PreviewInput } from './types.ts';
 
 // CARD-preview-element (D-274, D-538): the one function a server calls for the image of a page. It
 // reads no session, no viewer, no clock and no environment: everything it draws is in its input.
 
-/** The site host of the environment, and the page's path. */
-export type PreviewLink = { host: string; path: string };
-
-export type PreviewInput =
-  | {
-      type: 'office';
-      format: 'share' | 'preview';
-      theme: CardTheme;
-      data: RunAgainstData;
-      photoDataUri: string | null;
-      link: PreviewLink;
-    }
-  | {
-      type: 'person';
-      format: 'preview';
-      name: string;
-      status: 'committee' | 'filed' | 'won' | 'holds' | 'none';
-      officeTitle: string | null;
-      officeCard: RunAgainstData | null;
-      photoDataUri: string | null;
-      link: PreviewLink;
-    }
-  | { type: 'user'; format: 'preview'; handle: string; name: string | null; link: PreviewLink }
-  | {
-      type: 'post';
-      format: 'preview';
-      handle: string;
-      name: string | null;
-      imageDataUri: string | null;
-      caption: string | null;
-      link: PreviewLink;
-    }
-  | { type: 'default'; format: 'preview'; link: PreviewLink };
+export type { PreviewInput, PreviewLink } from './types.ts';
 
 /** The shared image: 4:5, at one pixel per unit of the canvas. */
 const SHARE_SIZE = { width: 1080, height: 1350 } as const;
+/** The link preview, at one pixel per unit of its frame. */
+const PREVIEW_SIZE = { width: CANVAS.preview.width, height: CANVAS.preview.height } as const;
+
+/** True for the one input that is not a link preview: an office's shared image. */
+function isShare(
+  input: PreviewInput,
+): input is Extract<PreviewInput, { type: 'office' }> & { format: 'share' } {
+  return input.type === 'office' && input.format === 'share';
+}
 
 /**
  * The element of an image, its pixel size and its alt text. An office's shared image is drawn in
- * the colors of the theme asked for; every other input is not drawn yet and throws.
+ * the colors of the theme asked for; every other input is a link preview, which is always drawn in
+ * the light theme's colors, whatever theme its input names.
  */
 export function buildPreviewElement(
   input: PreviewInput,
@@ -58,7 +39,7 @@ export function buildPreviewElement(
   ctx: CardContext,
   brand: { displayName: string; slug: string },
 ): { element: ReactElement; width: number; height: number; alt: string } {
-  if (input.type === 'office' && input.format === 'share') {
+  if (isShare(input)) {
     const model = buildShareModel(input.data, t, ctx, {
       photoDataUri: input.photoDataUri,
       link: input.link,
@@ -71,5 +52,13 @@ export function buildPreviewElement(
       alt: runAgainstAltText(input.data, t, ctx),
     };
   }
-  throw new Error(`preview kind not drawn: ${input.type}/${input.format}`);
+  const frame: PreviewFrameInput =
+    input.type === 'office' ? { ...input, format: 'preview' } : input;
+  const model = buildPreviewFrameModel(frame, t, ctx, brand);
+  return {
+    element: <PreviewFrameCanvas model={model} colors={colors.light} width={PREVIEW_SIZE.width} />,
+    width: PREVIEW_SIZE.width,
+    height: PREVIEW_SIZE.height,
+    alt: model.alt,
+  };
 }

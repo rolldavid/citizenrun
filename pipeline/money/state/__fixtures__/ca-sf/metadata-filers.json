@@ -1,0 +1,16 @@
+{
+  "columns": [
+    "filer_nid",
+    "fppc_id",
+    "filer_name",
+    "filer_type",
+    "status",
+    "is_terminated",
+    "city",
+    "state",
+    "zip",
+    "candidate_name",
+    "data_as_of",
+    "data_loaded_at"
+  ]
+}

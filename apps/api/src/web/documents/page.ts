@@ -10,11 +10,28 @@ export type DocumentChrome = {
   documentTitle: string;
   effectiveDate: string;
   footer: readonly { href: string; label: string }[];
+  /** The default preview: its absolute URL with `?v=` and its alt text. */
+  previewImage: { url: string; alt: string };
 };
 
 function footerLink(entry: { href: string; label: string }, currentPath: string): string {
   const current = entry.href === currentPath ? ' aria-current="page"' : '';
   return `<a href="${escapeHtml(entry.href)}"${current}>${escapeHtml(entry.label)}</a>`;
+}
+
+/** The image tags of the default preview, in the head's order (L-legal-docs). */
+function previewImageTags(image: { url: string; alt: string }): string[] {
+  const url = escapeHtml(image.url);
+  const alt = escapeHtml(image.alt);
+  return [
+    `<meta property="og:image" content="${url}">`,
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:type" content="image/png">',
+    `<meta property="og:image:alt" content="${alt}">`,
+    `<meta name="twitter:image" content="${url}">`,
+    `<meta name="twitter:image:alt" content="${alt}">`,
+  ];
 }
 
 /**
@@ -33,6 +50,7 @@ export function buildDocumentPage(doc: RenderedDocument, chrome: DocumentChrome)
     `<title>${escapeHtml(chrome.documentTitle)}</title>`,
     `<meta name="description" content="${escapeHtml(doc.description)}">`,
     `<link rel="canonical" href="${escapeHtml(chrome.publicUrl + chrome.path)}">`,
+    ...previewImageTags(chrome.previewImage),
     `<style>${DOCUMENT_PAGE_CSS}</style>`,
     '</head>',
     '<body>',

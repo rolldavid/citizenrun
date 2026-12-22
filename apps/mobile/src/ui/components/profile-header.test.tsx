@@ -1,16 +1,18 @@
 import { LINK_REL } from '@citizenrun/shared';
-import { act, cleanup, screen, within } from '@testing-library/react';
-import { createElement } from 'react';
-import type { ReactElement } from 'react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createElement, useState } from 'react';
+import type { JSX, ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { motion } from '@/ui/motion';
 import { color, rule, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { Button } from './button';
+import { FollowButton } from './follow-button';
 import { InteractionPreview } from './pressable';
 import { ProfileHeader } from './profile-header';
 import type { ProfileHeaderProps } from './profile-header';
@@ -74,11 +76,31 @@ const STATE_NAMES = [
   'userBlocked',
   'userLongBio',
   'userWithPhoto',
+  'candidateUnclaimed',
+  'candidateClaimed',
+  'candidateClaimedOffered',
+  'candidateOwner',
+  'candidateCommitteeOnly',
+  'candidatePhotoCredit',
+  'candidateRetired',
+  'candidateLongName',
+  'candidatePartIds',
 ] as const;
+
+/** The states the header had before a candidate's page used it: none names a part's id. */
+const EARLIER_STATES = STATE_NAMES.filter((state) => !state.startsWith('candidate'));
 
 const ALL: Readonly<Record<StateName, ProfileHeaderProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
+/** An id a screen writes: its feature, a dot, the element. */
+const SCREEN_ID = /^[a-z]+\.[a-z0-9-]+$/;
+const CANDIDATE_CREDIT = 'Fixture Photographer · CC BY 4.0';
+const FROM_FILINGS = 'Created from public filings';
+/** A step shorter than a frame, so no frame of a run is missed. */
+const STEP_MS = 10;
+/** Longer than the follow button's stamp takes to settle. */
+const SETTLED_MS = 1500;
 const BIO = 'Bus rider and renter. Running so the council meets when working people can come.';
 const CREDIT = 'Fixture Photographer, CC BY 4.0, cropped';
 /** A transform that moves nothing, as the page writes it. */
@@ -120,8 +142,41 @@ function precedes(first: Element, second: Element): boolean {
   return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
+/** The header of a claimed candidate whose follow button holds its own truth, as a screen does. */
+function LiveFollow(): JSX.Element {
+  const [following, setFollowing] = useState(false);
+  return (
+    <ProfileHeader
+      {...STATES.candidateClaimed}
+      actions={[
+        <FollowButton
+          key="follow"
+          following={following}
+          onToggle={() => {
+            setFollowing(!following);
+          }}
+          subject="Dana Okafor"
+          itemKey="probe-live-follow"
+          testID="person.follow"
+        />,
+      ]}
+    />
+  );
+}
+
+/** The scale the stamp holds a button at: 1 at rest. */
+function stampScale(button: HTMLElement): number {
+  for (let part = button.parentElement; part !== null; part = part.parentElement) {
+    const found = /^scale\(([0-9.]+)\)$/.exec(part.style.transform);
+    if (found?.[1] !== undefined) {
+      return Number(found[1]);
+    }
+  }
+  return 1;
+}
+
 describe('ProfileHeader', () => {
-  // One theme and one text size a case: twenty headers four times over is a long case on a slow machine.
+  // One theme and one text size a case: every header four times over is a long case on a slow machine.
   it.each([
     ['renders every state', 'light', 1],
     ['renders every state at large text', 'light', 1.3],
@@ -158,7 +213,7 @@ describe('ProfileHeader', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the twenty states', () => {
+  it('the fixtures hold the twenty-nine states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.person).toMatchObject({
       image: null,
@@ -220,6 +275,43 @@ describe('ProfileHeader', () => {
     expect(STATES.userBlocked.actions).toHaveLength(1);
     expect(STATES.userLongBio.bio).toHaveLength(160);
     expect(STATES.userWithPhoto.image).not.toBeNull();
+    expect(STATES.candidateUnclaimed).toMatchObject({
+      image: null,
+      name: 'Carol Wynn',
+      handle: null,
+      lines: ['County Treasurer, Fixture Wren County', FROM_FILINGS],
+      bio: null,
+      link: null,
+      stats: [{ id: 'followers', text: '12 followers' }],
+      partTestIDs: { lines: [null, 'person.unclaimed-note'] },
+      notice: null,
+    });
+    expect(STATES.candidateUnclaimed.actions).toHaveLength(2);
+    expect(STATES.candidateClaimed).toMatchObject({
+      name: 'Dana Okafor',
+      handle: 'test_dana',
+      lines: ['County Treasurer, Fixture Wren County'],
+      link: { href: 'https://example.test/okafor', domain: 'example.test' },
+      stats: [{ id: 'followers', text: '31 followers' }],
+      notice: null,
+    });
+    expect(STATES.candidateClaimed.image).not.toBeNull();
+    expect(STATES.candidateClaimed.bio).not.toBeNull();
+    expect(STATES.candidateClaimed.actions).toHaveLength(5);
+    expect(STATES.candidateClaimedOffered.actions).toHaveLength(5);
+    expect(STATES.candidateOwner.actions).toHaveLength(3);
+    expect(STATES.candidateCommitteeOnly.lines).toEqual(STATES.candidateUnclaimed.lines);
+    expect(STATES.candidatePhotoCredit.image).not.toBeNull();
+    expect(STATES.candidatePhotoCredit.photoCredit).toBe(CANDIDATE_CREDIT);
+    expect(STATES.candidateRetired.actions).toHaveLength(0);
+    expect(STATES.candidateLongName.name).toHaveLength(50);
+    expect(STATES.candidateLongName.lines).toHaveLength(2);
+    expect(STATES.candidateLongName.lines[0]).toHaveLength(90);
+    expect(STATES.candidatePartIds.partTestIDs).toEqual({
+      tag: 'person.badge',
+      lines: [null],
+      link: 'person.website',
+    });
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -269,6 +361,193 @@ describe('ProfileHeader', () => {
     );
   });
 
+  it('has a label, a role and a testID on every control', () => {
+    const controls = {
+      candidateUnclaimed: [
+        ['person.follow', 'Follow Carol Wynn', 'Follow'],
+        ['person.claim', 'Claim this profile', 'Claim this profile'],
+      ],
+      candidateClaimed: [
+        ['person.follow', 'Follow Dana Okafor', 'Follow'],
+        ['person.help-button', "I'll help", "I'll help"],
+        ['person.donate', 'Donate', 'Donate'],
+        ['person.volunteer', 'Volunteer', 'Volunteer'],
+        ['profile.message-button', 'Message', 'Message'],
+      ],
+      candidateOwner: [
+        ['person.edit-profile', 'Edit profile', 'Edit profile'],
+        ['person.edit-links', 'Edit links', 'Edit links'],
+        ['person.change-photo', 'Change photo', 'Change photo'],
+      ],
+    } as const;
+    for (const state of ['candidateUnclaimed', 'candidateClaimed', 'candidateOwner'] as const) {
+      const header = draw(STATES[state]);
+      const buttons = within(header).getAllByRole('button');
+      // The actions in the order given, each a button named by its label, with a screen's id.
+      expect(
+        buttons.map((button) => button.getAttribute('data-testid')),
+        state,
+      ).toEqual(controls[state].map(([id]) => id));
+      for (const [id, name, label] of controls[state]) {
+        const button = within(header).getByRole('button', { name });
+        expect(button.getAttribute('data-testid'), id).toBe(id);
+        expect(id).toMatch(SCREEN_ID);
+        expect(button.textContent, id).toBe(label);
+        expect(button.tagName, id).not.toBe('A');
+      }
+      // Nothing else can be pressed but the header's own link.
+      const pressed = [...header.querySelectorAll('[role="button"], [role="link"], a')];
+      expect(pressed, state).toHaveLength(
+        controls[state].length + (STATES[state].link === null ? 0 : 1),
+      );
+      for (const element of pressed) {
+        expect(element.getAttribute('data-testid') ?? '', state).toMatch(SCREEN_ID);
+      }
+    }
+    // An outside button's domain stands under it, as plain words.
+    const claimed = draw(STATES.candidateClaimed);
+    for (const id of ['person.donate', 'person.volunteer']) {
+      // The button hugs its own box; the column of the two is around that.
+      const holder = within(claimed).getByTestId(id).parentElement?.parentElement ?? null;
+      const domain = holder === null ? null : within(holder).getByText('example.test');
+      expect(domain?.closest('[role="button"], a'), id).toBeNull();
+      expect(domain?.style.color, id).toBe(written(color.light.textSecondary));
+      expect(holder?.style.rowGap, id).toBe(`${String(space.x1)}px`);
+    }
+    // An offer made is a done state: the same button, with its check.
+    const offered = draw(STATES.candidateClaimedOffered);
+    const help = within(offered).getByRole('button', { name: 'You offered to help' });
+    expect(help.getAttribute('data-testid')).toBe('person.help-button');
+    expect(help.querySelectorAll('path')).toHaveLength(1);
+    expect(within(offered).getByRole('button', { name: 'Following Dana Okafor' })).toBeDefined();
+  });
+
+  it('gives the tag, a line and the link their part ids', () => {
+    const header = draw(STATES.candidatePartIds);
+    // The tag's holder stands where the tag did, beside the name.
+    const badge = within(header).getByTestId('person.badge');
+    expect(badge.textContent).toBe('Qualified');
+    const nameLine = within(header).getByRole('heading').parentElement?.parentElement;
+    expect(badge.parentElement).toBe(nameLine);
+    // The link takes the id in place of the one it derives.
+    const website = within(header).getByTestId('person.website');
+    expect(website).toBe(within(header).getByRole('link'));
+    expect(website.getAttribute('href')).toBe('https://example.test/okafor');
+    expect(website.textContent).toBe('example.test');
+    expect(header.querySelector('[data-testid$="-link"]')).toBeNull();
+    // A line with no id has none.
+    const line = within(header).getByText('County Treasurer, Fixture Wren County');
+    expect(line.getAttribute('data-testid')).toBeNull();
+
+    // The line a screen names, at its own place, and no other.
+    const unclaimed = draw(STATES.candidateUnclaimed);
+    const note = within(unclaimed).getByTestId('person.unclaimed-note');
+    expect(note.textContent).toBe(FROM_FILINGS);
+    expect(note.style.fontFamily).toBe(typography.caption.style.fontFamily);
+    expect(note.style.color).toBe(written(color.light.textSecondary));
+    expect(
+      within(unclaimed)
+        .getByText('County Treasurer, Fixture Wren County')
+        .getAttribute('data-testid'),
+    ).toBeNull();
+    // No id for the tag: no holder around it.
+    expect(within(unclaimed).queryByTestId('person.badge')).toBeNull();
+    const filed = within(unclaimed).getByText('Filed');
+    expect(filed.parentElement?.parentElement).toBe(
+      within(unclaimed).getByRole('heading').parentElement?.parentElement,
+    );
+  });
+
+  it('renders as before without partTestIDs', () => {
+    for (const state of EARLIER_STATES) {
+      const fixture = ALL[state];
+      expect('partTestIDs' in fixture, state).toBe(false);
+      const header = draw(fixture);
+      // No part carries a screen's id, and the link keeps the id it derives.
+      expect(header.querySelectorAll('[data-testid^="person."]'), state).toHaveLength(0);
+      for (const line of fixture.lines) {
+        if (fixture.notice === null) {
+          expect(within(header).getByText(line).getAttribute('data-testid'), state).toBeNull();
+        }
+      }
+      if (fixture.link !== null && fixture.notice === null) {
+        expect(
+          within(header)
+            .getAllByRole('link')
+            .some((link) => link.getAttribute('data-testid') === `${fixture.testID}-link`),
+          state,
+        ).toBe(true);
+      }
+    }
+    // The tag stands in the name's line itself, with no holder between.
+    const tagged = draw(STATES.withTag);
+    const nameLine = within(tagged).getByRole('heading').parentElement?.parentElement;
+    expect(within(tagged).getByText('Independent').parentElement?.parentElement).toBe(nameLine);
+    expect(nameLine?.children).toHaveLength(2);
+  });
+
+  it('draws no action row when there are no actions', () => {
+    const header = draw(STATES.candidateRetired);
+    expect(header.querySelectorAll('[role="button"], [role="link"], a')).toHaveLength(0);
+    // Only the row of the photo and the words: no row, and no room kept for one.
+    expect(header.children).toHaveLength(1);
+    expect(within(header).getByText(FROM_FILINGS)).toBeDefined();
+    // With actions, their row stands under it, each action at its own height.
+    const withActions = draw(STATES.candidateClaimed);
+    expect(withActions.children).toHaveLength(2);
+    const actions = withActions.children[1];
+    expect(actions instanceof HTMLElement ? actions.style.alignItems : '').toBe('flex-start');
+    expect(actions instanceof HTMLElement ? actions.style.rowGap : '').toBe(
+      `${String(space.x2)}px`,
+    );
+    expect(actions?.children).toHaveLength(5);
+  });
+
+  it('keeps the photo credit under the photo', () => {
+    const header = draw(STATES.candidatePhotoCredit);
+    const avatar = avatarOf(header);
+    const credit = within(header).getByText(CANDIDATE_CREDIT);
+    expect(precedes(avatar, credit)).toBe(true);
+    expect(avatar.contains(credit)).toBe(false);
+    const column = credit.closest<HTMLElement>(`[style*="width: ${String(size.avatar.xl)}px"]`);
+    expect(column?.contains(avatar)).toBe(true);
+    expect(column?.contains(within(header).getByRole('heading'))).toBe(false);
+    expect(credit.parentElement?.style.marginTop).toBe(`${String(space.x1)}px`);
+    // The initials are nobody's photo: a credit that comes with no photo is not drawn.
+    const initials = draw({ ...STATES.candidatePhotoCredit, image: null });
+    expect(avatarOf(initials).textContent).toBe('CW');
+    expect(within(initials).queryByText(CANDIDATE_CREDIT)).toBeNull();
+  });
+
+  it('a long name wraps and its tag moves under it', () => {
+    for (const scale of [1, 1.3]) {
+      const header = draw(STATES.candidateLongName, { textScale: scale });
+      const title = within(header).getByRole('heading');
+      expect(title.textContent).toBe('Maximiliana Featherstonehaugh-Montgomery Abernathy');
+      expect(window.getComputedStyle(title).webkitLineClamp).not.toBe('1');
+      // The name gives way, so the tag is never pushed out of the line or drawn over it.
+      const nameLine = title.parentElement?.parentElement;
+      expect(nameLine?.style.flexWrap).toBe('wrap');
+      expect(nameLine?.style.alignItems).toBe('center');
+      expect(nameLine?.style.columnGap).toBe(`${String(space.x2)}px`);
+      expect(nameLine?.style.rowGap).toBe(`${String(space.x2)}px`);
+      expect(title.parentElement?.style.flexShrink).toBe('1');
+      expect(nameLine?.contains(within(header).getByText('Qualified'))).toBe(true);
+      // Both lines in the order given, each whole.
+      const [long, short] = STATES.candidateLongName.lines;
+      const first = within(header).getByText(long);
+      const second = within(header).getByText(short);
+      expect(precedes(first, second)).toBe(true);
+      expect(window.getComputedStyle(first).webkitLineClamp).not.toBe('1');
+      expect(first.style.color).toBe(written(color.light.textSecondary));
+    }
+    // No lines, no holder for them: the words keep their one gap.
+    const none = draw({ ...STATES.candidateClaimed, lines: [] });
+    expect(within(none).queryByText('County Treasurer, Fixture Wren County')).toBeNull();
+    const words = within(none).getByRole('heading').parentElement?.parentElement?.parentElement;
+    expect([...(words?.children ?? [])].every((child) => child.childNodes.length > 0)).toBe(true);
+  });
+
   it('respects reduced motion', () => {
     // A header never moves; under reduced motion nothing in it does, pressed or not.
     for (const state of STATE_NAMES) {
@@ -276,6 +555,38 @@ describe('ProfileHeader', () => {
       for (const part of [header, ...header.querySelectorAll<HTMLElement>('*')]) {
         expect(AT_REST, state).toContain(part.style.transform);
       }
+    }
+  });
+
+  it('respects reduced motion when its follow button turns on', () => {
+    vi.useFakeTimers();
+    try {
+      cleanup();
+      renderWithProviders(<LiveFollow />, { reducedMotion: true });
+      fireEvent.click(screen.getByTestId('person.follow'));
+      expect(screen.getByTestId('person.follow').textContent).toBe('Following');
+      // The done state fades in where it stands, within the fade's time: nothing is scaled.
+      const fades: { at: number; opacity: number }[] = [];
+      for (let elapsed = STEP_MS; elapsed <= SETTLED_MS; elapsed += STEP_MS) {
+        act(() => {
+          vi.advanceTimersByTime(STEP_MS);
+        });
+        const button = screen.getByTestId('person.follow');
+        const faded = button.parentElement?.closest<HTMLElement>('[style*="opacity"]');
+        fades.push({
+          at: elapsed,
+          opacity: faded === null || faded === undefined ? 1 : Number(faded.style.opacity),
+        });
+        expect(stampScale(button)).toBe(1);
+      }
+      expect(Math.min(...fades.map((fade) => fade.opacity))).toBeLessThan(1);
+      // A frame's slack after the fade's own time.
+      const after = fades.filter((fade) => fade.at >= motion.duration.fade + 4 * STEP_MS);
+      expect(after.length).toBeGreaterThan(0);
+      expect(after.every((fade) => fade.opacity === 1)).toBe(true);
+      expect(document.querySelectorAll('[style*="rotate"]')).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
     }
   });
 

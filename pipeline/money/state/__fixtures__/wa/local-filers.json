@@ -1,0 +1,22 @@
+[
+  {
+    "committee_id": "22884",
+    "filer_id": "Fixture",
+    "filer_name": "Fixture Person",
+    "office": "CITY COUNCIL MEMBER",
+    "jurisdiction": "CITY OF CENTRALIA",
+    "position": "City Council Member At-Large Position 2",
+    "election_year": "2023",
+    "row_count": "25"
+  },
+  {
+    "committee_id": "23583",
+    "filer_id": "Fixture",
+    "filer_name": "Fixture Person",
+    "office": "SCHOOL DIRECTOR",
+    "jurisdiction": "MEDICAL LAKE SD 326",
+    "position": "School Director Position 3",
+    "election_year": "2023",
+    "row_count": "7"
+  }
+]

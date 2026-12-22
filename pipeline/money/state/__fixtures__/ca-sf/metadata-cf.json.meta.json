@@ -1,0 +1,10 @@
+{
+  "url": "https://data.sf.gov/api/views/pitq-e56w.json",
+  "fetchedAt": "2026-12-21T20:27:54.385Z",
+  "sha256": "15f0d47f17044bc91c478b7f7d38123495ca1d4a152e0cb5149b00911a2ebfd3",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "9a5039769cf6b847fde923a53ce0b3f33ceca34b01034bb64c7b0431d4746d0d",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

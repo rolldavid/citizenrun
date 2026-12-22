@@ -980,6 +980,8 @@ export const MONEY_GATE_CASES: readonly MoneyGateCase[] = [
 
 /** The fixture state, its one campaign account and its reviewed donor. */
 export const FIXTURE_STATE = 'ZZ';
+/** The fixture local scope: a city system that is not the state's, loaded as a state scope is. */
+export const FIXTURE_LOCAL_SCOPE = 'ZZ-TOWN';
 export const FIXTURE_STATE_FILER = 'FIXTURE-0001';
 export const FIXTURE_STATE_CYCLE = 2025;
 export const FIXTURE_STATE_HOST = 'fixture.example';
@@ -1148,7 +1150,7 @@ export function statePersonCycle(
 }
 
 export type StateVariantOptions = {
-  /** The scope: `ZZ`, or `LA` for the name-match variant. */
+  /** The scope: `ZZ`, `LA` for the name-match variant, or the local scope `ZZ-TOWN`. */
   scope?: string;
   /** The state person; person B when not given. */
   personKey?: string;

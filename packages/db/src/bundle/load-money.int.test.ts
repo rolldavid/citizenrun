@@ -24,12 +24,16 @@ import {
   FIXTURE_CONDUIT,
   FIXTURE_GIVER,
   FIXTURE_GROUP,
+  FIXTURE_LOCAL_SCOPE,
   FIXTURE_MONEY_CREATED_AT,
+  FIXTURE_STATE_CYCLE,
   baseMoneyRows,
   campaignLink,
   directReceipt,
   earmarkedReceipt,
   personCycle,
+  stateMoneyRows,
+  stateOptions,
   topicBundle,
   withChange,
 } from './__fixtures__/money/build.ts';
@@ -1077,5 +1081,57 @@ describe('new money', () => {
     );
     expect(total.cents).toBe(2_000_000);
     expect(await noticeJobs()).toEqual([]);
+  });
+});
+
+describe('a local scope', () => {
+  /** The local variant with person B's total of the scope's window year set to `cents`. */
+  function localWithTotal(cents: number): MoneyFixtureRows {
+    const rows = stateMoneyRows(world, { scope: FIXTURE_LOCAL_SCOPE });
+    for (const row of rows.money_person_cycles) {
+      if (row.scope === FIXTURE_LOCAL_SCOPE) {
+        row.total_receipts_cents = cents;
+      }
+    }
+    return rows;
+  }
+
+  it('a bundle with a ZZ-TOWN scope loads with every gate passing', async () => {
+    const result = await loaded(stateMoneyRows(world, { scope: FIXTURE_LOCAL_SCOPE }), {
+      fixture: stateOptions(FIXTURE_LOCAL_SCOPE),
+    });
+    expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
+    const live = await one<Record<string, number>>(
+      sql`select
+            (select count(*)::int from money_scopes where scope = ${FIXTURE_LOCAL_SCOPE}) as scopes,
+            (select count(*)::int from donor_entities
+             where scope = ${FIXTURE_LOCAL_SCOPE} and source_key like 'state:ZZ-TOWN:%') as entities,
+            (select count(*)::int from finance_filer_links
+             where scope = ${FIXTURE_LOCAL_SCOPE} and source_key like '%|ZZ-TOWN:%') as links,
+            (select count(*)::int from money_receipts
+             where scope = ${FIXTURE_LOCAL_SCOPE} and source_key like 'ZZ-TOWN:%') as receipts,
+            (select count(*)::int from money_person_cycles
+             where scope = ${FIXTURE_LOCAL_SCOPE} and person_id = ${world.personBId}::uuid
+               and cycle = ${FIXTURE_STATE_CYCLE}) as cycles`,
+    );
+    expect(live).toEqual({ scopes: 1, entities: 1, links: 1, receipts: 2, cycles: 1 });
+  });
+
+  it('a raised total of a ZZ-TOWN person enqueues new_money for the local scope', async () => {
+    const options = { fixture: stateOptions(FIXTURE_LOCAL_SCOPE) };
+    await loaded(localWithTotal(1_000_000), options);
+    const { bundleId, result } = await load(localWithTotal(1_200_000), options);
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.stats.new_money_people).toEqual({
+      federal: [],
+      [FIXTURE_LOCAL_SCOPE]: [world.personBId],
+    });
+    const jobs = await db.execute<{ data: unknown }>(
+      sql`select data from pgboss.job where name = 'notify.event' order by created_on, id`,
+      'objects',
+    );
+    expect(jobs.map((job) => job.data)).toEqual([
+      { event: 'new_money', bundleId, scope: FIXTURE_LOCAL_SCOPE },
+    ]);
   });
 });

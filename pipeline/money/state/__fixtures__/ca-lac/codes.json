@@ -1,0 +1,8 @@
+[{"schedule":"A","con_type":"Monetary Contributions (Itemized)","row_count":"185030"}
+,{"schedule":"A","con_type":"Monetary Contributions (Untemized)","row_count":"2355"}
+,{"schedule":"B","con_type":"Loans Received (Itemized)","row_count":"1958"}
+,{"schedule":"B","con_type":"Loans Received (Unitemized)","row_count":"2355"}
+,{"schedule":"C","con_type":"Non-monetary Contributions (Itemized)","row_count":"685"}
+,{"schedule":"C","con_type":"Non-monetary Contributions (Unitemized)","row_count":"2355"}
+,{"schedule":"I","con_type":"Misc. Increases to Cash (Unitemized)","row_count":"2355"}
+,{"schedule":"I","con_type":"Misc. Increase to Cash (Itemized)","row_count":"1232"}]

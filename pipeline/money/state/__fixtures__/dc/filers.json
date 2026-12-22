@@ -1,0 +1,139 @@
+{
+  "displayFieldName": "",
+  "fieldAliases": {
+    "COMMITTEENAME": "COMMITTEENAME",
+    "CANDIDATENAME": "CANDIDATENAME",
+    "ELECTIONYEAR": "ELECTIONYEAR",
+    "ROW_COUNT": "ROW_COUNT"
+  },
+  "fields": [
+    {
+      "name": "COMMITTEENAME",
+      "type": "esriFieldTypeString",
+      "alias": "COMMITTEENAME",
+      "length": 250
+    },
+    {
+      "name": "CANDIDATENAME",
+      "type": "esriFieldTypeString",
+      "alias": "CANDIDATENAME",
+      "length": 250
+    },
+    {
+      "name": "ELECTIONYEAR",
+      "type": "esriFieldTypeInteger",
+      "alias": "ELECTIONYEAR"
+    },
+    {
+      "name": "ROW_COUNT",
+      "type": "esriFieldTypeBigInteger",
+      "alias": "ROW_COUNT"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "COMMITTEENAME": "Abi-Ananiah Prudent for DC Chair",
+        "CANDIDATENAME": "Abi-Ananiah Prudent",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 10
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Affordable Future DC",
+        "CANDIDATENAME": null,
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 2
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Alex Marshall",
+        "CANDIDATENAME": null,
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 1
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Bike Walk and Bus PAC",
+        "CANDIDATENAME": null,
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 28
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Chef Charles Breedlove for Mayor",
+        "CANDIDATENAME": "Charles Breedlove",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 7
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Committee to Elect Nina Taylor",
+        "CANDIDATENAME": "Nina Taylor",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 21
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "David Parker for Board of Education",
+        "CANDIDATENAME": "David Parker",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 3
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Doug Sloan 4 DC Council",
+        "CANDIDATENAME": "Douglass Sloan",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 25
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Homes Not Stadiums",
+        "CANDIDATENAME": null,
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 36
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Janeese for DC Inaugural Committee",
+        "CANDIDATENAME": "Janeese Lewis-George",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 500
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Jeff for Ward 5 2026",
+        "CANDIDATENAME": "Jeffrey Kihien",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 1
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 64
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy for Ward 6 DC, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "ROW_COUNT": 54
+      }
+    }
+  ]
+}

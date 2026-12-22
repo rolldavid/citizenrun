@@ -1,0 +1,10 @@
+{
+  "url": "https://data.wa.gov/resource/3h9x-7bvm.json?%24select=committee_id%2Cfiler_type%2Creporting_option%2Coffice%2Cjurisdiction%2Cjurisdiction_type%2Celection_year&%24where=filer_type%3D%27CA%27+AND+reporting_option%3D%27mini%27+AND+election_year%3D2023+AND+office+in%28%27CITY+COUNCIL+MEMBER%27%2C%27SCHOOL+DIRECTOR%27%29&%24order=committee_id&%24limit=20",
+  "fetchedAt": "2026-12-21T19:29:41.740Z",
+  "sha256": "0b428d123a20c0356d8d1251a819ab58c68e55104df6d457ed68d1cc64bb5137",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "751404ab5a2e0affe2e894b3399c2538e896a0a9f8f41b6318150e4c56d218ed",
+  "transformations": [
+    "cut to 3 of 20 rows: the first mini-reporting campaigns with no row in the contributions dataset"
+  ]
+}

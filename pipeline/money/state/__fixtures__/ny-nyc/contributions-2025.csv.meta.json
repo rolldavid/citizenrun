@@ -1,0 +1,13 @@
+{
+  "url": "https://www.nyccfb.info/datalibrary/2025_Contributions.csv",
+  "fetchedAt": "2026-12-21T19:41:38.195Z",
+  "sha256": "b791ba9e08e97056722f80fc9058bd181e4d3fa828015da3f53fe827f14370df",
+  "contentType": "text/csv",
+  "originalSha256": "76aa1883049538335c3886cd450920ab71a9a45516563c66a9fda5035461871b",
+  "transformations": [
+    "cut to 20 rows of the 2025 contributions file: a council and a citywide candidate's schedules and classes, an organisation's two spellings",
+    "redacted: individuals' and candidates' own names, occupations and employers replaced by fixture values",
+    "redacted: every address, borough, city, state and ZIP code, every employer address, every intermediary column and every reference number replaced by fixture values",
+    "elections, offices, candidates, statements, schedules, classes, dates and amounts as filed; lines end in LF"
+  ]
+}
