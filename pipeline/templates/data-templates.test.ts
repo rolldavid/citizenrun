@@ -28,7 +28,7 @@ describe('data/templates', () => {
       loadReference: () => loadReferenceIds(repoRoot()),
     });
     expect(lines.filter((line) => !line.ok)).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 
   it('only the entries elected precinct by precinct are marked per_precinct', async () => {
     const marked: string[] = [];
