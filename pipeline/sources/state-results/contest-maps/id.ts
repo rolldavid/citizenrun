@@ -21,12 +21,13 @@ export type IdResultsContestRule = {
   ) => string | null;
 };
 
-/** Optional term-length or vacancy tail and optional primary party suffix. */
-const TERM_TAIL = String.raw`(?: ?- ?(?:\d+[- ]year(?: unexpired)? term|unexpired term|short term|to fill (?:a )?vacancy)| \((?:\d+[- ]year term|unexpired term)\))?`;
-const PARTY = String.raw`(?: ?- ?(?<party>[a-z ]+)| \((?<party2>republican|democratic|libertarian|constitution|rep|dem|lib|con)\))?`;
+/** Optional term-length or vacancy tail and optional primary party suffix (in either order). */
+const TERM_PART = String.raw`(?: ?- ?(?:\d+[- ]year(?: unexpired)? term|unexpired term|short term|to fill (?:a )?vacancy)| \((?:\d+[- ]year term|unexpired term)\))`;
+const PARTY_PART = String.raw`(?: ?- ?(?<party>republican|democratic|libertarian|constitution|independent|nonpartisan|rep|dem|lib|con)| \((?<party2>republican|democratic|libertarian|constitution|rep|dem|lib|con)\))`;
+const TAIL = String.raw`(?:${TERM_PART})?(?:${PARTY_PART})?(?:${TERM_PART})?`;
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}${TERM_TAIL}${PARTY}$`, 'u');
+  return new RegExp(`^${source}${TAIL}$`, 'u');
 }
 
 function group(m: RegExpExecArray, name: string): string {
@@ -64,6 +65,16 @@ function pickOne(
 
 const STATEWIDE =
   'governor|lieutenant governor|secretary of state|state controller|state treasurer|attorney general|superintendent of public instruction';
+
+const JUDICIAL_ORDINALS: Readonly<Record<string, number>> = {
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+  seventh: 7,
+};
 
 const SPECIAL_DISTRICT_TYPES: Readonly<Record<string, string>> = {
   'fire protection': 'fire-district-board',
@@ -142,24 +153,30 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'district-judge',
     test: new RegExp(
-      String.raw`^(?:(?:(?:district judge|judge of the district court)(?:,? | - )?(?:dist(?:rict|\.)? 0*(?<n1>[1-7])|0*(?<n2>[1-7])(?:st|nd|rd|th) (?:judicial )?district))|0*(?<n3>[1-7])(?:st|nd|rd|th) (?:judicial )?district judge|district 0*(?<n4>[1-7]) judge)(?:(?:,? | - )(?:seat .+|to succeed:? .+))?$`,
+      String.raw`^(?:(?:(?:district judge|judge of the district court)(?:,? | - )?(?:dist(?:rict|\.)? 0*(?<n1>[1-7])|0*(?<n2>[1-7])(?:st|nd|rd|th) (?:judicial )?district|(?<w1>first|second|third|fourth|fifth|sixth|seventh) (?:judicial )?district))|(?:0*(?<n3>[1-7])(?:st|nd|rd|th)|(?<w2>first|second|third|fourth|fifth|sixth|seventh)) (?:judicial )?district judge|district 0*(?<n4>[1-7]) judge)(?:(?:,? | - )(?:seat .+|to succeed:? .+))?$`,
       'u',
     ),
     officeText: (m) => {
       const n = group(m, 'n1') || group(m, 'n2') || group(m, 'n3') || group(m, 'n4');
-      return n === '' ? null : `District Judge, District ${String(Number(n))}`;
+      if (n !== '') return `District Judge, District ${String(Number(n))}`;
+      const w = group(m, 'w1') || group(m, 'w2');
+      const num = JUDICIAL_ORDINALS[w];
+      return num === undefined ? null : `District Judge, District ${String(num)}`;
     },
   },
   {
     // A county office of the raw files: the county is the row's own (`Ada County`).
     id: 'county-office',
     test: rx(
-      String.raw`(?:county )?(?<office>commissioner|assessor|coroner|sheriff|treasurer|prosecuting attorney)(?:(?:,? | - )?dist(?:rict|\.)? 0*(?<number>\d{1,2}))?`,
+      String.raw`(?:county )?(?<office>commissioner|assessor|coroner|sheriff|treasurer|prosecuting attorney|prosecutor)(?:(?:,? | - )?(?:dist(?:rict|\.)? (?:no\.? )?0*(?<number>\d{1,2})|seat 0*(?<seatNum>\d{1,2})|(?<ordNum>[1-3])(?:st|nd|rd) dist(?:rict|\.)?))?`,
     ),
     officeText: (m, county) => {
       if (county === null) return null;
-      const seat = group(m, 'number') === '' ? '' : `, Seat ${String(Number(group(m, 'number')))}`;
-      return `County ${group(m, 'office')}, ${county}${seat}`;
+      const officeName =
+        group(m, 'office') === 'prosecutor' ? 'prosecuting attorney' : group(m, 'office');
+      const rawSeat = group(m, 'number') || group(m, 'seatNum') || group(m, 'ordNum');
+      const seat = rawSeat === '' ? '' : `, Seat ${String(Number(rawSeat))}`;
+      return `County ${officeName}, ${county}${seat}`;
     },
   },
   {
@@ -170,15 +187,15 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'precinct-committee',
     test: rx(
-      String.raw`(?:(?<p1>.+?) precinct committeem[ae]n|precinct (?<p2>.+?) committeem[ae]n|precinct committeem[ae]n(?:,? | - )(?:precinct )?(?<p3>.+?))`,
+      String.raw`(?:(?<pLead>republican|democratic|libertarian|constitution|rep|dem|lib|con) )?(?:(?<p1>.+?) precinct committee(?:man|men|person)|(?:precinct|pct\.?) (?<p2>.+?) committee(?:man|men|person)|precinct committee(?:man|men|person)(?:,? | - | )(?:precinct |pct\.? )?(?<p3>.+?))`,
     ),
     officeText: () => null,
     resolve: (m, row, parse) => {
       const county = countyOf(row.jurisdiction_text);
       const rawPrecinct = (group(m, 'p1') || group(m, 'p2') || group(m, 'p3'))
-        .replace(/^precinct\s+/iu, '')
+        .replace(/^(?:precinct|pct\.?)\s+/iu, '')
         .trim();
-      const rawParty = group(m, 'party') || group(m, 'party2');
+      const rawParty = group(m, 'party') || group(m, 'party2') || group(m, 'pLead');
       const party = row.party ?? (rawParty !== '' ? filingParty(rawParty) : null);
       if (county === null || rawPrecinct === '' || party === null) return null;
       return resolveFilingOffice(
@@ -215,7 +232,9 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   },
   {
     id: 'municipal-mayor',
-    test: rx(String.raw`(?:(?:city of )?(?<c1>.+?) mayor|mayor(?:,? (?:city of )?(?<c2>.+?))?)`),
+    test: rx(
+      String.raw`(?:(?:city of )?(?<c1>.+?) mayor|mayor(?:(?: - | of |,? )(?:city of )?(?<c2>.+?))?)`,
+    ),
     officeText: () => null,
     resolve: (m, row, parse) => {
       const wanted = stripCityName(
@@ -242,7 +261,7 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'boise-city-council',
     test: rx(
-      String.raw`(?:city of )?boise(?: city)? (?:city )?council(?: member)?(?:,? | - )(?:seat|dist(?:rict|\.)?) 0*(?<number>[1-6])`,
+      String.raw`(?:city of )?boise(?: city)? (?:city )?council(?: member)?(?: - |,? )(?:seat|dist(?:rict|\.)?) 0*(?<number>[1-6])`,
     ),
     officeText: () => null,
     resolve: (m, row, parse) => {
@@ -262,25 +281,25 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?<district>.+? (?:school district|schools?)(?: (?:#|no\.?\s*)?\d+)?) (?:board of )?trustees?(?:,? | - )(?:trustee )?zone 0*(?<zone>[1-5])`,
+      String.raw`(?:(?<district>.+? (?:school district|schools?)(?: (?:#|no\.?\s*)?\d+)?) (?:board of )?trustees?(?: - |,? )(?:trustee )?zone 0*(?<zone>[1-5])|(?:board of )?trustees?(?: - |,? )(?:trustee )?zone 0*(?<zone2>[1-5])(?: - |,? )(?<district2>.+? (?:school district|schools?)(?: (?:#|no\.?\s*)?\d+)?))`,
     ),
     officeText: () => null,
     resolve: (m, row, parse) => {
       const strip = (value: string) =>
         normaliseOfficeText(value)
           .replace(
-            /\s+(?:joint |independent |elementary )?(?:school district|schools?)(?:\s+(?:no\.?\s*)?#?\d+)?$/u,
+            /\s+(?:joint |jt\.? |independent |elementary )?(?:school district|schools?)(?:\s+(?:no\.?\s*)?#?\d+)?$/u,
             '',
           )
           .trim();
-      const wanted = strip(group(m, 'district'));
+      const wanted = strip(group(m, 'district') || group(m, 'district2'));
       if (wanted === '') return null;
       const units = parse.jurisdictions.filter(
         (unit) => unit.kind === 'school_district' && strip(unit.name) === wanted,
       );
       const [unit] = units;
       if (units.length !== 1 || unit === undefined) return null;
-      const suffix = `, zone ${String(Number(group(m, 'zone')))}`;
+      const suffix = `, zone ${String(Number(group(m, 'zone') || group(m, 'zone2')))}`;
       return pickOne(
         parse.offices.filter(
           (office) =>

@@ -58,7 +58,7 @@ export function riElectionPaths(html: string): readonly string[] {
 
 const StatewideSchema = z.object({ election_date: z.string() });
 
-/** The date of an election's `statewide.json`: `November 05, 2024` is 2024-11-05. */
+/** The date of an election's `statewide.json`: `November 05, 2024` or `2024-11-05` is 2024-11-05. */
 export function riElectionDate(json: string): string {
   let parsed;
   try {
@@ -66,7 +66,9 @@ export function riElectionDate(json: string): string {
   } catch {
     throw new ResultsFormatError(SOURCE_ID, 'the election summary names no date');
   }
-  const match = /^(?<m>[A-Z][a-z]+) (?<d>\d{1,2}), (?<y>\d{4})$/u.exec(parsed.election_date.trim());
+  const trimmed = parsed.election_date.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(trimmed)) return trimmed;
+  const match = /^(?<m>[A-Z][a-z]+) (?<d>\d{1,2}), (?<y>\d{4})$/u.exec(trimmed);
   const month = MONTHS.indexOf(match?.groups?.['m'] ?? '');
   if (match === null || month < 0) {
     throw new ResultsFormatError(
@@ -78,13 +80,15 @@ export function riElectionDate(json: string): string {
   return `${match.groups?.['y'] ?? ''}-${String(month + 1).padStart(2, '0')}-${day}`;
 }
 
-/** The long results file a data page links: `rigen2024l.zip`, `ripri2018l.zip`, `ppp2024l.zip`. */
+/** The long results file a data page links: `rigen2024l.zip`, `ripri2018l.zip`, `ppp2024l.zip`, `rispec2023l.zip`. */
 export function riLongZip(html: string): string | null {
   const $ = load(html);
   let found: string | null = null;
   $('a[href]').each((_, el) => {
-    const href = $(el).attr('href') ?? '';
-    if (found === null && /^[a-z]+\d{4}l\.zip$/u.test(href)) found = href;
+    const href = ($(el).attr('href') ?? '').trim();
+    if (found === null && /(?:^|\/)[a-z][a-z0-9_-]*\d{4}[a-z0-9_-]*l\.zip$/iu.test(href)) {
+      found = href;
+    }
   });
   return found;
 }
@@ -102,12 +106,16 @@ type Line = {
 };
 
 function readLine(line: string): Line | null {
-  if (line.length !== LINE_LENGTH || !/^\d{17}$/u.test(line.slice(0, 17))) {
+  if (
+    (line.length !== LINE_LENGTH && line.length !== LINE_LENGTH - 1) ||
+    !/^\d{17}$/u.test(line.slice(0, 17))
+  ) {
     throw new ResultsFormatError(SOURCE_ID, 'a line of the results file has an unknown layout');
   }
   // A referendum's lines are no candidate contest.
-  if (line[262] === 'Y') return null;
-  if (line[262] !== ' ') {
+  const flag = line[262];
+  if (flag === 'Y') return null;
+  if (flag !== undefined && flag !== ' ' && flag !== 'N') {
     throw new ResultsFormatError(SOURCE_ID, 'a line of the results file has an unknown flag');
   }
   const allowed = line.slice(260, 262).trim();
@@ -129,7 +137,10 @@ function readLine(line: string): Line | null {
 
 /** A precinct's town: `Barrington 0101`, `Barrington Limited` and `Barrington Presidential` are Barrington's. */
 function townOf(precinct: string): string | null {
-  return /^(?<town>.+?) (?:\d+|Limited|Presidential)$/u.exec(precinct)?.groups?.['town'] ?? null;
+  return (
+    /^(?<town>.+?) (?:\d+[A-Z]?|Limited|Presidential|Mail|Provisional|Early)$/iu.exec(precinct)
+      ?.groups?.['town'] ?? null
+  );
 }
 
 /** A candidate's name without the party code some files put before it, and without the incumbent's `*`. */
@@ -140,13 +151,25 @@ function candidateName(line: Line): string {
   return name.replace(/\s*\*$/u, '').trim();
 }
 
-/** The file's kind from its name: `rigen`, `ripri`, `ppp`, `rispecial`. */
+/** The file's kind from its name: `rigen`, `ripri`, `ppp`, `rippp`, `rispecial`, `rispec`, `spec`. */
 function fileKind(entry: string): { label: string; primary: boolean } {
-  const base = entry.toLowerCase();
-  if (base.startsWith('rigen')) return { label: 'General Election', primary: false };
-  if (base.startsWith('ripri')) return { label: 'Statewide Primary', primary: true };
-  if (base.startsWith('ppp')) return { label: 'Presidential Preference Primary', primary: true };
-  if (base.startsWith('rispecial')) return { label: 'Special Election', primary: false };
+  const base = (entry.split('/').at(-1) ?? entry).toLowerCase();
+  if (base.startsWith('rigen') || /^gen\d{4}/u.test(base)) {
+    return { label: 'General Election', primary: false };
+  }
+  if (base.startsWith('ripri') || /^pri\d{4}/u.test(base)) {
+    return { label: 'Statewide Primary', primary: true };
+  }
+  if (base.startsWith('ppp') || base.startsWith('rippp')) {
+    return { label: 'Presidential Preference Primary', primary: true };
+  }
+  if (base.startsWith('rispec') || base.startsWith('spec') || /special/u.test(base)) {
+    const isPrimary = /pri/u.test(base);
+    return {
+      label: isPrimary ? 'Special Primary Election' : 'Special Election',
+      primary: isPrimary,
+    };
+  }
   throw new ResultsFormatError(SOURCE_ID, 'the results file has a name the reader does not know');
 }
 
@@ -215,7 +238,10 @@ export function parseRiText(text: string, entry: string): readonly ContestTally[
 /** The archive's long results file: the one text file at the zip's top level. */
 async function readZip(raw: Uint8Array): Promise<readonly ContestTally[]> {
   return withZip(SOURCE_ID, raw, async (zip) => {
-    const entries = zip.names.filter((name) => /^[a-z]+\d{4}l\.(?:txt|asc)$/iu.test(name));
+    const entries = zip.names.filter(
+      (name) =>
+        !name.includes('/') && /^[a-z][a-z0-9_-]*\d{4}[a-z0-9_-]*l\.(?:txt|asc)$/iu.test(name),
+    );
     const [entry] = entries;
     if (entry === undefined || entries.length > 1) {
       throw new ResultsFormatError(SOURCE_ID, 'the zip holds no one long results file');
@@ -257,7 +283,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   // No certified label of the Board is recorded.
   certifiedLabel: null,
-  parserVersion: 1,
+  parserVersion: 2,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const elections = await runElections(ctx);
