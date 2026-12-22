@@ -40503,3 +40503,104 @@
   notes: 'Verified 2026-12-21: robots.txt on www.sos.texas.gov answered 200 and allows /elections/election-officials-and-officeholders. Reads only Sheriff (including ex-officio Sheriff/Tax Assessor-Collector under Tex. Const. art. VIII, § 14), County Treasurer, and official county website links. Appointed election roles and all address, phone, fax and email fields are never retained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-governor-executive-orders
+  kind: dataset
+  name: Governor of New York, executive orders list
+  publisher: Office of the Governor of New York
+  url: https://www.governor.ny.gov/executiveorders
+  terms_url: https://www.governor.ny.gov/website-disclaimer
+  terms_read_on: 2026-12-22
+  basis: "The website disclaimer covers only links to other sites and states no limit on reading or reusing the site's own pages. Executive orders are official acts of the State published by the Governor's office."
+  licence_spdx: null
+  attribution: 'Office of the Governor of New York, governor.ny.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NY
+  hosts: [www.governor.ny.gov]
+  notes: "Read through the fetcher host lock on 2026-12-22: /executive-orders redirects to /executiveorders, ten orders a page, ?page=1 to ?page=24 at that date. Each card is an article of type executive-order with the heading 'No. <n>: <title>' linking the order's page, the date the site gives the order and a link to the order's PDF under /sites/default/files/. robots.txt of www.governor.ny.gov disallows Drupal paths (/core/, /admin/, /search/, /user/ and the like); /executiveorders and its pages are allowed. Read newest first; the read stops at the first page with no order since 2018-01-01."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    { none: 'Read by the regulatory records reader for scope NY once records-executive calls it.' }
+  fields:
+    - article.node--type-executive-order
+    - .content-title a
+    - .content-dates .text-extra-bold
+    - .content-document a
+
+- id: tx-ag-opinions
+  kind: dataset
+  name: Attorney General of Texas, most recent opinions
+  publisher: Office of the Attorney General of Texas
+  url: https://www.texasattorneygeneral.gov/opinions
+  terms_url: https://www.texasattorneygeneral.gov/site-policies
+  terms_read_on: 2026-12-22
+  basis: 'The site policies page answered 200; its served text holds no sentence that limits automated reading or reuse. Attorney General opinions are official public acts of the State of Texas.'
+  licence_spdx: null
+  attribution: 'Office of the Attorney General of Texas, texasattorneygeneral.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.texasattorneygeneral.gov]
+  notes: 'Read through the fetcher host lock on 2026-12-22: the opinions index page lists the most recent opinions, each with its number (KP-0565), date, summary and a link to its PDF under /sites/default/files/opinion-files/. robots.txt disallows /*?page= and /node/ for every agent, so only the index page is read, once a day; older opinions are not paged.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    { none: 'Read by the regulatory records reader for scope TX once records-executive calls it.' }
+  fields:
+    - .sidebar-ag-opinion-content
+    - .sidebar-ag-opinion-casenum h4 a
+    - .sidebar-ag-opinion-casedate
+    - .sidebar-ag-opinion-text
+
+- id: ca-ag-press-releases
+  kind: dataset
+  name: Attorney General of California, press releases feed
+  publisher: California Department of Justice, Office of the Attorney General
+  url: https://oag.ca.gov/news/feed
+  terms_url: https://oag.ca.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: "The privacy policy, the site's only policy page linked from its pages, states no limit on reading or reusing the site's pages. Press releases are public statements of the office."
+  licence_spdx: null
+  attribution: 'California Department of Justice, Office of the Attorney General, oag.ca.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [oag.ca.gov]
+  notes: "RSS 2.0, read through the fetcher host lock on 2026-12-22: ten newest items, each with title, link and pubDate. Each item's description holds the release body and a press-office contact line, so it is never read. A release is kept only when its title states an enforcement act (a suit, a charge, a settlement, a judgment, a conviction, a sentence, an arrest, a penalty or restitution). robots.txt disallows Drupal paths (/admin/, /search/, /user/ and the like); /news/feed is allowed."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    { none: 'Read by the regulatory records reader for scope CA once records-executive calls it.' }
+  fields:
+    - title
+    - link
+    - pubDate
+
+- id: sd-puc-electric-orders
+  kind: dataset
+  name: South Dakota Public Utilities Commission, electric orders by year
+  publisher: South Dakota Public Utilities Commission
+  url: https://puc.sd.gov/orders/electric/default.aspx
+  terms_url: https://sd.gov/disclaim.aspx
+  terms_read_on: 2026-12-22
+  basis: 'The state disclaimer linked from every page redirected to a sign-in page when read, so no term could be read; no published term seen limits automated reading or reuse. Commission orders are public records of an elected commission.'
+  licence_spdx: null
+  attribution: 'South Dakota Public Utilities Commission, puc.sd.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SD
+  hosts: [puc.sd.gov]
+  notes: "Read through the fetcher host lock on 2026-12-22: /orders/electric/<year>/default.aspx lists, for each docket, its link ('EL25-003 - In the Matter of ...', to /Dockets/Electric/<year>/<docket>.aspx) followed by its orders' PDFs ('01/28/26 - Order Granting ...', under /commission/dockets/). Pages exist for 1995 to 2026. robots.txt names only some crawlers by user agent, most with Disallow: /, and has no * group, so the pages read are allowed. The commission's three seats are elected statewide."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    { none: 'Read by the regulatory records reader for scope SD once records-executive calls it.' }
+  fields:
+    - a[href$=.aspx] (docket)
+    - a[href$=.pdf] (order)
