@@ -1216,7 +1216,10 @@ describe('link inputs', () => {
       'PLAY_STORE_URL',
     ]);
     const some = load(
-      infra('ci', { APPLE_TEAM_ID: FIXTURE_APPLE.APPLE_TEAM_ID, APP_STORE_URL: FIXTURE_APP_STORE_URL }),
+      infra('ci', {
+        APPLE_TEAM_ID: FIXTURE_APPLE.APPLE_TEAM_ID,
+        APP_STORE_URL: FIXTURE_APP_STORE_URL,
+      }),
     );
     expect(linkInputsPending(some)).toEqual(['ANDROID_CERT_FINGERPRINTS', 'PLAY_STORE_URL']);
     const all = load(
@@ -1244,7 +1247,10 @@ describe('link inputs', () => {
 
   it('the start-up line names the unset link inputs once, never a value', () => {
     const some = load(
-      infra('ci', { APPLE_TEAM_ID: FIXTURE_APPLE.APPLE_TEAM_ID, APP_STORE_URL: FIXTURE_APP_STORE_URL }),
+      infra('ci', {
+        APPLE_TEAM_ID: FIXTURE_APPLE.APPLE_TEAM_ID,
+        APP_STORE_URL: FIXTURE_APP_STORE_URL,
+      }),
     );
     const log = captured();
     logLinkInputsPending(some, log.logger);

@@ -155,7 +155,10 @@ export const API_OWNER_INPUTS: readonly ApiOwnerInputVariable[] = Object.freeze(
   Object.freeze({ variable: 'GOOGLE_CLIENT_IDS', ownerInput: 'OI-google-oauth' } as const),
   Object.freeze({ variable: 'GEO_API_KEY', ownerInput: 'OI-geoapify' } as const),
   Object.freeze({ variable: 'RESEND_WEBHOOK_SECRET', ownerInput: 'OI-resend-webhook' } as const),
-  Object.freeze({ variable: 'ANDROID_CERT_FINGERPRINTS', ownerInput: 'OI-play-fingerprint' } as const),
+  Object.freeze({
+    variable: 'ANDROID_CERT_FINGERPRINTS',
+    ownerInput: 'OI-play-fingerprint',
+  } as const),
   Object.freeze({ variable: 'APP_STORE_URL', ownerInput: 'OI-store-records' } as const),
   Object.freeze({ variable: 'PLAY_STORE_URL', ownerInput: 'OI-store-records' } as const),
 ]);
@@ -815,10 +818,7 @@ export function logMissingOwnerInputs(env: ApiEnv, logger: Logger): void {
 
 /** A variable the link files, the go host and the Smart App Banner wait on (E-WEB-20 to E-WEB-23). */
 export type LinkInputVariable =
-  | 'APPLE_TEAM_ID'
-  | 'ANDROID_CERT_FINGERPRINTS'
-  | 'APP_STORE_URL'
-  | 'PLAY_STORE_URL';
+  'APPLE_TEAM_ID' | 'ANDROID_CERT_FINGERPRINTS' | 'APP_STORE_URL' | 'PLAY_STORE_URL';
 
 /** The unset link inputs, in that order; names only, never a value. */
 export function linkInputsPending(env: ApiEnv): LinkInputVariable[] {

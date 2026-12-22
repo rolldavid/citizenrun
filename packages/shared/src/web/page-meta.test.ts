@@ -198,7 +198,11 @@ const OFFICE: OfficeMetaInput = {
   jurisdiction: { name: 'Fixture County', state: 'ZZ' },
   retiredAt: null,
 };
-const SENTENCES = ['County Clerk, Fixture County.', 'Pays $52,900 a year.', 'About 2,100 votes to win.'];
+const SENTENCES = [
+  'County Clerk, Fixture County.',
+  'Pays $52,900 a year.',
+  'About 2,100 votes to win.',
+];
 
 function ctx(overrides: Partial<PageMetaContext> = {}): PageMetaContext {
   return { t, origin: APP_ORIGIN, appStoreId: null, image: { hash: HASH, alt: 'A' }, ...overrides };
@@ -248,7 +252,11 @@ describe('the public page heads', () => {
   });
 
   it('a retired office is noindex', () => {
-    const meta = officePageMeta({ ...OFFICE, retiredAt: '2026-01-01T00:00:00.000Z' }, SENTENCES, ctx());
+    const meta = officePageMeta(
+      { ...OFFICE, retiredAt: '2026-01-01T00:00:00.000Z' },
+      SENTENCES,
+      ctx(),
+    );
     expect(meta.robots).toBe('noindex');
   });
 
@@ -345,7 +353,10 @@ describe('the public page heads', () => {
     expect(
       personPageMeta({ ...person(null), candidacies: [newest, older] }, ctx()).description,
     ).toBe('Fixture Person, from public records.');
-    const retired = personPageMeta({ ...person('filed'), retiredAt: '2026-01-01T00:00:00.000Z' }, ctx());
+    const retired = personPageMeta(
+      { ...person('filed'), retiredAt: '2026-01-01T00:00:00.000Z' },
+      ctx(),
+    );
     expect(retired.robots).toBe('noindex');
   });
 
@@ -397,7 +408,9 @@ describe('the public page heads', () => {
   });
 
   it('landing meta', () => {
-    const meta = landingPageMeta(ctx({ image: { hash: HASH, alt: 'See the offices you could run for.' } }));
+    const meta = landingPageMeta(
+      ctx({ image: { hash: HASH, alt: 'See the offices you could run for.' } }),
+    );
     expect(meta.title).toBe('Fixture App: find an office you could run for');
     expect(meta.description).toBe(
       'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',

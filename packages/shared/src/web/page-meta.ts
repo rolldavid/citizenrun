@@ -116,12 +116,12 @@ function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
   const image =
     ctx.image === null
       ? null
-      : {
+      : ({
           url: `${ctx.origin}${parts.imagePath}?v=${ctx.image.hash}`,
           width: OG_WIDTH,
           height: OG_HEIGHT,
           alt: ctx.image.alt,
-        } as const;
+        } as const);
   return {
     title: parts.title,
     description: parts.description,

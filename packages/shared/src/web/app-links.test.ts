@@ -7,8 +7,12 @@ import {
 } from './app-links.ts';
 
 // Generated fixture fingerprints, never a real certificate's.
-const FIRST = Array.from({ length: 32 }, (_, index) => (index * 7).toString(16).padStart(2, '0').slice(-2)).join(':');
-const SECOND = Array.from({ length: 32 }, (_, index) => (255 - index).toString(16).padStart(2, '0')).join(':');
+const FIRST = Array.from({ length: 32 }, (_, index) =>
+  (index * 7).toString(16).padStart(2, '0').slice(-2),
+).join(':');
+const SECOND = Array.from({ length: 32 }, (_, index) =>
+  (255 - index).toString(16).padStart(2, '0'),
+).join(':');
 
 describe('the app-link values', () => {
   it("the component list is the contract's", () => {

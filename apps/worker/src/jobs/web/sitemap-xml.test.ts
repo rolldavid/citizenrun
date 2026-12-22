@@ -14,7 +14,11 @@ const ORIGIN = 'https://app.example.test';
 
 async function* synthetic(count: number): AsyncIterable<SitemapEntry> {
   for (let n = 1; n <= count; n += 1) {
-    yield { loc: `${ORIGIN}/office/fixture-office-${String(n)}`, lastmod: '2027-03-01' };
+    const entry: SitemapEntry = {
+      loc: `${ORIGIN}/office/fixture-office-${String(n)}`,
+      lastmod: '2027-03-01',
+    };
+    yield await Promise.resolve(entry);
   }
 }
 

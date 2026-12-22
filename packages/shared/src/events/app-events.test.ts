@@ -26,9 +26,9 @@ describe('app events', () => {
     }
     const loggedOut = { nudge: 'public_page', target: 'ios', logged_out: true };
     expect(APP_EVENT_PROPS.nudge_clicked.parse(loggedOut)).toEqual(loggedOut);
-    expect(
-      APP_EVENT_PROPS.nudge_clicked.safeParse({ ...loggedOut, target: null }).success,
-    ).toBe(true);
+    expect(APP_EVENT_PROPS.nudge_clicked.safeParse({ ...loggedOut, target: null }).success).toBe(
+      true,
+    );
     expect(
       APP_EVENT_PROPS.nudge_clicked.safeParse({ ...loggedOut, logged_out: false }).success,
     ).toBe(false);
