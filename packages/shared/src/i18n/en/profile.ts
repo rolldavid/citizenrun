@@ -93,6 +93,7 @@ export const profile = {
     since: 'In office since',
     termEnds: 'Term ends',
     nextElection: 'Next election for this seat',
+    day: '{{date}}',
   },
   seat: {
     term: '{{office}} · since {{since}}, term ends {{end}}',

@@ -58,7 +58,9 @@ export function presentPartyTags(input: PartyTagsInput, t: TFunction): PartyTags
     return {
       tags: [
         {
-          text: lines.map((line) => partyLabel(line, t)).join(t('common:party.fusionJoin')),
+          text: t('common:party.lines', {
+            parties: lines.map((line) => partyLabel(line, t)).join(t('common:party.fusionJoin')),
+          }),
           variant: 'neutral',
         },
       ],

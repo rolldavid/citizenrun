@@ -328,6 +328,7 @@ export const common = {
     noneListed: 'No party listed',
     sourcesDiffer: 'Sources differ on party.',
     fusionJoin: ', ',
+    lines: '{{parties}}',
   },
   proof: {
     hint: 'Shows the source',

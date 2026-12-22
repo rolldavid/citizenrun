@@ -384,7 +384,7 @@ export function presentPersonFacts(
     const endText =
       seat.termEndsOn.value === null
         ? null
-        : formatDate(seat.termEndsOn.value, ctx.locale, 'medium');
+        : t('profile:facts.day', { date: formatDate(seat.termEndsOn.value, ctx.locale, 'medium') });
     facts.push({
       id: 'termEnds',
       label: endLabel,
@@ -401,7 +401,9 @@ export function presentPersonFacts(
       const nextText =
         depth.nextElection.value === null
           ? null
-          : formatDate(depth.nextElection.value, ctx.locale, 'medium');
+          : t('profile:facts.day', {
+              date: formatDate(depth.nextElection.value, ctx.locale, 'medium'),
+            });
       facts.push({
         id: 'nextElection',
         label: nextLabel,
