@@ -337,4 +337,13 @@ describe('groundCited', () => {
       },
     });
   });
+
+  it('an RTF document grounds the quote', async () => {
+    const rtf = `{\\rtf1\\ansi{\\fonttbl{\\f0 Times;}}\\pard Filing: ${CODE_QUOTE}.\\par}`;
+    const { ctx } = setup({
+      [CODE_URL]: { body: rtf, contentType: 'application/rtf' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
+    expect(marks['a']?.reason).toBe('grounded');
+  });
 });

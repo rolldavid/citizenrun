@@ -14,6 +14,7 @@ import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
@@ -123,6 +124,9 @@ async function pageText(
     }
     case 'text/plain':
       return { kind: 'text', text: decodeText(body, result.contentType).normalize('NFC') };
+    case 'application/rtf':
+    case 'text/rtf':
+      return { kind: 'text', text: extractRtfText(body) };
     default:
       return { kind: 'none', reason: 'unsupported_type' };
   }
