@@ -22,6 +22,8 @@ export type PersonRowInput =
       testID: string;
     }
   | { kind: 'candidate'; entry: PersonEntry; candidacy: CandidacyView; testID: string }
+  /** A person with nothing else known of them here: a search result. */
+  | { kind: 'person'; entry: PersonEntry; testID: string }
   | {
       kind: 'declaration';
       declaration: PublicDeclarationView;
@@ -84,12 +86,13 @@ function candidateLine(candidacy: CandidacyView, t: TFunction, ctx: CardContext)
 }
 
 /**
- * C-PersonRow's props for a holder, a candidate or a declared runner of an office, or for an
- * account. A holder's tag is the party word, only where the office is partisan and the party is
- * known; a candidate's is the filing status; a declared runner's says the run is not verified
- * (PC6A-14). An account shows its avatar, its name and its handle, or the handle alone where it has
- * no name, and no line; one that owns a person carries that person's filing status as a candidate's
- * row does, where the caller knows it. No photo draws the initials.
+ * C-PersonRow's props for a holder, a candidate or a declared runner of an office, for a person
+ * alone, or for an account. A holder's tag is the party word, only where the office is partisan and
+ * the party is known; a candidate's is the filing status; a declared runner's says the run is not
+ * verified (PC6A-14). A person alone is the picture and the name, with no line and no tag. An
+ * account shows its avatar, its name and its handle, or the handle alone where it has no name, and
+ * no line; one that owns a person carries that person's filing status as a candidate's row does,
+ * where the caller knows it. No photo draws the initials.
  */
 export function presentPersonRow(
   input: PersonRowInput,
@@ -138,6 +141,10 @@ export function presentPersonRow(
       line: candidateLine(input.candidacy, t, ctx),
       tag: statusTag(input.candidacy.status, t),
     };
+  }
+  if (input.kind === 'person') {
+    // The person alone carries no office and no status: neither is made up.
+    return { ...shared, line: null, tag: null };
   }
   let line: string;
   if (input.since !== null) {

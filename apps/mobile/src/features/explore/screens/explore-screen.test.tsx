@@ -267,7 +267,19 @@ function postCells(vm: ReadyExplore): Extract<ExploreCell, { kind: 'post' }>[] {
 
 /** The id of the cell the grid draws for one of its items. */
 function cellId(cell: ExploreCell): string {
-  return `explore.grid-${cell.kind === 'office' ? cell.office.office.id : cell.post.id}`;
+  switch (cell.kind) {
+    case 'office':
+      return `explore.grid-${cell.office.office.id}`;
+    case 'post':
+      return `explore.grid-${cell.post.id}`;
+    case 'candidate':
+      return `explore.grid-candidate-${cell.candidacy.id}`;
+  }
+}
+
+/** The items the grid has a cell for: a candidate has none until its thumbnail can be drawn. */
+function drawnCells(vm: ReadyExplore): ExploreCell[] {
+  return vm.data.grid.items.filter((cell) => cell.kind !== 'candidate');
 }
 
 /** True when `first` stands before `second` in the page. */
@@ -345,7 +357,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(33);
+    expect(Object.keys(FIXTURES)).toHaveLength(35);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -384,7 +396,7 @@ describe('ExploreScreenView', () => {
     // Eight offices and the three posts among them, in the order given.
     expect(links).toHaveLength(11);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
-      vm.data.grid.items.map(cellId),
+      drawnCells(vm).map(cellId),
     );
     const posts = new Set(postCells(vm).map(cellId));
     const offices = links.filter((link) => !posts.has(link.getAttribute('data-testid') ?? ''));
@@ -705,7 +717,7 @@ describe('ExploreScreenView', () => {
     expect(toasts.shown).toHaveLength(2);
   });
 
-  it('draws what a search found, places then offices', () => {
+  it('draws what a search found, places then offices then people', () => {
     const onOpenOffice = vi.fn<(officeId: string) => void>();
     const onSelectPlace = vi.fn<(placeId: string) => void>();
     const onClose = vi.fn<() => void>();
@@ -714,7 +726,7 @@ describe('ExploreScreenView', () => {
       draw(vm, viewport);
       const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
       const heads = within(list).getAllByRole('heading');
-      expect(heads.map((head) => head.textContent)).toEqual(['Places', 'Offices']);
+      expect(heads.map((head) => head.textContent)).toEqual(['Places', 'Offices', 'People']);
       const places = screen.getAllByTestId(EXPLORE_TEST_IDS.searchPlace);
       expect(places.map((place) => place.textContent)).toEqual([
         'Fixture City, ZZ',
@@ -812,7 +824,7 @@ describe('ExploreScreenView', () => {
         within(list)
           .getAllByRole('heading')
           .map((head) => head.textContent),
-      ).toEqual(['Places', 'Offices']);
+      ).toEqual(['Places', 'Offices', 'People']);
       expect(screen.queryAllByTestId(EXPLORE_TEST_IDS.searchAccount)).toHaveLength(0);
       expect(list.textContent).not.toContain('Accounts');
     }
@@ -836,6 +848,160 @@ describe('ExploreScreenView', () => {
     expect(screen.queryByTestId(`${EXPLORE_TEST_IDS.searchAccount}-follow`)).toBeNull();
   });
 
+  it('renders the candidate fixtures', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      for (const vm of [
+        fixtures.exploreGrid,
+        fixtures.exploreGridCandidateUnknown,
+        fixtures.exploreSearch,
+        fixtures.exploreSearchPeopleOnly,
+      ]) {
+        const errors = vi.spyOn(console, 'error');
+        const root = draw(vm, viewport);
+        expect(root.textContent).not.toContain('{{');
+        expect(root.textContent).not.toMatch(/\b(?:explore|office|common|cards):/u);
+        expect(errors).not.toHaveBeenCalled();
+        errors.mockRestore();
+      }
+    }
+    // A candidate has no cell until its thumbnail can be drawn: the offices and the posts keep
+    // their order, and no cell stands empty or waits in a candidate's place.
+    for (const vm of [fixtures.exploreGrid, fixtures.exploreGridCandidateUnknown]) {
+      expect(vm.data.grid.items.filter((cell) => cell.kind === 'candidate')).toHaveLength(2);
+      for (const viewport of [NARROW, COMPACT, EXPANDED]) {
+        draw(vm, viewport);
+        const grid = gridAt(viewport[0]);
+        expect(
+          within(grid)
+            .getAllByRole('link')
+            .map((link) => link.getAttribute('data-testid')),
+        ).toEqual(drawnCells(vm).map(cellId));
+        expect(within(grid).queryAllByRole('progressbar')).toHaveLength(0);
+        expect(nativeWords(grid)).not.toContain('Fixture Candidate');
+      }
+    }
+  });
+
+  it('orders the search heads', () => {
+    // With accounts found too, the four heads stand in their order.
+    const vm = withSearch(fixtures.exploreSearch, {
+      users: fixtures.exploreSearchAccounts.data.search.users,
+    });
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(vm, viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      const heads = within(list).getAllByRole('heading');
+      expect(heads.map((head) => head.textContent)).toEqual([
+        'Places',
+        'Offices',
+        'People',
+        'Accounts',
+      ]);
+      // Each person stands under People and before Accounts, after every office.
+      const [, , peopleHead, accountsHead] = heads;
+      if (peopleHead === undefined || accountsHead === undefined) throw new Error('four heads');
+      const people = screen.getAllByTestId(EXPLORE_TEST_IDS.searchPerson);
+      expect(people).toHaveLength(2);
+      for (const person of people) {
+        expect(before(peopleHead, person) && before(person, accountsHead)).toBe(true);
+      }
+      for (const office of screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult)) {
+        expect(before(office, peopleHead)).toBe(true);
+      }
+      for (const account of screen.getAllByTestId(EXPLORE_TEST_IDS.searchAccount)) {
+        expect(before(accountsHead, account)).toBe(true);
+      }
+    }
+    // The chips that narrow the results name the same four kinds, in the same order. A phone's row
+    // scrolls, so it draws every chip without measuring one.
+    draw(vm);
+    const chips = ['all', 'places', 'offices', 'people', 'accounts'].map((kind) =>
+      screen.getByTestId(`${EXPLORE_TEST_IDS.searchKinds}-${kind}`),
+    );
+    for (const [index, chip] of chips.entries()) {
+      const next = chips[index + 1];
+      expect(next === undefined || before(chip, next)).toBe(true);
+    }
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      'All',
+      'Places',
+      'Offices',
+      'People',
+      'Accounts',
+    ]);
+    // The fixture itself found no account: three heads, People last.
+    draw(fixtures.exploreSearch);
+    expect(
+      within(screen.getByTestId(EXPLORE_TEST_IDS.searchResults))
+        .getAllByRole('heading')
+        .map((head) => head.textContent),
+    ).toEqual(['Places', 'Offices', 'People']);
+  });
+
+  it('links a person row to the person page', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.exploreSearch, viewport);
+      const people = screen.getAllByTestId('explore.search-person');
+      expect(people.map((person) => person.getAttribute('role'))).toEqual(['link', 'link']);
+      expect(people.map((person) => person.getAttribute('href'))).toEqual([
+        '/c/fixture-candidate-lee',
+        '/c/fixture-candidate-ortiz',
+      ]);
+      // A row says the person's name and nothing else: no handle, no office, no status.
+      expect(people.map(nameOf)).toEqual(['Fixture Candidate Lee', 'Fixture Candidate Ortiz']);
+      const [first] = people;
+      if (first === undefined) throw new Error('the fixture found a person');
+      expect(first.textContent).not.toContain('@');
+      // It is a row to open, with no control of its own: Follow is on the person's page.
+      expect(within(first).queryAllByRole('button')).toHaveLength(0);
+      expect(screen.queryByTestId('explore.search-person-follow')).toBeNull();
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      expect(
+        within(list)
+          .queryAllByRole('button')
+          .filter((button) => /follow/iu.test(nameOf(button))),
+      ).toHaveLength(0);
+    }
+    expect(routerCalls).toEqual([]);
+
+    // A person with no page of their own is a row and no link.
+    const [entry] = fixtures.exploreSearch.data.search.people;
+    if (entry === undefined) throw new Error('the fixture found a person');
+    draw(withSearch(fixtures.exploreSearchPeopleOnly, { people: [{ ...entry, href: null }] }));
+    const row = screen.getByTestId('explore.search-person');
+    expect(row.getAttribute('role')).not.toBe('link');
+    expect(row.getAttribute('href')).toBeNull();
+    expect(row.textContent).toContain('Fixture Candidate Lee');
+  });
+
+  it('hides an empty People head', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      // A search that found no person has no People head and no person row.
+      draw(fixtures.exploreSearchAccounts, viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      expect(
+        within(list)
+          .getAllByRole('heading')
+          .map((head) => head.textContent),
+      ).toEqual(['Offices', 'Accounts']);
+      expect(list.textContent).not.toContain('People');
+      expect(screen.queryAllByTestId('explore.search-person')).toHaveLength(0);
+      expect(screen.queryByTestId(`${EXPLORE_TEST_IDS.searchKinds}-people`)).toBeNull();
+
+      // People alone are the one section, with no chips to narrow one kind.
+      draw(fixtures.exploreSearchPeopleOnly, viewport);
+      const only = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      expect(
+        within(only)
+          .getAllByRole('heading')
+          .map((head) => head.textContent),
+      ).toEqual(['People']);
+      expect(screen.getAllByTestId('explore.search-person')).toHaveLength(2);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchKinds)).toBeNull();
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchEmpty)).toBeNull();
+    }
+  });
+
   it('keeps the full search label when only a short hint fits', () => {
     draw(fixtures.exploreSearchEmpty, [320, 650], { textScale: 1.3 });
     const field = screen.getByRole('textbox', { name: 'Search offices and places' });
@@ -853,6 +1019,12 @@ describe('ExploreScreenView', () => {
     fireEvent.click(screen.getByTestId(`${kinds}-places`));
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchResult)).toBeNull();
     expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchPlace)).toHaveLength(2);
+    // People are a kind of their own: their chip leaves their rows alone.
+    fireEvent.click(screen.getByTestId(`${kinds}-people`));
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchPlace)).toBeNull();
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchResult)).toBeNull();
+    expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchPerson)).toHaveLength(2);
+    expect(screen.getByTestId(`${kinds}-people`).getAttribute('aria-checked')).toBe('true');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'School' } });
     expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult)).toHaveLength(4);
     expect(screen.getByTestId(`${kinds}-all`).getAttribute('aria-checked')).toBe('true');

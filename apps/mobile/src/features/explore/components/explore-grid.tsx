@@ -9,6 +9,7 @@ import type { ViewStyle } from 'react-native';
 import { navigateTo } from '@/lib/navigation';
 import { EmptyState } from '@/ui/components/empty-state';
 import { MediaGrid } from '@/ui/components/media-grid';
+import type { MediaGridProps } from '@/ui/components/media-grid';
 import { Notice } from '@/ui/components/notice';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useFontsReady } from '@/ui/fonts';
@@ -84,7 +85,9 @@ function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): 
 /**
  * The grid of office thumbnails and posts. An office's cell carries its thumbnail and its row card,
  * and the grid decides which one it draws (D-521); a post's cell is its first photo, or its video's
- * poster, with nothing over it. With nothing to show it says so and offers to clear the filters.
+ * poster, with nothing over it. A candidate has no cell yet: its thumbnail is not among what the
+ * cards package hands the app (D-1052), and nothing else is drawn in its place. With nothing to
+ * show it says so and offers to clear the filters.
  */
 export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): JSX.Element {
   const { t } = useExploreT();
@@ -102,15 +105,19 @@ export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): 
   );
   const cells = useMemo(() => {
     const wait: ReactElement<{ width: number }> = <CellWait width={0} />;
-    return grid.items.map((cell: ExploreCell) => {
+    return grid.items.flatMap((cell: ExploreCell): MediaGridProps['cells'][number][] => {
       switch (cell.kind) {
         case 'office': {
           const drawn = present(cell.office);
           // A canvas waits for the app's faces; a photo waits for nothing.
-          return fontsReady ? drawn : { ...drawn, canvas: wait };
+          return [fontsReady ? drawn : { ...drawn, canvas: wait }];
         }
         case 'post':
-          return presentPostCell(cell, t);
+          return [presentPostCell(cell, t)];
+        case 'candidate':
+          // Left out until the filing's thumbnail can be drawn (D-1052): never an office's canvas
+          // in its place, and never a cell that waits for good.
+          return [];
         default:
           return assertNever(cell);
       }
@@ -118,7 +125,8 @@ export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): 
   }, [grid.items, present, t, fontsReady]);
 
   const header = <GridHeader data={data} edge={edge} />;
-  const none = grid.items.length === 0 && grid.status === 'end';
+  // What is drawn, not what was sent: a grid whose every item has no cell has nothing to show.
+  const none = cells.length === 0 && grid.status === 'end';
 
   return (
     <MediaGrid
