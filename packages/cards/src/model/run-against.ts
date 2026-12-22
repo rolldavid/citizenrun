@@ -1,4 +1,5 @@
-import { FEED_CONSTANTS, assertNever, formatDate, winLineText } from '@citizenrun/shared';
+import { FEED_CONSTANTS, assertNever, formatDate } from '@citizenrun/shared';
+import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '../art/office-art.tsx';
 import { CANVAS } from '../canvas.ts';

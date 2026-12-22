@@ -1,5 +1,5 @@
-import { winLineText } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
+import { winLineText } from '@citizenrun/shared/win-path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   FIXTURE_CTX,

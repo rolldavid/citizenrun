@@ -1,4 +1,4 @@
-import { MONOGRAM, WORDMARK, WordmarkSvg } from '@citizenrun/cards';
+import { MONOGRAM, WORDMARK, WordmarkSvg } from '@citizenrun/cards/shell';
 import { BRAND } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';

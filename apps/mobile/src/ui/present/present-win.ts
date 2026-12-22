@@ -1,5 +1,7 @@
-import { assertNever, formatDate, winLineText, winPathSentences } from '@citizenrun/shared';
-import type { TFunction, WinPath, WinPathText, WinRecordTopic } from '@citizenrun/shared';
+import { assertNever, formatDate } from '@citizenrun/shared';
+import type { TFunction, WinPath, WinRecordTopic } from '@citizenrun/shared';
+import { winLineText, winPathSentences } from '@citizenrun/shared/win-path';
+import type { WinPathText } from '@citizenrun/shared/win-path';
 import type { CardContext } from '@citizenrun/cards';
 
 import type {
