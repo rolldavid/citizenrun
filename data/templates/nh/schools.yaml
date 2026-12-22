@@ -11,7 +11,10 @@
 # school districts are set by their city charters or special acts, and the Dresden interstate district's
 # by its articles of agreement: placeholder entries. The State Board of Education, the Commissioner of
 # Education, the superintendents, and the trustees of the University System and of the Community College
-# System are appointed or chosen by others (family record), so the fragment has no statewide entry.
+# System are appointed or chosen by others (RSA 21-N:3, I; 21-N:10, III; 194-C:5, III; 187-A:13; 188-F:4),
+# so the fragment has no statewide entry. The statute pass (D-942) quotes the powers of the school boards
+# the statutes govern (RSA 189, 195, 198, 273-A); the city and interstate boards' powers are their
+# charters' and articles'. No school office's term begins on a fixed day (RSA 671:3).
 schema_version: 1
 state: 'NH'
 government_types:
@@ -77,8 +80,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
           quote: 'Every school district in the state, except one having a special statute relative to election of its district offices, shall use the non-partisan ballot system for the election of district officers, in the same manner as in towns as provided in RSA 669:19-669:25, except that all references to towns or town clerks shall be read to refer to school districts or school district clerks.'
           citation: 'RSA 671:30'
-        powers: []
-        pay: null
+        # RSA 189:1-a, II; RSA 198:4 (the district's voters raise and appropriate the money, RSA 197:1,
+        # and the selectmen assess it, RSA 194:7); RSA 273-A:1, II (cost items go to the voters,
+        # RSA 273-A:3, II(b)). Pay: the district's annual meeting sets it, with no cap (RSA 194:10).
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/XV/189/189-mrg.htm'
+            quote: 'Elected school boards shall be responsible for establishing the structure, accountability, advocacy, and delivery of instruction in each school operated and governed in its district.'
+            citation: 'RSA 189:1-a, II'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XV/198/198-mrg.htm'
+            quote: 'The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools'
+            citation: 'RSA 198:4'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -136,8 +158,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
           quote: 'Every school district in the state, except one having a special statute relative to election of its district offices, shall use the non-partisan ballot system for the election of district officers, in the same manner as in towns as provided in RSA 669:19-669:25, except that all references to towns or town clerks shall be read to refer to school districts or school district clerks.'
           citation: 'RSA 671:30'
-        powers: []
-        pay: null
+        # RSA 195:5 (the powers of RSA 189); RSA 195:12 (the board prepares the budget the district
+        # votes); RSA 273-A:1, II. Pay: "with or without remuneration as the district shall determine"
+        # (RSA 195:4, V), with no cap.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/XV/195/195-mrg.htm'
+            quote: 'The cooperative school board shall have the same powers and duties as school boards in school districts as prescribed by RSA 189'
+            citation: 'RSA 195:5'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XV/195/195-mrg.htm'
+            quote: 'At least 30 days prior to the annual meeting, the cooperative school board shall prepare a budget for the ensuing year'
+            citation: 'RSA 195:12'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -189,8 +230,27 @@ government_types:
         schedule: 'nh_school_annual'
         track_set: 'nh_school_declaration'
         partisan: null
-        powers: []
-        pay: null
+        # RSA 195:5 (the powers of RSA 189); RSA 195:12 (the board prepares the budget the district
+        # votes); RSA 273-A:1, II. Pay: "with or without remuneration as the district shall determine"
+        # (RSA 195:4, V), with no cap.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/XV/195/195-mrg.htm'
+            quote: 'The cooperative school board shall have the same powers and duties as school boards in school districts as prescribed by RSA 189'
+            citation: 'RSA 195:5'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XV/195/195-mrg.htm'
+            quote: 'At least 30 days prior to the annual meeting, the cooperative school board shall prepare a budget for the ensuing year'
+            citation: 'RSA 195:12'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

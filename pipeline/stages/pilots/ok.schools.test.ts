@@ -7,14 +7,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { okRules } from '@citizenrun/rules/states/ok';
 import { okSchoolsPart } from '@citizenrun/rules/states/ok/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -239,5 +241,251 @@ describe('OK school and education boards', () => {
     expect(tracks.map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time])).toEqual([
       ['nonpartisan', '2027-12-06', '2027-12-08', '17:00'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the Oklahoma Statutes or Constitution as the Legislature
+// publishes each title and article; every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ok');
+const OS = 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/';
+
+type PowerRow = readonly [power: string, relevance: number, page: string, citation: string];
+
+/** 62 O.S. § 855(A): each taxing jurisdiction names one member of a review committee. */
+const REVIEW_COMMITTEE: PowerRow = [
+  'school-tax-abatements',
+  1,
+  `${OS}os62.pdf`,
+  '62 O.S. § 855(A)',
+];
+
+/** Independent and elementary boards of education. */
+const BOARD_POWERS: readonly PowerRow[] = [
+  ['property-tax-levy', 2, `${OS}oc10.pdf`, 'Okla. Const. art. X, § 9(c)'],
+  ['public-employee-bargaining', 2, `${OS}os70.pdf`, '70 O.S. § 5-117(A)(14)'],
+  ['school-governance', 3, `${OS}os70.pdf`, '70 O.S. § 5-106(A)'],
+  REVIEW_COMMITTEE,
+];
+
+/** Technology center boards of education. */
+const TECH_POWERS: readonly PowerRow[] = [
+  ['property-tax-levy', 2, `${OS}os70.pdf`, '70 O.S. § 14-108(G)'],
+  ['public-employee-bargaining', 2, `${OS}os70.pdf`, '70 O.S. § 6-106.3'],
+  ['school-governance', 3, `${OS}os70.pdf`, '70 O.S. § 14-108(F)'],
+  REVIEW_COMMITTEE,
+];
+
+/** The State Superintendent of Public Instruction. */
+const SUPERINTENDENT_POWERS: readonly PowerRow[] = [
+  ['pension-investment', 2, `${OS}os70.pdf`, '70 O.S. § 17-106(2)(a)'],
+  ['public-fund-investment', 2, `${OS}os64.pdf`, '64 O.S. § 1013(A)'],
+  ['state-education-policy', 2, `${OS}os70.pdf`, '70 O.S. § 1-105(C)'],
+  ['state-land-leasing', 2, `${OS}os64.pdf`, '64 O.S. § 1001(A)'],
+];
+
+describe('Oklahoma statute pass, school', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: okRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    expect(found, key).toHaveLength(1);
+    const [entry] = found;
+    if (entry === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return entry;
+  }
+
+  function entryPowers(key: string): PowerRow[] {
+    return mergedEntry(key).powers.map((p): PowerRow => [
+      p.power,
+      p.relevance,
+      p.source_url,
+      p.citation,
+    ]);
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  function rowsOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(entryPowers('independent-board-of-education')).toEqual(BOARD_POWERS);
+    expect(entryPowers('elementary-board-of-education')).toEqual(BOARD_POWERS);
+    expect(entryPowers('technology-center-board-of-education')).toEqual(TECH_POWERS);
+    expect(entryPowers('state-superintendent-of-public-instruction')).toEqual(
+      SUPERINTENDENT_POWERS,
+    );
+    // The two boards of the school code quote the same sections.
+    expect(mergedEntry('elementary-board-of-education').powers).toEqual(
+      mergedEntry('independent-board-of-education').powers,
+    );
+    expect(
+      mergedEntry('elementary-board-of-education').powers.find(
+        (p) => p.power === 'school-governance',
+      )?.quote,
+    ).toBe(
+      'The governing board of each school district in Oklahoma is hereby designated and shall hereafter be known as the board of education of such district. Except as otherwise provided in this section, the superintendent of schools appointed and employed by the board shall be the executive officer of the board and shall perform duties as the board directs.',
+    );
+    expect(
+      mergedEntry('technology-center-board-of-education').powers.find(
+        (p) => p.power === 'school-governance',
+      )?.quote,
+    ).toBe(
+      'The board of education of a technology center school district shall have the same powers and duties that boards of education of independent school districts have.',
+    );
+    // The expanded offices carry the entry's rows, quote and page included.
+    for (const [title, key] of [
+      [ROBIN_HILL_BOARD, 'elementary-board-of-education'],
+      [SUPERINTENDENT, 'state-superintendent-of-public-instruction'],
+    ] as const) {
+      const rows = rowsOf(title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.source_url, r.quote]),
+        title,
+      ).toEqual(mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.quote]));
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url?.startsWith(OS), `${title} ${row.power_id}`).toBe(true);
+      }
+    }
+  });
+
+  it('a placeholder board keeps its statute rows in the template but takes no power rows', () => {
+    // PIPE-expand step 2: the office of a `placeholder: true` entry has no powers until its seats
+    // are known; the entry still quotes the statute (above).
+    for (const [title, key] of [
+      [NORMAN_BOARD, 'independent-board-of-education'],
+      [TECH_BOARD, 'technology-center-board-of-education'],
+    ] as const) {
+      expect(mergedEntry(key).placeholder, key).toBe(true);
+      expect(mergedOffice(title).placeholder, title).toBe(true);
+      expect(rowsOf(title), title).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Every school-board default is carried; the abatement row at 1, not the default's 2: the
+    // district only names one member of the review committee that advises the city, town or county
+    // on a tax increment or incentive district (62 O.S. §§ 853(18), 855(A), (E)).
+    const board = defaults.get('school-board');
+    expect([...(board ?? new Map<string, number>())].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    const rows = rowsOf(ROBIN_HILL_BOARD);
+    expect(rows.map((r) => [r.power_id, r.relevance])).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 1],
+    ]);
+    expect(rows.every((r) => r.quote !== null)).toBe(true);
+    // The superintendent's one default is carried at its relevance, now beside the Land Office
+    // and the Teachers' Retirement System seats.
+    expect([...(defaults.get('state-education-board') ?? new Map<string, number>())]).toEqual([
+      ['state-education-policy', 2],
+    ]);
+    expect(
+      rowsOf(SUPERINTENDENT)
+        .filter((r) => r.power_id === 'state-education-policy')
+        .map((r) => [r.relevance, r.quote]),
+    ).toEqual([
+      [
+        2,
+        'who shall be the executive officer of the State Board of Education and have control of and direct the State Department of Education',
+      ],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Okla. Const. art. VI, § 4(A): the superintendent's term runs from the second Monday of
+    // January after the election.
+    const rule = mergedEntry('state-superintendent-of-public-instruction').term_start;
+    expect(rule?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(rule?.citation).toBe('Okla. Const. art. VI, § 4(A)');
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-11');
+    expect(rule === null ? null : termStartDate(rule.value, 2030)).toBe('2031-01-13');
+    // A board member's term begins at the first regular, special or emergency board meeting after
+    // the member is certified as elected (70 O.S. § 5-107A(E), (F)): no day of the calendar, so
+    // no rule is written for any board.
+    for (const key of [
+      'independent-board-of-education',
+      'elementary-board-of-education',
+      'technology-center-board-of-education',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school board pay stays not known yet', () => {
+    // The only statute that pays a member is 70 O.S. § 5-118(D), a $25 stipend a meeting the
+    // district may pay where its average daily attendance exceeds 15,000 or its population
+    // 100,000, which no saved unit carries; no section says members serve without pay.
+    for (const key of [
+      'independent-board-of-education',
+      'elementary-board-of-education',
+      'technology-center-board-of-education',
+    ]) {
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([null, null]);
+    }
+    for (const title of [NORMAN_BOARD, ROBIN_HILL_BOARD, TECH_BOARD]) {
+      const office = mergedOffice(title);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
+        title,
+      ).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('no superintendent, regent or college trustee below the state is elected', () => {
+    // County superintendents were abolished (70 O.S. § 4-101), district superintendents are
+    // appointed (§ 5-106(A)), and every regents' board of a public college or university is
+    // appointed (§§ 3202, 3302, 3512, 4413(B), 4423(C)).
+    const types = new Set(merged.expand.offices.map((o) => o.office_type_id));
+    for (const type of ['school-superintendent', 'university-regent', 'community-college-board']) {
+      expect(types.has(type), type).toBe(false);
+    }
+    expect(
+      merged.expand.offices
+        .filter((o) => o.office_type_id === 'state-education-board')
+        .map((o) => o.title),
+    ).toEqual([SUPERINTENDENT]);
   });
 });

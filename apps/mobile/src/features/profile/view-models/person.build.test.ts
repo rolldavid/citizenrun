@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RecordSectionModel } from '@/features/record';
 
 import { fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
+import { personDepthOf } from '@/lib/view-models/depth';
 
 import {
   buildPerson,
@@ -19,7 +20,12 @@ import {
   recordSectionInput,
   signInHrefFor,
 } from './person.build';
-import { personOfficeholder } from './person.fixtures';
+import {
+  personOfficeholder,
+  personPartyConflict,
+  personPresident,
+  personTermEnds,
+} from './person.fixtures';
 
 function fixturePerson(): PersonDetail {
   if (personOfficeholder.status !== 'ready') {
@@ -423,5 +429,42 @@ describe('the person page decisions', () => {
 
   it('signInHrefFor encodes the path', () => {
     expect(signInHrefFor('/c/dana-okafor')).toBe('/sign-in?next=%2Fc%2Fdana-okafor');
+  });
+});
+
+describe('the depth facts', () => {
+  it('the ready data carries depth equal to personDepthOf of the person', () => {
+    for (const vm of [personPartyConflict, personTermEnds, personPresident, personOfficeholder]) {
+      if (vm.status !== 'ready') throw new Error('the fixture is not a ready state');
+      const { person } = vm.data;
+      const built = buildPerson({
+        person,
+        seatPartisan: null,
+        openExternal: noop,
+        onRefresh: noop,
+      });
+      expect(built.depth).toEqual(personDepthOf(person));
+    }
+  });
+
+  it("reads the next election from the current seat's office once it has loaded", () => {
+    const seatOffice = fixtureOfficeSummary({
+      nextElection: {
+        id: '01890000-0000-7000-8000-000000000304',
+        electionDate: '2027-04-06',
+        kind: 'general',
+        party: null,
+      },
+    });
+    const built = buildPerson({
+      person: CAROL,
+      seatPartisan: true,
+      seatOffice: { ...seatOffice, nextElectionDetail: null },
+      openExternal: noop,
+      onRefresh: noop,
+    });
+    expect(built.depth).toEqual(personDepthOf(CAROL, { ...seatOffice, nextElectionDetail: null }));
+    expect(built.depth.nextElection.value).toBe('2027-04-06');
+    expect(built.depth.party.partisan).toBe(true);
   });
 });

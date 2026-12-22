@@ -44,7 +44,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -95,7 +110,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -146,7 +176,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -197,7 +242,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -248,7 +313,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -299,7 +384,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -350,7 +455,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -401,7 +521,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -452,7 +587,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -503,7 +653,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -554,7 +724,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -605,7 +795,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -656,7 +866,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -707,7 +937,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -758,7 +1008,27 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/28/28-mrg.htm'
+            quote: 'For each unincorporated town or unorganized place, the county in which it is located and its commissioners shall have the same responsibilities and powers to exercise planning, zoning, subdivision and related regulations as city and local land use boards.'
+            citation: 'RSA 28:7-b'
         pay:
           local: true
         pay_range: null
@@ -813,7 +1083,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt its annual budget by September 1 the budget as proposed by the county commissioners shall take effect.'
+            citation: 'RSA 24:13-c, VII'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -864,7 +1149,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -915,7 +1215,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -966,7 +1281,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1017,7 +1347,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt its annual budget by September 1 the budget as proposed by the county commissioners shall take effect.'
+            citation: 'RSA 24:13-c, VII'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1068,7 +1413,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt its annual budget by September 1 the budget as proposed by the county commissioners shall take effect.'
+            citation: 'RSA 24:13-c, VII'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1119,7 +1479,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt its annual budget by September 1 the budget as proposed by the county commissioners shall take effect.'
+            citation: 'RSA 24:13-c, VII'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1174,7 +1549,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1225,7 +1615,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1276,7 +1681,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1327,7 +1747,22 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/24/24-mrg.htm'
+            quote: 'If the county convention does not adopt the annual budget by the time specified, the budget, as recommended by the commissioners, shall take effect as the county budget.'
+            citation: 'RSA 24:14, II'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/30-B/30-B-mrg.htm'
+            quote: 'The county commissioners shall establish policies and procedures for the management of the county department of corrections as authorized in RSA 28:12.'
+            citation: 'RSA 30-B:6, I'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm'
+            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
+            citation: 'RSA 273-A:1, II'
         pay:
           local: true
         pay_range: null
@@ -1382,7 +1817,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/VII/104/104-mrg.htm'
+            quote: 'Sheriffs and their deputies shall have throughout the state the same power and authority to serve criminal or civil processes, investigate crimes and to pursue and apprehend criminals that they have in their respective counties.'
+            citation: 'RSA 104:6, I'
         pay:
           local: true
         pay_range: null
@@ -1432,7 +1872,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/VII/104/104-mrg.htm'
+            quote: 'Sheriffs and their deputies shall have throughout the state the same power and authority to serve criminal or civil processes, investigate crimes and to pursue and apprehend criminals that they have in their respective counties.'
+            citation: 'RSA 104:6, I'
         pay:
           local: true
         pay_range: null
@@ -1482,7 +1927,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/VII/104/104-mrg.htm'
+            quote: 'Sheriffs and their deputies shall have throughout the state the same power and authority to serve criminal or civil processes, investigate crimes and to pursue and apprehend criminals that they have in their respective counties.'
+            citation: 'RSA 104:6, I'
         pay:
           local: true
         pay_range: null
@@ -1532,7 +1982,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/I/7/7-mrg.htm'
+            quote: "The county attorney of each county shall be under the direction of the attorney general, and, in the absence of the latter, he or she shall perform all the duties of the attorney general's office for the county."
+            citation: 'RSA 7:34'
         pay:
           local: true
         pay_range: null
@@ -1582,7 +2037,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/I/7/7-mrg.htm'
+            quote: "The county attorney of each county shall be under the direction of the attorney general, and, in the absence of the latter, he or she shall perform all the duties of the attorney general's office for the county."
+            citation: 'RSA 7:34'
         pay:
           local: true
         pay_range: null
@@ -1632,7 +2092,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/I/7/7-mrg.htm'
+            quote: "The county attorney of each county shall be under the direction of the attorney general, and, in the absence of the latter, he or she shall perform all the duties of the attorney general's office for the county."
+            citation: 'RSA 7:34'
         pay:
           local: true
         pay_range: null
@@ -1682,7 +2147,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/29/29-mrg.htm'
+            quote: 'At least yearly, the county treasurer, with the approval of the county commissioners, shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes.'
+            citation: 'RSA 29:1, IV'
         pay:
           local: true
         pay_range: null
@@ -1732,7 +2202,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/29/29-mrg.htm'
+            quote: 'At least yearly, the county treasurer, with the approval of the county commissioners, shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes.'
+            citation: 'RSA 29:1, IV'
         pay:
           local: true
         pay_range: null
@@ -1782,7 +2257,12 @@ government_types:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/652/652-mrg.htm'
           quote: '"State primary election" shall mean an election to nominate a candidate for federal, state, or county office or to choose a delegate to a state party convention.'
           citation: 'RSA 652:5'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/II/29/29-mrg.htm'
+            quote: 'At least yearly, the county treasurer, with the approval of the county commissioners, shall review and adopt an investment policy for the investment of public funds in conformance with the provisions of applicable statutes.'
+            citation: 'RSA 29:1, IV'
         pay:
           local: true
         pay_range: null

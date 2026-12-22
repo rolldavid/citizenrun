@@ -82,6 +82,8 @@ const STATE_NAMES = [
   'wonBy',
   'unopposed',
   'wonByUnofficial',
+  'payUpTo',
+  'president',
 ] as const;
 
 /** The states whose rows carry a last result. */
@@ -355,7 +357,7 @@ describe('MapSheet', () => {
     });
   }
 
-  it('the fixtures hold the twelve states', () => {
+  it('the fixtures hold the fourteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({});
     // Every specimen stands on the well, which stands in for the map.
@@ -388,13 +390,51 @@ describe('MapSheet', () => {
     expect(STATES.wonByUnofficial.offices[0].result).toBe(
       'Won by 12.8 points (530 votes) in 2024, unofficial.',
     );
-    // Every place is invented.
+    // Every place is invented: a place of the state ZZ, or the invented nation.
     for (const state of STATE_NAMES) {
       for (const office of ALL[state].offices) {
-        expect(office.line, state).toMatch(/^Fixture .+, ZZ · /);
+        expect(office.line, state).toMatch(/^Fixture (.+, ZZ|Nation, US) · /);
         expect(office.href, state).toMatch(/^\/office\/fixture-/);
       }
+      // A row is keyed by its office: no sheet lists one twice.
+      const ids = ALL[state].offices.map((office) => office.id);
+      expect(new Set(ids).size, state).toBe(ids.length);
     }
+    expect(STATES.payUpTo.offices[0]).toMatchObject({
+      title: 'County Council, District 2',
+      line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
+      deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+    });
+    expect(STATES.president.offices[0]).toMatchObject({
+      illustration: 'us-president',
+      title: 'President',
+      line: 'Fixture Nation, US · pays $400,000 a year',
+      deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+    });
+  });
+
+  it('payUpTo and president states render the line', async () => {
+    const CLOSING = { payUpTo: 'closes Fri, Nov 27', president: 'filing deadline not known yet' };
+    for (const state of ['payUpTo', 'president'] as const) {
+      const props = STATES[state];
+      const [first] = props.offices;
+      await open(props, COMPACT);
+      const sheet = screen.getByTestId(props.testID);
+      const line = within(sheet).getByText(first.line);
+      expect(line.textContent, state).toBe(first.line);
+      // One line of words: "up to" is no tag and takes no color of its own.
+      expect(line.children, state).toHaveLength(0);
+      expect(line.style.color, state).toBe(written(color.light.textSecondary));
+      expect(within(sheet).getByText(first.title), state).toBeTruthy();
+      expect(within(sheet).getAllByText(CLOSING[state]).length, state).toBeGreaterThan(0);
+      // The panel beside the map writes the same line.
+      draw(props, EXPANDED, { theme: 'dark', textScale: 1.3 });
+      const panel = screen.getByTestId(props.testID);
+      expect(within(panel).getByText(first.line).style.color, state).toBe(
+        written(color.dark.textSecondary),
+      );
+    }
+    expect(STATES.payUpTo.offices[0].line).not.toContain('pays $12,000');
   });
 
   it('has a label and a role', async () => {

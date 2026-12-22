@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { kyRules } from '@citizenrun/rules/states/ky';
 import {
   KY_COUNTY_PARTISAN,
   KY_COUNTY_QUADRENNIAL,
@@ -20,10 +21,10 @@ import {
 } from '@citizenrun/rules/states/ky/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -432,5 +433,327 @@ describe('Kentucky counties fragment', () => {
         key,
       ).toEqual(offices.map(() => null));
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the Kentucky Revised Statutes as the Legislative Research
+// Commission publishes each section; every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ky');
+const KRS = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=';
+
+type PowerRow = [string, number];
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Kentucky statute pass, county', () => {
+  let merged: PilotRun;
+  let mergedConsolidated: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: kyRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    mergedConsolidated = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: kyRules,
+      units: await loadPilotUnits(join(FIXTURE, 'consolidated')),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's entry of this family with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = [
+      ...merged.template.template.government_types
+        .filter((t) => t.key === 'county' || t.key === 'municipality')
+        .flatMap((t) => t.offices),
+      ...merged.template.template.statewide,
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(from: PilotRun, unit: string, title: string) {
+    const slug = officeByTitle(from, unit, title).slug;
+    return from.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The fiscal court's: the county ad valorem levy (KRS 68.090(1)), the county roads
+  // (67.080(2)(b)), the incarceration of prisoners (67.080(2)(d)), the pay of every county officer
+  // and employee (64.530(1)), and, among the functions of 67.083(3), planning and zoning under
+  // chapter 100 and the public health facilities and services.
+  const FISCAL_COURT: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 3],
+    ['zoning-land-use', 2],
+    ['public-health-programs', 2],
+  ];
+  // The judge/executive presides over the fiscal court (KRS 67.040) and is the county's chief
+  // executive: the levy and the roads from the fiscal court's sections, the proposed budget
+  // (68.240(1)) and the county personnel, with the fiscal court's approval (67.710(7)).
+  const JUDGE_EXECUTIVE: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+  ];
+  const SHERIFF: PowerRow[] = [
+    ['jail-and-patrol', 2],
+    ['election-administration', 2],
+  ];
+
+  type PowerCase = [
+    run: () => PilotRun,
+    unit: string,
+    title: string,
+    key: string,
+    powers: PowerRow[],
+  ];
+  const CASES: PowerCase[] = [
+    [
+      () => merged,
+      KENTON_COUNTY,
+      'Kenton County Commissioner, District 1',
+      'county-commissioners',
+      FISCAL_COURT,
+    ],
+    [
+      () => merged,
+      WARREN_COUNTY,
+      'Warren County Judge/Executive',
+      'county-judge-executive',
+      JUDGE_EXECUTIVE,
+    ],
+    // KRS 70.150(1) and the county board of elections of 117.035(1), (2)(a).
+    [() => merged, WARREN_COUNTY, 'Warren County Sheriff', 'sheriff', SHERIFF],
+    [
+      () => merged,
+      WARREN_COUNTY,
+      'Warren County Clerk',
+      'county-clerk',
+      [['election-administration', 2]],
+    ],
+    // KRS 15.725(2): the District Court's prosecutions.
+    [
+      () => merged,
+      ADAIR_COUNTY,
+      'Adair County Attorney',
+      'county-attorney',
+      [['charging-decisions', 3]],
+    ],
+    // KRS 71.020: the custody of the jail.
+    [() => merged, ROBERTSON_COUNTY, 'Robertson County Jailer', 'jailer', [['jail-and-patrol', 2]]],
+    // KRS 132.420: the assessment, under the Department of Revenue's supervision.
+    [
+      () => merged,
+      WARREN_COUNTY,
+      'Warren County Property Valuation Administrator',
+      'property-valuation-administrator',
+      [['property-assessment', 2]],
+    ],
+    // KRS 15.725(1): the Circuit Court's prosecutions.
+    [
+      () => merged,
+      STATE,
+      "Commonwealth's Attorney, Eighth Judicial Circuit",
+      'commonwealths-attorney-circuit-8',
+      [['charging-decisions', 3]],
+    ],
+    // The consolidated governments' county officers carry their county counterparts' statutes.
+    [
+      () => mergedConsolidated,
+      LOUISVILLE_JEFFERSON,
+      'Jefferson County Sheriff',
+      'jefferson-sheriff',
+      SHERIFF,
+    ],
+    [
+      () => mergedConsolidated,
+      LEXINGTON_FAYETTE,
+      'Fayette County Clerk',
+      'fayette-county-clerk',
+      [['election-administration', 2]],
+    ],
+    [
+      () => mergedConsolidated,
+      LOUISVILLE_JEFFERSON,
+      'Jefferson County Property Valuation Administrator',
+      'jefferson-property-valuation-administrator',
+      [['property-assessment', 2]],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [from, unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(from(), unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url?.startsWith(KRS), `${title} ${row.power_id}`).toBe(true);
+      }
+    }
+    expect(
+      powersOf(merged, ROBERTSON_COUNTY, 'Robertson County Jailer').map((r) => r.quote),
+    ).toEqual([
+      'Each jailer shall have the custody, rule and charge of the jail in his county and of all persons in the jail and shall keep the same himself or by his deputy or deputies.',
+    ]);
+    expect(mergedEntry('jailer').powers[0]?.citation).toBe('KRS 71.020');
+    expect(mergedEntry('jailer').powers[0]?.source_url).toBe(`${KRS}24265`);
+    // The sheriff and the clerk sit on one county board of elections and cite its one passage.
+    expect(mergedEntry('sheriff').powers[1]).toEqual(mergedEntry('county-clerk').powers[0]);
+    expect(mergedEntry('county-clerk').powers[0]?.citation).toBe('KRS 117.035(1), (2)(a)');
+    // The magistrates and the commissioners are one fiscal court and carry one list.
+    expect(mergedEntry('magistrates').powers).toEqual(mergedEntry('county-commissioners').powers);
+    // Each consolidated government's officer carries the same statute as the county's own.
+    for (const [county, own] of [
+      ['county-clerk', ['jefferson-county-clerk', 'fayette-county-clerk']],
+      ['county-attorney', ['jefferson-county-attorney', 'fayette-county-attorney']],
+      ['sheriff', ['jefferson-sheriff', 'fayette-sheriff']],
+      [
+        'property-valuation-administrator',
+        ['jefferson-property-valuation-administrator', 'fayette-property-valuation-administrator'],
+      ],
+    ] as const) {
+      for (const key of own) {
+        expect(mergedEntry(key).powers, key).toEqual(mergedEntry(county).powers);
+      }
+    }
+    // Every Commonwealth's attorney of the fragment (the merged run keeps only the circuits of its
+    // saved counties) carries the same grant, quoted the same.
+    const attorneys = merged.template.template.statewide.filter((o) =>
+      o.key.startsWith('commonwealths-attorney-circuit-'),
+    );
+    expect(attorneys.map((o) => o.key)).toEqual([
+      'commonwealths-attorney-circuit-8',
+      'commonwealths-attorney-circuit-16',
+      'commonwealths-attorney-circuit-18',
+      'commonwealths-attorney-circuit-29',
+    ]);
+    for (const attorney of attorneys) {
+      expect(attorney.powers, attorney.key).toEqual(
+        mergedEntry('commonwealths-attorney-circuit-8').powers,
+      );
+    }
+    // The magistrates' entry is a placeholder: its offices take no power row until each county's
+    // count is read (PIPE-expand step 2).
+    expect(powersOf(merged, ADAIR_COUNTY, 'Adair County Magistrate')).toEqual([]);
+  });
+
+  it('every Commonwealth attorney of the fragment carries the same grant', async () => {
+    const attorneys = (await fragmentTemplateForTest(FRAGMENT, STUB_KINDS)).template.statewide;
+    expect(attorneys).toHaveLength(57);
+    for (const attorney of attorneys) {
+      expect(attorney.office_type, attorney.key).toBe('district-attorney');
+      expect(attorney.powers, attorney.key).toEqual(
+        mergedEntry('commonwealths-attorney-circuit-8').powers,
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The fiscal court's list replaces its type's nine defaults. Not carried: building codes (the
+    // department's mandatory Uniform State Building Code, KRS 198B.050(1)), abatements and local
+    // wage standards (no section read grants them).
+    const commission = powersOf(merged, KENTON_COUNTY, 'Kenton County Commissioner, District 1');
+    const commissionDefaults = defaults.get('county-commission');
+    for (const dropped of [
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+    ]) {
+      expect(commissionDefaults?.has(dropped), dropped).toBe(true);
+      expect(
+        commission.map((r) => r.power_id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    // Carried at the statute's relevance, not the default's.
+    const relevance = (rows: typeof commission, id: string) =>
+      rows.find((r) => r.power_id === id)?.relevance;
+    expect(commissionDefaults?.get('zoning-land-use')).toBe(3);
+    expect(relevance(commission, 'zoning-land-use')).toBe(2);
+    expect(commissionDefaults?.get('public-employee-bargaining')).toBe(2);
+    expect(relevance(commission, 'public-employee-bargaining')).toBe(3);
+    const pva = powersOf(merged, WARREN_COUNTY, 'Warren County Property Valuation Administrator');
+    expect(defaults.get('county-assessor')?.get('property-assessment')).toBe(3);
+    expect(relevance(pva, 'property-assessment')).toBe(2);
+    const sheriff = powersOf(merged, WARREN_COUNTY, 'Warren County Sheriff');
+    expect(defaults.get('sheriff')?.get('jail-and-patrol')).toBe(3);
+    expect(relevance(sheriff, 'jail-and-patrol')).toBe(2);
+    // The clerk's statewide-rules default (the State Board's) is not carried.
+    const clerk = powersOf(merged, WARREN_COUNTY, 'Warren County Clerk');
+    expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
+    expect(clerk.map((r) => r.power_id)).toEqual(['election-administration']);
+    // The coroner, the surveyor and the circuit court clerk: no national default and no power of
+    // the list in their sections, so no row.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const [key, office] of [
+      ['coroner', 'Coroner'],
+      ['surveyor', 'Surveyor'],
+      ['circuit-court-clerk', 'Circuit Court Clerk'],
+    ] as const) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+      expect(powersOf(merged, ADAIR_COUNTY, `Adair County ${office}`), office).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // KRS 132.370(2): the property valuation administrator takes office on the first Monday in
+    // December after the election, the year of the election.
+    expect(mergedEntry('property-valuation-administrator').term_start).toEqual({
+      value: { month: 12, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 },
+      source_url: `${KRS}28264`,
+      quote:
+        'Property valuation administrators shall be elected in the year in which county elections are held and shall enter upon the discharge of the duties of their office on the first Monday in December after their election and continue in office for a period of four (4) years',
+      citation: 'KRS 132.370(2)',
+    });
+    // Ky. Const. sec. 99: the county officers on the first Monday in January after the election;
+    // sec. 97: the circuit court clerk and the Commonwealth's attorneys the same.
+    const january = { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 };
+    for (const key of [
+      'county-judge-executive',
+      'magistrates',
+      'county-clerk',
+      'county-attorney',
+      'sheriff',
+      'jailer',
+      'coroner',
+      'surveyor',
+      'jefferson-sheriff',
+    ]) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(january);
+      expect(mergedEntry(key).term_start?.citation, key).toBe('Ky. Const. sec. 99');
+    }
+    for (const key of ['circuit-court-clerk', 'commonwealths-attorney-circuit-8']) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(january);
+      expect(mergedEntry(key).term_start?.citation, key).toBe('Ky. Const. sec. 97');
+    }
+    // KRS 67.060(5): the commissioners the same, by their own section.
+    expect(mergedEntry('county-commissioners').term_start?.citation).toBe('KRS 67.060(5)');
+    expect(mergedEntry('county-commissioners').term_start?.value).toEqual(january);
   });
 });

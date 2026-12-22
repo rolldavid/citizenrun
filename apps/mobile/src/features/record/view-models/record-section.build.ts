@@ -3,6 +3,7 @@ import type { RecordTopic, Rubric } from '@citizenrun/shared';
 import type { Href } from '@/lib/view-models/common.types';
 
 import { REPLY_MAX_CHARS, REPLY_MAX_LINE_BREAKS } from './constants';
+import type { RecordLensValue } from './record-section.types';
 
 /** The text as E-REC-09 stores it: CR LF and lone CR become LF, then trimmed. */
 export function normaliseReplyText(text: string): string {
@@ -43,4 +44,26 @@ export function otherTopics(
   return rubric.issues
     .filter((issue) => !shown.has(issue.issueId))
     .map((issue) => ({ issueId: issue.issueId, topicName: issue.topicName }));
+}
+
+/** Whether the lens shows: only for a viewer with at least one issue. */
+export function lensShown(viewerIssueIds: readonly string[]): boolean {
+  return viewerIssueIds.length > 0;
+}
+
+/**
+ * The topics the section lists under the lens. "All topics", or no lens, is the record's own list.
+ * "Your issues" keeps the topics whose issue is one of the viewer's, in the order sent: it hides
+ * topics, never reorders them and never counts them.
+ */
+export function lensTopics(
+  topics: readonly RecordTopic[],
+  viewerIssueIds: readonly string[],
+  value: RecordLensValue,
+): readonly RecordTopic[] {
+  if (value === 'all' || !lensShown(viewerIssueIds)) {
+    return topics;
+  }
+  const mine = new Set(viewerIssueIds);
+  return topics.filter((topic) => mine.has(topic.issueId));
 }

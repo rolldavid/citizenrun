@@ -156,6 +156,85 @@ export const STATES = {
     ),
     testID: 'gallery.person-row-account-long-handle',
   },
+  // A holder of a partisan seat: the party as a word in a neutral tag, never a color.
+  partyTag: {
+    image: AVATAR_PHOTO_FIXTURE,
+    name: 'Carol Wynn',
+    handle: null,
+    line: 'Holder since 2019',
+    tag: null,
+    tags: [{ text: 'Democratic', variant: 'neutral' }],
+    action: null,
+    href: '/dev/gallery',
+    testID: 'gallery.person-row-party-tag',
+  },
+  // A seat on a nonpartisan ballot says so, whatever the holder's own party.
+  nonpartisan: {
+    image: null,
+    name: 'Ada Ferreira',
+    handle: null,
+    line: 'Holder since 2021',
+    tag: null,
+    tags: [{ text: 'Nonpartisan', variant: 'neutral' }],
+    action: null,
+    href: '/dev/gallery',
+    testID: 'gallery.person-row-nonpartisan',
+  },
+  // A partisan seat whose holder's party no source gives: the dashed tag, said once.
+  partyUnknown: {
+    image: null,
+    name: 'Dana Okafor',
+    handle: null,
+    line: 'Holder since 2023',
+    tag: null,
+    tags: [{ text: 'Party not known yet', variant: 'unknown' }],
+    action: null,
+    href: '/dev/gallery',
+    testID: 'gallery.person-row-party-unknown',
+  },
+  // Two sources that differ: both words, each its own tag, and the caption. Nothing picks one.
+  partyConflict: {
+    image: null,
+    name: 'Ben Holloway',
+    handle: null,
+    line: 'Holder since 2019',
+    tag: null,
+    tags: [
+      { text: 'Democratic', variant: 'neutral' },
+      { text: 'Independent', variant: 'neutral' },
+    ],
+    note: 'Sources differ on party.',
+    action: null,
+    href: '/dev/gallery',
+    testID: 'gallery.person-row-party-conflict',
+  },
+  // A candidate on two party lines: the parties share one tag, in ballot order.
+  fusion: {
+    image: AVATAR_PHOTO_FIXTURE,
+    name: 'Luis Marrero',
+    handle: null,
+    line: 'Filed Thu, Nov 12',
+    tag: null,
+    tags: [{ text: 'Democratic, working families', variant: 'neutral' }],
+    action: null,
+    href: '/dev/gallery',
+    testID: 'gallery.person-row-fusion',
+  },
+  // A candidate: the filing status first, then the party.
+  statusAndParty: {
+    image: null,
+    name: 'Tasha Whitfield',
+    handle: null,
+    line: 'Filed Thu, Nov 12',
+    tag: null,
+    tags: [
+      { text: 'Filed', variant: 'solid' },
+      { text: 'Republican', variant: 'neutral' },
+    ],
+    action: null,
+    href: '/dev/gallery',
+    testID: 'gallery.person-row-status-and-party',
+  },
 } as const satisfies Readonly<Record<string, PersonRowProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

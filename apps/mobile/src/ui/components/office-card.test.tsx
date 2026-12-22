@@ -58,7 +58,12 @@ const FEED_STATE_NAMES = [
 ] as const;
 
 type FeedStateName = (typeof FEED_STATE_NAMES)[number];
-type StateName = Exclude<keyof typeof STATES, FeedStateName>;
+
+/** The states of a pay known only as its maximum, and of the President. */
+const DEPTH_STATE_NAMES = ['payUpTo', 'president'] as const;
+
+type DepthStateName = (typeof DEPTH_STATE_NAMES)[number];
+type StateName = Exclude<keyof typeof STATES, FeedStateName | DepthStateName>;
 
 const STATE_NAMES = [
   'known',
@@ -79,6 +84,7 @@ const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial', 'closestSea
 
 const ALL: Readonly<Record<StateName, OfficeCardProps>> = STATES;
 const FEED: Readonly<Record<FeedStateName, OfficeCardProps>> = STATES;
+const DEPTH: Readonly<Record<DepthStateName, OfficeCardProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const UNKNOWN = 'not known yet';
@@ -209,8 +215,33 @@ describe('OfficeCard', () => {
     }
   });
 
-  it('the fixtures hold the eleven states, then the states of a feed card', () => {
-    expect(Object.keys(STATES)).toEqual([...STATE_NAMES, ...FEED_STATE_NAMES]);
+  it('the fixtures hold the eleven states, then the states of a feed card and of depth', () => {
+    expect(Object.keys(STATES)).toEqual([
+      ...STATE_NAMES,
+      ...FEED_STATE_NAMES,
+      ...DEPTH_STATE_NAMES,
+    ]);
+    for (const state of DEPTH_STATE_NAMES) {
+      expect(DEPTH[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
+      expect(DEPTH[state].actions.testID, state).toBe(
+        `gallery.office-card-${kebab(state)}-actions`,
+      );
+      expect(DEPTH[state].resultLine, state).toBeNull();
+    }
+    expect(STATES.payUpTo).toMatchObject({
+      href: '/office/fixture-county-council-district-2',
+      closingLine: CLOSING,
+      costLine: 'Pays up to $12,000 a year. $50 to file.',
+    });
+    expect(STATES.payUpTo.altText).toContain('Pays up to $12,000 a year.');
+    expect(STATES.president).toMatchObject({
+      header: { illustration: 'us-president' },
+      href: '/office/fixture-president',
+      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      costLine: null,
+    });
+    expect(STATES.president.altText).toContain('President, Fixture Nation, US.');
+    expect(STATES.president.altText).toContain('Pays $400,000 a year.');
     for (const state of FEED_STATE_NAMES) {
       expect(FEED[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
       expect(FEED[state].actions.testID, state).toBe(`gallery.office-card-${kebab(state)}-actions`);
@@ -283,6 +314,56 @@ describe('OfficeCard', () => {
     );
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
+  });
+
+  it('payUpTo and president states render the line', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    /** The words the canvas of a card draws, line by line. */
+    const canvasLines = (testID: string): string[] =>
+      [...canvasOf(testID).querySelectorAll('svg text')].map((line) => line.textContent);
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        for (const state of DEPTH_STATE_NAMES) {
+          const props = DEPTH[state];
+          const card = draw(props, { theme, textScale: scale });
+          const name = `${state} ${theme} ${String(scale)}`;
+          expect(card.getAttribute('role'), name).toBe('group');
+          expect(within(headerOf(card)).getByText(props.header.reason), name).toBeTruthy();
+          const box = screen.getByTestId(`${props.testID}-box`);
+          expect(box.getAttribute('aria-label'), name).toBe(props.altText);
+          expect(box.getAttribute('href'), name).toBe(props.href);
+          const closing = within(screen.getByTestId(`${props.testID}-closing`)).getByText(
+            props.closingLine,
+          );
+          expect(closing.style.color, name).toBe(written(color[theme].text));
+          expect(screen.getByTestId(`${props.testID}-source`), name).toBeTruthy();
+        }
+        // The maximum: the canvas sets "up to" before the figure, and the cost line says it in words.
+        draw(DEPTH.payUpTo, { theme, textScale: scale });
+        const lines = canvasLines(DEPTH.payUpTo.testID);
+        expect(lines).toContain('up to');
+        expect(lines.indexOf('up to') + 1).toBe(lines.indexOf('$12,000'));
+        // One line of words in the cost line's own role and color: "up to" is no tag and no color.
+        const cost = screen.getByTestId(`${DEPTH.payUpTo.testID}-cost`);
+        expect(cost.textContent).toBe('Pays up to $12,000 a year. $50 to file.');
+        expect(cost.children).toHaveLength(0);
+        expect(cost.style.color).toBe(written(color[theme].text));
+        expect(parseFloat(cost.style.fontSize)).toBeCloseTo(
+          (typography.caption.style.fontSize ?? 0) * scale,
+        );
+        // The President: the pay is the figure, and a card with no fee known has no cost line.
+        draw(DEPTH.president, { theme, textScale: scale });
+        expect(canvasLines(DEPTH.president.testID)).toContain('$400,000');
+        expect(canvasLines(DEPTH.president.testID)).not.toContain('up to');
+        expect(screen.queryByTestId(`${DEPTH.president.testID}-cost`)).toBeNull();
+      }
+    }
+    cleanup();
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
   });
 
   it('has a label and a role', () => {

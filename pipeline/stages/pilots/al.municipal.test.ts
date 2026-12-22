@@ -10,9 +10,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { alRules } from '@citizenrun/rules/states/al';
 import { alMunicipalPart } from '@citizenrun/rules/states/al/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -202,5 +206,176 @@ describe('Alabama municipal family', () => {
       ['nonpartisan', '2029-06-12', '2029-06-26', '17:00'],
     ]);
     expect(shape(at('2029-09-25', 'general_runoff'))).toEqual([]);
+  });
+});
+
+// D-942: the statute pass on the merged folder with the registered module, over the same saved
+// units. Every expected row is written by hand from the fragment's quotes.
+const MERGED = join(repoRoot(), 'data', 'templates', 'al');
+const CONST =
+  'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf';
+const code = (section: string) =>
+  `https://alison.legislature.state.al.us/code-of-alabama?section=${section}`;
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string | null];
+
+/** Rows sorted by their first item, the power id (the expansion's order). */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+/**
+ * The council's rows: zoning (11-52-76), the millage increase it proposes (Const. § 217(f)),
+ * incentive deals (Const. § 94.01(a)), employees' pay (11-43-7), the police chief's office
+ * (11-43-5), building codes adopted by reference (11-45-8(c)(1)) and the utility works and rates
+ * of 11-50-1.
+ */
+const COUNCIL: readonly PowerRow[] = byPower([
+  ['zoning-land-use', 3, code('11-52-76')],
+  ['property-tax-levy', 2, CONST],
+  ['tax-abatements', 3, CONST],
+  ['public-employee-bargaining', 3, code('11-43-7')],
+  ['police-jail-budget', 2, code('11-43-5')],
+  ['building-energy-codes', 2, code('11-45-8')],
+  ['water-supply-rates', 2, code('11-50-1')],
+  ['public-power-governance', 2, code('11-50-1')],
+  ['utility-rates', 2, code('11-50-1')],
+]);
+/** The mayor's rows: the veto over every ordinance (11-45-4(a)) and the supervision of officers (11-43-81). */
+const MAYOR: readonly PowerRow[] = byPower([
+  ['zoning-land-use', 2, code('11-45-4')],
+  ['police-jail-budget', 2, code('11-43-81')],
+]);
+const ZONING_QUOTE =
+  'The legislative body of such municipality shall provide for the manner in which such regulations and restrictions and the boundaries of such districts shall be determined, established, and enforced and from time to time amended, supplemented, or changed and may adopt such ordinances as may be necessary to carry into effect and make effective the provisions of this article.';
+
+describe('Alabama statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: alRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [one] = found;
+    if (one === undefined) throw new Error(key);
+    return one;
+  }
+
+  /** An office's power rows as the expansion writes them, with their quotes. */
+  function powerRows(unit: string, title: string) {
+    const office = officesOf(merged, unit).find((o) => o.title === title);
+    expect(office, `${unit} ${title}`).toBeDefined();
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office?.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const),
+    );
+  }
+
+  const withoutQuote = (rows: readonly (readonly [string, number, string | null, unknown])[]) =>
+    rows.map(([power, relevance, url]): PowerRow => [power, relevance, url]);
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(MERGED);
+    expect(text).toContain('Code of Ala. 1975, 11-52-76');
+    expect(text).toContain('Ala. Const. § 94.01(a)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Every mayor and council entry of the fragment now carries the pass's list.
+    const own = fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key));
+    expect(own).toEqual([
+      'municipal-mayor',
+      'municipal-council',
+      'phenix-city-council-at-large',
+      'phenix-city-council-district',
+      'tallassee-council-ward',
+      'municipal-council-placeholder',
+    ]);
+    for (const key of own) {
+      const e = entry(key);
+      const expected = e.office_type === 'mayor' ? MAYOR : COUNCIL;
+      expect(
+        byPower(e.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url])),
+        key,
+      ).toEqual(expected);
+      for (const p of e.powers) {
+        expect(p.quote.trim(), `${key} ${p.power}`).not.toBe('');
+        expect(p.citation.trim(), `${key} ${p.power}`).not.toBe('');
+      }
+    }
+
+    // The expansion writes the entry's rows, quote and source, in place of the type's defaults:
+    // a town's council (Eclectic), a city's at-large and districted seats (Phenix City) and a ward
+    // (Tallassee).
+    const eclectic = powerRows(ECLECTIC, 'Eclectic town Council');
+    expect(withoutQuote(eclectic)).toEqual(COUNCIL);
+    expect(eclectic.find(([power]) => power === 'zoning-land-use')).toEqual([
+      'zoning-land-use',
+      3,
+      code('11-52-76'),
+      ZONING_QUOTE,
+    ]);
+    expect(eclectic.map((r) => r[3])).toEqual(
+      byPower(entry('municipal-council').powers.map((p) => [p.power, p.quote] as const)).map(
+        ([, quote]) => quote,
+      ),
+    );
+    for (const [unit, title] of [
+      [PHENIX_CITY, 'Phenix City city Council Member at Large'],
+      [PHENIX_CITY, 'Phenix City city Council Member, District 2'],
+      [TALLASSEE, 'Tallassee city Council Member, Ward 7'],
+    ] as const) {
+      expect(powerRows(unit, title), title).toEqual(eclectic);
+    }
+    // The placeholder council of a city of 12,000 or more (Millbrook) carries the list in the
+    // template, but a placeholder office has no power rows (PIPE-expand step 2).
+    expect(entry('municipal-council-placeholder').placeholder).toBe(true);
+    expect(powerRows(MILLBROOK, 'Millbrook city Council')).toEqual([]);
+
+    // Every mayor: the veto and the supervision of the city's officers, and none of the type's
+    // defaults (rent rules; employees' pay is the council's under 11-43-7).
+    for (const [unit, title] of [
+      [ECLECTIC, 'Eclectic town Mayor'],
+      [PHENIX_CITY, 'Phenix City city Mayor'],
+      [TALLASSEE, 'Tallassee city Mayor'],
+      [MILLBROOK, 'Millbrook city Mayor'],
+    ] as const) {
+      const rows = powerRows(unit, title);
+      expect(withoutQuote(rows), title).toEqual(MAYOR);
+      expect(
+        rows.map((r) => r[3]?.slice(0, 40)),
+        title,
+      ).toEqual([
+        'The mayor shall be the chief executive o',
+        '(a) Except as provided in subsection (b)',
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 11-46-21(c): officers elected at the regular election take office on the first Monday in
+    // November after it; the 2029 election (28 August) seats them on Monday 5 November 2029.
+    const rule = { month: 11, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 };
+    for (const key of ['municipal-mayor', 'municipal-council', 'tallassee-council-ward']) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation], key).toEqual([
+        rule,
+        'Code of Ala. 1975, 11-46-21(c)',
+      ]);
+    }
+    const mayor = entry('municipal-mayor').term_start;
+    expect(mayor === null ? null : termStartDate(mayor.value, 2029)).toBe('2029-11-05');
   });
 });

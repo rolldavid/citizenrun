@@ -10,13 +10,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { nhRules } from '@citizenrun/rules/states/nh';
 import { nhMunicipalPart } from '@citizenrun/rules/states/nh/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appliesTo } from '../expand/offices.ts';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -400,6 +406,341 @@ describe('New Hampshire municipal family', () => {
     ]);
     for (const key of ALL) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
+    }
+  });
+});
+
+const rsa = (path: string) => `https://gc.nh.gov/rsa/html/${path}`;
+const CONCORD_CHARTER = 'https://www.concordnh.gov/DocumentCenter/View/103';
+
+/** A power row as [power id, relevance, source_url, citation]. */
+type PowerRow = [string, number, string, string];
+
+const BARGAINING: PowerRow = [
+  'public-employee-bargaining',
+  2,
+  rsa('XXIII/273-A/273-A-1.htm'),
+  'RSA 273-A:1, II',
+];
+// The town entries' lists: the selectmen's investment policy (RSA 41:9, VII), the moderator's
+// conduct of voting and assistants (659:9, 658:7), the supervisors' checklist (654:25), the
+// clerk's absentee ballots (657:15), the treasurer's and the trustees' investments (41:29, 31:25).
+const SELECT_BOARD: PowerRow[] = [
+  ['public-fund-investment', 2, rsa('III/41/41-9.htm'), 'RSA 41:9, VII'],
+];
+const MODERATOR: PowerRow[] = [
+  ['election-administration', 3, rsa('LXIII/659/659-9.htm'), 'RSA 659:9'],
+  ['poll-worker-appointments', 2, rsa('LXIII/658/658-7.htm'), 'RSA 658:7, state elections'],
+];
+const SUPERVISORS: PowerRow[] = [
+  ['election-administration', 3, rsa('LXIII/654/654-25.htm'), 'RSA 654:25'],
+];
+const CLERK: PowerRow[] = [
+  ['election-administration', 2, rsa('LXIII/657/657-15.htm'), 'RSA 657:15, I'],
+];
+const TREASURER: PowerRow[] = [
+  [
+    'public-fund-investment',
+    3,
+    rsa('III/41/41-29.htm'),
+    'RSA 41:29, IV, excess funds not immediately needed for expenditure',
+  ],
+];
+const TRUSTEES: PowerRow[] = [
+  ['public-fund-investment', 3, rsa('III/31/31-25.htm'), 'RSA 31:25, trust funds in their custody'],
+];
+
+const ZONING: PowerRow = ['zoning-land-use', 2, rsa('LXIV/674/674-mrg.htm'), 'RSA 674:16, I'];
+// The local legislative body may add a nationally recognized code the state code leaves out.
+const BUILDING_CODE: PowerRow = [
+  'building-energy-codes',
+  2,
+  rsa('XII/155-A/155-A-mrg.htm'),
+  'RSA 155-A:3, I',
+];
+const CITY_INVESTMENT: PowerRow = [
+  'public-fund-investment',
+  2,
+  rsa('III/47/47-mrg.htm'),
+  'RSA 47:6, II',
+];
+const TRANSIT: PowerRow = [
+  'local-transport-funding',
+  2,
+  rsa('III/47/47-mrg.htm'),
+  'RSA 47:11-a, I',
+];
+const POLICE: PowerRow = ['police-jail-budget', 2, rsa('III/47/47-mrg.htm'), 'RSA 47:13'];
+// Concord's Mayor sits and votes in the City Council (charter §§ 11, 13), so it carries the
+// council's list.
+const CONCORD_COUNCIL: PowerRow[] = [
+  ZONING,
+  BUILDING_CODE,
+  ['property-tax-levy', 2, CONCORD_CHARTER, 'Concord City Charter § 36'],
+  BARGAINING,
+  CITY_INVESTMENT,
+  TRANSIT,
+  ['local-campaign-finance', 3, CONCORD_CHARTER, 'Concord City Charter § 10'],
+];
+const MANCHESTER_ALDERMEN: PowerRow[] = [
+  ZONING,
+  BUILDING_CODE,
+  POLICE,
+  BARGAINING,
+  CITY_INVESTMENT,
+  TRANSIT,
+];
+const MANCHESTER_MAYOR: PowerRow[] = [ZONING, BUILDING_CODE, POLICE, BARGAINING];
+const WARD: PowerRow = ['election-administration', 2, rsa('III/44/44-mrg.htm'), 'RSA 44:12'];
+const ALTERNATES: PowerRow = [
+  'poll-worker-appointments',
+  2,
+  rsa('LXIII/658/658-mrg.htm'),
+  'RSA 658:5',
+];
+
+describe('New Hampshire statute pass, municipal', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'nh');
+  let mergedTemplate: StateTemplate;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    mergedTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/nh'),
+    );
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nhRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function municipalEntries(): OfficeEntry[] {
+    return mergedTemplate.government_types
+      .filter((t) => t.kind === 'city' || t.kind === 'township')
+      .flatMap((t) => t.offices);
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = municipalEntries().filter((o) => o.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryOf(unit: string, title: string): OfficeEntry {
+    const slug = mergedOffice(unit, title).slug;
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    return mergedEntry(ref?.template_key ?? '');
+  }
+
+  function powerRows(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  const rowsOf = (entry: OfficeEntry) =>
+    entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.citation]);
+
+  // The expansion orders an office's rows by power id, not by the entry's order.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [BOW, 'Selectman, Bow town', SELECT_BOARD],
+      [WILTON, 'Selectman, Wilton town', SELECT_BOARD],
+      [GOFFSTOWN, 'Select Board member, Goffstown town', SELECT_BOARD],
+      [WEARE, 'Town moderator, Weare town', MODERATOR],
+      [GOFFSTOWN, 'Town moderator, Goffstown town', MODERATOR],
+      [BOW, 'Supervisor of the checklist, Bow town', SUPERVISORS],
+      [BOW, 'Town clerk, Bow town', CLERK],
+      [WILTON, 'Town clerk, Wilton town', CLERK],
+      [WEARE, 'Town treasurer, Weare town', TREASURER],
+      [BOW, 'Trustee of trust funds, Bow town', TRUSTEES],
+      [CONCORD, 'Mayor, Concord city', CONCORD_COUNCIL],
+      [CONCORD, 'City Councilor at large, Concord city', CONCORD_COUNCIL],
+      [CONCORD, 'Ward Councilor, Concord city Ward 3', CONCORD_COUNCIL],
+      [MANCHESTER, 'Mayor, Manchester city', MANCHESTER_MAYOR],
+      [MANCHESTER, 'Alderman at large, Manchester city', MANCHESTER_ALDERMEN],
+      [MANCHESTER, 'Alderman, Manchester city Ward 4', MANCHESTER_ALDERMEN],
+      [MANCHESTER, 'Ward moderator, Manchester city Ward 1', [WARD]],
+      [MANCHESTER, 'Ward clerk, Manchester city Ward 12', [WARD]],
+      [MANCHESTER, 'Ward selectman, Manchester city Ward 2', [WARD, ALTERNATES]],
+    ];
+    for (const [unit, title, powers] of expected) {
+      const entry = entryOf(unit, title);
+      expect(rowsOf(entry), title).toEqual(powers);
+      const rows = powerRows(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.source_url]),
+        title,
+      ).toEqual(powers.map(([id, relevance, url]) => [id, relevance, url]).sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(entry.powers.map((p) => [p.power, p.quote, p.source_url]).sort(byPower));
+    }
+    expect(
+      powerRows(BOW, 'Supervisor of the checklist, Bow town').find(
+        (r) => r.power_id === 'election-administration',
+      )?.quote,
+    ).toBe('the supervisors of the checklist shall compile and correct the checklist.');
+    expect(
+      powerRows(CONCORD, 'Mayor, Concord city').find((r) => r.power_id === 'local-campaign-finance')
+        ?.quote,
+    ).toBe(
+      'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.',
+    );
+    // Every entry of the family carries statute powers but Salem's seven, whose charter council
+    // takes none of the selectmen's statutory powers.
+    const bare = municipalEntries()
+      .filter((o) => o.powers.length === 0)
+      .map((o) => o.key);
+    expect(bare).toEqual([
+      'salem-town-council',
+      'salem-moderator',
+      'salem-supervisors',
+      'salem-clerk',
+      'salem-treasurer',
+      'salem-library-trustees',
+      'salem-trust-trustees',
+    ]);
+    expect(municipalEntries()).toHaveLength(29);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The mayor's and the council's defaults that no section read grants a New Hampshire city are
+    // not carried.
+    for (const [unit, title, type, dropped] of [
+      [MANCHESTER, 'Mayor, Manchester city', 'mayor', ['rent-tenant-rules']],
+      [CONCORD, 'Mayor, Concord city', 'mayor', ['rent-tenant-rules']],
+      [
+        CONCORD,
+        'City Councilor at large, Concord city',
+        'city-council',
+        ['rent-tenant-rules', 'utility-rates', 'tax-abatements', 'local-wage-labor-standards'],
+      ],
+      [
+        MANCHESTER,
+        'Alderman, Manchester city Ward 7',
+        'city-council',
+        ['rent-tenant-rules', 'utility-rates', 'public-health-programs', 'local-campaign-finance'],
+      ],
+      // A ward officer runs elections; the type's treasury default is not carried.
+      [
+        MANCHESTER,
+        'Ward clerk, Manchester city Ward 5',
+        'city-officer',
+        ['public-fund-investment'],
+      ],
+    ] as const) {
+      const ids = powerRows(unit, title).map((r) => r.power_id);
+      for (const id of dropped) {
+        expect(defaults.get(type)?.has(id), `${type} ${id}`).toBe(true);
+        expect(ids, `${title} ${id}`).not.toContain(id);
+      }
+      expect(
+        powerRows(unit, title).every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    // Salem's library trustees: no default for the type and no power id, so no rows.
+    expect(defaults.get('township-officer')).toBeUndefined();
+    expect(entryOf(SALEM, 'Library trustee, Salem town').powers).toEqual([]);
+    expect(powerRows(SALEM, 'Library trustee, Salem town')).toEqual([]);
+    // A city whose charter no entry reads keeps its placeholder, with no powers (PIPE-expand
+    // step 2).
+    const [placeholder] = officesOf(merged, NASHUA);
+    expect(placeholder?.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === placeholder?.slug)).toEqual(
+      [],
+    );
+  });
+
+  it('terms start as the law says', () => {
+    // Concord City Charter § 11: "Newly elected members of the City Council shall assume office on
+    // the first day of January in each even numbered year." The Mayor is a member (§ 11).
+    for (const key of ['concord-mayor', 'concord-councilors-at-large', 'concord-councilors-ward']) {
+      const start = mergedEntry(key).term_start;
+      expect([start?.value, start?.citation, start?.source_url], key).toEqual([
+        { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        'Concord City Charter § 11',
+        CONCORD_CHARTER,
+      ]);
+      expect(start?.quote, key).toBe(
+        'Newly elected members of the City Council shall assume office on the first day of January in each even numbered year.',
+      );
+    }
+    // Elected in November 2027, the Council takes office on 1 January 2028.
+    const concord = mergedEntry('concord-mayor').term_start?.value;
+    expect(concord === undefined ? null : termStartDate(concord, 2027)).toBe('2028-01-01');
+    // A town officer's term "shall begin upon his election and qualification for office" (RSA
+    // 669:10, I), Salem's officials "take office within 10 days following their election" (charter
+    // § 8.2, B), and Manchester's charter was not read: no fixed day, so no rule.
+    const unruled = municipalEntries()
+      .filter((o) => o.term_start === null)
+      .map((o) => o.key);
+    expect(unruled).toHaveLength(26);
+    expect(unruled).not.toContain('concord-mayor');
+    for (const key of ['town-selectmen-floor', 'town-clerk-floor', 'salem-town-council']) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The town officers RSA 669:15 and 31:22 make elective in every town are township officers of
+    // the town, each with its statute powers but Salem's, which take none under its charter; no
+    // superintendent or regent reaches a town or city.
+    const officers = (unit: string) =>
+      officesOf(merged, unit)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [
+          o.title,
+          o.seats,
+          powerRows(unit, o.title)
+            .map((r) => `${r.power_id} ${String(r.relevance)}`)
+            .join(', '),
+        ])
+        .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+    expect(officers(BOW)).toEqual([
+      ['Supervisor of the checklist, Bow town', 3, 'election-administration 3'],
+      ['Town clerk, Bow town', 1, 'election-administration 2'],
+      ['Town moderator, Bow town', 1, 'election-administration 3, poll-worker-appointments 2'],
+      ['Town treasurer, Bow town', 1, 'public-fund-investment 3'],
+      ['Trustee of trust funds, Bow town', 3, 'public-fund-investment 3'],
+    ]);
+    expect(officers(SALEM)).toEqual([
+      ['Library trustee, Salem town', 3, ''],
+      ['Supervisor of the checklist, Salem town', 3, ''],
+      ['Town clerk, Salem town', 1, ''],
+      ['Town moderator, Salem town', 1, ''],
+      ['Town treasurer, Salem town', 1, ''],
+      ['Trustee of trust funds, Salem town', 3, ''],
+    ]);
+    for (const unit of ALL) {
+      expect(
+        officesOf(merged, unit).filter(
+          (o) =>
+            o.office_type_id === 'school-superintendent' ||
+            o.office_type_id === 'university-regent',
+        ),
+        unit,
+      ).toEqual([]);
     }
   });
 });

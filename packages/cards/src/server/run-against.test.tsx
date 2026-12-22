@@ -9,6 +9,9 @@ import {
   FIXTURE_CTX,
   NO_PHOTO_OPTIONS,
   RUN_AGAINST_FIXTURES,
+  runAgainstHolderParty,
+  runAgainstPayUpTo,
+  runAgainstPresident,
 } from '../__fixtures__/office.fixtures.ts';
 import type { FeedRunAgainstFixture } from '../__fixtures__/office.fixtures.ts';
 import type { CanvasColors, CardTheme } from '../colors.ts';
@@ -21,7 +24,13 @@ import type { RunAgainstData, RunAgainstModel } from '../model/run-against.ts';
 import { runAgainstFitProblems } from '../regions/fit.ts';
 import { stickerPlacement } from '../regions/sticker.tsx';
 import { CardCanvas } from '../templates/card-canvas.tsx';
-import { CARD_COLORS, cardT, expectAltGolden, expectCardGolden } from './testing/golden.ts';
+import {
+  CARD_COLORS,
+  cardT,
+  expectAltGolden,
+  expectCardGolden,
+  goldenText,
+} from './testing/golden.ts';
 
 // TEST-card-render and CARD-tests for the run-against canvas (D-277).
 
@@ -483,6 +492,48 @@ describe('feed item checks', () => {
         }),
         name,
       ).toEqual([]);
+    }
+  });
+});
+
+describe('the depth cases of the canvas', () => {
+  const DEPTH_CASES: readonly {
+    name: string;
+    data: RunAgainstData;
+    themes: readonly CardTheme[];
+  }[] = [
+    { name: 'holderParty', data: runAgainstHolderParty, themes: ['light', 'dark'] },
+    { name: 'payUpTo', data: runAgainstPayUpTo, themes: ['light'] },
+    { name: 'president', data: runAgainstPresident, themes: ['light'] },
+  ];
+
+  for (const { name, data, themes } of DEPTH_CASES) {
+    it(`${name} matches its golden markup`, () => {
+      for (const theme of themes) {
+        const file = `run-against.${name}.${theme}.svg`;
+        const svg = markupOf(data, theme);
+        expect(svg, file).toBe(goldenText(file, svg));
+      }
+    });
+  }
+
+  it('up to stands before the maximum, where the estimate word stands', () => {
+    const texts = textsOf(markupOf(runAgainstPayUpTo, 'light')).map((text) => text.content);
+    expect(texts).toContain('up to');
+    expect(texts.indexOf('up to') + 1).toBe(texts.indexOf('$12,000'));
+    expect(boldNumbers(markupOf(runAgainstPayUpTo, 'light'))).toContain('$12,000');
+    expect(texts).not.toContain('about $12,000');
+  });
+
+  it('no depth case draws a line cut', () => {
+    for (const { name, data } of DEPTH_CASES) {
+      expect(
+        runAgainstFitProblems(modelOf(data), { kickerHoldsData: runForApplies(data) }),
+        name,
+      ).toEqual([]);
+      for (const text of textsOf(markupOf(data, 'light'))) {
+        expect(text.content.endsWith('…'), `${name}: ${text.content}`).toBe(false);
+      }
     }
   });
 });

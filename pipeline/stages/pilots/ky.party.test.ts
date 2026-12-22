@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { kyRules } from '@citizenrun/rules/states/ky';
 import { kyPartyPart } from '@citizenrun/rules/states/ky/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -22,6 +24,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-14';
 const NOW = new Date('2026-12-14T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ky', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ky');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ky', 'party');
 
 /** The two parties whose county executive committees the State Board's 2026 calendar names. */
@@ -210,5 +213,66 @@ describe('Kentucky party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+describe('Kentucky statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, Jefferson and Robertson.
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'KY',
+      officeTypeIds,
+      powerIds,
+      rules: kyRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: kyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    const [written] = committee.offices;
+    // Written explicitly: no section of KRS chapters 117 and 118 fixes when a member's term begins.
+    expect(written && 'term_start' in written).toBe(true);
+    expect(written?.term_start).toBeNull();
+
+    const [entry] = merged.party_committee.offices;
+    expect(entry?.key).toBe('county-executive-committee-member');
+    expect(entry?.term_start).toBeNull();
+    expect(entry?.term_years).toBeNull();
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toBeNull();
+    // The code states no qualification for a committee member, so the entry adds no row, and the
+    // state has no common row to give it.
+    expect(entry?.eligibility).toEqual([]);
+    expect(entry?.job_restrictions).toEqual([]);
+    expect(merged.eligibility_common).toEqual([]);
+
+    for (const [geoid, name] of COUNTIES) {
+      for (const party of PARTIES) {
+        const offices = officesOf(mergedRun, `party:KY:${geoid}:${party}`);
+        expect(
+          offices.map((o) => [o.office_type_id, o.term_years, o.party_selection, o.eligibility]),
+        ).toEqual([['party-committee', null, 'party_meeting', []]]);
+        const [office] = offices;
+        expect(office?.title.startsWith(name)).toBe(true);
+        expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);
+      }
+    }
   });
 });

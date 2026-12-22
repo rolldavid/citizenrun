@@ -11,13 +11,18 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { orRules } from '@citizenrun/rules/states/or';
 import { orHolidays } from '@citizenrun/rules/states/or/holidays';
 import { orStatewidePart } from '@citizenrun/rules/states/or/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -349,8 +354,8 @@ describe('OR statewide family', () => {
         'Or. Const. art. IV, § 8(2)',
         'Or. Const. art. IV, § 8(1)(a)(A)',
         'Or. Const. art. IV, § 8(1)(a)(B)',
+        'Or. Const. art. IV, § 8(4)',
         'Or. Const. art. IV, § 15',
-        'Or. Const. art. II, § 10',
       ]);
     }
   });
@@ -480,5 +485,201 @@ describe('OR statewide family', () => {
       ['tiger:sldl:41025', 'or_legislature', 'or_partisan', 'A', 2],
       ['tiger:sldu:41013', 'or_legislature', 'or_partisan', 'B', 4],
     ]);
+  });
+});
+
+describe('Oregon statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'or');
+  const CONST = 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx';
+  const ORS = (chapter: string) =>
+    `https://www.oregonlegislature.gov/bills_laws/ors/ors${chapter}.html`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: orRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('ORS 651.050(1)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The veto (Const. art. V, sec. 15b(1)) and the State Land Board (art. VIII, sec. 5(1)); the
+    // appointment of the Public Utility Commission (ORS 756.014(1)), the director who may be the
+    // Insurance Commissioner (705.105), the geology board that administers the department issuing
+    // drilling permits (516.080(1)), four of the five voting members of the Oregon Investment
+    // Council (293.706(2)) and nine members of the State Board of Education (326.021(1)(c)).
+    expect(powerRows('Governor of Oregon').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['insurance-rate-review', 1, ORS('705')],
+      ['oil-gas-permits', 1, ORS('516')],
+      ['pension-investment', 1, ORS('293')],
+      ['public-fund-investment', 1, ORS('293')],
+      ['state-education-policy', 1, ORS('326')],
+      ['state-land-leasing', 2, CONST],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, ORS('756')],
+    ]);
+    // The Secretary directs the county clerks, who conduct elections (246.120), and alone adopts
+    // the election rules (246.150); a member of the Land Board.
+    expect(powerRows('Oregon Secretary of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 2, ORS('246')],
+      ['election-rules-enforcement', 3, ORS('246')],
+      ['state-land-leasing', 2, CONST],
+    ]);
+    // The Treasurer votes on the Investment Council (293.706(4)), invests as its investment
+    // officer under the council's policies (293.736(1)) and sits on the Land Board.
+    expect(powerRows('Oregon State Treasurer').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 2, ORS('293')],
+      ['public-fund-investment', 2, ORS('293')],
+      ['state-land-leasing', 2, CONST],
+    ]);
+    // A prosecution the Governor directs (180.070(1)) and assigned construction wage claims
+    // (652.197(3)(b)).
+    expect(powerRows('Attorney General of Oregon').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['charging-decisions', 2, ORS('180')],
+      ['labor-law-enforcement', 2, ORS('652')],
+    ]);
+    // The commissioner causes the employment laws to be enforced (651.050).
+    expect(powerRows(COMMISSIONER).map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['labor-law-enforcement', 3, ORS('651')],
+    ]);
+    // Each row carries its entry's quote and source.
+    for (const [title, key] of [
+      ['Governor of Oregon', 'governor'],
+      ['Oregon Secretary of State', 'secretary-of-state'],
+      ['Oregon State Treasurer', 'state-treasurer'],
+      ['Attorney General of Oregon', 'attorney-general'],
+      [COMMISSIONER, 'labor-commissioner'],
+    ] as const) {
+      expect(powerRows(title), key).toEqual(asRows(mergedEntry(key).powers));
+    }
+    expect(powerRows(COMMISSIONER)[0]?.[3]).toBe(
+      'The Commissioner of the Bureau of Labor and Industries shall cause to be enforced: (1) All laws regulating the employment of adults and minors.',
+    );
+    expect(
+      powerRows('Oregon Secretary of State').find(
+        (r) => r[0] === 'election-rules-enforcement',
+      )?.[3],
+    ).toBe(
+      'The Secretary of State may adopt rules the secretary considers necessary to facilitate and assist in achieving and maintaining a maximum degree of correctness, impartiality and efficiency in administration of the election laws.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Secretary of State's national default of 3 for election administration is not carried:
+    // the county clerks conduct the elections under the Secretary's directives (246.120).
+    expect(
+      powerRows('Oregon Secretary of State').find((r) => r[0] === 'election-administration')?.[1],
+    ).toBe(2);
+    // The chambers keep their national defaults: the constitution gives them no power an id names
+    // beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Const. art. IV, sec. 8(2) (age), 8(1)(a) (citizenship, a year in the district), 8(4) (a
+    // felony sentence not completed) and 15 (ten unexcused floor sessions); art. II, sec. 10 (no
+    // lucrative office) as the job restriction. The chambers set the `other` kind, so the common
+    // row of the same kind does not merge in.
+    const expected = [
+      ['min_age', '21'],
+      ['residency', 'inhabitant of the district for the year before the election'],
+      [
+        'outside_employment_ban',
+        'may not hold a lucrative office or appointment under the United States or Oregon',
+      ],
+      ['other', 'United States citizen at the time of election'],
+      [
+        'other',
+        'not convicted of a felony whose sentence is not completed before the term would begin',
+      ],
+      [
+        'other',
+        'not disqualified for failing to attend ten or more floor sessions without permission or excuse in the current term',
+      ],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        type,
+      ).toEqual(expected);
+    }
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.job_restrictions.map((e) => [e.kind, e.citation])).toEqual([
+        ['outside_employment_ban', 'Or. Const. art. II, § 10'],
+      ]);
+      expect(
+        chamber.eligibility.find((e) => e.citation === 'Or. Const. art. IV, § 8(4)')?.source_url,
+      ).toBe(CONST);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Const. art. IV, sec. 4(1): a legislator's term commences on the second Monday in January
+    // after the election, so the 2026 winners take their seats on 11 January 2027.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start?.citation, chamber.office_type).toBe('Or. Const. art. IV, § 4(1)');
+      expect(
+        chamber.term_start === null ? null : termStartDate(chamber.term_start.value, 2026),
+        chamber.office_type,
+      ).toBe('2027-01-11');
+    }
+    // Art. II, sec. 14 and ORS 180.020: the other officers take office on the first Monday in
+    // January after the election: 6 January 2025 for the 2024 winners, 4 January 2027 for the
+    // commissioner elected in 2026.
+    for (const [key, year, day, citation] of [
+      ['secretary-of-state', 2024, '2025-01-06', 'Or. Const. art. II, § 14'],
+      ['state-treasurer', 2024, '2025-01-06', 'Or. Const. art. II, § 14'],
+      ['attorney-general', 2024, '2025-01-06', 'ORS 180.020'],
+      ['labor-commissioner', 2026, '2027-01-04', 'Or. Const. art. II, § 14'],
+    ] as const) {
+      const rule = mergedEntry(key).term_start;
+      expect(rule?.citation, key).toBe(citation);
+      expect(rule === null ? null : termStartDate(rule.value, year), key).toBe(day);
+    }
+    // The Governor's term commences when the Speaker publishes the returns (ORS 176.010), a day no
+    // calendar rule states.
+    expect(mergedEntry('governor').term_start).toBeNull();
   });
 });

@@ -1,7 +1,13 @@
 import type { CategoryBreakdownRead, DonorCategoryRead } from '@citizenrun/db/records';
-import { MoneySourcesSchema, createLogger } from '@citizenrun/shared';
+import { MoneySourceLinesSchema, MoneySourcesSchema, createLogger } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { committeeSources, donorCategoriesOf, schemeOf, toMoneySources } from './sources.ts';
+import {
+  committeeSources,
+  donorCategoriesOf,
+  schemeOf,
+  sourceLinesOf,
+  toMoneySources,
+} from './sources.ts';
 
 // Fixture categories and amounts only: no real scheme row, committee or contributor.
 
@@ -300,5 +306,97 @@ describe('donorCategoriesOf', () => {
 
   it('an empty scheme gives null', () => {
     expect(donorCategoriesOf([], [])).toBeNull();
+  });
+});
+
+describe('sourceLinesOf', () => {
+  it('classified and unclassified shares, groups largest first, then smaller and not classified', () => {
+    const { log } = capture();
+    const sources = toMoneySources(
+      [
+        row({
+          lines: [
+            { code: 'naics-11', cents: 1_000, name: null, kind: null, sort: null },
+            { code: 'naics-52', cents: 2_500, name: null, kind: null, sort: null },
+            { code: 'ig-labor', cents: 3_500, name: null, kind: null, sort: null },
+          ],
+        }),
+      ],
+      SCHEME,
+      log,
+    );
+    const lines = sourceLinesOf(sources);
+    expect(lines).toEqual({
+      lines: [
+        {
+          template: 'money.sources_classified',
+          values: { classifiedBp: sources?.individuals?.classifiedShareBp ?? -1 },
+        },
+        { template: 'money.sources_individuals', values: { amountCents: 10_000 } },
+      ],
+      groups: [
+        {
+          code: 'ig-labor',
+          line: {
+            template: 'money.sources_group',
+            values: { group: 'Fixture ig-labor', shareBp: 3500 },
+          },
+        },
+        {
+          code: 'naics-52',
+          line: {
+            template: 'money.sources_group',
+            values: { group: 'Fixture naics-52', shareBp: 2500 },
+          },
+        },
+        {
+          code: 'naics-11',
+          line: {
+            template: 'money.sources_group',
+            values: { group: 'Fixture naics-11', shareBp: 1000 },
+          },
+        },
+        { code: 'smaller', line: { template: 'money.sources_smaller', values: { shareBp: 1000 } } },
+        {
+          code: 'not_classified',
+          line: { template: 'money.sources_unclassified', values: { shareBp: 2000 } },
+        },
+      ],
+      method: { template: 'money.sources_method', values: {} },
+    });
+    expect(MoneySourceLinesSchema.parse(lines)).toEqual(lines);
+  });
+
+  it('the not-classified amount inside the smaller categories is not split out again', () => {
+    const { log } = capture();
+    const sources = toMoneySources(
+      [row({ smallerCents: 3_000, smallerIncludesNotClassified: true, notClassifiedCents: 2_000 })],
+      SCHEME,
+      log,
+    );
+    const codes = sourceLinesOf(sources)?.groups.map((g) => g.code);
+    expect(codes).toContain('smaller');
+    expect(codes).not.toContain('not_classified');
+  });
+
+  it('withheld individuals, under five contributors, send no lines', () => {
+    const { log } = capture();
+    const withheld = row({
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    expect(sourceLinesOf(toMoneySources([withheld], SCHEME, log))).toBeNull();
+    expect(sourceLinesOf(null)).toBeNull();
+  });
+
+  it('no line names a person or carries a count of contributors', () => {
+    const { log } = capture();
+    const lines = sourceLinesOf(toMoneySources([row()], SCHEME, log));
+    const keys = keysOf(lines);
+    expect(keys.has('count')).toBe(false);
+    expect(keys.has('name')).toBe(false);
   });
 });

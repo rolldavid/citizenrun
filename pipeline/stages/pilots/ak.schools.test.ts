@@ -10,14 +10,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { akRules } from '@citizenrun/rules/states/ak';
 import { akSchoolsPart } from '@citizenrun/rules/states/ak/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -277,5 +278,189 @@ describe('AK school and education boards', () => {
     expect(
       run.deadlines.tracks.filter((t) => t.election_key === boroughOctober?.source_key),
     ).toEqual([]);
+  });
+});
+
+describe('Alaska statute pass, school', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ak');
+  const AS = (start: string, end: string) =>
+    `https://www.akleg.gov/basis/statutes.asp?media=print&secStart=${start}&secEnd=${end}`;
+  const REGIONAL_CODE = AS('14.08.011', '14.08.171');
+  const SCHOOL_CODE = AS('14.12.010', '14.12.180');
+  const ADMINISTRATION = AS('14.14.010', '14.14.190');
+  const STATE = 'state:AK';
+
+  /** A regional school board's rows, by power id: [power, relevance, page, quote, citation]. */
+  const REGIONAL_POWERS = [
+    [
+      'public-employee-bargaining',
+      3,
+      REGIONAL_CODE,
+      'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)',
+      'AS 14.08.101(4)',
+    ],
+    [
+      'school-governance',
+      3,
+      REGIONAL_CODE,
+      'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.',
+      'AS 14.08.041(a)',
+    ],
+  ] as const;
+
+  /** A borough or city school board's rows, by power id. */
+  const MUNICIPAL_POWERS = [
+    [
+      'public-employee-bargaining',
+      3,
+      ADMINISTRATION,
+      'The school board shall appoint, compensate, and otherwise control all school employees and administration officers in accordance with this title.',
+      'AS 14.14.060(g), 14.14.065',
+    ],
+    [
+      'school-governance',
+      3,
+      SCHOOL_CODE,
+      'Each borough or city school district shall be operated on a district-wide basis under the management and control of a school board.',
+      'AS 14.12.020(b)',
+    ],
+  ] as const;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder with the state's composed rules, over this family's saved units.
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: akRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    expect(found, key).toHaveLength(1);
+    const [entry] = found;
+    if (entry === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return entry;
+  }
+
+  /** An entry's powers, sorted by power id: [power, relevance, page, quote, citation]. */
+  function entryPowers(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.source_url, p.quote, p.citation] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  /** The expanded office's power rows, sorted by power id: [power, relevance, page, quote]. */
+  function officeRows(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const { entry } of templateOfficeEntries(fragment.template)) {
+      if (OWN_KEYS.has(entry.key)) {
+        expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+      }
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    // A regional board manages and controls its area's schools (AS 14.08.041(a)) and appoints,
+    // compensates and controls its employees (AS 14.08.101(4)); a borough or city board the same
+    // (AS 14.12.020(b); AS 14.14.060(g), applied to city districts by AS 14.14.065).
+    for (const slug of REGIONAL_SLUGS) {
+      const key = `regional-school-board-${slug}`;
+      expect(entryPowers(key), key).toEqual(REGIONAL_POWERS);
+    }
+    expect(entryPowers('school-board')).toEqual(MUNICIPAL_POWERS);
+    // The expanded offices carry the entry's rows, page and quote included.
+    for (const title of [LK_BOARD, CHATHAM_BOARD]) {
+      expect(officeRows(title), title).toEqual(REGIONAL_POWERS.map((row) => row.slice(0, 4)));
+    }
+    for (const title of [HAINES_BOARD, DILLINGHAM_BOARD, NOME_BOARD]) {
+      expect(officeRows(title), title).toEqual(MUNICIPAL_POWERS.map((row) => row.slice(0, 4)));
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    // The national school-board defaults include a levy and abatements. An Alaska school board has
+    // neither: the assembly or council decides the local money (AS 14.14.060(c)) and the
+    // municipality levies and exempts (AS 29.45.010, 29.45.050), so those two are not carried.
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect([...(defaults.get('school-board') ?? new Map<string, number>())].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    for (const title of [HAINES_BOARD, LK_BOARD]) {
+      expect(
+        officeRows(title).map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual([
+        ['public-employee-bargaining', 3],
+        ['school-governance', 3],
+      ]);
+    }
+    // The Anchorage placeholder carries no power row at all (PIPE-expand step 3).
+    const anchorage = officesOf(merged, ANCHORAGE);
+    expect(anchorage.map((o) => o.placeholder)).toEqual([true]);
+    const slug = anchorage[0]?.slug ?? '';
+    expect(merged.expand.officePowers.filter((p) => p.office_key === slug)).toEqual([]);
+  });
+
+  it('school and district pay and ceilings', () => {
+    // A member is paid only when the board authorizes it by resolution (AS 14.14.140(c)), with no
+    // amount and no cap: { local: true }, no range, and no pay figure on the office.
+    for (const key of OWN_KEYS) {
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
+        { local: true },
+        null,
+      ]);
+    }
+    for (const title of [HAINES_BOARD, DILLINGHAM_BOARD, LK_BOARD, CHATHAM_BOARD]) {
+      const office = mergedOffice(title);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
+        title,
+      ).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('no school superintendent, regent or state board is elected', () => {
+    // The commissioner and every district's administrator are appointed (AS 14.07.145(a),
+    // 14.14.130(a)), the regents and the state board by the governor (Alaska Const. art. VII, § 3;
+    // AS 14.40.150(a); AS 14.07.085(a)).
+    const types = new Set(merged.expand.offices.map((o) => o.office_type_id));
+    for (const type of [
+      'school-superintendent',
+      'university-regent',
+      'state-education-board',
+      'community-college-board',
+    ]) {
+      expect(types.has(type), type).toBe(false);
+    }
+    expect(officesOf(merged, STATE).some((o) => o.office_type_id === 'school-board')).toBe(false);
   });
 });

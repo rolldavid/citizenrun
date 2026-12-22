@@ -8,11 +8,14 @@ import { formatList } from './list';
 
 export type SourceEntry = SourcesSheetProps['sources'][number];
 
-/** The parts of a proof a source line reads: a served FieldMeta or one built from a row's own proof. */
+/**
+ * The parts of a proof a source line reads: a served FieldMeta or one built from a row's own proof.
+ * `stale` marks a fact past its freshness target (D-945); a proof without it is read as fresh.
+ */
 export type SourceProof = Pick<
   FieldMeta,
   'sourceUrl' | 'quote' | 'confidence' | 'checkedAt' | 'ruleCitation'
->;
+> & { stale?: boolean };
 
 type Confidence = FieldMeta['confidence'];
 type CanvasLine = { field: 'pay' | 'filing' | 'votes'; line: string };
@@ -69,6 +72,30 @@ export function sourceLine(meta: SourceProof, t: TFunction, ctx: CardContext): s
     : t('common:source.lineRule', { citation: meta.ruleCitation, date });
 }
 
+/**
+ * The text of a source row that stands for facts checked on different days: the same source, then
+ * the days from the first check to the last. "wrencounty.gov. Checked Oct 12 to Nov 9."
+ */
+function sourceLineOver(
+  meta: SourceProof,
+  from: string,
+  to: string,
+  t: TFunction,
+  ctx: CardContext,
+): string {
+  const checked = t('common:proof.checkedRange', {
+    from: checkedDate(from, ctx),
+    to: checkedDate(to, ctx),
+  });
+  const domain = sourceDomain(meta.sourceUrl);
+  if (domain !== null) {
+    return t('common:source.lineChecked', { domain, checked });
+  }
+  return meta.ruleCitation === null
+    ? t('common:source.lineNoLinkChecked', { checked })
+    : t('common:source.lineRuleChecked', { citation: meta.ruleCitation, checked });
+}
+
 /** The row whose source was checked longest ago; the first of them when several share the time. */
 function oldestOf(first: Row, rest: readonly Row[]): Row {
   let oldest = first;
@@ -78,6 +105,35 @@ function oldestOf(first: Row, rest: readonly Row[]): Row {
     }
   }
   return oldest;
+}
+
+/** The row whose source was checked last; the first of them when several share the time. */
+function newestOf(first: Row, rest: readonly Row[]): Row {
+  let newest = first;
+  for (const row of rest) {
+    if (Date.parse(row.meta.checkedAt) > Date.parse(newest.meta.checkedAt)) {
+      newest = row;
+    }
+  }
+  return newest;
+}
+
+/**
+ * The line of a page's source row: the source and the day it was checked, or the days from the
+ * first check to the last where its facts were checked on different days. It opens with the words
+ * that say so when one of its facts is past its freshness target (D-945).
+ */
+function pageLine(first: Row, rest: readonly Row[], t: TFunction, ctx: CardContext): string {
+  // The oldest check names the source, so the line never claims a later check than its oldest field's.
+  const oldest = oldestOf(first, rest);
+  const newest = newestOf(first, rest);
+  const line =
+    oldest.meta.checkedAt.slice(0, 10) === newest.meta.checkedAt.slice(0, 10)
+      ? sourceLine(oldest.meta, t, ctx)
+      : sourceLineOver(oldest.meta, oldest.meta.checkedAt, newest.meta.checkedAt, t, ctx);
+  return [first, ...rest].some((row) => row.meta.stale === true)
+    ? t('common:source.withNote', { note: t('common:proof.someStale'), line })
+    : line;
 }
 
 function entryOf(group: Group, t: TFunction, ctx: CardContext): SourceEntry {
@@ -96,8 +152,7 @@ function entryOf(group: Group, t: TFunction, ctx: CardContext): SourceEntry {
       rows.map((row) => row.label),
       t,
     ),
-    // The date of the oldest check, so the line never claims a later check than its oldest field's.
-    line: group.canvasLine ?? sourceLine(oldestOf(first, rest).meta, t, ctx),
+    line: group.canvasLine ?? pageLine(first, rest, t, ctx),
     confidence,
     quote: rows.find((row) => row.meta.quote !== null)?.meta.quote ?? null,
     // A link that is not https is read as no link.
@@ -108,9 +163,11 @@ function entryOf(group: Group, t: TFunction, ctx: CardContext): SourceEntry {
 
 /**
  * One sheet entry per distinct source of the given fields, in the order of `labels`. A field with
- * no proof is left out, and a field with no link is an entry of its own. On a card's sheet
- * (`canvasLines` given) the pay proof and the filing-deadline proof are always entries of their
- * own and print the lines the canvas prints (C-SourcesSheet).
+ * no proof is left out, and a field with no link is an entry of its own. An entry whose fields were
+ * checked on different days states the days from the first to the last, and one with a field past
+ * its freshness target opens by saying so (D-945). On a card's sheet (`canvasLines` given) the pay
+ * proof and the filing-deadline proof are always entries of their own and print the lines the
+ * canvas prints (C-SourcesSheet).
  */
 export function presentSources(
   fieldMeta: Readonly<Record<string, SourceProof | undefined>>,

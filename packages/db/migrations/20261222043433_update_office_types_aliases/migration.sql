@@ -1,0 +1,8 @@
+set lock_timeout = '5s';
+insert into office_types (id, name, level, illustration, electorate, aliases) values
+  ('mayor', 'Mayor', 'local', 'mayor', 'public', array['mayor', 'village president']::text[]),
+  ('city-council', 'City or town council member', 'local', 'city-council', 'public', array['city council', 'town council', 'council member', 'advisory neighborhood commissioner', 'advisory neighborhood commission', 'city councillor', 'city legislative body', 'city council member', 'councilmember', 'village trustee', 'alderperson']::text[]),
+  ('township-board', 'Township supervisor or trustee', 'local', 'township-board', 'public', array['township supervisor', 'township trustee', 'town supervisor', 'select board', 'select board member', 'plantation assessor', 'selectman', 'town board supervisor', 'town board chairperson']::text[]),
+  ('city-officer', 'City treasurer, clerk, controller or attorney', 'local', 'city-officer', 'public', array['city treasurer', 'city clerk', 'city controller', 'city attorney', 'village clerk', 'village treasurer']::text[]),
+  ('school-board', 'School board member', 'local', 'school-board', 'public', array['school board', 'board of education', 'regional board of school trustees', 'school committee', 'school director', 'board of school directors', 'school trustee', 'school district trustee', 'school board of trustees', 'member board of education', 'member of board of education', 'school commissioner', 'board of school commissioners']::text[])
+on conflict (id) do update set name = excluded.name, level = excluded.level, illustration = excluded.illustration, electorate = excluded.electorate, aliases = excluded.aliases;

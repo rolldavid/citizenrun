@@ -4,12 +4,14 @@
 // every town of several multi-town districts. Every expected value is written by hand from
 // data/templates/ct/courts.yaml, Conn. Gen. Stat. §§ 45a-2 and 45a-18 and the capture's rows; only
 // this family's offices are asserted. The full-state case reads every town and city unit of stage 1,
-// stage 1's town districts and the TIGER county subdivisions, saved compact.
+// stage 1's town districts and the TIGER county subdivisions, saved compact. The statute pass block
+// runs the merged folder with the registered module over the same rows.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ctRules } from '@citizenrun/rules/states/ct';
 import {
   CT_COURT_PROBATE,
   CT_COURT_PROBATE_DISTRICT,
@@ -22,11 +24,13 @@ import { unjoinedConnecticutTowns } from '../base/joins.ts';
 import { appliesTo } from '../expand/offices.ts';
 import { countySetMemberKey } from '../expand/statewide.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -392,5 +396,166 @@ describe('Connecticut courts fragment', () => {
     }
     expect(cousubs.filter((c) => !stage1.has(countySetMemberKey(c.GEOID)))).toEqual([]);
     expect(members.filter((g) => !stage1.has(countySetMemberKey(g)))).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder (every family's fragment) with the
+// registered module, over the same captured rows. The voters elect only the judges of probate (Conn.
+// Const. art. V, § 4; § 45a-18(a)); no judge stands for retention (amend. arts. XX and XXV), so the
+// rules module is unchanged and the retention cases have no subject. Every expected value is written
+// by hand from data/templates/ct/courts.yaml and §§ 45a-2, 45a-18 and 45a-98.
+describe('Connecticut statute pass, court', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ct');
+  const TOBACCO_VALLEY_SET = 'court-probate-tobacco-valley';
+  const TERM_QUOTE =
+    'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.';
+  let folder: StateTemplate;
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(FOLDER), {
+      state: 'CT',
+      officeTypeIds,
+      powerIds,
+      rules: ctRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    folder = result.template;
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ctRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's court entries: the statewide ones and the towns' and the cities'. */
+  function mergedCourts(): readonly OfficeEntry[] {
+    const { statewide, government_types } = folder;
+    return [
+      ...statewide.filter((e) => e.office_type === 'trial-judge'),
+      ...government_types.flatMap((t) => t.offices.filter((e) => e.office_type === 'trial-judge')),
+    ];
+  }
+
+  function mergedJudge(key: string, title: string) {
+    return only(officesOf(merged, key).filter((o) => o.title === title));
+  }
+
+  function mergedView(key: string): Row[] {
+    return officesOf(merged, key)
+      .filter((o) => o.office_type_id === 'trial-judge')
+      .map((o): Row => [o.title, o.seats, o.placeholder, o.district_key, o.term_years]);
+  }
+
+  it('trial courts sit on their county unions', () => {
+    // § 45a-2(3): Bloomfield, a saved town, is one of the four towns of the Tobacco Valley district,
+    // whose one judge (§ 45a-18(a)) serves four years (§ 45a-18(b)) on the union of its towns.
+    const judge = mergedJudge(STATE_KEY, TOBACCO_VALLEY);
+    expect([
+      judge.title,
+      judge.seats,
+      judge.term_years,
+      judge.partisan,
+      judge.placeholder,
+      judge.district_key,
+    ]).toEqual([TOBACCO_VALLEY, 1, 4, true, false, `county_union:CT:${TOBACCO_VALLEY_SET}`]);
+    const entry = only(folder.statewide.filter((e) => e.key === 'probate-tobacco-valley'));
+    expect(entry.district).toEqual({ county_union: TOBACCO_VALLEY_SET });
+    const set = only(folder.county_sets.filter((s) => s.id === TOBACCO_VALLEY_SET));
+    expect(set.counties).toContain('0911005910');
+    // Bloomfield gets no copy of the seat.
+    expect(mergedView(BLOOMFIELD)).toEqual([]);
+    // Forty districts of several towns, each on its own set; no other statewide court.
+    const unions = folder.statewide.filter((e) => e.office_type === 'trial-judge');
+    expect(unions).toHaveLength(40);
+    expect(new Set(unions.map((e) => e.district?.county_union)).size).toBe(40);
+    for (const e of unions) {
+      expect(e.district?.county_union, e.key).toBe(`court-${e.key}`);
+    }
+  });
+
+  it('courts of one county are county offices', () => {
+    // Connecticut has no county government, so no court is a county office. The court of a
+    // district of one town (§ 45a-2(1), (2)) is an office of that town's own unit, on its district.
+    expect(folder.government_types.filter((t) => t.kind === 'county')).toEqual([]);
+    expect(mergedView(HARTFORD)).toEqual([
+      ['Judge of probate, Hartford city', 1, false, 'tiger:place:0937000', 4],
+    ]);
+    expect(mergedView(WEST_HARTFORD)).toEqual([
+      ['Judge of probate, West Hartford town', 1, false, 'tiger:cousub:0911082590', 4],
+    ]);
+    // Fifty-four courts in all (§ 45a-2): forty on sets, fourteen on their own town or city.
+    expect(mergedCourts()).toHaveLength(54);
+  });
+
+  it('terms start as the law says', () => {
+    // § 45a-18(b): a judge of probate holds office from "the Wednesday after the first Monday in
+    // January" after the election: 6 January 2027 for the 2026 election (the first Monday is the
+    // 4th), the first Wednesday, and 8 January 2031 for the 2030 election (the first Monday is the
+    // 6th), the second. No rule of the template's form states both, so no court entry carries one.
+    const nth = (n: number) => ({
+      month: 1,
+      day: null,
+      nth_weekday: { n, weekday: 'wed' as const },
+      year_offset: 1,
+    });
+    expect([termStartDate(nth(1), 2026), termStartDate(nth(1), 2030)]).toEqual([
+      '2027-01-06',
+      '2031-01-01',
+    ]);
+    expect([termStartDate(nth(2), 2026), termStartDate(nth(2), 2030)]).toEqual([
+      '2027-01-13',
+      '2031-01-08',
+    ]);
+    expect(mergedCourts().filter((e) => e.term_start !== null)).toEqual([]);
+    expect(mergedCourts().filter((e) => e.term_years?.quote !== TERM_QUOTE)).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // § 45a-98(a) gives the courts of probate estates, wills, trusts and the accounts of
+    // fiduciaries; no power id names that jurisdiction, so every court entry keeps an empty list
+    // and its office the national defaults of the type, at low with no quote.
+    expect(mergedCourts().filter((e) => e.powers.length > 0)).toEqual([]);
+    const typeDefaults = [...(defaults.get('trial-judge') ?? new Map<string, number>())].sort(
+      (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0),
+    );
+    expect(typeDefaults).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    for (const office of [
+      mergedJudge(STATE_KEY, TOBACCO_VALLEY),
+      mergedJudge(WEST_HARTFORD, 'Judge of probate, West Hartford town'),
+    ]) {
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+        office.title,
+      ).toEqual(typeDefaults.map(([power, relevance]) => [power, relevance, null, null, 'low']));
+    }
+  });
+
+  it('no judge stands for retention', () => {
+    // The judges of probate are chosen in partisan elections every four years (§ 45a-18(a));
+    // every other judge is nominated and appointed (amend. arts. XX and XXV).
+    expect(mergedCourts().filter((e) => e.retention !== null)).toEqual([]);
+    const contests = merged.expand.offices
+      .filter((o) => o.office_type_id === 'trial-judge')
+      .flatMap((o) => electionsOf(merged, o.slug).map((e) => [e.election_date, e.kind] as const));
+    expect(contests.length).toBeGreaterThan(0);
+    expect(contests.filter(([, kind]) => kind === 'retention')).toEqual([]);
+    expect([...new Set(contests.map(([date]) => date))].sort()).toEqual([
+      '2026-08-11',
+      '2026-11-03',
+    ]);
   });
 });

@@ -1,6 +1,11 @@
 import { createI18n } from '@citizenrun/shared';
 import type {
+  AttendancePeriod,
+  CommitteeSeatView,
+  ExecutiveActionRow,
   FamilyClaim,
+  PersonDocument,
+  PersonExecutive,
   PersonQuote,
   PersonRecord,
   PersonReply,
@@ -28,10 +33,18 @@ import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 import type { ReportControl } from './present-funding';
 import {
   RECORD_SECTION_TEST_IDS,
+  presentAttendance,
+  presentCommitteeList,
+  presentDocumentRow,
+  presentDocuments,
+  presentExecActionRow,
+  presentExecutive,
   presentFamilyLines,
   presentOwnWords,
+  presentRecordLens,
   presentRecordPointer,
   presentRecordSection,
+  presentRecordService,
   presentRecordTopic,
   presentReplyBlock,
   presentTopicMoneyLine,
@@ -106,6 +119,7 @@ function voteRow(over: Partial<RecordVoteRow> = {}): RecordVoteRow {
     ],
     readFrom: 'structured',
     sourceQuote: null,
+    sourceLine: null,
     itemUrl: 'https://app.example.org/c/dana-fixture/record/fixture-topic-a?vote=101',
     ...over,
   };
@@ -1117,6 +1131,7 @@ function recordOf(over: Partial<PersonRecord> = {}): PersonRecord {
     minutesUrl: null,
     bodies: [],
     topics: [],
+    executive: null,
     footers: [line('record.footer_recorded_only', {}), line('record.footer_one_part', {})],
     itemUrl: '/c/dana-fixture/record',
     ...over,
@@ -1827,5 +1842,656 @@ describe('presentRecordSection', () => {
       label: 'Report a problem with the correction form',
       href: SUPPORT,
     });
+  });
+});
+
+// The record in depth. Every committee, office, agency, publisher and document here is invented.
+const CHECKED_AT = '2026-10-30T12:00:00.000Z';
+const NO_REPORT = (): ReportControl => null;
+
+function seatOf(over: Partial<CommitteeSeatView> = {}): CommitteeSeatView {
+  const url = 'https://legislature.example.org/committees/ways-and-means';
+  return {
+    committeeKey: 'zz-senate-ways-and-means',
+    scope: 'ZZ',
+    chamber: 'upper',
+    name: 'Fixture Committee on Ways and Means',
+    parent: null,
+    role: 'chair',
+    roleAsWritten: null,
+    side: 'majority',
+    rank: 1,
+    url,
+    sources: [{ sourceId: 'zz-legislature', url }],
+    conflict: false,
+    checkedAt: CHECKED_AT,
+    line: line('record.committee_chair', { committee: 'Fixture Committee on Ways and Means' }),
+    ...over,
+  };
+}
+
+function periodOf(over: Partial<AttendancePeriod> = {}): AttendancePeriod {
+  return {
+    bodyKey: 'zz-senate',
+    bodyName: 'Fixture Senate',
+    period: { kind: 'session', session: '2025-2026' },
+    from: '2025-01-13',
+    to: '2026-10-30',
+    rollCallsHeld: 1190,
+    recorded: 1190,
+    present: 1182,
+    missed: 8,
+    excused: 6,
+    complete: true,
+    sourceUrl: 'https://legislature.example.org/journal/2025-2026',
+    asOf: '2026-11-01',
+    lines: [
+      line('record.attendance', {
+        present: 1182,
+        count: 1190,
+        from: '2025-01-13',
+        to: '2026-10-30',
+      }),
+      line('record.attendance_excused', { count: 6 }),
+    ],
+    ...over,
+  };
+}
+
+function actionOf(over: Partial<ExecutiveActionRow> = {}): ExecutiveActionRow {
+  return {
+    key: 'exec:ZZ:bill_signed:141',
+    kind: 'bill_signed',
+    scope: 'ZZ',
+    office: { id: '01890000-0000-7000-8000-0000000000b4', title: 'Fixture State Governor' },
+    person: { id: '01890000-0000-7000-8000-0000000000d4', name: 'Morgan Fixture' },
+    holderBasis: 'term_dates',
+    holderConflict: false,
+    date: '2026-05-12',
+    actionText: 'An act concerning fixture program 141',
+    identifier: 'ZZ 141',
+    title: 'An act concerning fixture program 141',
+    number: null,
+    agreementModel: null,
+    measure: null,
+    links: [
+      {
+        kind: 'source',
+        url: 'https://governor.example.org/actions/141',
+        host: 'governor.example.org',
+      },
+    ],
+    checkedAt: CHECKED_AT,
+    line: line('record.exec_signed', {
+      identifier: 'ZZ 141',
+      title: 'An act concerning fixture program 141',
+    }),
+    ...over,
+  };
+}
+
+function documentOf(over: Partial<PersonDocument> = {}): PersonDocument {
+  return {
+    key: 'doc:ZZ:ethics-2026-03',
+    family: 'ethics',
+    kind: 'ethics_letter',
+    publisher: { sourceId: 'zz-ethics', name: 'Fixture State Ethics Commission' },
+    title: 'Letter closing complaint 2026-03',
+    quote: 'The Commission will take no further action on this complaint.',
+    year: 2026,
+    date: '2026-08-21',
+    disposition: null,
+    documentUrl: 'https://ethics.example.org/documents/ethics-2026-03.pdf',
+    sourceUrl: 'https://ethics.example.org/documents/ethics-2026-03',
+    checkedAt: CHECKED_AT,
+    underReview: false,
+    reportTarget: { targetType: 'person_document', targetKey: 'doc:ZZ:ethics-2026-03' },
+    ...over,
+  };
+}
+
+function executiveOf(over: Partial<PersonExecutive> = {}): PersonExecutive {
+  return {
+    summary: [line('record.exec_summary', { year: 2026, signed: 212, vetoed: 9 })],
+    latest: [actionOf()],
+    total: 548,
+    href: '/c/morgan-fixture/record/actions',
+    ...over,
+  };
+}
+
+describe('presentRecordLens', () => {
+  it('two choices, in one order, and the value as given', () => {
+    const onChange = vi.fn<(value: 'mine' | 'all') => void>();
+    expect(presentRecordLens({ value: 'mine', onChange, shown: true }, t)).toEqual({
+      label: 'Show',
+      value: 'mine',
+      options: [
+        { value: 'mine', label: 'Your issues' },
+        { value: 'all', label: 'All topics' },
+      ],
+      onChange,
+      testID: 'record.lens',
+    });
+  });
+
+  it('no lens without issues', () => {
+    expect(presentRecordLens({ value: 'all', onChange: vi.fn(), shown: false }, t)).toBeNull();
+  });
+});
+
+describe('presentCommitteeList', () => {
+  it('each seat is its sent line, in the order sent, with its sources', () => {
+    const rail = seatOf({
+      committeeKey: 'zz-senate-transportation-rail',
+      name: 'Fixture Subcommittee on Rail',
+      role: 'other',
+      roleAsWritten: 'Co-chair',
+      parent: {
+        committeeKey: 'zz-senate-transportation',
+        name: 'Fixture Committee on Transportation',
+      },
+      line: line('record.committee_role', {
+        role: 'Co-chair',
+        committee: 'Fixture Subcommittee on Rail',
+      }),
+    });
+    const report: ReportControl = { label: 'Report a problem', onPress: vi.fn<() => void>() };
+    const { props, dropped } = presentCommitteeList([rail, seatOf()], t, ctx, {
+      report: (seat) => (seat === rail ? report : null),
+      testID: 'record.body-0-committees',
+    });
+    expect(dropped).toBe(0);
+    expect(props).toEqual({
+      title: 'Committees',
+      seats: [
+        {
+          key: 'zz-senate-transportation-rail:0',
+          line: 'Co-chair, Fixture Subcommittee on Rail.',
+          parent: 'Fixture Committee on Transportation',
+          sources: [
+            {
+              host: 'legislature.example.org',
+              url: 'https://legislature.example.org/committees/ways-and-means',
+            },
+          ],
+          report,
+        },
+        {
+          key: 'zz-senate-ways-and-means:1',
+          line: 'Chair, Fixture Committee on Ways and Means.',
+          parent: null,
+          sources: [
+            {
+              host: 'legislature.example.org',
+              url: 'https://legislature.example.org/committees/ways-and-means',
+            },
+          ],
+          report: null,
+        },
+      ],
+      testID: 'record.body-0-committees',
+    });
+  });
+
+  it('a seat two sources disagree on shows both sources', () => {
+    const seat = seatOf({
+      conflict: true,
+      sources: [
+        { sourceId: 'zz-legislature', url: 'https://legislature.example.org/committees/a' },
+        { sourceId: 'zz-roster', url: 'https://roster.example.org/members' },
+        { sourceId: 'zz-roster-again', url: 'https://roster.example.org/members' },
+      ],
+    });
+    const { props } = presentCommitteeList([seat], t, ctx, { report: NO_REPORT, testID: 'x.y' });
+    expect(props?.seats[0]?.sources.map((source) => source.host)).toEqual([
+      'legislature.example.org',
+      'roster.example.org',
+    ]);
+  });
+
+  it('a template this build lacks drops the line and counts it', () => {
+    const newer = seatOf({ line: unworded('record.committee_newer') });
+    expect(
+      presentCommitteeList([newer, seatOf()], t, ctx, { report: NO_REPORT, testID: 'x.y' }),
+    ).toMatchObject({ props: { seats: [{ key: 'zz-senate-ways-and-means:1' }] }, dropped: 1 });
+    // Nothing left to draw: no list, and no bare label.
+    expect(presentCommitteeList([newer], t, ctx, { report: NO_REPORT, testID: 'x.y' })).toEqual({
+      props: null,
+      dropped: 1,
+    });
+  });
+});
+
+describe('presentAttendance', () => {
+  it('the sent sentences per period, with the page they are counted from', () => {
+    const earlier = periodOf({
+      period: { kind: 'session', session: '2023-2024' },
+      excused: null,
+      lines: [
+        line('record.attendance', {
+          present: 1001,
+          count: 1044,
+          from: '2023-01-09',
+          to: '2024-12-20',
+        }),
+      ],
+      sourceUrl: 'https://legislature.example.org/journal/2023-2024',
+    });
+    expect(presentAttendance([periodOf(), earlier], t)).toEqual({
+      periods: [
+        {
+          lines: [
+            'Voted on 1,182 of 1,190 roll calls held from Monday, January 13, 2025 to Friday, October 30, 2026.',
+            '6 absences were excused.',
+          ],
+          source: {
+            host: 'legislature.example.org',
+            url: 'https://legislature.example.org/journal/2025-2026',
+          },
+        },
+        {
+          lines: [
+            'Voted on 1,001 of 1,044 roll calls held from Monday, January 9, 2023 to Friday, December 20, 2024.',
+          ],
+          source: {
+            host: 'legislature.example.org',
+            url: 'https://legislature.example.org/journal/2023-2024',
+          },
+        },
+      ],
+      dropped: 0,
+    });
+  });
+
+  it('no figure is made from the counts', () => {
+    // The period's counts are sent beside its lines; only the lines are drawn.
+    const said = JSON.stringify(presentAttendance([periodOf()], t));
+    expect(said).not.toMatch(/%|percent/i);
+    expect(said).not.toContain('"missed"');
+  });
+
+  it('a template this build lacks drops the line and counts it', () => {
+    const newer = periodOf({ lines: [unworded('record.attendance_newer')] });
+    expect(presentAttendance([newer], t)).toEqual({ periods: [], dropped: 1 });
+  });
+});
+
+describe('presentRecordService', () => {
+  const bodies = [
+    { bodyKey: 'zz-senate', scope: 'ZZ', relation: 'current' },
+    { bodyKey: 'zz-house', scope: 'ZZ', relation: 'prior_office' },
+  ] as const;
+
+  it('attendance under the body it names, seats under the current body of their scope', () => {
+    const service = {
+      personId: '01890000-0000-7000-8000-0000000000d1',
+      committees: [seatOf()],
+      attendance: [periodOf(), periodOf({ bodyKey: 'zz-house', bodyName: 'Fixture House' })],
+    };
+    const placed = presentRecordService(service, bodies, t, ctx, { seatReport: NO_REPORT });
+    expect(placed.dropped).toBe(0);
+    expect(placed.rest).toEqual([]);
+    expect([...placed.bodies.keys()]).toEqual(['zz-senate', 'zz-house']);
+    expect(placed.bodies.get('zz-senate')).toMatchObject({
+      attendance: { testID: 'record.body-0-attendance' },
+      committees: { testID: 'record.body-0-committees' },
+    });
+    expect(placed.bodies.get('zz-house')).toMatchObject({
+      attendance: { testID: 'record.body-1-attendance' },
+      committees: null,
+    });
+  });
+
+  it('what fits no body of the record stands after them, under the name sent', () => {
+    const service = {
+      personId: '01890000-0000-7000-8000-0000000000d1',
+      committees: [seatOf({ scope: 'US' })],
+      attendance: [periodOf({ bodyKey: 'zz-council', bodyName: 'Fixture City Council' })],
+    };
+    const placed = presentRecordService(service, bodies, t, ctx, { seatReport: NO_REPORT });
+    expect(placed.bodies.size).toBe(0);
+    expect(placed.rest).toMatchObject([
+      {
+        id: 'attendance:zz-council',
+        name: 'Fixture City Council',
+        depth: { attendance: { testID: 'record.body-2-attendance' }, committees: null },
+      },
+      {
+        id: 'committees',
+        name: null,
+        depth: { attendance: null, committees: { testID: 'record.body-3-committees' } },
+      },
+    ]);
+  });
+
+  it('nothing for a person with no service read', () => {
+    expect(presentRecordService(null, bodies, t, ctx, { seatReport: NO_REPORT })).toEqual({
+      bodies: new Map(),
+      rest: [],
+      dropped: 0,
+    });
+  });
+});
+
+describe('presentExecActionRow', () => {
+  it('the act is its sent line, with its date and its official pages', () => {
+    const order = actionOf({
+      kind: 'executive_order',
+      identifier: null,
+      number: '2026-07',
+      title: 'Fixture order on the state water plan',
+      date: '2026-03-02',
+      links: [
+        {
+          kind: 'source',
+          url: 'https://governor.example.org/actions/7',
+          host: 'governor.example.org',
+        },
+        {
+          kind: 'document',
+          url: 'https://governor.example.org/orders/7.pdf',
+          host: 'governor.example.org',
+        },
+      ],
+      line: line('record.exec_order', {
+        number: '2026-07',
+        title: 'Fixture order on the state water plan',
+      }),
+    });
+    expect(
+      presentExecActionRow(order, t, ctx, { report: null, testID: 'record.executive-row-0' }),
+    ).toEqual({
+      props: {
+        line: 'Issued Executive Order 2026-07, "Fixture order on the state water plan".',
+        date: 'Monday, March 2, 2026',
+        links: [
+          {
+            id: '0',
+            label: 'Official record · governor.example.org',
+            host: null,
+            url: 'https://governor.example.org/actions/7',
+          },
+          {
+            id: '1',
+            label: 'Open the document',
+            host: 'governor.example.org',
+            url: 'https://governor.example.org/orders/7.pdf',
+          },
+        ],
+        report: null,
+        underReview: null,
+        testID: 'record.executive-row-0',
+      },
+      dropped: 0,
+    });
+  });
+
+  it('a signature and a veto differ only in their sentence', () => {
+    const signed = presentExecActionRow(actionOf(), t, ctx, { report: null, testID: 'x.y' }).props;
+    const vetoed = presentExecActionRow(
+      actionOf({
+        kind: 'bill_vetoed',
+        line: line('record.exec_vetoed', {
+          identifier: 'ZZ 141',
+          title: 'An act concerning fixture program 141',
+        }),
+      }),
+      t,
+      ctx,
+      { report: null, testID: 'x.y' },
+    ).props;
+    expect(signed?.line).toBe('Signed ZZ 141, "An act concerning fixture program 141".');
+    expect(vetoed?.line).toBe('Vetoed ZZ 141, "An act concerning fixture program 141".');
+    expect({ ...vetoed, line: null }).toEqual({ ...signed, line: null });
+  });
+
+  it('a held action is under review', () => {
+    const report: ReportControl = { label: 'Report a problem', onPress: vi.fn<() => void>() };
+    const held = actionOf({ line: line('record.under_review', {}) });
+    expect(
+      presentExecActionRow(held, t, ctx, { report, testID: 'record.executive-row-1' }),
+    ).toEqual({
+      props: {
+        line: null,
+        date: null,
+        links: [],
+        report: null,
+        underReview: 'Under review',
+        testID: 'record.executive-row-1',
+      },
+      dropped: 0,
+    });
+  });
+
+  it('a template this build lacks drops the line and counts it', () => {
+    const newer = actionOf({ line: unworded('record.exec_newer') });
+    expect(presentExecActionRow(newer, t, ctx, { report: null, testID: 'x.y' })).toEqual({
+      props: null,
+      dropped: 1,
+    });
+  });
+});
+
+describe('presentExecutive', () => {
+  it('the summary as sent, the latest acts and the way to all of them', () => {
+    const { props, dropped } = presentExecutive(executiveOf(), t, ctx, { report: NO_REPORT });
+    expect(dropped).toBe(0);
+    expect(props).toMatchObject({
+      title: 'Executive actions',
+      summary: ['In 2026: 212 signed into law, 9 vetoed.'],
+      rows: [{ testID: 'record.executive-row-0' }],
+      all: {
+        label: 'See all 548 actions',
+        href: '/c/morgan-fixture/record/actions',
+        testID: 'record.executive-all',
+      },
+      testID: 'record.executive',
+    });
+  });
+
+  it('no way to the list where the block shows every act', () => {
+    const { props } = presentExecutive(executiveOf({ summary: [], total: 1 }), t, ctx, {
+      report: NO_REPORT,
+    });
+    expect(props?.all).toBeNull();
+    expect(props?.summary).toEqual([]);
+    expect(props?.rows).toHaveLength(1);
+  });
+
+  it('a template this build lacks drops the line and counts it', () => {
+    const newer = executiveOf({
+      summary: [unworded('record.exec_summary_newer')],
+      latest: [actionOf({ line: unworded('record.exec_newer') })],
+      total: 1,
+    });
+    expect(presentExecutive(newer, t, ctx, { report: NO_REPORT })).toEqual({
+      props: null,
+      dropped: 2,
+    });
+  });
+});
+
+describe('presentDocumentRow', () => {
+  it('the document itself: title as filed, publisher, date, its own words and its link', () => {
+    const report: ReportControl = { label: 'Report a problem', onPress: vi.fn<() => void>() };
+    expect(
+      presentDocumentRow(documentOf({ disposition: 'Closed with no finding' }), t, ctx, {
+        report,
+        testID: 'record.document-0',
+      }),
+    ).toEqual({
+      props: {
+        title: 'Letter closing complaint 2026-03',
+        quote: '"The Commission will take no further action on this complaint."',
+        meta: 'Fixture State Ethics Commission · Friday, August 21, 2026',
+        link: {
+          label: 'Open the document',
+          host: 'ethics.example.org',
+          url: 'https://ethics.example.org/documents/ethics-2026-03.pdf',
+        },
+        report,
+        underReview: null,
+        testID: 'record.document-0',
+      },
+      dropped: 0,
+    });
+  });
+
+  it('a filing with no quote and no day keeps what it has', () => {
+    const filing = documentOf({ quote: null, date: null, year: 2025 });
+    expect(presentDocumentRow(filing, t, ctx, { report: null, testID: 'x.y' }).props).toMatchObject(
+      {
+        quote: null,
+        meta: 'Fixture State Ethics Commission · 2025',
+      },
+    );
+    const undated = documentOf({ date: null, year: null });
+    expect(presentDocumentRow(undated, t, ctx, { report: null, testID: 'x.y' }).props?.meta).toBe(
+      'Fixture State Ethics Commission',
+    );
+  });
+
+  it('a held document keeps its title and shows the notice in place of the rest', () => {
+    const report: ReportControl = { label: 'Report a problem', onPress: vi.fn<() => void>() };
+    const held = documentOf({ underReview: true, quote: null });
+    expect(presentDocumentRow(held, t, ctx, { report, testID: 'x.y' }).props).toEqual({
+      title: 'Letter closing complaint 2026-03',
+      quote: null,
+      meta: 'Fixture State Ethics Commission · Friday, August 21, 2026',
+      link: null,
+      report: null,
+      underReview: 'Under review',
+      testID: 'x.y',
+    });
+  });
+
+  it('the families in the order sent, disclosures first', () => {
+    const disclosure = documentOf({
+      key: 'doc:ZZ:fd-2026',
+      family: 'financial_disclosure',
+      title: 'Statement of financial interests, 2025',
+      quote: null,
+    });
+    const { props, dropped } = presentDocuments(
+      {
+        personId: '01890000-0000-7000-8000-0000000000d1',
+        financialDisclosures: [disclosure],
+        ethics: [documentOf()],
+        asOf: CHECKED_AT,
+      },
+      t,
+      ctx,
+      { report: NO_REPORT },
+    );
+    expect(dropped).toBe(0);
+    expect(props?.title).toBe('Disclosures and ethics records');
+    expect(props?.rows.map((row) => [row.testID, row.title])).toEqual([
+      ['record.document-0', 'Statement of financial interests, 2025'],
+      ['record.document-1', 'Letter closing complaint 2026-03'],
+    ]);
+    // A person with no document: no block and no bare heading.
+    expect(
+      presentDocuments(
+        {
+          personId: '01890000-0000-7000-8000-0000000000d1',
+          financialDisclosures: [],
+          ethics: [],
+          asOf: null,
+        },
+        t,
+        ctx,
+        { report: NO_REPORT },
+      ),
+    ).toEqual({ props: null, dropped: 0 });
+  });
+});
+
+describe('where a vote was read', () => {
+  const MINUTES = 'Ordinance FX 2026-0117 passed on a vote of four to three.';
+
+  it('the source line is the last marker before the local line, under its own id', () => {
+    const row = voteRow({
+      contest: 'lopsided',
+      sourceLine: line('record.from_minutes', { date: '2026-03-04' }),
+      localLine: line('record.approved_unanimous', { yes: 7, no: 0 }),
+    });
+    const { props, dropped } = presentVoteRow(
+      row,
+      t,
+      ctx,
+      rowBind({ sourceTestID: 'record.vote-source-0' }),
+    );
+    expect(dropped).toBe(0);
+    expect(props.markers).toEqual([
+      'Lopsided vote',
+      'From the published minutes of Wednesday, March 4, 2026.',
+      'Approved 7-0.',
+    ]);
+    expect(props.sourceMarker).toEqual({ index: 1, testID: 'record.vote-source-0' });
+    const legistar = voteRow({
+      sourceLine: line('record.from_legistar', { body: 'Fixture City Council' }),
+    });
+    expect(presentVoteRow(legistar, t, ctx, rowBind()).props).toMatchObject({
+      markers: ['From the Fixture City Council voting record.'],
+      sourceMarker: { index: 0, testID: 'record.vote-0-source' },
+    });
+  });
+
+  it('a row from a vote source carries no marker', () => {
+    expect(presentVoteRow(voteRow(), t, ctx, rowBind()).props.sourceMarker).toBeUndefined();
+  });
+
+  it('a template this build lacks drops the line and counts it', () => {
+    const newer = voteRow({ sourceLine: unworded('record.from_newer') });
+    const { props, dropped } = presentVoteRow(newer, t, ctx, rowBind());
+    expect(dropped).toBe(1);
+    expect(props.markers).toEqual([]);
+    expect(props.sourceMarker).toBeUndefined();
+  });
+
+  it("the detail quotes the minutes' own sentence", () => {
+    const row = voteRow({ readFrom: 'minutes', sourceQuote: MINUTES });
+    expect(presentVoteRowDetail(row, t, ctx, detailBind()).minutes).toEqual({
+      label: 'In the minutes',
+      quote: `"${MINUTES}"`,
+    });
+    expect(presentVoteRowDetail(voteRow(), t, ctx, detailBind()).minutes).toBeUndefined();
+  });
+});
+
+describe('the lens over the topics', () => {
+  it("only the lens's topics are listed, each at its place in the record", () => {
+    const first = topicOf({ listedCount: 2 });
+    const second = topicOf({ issueId: 'topic-b', topicName: 'Fixture topic B', listedCount: 1 });
+    const record = recordOf({ bodies: [bodyOf(SENATE)], topics: [first, second] });
+    const mine = presentRecordSection(record, PERSON, t, ctx, sectionBind({ topics: [second] }));
+    expect(mine.props.topics.map((topic) => [topic.testID, topic.name])).toEqual([
+      ['record.topic-1', 'Fixture topic B'],
+    ]);
+    // The lens hides topics and nothing else: the bodies and the footers stand as they were.
+    const all = presentRecordSection(record, PERSON, t, ctx, sectionBind());
+    expect(mine.props.bodies).toEqual(all.props.bodies);
+    expect(mine.props.footers).toEqual(all.props.footers);
+    expect(all.props.topics.map((topic) => topic.testID)).toEqual([
+      'record.topic-0',
+      'record.topic-1',
+    ]);
+  });
+
+  it('lines the other parts left out reach the one note at the foot', () => {
+    const record = recordOf({ bodies: [bodyOf(SENATE)] });
+    expect(
+      presentRecordSection(record, PERSON, t, ctx, sectionBind()).props.footers.note,
+    ).toBeNull();
+    const { props, dropped } = presentRecordSection(
+      record,
+      PERSON,
+      t,
+      ctx,
+      sectionBind({ alsoDropped: 2 }),
+    );
+    expect(dropped).toBe(2);
+    expect(props.footers.note).toBe('Some lines need a newer version of the app.');
   });
 });

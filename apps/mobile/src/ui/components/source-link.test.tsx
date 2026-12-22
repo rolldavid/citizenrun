@@ -32,6 +32,8 @@ const STATE_NAMES = [
   'noConfidence',
   'feed',
   'longText',
+  'checkedRange',
+  'someStale',
   'hover',
   'focus',
 ] as const;
@@ -138,7 +140,7 @@ describe('SourceLink', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the eight states', () => {
+  it('the fixtures hold the ten states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.source-link-${kebab(state)}`);
@@ -240,6 +242,43 @@ describe('SourceLink', () => {
         (part) => part.style.width === `${String(size.confidenceDot)}px`,
       ),
     ).toHaveLength(size.confidencePips);
+  });
+
+  it('a row for facts checked on different days keeps both days', () => {
+    setViewport(...COMPACT);
+    for (const scale of [1, 1.3]) {
+      const target = draw(STATES.checkedRange, { textScale: scale });
+      const said = 'High confidence. wrencounty.example. Checked Mon, Oct 12 to Mon, Nov 9.';
+      // One row, one target, named as it prints: the first day and the last, neither cut.
+      expect(screen.getByRole('button', { name: said }), String(scale)).toBe(target);
+      expect(target.textContent, String(scale)).toBe(said);
+      const line = lineOf(target, said);
+      expect(window.getComputedStyle(line).whiteSpace, String(scale)).not.toBe('nowrap');
+      expect(window.getComputedStyle(line).textOverflow, String(scale)).not.toBe('ellipsis');
+      expect(line.style.webkitLineClamp, String(scale)).toBeFalsy();
+    }
+  });
+
+  it('a row with a stale fact opens with the out-of-date words, in the same role and color', () => {
+    setViewport(...COMPACT);
+    for (const theme of ['light', 'dark'] as const) {
+      const target = draw(STATES.someStale, { theme });
+      const said =
+        'Medium confidence. Some facts are out of date · wrencounty.example. Checked Mon, Mar 2 to Mon, Nov 9.';
+      expect(screen.getByRole('button', { name: said }), theme).toBe(target);
+      // The words are part of the one run of text the row prints: no second element, so no second
+      // role, weight or color, and no icon but the row's chevron.
+      const run = underlineOf(target, said);
+      expect(run.children, theme).toHaveLength(0);
+      const line = lineOf(target, said);
+      expect(line.style.color, theme).toBe(written(color[theme].textSecondary));
+      expect(line.style.fontFamily, theme).toBe('PlusJakartaSans-SemiBold');
+      expect(target.querySelectorAll('svg'), theme).toHaveLength(1);
+      // Age is words: the row is no fainter than a fresh one.
+      for (const part of [target, ...target.querySelectorAll<HTMLElement>('*')]) {
+        expect(part.style.opacity, theme).toBe('');
+      }
+    }
   });
 
   it('one target at least 44 high', () => {

@@ -197,6 +197,51 @@ export const OwnSpendingSchema = z
   .meta({ id: 'OwnSpending' });
 export type OwnSpending = z.infer<typeof OwnSpendingSchema>;
 
+/** One organisation a campaign paid, as filed (T-money_spending_payees): `money.spend_row` and its receipt. */
+export const SpendingPayeeRowSchema = z
+  .object({
+    key: z.string(),
+    line: RenderedLineSchema,
+    links: z.array(ReceiptLinkSchema),
+  })
+  .meta({ id: 'SpendingPayeeRow' });
+export type SpendingPayeeRow = z.infer<typeof SpendingPayeeRowSchema>;
+
+/**
+ * How a person's own campaign spent in a period, as filed (D-948): per purpose its subtotal
+ * (`money.spend_purpose_total`, summed by code over the purpose's rows) and its organisation payees
+ * by amount, then name; people paid only as one total (`money.spend_people`), never named.
+ */
+export const MoneySpendingSchema = z
+  .object({
+    heading: RenderedLineSchema,
+    purposes: z.array(
+      z.object({
+        purpose: SpendingPurposeSchema,
+        total: RenderedLineSchema,
+        rows: z.array(SpendingPayeeRowSchema),
+      }),
+    ),
+    people: RenderedLineSchema.nullable(),
+  })
+  .meta({ id: 'MoneySpending' });
+export type MoneySpending = z.infer<typeof MoneySpendingSchema>;
+
+/**
+ * Where the money comes from, as lines (D-946, D-948): the classified share and the
+ * individuals' total, one line per published category largest share first, then the smaller
+ * categories and the not-classified share, and the method line. Shares are of the individuals'
+ * itemised receipts; no individual is named.
+ */
+export const MoneySourceLinesSchema = z
+  .object({
+    lines: LinesSchema,
+    groups: z.array(z.object({ code: z.string(), line: RenderedLineSchema })),
+    method: RenderedLineSchema,
+  })
+  .meta({ id: 'MoneySourceLines' });
+export type MoneySourceLines = z.infer<typeof MoneySourceLinesSchema>;
+
 /** One period of a person's window. */
 export const MoneyPeriodSchema = z
   .object({
@@ -217,9 +262,13 @@ export const MoneyPeriodSchema = z
     platformTotals: LinesSchema,
     // D-946: where the money comes from in this period; null when neither giver row exists.
     sources: MoneySourcesSchema.nullable(),
+    // D-948: `sources`' individuals as sent lines; null when no individuals' breakdown is sent.
+    sourceLines: MoneySourceLinesSchema.nullable(),
     groups: z.array(MoneyGroupSchema),
     // D-942 O-O: what the person's own campaign filers spent in the period; null with no line.
     ownSpending: OwnSpendingSchema.nullable(),
+    // D-948: the organisations the campaign paid, by purpose; null with no payee and no total.
+    spending: MoneySpendingSchema.nullable(),
     // D-944: a state period's totals check; null for a federal period and for a state period whose
     // person cycle carries none.
     totalsCheck: TotalsCheckSchema.nullable(),
@@ -251,6 +300,8 @@ export const StateLobbyingLineSchema = z
     amountText: z.string().nullable(),
     sourceUrl: z.string(),
     checkedAt: InstantSchema,
+    // `money.lobby_*`: the employer's report about the official; no lobbyist is a value.
+    line: RenderedLineSchema,
   })
   .meta({ id: 'StateLobbyingLine' });
 export type StateLobbyingLine = z.infer<typeof StateLobbyingLineSchema>;
@@ -269,6 +320,20 @@ export const CommitteeStateLobbyingSchema = z.strictObject({
 });
 export type CommitteeStateLobbying = z.infer<typeof CommitteeStateLobbyingSchema>;
 
+/**
+ * One money scope of a person as the scope control names it: its level, its name (a state's name;
+ * null where no stored name exists) and the filing system's publisher (null when no credit names it).
+ */
+export const MoneyScopeViewSchema = z
+  .object({
+    scope: MoneyScopeSchema,
+    level: z.enum(['federal', 'state', 'local']),
+    name: z.string().nullable(),
+    system: z.string().nullable(),
+  })
+  .meta({ id: 'MoneyScopeView' });
+export type MoneyScopeView = z.infer<typeof MoneyScopeViewSchema>;
+
 /** The Funding section of one person (E-FND-01). */
 export const PersonMoneySchema = z
   .object({
@@ -276,6 +341,8 @@ export const PersonMoneySchema = z
     name: z.string(),
     scope: MoneyScopeSchema,
     scopes: z.array(MoneyScopeSchema).min(1),
+    // `scopes` in the same order, each with its level, name and filing system.
+    scopeViews: z.array(MoneyScopeViewSchema).min(1),
     coverage: MoneyCoverageSchema,
     coverageLine: RenderedLineSchema.nullable(),
     seat: z

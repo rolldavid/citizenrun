@@ -500,4 +500,34 @@ describe('VoteRow', () => {
     expect(document.activeElement).not.toBe(other);
     expect(other.getAttribute('tabindex')).toBeNull();
   });
+
+  it('the marker of where a vote was read keeps its place and carries its own id', () => {
+    const minutes = 'From the published minutes of Wednesday, March 4, 2026.';
+    const props: VoteRowProps = {
+      ...STATES.local,
+      markers: ['Lopsided vote', minutes, 'Approved 7-0.'],
+      sourceMarker: { index: 1, testID: 'record.vote-source-0' },
+    };
+    const row = draw(props);
+    const marker = screen.getByTestId('record.vote-source-0');
+    expect(marker.textContent).toBe(minutes);
+    expect(row.contains(marker)).toBe(true);
+    // It is a marker like the others: the same type, between the one before and the one after.
+    const [before, source, after] = props.markers.map((text) => screen.getByText(text));
+    expect(source?.style.cssText).toBe(before?.style.cssText);
+    expect(before !== undefined && follows(before, marker)).toBe(true);
+    expect(after !== undefined && follows(marker, after)).toBe(true);
+    // The row still says every line once, in order, and its group is named by them.
+    expect(words(row).map((node) => node.textContent)).toEqual([
+      ...said(props),
+      props.receipt?.label,
+    ]);
+    expect(screen.getByRole('group', { name: said(props).join(' ') })).toBe(row);
+    // A held vote takes its roll call's lines with it, the marker among them.
+    draw({ ...props, vote: null, underReview: 'Under review' });
+    expect(screen.queryByTestId('record.vote-source-0')).toBeNull();
+    // A row with no such marker draws no such id.
+    draw(STATES.local);
+    expect(screen.queryByTestId('record.vote-source-0')).toBeNull();
+  });
 });

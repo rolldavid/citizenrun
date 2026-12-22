@@ -173,6 +173,25 @@ export function localLineOf(row: {
     : null;
 }
 
+/**
+ * Where the vote was read from, as a line: `record.from_minutes` with the meeting's date for a vote
+ * read from the published minutes, `record.from_legistar` for a roll call of a Legistar matter, and
+ * null for every other source (a vote API).
+ */
+export function sourceLineOf(row: {
+  readFrom: RecordVoteRow['readFrom'];
+  measureKey: string;
+  date: string;
+  bodyName: string;
+}): RenderedLine | null {
+  if (row.readFrom === 'minutes') {
+    return line('record.from_minutes', { date: row.date });
+  }
+  return row.measureKey.startsWith('legistar:')
+    ? line('record.from_legistar', { body: row.bodyName })
+    : null;
+}
+
 /** What one row needs beside itself to be sent. */
 export type RowBuildContext = {
   section: RecordSection;
@@ -337,6 +356,12 @@ export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
     // The minutes' sentence names the vote, so a row under review sends none, as it sends no label
     // (L-record-hold).
     sourceQuote: underReview ? null : row.sourceQuote,
+    sourceLine: sourceLineOf({
+      readFrom: row.readFrom,
+      measureKey: row.measureKey,
+      date: row.voteDate,
+      bodyName: body.name,
+    }),
     itemUrl: itemUrl({
       targetType: 'member_vote',
       targetKey: voteKey,

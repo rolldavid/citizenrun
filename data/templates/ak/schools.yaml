@@ -69,6 +69,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -141,6 +146,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -213,6 +223,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -285,6 +300,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -357,6 +377,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -429,6 +454,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -501,6 +531,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -573,6 +608,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -645,6 +685,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -717,6 +762,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -789,6 +839,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -861,6 +916,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -933,6 +993,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -1005,6 +1070,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -1077,6 +1147,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -1149,6 +1224,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -1221,6 +1301,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -1293,6 +1378,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -1365,6 +1455,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
             quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
             citation: 'AS 14.08.041(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)'
+            citation: 'AS 14.08.101(4)'
         pay:
           local: true
         pay_range: null
@@ -1443,6 +1538,11 @@ government_types:
             source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
             quote: 'Each borough or city school district shall be operated on a district-wide basis under the management and control of a school board.'
             citation: 'AS 14.12.020(b)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'The school board shall appoint, compensate, and otherwise control all school employees and administration officers in accordance with this title.'
+            citation: 'AS 14.14.060(g), 14.14.065'
         pay:
           local: true
         pay_range: null

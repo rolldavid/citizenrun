@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { alRules } from '@citizenrun/rules/states/al';
 import {
   AL_COUNTY_CIRCUIT,
   AL_COUNTY_PARTISAN,
@@ -19,7 +20,7 @@ import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -419,5 +420,210 @@ describe('Alabama counties fragment', () => {
       }
     }
     expect(run.expand.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual([]);
+  });
+});
+
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'al');
+const CODE = 'https://alison.legislature.state.al.us/code-of-alabama?section=';
+
+type PowerRow = [string, number];
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Alabama statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: alRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = [
+      ...merged.template.template.government_types
+        .filter((t) => t.kind === 'county')
+        .flatMap((t) => t.offices),
+      ...merged.template.template.statewide,
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The county commission's powers: the general and special county taxes (11-3-11(a)(2)), the
+  // county roads (11-3-10), the jail it must build and keep (11-14-10), health appropriations at the
+  // State Board of Health's request (11-3-11(a)(16)), abatements it shares with municipalities and
+  // industrial authorities (40-9B-5(a)), subdivision plats (11-24-2(a)) and voting places
+  // (17-6-4(a)).
+  const COMMISSION: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['tax-abatements', 2],
+    ['zoning-land-use', 2],
+    ['election-administration', 2],
+  ];
+  const ASSESSOR: PowerRow[] = [['property-assessment', 3]];
+
+  const CASES: [unit: string, title: string, key: string, powers: PowerRow[]][] = [
+    [BARBOUR, 'Barbour County Sheriff', 'sheriff', [['jail-and-patrol', 3]]],
+    [BARBOUR, 'Barbour County Circuit Clerk', 'circuit-clerk', [['election-administration', 2]]],
+    [BARBOUR, 'Barbour County Revenue Commissioner', 'revenue-commissioner', ASSESSOR],
+    [TUSCALOOSA, 'Tuscaloosa County Tax Assessor', 'tax-assessor', ASSESSOR],
+    [
+      STATE,
+      'District Attorney, 3rd Judicial Circuit',
+      'district-attorney-circuit-3',
+      [['charging-decisions', 3]],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    expect(mergedEntry('county-commission').powers.map((p) => [p.power, p.relevance])).toEqual(
+      COMMISSION,
+    );
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+      }
+    }
+    // Every power of this family cites a Code of Alabama section page on the Legislature's host.
+    for (const key of ['county-commission', ...CASES.map(([, , key]) => key)]) {
+      for (const power of mergedEntry(key).powers) {
+        expect(power.source_url.startsWith(CODE), `${key} ${power.power}`).toBe(true);
+      }
+    }
+    expect(powersOf(BARBOUR, 'Barbour County Sheriff').map((r) => [r.quote, r.source_url])).toEqual(
+      [
+        [
+          'The sheriff has the legal custody and charge of the jail in his or her county and all prisoners committed thereto, except in cases otherwise provided by law.',
+          `${CODE}14-6-1`,
+        ],
+      ],
+    );
+    // Every circuit's district attorney in the fragment (the merged run keeps only the circuits of
+    // its saved units) carries the same duty, quoted the same.
+    const attorneys = template.statewide.filter((o) => o.office_type === 'district-attorney');
+    expect(attorneys).toHaveLength(40);
+    for (const attorney of attorneys) {
+      expect(attorney.powers, attorney.key).toEqual(
+        mergedEntry('district-attorney-circuit-3').powers,
+      );
+    }
+    // The revenue commissioner and the tax assessor take the same assessing grant.
+    expect(mergedEntry('revenue-commissioner').powers).toEqual(mergedEntry('tax-assessor').powers);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The commission's list replaces its type's defaults. Not carried: building codes (no section
+    // read grants a county one; 11-3A-2(a) lists the only welfare powers), local wage standards
+    // (25-7-41(b) forbids them) and public pay bargaining (no section read grants it). Zoning,
+    // abatements and public health are written at 2: plat approval but no zoning (11-3A-2(f)),
+    // abatements shared with municipalities, health money when the State Board of Health asks.
+    const commissionDefaults = [...(defaults.get('county-commission')?.keys() ?? [])];
+    const written = mergedEntry('county-commission').powers.map((p) => p.power);
+    for (const dropped of [
+      'building-energy-codes',
+      'local-wage-labor-standards',
+      'public-employee-bargaining',
+    ]) {
+      expect(commissionDefaults, dropped).toContain(dropped);
+      expect(written, dropped).not.toContain(dropped);
+    }
+    // The commission entry is the placeholder: its offices have no powers until each county's size
+    // is read (PIPE-expand step 2).
+    expect(mergedOffice(BARBOUR, 'Barbour County Commission').placeholder).toBe(true);
+    expect(powersOf(BARBOUR, 'Barbour County Commission')).toEqual([]);
+    // A default the statute grants keeps its id and relevance, now with its quote.
+    for (const [type, unit, title] of [
+      ['sheriff', BARBOUR, 'Barbour County Sheriff'],
+      ['county-assessor', TUSCALOOSA, 'Tuscaloosa County Tax Assessor'],
+      ['district-attorney', STATE, 'District Attorney, 3rd Judicial Circuit'],
+    ] as const) {
+      expect(
+        powersOf(unit, title).map((r) => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? [])]);
+    }
+    // The tax collector's entry has no power of the list, so its type's national default stays,
+    // with no quote.
+    expect(mergedEntry('tax-collector').powers).toEqual([]);
+    const collector = powersOf(TUSCALOOSA, 'Tuscaloosa County Tax Collector');
+    expect(collector.map((r) => [r.power_id, r.relevance])).toEqual([
+      ...(defaults.get('county-treasurer') ?? []),
+    ]);
+    expect(collector.every((r) => r.quote === null && r.source_url === null)).toBe(true);
+    // The coroner and the license commissioners: no national default and no statute power.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(powersOf(BARBOUR, 'Barbour County Coroner')).toEqual([]);
+    expect(powersOf(TUSCALOOSA, 'Tuscaloosa County License Commissioner')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 36-3-5 and 36-3-6: the tax assessor's and tax collector's six-year terms run from October 1
+    // next after the election.
+    const octoberFirst = { month: 10, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const [key, section] of [
+      ['tax-assessor', '36-3-5'],
+      ['tax-collector', '36-3-6'],
+    ] as const) {
+      const start = mergedEntry(key).term_start;
+      expect(start?.value, key).toEqual(octoberFirst);
+      expect(start?.source_url, key).toBe(`${CODE}${section}`);
+      expect(start?.citation, key).toBe(`Code of Ala. 1975, § ${section}`);
+    }
+    // The commission (the second Wednesday after the general election, 11-3-1(d)), and the sheriff
+    // and coroner (36-3-4(a)), circuit clerk (36-3-2) and district attorneys (36-3-3), whose terms
+    // run from the first Monday after the second Tuesday of January, begin on days the rule's shape
+    // cannot state; the revenue commissioner's and license commissioners' terms are set by local
+    // acts not read. None has a rule.
+    for (const key of [
+      'county-commission',
+      'sheriff',
+      'coroner',
+      'circuit-clerk',
+      'revenue-commissioner',
+      'license-commissioner',
+      'mobile-license-commissioner',
+      'district-attorney-circuit-3',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });

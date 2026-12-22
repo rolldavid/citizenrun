@@ -1,15 +1,24 @@
-import { SOURCE_URL_MAX, formatDate, parseSafeUrl, partyLabel } from '@citizenrun/shared';
+import { SOURCE_URL_MAX, formatDate, parseSafeUrl } from '@citizenrun/shared';
 import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
+import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
+import type { PersonDepth, Proof } from '@/lib/view-models/depth.types';
+import type { FactTileProps } from '@/ui/components/fact-tile';
+import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { FilingTimelineStep } from '@/ui/components/filing-timeline';
 import type { ListRowProps } from '@/ui/components/list-row';
 import { OfficeTile } from '@/ui/components/office-tile';
+import type { PersonRowTag } from '@/ui/components/person-row';
 import type { ProfileHeaderProps } from '@/ui/components/profile-header';
+import { formatList } from '@/ui/present/list';
+import { presentFactMark, presentFieldProof } from '@/ui/present/present-field-proof';
+import type { FieldProofBind } from '@/ui/present/present-field-proof';
+import { presentPartyFacts, presentPartyProof } from '@/ui/present/present-party';
+import type { PartyTags } from '@/ui/present/present-party';
 
 import { candidacyTagFor, timelineStatusLabel } from './candidacy-status';
-import type { CandidacyTag } from './candidacy-status';
 import { PERSON_TEST_IDS } from './person-test-ids';
 
 export { candidacyTagFor } from './candidacy-status';
@@ -17,9 +26,32 @@ export { candidacyTagFor } from './candidacy-status';
 /** What a presenter of this page reads beside the view-model: the language and the day. */
 export type PresentCtx = { locale: string; now: Date };
 
-/** C-ProfileHeader's props for a person's page, without its actions and its id; the tag by its words. */
+/** One tag of the header: the status of the newest candidacy, or a party word (D-944). */
+export type PersonHeaderTag = PersonRowTag & { part: 'status' | 'party' };
+
+/**
+ * C-ProfileHeader's props for a person's page, without its actions and its id. The tags by their
+ * words, the status first. Where sources differ on the party, the last of the lines says so.
+ */
 export type PersonHeaderParts = Omit<ProfileHeaderProps, 'actions' | 'testID' | 'tag'> & {
-  tag: CandidacyTag | null;
+  tags: readonly PersonHeaderTag[];
+};
+
+/** One tile of the Facts group: C-FactTile's props, less the press the page binds. */
+export type PersonFact = Required<
+  Pick<FactTileProps, 'label' | 'value' | 'valueRole' | 'line' | 'form' | 'mark' | 'proof'>
+> & {
+  id: 'party' | 'since' | 'termEnds' | 'nextElection';
+  testID: string;
+};
+
+/** One office held: its row, the whole line a screen reader hears, and the note under it. */
+export type PresentedSeat = {
+  row: ListRowProps & { subtitle: string };
+  /** The office and its term as one line; null where the row's own words say all of it. */
+  line: string | null;
+  /** How a date of the seat was worked out, or how old it is; null for a date read and fresh. */
+  note: string | null;
 };
 
 /** One candidacy of the filing timeline, as the page draws it. */
@@ -66,12 +98,44 @@ function headerLink(data: PersonReadyData): { href: string; domain: string } | n
   return null;
 }
 
+const NO_PARTY: PartyTags = { tags: [], note: null };
+
+/** True for a person who holds a seat now or stands in a race: the people a party is said of. */
+function inSeatOrRace(data: PersonReadyData): boolean {
+  return data.person.candidacies.length > 0 || data.seats.some((each) => each.seat.current);
+}
+
+/**
+ * The party of a holder or a candidate as words in neutral tags, as the seat's ballot reads it,
+ * with the note where sources differ (D-944). A person with no seat and no race has none.
+ */
+export function presentPersonParty(data: PersonReadyData, t: TFunction): PartyTags {
+  return inSeatOrRace(data) ? presentPartyFacts(data.depth.party, t) : NO_PARTY;
+}
+
+/**
+ * C-FieldProofSheet's props for the party the header's tags say: every source with the party it
+ * names. Null where no party tag is drawn and where nothing says where the party was read.
+ */
+export function presentPersonPartyProof(
+  data: PersonReadyData,
+  t: TFunction,
+  ctx: PresentCtx,
+  bind: FieldProofBind,
+): FieldProofProps | null {
+  if (!inSeatOrRace(data)) {
+    return null;
+  }
+  return presentPartyProof(t('profile:facts.party'), data.depth.party, t, ctx, bind);
+}
+
 /**
  * C-ProfileHeader's props for a person from public records. Every person gets the same header:
- * the photo or the initials, the name, the status of the newest candidacy as a tag (or the party
- * as a word, only where the page knows the office held is partisan), the office run for or held
- * and its place, and the followers. A profile made from a filing that nobody has claimed says so;
- * a claimed one shows its owner's handle, bio and link.
+ * the photo or the initials, the name, the status of the newest candidacy as a tag, then the party
+ * of a holder or a candidate as a word in a neutral tag (D-944), the office run for or held and
+ * its place, and the followers. Where sources differ on the party every word is a tag and one line
+ * says so. A profile made from a filing that nobody has claimed says so; a claimed one shows its
+ * owner's handle, bio and link.
  */
 export function presentPersonHeader(data: PersonReadyData, t: TFunction): PersonHeaderParts {
   const { person } = data;
@@ -79,11 +143,18 @@ export function presentPersonHeader(data: PersonReadyData, t: TFunction): Person
   const current = data.seats.find((each) => each.seat.current) ?? null;
   const owner = person.claimedBy;
 
-  let tag: CandidacyTag | null = null;
-  if (newest !== undefined) {
-    tag = candidacyTagFor(newest.status, t);
-  } else if (data.showParty && person.party !== null) {
-    tag = { label: partyLabel(person.party, t), variant: 'outline' };
+  const status = newest === undefined ? null : candidacyTagFor(newest.status, t);
+  const party = presentPersonParty(data, t);
+  const tags: PersonHeaderTag[] = [];
+  if (status !== null) {
+    tags.push({
+      text: status.label,
+      variant: status.variant === 'solid' ? 'solid' : 'neutral',
+      part: 'status',
+    });
+  }
+  for (const tag of party.tags) {
+    tags.push({ ...tag, part: 'party' });
   }
 
   const lines: string[] = [];
@@ -98,6 +169,10 @@ export function presentPersonHeader(data: PersonReadyData, t: TFunction): Person
     lines.push(t('profile:person.fromFilings'));
     partLines.push(PERSON_TEST_IDS.unclaimedNote);
   }
+  if (party.note !== null) {
+    lines.push(party.note);
+    partLines.push(DEPTH_TEST_IDS.personPartyNote);
+  }
 
   // No photo is the normal case: with neither a photo nor an owner's, the initials stand.
   const image = person.photo ?? owner?.avatar ?? null;
@@ -105,7 +180,7 @@ export function presentPersonHeader(data: PersonReadyData, t: TFunction): Person
     image: image === null ? null : { key: image.key, url: image.url },
     name: person.name,
     handle: owner?.handle ?? null,
-    tag,
+    tags,
     lines,
     bio: data.claimedProfile?.bio ?? null,
     link: headerLink(data),
@@ -117,8 +192,8 @@ export function presentPersonHeader(data: PersonReadyData, t: TFunction): Person
     ],
     notice: null,
     note: data.owner?.photoPending === true ? t('profile:own.photoPending') : null,
+    // The tags carry their own ids: the status and the party are two parts.
     partTestIDs: {
-      tag: PERSON_TEST_IDS.badge,
       link: PERSON_TEST_IDS.website,
       lines: partLines,
     },
@@ -160,27 +235,187 @@ export function outsideLinkDomain(url: string | null): string | null {
   return url === null ? null : (parseSafeUrl(url, SOURCE_URL_MAX)?.domain ?? null);
 }
 
+/** How a date was worked out or how old it is, as the one caption under it; null for neither. */
+function dateNote(proof: Proof | null, t: TFunction, ctx: PresentCtx): string | null {
+  const mark = presentFactMark(proof, t, ctx);
+  if (mark === null) {
+    return null;
+  }
+  const from = proof?.derivedFrom ?? null;
+  if (mark.kind === 'derived' && from !== null && from.kind === 'result' && from.year !== null) {
+    return t('profile:seat.derived', { year: String(from.year) });
+  }
+  return mark.text;
+}
+
 /**
- * C-ListRow's props for one office the person holds or held: the plain office tile, the office's
- * title, and the year the seat began or ended as far as it is known. The row opens the office.
+ * One office the person holds or held, as a C-ListRow: the plain office tile, the office's title,
+ * and its term. A seat held now says the year it began and the day its term ends, as far as each
+ * is known, with a note under a date that was worked out (D-942); a seat that ended says the year
+ * it ended. The row opens the office. `facts` are the seat's depth facts, null where none came.
  */
-export function presentSeatRow(item: PersonReadyData['seats'][number], t: TFunction): ListRowProps {
+export function presentSeat(
+  item: PersonReadyData['seats'][number],
+  facts: PersonDepth['seats'][number] | null,
+  t: TFunction,
+  ctx: PresentCtx,
+): PresentedSeat {
   const { seat } = item;
+  const office = seat.office.title;
+  const since = seat.since === null ? null : yearOf(seat.since);
+  const end = seat.termEnd === null ? null : formatDate(seat.termEnd, ctx.locale, 'medium');
   let subtitle: string;
-  if (seat.current && seat.since !== null) {
-    subtitle = t('profile:person.since', { year: yearOf(seat.since) });
+  let line: string | null = null;
+  if (seat.current && since !== null && end !== null) {
+    subtitle = t('profile:seat.sinceEnds', { since, end });
+    line = t('profile:seat.term', { office, since, end });
+  } else if (seat.current && since !== null) {
+    subtitle = t('profile:person.since', { year: since });
+    line = t('profile:seat.termSince', { office, since });
+  } else if (seat.current && end !== null) {
+    subtitle = t('profile:seat.ends', { end });
+    line = t('profile:seat.termEnds', { office, end });
   } else if (!seat.current && seat.until !== null) {
     subtitle = t('profile:person.until', { year: yearOf(seat.until) });
   } else {
     subtitle = t('profile:person.sinceUnknown');
   }
+  // One note, under a term that is said: the term end's before the start's.
+  const note =
+    line === null
+      ? null
+      : (dateNote(end === null ? null : (facts?.termEndsOn.proof ?? null), t, ctx) ??
+        dateNote(since === null ? null : (facts?.since.proof ?? null), t, ctx));
   return {
-    // A seat names its office without the office's type, so the tile carries no glyph.
-    leading: createElement(OfficeTile, { illustration: null, size: 'md' }),
-    title: seat.office.title,
-    subtitle,
-    trailing: { kind: 'chevron' },
-    href: item.officeHref,
-    testID: `${PERSON_TEST_IDS.seat}-${seat.office.slug}`,
+    row: {
+      // A seat names its office without the office's type, so the tile carries no glyph.
+      leading: createElement(OfficeTile, { illustration: null, size: 'md' }),
+      title: office,
+      subtitle,
+      trailing: { kind: 'chevron' },
+      href: item.officeHref,
+      testID: `${PERSON_TEST_IDS.seat}-${seat.office.slug}`,
+    },
+    line,
+    note,
   };
+}
+
+/** A value's footing as the sheet shows it; null for a value with none. */
+function proofFor(
+  label: string,
+  value: string | null,
+  proof: Proof | null,
+  t: TFunction,
+  ctx: PresentCtx,
+  bind: FieldProofBind,
+): FieldProofProps | null {
+  return value === null || proof === null
+    ? null
+    : presentFieldProof(label, value, proof, t, ctx, bind);
+}
+
+/**
+ * The Facts group of a holder's or a candidate's page (D-943 item 5): the party, and for a seat
+ * held now the year it began, the day its term ends and the seat's next election, each a tile one
+ * tap from its footing where it has one. A party nobody knows is said once, by the header's tag,
+ * and a start nobody knows by the seat's own row: neither is a tile here. The term's end and the
+ * next election stand as "not known yet" where no source gives them; the election is left out
+ * while the seat's office is still on its way, so nothing is called unknown before it is read. On
+ * a phone a party of two words or more takes a whole row. A person with no seat and no race has no
+ * facts.
+ */
+export function presentPersonFacts(
+  data: PersonReadyData,
+  t: TFunction,
+  ctx: PresentCtx,
+  bind: FieldProofBind,
+  compact: boolean,
+): readonly PersonFact[] {
+  if (!inSeatOrRace(data)) {
+    return [];
+  }
+  const { depth } = data;
+  const facts: PersonFact[] = [];
+  const id = (part: PersonFact['id']): string => `${DEPTH_TEST_IDS.personFacts}-${part}`;
+
+  const party = presentPersonParty(data, t);
+  const said = party.tags.some((tag) => tag.variant !== 'unknown');
+  if (said) {
+    const words = formatList(
+      party.tags.map((tag) => tag.text),
+      t,
+    );
+    facts.push({
+      id: 'party',
+      label: t('profile:facts.party'),
+      value: { text: words, about: false },
+      valueRole: 'heading',
+      line: null,
+      form: compact && /\s/u.test(words) ? 'wide' : 'plain',
+      mark:
+        party.note === null
+          ? presentFactMark(depth.party.proof, t, ctx)
+          : { kind: 'disputed', text: t('common:mark.disputed') },
+      proof: presentPersonPartyProof(data, t, ctx, bind),
+      testID: id('party'),
+    });
+  }
+
+  const held = data.seats.findIndex((each) => each.seat.current);
+  const seat = held === -1 ? null : (depth.seats[held] ?? null);
+  if (seat !== null) {
+    if (seat.since.value !== null) {
+      const label = t('profile:facts.since');
+      const text = yearOf(seat.since.value);
+      facts.push({
+        id: 'since',
+        label,
+        value: { text, about: false },
+        valueRole: 'heading',
+        line: null,
+        form: 'plain',
+        mark: presentFactMark(seat.since.proof, t, ctx),
+        proof: proofFor(label, text, seat.since.proof, t, ctx, bind),
+        testID: id('since'),
+      });
+    }
+    const endLabel = t('profile:facts.termEnds');
+    const endText =
+      seat.termEndsOn.value === null
+        ? null
+        : t('profile:facts.day', { date: formatDate(seat.termEndsOn.value, ctx.locale, 'medium') });
+    facts.push({
+      id: 'termEnds',
+      label: endLabel,
+      value: { text: endText, about: false },
+      valueRole: 'heading',
+      line: null,
+      form: 'plain',
+      mark: endText === null ? null : presentFactMark(seat.termEndsOn.proof, t, ctx),
+      proof: proofFor(endLabel, endText, seat.termEndsOn.proof, t, ctx, bind),
+      testID: id('termEnds'),
+    });
+    if (data.where?.status !== 'loading') {
+      const nextLabel = t('profile:facts.nextElection');
+      const nextText =
+        depth.nextElection.value === null
+          ? null
+          : t('profile:facts.day', {
+              date: formatDate(depth.nextElection.value, ctx.locale, 'medium'),
+            });
+      facts.push({
+        id: 'nextElection',
+        label: nextLabel,
+        value: { text: nextText, about: false },
+        valueRole: 'heading',
+        line: null,
+        form: 'plain',
+        mark: nextText === null ? null : presentFactMark(depth.nextElection.proof, t, ctx),
+        proof: proofFor(nextLabel, nextText, depth.nextElection.proof, t, ctx, bind),
+        testID: id('nextElection'),
+      });
+    }
+  }
+  return facts;
 }

@@ -39,7 +39,42 @@ government_types:
           source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-3-11'
+            quote: '(2) To levy a general tax, for general county purposes and a special tax, for special purposes, according to this Code.'
+            citation: 'Code of Ala. 1975, § 11-3-11(a)(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-3-10'
+            quote: 'The county commission shall possess authority in relation to the establishment, change, or discontinuance of roads, bridges, causeways, and ferries within the county, except where otherwise provided by law, to be exercised in conformity with the provisions of this Code.'
+            citation: 'Code of Ala. 1975, § 11-3-10'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-14-10'
+            quote: 'The county commission shall erect courthouses, jails, and hospitals and other necessary county buildings, and such county commission shall have authority to levy a special tax for that purpose. Each county within the state shall be required to maintain a jail within their county.'
+            citation: 'Code of Ala. 1975, § 11-14-10'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-3-11'
+            quote: '(16) To appropriate money to promote or enforce the health and quarantine laws of the state for the benefit of the county and its inhabitants when requested so to do by the State Board of Health.'
+            citation: 'Code of Ala. 1975, § 11-3-11(a)(16)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=40-9B-5'
+            quote: '(a) Subject to the geographical or jurisdictional or other limitations specified in subsections (b), (c), and (d), the governing body of a municipality, a county, or a public industrial authority may grant abatements of all of the taxes allowed to be abated under Section 40-9B-4 with respect to private use industrial property.'
+            citation: 'Code of Ala. 1975, § 40-9B-5(a)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-24-2'
+            quote: '(a) It shall be the duty of the owner and developer of each subdivision to have all construction completed in conformity with this chapter and, prior to beginning any construction or development, to submit the proposed plat to the county commission for approval and obtain a permit to develop as required in this section.'
+            citation: 'Code of Ala. 1975, § 11-24-2(a)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=17-6-4'
+            quote: '(a) Except as may be provided further by local election laws or by the electronic vote counting statutes, the county governing bodies shall designate the places of holding elections in the precincts established hereunder'
+            citation: 'Code of Ala. 1975, § 17-6-4(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -85,7 +120,12 @@ government_types:
           source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=14-6-1'
+            quote: 'The sheriff has the legal custody and charge of the jail in his or her county and all prisoners committed thereto, except in cases otherwise provided by law.'
+            citation: 'Code of Ala. 1975, § 14-6-1'
         pay: null
         pay_range: null
         benefits: null
@@ -130,7 +170,12 @@ government_types:
           source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=17-11-2'
+            quote: 'The circuit clerk of the county shall, at his or her option, be the absentee election manager.'
+            citation: 'Code of Ala. 1975, § 17-11-2'
         pay: null
         pay_range: null
         benefits: null
@@ -223,7 +268,12 @@ government_types:
           source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=40-7-1'
+            quote: '(a) The tax assessor or other assessing official in each of the several counties shall have the right and authority to assess all real estate, together with improvements thereon, and all personal property to the party last assessing the same, or to the owner of record, except such real estate and personal property which is now or may hereafter be assessed by the Department of Revenue.'
+            citation: 'Code of Ala. 1975, § 40-7-1(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -264,6 +314,15 @@ government_types:
           quote: 'Tax Assessor 6 x x'
           citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 10
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-3-5'
+          quote: 'There shall be elected at the general election in November a tax assessor for each county in the state, who shall perform such duties as are prescribed by law and whose term of office shall be six years from October 1 next after his election and until his successor is elected and qualified.'
+          citation: 'Code of Ala. 1975, § 36-3-5'
         schedule: 'al_county_partisan'
         track_set: 'al_county_partisan'
         partisan:
@@ -271,7 +330,12 @@ government_types:
           source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
           quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
           citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=40-7-1'
+            quote: '(a) The tax assessor or other assessing official in each of the several counties shall have the right and authority to assess all real estate, together with improvements thereon, and all personal property to the party last assessing the same, or to the owner of record, except such real estate and personal property which is now or may hereafter be assessed by the Department of Revenue.'
+            citation: 'Code of Ala. 1975, § 40-7-1(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -312,6 +376,15 @@ government_types:
           quote: 'Tax Collector 6 x x'
           citation: 'Alabama Secretary of State, Alabama Election Cycle Calendar 2026-2036 (revised 8-7-2026)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 10
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-3-6'
+          quote: 'There shall be elected at the general election in November a tax collector for each county in the state, who shall perform such duties as are prescribed by law and whose term of office shall be six years from October 1 next after his election and until his successor is elected and qualified.'
+          citation: 'Code of Ala. 1975, § 36-3-6'
         schedule: 'al_county_partisan'
         track_set: 'al_county_partisan'
         partisan:
@@ -763,7 +836,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -809,7 +887,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -855,7 +938,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -901,7 +989,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -947,7 +1040,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -993,7 +1091,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1039,7 +1142,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1085,7 +1193,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1131,7 +1244,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1177,7 +1295,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1223,7 +1346,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1269,7 +1397,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1315,7 +1448,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1361,7 +1499,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1407,7 +1550,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1453,7 +1601,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1499,7 +1652,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1545,7 +1703,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1591,7 +1754,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1637,7 +1805,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1683,7 +1856,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1729,7 +1907,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1775,7 +1958,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1821,7 +2009,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1867,7 +2060,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1913,7 +2111,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1959,7 +2162,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2005,7 +2213,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2051,7 +2264,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2097,7 +2315,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2143,7 +2366,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2189,7 +2417,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2235,7 +2468,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2281,7 +2519,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2327,7 +2570,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2373,7 +2621,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2419,7 +2672,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2465,7 +2723,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2511,7 +2774,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2557,7 +2825,12 @@ statewide:
       source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
       quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]'
       citation: "Code of Ala. 1975, § 17-13-5(a), as the Secretary of State's 2026 Administrative Calendar states it"
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-184'
+        quote: '(2) To draw up all indictments and to prosecute all indictable offenses.'
+        citation: 'Code of Ala. 1975, § 12-17-184(2)'
     pay: null
     pay_range: null
     benefits: null

@@ -11,16 +11,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { riRules } from '@citizenrun/rules/states/ri';
 import { riHolidays } from '@citizenrun/rules/states/ri/holidays';
 import { riMunicipalPart } from '@citizenrun/rules/states/ri/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { appliesTo } from '../expand/offices.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -418,6 +423,386 @@ describe('Rhode Island municipal family', () => {
       const fixtureText = await readFile(join(RULES_FIXTURES, name), 'utf8');
       expect(fixtureText, name).not.toContain('2028-06-26');
       expect(fixtureText, name).not.toMatch(/2028-\d\d-\d\d/);
+    }
+  });
+});
+
+const statute = (path: string) => `https://webserver.rilegislature.gov/Statutes/${path}`;
+const PROVIDENCE_CHARTER =
+  'https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf';
+const COURTS_FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'ri',
+  'courts',
+);
+const TIVERTON = 'census:134388';
+const LITTLE_COMPTON = 'census:183882';
+const NEWPORT = 'census:174832';
+
+/** A power row as [power id, relevance, source_url, citation]. */
+type PowerRow = [string, number, string, string];
+
+const ZONING: PowerRow = [
+  'zoning-land-use',
+  2,
+  statute('TITLE45/45-24/45-24-50.htm'),
+  'R.I. Gen. Laws § 45-24-50(a)',
+];
+const CITY_ABATEMENTS: PowerRow = [
+  'tax-abatements',
+  3,
+  statute('TITLE44/44-3/44-3-9.htm'),
+  'R.I. Gen. Laws § 44-3-9(b)',
+];
+const TOWN_ABATEMENTS: PowerRow = [
+  'tax-abatements',
+  2,
+  statute('TITLE44/44-3/44-3-9.htm'),
+  'R.I. Gen. Laws § 44-3-9(a)(1)',
+];
+const BARGAINING: PowerRow = [
+  'public-employee-bargaining',
+  2,
+  statute('TITLE45/45-5/45-5-22.htm'),
+  'R.I. Gen. Laws § 45-5-22(a)',
+];
+const CANVASSERS: PowerRow = [
+  'poll-worker-appointments',
+  2,
+  statute('TITLE17/17-8/17-8-1.htm'),
+  'R.I. Gen. Laws § 17-8-1(a)',
+];
+const CITY_COUNCIL: PowerRow[] = [ZONING, CITY_ABATEMENTS, BARGAINING, CANVASSERS];
+const TOWN_COUNCIL: PowerRow[] = [ZONING, TOWN_ABATEMENTS, BARGAINING, CANVASSERS];
+const PROVIDENCE_COUNCIL: PowerRow[] = [
+  ZONING,
+  CITY_ABATEMENTS,
+  ['property-tax-levy', 2, PROVIDENCE_CHARTER, 'Providence Home Rule Charter § 401(c)'],
+  BARGAINING,
+  CANVASSERS,
+];
+const MAYOR: PowerRow[] = [CANVASSERS];
+const PROVIDENCE_MAYOR: PowerRow[] = [
+  CANVASSERS,
+  ['public-employee-bargaining', 2, PROVIDENCE_CHARTER, 'Providence Home Rule Charter § 903(o)'],
+  ['public-fund-investment', 2, PROVIDENCE_CHARTER, 'Providence Home Rule Charter § 815'],
+];
+const CLERK: PowerRow[] = [
+  [
+    'election-administration',
+    2,
+    statute('TITLE17/17-8/17-8-5.htm'),
+    'R.I. Gen. Laws § 17-8-5(a)(1)',
+  ],
+];
+
+// The entries whose offices hold no power that an id of data/powers.yaml names (moderators,
+// sergeants, a treasurer, welfare directors, a fire committee, a land trust, a zoning inspector
+// whose ordinance was not read), the elected town administrators, whom § 17-8-1 does not reach
+// and whose charters were not read, and the two placeholder councils, whose offices carry no
+// powers (PIPE-expand step 2).
+const NO_POWERS = [
+  'barrington-moderator',
+  'bristol-administrator',
+  'charlestown-moderator',
+  'city-council',
+  'cumberland-fire-committee-at-large',
+  'cumberland-fire-committee-district',
+  'exeter-moderator',
+  'exeter-sergeant',
+  'exeter-zoning-inspector',
+  'foster-moderator',
+  'foster-sergeant',
+  'glocester-human-services',
+  'glocester-sergeant',
+  'hopkinton-moderator',
+  'hopkinton-public-welfare',
+  'hopkinton-sergeant',
+  'jamestown-moderator',
+  'lincoln-administrator',
+  'little-compton-moderator',
+  'new-shoreham-assistant-moderator',
+  'new-shoreham-land-trust',
+  'new-shoreham-moderator',
+  'new-shoreham-sergeant',
+  'north-smithfield-administrator',
+  'scituate-moderator',
+  'scituate-public-welfare',
+  'scituate-sergeant',
+  'scituate-treasurer',
+  'tiverton-sergeant',
+  'town-council',
+  'west-greenwich-moderator',
+  'west-greenwich-sergeant',
+];
+
+describe('Rhode Island statute pass, municipal', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'ri');
+  let mergedTemplate: StateTemplate;
+  let merged: PilotRun;
+  let mergedCourts: PilotRun;
+
+  beforeAll(async () => {
+    mergedTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/ri'),
+    );
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: riRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    // The courts family's saved units hold Tiverton, Little Compton and Newport.
+    mergedCourts = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: riRules,
+      units: await loadPilotUnits(COURTS_FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 180_000);
+
+  // This fragment's entries of the merged city and town types (the courts family adds Tiverton's
+  // judge of probate to the town type).
+  function municipalEntries(): OfficeEntry[] {
+    const own = new Set(
+      fragment.template.government_types
+        .filter((t) => t.kind === 'city' || t.kind === 'township')
+        .flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    return mergedTemplate.government_types
+      .filter((t) => t.kind === 'city' || t.kind === 'township')
+      .flatMap((t) => t.offices)
+      .filter((o) => own.has(o.key));
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = municipalEntries().filter((o) => o.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  const runOf = (unit: string): PilotRun =>
+    [TIVERTON, LITTLE_COMPTON, NEWPORT].includes(unit) ? mergedCourts : merged;
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(runOf(unit), unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryOf(unit: string, title: string): OfficeEntry {
+    const slug = mergedOffice(unit, title).slug;
+    const ref = runOf(unit).expand.officeRefs.find((r) => r.slug === slug);
+    return mergedEntry(ref?.template_key ?? '');
+  }
+
+  function powerRows(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return runOf(unit).expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  const rowsOf = (entry: OfficeEntry) =>
+    entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.citation]);
+
+  // The expansion orders an office's rows by power id, not by the entry's order.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [PROVIDENCE, 'Mayor, Providence city', PROVIDENCE_MAYOR],
+      [PROVIDENCE, 'City Council member, Providence city, Ward 3', PROVIDENCE_COUNCIL],
+      [CRANSTON, 'Mayor, Cranston city', MAYOR],
+      [CRANSTON, 'City Council member at large, Cranston city', CITY_COUNCIL],
+      [CRANSTON, 'City Council member, Cranston city, Ward 2', CITY_COUNCIL],
+      [WOONSOCKET, 'Mayor, Woonsocket city', MAYOR],
+      [WOONSOCKET, 'City Council member, Woonsocket city', CITY_COUNCIL],
+      [NEWPORT, 'City Council member at large, Newport city', CITY_COUNCIL],
+      [NEWPORT, 'City Council member, Newport city, Ward 1', CITY_COUNCIL],
+      [NORTH_PROVIDENCE, 'Mayor, North Providence town', MAYOR],
+      [NORTH_PROVIDENCE, 'Town Council member at large, North Providence town', TOWN_COUNCIL],
+      [NORTH_PROVIDENCE, 'Town Council member, North Providence town, District 2', TOWN_COUNCIL],
+      [BARRINGTON, 'Town Council member, Barrington town', TOWN_COUNCIL],
+      [MIDDLETOWN, 'Town Council member, Middletown town', TOWN_COUNCIL],
+      [SCITUATE, 'Town Council member, Scituate town', TOWN_COUNCIL],
+      [TIVERTON, 'Town Council member, Tiverton town', TOWN_COUNCIL],
+      [SCITUATE, 'Town Clerk, Scituate town', CLERK],
+      [TIVERTON, 'Town Clerk, Tiverton town', CLERK],
+      [LITTLE_COMPTON, 'Town Clerk, Little Compton town', CLERK],
+    ];
+    for (const [unit, title, powers] of expected) {
+      const entry = entryOf(unit, title);
+      expect(rowsOf(entry), title).toEqual(powers);
+      const rows = powerRows(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.source_url]),
+        title,
+      ).toEqual(powers.map(([id, relevance, url]) => [id, relevance, url]).sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(entry.powers.map((p) => [p.power, p.quote, p.source_url]).sort(byPower));
+    }
+    expect(
+      powerRows(CRANSTON, 'City Council member at large, Cranston city').find(
+        (r) => r.power_id === 'zoning-land-use',
+      )?.quote,
+    ).toBe(
+      'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.',
+    );
+    expect(
+      powerRows(PROVIDENCE, 'City Council member, Providence city, Ward 3').find(
+        (r) => r.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toBe('To adopt the annual city budget appropriation ordinance and levy taxes');
+    // A city council grants a stabilization itself (§ 44-3-9(b)); a town council once its
+    // electors authorize it (§ 44-3-9(a)(1)).
+    expect(
+      powerRows(SCITUATE, 'Town Council member, Scituate town').find(
+        (r) => r.power_id === 'tax-abatements',
+      )?.quote,
+    ).toMatch(
+      /^the electors of any city or town .* may vote to authorize the city or town council/,
+    );
+    const bare = municipalEntries()
+      .filter((o) => o.powers.length === 0)
+      .map((o) => o.key)
+      .sort();
+    expect(bare).toEqual(NO_POWERS);
+    expect(municipalEntries()).toHaveLength(95);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The defaults no section read grants a Rhode Island city council or mayor are not carried:
+    // local building codes are barred (§ 23-27.3-100.1.7), and no section read gives a council
+    // rent, utility, wage, police, health, transport or campaign-finance powers, or (but
+    // Providence's, by its charter) the levy.
+    for (const [unit, title, type, dropped] of [
+      [
+        CRANSTON,
+        'City Council member, Cranston city, Ward 4',
+        'city-council',
+        [
+          'rent-tenant-rules',
+          'building-energy-codes',
+          'utility-rates',
+          'local-wage-labor-standards',
+          'police-jail-budget',
+          'public-health-programs',
+          'local-transport-funding',
+          'local-campaign-finance',
+          'property-tax-levy',
+        ],
+      ],
+      [CRANSTON, 'Mayor, Cranston city', 'mayor', ['zoning-land-use', 'rent-tenant-rules']],
+      [PROVIDENCE, 'Mayor, Providence city', 'mayor', ['zoning-land-use', 'rent-tenant-rules']],
+    ] as const) {
+      const ids = powerRows(unit, title).map((r) => r.power_id);
+      for (const id of dropped) {
+        expect(defaults.get(type)?.has(id), `${type} ${id}`).toBe(true);
+        expect(ids, `${title} ${id}`).not.toContain(id);
+      }
+      expect(
+        powerRows(unit, title).every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    // Cranston's Mayor keeps no bargaining row: no section read gives a mayor outside Providence a
+    // part in bargaining.
+    expect(powerRows(CRANSTON, 'Mayor, Cranston city').map((r) => r.power_id)).toEqual([
+      'poll-worker-appointments',
+    ]);
+    // A township officer with no statute power: the type has no default, so no rows.
+    expect(defaults.get('township-officer')).toBeUndefined();
+    for (const [unit, title] of [
+      [SCITUATE, 'Town Treasurer, Scituate town'],
+      [SCITUATE, 'Town Moderator, Scituate town'],
+      [BARRINGTON, 'Town Moderator, Barrington town'],
+      [TIVERTON, 'Town Sergeant, Tiverton town'],
+    ] as const) {
+      expect(entryOf(unit, title).powers, title).toEqual([]);
+      expect(powerRows(unit, title), title).toEqual([]);
+    }
+    // Portsmouth's council stands on the placeholder entry: its office has no powers.
+    const portsmouth = mergedOffice(PORTSMOUTH, 'Town Council, Portsmouth town');
+    expect(portsmouth.placeholder).toBe(true);
+    expect(powerRows(PORTSMOUTH, 'Town Council, Portsmouth town')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Providence Home Rule Charter § 202: "The term of office of the mayor and the terms of office
+    // of the members of the city council shall begin on the first Monday in January next following
+    // their election".
+    for (const key of ['providence-mayor', 'providence-council']) {
+      const start = mergedEntry(key).term_start;
+      expect([start?.value, start?.citation, start?.source_url], key).toEqual([
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        'Providence Home Rule Charter § 202',
+        PROVIDENCE_CHARTER,
+      ]);
+    }
+    const providence = mergedEntry('providence-mayor').term_start?.value;
+    // Elected on 3 November 2026, the Mayor takes office on Monday 4 January 2027.
+    expect(providence === undefined ? null : termStartDate(providence, 2026)).toBe('2027-01-04');
+    // Town officers "hold their offices until the next election of town officers, and thereafter
+    // until their successors are lawfully qualified to act" (§ 45-4-15), and the other charters
+    // were not read: no fixed day, so no rule.
+    const unruled = municipalEntries()
+      .filter((o) => o.term_start === null)
+      .map((o) => o.key);
+    expect(unruled).toHaveLength(93);
+    for (const key of ['cranston-mayor', 'scituate-council', 'scituate-clerk', 'town-council']) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The town officers § 45-4-1 and the charters keep elective are township officers of the town;
+    // the town clerk is ex officio clerk of the canvassing authority (§ 17-8-5(a)(1)). No
+    // superintendent or regent reaches a city or town.
+    const officers = (unit: string) =>
+      officesOf(runOf(unit), unit)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [
+          o.title,
+          powerRows(unit, o.title)
+            .map((r) => `${r.power_id} ${String(r.relevance)}`)
+            .join(', '),
+        ])
+        .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+    expect(officers(SCITUATE)).toEqual([
+      ['Director of Public Welfare, Scituate town', ''],
+      ['Town Clerk, Scituate town', 'election-administration 2'],
+      ['Town Moderator, Scituate town', ''],
+      ['Town Sergeant, Scituate town', ''],
+      ['Town Treasurer, Scituate town', ''],
+    ]);
+    expect(officers(TIVERTON)).toEqual([
+      ['Town Clerk, Tiverton town', 'election-administration 2'],
+      ['Town Sergeant, Tiverton town', ''],
+    ]);
+    for (const unit of [PROVIDENCE, CRANSTON, NORTH_PROVIDENCE, SCITUATE, TIVERTON, NEWPORT]) {
+      expect(
+        officesOf(runOf(unit), unit).filter(
+          (o) =>
+            o.office_type_id === 'school-superintendent' ||
+            o.office_type_id === 'university-regent',
+        ),
+        unit,
+      ).toEqual([]);
     }
   });
 });

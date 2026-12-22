@@ -85,6 +85,24 @@ export const profile = {
     posts: 'Posts that tag {{name}}',
     noPosts: 'No posts tag this person yet.',
   },
+  section: {
+    facts: 'Facts',
+  },
+  facts: {
+    party: 'Party',
+    since: 'In office since',
+    termEnds: 'Term ends',
+    nextElection: 'Next election for this seat',
+    day: '{{date}}',
+  },
+  seat: {
+    term: '{{office}} · since {{since}}, term ends {{end}}',
+    termSince: '{{office}} · since {{since}}',
+    termEnds: '{{office}} · term ends {{end}}',
+    sinceEnds: 'Since {{since}} · term ends {{end}}',
+    ends: 'Term ends {{end}}',
+    derived: 'From the {{year}} result.',
+  },
   claim: {
     title: 'Is this you?',
     body: "To confirm it's you, give your campaign's official website and an email address at that website's domain. You'll then send us one email from that address.",

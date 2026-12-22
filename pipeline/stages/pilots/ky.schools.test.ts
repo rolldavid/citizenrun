@@ -7,14 +7,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { kyRules } from '@citizenrun/rules/states/ky';
 import { kySchoolsPart } from '@citizenrun/rules/states/ky/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -285,5 +287,167 @@ describe('KY school and education boards', () => {
       ['nonpartisan', '2027-11-03', '2028-06-06', '16:00', 'the county clerk'],
       ['write_in', '2027-11-03', '2028-09-11', '16:00', null],
     ]);
+  });
+});
+
+// D-942: the statute pass on the merged folder with the registered module, over the same saved
+// units. Every expected row is written by hand from the Kentucky Revised Statutes as the
+// Legislative Research Commission publishes each section.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ky');
+const KRS = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=';
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string, quote: string];
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+/** KRS 160.290(1): the board administers its schools, appoints the superintendent and fixes pay. */
+const ADMINISTRATION =
+  'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.';
+
+/** Every board's list: the levy is within the limits of KRS 160.470. */
+const BOARD_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    2,
+    `${KRS}57652`,
+    "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461.",
+  ],
+  ['public-employee-bargaining', 2, `${KRS}3700`, ADMINISTRATION],
+  ['school-governance', 3, `${KRS}3700`, ADMINISTRATION],
+];
+
+/** The school and education office types no Kentucky voter elects. */
+const NOT_ELECTED: readonly string[] = [
+  'community-college-board',
+  'school-superintendent',
+  'state-education-board',
+  'university-regent',
+];
+
+/** One office of each kind of board: a county division, two independent districts, Jefferson's. */
+const BOARDS: readonly string[] = [
+  'Boyle County School District Board of Education Member, Division 3',
+  'Danville Independent School District Board of Education',
+  'Anchorage Independent School District Board of Education',
+  'Jefferson County School District Board of Education Member, Division 5',
+];
+
+describe('Kentucky statute pass, school', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: kyRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntries(): OfficeEntry[] {
+    return merged.template.template.government_types
+      .filter((t) => t.kind === 'school_district')
+      .flatMap((t) => t.offices)
+      .filter((o) => OWN_KEYS.has(o.key));
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  function mergedPowers(title: string): PowerRow[] {
+    const slug = mergedOffice(title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? '', p.quote ?? '']),
+    );
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(MERGED);
+    expect(text).toContain('KRS 160.460(1)');
+    expect(mergedEntries().map((o) => o.key)).toEqual([...OWN_KEYS]);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Every entry of the family carries the same three rows, each quoted from its section.
+    for (const entry of mergedEntries()) {
+      expect(
+        byPower(entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote])),
+        entry.key,
+      ).toEqual(BOARD_POWERS);
+      expect(
+        entry.powers.map((p) => p.citation),
+        entry.key,
+      ).toEqual(['KRS 160.290(1)', 'KRS 160.460(1)', 'KRS 160.290(1)']);
+    }
+    for (const title of BOARDS) {
+      expect(mergedPowers(title), title).toEqual(BOARD_POWERS);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    // Governance, the levy and the workers' pay are carried at the statute's relevance; the
+    // abatement default is not, since no section of chapter 160 read grants the board a say on one.
+    const defaults = (await loadRelevanceDefaults(repoRoot())).get('school-board');
+    expect(defaults?.get('school-tax-abatements')).toBe(2);
+    for (const title of BOARDS) {
+      expect(
+        mergedPowers(title).map((row) => row[0]),
+        title,
+      ).not.toContain('school-tax-abatements');
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // KRS 160.200(2): the terms expire, so the new ones begin, on the first Monday in January
+    // after the November election.
+    for (const entry of mergedEntries()) {
+      expect(entry.term_start, entry.key).toEqual({
+        value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        source_url: `${KRS}56916`,
+        quote:
+          'to fill the membership of the boards of education for the terms that will expire on the first Monday in January following',
+        citation: 'KRS 160.200(2)',
+      });
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // KRS 160.280(1): no salary; the optional $150 a day and its $6,000 a year limit are ceilings
+    // the statute pay file holds (pipeline/pay/statutes-ky-school.test.ts), so the template states
+    // no pay and the expanded office has no pay figure.
+    for (const title of BOARDS) {
+      const office = mergedOffice(title);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+        title,
+      ).toEqual([null, null, null, null]);
+    }
+    for (const entry of mergedEntries()) {
+      expect(entry.pay, entry.key).toBeNull();
+    }
+  });
+
+  it('no superintendent, regent or other school office of this family is elected', () => {
+    // KRS 160.350(1) (the board appoints the superintendent), 156.029(1) (the Governor the state
+    // board), 164.321 (the regents of the regional universities and of the community and technical
+    // college system), 164.131 and 164.821 (the trustees of the two research universities).
+    const types = new Set(
+      templateOfficeEntries(merged.template.template).map(({ entry }) => entry.office_type),
+    );
+    expect(NOT_ELECTED.filter((type) => types.has(type))).toEqual([]);
+    expect(merged.expand.offices.filter((o) => NOT_ELECTED.includes(o.office_type_id))).toEqual([]);
   });
 });

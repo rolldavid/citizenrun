@@ -3,10 +3,11 @@ import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citiz
 import { illustrationFor } from '../art/office-art.tsx';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
 import { officeSourceLines } from '../text/source-line.ts';
-import { moneyText } from './figures.ts';
+import { electoralVotesIn, moneyText, payUpTo } from './figures.ts';
 import { filingCount, officeFigures, officePay } from './office-facts.ts';
 import {
   electionLineText,
+  holderLine,
   holderModel,
   kickerModel,
   officeTitleText,
@@ -147,7 +148,10 @@ export function titleSentence(data: RunAgainstData, t: TFunction): string {
   return titleAltSentence(data.office, t);
 }
 
-/** Sentence 2: the open seat or the holder, with the name as written; null when there is neither. */
+/**
+ * Sentence 2: the open seat or the holder, with the name as written; null when there is neither.
+ * It names the holder's party exactly where the canvas's holder line does.
+ */
 export function holderSentence(data: RunAgainstData, t: TFunction): string | null {
   const { office, featuredPerson } = data;
   if (office.openSeat !== null) {
@@ -156,12 +160,17 @@ export function holderSentence(data: RunAgainstData, t: TFunction): string | nul
   if (featuredPerson === null) {
     return null;
   }
-  return office.featuredHolderSince === null
-    ? t('cards:alt.holder', { name: featuredPerson.name })
-    : t('cards:alt.holderSince', {
-        name: featuredPerson.name,
-        year: office.featuredHolderSince.slice(0, 4),
-      });
+  const { name } = featuredPerson;
+  const party = holderLine(data, t)?.party ?? null;
+  if (office.featuredHolderSince === null) {
+    return party === null
+      ? t('cards:alt.holder', { name })
+      : t('cards:alt.holderParty', { name, party });
+  }
+  const year = office.featuredHolderSince.slice(0, 4);
+  return party === null
+    ? t('cards:alt.holderSince', { name, year })
+    : t('cards:alt.holderPartySince', { name, party, year });
 }
 
 /** The pay sentence: the amount per its period, unpaid, or not known yet. */
@@ -193,7 +202,36 @@ export function payAltSentence(office: OfficeSummary, t: TFunction, ctx: CardCon
   }
 }
 
+/** The pay sentence of this canvas: a pay known only as its maximum is said "up to" (D-317). */
+function payOrMaximumSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
+  const max = payUpTo(office, officePay(office));
+  if (max === null) {
+    return payAltSentence(office, t, ctx);
+  }
+  const amount = moneyText(max.cents, ctx);
+  switch (max.period) {
+    case 'year':
+      return t('cards:deal.payUpToYear', { amount });
+    case 'month':
+      return t('cards:deal.payUpToMonth', { amount });
+    case 'meeting':
+      return t('cards:deal.payUpToMeeting', { amount });
+    case 'day':
+      return t('cards:deal.payUpToDay', { amount });
+    default:
+      return assertNever(max.period);
+  }
+}
+
+/** The votes sentence: the electoral votes where the canvas draws them, else the votes to win. */
 function votesSentence(office: OfficeSummary, t: TFunction): string {
+  // With no pay and no maximum to draw, the votes are the canvas's big number.
+  const pay = officePay(office);
+  const slot = pay === null && payUpTo(office, pay) === null ? 'big' : 'fact';
+  const electoral = electoralVotesIn(slot, office, t);
+  if (electoral !== null) {
+    return t('cards:deal.electoralVotes', { count: electoral });
+  }
   if (office.votesToWin === null) {
     return t('cards:alt.unknown.votes');
   }
@@ -238,7 +276,7 @@ export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardCo
     titleSentence(data, t),
     ...(holder === null ? [] : [holder]),
     ...(statusLine === null ? [] : [statusLine]),
-    payAltSentence(data.office, t, ctx),
+    payOrMaximumSentence(data.office, t, ctx),
     votesSentence(data.office, t),
     deadlineAltSentence(data.office, t, ctx),
   ];

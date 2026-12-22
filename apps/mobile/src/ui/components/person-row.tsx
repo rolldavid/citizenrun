@@ -2,6 +2,7 @@ import type { JSX, ReactElement, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
@@ -10,7 +11,14 @@ import { useCrowdedBeside, useLargerText } from './crowded-beside';
 import { ListRow, RowNameContext } from './list-row';
 import type { ListRowProps } from './list-row';
 import { Tag } from './tag';
-import { Text } from './text';
+import { Text, TextScaleLimit } from './text';
+
+/** A status or a party as one word in a tag (PC6A-14, D-944). */
+export type PersonRowTag = {
+  text: string;
+  /** 'neutral': a party, a status that is over. 'solid': a filing in force. 'unknown': not known yet. */
+  variant: 'neutral' | 'solid' | 'unknown';
+};
 
 export type PersonRowProps = {
   /** The person's photo; null draws the initials. */
@@ -22,7 +30,14 @@ export type PersonRowProps = {
   stackHandle?: boolean;
   /** A caption line: an office and place, a filing, a reason. It wraps where it is long. */
   line: string | null;
-  /** A status or a party word (PC6A-14). */
+  /**
+   * Zero to three status and party words, drawn in order (PC6A-14, D-944). A party is a word in a
+   * neutral tag and never a color.
+   */
+  tags?: readonly PersonRowTag[];
+  /** One more caption line: "Sources differ on party." */
+  note?: string | null;
+  /** The one-tag form, which every row gave before `tags`: drawn only where `tags` is not given. */
   tag: { label: string; variant: 'solid' | 'outline' } | null;
   /** A small C-FollowButton or C-Button. */
   action: ReactElement | null;
@@ -40,6 +55,29 @@ const TAGGED_LINE: ViewStyle = {
   marginTop: space.x1,
 };
 const LINE: ViewStyle = { flexShrink: 1 };
+// Several tags stand in a row that wraps: a tag keeps its own width and goes to the next line.
+const TAGS: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: space.x2,
+};
+const TAGS_UNDER: ViewStyle = { ...TAGS, marginTop: space.x1 };
+// A tag is never squeezed beside another; one wider than the whole measure ends at the measure, so
+// nothing reaches past the row.
+const TAG_BOX: ViewStyle = { flexShrink: 0, maxWidth: '100%', overflow: 'hidden' };
+const NOTE: ViewStyle = { marginTop: space.x1 };
+
+/**
+ * The longest tag, in characters, that a phone's row holds beside its words at any text size. A
+ * longer one is set under the line, where it ends at the row's measure.
+ */
+const LONG_TAG = 18;
+/**
+ * The characters of a tag that the narrowest phone's row holds on one line at the size the role is
+ * drawn at. A tag is one line, so a longer share of this grows less with larger text and stays whole.
+ */
+const TAG_MEASURE = 28;
 // The handle takes the room the name leaves, and is cut short before the name is.
 const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
 // Where an action crowds the words, and with larger text, the handle keeps its own width: it stays
@@ -51,12 +89,14 @@ const AT = '@';
 
 /**
  * C-PersonRow: a person or an account as one row of C-ListRow. A round avatar, the name with the
- * handle after it as it is written, or the handle alone for an account with no name, a caption line, and at the right the action, else the tag, else a chevron on a
- * link. With both a tag and an action the tag moves in front of the line. The line is never cut:
+ * handle after it as it is written, or the handle alone for an account with no name, a caption line, and at the right the action, else the tags, else a chevron on a
+ * link. With both a tag and an action the tags move in front of the line. The line is never cut:
  * it wraps and the row grows with it, at any text size, and a tag at the right goes under the words
- * where the row cannot hold both. With larger text the handle is never cut either, and on a narrow
- * screen the action stands under the words. Every person gets the same row: no adjective, no party
- * color, no different look for a holder and a challenger.
+ * where the row cannot hold both. Two or three tags stand under the line on a phone and with larger
+ * text, in a row that wraps, and no tag is squeezed. A note is one more caption line. With larger
+ * text the handle is never cut either, and on a narrow screen the action stands under the words.
+ * Every person gets the same row: no adjective, no party color, no different look for a holder and
+ * a challenger. A party is a word in a neutral tag (D-944).
  */
 export function PersonRow({
   image,
@@ -64,12 +104,36 @@ export function PersonRow({
   handle,
   stackHandle = false,
   line,
+  tags,
+  note = null,
   tag,
   action,
   href,
   testID,
 }: PersonRowProps): JSX.Element {
-  const mark = tag === null ? null : <Tag label={tag.label} variant={tag.variant} />;
+  const layout = useBreakpoint();
+  const shown: readonly PersonRowTag[] =
+    tags ??
+    (tag === null
+      ? []
+      : [{ text: tag.label, variant: tag.variant === 'solid' ? 'solid' : 'neutral' }]);
+  const drawnTags = shown.map((item, index) => (
+    <View key={`${String(index)}:${item.text}`} style={TAG_BOX}>
+      {/* The space stands at the tag's top, so it is on screen whenever the tag's word is. */}
+      <WordSpace />
+      <TextScaleLimit max={TAG_MEASURE / item.text.length}>
+        <Tag label={item.text} variant={item.variant === 'neutral' ? 'outline' : item.variant} />
+      </TextScaleLimit>
+    </View>
+  ));
+  const first = shown[0];
+  // One tag is the row's own mark, as it was; several stand together in a row that wraps.
+  const mark =
+    first === undefined ? null : shown.length === 1 ? (
+      <Tag label={first.text} variant={first.variant === 'neutral' ? 'outline' : first.variant} />
+    ) : (
+      <View style={TAGS}>{drawnTags}</View>
+    );
   const written = handle === null ? null : AT + handle;
   const tagInLine = mark !== null && action !== null;
   const crowded = useCrowdedBeside(action !== null);
@@ -78,31 +142,57 @@ export function PersonRow({
   const larger = useLargerText();
   const whole = crowded || larger;
   const handleCut = larger ? {} : { numberOfLines: 1 };
+  // Two or three tags, or one long one, take more room than a phone's row has beside the words,
+  // and more than any row has with larger text: they stand under the line there, where no tag
+  // reaches past the row, and the words keep the measure.
+  const roomy = shown.length > 1 || (first !== undefined && first.text.length > LONG_TAG);
+  const tagsUnder = !tagInLine && roomy && (layout.breakpoint === 'compact' || larger);
+  const noteLine =
+    note === null ? null : (
+      <View style={NOTE}>
+        <WordSpace />
+        <Text role="caption" tone="secondary">
+          {note}
+        </Text>
+      </View>
+    );
 
   // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
-  const detail: ReactNode = tagInLine ? (
-    <View style={TAGGED_LINE}>
-      {/* The space stands at the tag's top, so it is on screen whenever the tag's word is. */}
-      <View>
+  const lineText =
+    line === null ? null : (
+      // A string would be cut at one line: the line is given as text that wraps.
+      <>
         <WordSpace />
-        {mark}
-      </View>
-      {line === null ? null : (
-        <View style={LINE}>
-          <WordSpace />
-          <Text role="caption" tone="secondary">
-            {line}
-          </Text>
-        </View>
-      )}
-    </View>
-  ) : line === null ? null : (
-    // A string would be cut at one line: the line is given as text that wraps.
+        <Text role="caption" tone="secondary">
+          {line}
+        </Text>
+      </>
+    );
+  const detail: ReactNode = tagInLine ? (
     <>
-      <WordSpace />
-      <Text role="caption" tone="secondary">
-        {line}
-      </Text>
+      <View style={TAGGED_LINE}>
+        {drawnTags}
+        {line === null ? null : (
+          <View style={LINE}>
+            <WordSpace />
+            <Text role="caption" tone="secondary">
+              {line}
+            </Text>
+          </View>
+        )}
+      </View>
+      {noteLine}
+    </>
+  ) : tagsUnder ? (
+    <>
+      {lineText}
+      <View style={TAGS_UNDER}>{drawnTags}</View>
+      {noteLine}
+    </>
+  ) : lineText === null && noteLine === null ? null : (
+    <>
+      {lineText}
+      {noteLine}
     </>
   );
   const stacked = stackHandle && name !== null && written !== null;
@@ -118,22 +208,30 @@ export function PersonRow({
     detail
   );
   // The name says everything the row prints, in the order it is drawn: the name or the handle, the
-  // handle after a name, then the tag before the line when it shares the line, else after it.
-  const label = tag === null ? null : tag.label;
+  // handle after a name, then the tags before the line when they share the line, else after it;
+  // the note after tags that stand under the line, and before tags at the row's end.
+  const labels = shown.map((item) => item.text);
   const said = [
     name ?? written,
     name === null ? null : written,
-    tagInLine ? label : null,
+    ...(tagInLine ? labels : []),
     line,
-    tagInLine ? null : label,
+    ...(tagsUnder ? labels : []),
+    note,
+    ...(tagInLine || tagsUnder ? [] : labels),
   ]
     .filter((part): part is string => part !== null && part !== '')
+    // A part that is a sentence brings its own full stop: the parts are joined by one, not two.
+    .map((part) => part.replace(/\.$/u, ''))
     .join('. ');
   const trailing: ListRowProps['trailing'] =
     action !== null
       ? { kind: 'action', node: action }
       : mark !== null
-        ? { kind: 'tag', node: mark }
+        ? // Tags under the line leave the row's end empty: the row is marked, so it takes no chevron.
+          tagsUnder
+          ? undefined
+          : { kind: 'tag', node: mark }
         : href !== null
           ? { kind: 'chevron' }
           : undefined;

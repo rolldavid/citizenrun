@@ -8,10 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { arRules } from '@citizenrun/rules/states/ar';
 import { arPartyPart } from '@citizenrun/rules/states/ar/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -35,6 +38,7 @@ const PARTY_JURISDICTIONS = [
 ];
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ar', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ar');
 const PARTY_KEY = 'county-committee-member';
 
 /**
@@ -283,5 +287,82 @@ describe('Arkansas party family', () => {
         t.fee_cents,
       ]),
     ).toEqual([['party_primary', '2025-11-03', '2025-11-11', '12:00', null]]);
+  });
+});
+
+describe('Arkansas statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Calhoun and Pulaski.
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+  let fragmentCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'ar') as { party_committee: PartyCommittee })
+      .party_committee;
+    fragmentCommittee = (
+      parseYaml(await readFile(FRAGMENT, 'utf8'), 'ar/party.yaml') as {
+        party_committee: PartyCommittee;
+      }
+    ).party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: arRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(fragmentCommittee);
+    // O-D: Ark. Code § 7-3-104 (Act 222 of 2007, (a)(1) as Act 648 of 2019 amends it) fixes no day
+    // a county committee member's term begins and states no term, so both stay "not known yet".
+    const normalised = merged.template.template.party_committee;
+    expect(
+      normalised.offices.map((o) => [o.key, o.term_start, o.term_years, o.eligibility]),
+    ).toEqual([[PARTY_KEY, null, null, []]]);
+    expect(normalised.term_years).toBeNull();
+    // The election code states no qualification for the seat, so the entry writes no eligibility
+    // row and each office carries only the state's common rules (statewide fragment), unchanged.
+    // The harness grounds nothing, so every template quote is low here (PIPE-templates step 5).
+    const handbook =
+      'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf';
+    const common = [
+      {
+        kind: 'registered_voter',
+        value: 'registered to vote',
+        quote: 'Must be lawfully registered to vote Article 3, §1',
+        source_url: handbook,
+        confidence: 'low',
+      },
+      {
+        kind: 'other',
+        value: 'has the qualifications of an elector',
+        quote: 'Must possess the qualifications of an elector Article 19, §3',
+        source_url: handbook,
+        confidence: 'low',
+      },
+      {
+        kind: 'other',
+        value:
+          'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime',
+        quote:
+          'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9',
+        source_url: handbook,
+        confidence: 'low',
+      },
+    ];
+    for (const key of PARTY_JURISDICTIONS) {
+      const office = only(officesOf(merged, key));
+      expect([office.office_type_id, office.term_years, office.seats], key).toEqual([
+        'party-precinct-committee',
+        null,
+        1,
+      ]);
+      expect(office.eligibility, key).toEqual(common);
+    }
   });
 });

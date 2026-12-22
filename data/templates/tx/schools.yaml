@@ -46,11 +46,47 @@ government_types:
         schedule: tx_uniform_may
         track_set: tx_local
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'the trustees as a body corporate have the exclusive power and duty to govern and oversee the management of the public schools of the district.'
+            citation: 'Tex. Educ. Code § 11.151(b)'
+          - power: school-tax-abatements
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.403.htm
+            quote: 'The governor, the governing body of a school district, and an applicant may enter into an agreement to limit the taxable value for maintenance and operations ad valorem tax purposes of the district of the eligible property used as part of an eligible project'
+            citation: "Tex. Gov't Code § 403.612(a)"
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.45.htm
+            quote: 'The governing board of an independent school district, including the city council or commission that has jurisdiction over a municipally controlled independent school district, the governing board of a rural high school district, and the commissioners court of a county, on behalf of each common school district under its jurisdiction, may levy, assess, and collect annual ad valorem taxes for the further maintenance of public schools in the district, subject to Section 45.003.'
+            citation: 'Tex. Educ. Code § 45.002'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'The employment policy may: (1) specify the terms of employment with the district; (2) delegate to the superintendent the authority to determine the terms of employment with the district;'
+            citation: 'Tex. Educ. Code § 11.1513(c)'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+          quote: 'The trustees serve without compensation.'
+          citation: 'Tex. Educ. Code § 11.061(d)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'qualified voter'
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'A person may not be elected trustee of an independent school district unless the person is a qualified voter.'
+            citation: 'Tex. Educ. Code § 11.061(b)'
+          - kind: other
+            value: 'not required to register as a sex offender under Chapter 62, Code of Criminal Procedure'
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'A person is not eligible to serve as a trustee of an independent school district if the person is required to register as a sex offender under Chapter 62, Code of Criminal Procedure.'
+            citation: 'Tex. Educ. Code § 11.061(b-1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -91,11 +127,47 @@ government_types:
         schedule: tx_uniform_may
         track_set: tx_local
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'the trustees as a body corporate have the exclusive power and duty to govern and oversee the management of the public schools of the district.'
+            citation: 'Tex. Educ. Code § 11.151(b)'
+          - power: school-tax-abatements
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.403.htm
+            quote: 'The governor, the governing body of a school district, and an applicant may enter into an agreement to limit the taxable value for maintenance and operations ad valorem tax purposes of the district of the eligible property used as part of an eligible project'
+            citation: "Tex. Gov't Code § 403.612(a)"
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.45.htm
+            quote: 'The governing board of an independent school district, including the city council or commission that has jurisdiction over a municipally controlled independent school district, the governing board of a rural high school district, and the commissioners court of a county, on behalf of each common school district under its jurisdiction, may levy, assess, and collect annual ad valorem taxes for the further maintenance of public schools in the district, subject to Section 45.003.'
+            citation: 'Tex. Educ. Code § 45.002'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'The employment policy may: (1) specify the terms of employment with the district; (2) delegate to the superintendent the authority to determine the terms of employment with the district;'
+            citation: 'Tex. Educ. Code § 11.1513(c)'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+          quote: 'The trustees serve without compensation.'
+          citation: 'Tex. Educ. Code § 11.061(d)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'qualified voter'
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'A person may not be elected trustee of an independent school district unless the person is a qualified voter.'
+            citation: 'Tex. Educ. Code § 11.061(b)'
+          - kind: other
+            value: 'not required to register as a sex offender under Chapter 62, Code of Criminal Procedure'
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'A person is not eligible to serve as a trustee of an independent school district if the person is required to register as a sex offender under Chapter 62, Code of Criminal Procedure.'
+            citation: 'Tex. Educ. Code § 11.061(b-1)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -186,9 +258,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -267,9 +349,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -348,9 +440,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -429,9 +531,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -510,9 +622,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -591,9 +713,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -672,9 +804,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -753,9 +895,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -834,9 +986,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -915,9 +1077,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -996,9 +1168,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -1077,9 +1259,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -1158,9 +1350,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -1239,9 +1441,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0
@@ -1320,9 +1532,19 @@ statewide:
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
-      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: (1) United States senator $5,000 (2) office elected statewide, except United States senator 3,750 (3) United States representative 3,125 (4) state senator 1,250 (5) state representative 750 (6) member, State Board of Education'
       citation: 'Tex. Elec. Code § 172.024(a)(6)'
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The board shall establish curriculum and graduation requirements.'
+        citation: 'Tex. Educ. Code § 7.102(c)(4)'
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm
+        quote: 'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.'
+        citation: 'Tex. Educ. Code § 43.003'
     pay:
       kind: none
       amount_cents: 0

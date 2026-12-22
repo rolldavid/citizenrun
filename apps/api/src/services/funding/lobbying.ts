@@ -2,9 +2,9 @@ import type { Db, Tx } from '@citizenrun/db';
 import { stateLobbyingForEntity, stateLobbyingForPerson } from '@citizenrun/db/records';
 import type { StateLobbyingRead } from '@citizenrun/db/records';
 import { SOURCE_URL_MAX, parseSafeUrl } from '@citizenrun/shared';
-import type { CommitteeStateLobbying, StateLobbyingLine } from '@citizenrun/shared';
+import type { CommitteeStateLobbying, RenderedLine, StateLobbyingLine } from '@citizenrun/shared';
 import { hostMatchesPattern } from '@citizenrun/shared/kinds';
-import { fundingShown } from '@citizenrun/shared/record';
+import { fundingShown, line } from '@citizenrun/shared/record';
 import type { FundingReadContext } from './rows.ts';
 
 // The state lobbying lines of the money API (D-942): `PersonMoney.lobbying` (E-FND-01) and
@@ -49,8 +49,29 @@ function withShownLink(ctx: FundingReadContext, rows: readonly StateLobbyingRead
   });
 }
 
+/**
+ * The row as a sentence about the official: an employment report, or the employer's spending
+ * related to the official with its amount when the report gives one in cents (the filed text stays
+ * in `amountText`). No lobbyist is named.
+ */
+export function lobbyingSentence(
+  row: Pick<StateLobbyingRead, 'kind' | 'employerName' | 'year' | 'amountCents'>,
+  personName: string,
+): RenderedLine {
+  const parties = { organization: row.employerName, person: personName, period: row.year };
+  if (row.kind === 'official_employment') {
+    return line('money.lobby_employment', parties);
+  }
+  return row.amountCents === null
+    ? line('money.lobby_expense_no_amount', parties)
+    : line('money.lobby_expense', { ...parties, amountCents: row.amountCents });
+}
+
 /** One stored official row as a `StateLobbyingLine`, or null when a stored value is outside the vocabulary. */
-export function lobbyingLineOf(row: StateLobbyingRead): StateLobbyingLine | null {
+export function lobbyingLineOf(
+  row: StateLobbyingRead,
+  personName: string,
+): StateLobbyingLine | null {
   if (!oneOf(row.kind, OFFICIAL_KINDS) || !oneOf(row.benefitKind, BENEFIT_KINDS)) {
     return null;
   }
@@ -65,6 +86,7 @@ export function lobbyingLineOf(row: StateLobbyingRead): StateLobbyingLine | null
     amountText: row.amountText,
     sourceUrl: row.sourceUrl,
     checkedAt: row.checkedAt,
+    line: lobbyingSentence(row, personName),
   };
 }
 
@@ -78,13 +100,14 @@ export async function personLobbyingLines(
   ctx: FundingReadContext,
   personId: string,
   scope: string,
+  personName: string,
 ): Promise<StateLobbyingLine[]> {
   if (scope === FEDERAL || !fundingShown(ctx, scope)) {
     return [];
   }
   const rows = await stateLobbyingForPerson(tx, personId, scope);
   return withShownLink(ctx, rows).flatMap((row) => {
-    const shown = lobbyingLineOf(row);
+    const shown = lobbyingLineOf(row, personName);
     return shown === null ? [] : [shown];
   });
 }

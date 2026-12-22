@@ -16,6 +16,20 @@ export type OfficeResultYearProps = {
 // The tag stands under the year: the two do not fit the column side by side.
 const CELL: ViewStyle = { alignItems: 'flex-start', gap: space.x1, paddingVertical: space.x2 };
 
+export type OfficeResultWordsProps = { text: string; testID?: string };
+
+/**
+ * Words of a past result that stand whole in their cell: a winner with a party, the votes of a
+ * vote to keep the holder, a turnout with its basis. They wrap, and are never cut.
+ */
+export function OfficeResultWords({ text, testID }: OfficeResultWordsProps): JSX.Element {
+  return (
+    <Text role="body" {...(testID === undefined ? {} : { testID })}>
+      {text}
+    </Text>
+  );
+}
+
 /** The year cell of a past result that is not certified yet: the year, and under it the tag that says so (D-322). */
 export function OfficeResultYear({ year, unofficial }: OfficeResultYearProps): JSX.Element {
   return (

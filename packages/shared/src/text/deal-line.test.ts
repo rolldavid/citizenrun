@@ -366,3 +366,66 @@ describe('dealLine from scoring values', () => {
     );
   });
 });
+
+describe('dealLine pay maximum and electoral votes', () => {
+  const PAY_NOT_KNOWN = { amountCents: null, period: null, kind: null } as const;
+
+  it('pays up to a year', () => {
+    expect(
+      payOf({
+        ...withPay(PAY_NOT_KNOWN),
+        payMax: { cents: 1_200_000, period: 'year' },
+      }),
+    ).toBe('Pays up to $12,000 a year.');
+  });
+
+  it('pays up to a month, a meeting and a day', () => {
+    const upTo = (period: 'month' | 'meeting' | 'day') =>
+      payOf({ ...withPay(PAY_NOT_KNOWN), payMax: { cents: 15_000, period } });
+    expect(upTo('month')).toBe('Pays up to $150 a month.');
+    expect(upTo('meeting')).toBe('Pays up to $150 a meeting.');
+    expect(upTo('day')).toBe('Pays up to $150 per day of service.');
+  });
+
+  it('pay beats the maximum', () => {
+    expect(payOf({ ...BASE, payMax: { cents: 6_000_000, period: 'year' } })).toBe(
+      'Pays $52,941 a year.',
+    );
+  });
+
+  it('an unpaid office stays unpaid whatever the maximum', () => {
+    expect(
+      payOf({
+        ...withPay({ kind: 'none', amountCents: null, period: null }),
+        payMax: { cents: 1_200_000, period: 'year' },
+      }),
+    ).toBe('Unpaid.');
+  });
+
+  it('no maximum leaves the pay not known', () => {
+    expect(payOf({ ...withPay(PAY_NOT_KNOWN), payMax: null })).toBe('Pay not known yet.');
+  });
+
+  it('a negative maximum is refused', () => {
+    expect(() =>
+      dealLine({ ...withPay(PAY_NOT_KNOWN), payMax: { cents: -1, period: 'year' } }, t, LOCALE),
+    ).toThrow(RangeError);
+  });
+
+  it('electoral votes', () => {
+    const lines = dealLine({ ...BASE, electoral: { votesToWin: 270 } }, t, LOCALE);
+    expect(lines.at(-1)).toBe('270 electoral votes win it.');
+    expect(
+      lines.some((line) => line.includes('votes win it.') && !line.includes('electoral')),
+    ).toBe(false);
+    expect(lines).toHaveLength(4);
+  });
+
+  it('one electoral vote', () => {
+    expect(lastOf({ ...BASE, electoral: { votesToWin: 1 } })).toBe('1 electoral vote wins it.');
+  });
+
+  it('no electoral figure keeps the votes to win', () => {
+    expect(lastOf({ ...BASE, electoral: null })).toBe('2,100 votes win it.');
+  });
+});

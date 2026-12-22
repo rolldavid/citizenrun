@@ -77,7 +77,13 @@ async function official(slug = 'fixture-legislator') {
 }
 
 async function linesOf(personId: string, scope = STATE): Promise<StateLobbyingLine[]> {
-  const lines = await personLobbyingLines(testApp.deps.db, await readContext(), personId, scope);
+  const lines = await personLobbyingLines(
+    testApp.deps.db,
+    await readContext(),
+    personId,
+    scope,
+    'Fixture Legislator',
+  );
   return lines.map((l) => StateLobbyingLineSchema.parse(l));
 }
 
@@ -128,6 +134,15 @@ describe("a person's state lobbying lines", () => {
       amountText: 'Travel and lodging',
       sourceUrl: 'https://data.example.test/resource/zz-fixture.json',
       checkedAt: expect.stringMatching(/Z$/) as unknown,
+      // The employer's report about the official: the organisation, the official and the year.
+      line: {
+        template: 'money.lobby_expense_no_amount',
+        values: {
+          organization: lines[1]?.employerName ?? '',
+          person: 'Fixture Legislator',
+          period: 2025,
+        },
+      },
     });
     expect(lines[0]).toMatchObject({ amountCents: 500_000, amountText: '$5,000' });
   });
@@ -197,7 +212,10 @@ describe("a person's state lobbying lines", () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]?.employerName).toBe('Fixture Employer Reviewed');
     expect(JSON.stringify(lines).toUpperCase()).not.toContain(SPELLING_MARKER);
-    expect([...keysOf(lines)].sort()).toEqual([...LINE_KEYS].sort());
+    // The line's own keys: a template, and the organisation, the official and the year it names.
+    expect([...keysOf(lines)].sort()).toEqual(
+      [...LINE_KEYS, 'line', 'template', 'values', 'organization', 'person', 'period'].sort(),
+    );
     expect([...keysOf(lines)].filter((k) => /vote|roll|position|label|claim/i.test(k))).toEqual([]);
     expect(findForbiddenKeys(lines)).toEqual([]);
   });

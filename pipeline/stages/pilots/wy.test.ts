@@ -14,6 +14,7 @@ import { wyRules } from '@citizenrun/rules/states/wy';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { readDerivedSample } from '../../testing/saved-sample.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -720,5 +721,285 @@ describe('Wyoming, the full-state check', () => {
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);
+  });
+});
+
+describe('Wyoming statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed (statewide, counties,
+  // municipal, schools, special districts and courts; the party fragment did not change), each
+  // reading on the merged expansion over that family's saved units the rows the family wrote,
+  // worked by hand from its fragment and the section it quotes. An entry with a `powers` list
+  // replaces its type's defaults; an entry with none keeps them, unquoted (PIPE-data-relevance).
+  const TITLE = (n: string) => `https://wyoleg.gov/statutes/compress/title${n}.pdf`;
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Family, key: string, title: string): PowerRow[] {
+    const run = family(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Family, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Governor sits on the boards, the Secretary of State writes the rules', () => {
+    // Art. 4, sec. 8 and art. 18, sec. 3 (the wave's); 9-4-716(a), 30-5-103(c), art. 5, sec. 4(b),
+    // 37-2-101(a), 26-2-102(b), 9-2-2602(a), 9-3-404(b), 21-2-301(a) (the pass's).
+    expect(cited('statewide', STATE, 'Governor of Wyoming')).toEqual([
+      ['bail-and-sentencing', 1, TITLE('97')],
+      ['insurance-rate-review', 1, TITLE('26')],
+      ['labor-law-enforcement', 1, TITLE('09')],
+      ['oil-gas-permits', 2, TITLE('30')],
+      ['pension-investment', 1, TITLE('09')],
+      ['public-fund-investment', 2, TITLE('09')],
+      ['state-education-policy', 1, TITLE('21')],
+      ['state-land-leasing', 2, TITLE('97')],
+      ['state-legislation', 2, TITLE('97')],
+      ['utility-rates', 1, TITLE('37')],
+    ]);
+    // 22-2-121(b) at 2, not the default 3: the campaign penalties are the filing offices'.
+    const secretary = powersOf('statewide', STATE, 'Wyoming Secretary of State');
+    expect(secretary.map((r) => [r[0], r[1]])).toEqual([
+      ['election-administration', 2],
+      ['election-rules-enforcement', 2],
+      ['public-fund-investment', 2],
+      ['state-land-leasing', 2],
+    ]);
+    expect(secretary[1]).toEqual([
+      'election-rules-enforcement',
+      2,
+      'The secretary of state shall promulgate such rules as are necessary to maintain uniform voting and vote counting procedures and orderly voting.',
+      TITLE('22'),
+    ]);
+    // 9-4-715(b) at 2: the Treasurer invests within the board's policy; 9-3-404(a)(i).
+    expect(cited('statewide', STATE, 'Wyoming State Treasurer')).toEqual([
+      ['pension-investment', 2, TITLE('09')],
+      ['public-fund-investment', 2, TITLE('09')],
+      ['state-land-leasing', 2, TITLE('97')],
+    ]);
+  });
+
+  it('counties: the board zones and equalizes, the prosecutors charge', () => {
+    // The board's nine rows on every board entry (18-5-201(a), 35-9-121(a)(i), 18-3-602(b),
+    // 35-1-304(d), 18-3-504(a)(vi), 39-13-104(b)(i), 18-3-107(e), 39-13-102(c)(iv), 18-8-102(b)).
+    const board = [
+      ['assessment-appeals', 2, TITLE('39')],
+      ['building-energy-codes', 2, TITLE('35')],
+      ['local-transport-funding', 2, TITLE('18')],
+      ['police-jail-budget', 2, TITLE('18')],
+      ['property-tax-levy', 2, TITLE('39')],
+      ['public-employee-bargaining', 2, TITLE('18')],
+      ['public-health-programs', 2, TITLE('35')],
+      ['public-hospital-governance', 1, TITLE('18')],
+      ['zoning-land-use', 3, TITLE('18')],
+    ];
+    expect(
+      cited('counties', LARAMIE_COUNTY, 'Laramie County Board of County Commissioners'),
+    ).toEqual(board);
+    expect(
+      cited('counties', SHERIDAN_COUNTY, 'Sheridan County Board of County Commissioners'),
+    ).toEqual(board);
+    // 9-1-804(a)(i) for a district attorney; 18-3-302(b) for a county and prosecuting attorney.
+    expect(powersOf('counties', LARAMIE_COUNTY, 'District Attorney, Laramie County')).toEqual([
+      [
+        'charging-decisions',
+        3,
+        '(a) In addition to other duties prescribed by law, each district attorney has exclusive jurisdiction to: (i) Act as prosecutor for the state in all felony, misdemeanor and juvenile court proceedings arising in the counties in his district, and prosecute such cases in the district courts and courts of limited jurisdiction or in other counties upon a change of venue;',
+        TITLE('09'),
+      ],
+    ]);
+    expect(
+      cited('counties', HOT_SPRINGS_COUNTY, 'County and Prosecuting Attorney, Hot Springs County'),
+    ).toEqual([['charging-decisions', 3, TITLE('18')]]);
+    // The coroner's death inquiries match no id, and `county-row-other` has no default.
+    expect(powersOf('counties', HOT_SPRINGS_COUNTY, 'Hot Springs County Coroner')).toEqual([]);
+  });
+
+  it('municipal: the council zones and fixes water rates, the mayor vetoes', () => {
+    // A town's council: 15-1-601(b), 15-1-103(a)(xxv), (xxxiv), (xxix), (xi), 15-2-201(b),
+    // 27-10-104, 15-7-101(a)(ii).
+    const council = (levy: string) => [
+      ['building-energy-codes', 2, TITLE('15')],
+      ['local-transport-funding', 2, TITLE('15')],
+      ['police-jail-budget', 2, TITLE('15')],
+      ['property-tax-levy', 2, TITLE(levy)],
+      ['public-employee-bargaining', 2, TITLE('27')],
+      ['public-health-programs', 2, TITLE('15')],
+      ['water-supply-rates', 2, TITLE('15')],
+      ['zoning-land-use', 3, TITLE('15')],
+    ];
+    expect(cited('municipal', MILLS, 'Mills town Council')).toEqual(council('15'));
+    // A first class city's levy is 39-13-104(k)(i), not the towns' 15-2-201(b).
+    expect(cited('municipal', CHEYENNE, 'Cheyenne city Council, Ward 1')).toEqual(council('39'));
+    // A town's mayor (15-2-104) and a city's (15-3-201): the same veto, a city's with a comma.
+    const mayor = (veto: string): PowerRow[] => [
+      [
+        'police-jail-budget',
+        2,
+        'The mayor may veto any item of any appropriation ordinance and approve the remainder thereof.',
+        TITLE('15'),
+      ],
+      ['property-tax-levy', 2, veto, TITLE('15')],
+      ['public-employee-bargaining', 2, veto, TITLE('15')],
+      ['zoning-land-use', 2, veto, TITLE('15')],
+    ];
+    expect(powersOf('municipal', MILLS, 'Mills town Mayor')).toEqual(
+      mayor(
+        'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract or the allowance of any claim.',
+      ),
+    );
+    expect(powersOf('municipal', CHEYENNE, 'Cheyenne city Mayor')).toEqual(
+      mayor(
+        'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract, or the allowance of any claim.',
+      ),
+    );
+    // A first class city's council on the placeholder entry: no power row (PIPE-expand step 2).
+    expect(powersOf('municipal', GILLETTE, 'Gillette city Council')).toEqual([]);
+  });
+
+  it('schools: the college board levies a mill, the Superintendent sits on the investment board', () => {
+    // 21-18-304(a)(i) (the wave's) and 21-18-303(b) at 2.
+    expect(
+      cited('schools', LARAMIE_COLLEGE, 'Laramie County Community College Board of Trustees'),
+    ).toEqual([
+      ['property-tax-levy', 2, TITLE('21')],
+      ['school-governance', 3, TITLE('21')],
+    ]);
+    // 21-2-201(a) and art. 18, sec. 3 (the wave's); 9-4-716(a) added.
+    expect(cited('schools', STATE, 'Wyoming Superintendent of Public Instruction')).toEqual([
+      ['public-fund-investment', 2, TITLE('09')],
+      ['state-education-policy', 3, TITLE('21')],
+      ['state-land-leasing', 2, TITLE('97')],
+    ]);
+    // The trustees' entry carries three rows, but its office is a placeholder: no power row.
+    expect(
+      powersOf('schools', LARAMIE_SCHOOLS, 'Laramie County School District 1 Board of Trustees'),
+    ).toEqual([]);
+    const trustees = template.government_types
+      .find((t) => t.kind === 'school_district')
+      ?.offices.find((o) => o.key === 'school-board');
+    expect(trustees?.powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['school-governance', 3],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 3],
+    ]);
+  });
+
+  it('special districts: the water board sets the rates, the conservation board only petitions', () => {
+    // 41-10-113(a)(xxi) at 3 (the default, now quoted), 41-10-114, 41-10-113(a)(xviii).
+    expect(
+      powersOf(
+        'special-districts',
+        ASPENS_PINES,
+        'Aspens Pines Water and Sewer District Board of Directors',
+      ),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'In addition to the other means providing revenue for such districts, the board shall have power and authority to levy and collect general (ad valorem) taxes on and against all taxable property within the district.',
+        TITLE('41'),
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        'To prescribe the duties of officers, agents, employees and servants, and fix their compensation provided that the compensation of district employees and officers shall be established as prevailing rates of pay for equivalent work;',
+        TITLE('41'),
+      ],
+      [
+        'water-supply-rates',
+        3,
+        'To fix and from time to time to increase or decrease water and sewer rates, tolls or charges, including but not necessarily limited to use charges, connection fees and standby charges, for services or facilities furnished by the district, and to pledge such revenue for the payment of any indebtedness of the district.',
+        TITLE('41'),
+      ],
+    ]);
+    // 11-16-134(b): the county levies; the supervisors petition for the election, so 1.
+    expect(
+      cited(
+        'special-districts',
+        MEDICINE_BOW_CONSERVATION,
+        'Medicine Bow Conservation District Board of Supervisors',
+      ),
+    ).toEqual([
+      ['property-tax-levy', 1, TITLE('11')],
+      ['public-employee-bargaining', 3, TITLE('11')],
+      ['soil-water-conservation', 3, TITLE('11')],
+    ]);
+    expect(
+      cited(
+        'special-districts',
+        SOUTH_BIG_HORN_HOSPITAL,
+        'South Big Horn Hospital District Board of Trustees',
+      ),
+    ).toEqual([
+      ['property-tax-levy', 2, TITLE('35')],
+      ['public-fund-investment', 2, TITLE('35')],
+      ['public-hospital-governance', 3, TITLE('35')],
+    ]);
+    // The cemetery trustees' rules power matches no id, and the type has no default.
+    expect(
+      powersOf('special-districts', BYRON_CEMETERY, 'Byron Cemetery District Board of Trustees'),
+    ).toEqual([]);
+    // The water board fixes its pay within 41-10-110(f)'s $25 a meeting: `local`, no pay column.
+    const water = officeByTitle(
+      family('special-districts'),
+      ASPENS_PINES,
+      'Aspens Pines Water and Sewer District Board of Directors',
+    );
+    expect([water.pay_kind, water.pay_amount_cents, water.pay_max_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('courts: the district courts try felonies, the circuit courts evictions', () => {
+    // Art. 5, sec. 10 at 3; the circuit court's exclusive eviction jurisdiction leaves the
+    // district court no `housing-court` row.
+    expect(
+      powersOf('courts', STATE, 'Judge of the District Court, First Judicial District'),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.',
+        TITLE('97'),
+      ],
+    ]);
+    // 5-9-129 at 2 and 5-9-128(a)(v) at 3.
+    expect(cited('courts', STATE, 'Judge of the Circuit Court, First Judicial District')).toEqual([
+      ['bail-and-sentencing', 2, TITLE('05')],
+      ['housing-court', 3, TITLE('05')],
+    ]);
+    // 7-10-104(a): one of the officers who may admit to bail.
+    expect(cited('courts', STATE, 'Justice of the Wyoming Supreme Court')).toEqual([
+      ['bail-and-sentencing', 2, TITLE('07')],
+    ]);
+    // The chancery court's commercial jurisdiction matches no id: the `trial-judge` defaults,
+    // unquoted.
+    expect(
+      powersOf('courts', STATE, 'Judge of the Chancery Court of the State of Wyoming'),
+    ).toEqual([
+      ['bail-and-sentencing', 3, null, null],
+      ['housing-court', 2, null, null],
+    ]);
+    // 5-9-132(a) for the full-time magistrate; no eviction row.
+    expect(
+      cited(
+        'courts',
+        BIG_HORN_COUNTY,
+        'Full-time magistrate of the circuit court, Big Horn County',
+      ),
+    ).toEqual([['bail-and-sentencing', 2, TITLE('05')]]);
+    // 5-9-109: a circuit judge retained on 3 November 2026 begins the term on Monday 4 January 2027.
+    const circuit = template.statewide.find((o) => o.key === 'circuit-court-1');
+    const rule = circuit?.term_start?.value;
+    expect(rule === undefined ? null : termStartDate(rule, 2026)).toBe('2027-01-04');
   });
 });

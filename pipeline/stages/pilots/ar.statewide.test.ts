@@ -9,13 +9,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { arRules } from '@citizenrun/rules/states/ar';
 import { arHolidays } from '@citizenrun/rules/states/ar/holidays';
 import { arStatewidePart } from '@citizenrun/rules/states/ar/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -312,5 +316,217 @@ describe('AR statewide family', () => {
     ]);
     const runoff = elections.find((e) => e.kind === 'primary_runoff');
     expect(tracksOf(run, runoff?.source_key ?? '')).toEqual([]);
+  });
+});
+
+describe('Arkansas statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ar');
+  const HANDBOOK =
+    'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf';
+  const ACT_419 =
+    'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=419.pdf&ddBienniumSession=2025%2F2025R';
+  const LAND_STATUTES =
+    'https://coslstorage.blob.core.windows.net/web-resources/mineral-leasing/Natural%20Recources%20statutes%20(for%20web)%202-2026.pdf';
+  const OWN_OFFICERS = [
+    'governor',
+    'lieutenant-governor',
+    'attorney-general',
+    'secretary-of-state',
+    'treasurer-of-state',
+    'auditor-of-state',
+    'commissioner-of-state-lands',
+  ] as const;
+
+  let merged: PilotRun;
+  let ownKeys: readonly string[];
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: arRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+    const own = await readFile(FRAGMENT, 'utf8');
+    ownKeys = [...own.matchAll(/^ {2}- key: '([a-z0-9-]+)'$/gm)].map((m) => m[1] ?? '');
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('Ark. Code § 22-5-801(a)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Commissioner of State Lands considers and grants every lease and permit to take minerals
+    // or timber from state lands (Ark. Code § 22-5-801(a)), read in the statutes the
+    // Commissioner's office publishes.
+    expect(
+      powerRows('Commissioner of State Lands of Arkansas').map((r) => [r[0], r[1], r[2]]),
+    ).toEqual([['state-land-leasing', 3, LAND_STATUTES]]);
+    // The Treasurer invests State Treasury funds and the Auditor unclaimed property funds, under
+    // the State Board of Finance's investment policy (Title 19 as Act 419 of 2025 recodified it).
+    expect(powerRows('Treasurer of State of Arkansas')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        ACT_419,
+        '(b) The Treasurer of State may invest or deposit funds in the State',
+      ],
+    ]);
+    expect(powerRows('Auditor of State of Arkansas')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        ACT_419,
+        '(4) The Auditor of State may invest funds subject to the',
+      ],
+    ]);
+    // The Secretary of State decides whether a new party's petition is sufficient.
+    expect(powerRows('Secretary of State of Arkansas')).toEqual([
+      [
+        'election-administration',
+        2,
+        HANDBOOK,
+        'The Secretary of State shall determine the sufficiency of the signatures submitted within 30 days of filing.',
+      ],
+    ]);
+    // Each row carries its entry's quote and source.
+    for (const key of [
+      'commissioner-of-state-lands',
+      'treasurer-of-state',
+      'auditor-of-state',
+      'secretary-of-state',
+    ]) {
+      const entry = mergedEntry(key);
+      expect(powerRows(entry.title), key).toEqual(
+        entry.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote]),
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A written list replaces the type's defaults: the land commissioner's `oil-gas-permits`, the
+    // Treasurer's `pension-investment` and the Secretary of State's `election-rules-enforcement`
+    // are not carried.
+    expect(powerRows('Commissioner of State Lands of Arkansas').map((r) => r[0])).toEqual([
+      'state-land-leasing',
+    ]);
+    expect(powerRows('Treasurer of State of Arkansas').map((r) => r[0])).toEqual([
+      'public-fund-investment',
+    ]);
+    expect(powerRows('Secretary of State of Arkansas').map((r) => r[0])).toEqual([
+      'election-administration',
+    ]);
+    // The Governor, the Attorney General and the elected pension trustees have no `powers` of
+    // their own, so they keep their types' national defaults, with no quote; the Lieutenant
+    // Governor's type has none.
+    expect(mergedEntry('governor').powers).toEqual([]);
+    expect(powerRows('Governor of Arkansas')).toEqual([['state-legislation', 2, null, null]]);
+    expect(powerRows('Attorney General of Arkansas')).toEqual([
+      ['labor-law-enforcement', 2, null, null],
+    ]);
+    expect(powerRows('Lieutenant Governor of Arkansas')).toEqual([]);
+    expect(
+      powerRows('Arkansas Teacher Retirement System Board of Trustees, elected members'),
+    ).toEqual([['pension-investment', 3, null, null]]);
+    // The chambers keep their national defaults.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. 5, § 4 (age, citizenship, two years in the state and one in the district), art. 3, § 1
+    // (registered to vote, from the common rows), art. 5, §§ 7 and 10 (no other civil office),
+    // art. 19, § 3 (an elector's qualifications) and art. 3, § 6 and art. 5, § 9 (no infamous
+    // crime), as the State Board's 2026 handbook quotes them. The chambers set the `other` kind,
+    // so the common rows of that kind do not merge in; the pass writes them on each chamber.
+    const rows = (age: string) => [
+      ['min_age', age],
+      ['residency', 'resident of Arkansas for the two years before the election'],
+      ['residency', 'resident of the district for the year before the general election'],
+      ['registered_voter', 'registered to vote'],
+      ['outside_employment_ban', 'may not hold any other state, federal or civil office'],
+      ['other', 'United States citizen'],
+      ['other', 'has the qualifications of an elector'],
+      [
+        'other',
+        'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime',
+      ],
+    ];
+    for (const [type, age] of [
+      ['state-senate', '25'],
+      ['state-house', '21'],
+    ] as const) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        type,
+      ).toEqual(rows(age));
+    }
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        chamber.eligibility.map((e) => e.citation),
+        chamber.office_type,
+      ).toEqual([
+        'Ark. Const. art. 5, § 4',
+        'Ark. Const. art. 5, § 4',
+        'Ark. Const. art. 5, § 4',
+        'Ark. Const. art. 5, § 4',
+        'Ark. Const. art. 19, § 3',
+        'Ark. Const. art. 3, § 6; art. 5, § 9',
+      ]);
+      expect(chamber.eligibility.every((e) => e.source_url === HANDBOOK)).toBe(true);
+    }
+  });
+
+  it('the constitutional officers carry the same disqualifications', () => {
+    // The handbook lists an elector's qualifications and the infamous-crime bar for each of the
+    // seven officers; the entries set the `other` kind, so each carries both rows itself.
+    for (const key of OWN_OFFICERS) {
+      const citizenship =
+        key === 'governor' || key === 'lieutenant-governor'
+          ? 'Ark. Const. art. 6, § 5'
+          : 'Ark. Const. art. 3, § 1';
+      expect(
+        mergedEntry(key)
+          .eligibility.filter((e) => e.kind === 'other')
+          .map((e) => e.citation),
+        key,
+      ).toEqual([citizenship, 'Ark. Const. art. 19, § 3', 'Ark. Const. art. 3, § 6; art. 5, § 9']);
+    }
+  });
+
+  it('term starts no readable source states stay unset', () => {
+    // When the terms of the General Assembly and of the constitutional officers begin is in the
+    // Constitution and the Code, which no government host serves, and the handbook does not state
+    // it: no rule is written and no term end derived.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start, chamber.office_type).toBeNull();
+    }
+    expect(ownKeys).toHaveLength(10);
+    for (const key of ownKeys) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });

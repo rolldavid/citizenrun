@@ -11,14 +11,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ksRules } from '@citizenrun/rules/states/ks';
 import { ksSpecialDistrictsPart } from '@citizenrun/rules/states/ks/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -327,5 +329,172 @@ describe('Kansas special districts', () => {
         .filter((t) => t.election_key === election?.source_key)
         .map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time]),
     ).toEqual([['nonpartisan', null, '2027-06-01', '12:00']]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the Kansas Statutes Annotated on the Revisor of Statutes'
+// site; every expected value is written by hand from those sections.
+describe('Kansas statute pass, special-district', () => {
+  const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ks');
+  const KSA = (chapter: string, file: string) =>
+    `https://www.ksrevisor.gov/statutes/chapters/${chapter}/${file}.html`;
+  const RATES =
+    'The board shall fix by resolution such rates, fees and charges for the services furnished by such water supply and distribution system as may be reasonable and necessary and provide for the manner of collecting and disbursing such revenues subject to the limitations hereinafter contained.';
+  const PLANS =
+    '(g) to develop comprehensive plans for the conservation of soil and water resources and for the control and prevention of soil erosion, flood damages, impaired drainage, the effects of drought within the district and the maintenance and improvement of water quality';
+  const STAFF =
+    'The supervisors may employ a secretary, technical experts and such other officers, agents and employees, permanent and temporary, as they may require, and shall determine their qualifications, duties and compensation.';
+  const PERMANENT_FUND =
+    'The board of directors of such cemetery district shall have entire control of raising such permanent fund, the loaning of the same, and collecting and disbursing the income therefrom. The treasurer shall be custodian of such fund.';
+
+  let merged: PilotRun;
+  let mergedOthers: PilotRun;
+
+  beforeAll(async () => {
+    const expand = async (folder: string) =>
+      runPilotExpansion({
+        templatePath: STATE_TEMPLATE,
+        rules: ksRules,
+        units: await loadPilotUnits(folder),
+        today: TODAY,
+        now: NOW,
+      });
+    merged = await expand(FIXTURE);
+    mergedOthers = await expand(join(FIXTURE, 'others'));
+  }, 240_000);
+
+  /** The merged template's special-district entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no special-district entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(run: PilotRun, title: string) {
+    const found = run.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** The power rows of the merged run's office with this title, sorted by power. */
+  function powerRows(run: PilotRun, title: string): (string | number | null)[][] {
+    const slug = mergedOffice(run, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.special_districts.flatMap((b) => b.offices)) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    // K.S.A. 19-3516(a): the water district board fixes its rates by resolution.
+    const water = mergedEntry('johnson-county-water-district-board');
+    expect(water.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['water-supply-rates', 3, 'K.S.A. 19-3516(a)'],
+    ]);
+    expect(powerRows(merged, WATER_ONE_TITLE)).toEqual([
+      ['water-supply-rates', 3, RATES, KSA('ch19', '019_035_0016')],
+    ]);
+    // K.S.A. 2-1908(g): the district's conservation plans; 2-1907: the supervisors' own staff.
+    const conservation = mergedEntry('conservation-district-supervisors');
+    expect(conservation.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['soil-water-conservation', 3, 'K.S.A. 2-1908(g)'],
+      ['public-employee-bargaining', 3, 'K.S.A. 2-1907'],
+    ]);
+    expect(powerRows(merged, CONSERVATION_TITLE)).toEqual([
+      ['public-employee-bargaining', 3, STAFF, KSA('ch02', '002_019_0007')],
+      ['soil-water-conservation', 3, PLANS, KSA('ch02', '002_019_0008')],
+    ]);
+    // K.S.A. 17-1339: the board controls the district's permanent fund.
+    const cemetery = mergedEntry('cemetery-district-directors');
+    expect(cemetery.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])).toEqual([
+      ['public-fund-investment', 1, PERMANENT_FUND, KSA('ch17', '017_013_0039')],
+    ]);
+    expect(cemetery.powers.map((p) => p.citation)).toEqual([
+      'K.S.A. 17-1339 (permanent fund, subject to K.S.A. 17-1338 and donor instructions)',
+    ]);
+    // A cemetery district's rows are written only where the quote is grounded (the expand stage's
+    // district scope); this run carries no grounding marks, so none.
+    expect(powerRows(merged, CEMETERY_TITLE)).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // Both typed defaults are carried at their default relevance, now quoted; the cemetery
+    // board's type has no default.
+    expect([...(defaults.get('water-district-board') ?? new Map<string, number>())]).toEqual([
+      ['water-supply-rates', 3],
+    ]);
+    expect([
+      ...(defaults.get('soil-water-conservation-board') ?? new Map<string, number>()),
+    ]).toEqual([['soil-water-conservation', 3]]);
+    expect(defaults.has('special-district-other')).toBe(false);
+    // A placeholder office has no template entry and its type no default: no power rows.
+    const watershed = officesOf(merged, CROSS_CREEK_WATERSHED);
+    expect(watershed.map((o) => o.placeholder)).toEqual([true]);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === watershed[0]?.slug)).toEqual(
+      [],
+    );
+    expect(powerRows(mergedOthers, 'Linn Bourbon Hospital District 1')).toEqual([]);
+    // A member-elected or appointed district has no office at all.
+    for (const key of Object.values(NO_PUBLIC_BOARD)) {
+      const run = IN_OTHERS.has(key) ? mergedOthers : merged;
+      expect(officesOf(run, key), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // K.S.A. 19-3505(c): "from the second Monday in January following such member's election";
+    // the 2027 election's members take office on Monday, January 10, 2028.
+    const rule = mergedEntry('johnson-county-water-district-board').term_start;
+    expect(rule?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect([rule?.citation, rule?.source_url]).toEqual([
+      'K.S.A. 19-3505(c)',
+      KSA('ch19', '019_035_0005'),
+    ]);
+    expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2028-01-10');
+    // No section read fixes the day a supervisor's (2-1907) or a director's (17-1333a, 17-1337)
+    // term begins.
+    expect(mergedEntry('conservation-district-supervisors').term_start).toBeNull();
+    expect(mergedEntry('cemetery-district-directors').term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    const columns = (title: string) => {
+      const office = mergedOffice(merged, title);
+      return [
+        office.pay_kind,
+        office.pay_amount_cents,
+        office.pay_period,
+        office.pay_max_cents,
+        office.pay_max_period,
+      ];
+    };
+    // K.S.A. 2-1907: "A supervisor shall receive no compensation for services".
+    expect(columns(CONSERVATION_TITLE)).toEqual(['none', 0, 'year', null, null]);
+    // K.S.A. 19-3505(e): a monthly salary "in an amount determined by the board", with no cap: the
+    // body's own figure, so no pay column here.
+    expect(mergedEntry('johnson-county-water-district-board').pay).toEqual({ local: true });
+    expect(columns(WATER_ONE_TITLE)).toEqual([null, null, null, null, null]);
+    // No section read states a cemetery director's pay.
+    expect(mergedEntry('cemetery-district-directors').pay).toBeNull();
+    expect(columns(CEMETERY_TITLE)).toEqual([null, null, null, null, null]);
   });
 });

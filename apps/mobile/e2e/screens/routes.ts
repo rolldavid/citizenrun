@@ -4948,6 +4948,46 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-funding-funding-local-scope',
+    path: '/dev/screens/c-slug-funding/fundingLocalScope',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-statewide-scope',
+    path: '/dev/screens/c-slug-funding/fundingStatewideScope',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-campaign-spending',
+    path: '/dev/screens/c-slug-funding/fundingCampaignSpending',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-spending-people-only',
+    path: '/dev/screens/c-slug-funding/fundingSpendingPeopleOnly',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-lobbying',
+    path: '/dev/screens/c-slug-funding/fundingLobbying',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-sources',
+    path: '/dev/screens/c-slug-funding/fundingSources',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-sources-few-classified',
+    path: '/dev/screens/c-slug-funding/fundingSourcesFewClassified',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-depth-text-scale',
+    path: '/dev/screens/c-slug-funding/fundingDepthTextScale?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-funding-person-funding-row-link',
     path: '/dev/screens/c-slug-funding/personFundingRowLink',
     auth: 'none',
@@ -5257,6 +5297,46 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/funding-section/fundingTopicRowsFailed',
     auth: 'none',
   },
+  {
+    id: 'funding-section-funding-local-scope',
+    path: '/dev/screens/funding-section/fundingLocalScope',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-statewide-scope',
+    path: '/dev/screens/funding-section/fundingStatewideScope',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-campaign-spending',
+    path: '/dev/screens/funding-section/fundingCampaignSpending',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-spending-people-only',
+    path: '/dev/screens/funding-section/fundingSpendingPeopleOnly',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-lobbying',
+    path: '/dev/screens/funding-section/fundingLobbying',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-sources',
+    path: '/dev/screens/funding-section/fundingSources',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-sources-few-classified',
+    path: '/dev/screens/funding-section/fundingSourcesFewClassified',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-depth-text-scale',
+    path: '/dev/screens/funding-section/fundingDepthTextScale?textScale=1.3',
+    auth: 'none',
+  },
   // The person's Record and the Record section alone.
   {
     id: 'c-slug-record-person-record-loading',
@@ -5281,6 +5361,56 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-record-record-prior-office',
     path: '/dev/screens/c-slug-record/recordPriorOffice',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-attendance',
+    path: '/dev/screens/c-slug-record/recordAttendance',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-committees',
+    path: '/dev/screens/c-slug-record/recordCommittees',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-executive-governor',
+    path: '/dev/screens/c-slug-record/recordExecutiveGovernor',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-executive-287g',
+    path: '/dev/screens/c-slug-record/recordExecutive287g',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-documents',
+    path: '/dev/screens/c-slug-record/recordDocuments',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-document-held',
+    path: '/dev/screens/c-slug-record/recordDocumentHeld',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-lens-mine',
+    path: '/dev/screens/c-slug-record/recordLensMine',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-lens-all',
+    path: '/dev/screens/c-slug-record/recordLensAll',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-lens-no-issues',
+    path: '/dev/screens/c-slug-record/recordLensNoIssues',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-depth-text-scale',
+    path: '/dev/screens/c-slug-record/recordDepthTextScale?textScale=1.3',
     auth: 'none',
   },
   {
@@ -5331,6 +5461,56 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'record-section-record-prior-office',
     path: '/dev/screens/record-section/recordPriorOffice',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-attendance',
+    path: '/dev/screens/record-section/recordAttendance',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-committees',
+    path: '/dev/screens/record-section/recordCommittees',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-executive-governor',
+    path: '/dev/screens/record-section/recordExecutiveGovernor',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-executive-287g',
+    path: '/dev/screens/record-section/recordExecutive287g',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-documents',
+    path: '/dev/screens/record-section/recordDocuments',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-document-held',
+    path: '/dev/screens/record-section/recordDocumentHeld',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-lens-mine',
+    path: '/dev/screens/record-section/recordLensMine',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-lens-all',
+    path: '/dev/screens/record-section/recordLensAll',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-lens-no-issues',
+    path: '/dev/screens/record-section/recordLensNoIssues',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-depth-text-scale',
+    path: '/dev/screens/record-section/recordDepthTextScale?textScale=1.3',
     auth: 'none',
   },
   {
@@ -5548,6 +5728,52 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-record-issue-record-issue-local',
     path: '/dev/screens/c-slug-record-issue/recordIssueLocal',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-minutes-votes',
+    path: '/dev/screens/c-slug-record-issue/recordMinutesVotes',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-legistar-votes',
+    path: '/dev/screens/c-slug-record-issue/recordLegistarVotes',
+    auth: 'none',
+  },
+  // A person's executive actions, every state of the paged list.
+  {
+    id: 'c-slug-record-actions-record-actions-loading',
+    path: '/dev/screens/c-slug-record-actions/recordActionsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-ready',
+    path: '/dev/screens/c-slug-record-actions/recordActionsReady',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-empty',
+    path: '/dev/screens/c-slug-record-actions/recordActionsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-error',
+    path: '/dev/screens/c-slug-record-actions/recordActionsError',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-offline',
+    path: '/dev/screens/c-slug-record-actions/recordActionsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-not-found',
+    path: '/dev/screens/c-slug-record-actions/recordActionsNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-by-issue',
+    path: '/dev/screens/c-slug-record-actions/recordActionsByIssue',
     auth: 'none',
   },
   // The directed rows with the first row's detail sheet open.
@@ -6532,6 +6758,37 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'c-slug-person-tools-off', path: '/dev/screens/c-slug/personToolsOff', auth: 'none' },
+  // The person page in depth: party tags, term ends and the facts group.
+  {
+    id: 'c-slug-person-party-known',
+    path: '/dev/screens/c-slug/personPartyKnown',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-party-conflict',
+    path: '/dev/screens/c-slug/personPartyConflict',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-nonpartisan-judge',
+    path: '/dev/screens/c-slug/personNonpartisanJudge',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-fusion',
+    path: '/dev/screens/c-slug/personFusion',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-term-ends',
+    path: '/dev/screens/c-slug/personTermEnds',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-president',
+    path: '/dev/screens/c-slug/personPresident',
+    auth: 'none',
+  },
   // "I'll help" on a user's profile.
   { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
   { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },
@@ -6702,6 +6959,77 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-share-menu',
     path: '/dev/screens/office-slug/officeShareMenu',
+    auth: 'none',
+  },
+  // The office page in depth: party, term ends, pay up to, results, judges, the national offices.
+  {
+    id: 'office-slug-office-depth-ready',
+    path: '/dev/screens/office-slug/officeDepthReady',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-pay-up-to',
+    path: '/dev/screens/office-slug/officePayUpTo',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-party-conflict',
+    path: '/dev/screens/office-slug/officePartyConflict',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-fusion',
+    path: '/dev/screens/office-slug/officeFusion',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-derived-facts',
+    path: '/dev/screens/office-slug/officeDerivedFacts',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-disputed-pay',
+    path: '/dev/screens/office-slug/officeDisputedPay',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-retention',
+    path: '/dev/screens/office-slug/officeRetention',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-judge-partisan',
+    path: '/dev/screens/office-slug/officeJudgePartisan',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-turnout-adults',
+    path: '/dev/screens/office-slug/officeTurnoutAdults',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-president',
+    path: '/dev/screens/office-slug/officePresident',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-vice-president',
+    path: '/dev/screens/office-slug/officeVicePresident',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-precinct-seat',
+    path: '/dev/screens/office-slug/officePrecinctSeat',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-stale-facts',
+    path: '/dev/screens/office-slug/officeStaleFacts',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-depth-text-scale',
+    path: '/dev/screens/office-slug/officeDepthTextScale',
     auth: 'none',
   },
   {

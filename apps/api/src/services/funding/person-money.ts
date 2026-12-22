@@ -7,6 +7,7 @@ import {
   personLinks,
   receiptsThroughLinks,
   spendingLinesOf,
+  spendingPayeesOf,
   stateReceiptsThroughLinks,
   unreconciledFilers,
 } from '@citizenrun/db/records';
@@ -18,6 +19,7 @@ import type {
   MoneyScopeRow,
   ReceiptRow,
   SpendingLineRead,
+  SpendingPayeeRead,
   SpendingReach,
 } from '@citizenrun/db/records';
 import { civicId, MoneyCoverageSchema } from '@citizenrun/shared';
@@ -65,9 +67,16 @@ import { personLobbyingLines } from './lobbying.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows, stateEntitiesFor } from './rows.ts';
 import type { FundingReadContext, PeriodPerson, PeriodReceipt, PeriodRow } from './rows.ts';
-import { answeredScope, logUnknownAgency, personMoneyScopes, scopeFacts } from './scopes.ts';
+import {
+  answeredScope,
+  logUnknownAgency,
+  personMoneyScopes,
+  scopeFacts,
+  scopeViewsOf,
+} from './scopes.ts';
 import type { ScopeFacts } from './scopes.ts';
-import { schemeOf, toMoneySources } from './sources.ts';
+import { schemeOf, sourceLinesOf, toMoneySources } from './sources.ts';
+import { spendingOf } from './spending.ts';
 import type { SchemeEntry } from './sources.ts';
 
 // E-FND-01: the Funding section of one person, from the stored rows minus holds and overrides,
@@ -353,8 +362,10 @@ function emptyPeriod(
     individualsTotal: null,
     platformTotals: [],
     sources: null,
+    sourceLines: null,
     groups: [],
     ownSpending: null,
+    spending: null,
     totalsCheck: null,
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
@@ -377,6 +388,7 @@ async function coveredPeriod(
     scheme: ReadonlyMap<string, SchemeEntry>;
     platformTotals: readonly PlatformTotalInput[];
     spending: readonly SpendingLineRead[];
+    payees: readonly SpendingPayeeRead[];
   },
 ): Promise<MoneyPeriod> {
   const { person, pc, changes } = input;
@@ -398,6 +410,7 @@ async function coveredPeriod(
     scope: FEDERAL,
     cycle,
   });
+  const sources = toMoneySources(sourceRows, input.scheme, ctx.log);
   const ieKey = input.noneKeys.get(`${String(cycle)}|ie_none`) ?? null;
   const moneyKey = input.noneKeys.get(`${String(cycle)}|no_committee_money`) ?? null;
   const campaignCandidates = new Set(
@@ -453,12 +466,14 @@ async function coveredPeriod(
     individualsTotal: lines.individualsTotal,
     // L-35: period lines only, as periodLines returns them; never in a group or summed.
     platformTotals: lines.platformTotals,
-    sources: toMoneySources(sourceRows, input.scheme, ctx.log),
+    sources,
+    sourceLines: sourceLinesOf(sources),
     groups: groupsOf(
       person.name,
       [...built.rows].sort((a, b) => compareRows(a.order, b.order)),
     ),
     ownSpending: ownSpendingOf(person, cycle, input.spending),
+    spending: spendingOf({ name: person.name, cycle }, input.spending, input.payees),
     // D-944: the totals check is a state period's; a federal period reconciles through its filers.
     totalsCheck: null,
     ieNone: lines.ieNone,
@@ -618,6 +633,7 @@ async function coveredStatePeriod(
     scope: ScopeFacts;
     scheme: ReadonlyMap<string, SchemeEntry>;
     spending: readonly SpendingLineRead[];
+    payees: readonly SpendingPayeeRead[];
   },
 ): Promise<MoneyPeriod> {
   const { person, pc } = input;
@@ -633,6 +649,7 @@ async function coveredStatePeriod(
     scope: input.scope,
     stateWindow: stateWindowOf(pc),
   });
+  const sources = toMoneySources(input.sourceRows, input.scheme, ctx.log);
   return {
     cycle,
     soFar: input.soFar,
@@ -648,13 +665,15 @@ async function coveredStatePeriod(
     registrantTotal: null,
     individualsTotal: null,
     platformTotals: [],
-    sources: toMoneySources(input.sourceRows, input.scheme, ctx.log),
+    sources,
+    sourceLines: sourceLinesOf(sources),
     groups: groupsOf(
       person.name,
       [...built.rows].sort((a, b) => compareRows(a.order, b.order)),
       STATE_GROUP_ORDER,
     ),
     ownSpending: ownSpendingOf(person, cycle, input.spending),
+    spending: spendingOf({ name: person.name, cycle }, input.spending, input.payees),
     totalsCheck: totalsCheckOf(person, input.scope, pc),
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
@@ -684,7 +703,7 @@ function stateSummaryOf(
   });
 }
 
-type ScopeShape = Pick<PersonMoney, 'scope' | 'scopes' | 'asFiled' | 'stateSiteUrl'>;
+type ScopeShape = Pick<PersonMoney, 'scope' | 'scopes' | 'scopeViews' | 'asFiled' | 'stateSiteUrl'>;
 
 function notCovered(
   person: PeriodPerson,
@@ -734,6 +753,10 @@ async function federalPeriods(
     spendingLinesOf(tx, FEDERAL, ownFilersOf(coveredLinks)),
   ]);
   const scheme = schemeOf(schemeRows);
+  const payees = await spendingPayeesOf(
+    tx,
+    spending.map((l) => l.key),
+  );
   const noneKeys = noneKeysOf(person.key, coveredCycles);
   const changes = await loadChangesFor(tx, links, receipts, [...noneKeys.values()]);
   const periods: MoneyPeriod[] = [];
@@ -754,6 +777,7 @@ async function federalPeriods(
             scheme,
             platformTotals: platformTotalsOf(ctx, person.key, pc, platforms),
             spending,
+            payees,
           })
         : emptyPeriod(pc, coverage, soFar, person.name),
     );
@@ -794,6 +818,10 @@ async function statePeriods(
     spendingLinesOf(tx, facts.scope, ownFilersOf(coveredLinks)),
   ]);
   const scheme = schemeOf(schemeRows);
+  const payees = await spendingPayeesOf(
+    tx,
+    spending.map((l) => l.key),
+  );
   const linksByCycle = byCycle(coveredLinks);
   const receiptsByCycle = byCycle(receipts);
   const sourcesByCycle = byCycle(breakdowns);
@@ -820,6 +848,7 @@ async function statePeriods(
             scope: facts,
             scheme,
             spending,
+            payees,
           })
         : emptyPeriod(pc, coverage, soFar, person.name),
     );
@@ -855,11 +884,12 @@ export async function buildPersonMoney(
   if (!fundingShown(ctx, scope)) {
     return 'not_found';
   }
-  const [facts, stored, lobbying] = await Promise.all([
+  const [facts, stored, lobbying, scopeViews] = await Promise.all([
     scopeFacts(tx, scope, opts.credits),
     personCycles(tx, person.id, scope),
     // The answered scope's lobbying lines: `[]` for `federal` (D-942).
-    personLobbyingLines(tx, ctx, person.id, scope),
+    personLobbyingLines(tx, ctx, person.id, scope, person.name),
+    scopeViewsOf(tx, scopes, opts.credits),
   ]);
   if (facts === null) {
     return 'not_found';
@@ -868,6 +898,7 @@ export async function buildPersonMoney(
   const shape: ScopeShape = {
     scope,
     scopes,
+    scopeViews,
     asFiled: facts.totalsAsFiled,
     stateSiteUrl: facts.stateSiteUrl,
   };

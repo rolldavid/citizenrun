@@ -6,8 +6,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { closingLineText } from '@/ui/components/deadline-line';
 import type { ClosingInput } from '@/ui/components/deadline-line';
 
-import { officeRowClosing, officeRowLine, officeRowPlace } from './office-row-parts';
-import { FIXTURE_NOW, OFFICE_FIXTURES } from './office-summary.fixtures';
+import {
+  officePayMaximum,
+  officeRowClosing,
+  officeRowLine,
+  officeRowPlace,
+} from './office-row-parts';
+import { FIXTURE_NOW, OFFICE_DEPTH_FIXTURES, OFFICE_FIXTURES } from './office-summary.fixtures';
 import { presentOfficeCard } from './present-office-card';
 
 // The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
@@ -189,6 +194,58 @@ describe('officeRowLine', () => {
     expect(line({ ...none, fieldMeta: { payAnnualCents: proof('low') } })).toBe(
       'Fixture Wren County, ZZ · pay not known yet',
     );
+  });
+});
+
+describe('a pay known only as its maximum', () => {
+  const none = { payAnnualCents: null, payAmountCents: null, payPeriod: null, payKind: null };
+
+  it('payUpTo and president states render the line', () => {
+    expect(officeRowLine(OFFICE_DEPTH_FIXTURES.payUpTo, t, ctx)).toBe(
+      'Fixture Wren County, ZZ · pays up to $12,000 a year',
+    );
+    expect(officePayMaximum(OFFICE_DEPTH_FIXTURES.payUpTo)).toEqual({
+      cents: 1_200_000,
+      period: 'year',
+    });
+    // The President's pay is known: the line is the pay's, and there is no maximum to say.
+    expect(officeRowLine(OFFICE_DEPTH_FIXTURES.president, t, ctx)).toBe(
+      'Fixture Nation, US · pays $400,000 a year',
+    );
+    expect(officePayMaximum(OFFICE_DEPTH_FIXTURES.president)).toBeNull();
+  });
+
+  it('the maximum keeps the period its source gives', () => {
+    const line = (payMaxPeriod: OfficeSummary['payMaxPeriod']): string =>
+      officeRowLine(office({ ...none, payMaxCents: 15_000, payMaxPeriod }), t, ctx);
+    expect(line('year')).toBe('Fixture Wren County, ZZ · pays up to $150 a year');
+    expect(line('month')).toBe('Fixture Wren County, ZZ · pays up to $150 a month');
+    expect(line('meeting')).toBe('Fixture Wren County, ZZ · pays up to $150 per meeting');
+    expect(line('day')).toBe('Fixture Wren County, ZZ · pays up to $150 per day of service');
+    // A maximum with no period is not said.
+    expect(line(null)).toBe('Fixture Wren County, ZZ · pay not known yet');
+  });
+
+  it('a pay that is known beats its maximum', () => {
+    const max = { payMaxCents: 6_000_000, payMaxPeriod: 'year' } as const;
+    expect(officeRowLine(office(max), t, ctx)).toBe(
+      'Fixture Wren County, ZZ · pays $52,900 a year',
+    );
+    expect(officePayMaximum(office(max))).toBeNull();
+    expect(
+      officeRowLine(
+        office({ ...none, ...max, payAmountCents: 10_000, payPeriod: 'meeting' }),
+        t,
+        ctx,
+      ),
+    ).toBe('Fixture Wren County, ZZ · pays $100 per meeting');
+    // An office that pays nothing is known to: it never reads "up to".
+    expect(officeRowLine(office({ ...none, ...max, payKind: 'none' }), t, ctx)).toBe(
+      'Fixture Wren County, ZZ · unpaid',
+    );
+    expect(officePayMaximum(office({ ...none, ...max, payKind: 'none' }))).toBeNull();
+    // With no maximum the pay is not known, as before.
+    expect(officeRowLine(office(none), t, ctx)).toBe('Fixture Wren County, ZZ · pay not known yet');
   });
 });
 

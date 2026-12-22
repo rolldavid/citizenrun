@@ -11,17 +11,21 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { miRules } from '@citizenrun/rules/states/mi';
 import { miHolidays } from '@citizenrun/rules/states/mi/holidays';
 import { miStatewidePart } from '@citizenrun/rules/states/mi/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { GROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -415,5 +419,219 @@ describe('MI statewide family', () => {
       ['tiger:sldu:26001', 1, 'mi_gubernatorial', senate, 'A', 4],
       ['tiger:sldu:26038', 1, 'mi_gubernatorial', senate, 'A', 4],
     ]);
+  });
+});
+
+describe('Michigan statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'mi');
+  const MCL = (name: string) => `https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-${name}`;
+  const EXECUTIVE_KEYS = [
+    'governor',
+    'lieutenant-governor',
+    'secretary-of-state',
+    'attorney-general',
+  ] as const;
+  const MERS_KEYS = [
+    'mers-retirement-board-officer-members',
+    'mers-retirement-board-employee-members',
+  ] as const;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder over the family's saved units, with the refs the family's own run uses.
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: miRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor signs or returns every bill (Const. 1963, art. IV, § 33) and appoints the bodies
+    // that decide: the board of state canvassers (MCL 168.22(3)), the commissioner of insurance
+    // (MCL 500.202(1)) and the public service commission (MCL 460.1).
+    expect(summary('governor')).toEqual([
+      ['election-administration', 1, MCL('168-22')],
+      ['insurance-rate-review', 1, MCL('500-202')],
+      ['state-legislation', 2, MCL('Article-IV-33')],
+      ['utility-rates', 1, MCL('460-1')],
+    ]);
+    // The Lieutenant Governor presides over the Senate and votes only on a tie (art. V, § 25).
+    expect(powerRows('lieutenant-governor')).toEqual([
+      [
+        'state-legislation',
+        1,
+        MCL('Article-V-25'),
+        'The lieutenant governor shall be president of the senate, but shall have no vote, unless they be equally divided.',
+      ],
+    ]);
+    // The Secretary of State is the chief election officer (MCL 168.21) and makes the election rules
+    // (MCL 168.31(1)(a)).
+    expect(summary('secretary-of-state')).toEqual([
+      ['election-administration', 3, MCL('168-21')],
+      ['election-rules-enforcement', 3, MCL('168-31')],
+    ]);
+    // The Attorney General may appear in any criminal cause (MCL 14.28) and alone enforces the
+    // campaign finance act's criminal penalties, on the Secretary of State's referral (MCL 169.215).
+    expect(summary('attorney-general')).toEqual([
+      ['charging-decisions', 2, MCL('14-28')],
+      ['election-rules-enforcement', 2, MCL('169-215')],
+    ]);
+    // The retirement board directs how the system's assets are invested (MCL 38.1536(10)(b)).
+    for (const key of MERS_KEYS) {
+      expect(summary(key), key).toEqual([['pension-investment', 3, MCL('38-1536')]]);
+    }
+    // Every row of every entry with powers carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    expect(withPowers.map((e) => e.key)).toEqual([...EXECUTIVE_KEYS, ...MERS_KEYS]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Attorney General's wage-law default is not carried: the department enforces the wage
+    // laws (MCL 408.481, 408.488; the commissioner, 408.419) and MCL 14.28 and 14.30 grant none.
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(summary('attorney-general').map((r) => r[0])).not.toContain('labor-law-enforcement');
+    // The Governor's and the Secretary of State's defaults are carried, now with their quotes.
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect([...(defaults.get('secretary-of-state') ?? [])]).toEqual([
+      ['election-administration', 3],
+      ['election-rules-enforcement', 3],
+    ]);
+    // The chambers keep their national defaults: the constitution grants them no power an id names
+    // beyond lawmaking, so their entries list none.
+    expect([...(defaults.get('state-senate') ?? [])]).toEqual([
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+    ]);
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. IV, § 7 (citizen, 21, elector of the district, the subversion and felony bar), MCL
+    // 168.161 (registered and qualified elector by the filing deadline, under § 7), art. IV, § 8 (no
+    // other public office or employment) and § 9 (no civil appointment during the term).
+    const expected = [
+      ['min_age', '21', MCL('Article-IV-7')],
+      [
+        'residency',
+        'a citizen of the United States and an elector of the district; moving out of the district vacates the seat',
+        MCL('Article-IV-7'),
+      ],
+      [
+        'registered_voter',
+        'a registered and qualified elector of the district by the filing deadline',
+        MCL('168-161'),
+      ],
+      [
+        'outside_employment_ban',
+        'may hold no office, employment or position under the United States, the state or a political subdivision, except notary public or armed forces reserve',
+        MCL('Article-IV-8'),
+      ],
+      [
+        'outside_employment_ban',
+        'may receive no civil appointment within the state from the governor (except notary public), the legislature or any other state authority during the term',
+        MCL('Article-IV-9'),
+      ],
+      [
+        'other',
+        'not convicted of subversion, nor within the preceding 20 years of a felony involving a breach of public trust',
+        MCL('Article-IV-7'),
+      ],
+      ['other', 'a citizen of the United States', MCL('Article-IV-7')],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        type,
+      ).toEqual(expected);
+    }
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        chamber.job_restrictions.map((e) => e.citation),
+        chamber.office_type,
+      ).toEqual(['Mich. Const. 1963, art. IV, § 8', 'Mich. Const. 1963, art. IV, § 9']);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Const. 1963, art. XI, § 2: the terms of elective state officers and members of the
+    // legislature begin at noon on the first day of January next succeeding their election.
+    const january1 = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const key of EXECUTIVE_KEYS) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.citation, rule?.source_url], key).toEqual([
+        january1,
+        'Mich. Const. 1963, art. XI, § 2',
+        MCL('Article-XI-2'),
+      ]);
+    }
+    for (const chamber of merged.template.template.legislature) {
+      const rule = chamber.term_start;
+      expect([rule?.value, rule?.citation], chamber.office_type).toEqual([
+        january1,
+        'Mich. Const. 1963, art. XI, § 2',
+      ]);
+    }
+    // A Governor elected on 3 November 2026 takes office on 1 January 2027; a Representative
+    // elected on 7 November 2028 on 1 January 2029.
+    const governor = mergedEntry('governor').term_start?.value;
+    expect(governor === undefined ? null : termStartDate(governor, 2026)).toBe('2027-01-01');
+    const house = merged.template.template.legislature.find((c) => c.office_type === 'state-house')
+      ?.term_start?.value;
+    expect(house === undefined ? null : termStartDate(house, 2028)).toBe('2029-01-01');
+    // A member elected to the retirement board at the delegates' referendum joins it on the
+    // January 1 that follows (MCL 38.1545(5)).
+    for (const key of MERS_KEYS) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.citation], key).toEqual([january1, 'MCL 38.1545(5)']);
+    }
   });
 });

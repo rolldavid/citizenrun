@@ -271,3 +271,90 @@ export const LAST_RESULT_FIXTURES: Readonly<Record<'wonBy' | 'unopposed', Office
     },
   },
 };
+
+/** The proof of a statutory pay maximum: a quoted code section, at high confidence. */
+const PAY_MAX_PROOF: FieldMeta = {
+  ...HIGH_PROOF,
+  sourceUrl: 'https://elections.wrencounty.example/code-council-pay',
+  quote: 'A council member may be paid up to $12,000 a year.',
+};
+
+/** The depth cases of a row and a card: a pay known only as its maximum, and the President. */
+export const OFFICE_DEPTH_FIXTURES: Readonly<Record<'payUpTo' | 'president', OfficeSummary>> = {
+  // The pay itself not known; the most the law allows is $12,000 a year (D-317: never the pay).
+  payUpTo: {
+    ...KNOWN,
+    id: 'fixture-office-7',
+    slug: 'fixture-county-council-district-2',
+    title: 'County Council, District 2',
+    officeTypeId: 'county-council',
+    payAnnualCents: null,
+    payKind: null,
+    payAmountCents: null,
+    payPeriod: null,
+    payMaxCents: 1200000,
+    payMaxPeriod: 'year',
+    payMaxAnnualCents: 1200000,
+    paySort: { cents: 1200000, basis: 'up_to' },
+    fieldMeta: { payMaxCents: PAY_MAX_PROOF },
+  },
+  // Won by 270 of 538 electoral votes; paid $400,000 a year.
+  president: {
+    ...KNOWN,
+    id: 'fixture-office-8',
+    slug: 'fixture-president',
+    title: 'President',
+    officeTypeId: 'us-president',
+    level: 'federal',
+    state: 'US',
+    jurisdiction: {
+      id: 'fixture-jurisdiction-8',
+      name: 'Fixture Nation',
+      kind: 'nation',
+      state: 'US',
+      website: null,
+      timezone: null,
+    },
+    district: {
+      id: 'fixture-district-8',
+      tileId: 8,
+      name: 'Fixture Nation',
+      level: 'federal',
+      geometryQuality: 'exact',
+    },
+    partisan: true,
+    payAnnualCents: 40000000,
+    payAmountCents: 40000000,
+    hoursPerWeek: null,
+    fitsDayJob: 'no',
+    fullTime: true,
+    filingFeeCents: null,
+    votesToWin: null,
+    votesLow: null,
+    votesHigh: null,
+    votesEstimated: null,
+    nextElection: {
+      id: 'fixture-election-8',
+      electionDate: '2028-11-07',
+      kind: 'general',
+      party: null,
+    },
+    filingDeadline: null,
+    filingStatus: 'dates_not_known',
+    headlineIssueId: null,
+    issues: [],
+    electoral: {
+      electionDate: '2028-11-07',
+      totalElectors: 538,
+      electoralVotesToWin: 270,
+      last: null,
+    },
+    fieldMeta: {
+      payAnnualCents: {
+        ...HIGH_PROOF,
+        sourceUrl: 'https://example.test/fixture-federal/pay',
+        quote: 'The President is paid $400,000 a year.',
+      },
+    },
+  },
+};

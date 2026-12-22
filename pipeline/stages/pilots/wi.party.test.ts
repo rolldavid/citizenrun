@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wiRules } from '@citizenrun/rules/states/wi';
 import { wiPartyPart } from '@citizenrun/rules/states/wi/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -22,7 +24,14 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-14';
 const NOW = new Date('2026-12-14T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'wi', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'wi');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'wi', 'party');
+const STATUTE = 'https://docs.legis.wisconsin.gov/statutes/statutes/8/17';
+/** Wis. Stat. 8.17(1)(b): the committeeman's or committeewoman's two qualifications. */
+const MEMBER_QUOTE =
+  'To be eligible to serve as its committeeman or committeewoman, an individual shall be, at the time of filing nomination papers or at the time of appointment under this section, a resident of the election district which he or she is chosen to represent and shall be at least 18 years of age.';
+/** Wis. Stat. 8.17(5)(b): the county committee officers' qualification. */
+const OFFICER_QUOTE = 'They are required to be party members in good standing.';
 
 /** The five parties with a separate ballot at the 2026 partisan primary, in the notice's order. */
 const PARTIES = [
@@ -221,5 +230,112 @@ describe('Wisconsin party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+describe('Wisconsin statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, Dane and Milwaukee.
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'WI',
+      officeTypeIds,
+      powerIds,
+      rules: wiRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: wiRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    // Written explicitly on both offices: the term begins at the combined meeting (8.17(5)(b)),
+    // whose day each county committee sets, so the code fixes no calendar day.
+    for (const written of committee.offices) {
+      expect('term_start' in written, written.key).toBe(true);
+      expect(written.term_start, written.key).toBeNull();
+    }
+    const [member, officer] = merged.party_committee.offices;
+    expect(member?.term_start).toBeNull();
+    expect(officer?.term_start).toBeNull();
+    expect(
+      mergedRun.template.template.party_committee.offices.map((o) => [o.key, o.term_start]),
+    ).toEqual([
+      ['committeeman-committeewoman', null],
+      ['county-committee-officer', null],
+    ]);
+    // The election code's qualifications, as the fragment writes them.
+    expect(member?.eligibility.map((e) => [e.kind, e.value, e.source_url, e.quote])).toEqual([
+      ['min_age', '18', STATUTE, MEMBER_QUOTE],
+      [
+        'residency',
+        'resident of the election district he or she is chosen to represent',
+        STATUTE,
+        MEMBER_QUOTE,
+      ],
+    ]);
+    expect(officer?.eligibility.map((e) => [e.kind, e.value, e.source_url, e.quote])).toEqual([
+      ['party_member', 'a member in good standing of the party', STATUTE, OFFICER_QUOTE],
+    ]);
+    expect(member?.job_restrictions).toEqual([]);
+    expect(officer?.job_restrictions).toEqual([]);
+    // The state has no common row that a party office would take for a kind it does not set.
+    expect(merged.eligibility_common).toEqual([]);
+
+    // A saved county's party offices: the rows reach each office, and no election is made.
+    for (const [key] of PARTIES) {
+      const offices = [...officesOf(mergedRun, `party:WI:55025:${key}`)].sort((a, b) =>
+        a.office_type_id.localeCompare(b.office_type_id),
+      );
+      expect(
+        offices.map((o) => ({
+          type: o.office_type_id,
+          termYears: o.term_years,
+          selection: o.party_selection,
+          eligibility: o.eligibility?.map((e) => [e.kind, e.value, e.source_url, e.quote]) ?? null,
+        })),
+      ).toEqual([
+        {
+          type: 'party-committee',
+          termYears: null,
+          selection: 'party_meeting',
+          eligibility: [
+            ['party_member', 'a member in good standing of the party', STATUTE, OFFICER_QUOTE],
+          ],
+        },
+        {
+          type: 'party-precinct-committee',
+          termYears: null,
+          selection: 'party_meeting',
+          eligibility: [
+            ['min_age', '18', STATUTE, MEMBER_QUOTE],
+            [
+              'residency',
+              'resident of the election district he or she is chosen to represent',
+              STATUTE,
+              MEMBER_QUOTE,
+            ],
+          ],
+        },
+      ]);
+      for (const office of offices) {
+        expect(electionsOf(mergedRun, office.slug)).toEqual([]);
+      }
+    }
   });
 });

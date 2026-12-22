@@ -11,19 +11,22 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ctRules } from '@citizenrun/rules/states/ct';
 import { ctHolidays } from '@citizenrun/rules/states/ct/holidays';
 import { ctStatewidePart } from '@citizenrun/rules/states/ct/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -438,5 +441,256 @@ describe('CT statewide family', () => {
       expect(text, name).not.toContain('2028-01-03');
       expect(text, name).not.toMatch(/2028-\d\d-\d\d/);
     }
+  });
+});
+
+describe('Connecticut statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ct');
+  const CONST = 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf';
+  const CHAP = (chapter: string) => `https://www.cga.ct.gov/current/pub/chap_${chapter}.htm`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder with the registered module, over this family's saved units.
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ctRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function chamber(type: 'state-senate' | 'state-house') {
+    const found = merged.template.template.legislature.find((c) => c.office_type === type);
+    if (found === undefined) {
+      throw new Error(`no chamber ${type}`);
+    }
+    return found;
+  }
+
+  /** The expansion's rows of the one office the entry gives, sorted by power id. */
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor returns bills with objections (Conn. Const. art. IV, § 15) and nominates the
+    // judges (art. V, § 2); appoints the Public Utilities Regulatory Authority (Conn. Gen. Stat.
+    // § 16-2(a)), the Insurance Commissioner (§ 38a-7), the Labor Commissioner (§ 31-1) and the
+    // State Board of Education (§ 10-1(b)).
+    expect(summary('governor')).toEqual([
+      ['bail-and-sentencing', 1, CONST],
+      ['insurance-rate-review', 1, CHAP('697')],
+      ['labor-law-enforcement', 1, CHAP('556')],
+      ['state-education-policy', 1, CHAP('163')],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, CHAP('277')],
+    ]);
+    expect(powerRows('governor').find((r) => r[0] === 'state-legislation')?.[3]).toBe(
+      "If the governor shall approve a bill, he shall sign and transmit it to the secretary of the state, but if he shall disapprove, he shall transmit it to the secretary with his objections, and the secretary shall thereupon return the bill with the governor's objections to the house in which it originated.",
+    );
+    // The Lieutenant Governor gives the Senate's casting vote (art. IV, § 17).
+    expect(summary('lieutenant-governor')).toEqual([['state-legislation', 2, CONST]]);
+    // The Secretary is the Commissioner of Elections, whose rulings bind except under the campaign
+    // finance chapters 155 to 158 (§ 9-3(a)).
+    expect(summary('secretary-of-the-state')).toEqual([
+      ['election-administration', 2, CHAP('141')],
+      ['election-rules-enforcement', 2, CHAP('141')],
+    ]);
+    // The Treasurer canvasses the state officers' votes with the Secretary and the Comptroller
+    // (art. IV, § 4), invests the trust funds under the policy the Investment Advisory Council
+    // approves (§§ 3-13d(a), 3-13b(c)) and the funds in the Treasurer's control (§ 3-31a).
+    expect(summary('treasurer')).toEqual([
+      ['election-administration', 2, CONST],
+      ['pension-investment', 2, CHAP('032')],
+      ['public-fund-investment', 3, CHAP('032')],
+    ]);
+    // The Comptroller canvasses the legislators' votes with the Treasurer and the Secretary
+    // (art. III, § 7).
+    expect(summary('comptroller')).toEqual([['election-administration', 2, CONST]]);
+    // The Attorney General sues for compliance with the labor laws at the Labor Commissioner's
+    // request (§ 31-2(c)).
+    expect(summary('attorney-general')).toEqual([['labor-law-enforcement', 2, CHAP('556')]]);
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+      for (const power of entry.powers) {
+        expect(power.quote.length, `${entry.key} ${power.power}`).toBeGreaterThan(0);
+      }
+    }
+    expect(withPowers.map((e) => e.key)).toEqual([
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-the-state',
+      'treasurer',
+      'comptroller',
+      'attorney-general',
+    ]);
+    // One body's quote is never another body's.
+    const quoteOwners = new Map<string, Set<string>>();
+    for (const entry of fragment.template.statewide) {
+      for (const power of entry.powers) {
+        quoteOwners.set(power.quote, (quoteOwners.get(power.quote) ?? new Set()).add(entry.key));
+      }
+    }
+    for (const [quote, owners] of quoteOwners) {
+      expect([...owners], quote).toHaveLength(1);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Comptroller's type has the Treasurer's defaults; the Comptroller invests neither the
+    // state's funds nor its trust funds (§§ 3-31a and 3-13d(a) give both to the Treasurer), so
+    // they are not carried.
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    expect(summary('comptroller').map((r) => r[0])).toEqual(['election-administration']);
+    // The Teachers' Retirement Board's member-elected seats write no powers, so they keep their
+    // type's default with no quote.
+    expect([...(defaults.get('pension-board') ?? [])]).toEqual([['pension-investment', 3]]);
+    for (const key of [
+      'teachers-retirement-board-active-teachers',
+      'teachers-retirement-board-retired-and-active-teachers',
+      'teachers-retirement-board-bargaining-unit-teacher',
+      'teachers-retirement-board-retired-members',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+      expect(powerRows(key), key).toEqual([['pension-investment', 3, null, null]]);
+    }
+    // The chambers carry both national defaults, quoted from the vesting clause, and the
+    // appointment of the judges the Governor nominates (art. V, § 2).
+    for (const type of ['state-senate', 'state-house'] as const) {
+      expect([...(defaults.get(type) ?? [])], type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+      expect(
+        chamber(type).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        type,
+      ).toEqual([
+        ['state-legislation', 2, CONST, 'Conn. Const. art. III, § 1'],
+        ['state-health-law', 2, CONST, 'Conn. Const. art. III, § 1'],
+        ['bail-and-sentencing', 1, CONST, 'Conn. Const. art. V, § 2'],
+      ]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, §§ 3 and 4: eighteen years of age and an elector residing in the district; art.
+    // VI, § 10 (the common row): an elector; art. III, § 11: the incompatible offices.
+    for (const [type, district, section] of [
+      ['state-senate', 'senatorial district', 'Conn. Const. art. III, § 3'],
+      ['state-house', 'assembly district', 'Conn. Const. art. III, § 4'],
+    ] as const) {
+      const shape = chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+      expect(shape, type).toEqual([
+        ['min_age', '18', CONST],
+        ['residency', `an elector residing in the ${district}`, CONST],
+        ['registered_voter', 'an elector of Connecticut', CONST],
+        [
+          'outside_employment_ban',
+          'may not, during the term, hold or accept an appointive position or office in the judicial or executive department of the state, in the courts of its political subdivisions or in a county government',
+          CONST,
+        ],
+        [
+          'outside_employment_ban',
+          'may not be a member of Congress or hold a federal office, or an office in the judicial or executive department of the state or in a county government, while a member',
+          CONST,
+        ],
+      ]);
+      expect(
+        chamber(type).eligibility.map((e) => e.citation),
+        type,
+      ).toEqual([section, section]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. III, § 10 and § 9-181: the terms run from "the Wednesday following the first Monday of
+    // the January next succeeding their election": 8 January 2025 (the first Monday is the 6th)
+    // and 6 January 2027 (the first Monday is the 4th). That is the second Wednesday of January in
+    // one year and the first in the other, so no rule of the template's form states it, and the
+    // chambers and the six officers carry none.
+    const nth = (n: number) => ({
+      month: 1,
+      day: null,
+      nth_weekday: { n, weekday: 'wed' as const },
+      year_offset: 1,
+    });
+    expect([termStartDate(nth(1), 2024), termStartDate(nth(1), 2026)]).toEqual([
+      '2025-01-01',
+      '2027-01-06',
+    ]);
+    expect([termStartDate(nth(2), 2024), termStartDate(nth(2), 2026)]).toEqual([
+      '2025-01-08',
+      '2027-01-13',
+    ]);
+    expect([chamber('state-senate').term_start, chamber('state-house').term_start]).toEqual([
+      null,
+      null,
+    ]);
+    // § 10-183l(a)(2): the two active teachers elected on or before 15 June serve "for terms of
+    // four years beginning July first following such election", 1 July of the election year. The
+    // other three elections may be held on 1 July or 1 October itself, the day their terms begin,
+    // so their start is not written.
+    const trb = mergedEntry('teachers-retirement-board-active-teachers').term_start;
+    expect(trb?.value).toEqual({ month: 7, day: 1, nth_weekday: null, year_offset: 0 });
+    expect(trb?.source_url).toBe(CHAP('167a'));
+    expect(trb?.citation).toBe('Conn. Gen. Stat. § 10-183l(a)(2)');
+    expect(trb ? termStartDate(trb.value, 2025) : null).toBe('2025-07-01');
+    expect(fragment.template.statewide.map((e) => [e.key, e.term_start === null])).toEqual([
+      ['governor', true],
+      ['lieutenant-governor', true],
+      ['secretary-of-the-state', true],
+      ['treasurer', true],
+      ['comptroller', true],
+      ['attorney-general', true],
+      ['teachers-retirement-board-active-teachers', false],
+      ['teachers-retirement-board-retired-and-active-teachers', true],
+      ['teachers-retirement-board-bargaining-unit-teacher', true],
+      ['teachers-retirement-board-retired-members', true],
+    ]);
   });
 });

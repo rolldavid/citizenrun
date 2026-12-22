@@ -76,6 +76,7 @@ const ISSUE_TEST_IDS = {
   replyEdit: 'record.issue-reply-edit',
   moneyLine: 'record.issue-money-line',
   vote: 'record.vote',
+  voteSource: 'record.vote-source',
   voteDetail: 'record.vote-detail',
   footers: 'record.footers',
   notFound: 'record.not-found',
@@ -381,6 +382,7 @@ function RecordIssuePage({
       },
       focused: index === linkedVoteIndex,
       testID: `${ISSUE_TEST_IDS.vote}-${String(index)}`,
+      sourceTestID: `${ISSUE_TEST_IDS.voteSource}-${String(index)}`,
     }),
   );
   const presentedRows = presentedRowEntries.map((entry) => entry.props);

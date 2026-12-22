@@ -171,6 +171,7 @@ export function voteRow(o: VoteRowInput = {}): RecordVoteRow {
     ],
     readFrom: 'structured',
     sourceQuote: null,
+    sourceLine: null,
     itemUrl: `/c/${person.slug}/record/${t.issueId}?vote=${encodeURIComponent(rollCallKey)}`,
     ...rest,
     label,

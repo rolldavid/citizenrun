@@ -7,11 +7,17 @@ export type {
 } from './view-models/shared.types';
 export type { PublicPageChrome, QrPopoverState } from './view-models/public-page.types';
 export type {
+  RecordLens,
+  RecordLensValue,
   RecordSectionData,
   RecordSectionModel,
   RecordSectionPerson,
   ReplyEditorState,
 } from './view-models/record-section.types';
+export type {
+  RecordActionsReadyData,
+  RecordActionsViewModel,
+} from './view-models/record-actions.types';
 export type {
   PersonRecordPerson,
   PersonRecordReadyData,
@@ -30,6 +36,8 @@ export {
 export { PersonRecordScreen, PersonRecordScreenView } from './screens/person-record-screen';
 export { RecordIssueScreen, RecordIssueScreenView } from './screens/record-issue-screen';
 export { MeasureScreen, MeasureScreenView } from './screens/measure-screen';
+export { RecordActionsScreen, RecordActionsScreenView } from './screens/record-actions-screen';
+export { recordActionsParams } from './view-models/record-actions.build';
 export type {
   RecordIssueBody,
   RecordIssueReadyData,

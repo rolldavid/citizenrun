@@ -4,6 +4,7 @@ import type {
   OfficeLastResult,
   OfficeSummary,
   OfficeWinLine,
+  PersonSummary,
   WinPath,
 } from '@citizenrun/shared';
 
@@ -291,3 +292,172 @@ export function fixtureDeclarationDetail(
     },
   };
 }
+
+// The party cases of a person row (D-944): invented people of the state ZZ, each read from an
+// example.test roster.
+
+const ROSTER_SOURCE = 'https://example.test/fixture-county/roster';
+
+type PartyLabelFixture = PersonSummary['partyLabel'];
+
+/** A party label as a roster gives it, with its source and date. */
+function partyLabelFixture(overrides: Partial<PartyLabelFixture>): PartyLabelFixture {
+  return {
+    kind: 'party',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: ROSTER_SOURCE,
+    asOf: CHECKED_AT.slice(0, 10),
+    stale: false,
+    conflict: false,
+    ...overrides,
+  };
+}
+
+function personSummaryFixture(
+  n: number,
+  name: string,
+  party: string | null,
+  partyLabel: PartyLabelFixture,
+): PersonSummary {
+  return {
+    id: `01890000-0000-7000-8000-${String(360 + n).padStart(12, '0')}`,
+    slug: name.toLowerCase().replaceAll(' ', '-'),
+    name,
+    party,
+    partyLabel,
+    photo: null,
+    photoCredit: null,
+    claimed: false,
+    rosterOnly: false,
+    retiredAt: null,
+    viewer: { following: false },
+  };
+}
+
+/** A holder whose party a roster gives. */
+export const personSummaryParty: PersonSummary = personSummaryFixture(
+  1,
+  'Carol Wynn',
+  'democratic',
+  partyLabelFixture({ key: 'democratic', name: 'Democratic' }),
+);
+
+/** A holder of a seat on a nonpartisan ballot: the label says so whatever the person's party. */
+export const personSummaryNonpartisan: PersonSummary = personSummaryFixture(
+  2,
+  'Ada Ferreira',
+  'republican',
+  partyLabelFixture({ kind: 'nonpartisan' }),
+);
+
+/** A holder of a partisan seat whose party no source gives. */
+export const personSummaryPartyUnknown: PersonSummary = personSummaryFixture(
+  3,
+  'Dana Okafor',
+  null,
+  partyLabelFixture({ kind: 'unknown', sourceUrl: null, asOf: null }),
+);
+
+/** A holder whose party two sources give differently. */
+export const personSummaryPartyConflict: PersonSummary = personSummaryFixture(
+  4,
+  'Ben Holloway',
+  'democratic',
+  partyLabelFixture({ key: 'democratic', name: 'Democratic', conflict: true }),
+);
+
+/** A candidate on two party lines, main line first. */
+export const personSummaryFusion: PersonSummary = personSummaryFixture(
+  5,
+  'Luis Marrero',
+  'democratic',
+  partyLabelFixture({
+    key: 'democratic',
+    name: 'Democratic',
+    lines: [
+      { key: 'democratic', name: 'Democratic' },
+      { key: 'working_families', name: 'Working Families' },
+    ],
+  }),
+);
+
+/** A council seat whose pay is known only as the most the law allows: up to $12,000 a year. */
+export const officeSummaryPayUpTo: OfficeSummary = fixtureOfficeSummary({
+  id: '01890000-0000-7000-8000-000000000331',
+  slug: 'zz-fixture-county-county-council-district-2',
+  title: 'County Council, District 2',
+  officeTypeId: 'county-council',
+  partisan: false,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  payMaxCents: 1_200_000,
+  payMaxPeriod: 'year',
+  payMaxAnnualCents: 1_200_000,
+  paySort: { cents: 1_200_000, basis: 'up_to' },
+  fieldMeta: {
+    payMaxCents: fixtureProof(
+      'https://example.test/fixture-county/code-council-pay',
+      'A council member may be paid up to $12,000 a year.',
+    ),
+  },
+});
+
+/** The President: won by 270 of 538 electoral votes, paid $400,000 a year. */
+export const officeSummaryPresident: OfficeSummary = fixtureOfficeSummary({
+  id: '01890000-0000-7000-8000-000000000341',
+  slug: 'fixture-president',
+  title: 'President',
+  officeTypeId: 'us-president',
+  level: 'federal',
+  state: 'US',
+  jurisdiction: {
+    id: '01890000-0000-7000-8000-000000000343',
+    name: 'Fixture Nation',
+    kind: 'nation',
+    state: 'US',
+    website: null,
+    timezone: null,
+  },
+  district: {
+    id: '01890000-0000-7000-8000-000000000344',
+    tileId: 2,
+    name: 'Fixture Nation',
+    level: 'federal',
+    geometryQuality: 'exact',
+  },
+  partisan: true,
+  payAnnualCents: 40_000_000,
+  payKind: 'salary',
+  payAmountCents: 40_000_000,
+  payPeriod: 'year',
+  hoursPerWeek: null,
+  fullTime: true,
+  filingFeeCents: null,
+  votesToWin: null,
+  nextElection: {
+    id: '01890000-0000-7000-8000-000000000342',
+    electionDate: '2028-11-07',
+    kind: 'general',
+    party: null,
+  },
+  filingDeadline: null,
+  filingStatus: 'dates_not_known',
+  headlineIssueId: null,
+  issues: [],
+  electoral: {
+    electionDate: '2028-11-07',
+    totalElectors: 538,
+    electoralVotesToWin: 270,
+    last: null,
+  },
+  fieldMeta: {
+    payAnnualCents: fixtureProof(
+      'https://example.test/fixture-federal/pay',
+      'The President is paid $400,000 a year.',
+    ),
+  },
+});
