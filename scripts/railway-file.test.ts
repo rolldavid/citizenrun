@@ -302,7 +302,7 @@ describe('.railway/railway.ts', () => {
     }
   });
 
-  it('the worker holds the media bucket, the revoke keys and the email quotas', async () => {
+  it('the worker holds the media bucket, the revoke keys and the email quota names', async () => {
     for (const env of ENVIRONMENTS) {
       const worker = await envOf('worker', env);
       for (const key of MEDIA) {
@@ -320,8 +320,6 @@ describe('.railway/railway.ts', () => {
       ]) {
         expect(worker[key], `${env} ${key}`).toEqual(PRESERVE);
       }
-      expect(worker.EMAIL_MONTHLY_QUOTA, env).toEqual(literal('3000'));
-      expect(worker.EMAIL_DAILY_QUOTA, env).toEqual(literal('100'));
       for (const key of ['APPLE_BUNDLE_ID', 'APPLE_SERVICES_ID', 'GOOGLE_CLIENT_IDS']) {
         expect(worker, `${env} ${key}`).not.toHaveProperty(key);
       }
@@ -594,13 +592,30 @@ describe('.railway/railway.ts', () => {
     }
   });
 
-  it('production runs one api replica and one worker', async () => {
+  // D-140, INV-17.
+  it('production runs two api replicas and one worker', async () => {
     const list = await nodes('production');
-    for (const name of ['api', 'worker']) {
+    for (const [name, count] of [
+      ['api', 2],
+      ['worker', 1],
+    ] as const) {
       expect(serviceNode(list, name).deploy?.multiRegionConfig, name).toEqual({
-        'us-east4-eqdc4a': { numReplicas: 1 },
+        'us-east4-eqdc4a': { numReplicas: count },
       });
     }
+  });
+
+  // The free plan's quotas until the paid plan is bought (D-246).
+  it('production email quotas follow the email plan', async () => {
+    const worker = await envOf('worker', 'production');
+    expect(worker.EMAIL_MONTHLY_QUOTA).toEqual(literal('3000'));
+    expect(worker.EMAIL_DAILY_QUOTA).toEqual(literal('100'));
+  });
+
+  it('staging keeps the free email quotas', async () => {
+    const worker = await envOf('worker', 'staging');
+    expect(worker.EMAIL_MONTHLY_QUOTA).toEqual(literal('3000'));
+    expect(worker.EMAIL_DAILY_QUOTA).toEqual(literal('100'));
   });
 
   it('dev routes exist on staging only', async () => {
@@ -839,5 +854,87 @@ describe('.railway/railway.ts', () => {
       );
       expect(keys, node.name).toEqual([]);
     }
+  });
+
+  // The replica count is not a variable: raising it adds no name to either service, and no CDN.
+  it('the cutover changes nothing else on production', async () => {
+    const list = await nodes('production');
+    const api = serviceNode(list, 'api');
+    expect(Object.keys(api.variables ?? {})).toEqual([
+      'APP_ENV',
+      'PORT',
+      'LOG_LEVEL',
+      'DATABASE_URL',
+      'PUBLIC_URL',
+      'MEDIA_BUCKET',
+      'MEDIA_ENDPOINT',
+      'MEDIA_REGION',
+      'MEDIA_ACCESS_KEY_ID',
+      'MEDIA_SECRET_ACCESS_KEY',
+      'APP_SECRET',
+      'RESEND_API_KEY',
+      'EMAIL_FROM',
+      'ADMIN_EMAILS',
+      'CLAIMS_EMAIL',
+      'CLIENT_IP_HEADER',
+      'APPLE_TEAM_ID',
+      'APPLE_KEY_ID',
+      'APPLE_PRIVATE_KEY',
+      'APPLE_BUNDLE_ID',
+      'GOOGLE_CLIENT_IDS',
+      'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID',
+      'APP_SECRET_PREVIOUS',
+      'REVIEW_SIGNIN_EMAILS',
+      'REVIEW_SIGNIN_CODE',
+      'GEO_API_KEY',
+      'RESEND_WEBHOOK_SECRET',
+      'ANDROID_CERT_FINGERPRINTS',
+      'APP_STORE_URL',
+      'PLAY_STORE_URL',
+      'EXPO_PUBLIC_APP_STORE_URL',
+      'EXPO_PUBLIC_PLAY_STORE_URL',
+    ]);
+    expect(Object.keys(serviceNode(list, 'worker').variables ?? {})).toEqual([
+      'APP_ENV',
+      'LOG_LEVEL',
+      'DATABASE_URL',
+      'PUBLIC_URL',
+      'ADMIN_URL',
+      'RESEND_API_KEY',
+      'EMAIL_FROM',
+      'ADMIN_EMAILS',
+      'BACKUPS_BUCKET',
+      'BACKUPS_ENDPOINT',
+      'BACKUPS_REGION',
+      'BACKUPS_ACCESS_KEY_ID',
+      'BACKUPS_SECRET_ACCESS_KEY',
+      'APP_SECRET',
+      'MEDIA_BUCKET',
+      'MEDIA_ENDPOINT',
+      'MEDIA_REGION',
+      'MEDIA_ACCESS_KEY_ID',
+      'MEDIA_SECRET_ACCESS_KEY',
+      'APPLE_TEAM_ID',
+      'APPLE_KEY_ID',
+      'APPLE_PRIVATE_KEY',
+      'APP_SECRET_PREVIOUS',
+      'EMAIL_MONTHLY_QUOTA',
+      'EMAIL_DAILY_QUOTA',
+      'DATA_BUCKET',
+      'DATA_ENDPOINT',
+      'DATA_REGION',
+      'DATA_ACCESS_KEY_ID',
+      'DATA_SECRET_ACCESS_KEY',
+      'EXPO_ACCESS_TOKEN',
+      'ANTHROPIC_API_KEY',
+      'AI_BUDGET_USD',
+      'LEGAL_BUCKET',
+      'LEGAL_ENDPOINT',
+      'LEGAL_REGION',
+      'LEGAL_ACCESS_KEY_ID',
+      'LEGAL_SECRET_ACCESS_KEY',
+    ]);
+    expect(api).not.toHaveProperty('cdn');
+    expect(api.deploy ?? {}).not.toHaveProperty('cdn');
   });
 });
