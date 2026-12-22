@@ -275,11 +275,6 @@ export function kindFromSource(
     if (labelled !== null || tally.electionLabel !== null) return labelled;
     return hiElectionOf(electionDate);
   }
-  if (state === 'HI') {
-    const labelled = kindFromLabel(tally.electionLabel);
-    if (labelled !== null || tally.electionLabel !== null) return labelled;
-    return hiElectionOf(electionDate);
-  }
   // Virginia and every other source name the election, or the kind is not known.
   return kindFromLabel(tally.electionLabel);
 }

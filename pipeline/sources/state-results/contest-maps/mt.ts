@@ -227,7 +227,7 @@ export const MT_RESULTS_CONTEST_RULES: readonly MtResultsContestRule[] = [
   },
   {
     id: 'governor',
-    test: rx('(?:montana )?governor(?: (?:and|&) (?:lt\.?|lieutenant) governor)?(?: of montana)?'),
+    test: rx('(?:montana )?governor(?: (?:and|&) (?:lt\\.?|lieutenant) governor)?(?: of montana)?'),
     resolve: statewideByTitle('governor', 'governor of montana'),
   },
   {
