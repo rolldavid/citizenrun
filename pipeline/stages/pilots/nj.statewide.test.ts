@@ -277,7 +277,7 @@ describe('NJ statewide family', () => {
       ['other', 'a citizen of the United States for at least twenty years'],
     ]);
     expect(office(GOVERNOR).pay_annual_cents).toBe(21_000_000);
-    expect(office(LIEUTENANT_GOVERNOR).pay_annual_cents).toBeNull();
+    expect(office(LIEUTENANT_GOVERNOR).pay_annual_cents).toBe(21_000_000);
     // Stage 2's offices: one per SLDU and SLDL district, and the congressional seats; each
     // Assembly district's office has two seats (art. IV, § II, ¶ 4).
     const count = (type: string) =>

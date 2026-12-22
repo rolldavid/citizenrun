@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
-import { civeraDownloadUrl, civeraEvents } from './ct.ts';
+import { CIVERA_COLUMNS, civeraDownloadUrl, civeraEvents, parseCiveraText } from './ct.ts';
 import { decodeText } from './read.ts';
 import { SOURCE, SOURCE_IDS, VT_CONFIG, vtResults } from './vt.ts';
 import type { ContestTally } from './types.ts';
@@ -76,6 +76,53 @@ describe('vt-sos-results general', () => {
       ['William "Will" Greer', 'Democratic', 1858],
     ]);
   });
+
+  it('keeps multi-town Probate District contests summed as one countywide tally', () => {
+    const row = (town: string, votes: string) =>
+      [
+        '999',
+        '320',
+        '2022-11-08',
+        'General Election',
+        '',
+        '',
+        '',
+        '10',
+        'Probate Judge',
+        '',
+        '20',
+        'Probate District',
+        'Addison',
+        '100',
+        'Fixture Judge',
+        '',
+        '',
+        town,
+        'City/Town',
+        town,
+        'Total',
+        'true',
+        '1',
+        '1',
+        'Democratic',
+        votes,
+        '',
+        '',
+        '',
+        '',
+      ].join(',');
+    const csv = [CIVERA_COLUMNS.join(','), row('Middlebury', '1200'), row('Vergennes', '800')].join(
+      '\n',
+    );
+    const list = parseCiveraText(VT_CONFIG, csv, '2022-11-08');
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      contestName: 'Probate Judge',
+      districtText: 'Addison',
+      jurisdictionText: null,
+      candidates: [{ name: 'Fixture Judge', partyText: 'Democratic', votes: 2000, writeIn: false }],
+    });
+  });
 });
 
 describe('vt-sos-results search page and downloads', () => {
@@ -88,7 +135,7 @@ describe('vt-sos-results search page and downloads', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
-      parserVersion: 1,
+      parserVersion: 2,
     });
   });
 

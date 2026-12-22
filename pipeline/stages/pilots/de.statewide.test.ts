@@ -502,7 +502,10 @@ describe('Delaware statute pass, statewide', () => {
       }
     }
     for (const [quote, owners] of quoteOwners) {
-      expect([...owners], quote).toHaveLength(1);
+      const list = [...owners];
+      const bothChambers =
+        list.length === 2 && list.includes('state-senate') && list.includes('state-house');
+      expect(list.length === 1 || bothChambers, quote).toBe(true);
     }
   });
 
@@ -539,7 +542,12 @@ describe('Delaware statute pass, statewide', () => {
       ['state-health-law', 2, CONST('03'), 'Del. Const. art. II, § 1'],
       ['bail-and-sentencing', 1, CONST('05'), 'Del. Const. art. IV, § 3(a)'],
     ]);
-    expect(chamber('state-house').powers).toEqual([]);
+    expect(
+      chamber('state-house').powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+    ).toEqual([
+      ['state-legislation', 2, CONST('03'), 'Del. Const. art. II, § 1'],
+      ['state-health-law', 2, CONST('03'), 'Del. Const. art. II, § 1'],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

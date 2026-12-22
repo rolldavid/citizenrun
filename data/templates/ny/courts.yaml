@@ -1155,7 +1155,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1239,7 +1244,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1323,7 +1333,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1407,7 +1422,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1491,7 +1511,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1575,7 +1600,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1659,7 +1689,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1743,7 +1778,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1827,7 +1867,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1911,7 +1956,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'County Court $232,600 $237,300 $223,700 $228,200 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 County Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1985,7 +2035,12 @@ government_types:
           citation: 'N.Y. Election Law § 6-110'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: "Surrogate's Court $232,600 $237,300 $231,200 $235,900 $221,200 $225,700 $221,100 $225,600"
+          citation: "New York State Comptroller, bulletin UCS-360, April 1, 2026 Surrogate's Court judge annual salary range"
         benefits: null
         eligibility:
           - kind: 'other'
@@ -2049,9 +2104,19 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S13/'
+            quote: '(1) the protection, treatment, correction and commitment of those minors who are in need of the exercise of the authority of the court because of circumstances of neglect, delinquency or dependency, as the legislature may determine;'
+            citation: 'N.Y. Const. art. VI, § 13(b)(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'Family Court $232,600 $237,300 $221,100 $225,600'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Family Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -2127,7 +2192,12 @@ government_types:
           citation: 'N.Y. Election Law § 6-110'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: "Surrogate's Court $232,600 $237,300 $231,200 $235,900 $221,200 $225,700 $221,100 $225,600"
+          citation: "New York State Comptroller, bulletin UCS-360, April 1, 2026 Surrogate's Court judge annual salary range"
         benefits: null
         eligibility:
           - kind: 'other'
@@ -2201,7 +2271,12 @@ government_types:
           citation: 'N.Y. Election Law § 6-110'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 22560000
+          max_cents: 23730000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: "Surrogate's Court $232,600 $237,300 $231,200 $235,900 $221,200 $225,700 $221,100 $225,600"
+          citation: "New York State Comptroller, bulletin UCS-360, April 1, 2026 Surrogate's Court judge annual salary range"
         benefits: null
         eligibility:
           - kind: 'other'
@@ -2419,7 +2494,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 5520000
+          max_cents: 16560000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 75% $162,300 $165,600 City Court Judge 50% $108,200 $110,400 City Court Judge 25% $54,100 $55,200'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 part-time City Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -3337,7 +3417,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 5520000
+          max_cents: 16560000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 75% $162,300 $165,600 City Court Judge 50% $108,200 $110,400 City Court Judge 25% $54,100 $55,200'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 part-time City Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -4823,7 +4908,12 @@ government_types:
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 5520000
+          max_cents: 16560000
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 75% $162,300 $165,600 City Court Judge 50% $108,200 $110,400 City Court Judge 25% $54,100 $55,200'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 part-time City Court judge annual salary range'
         benefits: null
         eligibility:
           - kind: 'other'

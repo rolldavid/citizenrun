@@ -323,6 +323,75 @@ describe('the North Carolina contest map', () => {
         specialCtx,
       ),
     ).toBe('nc-woodfin-sanitary-water');
+    // Pre-2014 party suffix markers resolve statewide, legislative, and county row contests.
+    expect(resolveOffice(row('NC GOVERNOR - DEM', 'DURHAM', '2012-05-08'), statewideCtx)).toBe(
+      'nc-governor',
+    );
+    expect(
+      resolveOffice(row('DURHAM COUNTY SHERIFF - REP', 'DURHAM', '2012-05-08'), ncParseContext),
+    ).toBe('nc-durham-county-sheriff');
+    expect(
+      resolveOffice(
+        row('US HOUSE OF REPRESENTATIVES DISTRICT 04 - DEM', 'DURHAM', '2012-05-08'),
+        ncParseContext,
+      ),
+    ).toBe('nc-north-carolina-u-s-representative-congressional-district-4');
+  });
+
+  it('places municipal commissioners, aldermen, ordinal wards, city-ending names, and graded school boards', () => {
+    const commissioners = inventoryContext(
+      'city',
+      'Angier town',
+      'city-council',
+      'Board of Commissioners',
+      'tiger:place:3701420',
+    );
+    expect(
+      resolveOffice(
+        row('TOWN OF ANGIER BOARD OF COMMISSIONERS WARD 02', 'HARNETT', '2025-11-04'),
+        commissioners,
+      ),
+    ).toBe('seat-002');
+    const aldermen = inventoryContext(
+      'city',
+      'Henderson city',
+      'city-council',
+      'Alderman',
+      'tiger:place:3730660',
+    );
+    expect(
+      resolveOffice(row('CITY OF HENDERSON ALDERMAN 4TH WARD', 'VANCE', '2025-11-04'), aldermen),
+    ).toBe('seat-004');
+    const bessemer = inventoryContext(
+      'city',
+      'Bessemer City city',
+      'city-council',
+      'Council',
+      'tiger:place:3705560',
+    );
+    expect(
+      resolveOffice(
+        row('CITY OF BESSEMER CITY COUNCIL MEMBER WARD 02', 'GASTON', '2025-11-04'),
+        bessemer,
+      ),
+    ).toBe('seat-002');
+    const graded = inventoryContext(
+      'school_district',
+      'Mooresville Graded School District',
+      'school-board',
+      'Board of Education',
+      'tiger:unsd:3702910',
+    );
+    const wholeGraded = {
+      ...graded,
+      offices: graded.offices.filter((o) => o.slug === 'whole-unit'),
+    };
+    expect(
+      resolveOffice(
+        row('MOORESVILLE GRADED SCHOOL BOARD OF EDUCATION', 'IREDELL', '2025-11-04'),
+        wholeGraded,
+      ),
+    ).toBe('whole-unit');
   });
 
   it.each(CASES)('$rule places $contest', (c) => {

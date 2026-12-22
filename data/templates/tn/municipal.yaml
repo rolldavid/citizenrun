@@ -61,7 +61,8 @@ government_types:
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
             quote: 'The mayor shall preside at meetings of the board and may vote on any item brought before the board for consideration.'
             citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. IV, sec. 1'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -139,7 +140,8 @@ government_types:
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
             quote: '(30) To provide compensation and benefits program for the welfare of the employees and elected officials of the city;'
             citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(30); art. III, sec. 8'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -182,8 +184,19 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
-        pay: null
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -230,8 +243,19 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
-        pay: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.13.html
+            quote: 'For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,'
+            citation: 'Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Every municipality incorporated under this charter may: Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;'
+            citation: 'Tenn. Code Ann. § 6-2-201 (UniCourt TN Code r76)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -274,8 +298,19 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
-        pay: null
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -322,8 +357,19 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
-        pay: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.13.html
+            quote: 'For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,'
+            citation: 'Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Every municipality incorporated under this charter may: Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;'
+            citation: 'Tenn. Code Ann. § 6-2-201 (UniCourt TN Code r76)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -366,8 +412,19 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
-        pay: null
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -426,7 +483,8 @@ government_types:
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
             quote: 'If the Mayor disapproves any part or all of an ordinance or resolution, the Mayor shall file this disapproval with the City Clerk and shall deliver copies to the Board with a written explanation for the disapproval.'
             citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.10'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -504,7 +562,8 @@ government_types:
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
             quote: '(34) Provide compensation and benefits program for the welfare of the employees and elected officials of the City;'
             citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(34); sec. 4.01'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -636,7 +695,8 @@ government_types:
             source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
             quote: '(15) Establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle and clean public highways, streets, boulevards, parkways, sidewalks, alleys'
             citation: 'Tenn. Code Ann. 6-2-201(15)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -671,8 +731,19 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
-        pay: null
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -733,7 +804,8 @@ government_types:
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/EASTRIDG_CHT.pdf
             quote: 'The Mayor shall have no veto power and may vote on all questions.'
             citation: 'East Ridge Charter (Priv. Acts 1921, ch. 569, as amended) sec. 5-B'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -779,7 +851,8 @@ government_types:
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -824,8 +897,19 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
-        pay: null
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -854,8 +938,19 @@ government_types:
         schedule: tn_muni_charter
         track_set: tn_muni_nonpartisan
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.13.html
+            quote: 'For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,'
+            citation: 'Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Every municipality incorporated under this charter may: Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;'
+            citation: 'Tenn. Code Ann. § 6-2-201 (UniCourt TN Code r76)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

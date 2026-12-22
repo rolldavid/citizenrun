@@ -201,6 +201,7 @@ export type ClPosition = {
   readonly personId: string;
   readonly courtId: string;
   readonly positionType: string | null;
+  readonly jobTitle?: string | null;
   readonly howSelected: string | null;
   readonly start: string | null;
   readonly startGranularity: string | null;
@@ -236,6 +237,7 @@ export const READ_COLUMNS: Readonly<Record<CourtListenerTable, readonly string[]
   'people-db-positions': [
     'id',
     'position_type',
+    'job_title',
     'date_elected',
     'date_start',
     'date_granularity_start',
@@ -364,6 +366,7 @@ export function parsePositions(text: string | Buffer): readonly ClPosition[] {
       personId,
       courtId,
       positionType: value(row, 'position_type'),
+      jobTitle: value(row, 'job_title'),
       howSelected: value(row, 'how_selected'),
       start: value(row, 'date_start'),
       startGranularity: value(row, 'date_granularity_start'),
@@ -451,6 +454,92 @@ function fullName(person: ClPerson): string {
   return [person.first, person.middle, person.last, suffix]
     .filter((part): part is string => part !== null)
     .join(' ');
+}
+
+const SEAT_JOB_TITLE_MAX = 120;
+const SEAT_JOB_PARTS = [
+  /\b(eastern|western|southern|northern|central|middle)\s+(district|division)\b/giu,
+  /\b(division|div\.?|department|dept\.?|district|dist\.?|position|pos\.?|place|seat|office|subcircuit|branch|part|group)\s*(?:no\.?|number|#)?\s*([1-9]\d{0,2}[a-z]?|xii|xi|x|ix|viii|vii|vi|v|iv|iii|ii|i|[a-z]|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/giu,
+  /\b([1-9]\d?(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\s+(?:appellate\s+|supreme\s+court\s+|judicial\s+)?(district|division|circuit|department|subcircuit)\b/giu,
+  /\b(at[- ]large)\b/giu,
+] as const;
+
+const SEAT_UNIT_CANON: Readonly<Record<string, string>> = {
+  div: 'Division',
+  division: 'Division',
+  dept: 'Department',
+  department: 'Department',
+  dist: 'District',
+  district: 'District',
+  pos: 'Position',
+  position: 'Position',
+  place: 'Place',
+  seat: 'Seat',
+  office: 'Office',
+  circuit: 'Circuit',
+  subcircuit: 'Subcircuit',
+  branch: 'Branch',
+  part: 'Part',
+  group: 'Group',
+};
+
+/**
+ * Extracts an explicit judicial seat, division, district, department, position, place or office
+ * label from CourtListener's `job_title` column; returns null when none is stated unambiguously.
+ */
+export function seatLabelFromJobTitle(jobTitle: string | null): string | null {
+  if (jobTitle === null) return null;
+  const trimmed = jobTitle.replace(/\s+/gu, ' ').trim();
+  if (
+    trimmed === '' ||
+    trimmed.length > SEAT_JOB_TITLE_MAX ||
+    /@|\(\d{3}\)|\d{3}-\d{4}/.test(trimmed)
+  ) {
+    return null;
+  }
+  const byKind = new Map<string, string>();
+  const recordPart = (kindKey: string, label: string): boolean => {
+    const existing = byKind.get(kindKey);
+    if (existing !== undefined && existing.toLowerCase() !== label.toLowerCase()) {
+      return false;
+    }
+    byKind.set(kindKey, label);
+    return true;
+  };
+  for (const match of trimmed.matchAll(SEAT_JOB_PARTS[0])) {
+    const dir = match[1] ?? '';
+    const unit = match[2] ?? '';
+    const canonUnit = SEAT_UNIT_CANON[unit.toLowerCase()] ?? unit;
+    const label = `${dir.charAt(0).toUpperCase()}${dir.slice(1).toLowerCase()} ${canonUnit}`;
+    if (!recordPart(canonUnit.toLowerCase(), label)) return null;
+  }
+  for (const match of trimmed.matchAll(SEAT_JOB_PARTS[1])) {
+    const rawUnit = (match[1] ?? '').toLowerCase().replace(/\.$/, '');
+    const canonUnit = SEAT_UNIT_CANON[rawUnit];
+    const id = match[2] ?? '';
+    if (canonUnit === undefined || id === '') continue;
+    // Require uppercase for single-letter seat identifiers (`Seat A`, `District B`, `District I`)
+    // so lowercase prose articles (`district a ...`) are never read as a seat.
+    if (/^[a-z]$/u.test(id)) continue;
+    const formattedId =
+      /^[a-z]$/i.test(id) || /^(?:i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$/i.test(id)
+        ? id.toUpperCase()
+        : `${id.charAt(0).toUpperCase()}${id.slice(1).toLowerCase()}`;
+    if (!recordPart(canonUnit.toLowerCase(), `${canonUnit} ${formattedId}`)) return null;
+  }
+  for (const match of trimmed.matchAll(SEAT_JOB_PARTS[2])) {
+    const ord = match[1] ?? '';
+    const rawUnit = (match[2] ?? '').toLowerCase();
+    const canonUnit = SEAT_UNIT_CANON[rawUnit];
+    if (canonUnit === undefined || ord === '') continue;
+    const formattedOrd = `${ord.charAt(0).toUpperCase()}${ord.slice(1).toLowerCase()}`;
+    if (!recordPart(canonUnit.toLowerCase(), `${formattedOrd} ${canonUnit}`)) return null;
+  }
+  if (byKind.size === 0 && SEAT_JOB_PARTS[3].test(trimmed)) {
+    return 'At Large';
+  }
+  if (byKind.size === 0) return null;
+  return [...byKind.values()].join(', ');
 }
 
 /**
@@ -565,7 +654,7 @@ export function currentJudges(input: CurrentJudgesInput): {
       last: person.last,
       suffix: person.suffix,
       role,
-      seatLabel: null,
+      seatLabel: seatLabelFromJobTitle(position.jobTitle ?? null),
       since: sinceDay,
       sinceYear: sinceDay === null && Number.isInteger(year) && year > 0 ? year : null,
       termEnd,
@@ -684,20 +773,63 @@ const TENS: Readonly<Record<string, number>> = {
   ninetieth: 90,
 };
 const DIGITS = /^(\d+)(?:st|nd|rd|th)?$/;
+const COURT_ABBREVIATIONS: Readonly<Record<string, string>> = {
+  div: 'division',
+  dept: 'department',
+  dist: 'district',
+  pos: 'position',
+  cir: 'circuit',
+  ct: 'court',
+};
+const ROMAN_NUMERALS: Readonly<Record<string, number>> = {
+  i: 1,
+  ii: 2,
+  iii: 3,
+  iv: 4,
+  v: 5,
+  vi: 6,
+  vii: 7,
+  viii: 8,
+  ix: 9,
+  x: 10,
+  xi: 11,
+  xii: 12,
+};
+const ROMAN_PRECEDING_UNITS: ReadonlySet<string> = new Set([
+  'district',
+  'division',
+  'circuit',
+  'department',
+  'branch',
+  'part',
+  'place',
+  'position',
+  'office',
+  'group',
+  'section',
+  'subcircuit',
+]);
 
-/** Words to number tokens: `Twenty-Third`, `23rd` and `23` all read `#23`. */
+/** Words to number tokens: `Twenty-Third`, `23rd`, `23` and `District II` read `#23`, `#2`. */
 function numberTokens(words: readonly string[]): string[] {
+  const expanded = words.map((word) => COURT_ABBREVIATIONS[word] ?? word);
   const out: string[] = [];
-  for (let i = 0; i < words.length; i += 1) {
-    const word = words[i] ?? '';
+  for (let i = 0; i < expanded.length; i += 1) {
+    const word = expanded[i] ?? '';
     const digits = DIGITS.exec(word);
     if (digits?.[1] !== undefined) {
       out.push(`#${String(Number(digits[1]))}`);
       continue;
     }
+    const prev = out.at(-1) ?? '';
+    const roman = ROMAN_NUMERALS[word];
+    if (roman !== undefined && ROMAN_PRECEDING_UNITS.has(prev)) {
+      out.push(`#${String(roman)}`);
+      continue;
+    }
     const ten = TENS[word];
     if (ten !== undefined) {
-      const unit = UNITS[words[i + 1] ?? ''];
+      const unit = UNITS[expanded[i + 1] ?? ''];
       if (unit !== undefined) {
         i += 1;
       }
@@ -857,6 +989,28 @@ function leadership(office: JudicialOffice) {
   return /^(?:chief|presiding) (?:justice|judge)\b/.exec(foldText(office.title))?.[0] ?? null;
 }
 
+const COURT_OPTIONAL_KINDS: ReadonlySet<string> = new Set([
+  'surrogate',
+  'circuit',
+  'district',
+  'probate',
+  'chancery',
+  'superior',
+  'family',
+  'juvenile',
+  'county',
+  'municipal',
+  'magistrate',
+]);
+
+const NON_LEADER_ROLES: ReadonlySet<string> = new Set([
+  'associate justice',
+  'associate judge',
+  'justice',
+  'judge',
+  'trial judge',
+]);
+
 /**
  * The office a judge holds among the state's `offices`, by court and seat only (never by name):
  * an office of the judge's type whose title names the judge's court and nothing more; else, when
@@ -878,13 +1032,22 @@ export function matchJudge(
   const own = offices
     .filter((office) => office.officeTypeId === judge.officeTypeId)
     .map((office) => ({ office, tokens: courtTokens(office.title, name) }));
-  let named = own.filter(({ tokens }) => sameTokens(tokens, wanted));
-  // Surrogate's Court titles omit "Court" in NY (`Kings County Surrogate`).
-  if (named.length === 0 && wanted.includes('surrogate') && wanted.includes('court')) {
-    const withoutCourt = wanted.filter((word) => word !== 'court');
-    named = own.filter(({ tokens }) => sameTokens(tokens, withoutCourt));
+  let effectiveWanted = wanted;
+  let named = own.filter(({ tokens }) => sameTokens(tokens, effectiveWanted));
+  // Trial-court titles often omit "Court" (`Kings County Surrogate`, `Circuit Judge, Circuit 1`,
+  // `District Judge, 1st Judicial District`, `Probate Judge`).
+  const canOmitCourt =
+    wanted.includes('court') && wanted.some((word) => COURT_OPTIONAL_KINDS.has(word));
+  const withoutCourt = canOmitCourt ? wanted.filter((word) => word !== 'court') : null;
+  if (named.length === 0 && withoutCourt !== null) {
+    const matchedWithoutCourt = own.filter(({ tokens }) => sameTokens(tokens, withoutCourt));
+    if (matchedWithoutCourt.length > 0) {
+      effectiveWanted = withoutCourt;
+      named = matchedWithoutCourt;
+    }
   }
   const leaders = named.filter(({ office }) => leadership(office) !== null);
+  const exact = named.filter(({ office }) => leadership(office) === null);
   if (leaders.length) {
     const role = foldText(judge.role ?? '');
     const matching = leaders.filter(({ office }) => leadership(office) === role);
@@ -895,16 +1058,19 @@ export function matchJudge(
     ) {
       return { slug: matching[0].office.slug, seatLabel: judge.seatLabel };
     }
-    // Preserve any ambiguity with a second unnumbered office. A numbered
-    // seat can only match by its own label, never by the court name alone.
-    if (named.length > 1 || matching.length > 0) {
+    // Preserve any ambiguity with a second unnumbered office, unless a non-leader role
+    // cleanly identifies the single non-leadership associate bench alongside a chief seat.
+    if (
+      matching.length > 0 ||
+      (named.length > 1 &&
+        !(exact.length === 1 && judge.seatLabel === null && NON_LEADER_ROLES.has(role)))
+    ) {
       return {
         unmatched: 'court_ambiguous',
         candidates: named.map(({ office }) => office.slug).sort(),
       };
     }
   }
-  const exact = named.filter(({ office }) => leadership(office) === null);
   if (exact.length === 1 && exact[0] !== undefined) {
     return { slug: exact[0].office.slug, seatLabel: judge.seatLabel };
   }
@@ -914,10 +1080,20 @@ export function matchJudge(
       candidates: exact.map(({ office }) => office.slug).sort(),
     };
   }
-  const wider = own.filter(
+  let wider = own.filter(
     ({ office, tokens }) =>
-      leadership(office) === null && wanted.every((word) => tokens.includes(word)),
+      leadership(office) === null && effectiveWanted.every((word) => tokens.includes(word)),
   );
+  if (wider.length === 0 && withoutCourt !== null) {
+    const widerWithoutCourt = own.filter(
+      ({ office, tokens }) =>
+        leadership(office) === null && withoutCourt.every((word) => tokens.includes(word)),
+    );
+    if (widerWithoutCourt.length > 0) {
+      effectiveWanted = withoutCourt;
+      wider = widerWithoutCourt;
+    }
+  }
   if (wider.length === 0) {
     if (leaders.length)
       return {
@@ -928,16 +1104,51 @@ export function matchJudge(
   }
   const candidates = wider.map(({ office }) => office.slug).sort();
   if (judge.seatLabel === null) {
+    // A single retention-labeled office (`First District (retention)`) with no non-retention twin.
+    if (wider.length === 1 && wider[0] !== undefined) {
+      const only = wider[0];
+      if (
+        only.tokens.includes('retention') &&
+        sameTokens(
+          only.tokens.filter((t) => t !== 'retention'),
+          effectiveWanted,
+        )
+      ) {
+        return { slug: only.office.slug, seatLabel: null };
+      }
+    }
     return { unmatched: 'seat_unknown', candidates };
   }
   const seatWords = courtTokens(judge.seatLabel, name);
-  const withSeat = [...new Set([...wanted, ...seatWords])].sort();
+  const withSeat = [...new Set([...effectiveWanted, ...seatWords])].sort();
   const seatKey = kebabLabel(judge.seatLabel);
-  const seats = wider.filter(
+  let seats = wider.filter(
     ({ office, tokens }) =>
       sameTokens(tokens, withSeat) ||
-      (office.label !== null && kebabLabel(office.label) === seatKey),
+      (office.label !== null &&
+        (kebabLabel(office.label) === seatKey ||
+          (seatWords.length > 0 && sameTokens(courtTokens(office.label, name), seatWords)))),
   );
+  if (seats.length === 0) {
+    seats = wider.filter(
+      ({ tokens }) =>
+        tokens.includes('retention') &&
+        sameTokens(
+          tokens.filter((t) => t !== 'retention'),
+          withSeat,
+        ),
+    );
+  }
+  if (seats.length === 0 && effectiveWanted.includes('supreme')) {
+    seats = wider.filter(
+      ({ tokens }) =>
+        tokens.includes('appellate') &&
+        sameTokens(
+          tokens.filter((t) => t !== 'appellate'),
+          withSeat,
+        ),
+    );
+  }
   if (seats.length === 1 && seats[0] !== undefined) {
     return { slug: seats[0].office.slug, seatLabel: judge.seatLabel };
   }

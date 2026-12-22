@@ -347,6 +347,7 @@ const BALTIMORE_CHARTER = 'https://codes.baltimorecity.gov/us/md/cities/baltimor
 const BALTIMORE_II = `${BALTIMORE_CHARTER}II/index.full.html`;
 const BALTIMORE_III = `${BALTIMORE_CHARTER}III/index.full.html`;
 const BALTIMORE_IV = `${BALTIMORE_CHARTER}IV/index.full.html`;
+const BALTIMORE_V = `${BALTIMORE_CHARTER}V/index.full.html`;
 const BALTIMORE_VI = `${BALTIMORE_CHARTER}VI/index.full.html`;
 const STATUTE = 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?';
 const LAND_USE_4_201 = `${STATUTE}article=glu&section=4-201&enactments=false`;
@@ -614,11 +615,18 @@ describe('Maryland statute pass, municipal', () => {
         ).toEqual([]);
       }
     }
-    // The Comptroller is not a core type: its entry has no list, so it keeps its type's default,
-    // unquoted.
-    expect(entry('baltimore-comptroller').powers).toEqual([]);
+    // The Comptroller sits on the Board of Estimates and the Board of Finance (Art. V,
+    // § 3(a)-(b)), replacing the city-officer type's unquoted default.
+    expect(
+      entry('baltimore-comptroller').powers.map((p) => [p.power, p.relevance, p.source_url]),
+    ).toEqual([['public-fund-investment', 2, BALTIMORE_V]]);
     expect(rowsOf(merged, BALTIMORE, 'Baltimore city Comptroller')).toEqual([
-      ['public-fund-investment', 2, null, null],
+      [
+        'public-fund-investment',
+        2,
+        BALTIMORE_V,
+        'The Comptroller shall: (a) serve as a member of the Board of Estimates; (b) serve as a member of the Board of Finance;',
+      ],
     ]);
     // An unread municipality's placeholder body has no power rows (PIPE-expand step 2).
     expect(entry('municipal-legislative-body').powers).toEqual([]);

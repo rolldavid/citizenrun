@@ -507,7 +507,22 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
+            citation: 'N.Y. Civil Service Law § 201(12)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. General City Law § 20(24)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -1222,7 +1237,22 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
+            citation: 'N.Y. Civil Service Law § 201(12)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. General City Law § 20(24)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -1620,7 +1650,22 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
+            citation: 'N.Y. Civil Service Law § 201(12)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. General City Law § 20(24)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -1883,7 +1928,22 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
+            citation: 'N.Y. Civil Service Law § 201(12)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. General City Law § 20(24)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -2035,7 +2095,22 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
+            citation: 'N.Y. Civil Service Law § 201(12)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. General City Law § 20(24)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
         pay: null
         pay_range: null
         benefits: null

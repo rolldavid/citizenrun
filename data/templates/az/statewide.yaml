@@ -90,7 +90,13 @@ statewide:
         source_url: 'https://www.azleg.gov/const/5/7.htm'
         quote: 'If he approve, he shall sign it, and it shall become a law as provided in this constitution. But if he disapprove, he shall return it, with his objections, to the house in which it originated, which shall enter the objections at large on the journal.'
         citation: 'Ariz. Const. art. 5, sec. 7'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 9500000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Governor $95,000 $95,000 $95,000 $95,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426'
     pay_range: null
     benefits: null
     eligibility:
@@ -247,7 +253,13 @@ statewide:
         source_url: 'https://www.azleg.gov/ars/16/00452.htm'
         quote: 'After consultation with each county board of supervisors or other officer in charge of elections, the secretary of state shall prescribe rules to achieve and maintain the maximum degree of correctness, impartiality, uniformity and efficiency on the procedures for early voting and voting, and of producing, distributing, collecting, counting, tabulating and storing ballots.'
         citation: 'A.R.S. 16-452(A)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 7000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Secretary of State $70,000 $70,000 $70,000 $70,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426'
     pay_range: null
     benefits: null
     eligibility:
@@ -323,7 +335,13 @@ statewide:
         source_url: 'https://www.azleg.gov/ars/16/01021.htm'
         quote: 'In any election for state office, members of the legislature, justices of the supreme court, judges of the court of appeals or statewide initiative or referendum the attorney general may enforce the provisions of this title through civil and criminal actions.'
         citation: 'A.R.S. 16-1021'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 9000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Attorney General $90,000 $90,000 $90,000 $90,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426'
     pay_range: null
     benefits: null
     eligibility:
@@ -399,7 +417,13 @@ statewide:
         source_url: 'https://www.azleg.gov/ars/35/00313.htm'
         quote: 'The state treasurer shall invest and reinvest trust and treasury monies in any of the following items:'
         citation: 'A.R.S. 35-313(A)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 7000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Treasurer $70,000 $70,000 $70,000 $70,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426'
     pay_range: null
     benefits: null
     eligibility:
@@ -460,7 +484,13 @@ statewide:
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 5000000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Mine Inspector $50,000 $50,000 $50,000 $50,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426'
     pay_range: null
     benefits: null
     eligibility:
@@ -554,7 +584,13 @@ statewide:
         source_url: 'https://www.azleg.gov/ars/40/00360-07.htm'
         quote: 'No utility may construct a plant or transmission line within this state until it has received a certificate of environmental compatibility from the committee with respect to the proposed site, affirmed and approved by an order of the commission'
         citation: 'A.R.S. 40-360.07(A)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 7950000
+      period: year
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Corporation Commissioners $79,500 $79,500 $79,500 $79,500'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426'
     pay_range: null
     benefits: null
     eligibility: []

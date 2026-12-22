@@ -66,7 +66,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -133,7 +139,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -200,7 +212,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -267,7 +285,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -334,7 +358,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -418,7 +448,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -485,7 +521,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -552,7 +594,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -619,7 +667,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -686,7 +740,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -753,7 +813,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -820,7 +886,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -887,7 +959,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -971,7 +1049,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1038,7 +1122,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1105,7 +1195,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1172,7 +1268,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1239,7 +1341,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1306,7 +1414,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1373,7 +1487,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1440,7 +1560,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1507,7 +1633,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1591,7 +1723,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1658,7 +1796,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1725,7 +1869,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1792,7 +1942,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1859,7 +2015,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1926,7 +2088,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1993,7 +2161,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2077,7 +2251,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2144,7 +2324,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2211,7 +2397,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2278,7 +2470,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2345,7 +2543,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2412,7 +2616,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2479,7 +2689,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2563,7 +2779,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2630,7 +2852,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2697,7 +2925,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2764,7 +2998,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2848,7 +3088,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2915,7 +3161,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -2982,7 +3234,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3049,7 +3307,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3116,7 +3380,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3183,7 +3453,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3250,7 +3526,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3317,7 +3599,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3401,7 +3689,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3468,7 +3762,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3535,7 +3835,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3602,7 +3908,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3669,7 +3981,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3736,7 +4054,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3803,7 +4127,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3870,7 +4200,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3937,7 +4273,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4021,7 +4363,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4088,7 +4436,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4155,7 +4509,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4222,7 +4582,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4289,7 +4655,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4356,7 +4728,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4440,7 +4818,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4507,7 +4891,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4574,7 +4964,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4641,7 +5037,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4708,7 +5110,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4775,7 +5183,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4842,7 +5256,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4909,7 +5329,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -4976,7 +5402,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5060,7 +5492,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5127,7 +5565,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5194,7 +5638,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5261,7 +5711,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5328,7 +5784,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5395,7 +5857,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5462,7 +5930,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5546,7 +6020,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5613,7 +6093,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5680,7 +6166,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5747,7 +6239,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5814,7 +6312,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5898,7 +6402,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -5965,7 +6475,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6032,7 +6548,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6099,7 +6621,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6166,7 +6694,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6233,7 +6767,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6317,7 +6857,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6384,7 +6930,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6451,7 +7003,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6518,7 +7076,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6585,7 +7149,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6669,7 +7239,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6736,7 +7312,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6803,7 +7385,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6870,7 +7458,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -6937,7 +7531,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7004,7 +7604,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7088,7 +7694,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7155,7 +7767,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7222,7 +7840,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7289,7 +7913,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7356,7 +7986,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7440,7 +8076,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7507,7 +8149,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7574,7 +8222,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7641,7 +8295,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7708,7 +8368,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7792,7 +8458,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7859,7 +8531,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7926,7 +8604,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -7993,7 +8677,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8060,7 +8750,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8144,7 +8840,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8211,7 +8913,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8278,7 +8986,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8345,7 +9059,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8412,7 +9132,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8479,7 +9205,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8546,7 +9278,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8613,7 +9351,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8680,7 +9424,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8764,7 +9514,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8831,7 +9587,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8898,7 +9660,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8965,7 +9733,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9032,7 +9806,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9116,7 +9896,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9183,7 +9969,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9250,7 +10042,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9317,7 +10115,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9384,7 +10188,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9468,7 +10278,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9535,7 +10351,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9602,7 +10424,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9669,7 +10497,13 @@ special_districts:
             source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
             quote: 'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.'
             citation: 'O.C.G.A. § 2-6-32(a)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://gaswcc.georgia.gov/document/document/election-faq-sheet/download'
+          quote: 'District supervisors are unpaid state officials who work hand in hand with the Georgia Soil & Water Conservation Commission and the USDA Natural Resources Conservation Service'
+          citation: 'Georgia Soil and Water Conservation Commission, Election FAQ Sheet (under O.C.G.A. § 2-6-31)'
         pay_range: null
         benefits: null
         eligibility:

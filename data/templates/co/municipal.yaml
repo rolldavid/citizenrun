@@ -322,7 +322,17 @@ government_types:
           source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
           quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
           citation: 'City and County of Denver, How City Government Works'
-        powers: []
+        powers:
+          - power: labor-law-enforcement
+            relevance: 3
+            source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
+            quote: "The Auditor's Office -led by Denver Auditor Timothy M. O'Brien, CPA- is responsible for internal audit services and the enforcement of Denver's wage laws, including the prevailing wage and minimum wage ordinances."
+            citation: 'City and County of Denver, How City Government Works'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works
+            quote: "The Auditor's Office -led by Denver Auditor Timothy M. O'Brien, CPA- is responsible for internal audit services and the enforcement of Denver's wage laws, including the prevailing wage and minimum wage ordinances."
+            citation: 'City and County of Denver, How City Government Works'
         pay:
           local: true
         pay_range: null
@@ -355,7 +365,17 @@ government_types:
         schedule: co_muni_unanchored
         track_set: co_muni_charter
         partisan: null
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://coloradosprings.gov/mayors-office/page/mayor-council-form-government
+            quote: 'The Mayor proposes a City Budget and the Council approves or changes it.'
+            citation: 'City of Colorado Springs, Mayor-Council Form of Government'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://coloradosprings.gov/mayors-office/page/mayor-council-form-government
+            quote: 'The Mayor appoints all department directors except for the City Auditor and the Executive Director of Colorado Springs Utilities, who are appointed by the City Council.'
+            citation: 'City of Colorado Springs, Mayor-Council Form of Government'
         pay:
           local: true
         pay_range: null

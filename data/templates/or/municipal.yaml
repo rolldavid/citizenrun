@@ -298,7 +298,8 @@ government_types:
             source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors243.html
             quote: '"Collective bargaining" means the performance of the mutual obligation of a public employer and the representative of its employees to meet at reasonable times and confer in good faith with respect to employment relations for the purpose of negotiations concerning mandatory subjects of bargaining'
             citation: 'ORS 243.650(4) (a city is a public employer, 243.650(20))'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

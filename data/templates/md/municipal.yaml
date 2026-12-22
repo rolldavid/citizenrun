@@ -152,7 +152,12 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201&enactments=false
           quote: (b) In Baltimore City, there shall be a primary election for municipal offices on the fourth Tuesday in April in the year in which the President of the United States is elected.
           citation: Md. Code, Election Law § 8-201(b)
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/V/index.full.html'
+            quote: 'The Comptroller shall: (a) serve as a member of the Board of Estimates; (b) serve as a member of the Board of Finance;'
+            citation: 'Baltimore City Charter, Art. V, § 3(a)-(b)'
         pay:
           local: true
         pay_range: null

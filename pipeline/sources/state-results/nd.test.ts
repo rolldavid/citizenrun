@@ -570,6 +570,13 @@ const ndContext: ParseContext = {
       `parent_fallback:${FIXTURE_COUNTY}:district-1`,
     ),
     office(
+      'nd-fixture-mayor',
+      'Gladstone city Mayor',
+      'mayor',
+      'census:fixture-gladstone',
+      'tiger:place:3800000',
+    ),
+    office(
       'nd-fixture-council',
       'Fixture Gladstone City Council',
       'city-council',
@@ -750,6 +757,12 @@ const CASES: readonly { rule: string; name: string; area: string; slug: string }
     name: 'County Commissioner',
     area: 'Adams - District 1',
     slug: 'nd-fixture-commission-1',
+  },
+  {
+    rule: 'city-mayor',
+    name: 'President of City Commission',
+    area: 'Gladstone',
+    slug: 'nd-fixture-mayor',
   },
   { rule: 'city-council', name: 'Council Member', area: 'Gladstone', slug: 'nd-fixture-council' },
   {
@@ -965,5 +978,23 @@ describe('nd-results contest map', () => {
         ndContext,
       ),
     ).toBe('nd-fixture-swcd');
+    expect(ndContestText('County Commissioner - Nonpartisan - Unexpired 2-Year Term')).toBe(
+      'county commissioner',
+    );
+    expect(
+      resolveOffice(
+        rowOf('Judge of the District Court - Judgeship #1', 'Northeast Judicial District'),
+        ndContext,
+      ),
+    ).toBe('nd-fixture-district-judge-ne-1');
+    expect(resolveOffice(rowOf('County Treasurer/Auditor', 'Adams'), ndContext)).toBe(
+      'nd-fixture-aud-treas',
+    );
+    expect(resolveOffice(rowOf('Board of Park Commissioners', 'Bismarck Park'), ndContext)).toBe(
+      'nd-fixture-park',
+    );
+    expect(resolveOffice(rowOf('Rural School Board Member', 'Fargo PSD #1'), ndContext)).toBe(
+      'nd-fixture-school',
+    );
   });
 });

@@ -1458,8 +1458,54 @@ government_types:
           source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
           quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
           citation: 'N.J.S.A. 19:23-6'
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38100?f=templates$fn=document-frame.htm$3.0'
+            quote: 'Final adoption shall be by resolution adopted by a majority of the full membership of the governing body and may be by title where the procedures required by N.J.S.40A:4-8 and N.J.S.40A:4-9 or section 12 of P.L.1995, c.259 (C.40A:4-6.1), as applicable, have been followed. The budget shall be adopted, in the case of a county, not later than April 30 or the date of the next regularly scheduled meeting of the governing body thereafter and, in the case of a municipality, not later than April 30 of the calendar fiscal year or the date of the next regularly scheduled meeting of the governing body thereafter, or September 20 of the State fiscal year or the date of the next regularly scheduled meeting of the governing body thereafter, except that the governing body may adopt the budget at any time within 10 days after the director shall have certified his approval thereof and returned the same, if such certification shall be later than the date of the advertised hearing. If, in the case of a municipality which operates on the State fiscal year, the governing body fails to adopt the budget within the permitted time, the chief financial officer of the local unit shall so notify the director the next working day after the expiration of the permitted time. Copies of the budget, as adopted, in such form and in such quantity as determined by the Local Finance Board, shall be transmitted to the director within three days after adoption. Upon adoption, the budget shall constitute an appropriation for the purposes stated therein and an authorization of the amount to be raised by taxation for the purposes of the local unit.'
+            citation: 'N.J.S.A. 40A:4-10'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38267?f=templates$fn=document-frame.htm$3.0'
+            quote: 'The cash management plan shall be approved annually by majority vote of the governing body of the local unit and may be modified from time to time in order to reflect changes in federal or State law or regulations, or in the designations of depositories, funds or investment instruments or the authorization for investments.'
+            citation: 'N.J.S.A. 40A:5-14(b)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38430?f=templates$fn=document-frame.htm$3.0'
+            quote: 'Except as otherwise provided by law, the board of chosen freeholders of the county or the governing body of the municipality shall fix the amount of salary, wages or other compensation to be paid to county and municipal officers and employees unless they are to serve without compensation.'
+            citation: 'N.J.S.A. 40A:9-10'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38583?f=templates$fn=document-frame.htm$3.0'
+            quote: "The sheriff shall fix the compensation they shall receive in accordance with the generally accepted county salary ranges and within the confines of the sheriff's budget allocation set by the governing body."
+            citation: 'N.J.S.A. 40A:9-117'
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/26313/27927?f=templates$fn=document-frame.htm$3.0'
+            quote: 'It shall be lawful for the board of chosen freeholders of any county in this state to assume and thereafter to exercise the custody, rule, keeping and charge of the county jails in their respective counties, and of the prisoners therein, whenever any such board shall decide, by the affirmative votes of two-thirds of all its members, so to do'
+            citation: 'N.J.S.A. 30:8-19'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/22604/24429?f=templates$fn=document-frame.htm$3.0'
+            quote: 'The board of chosen freeholders of any county in this State may establish a county health department.'
+            citation: 'N.J.S.A. 26:3A2-6(b)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/25139/25793?f=templates$fn=document-frame.htm$3.0'
+            quote: 'The governing body of any county may: a. Lay out and open such free public roads in the counties as it may deem useful for the accommodation of travel between two or more communities;'
+            citation: 'N.J.S.A. 27:16-1(a)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/35031?f=templates$fn=document-frame.htm$3.0'
+            quote: 'The board of freeholders of any county having a county planning board shall provide for the review of all subdivisions of land within the county by said county planning board and for the approval of those subdivisions affecting county road or drainage facilities as set forth and limited hereinafter in this section.'
+            citation: 'N.J.S.A. 40:27-6.2'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15943/18539?f=templates$fn=document-frame.htm$3.0'
+            quote: 'In all other counties, the appointive members of the board shall be appointed by the chief elected executive officer of the county, or the director of the board of chosen freeholders, with the advice and consent of that board, as appropriate to the appointment procedures established by the form of government of the county.'
+            citation: 'N.J.S.A. 18A:54-16'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

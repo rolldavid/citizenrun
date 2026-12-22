@@ -494,26 +494,35 @@ const PHILADELPHIA_COUNCIL: readonly PowerRow[] = [
   ['rent-tenant-rules', 2],
   ['water-supply-rates', 2],
 ];
+const PHILADELPHIA_MAYOR: readonly PowerRow[] = [
+  ['police-jail-budget', 2],
+  ['public-employee-bargaining', 2],
+];
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'borough-mayor': BOROUGH_MAYOR,
   'borough-council': BOROUGH_COUNCIL,
   'borough-tax-collector': [['public-fund-investment', 1]],
+  'borough-auditors': [['public-fund-investment', 2]],
   'city-mayor': CITY_MAYOR,
   'city-council': CITY_COUNCIL,
   'city-controller': [['pension-investment', 2]],
   'city-treasurer': [['public-fund-investment', 2]],
+  'philadelphia-mayor': PHILADELPHIA_MAYOR,
   'philadelphia-council-at-large': PHILADELPHIA_COUNCIL,
   'philadelphia-council-district': PHILADELPHIA_COUNCIL,
+  'municipal-mayor': BOROUGH_MAYOR,
+  'municipal-council': BOROUGH_COUNCIL,
   'township-supervisors': SUPERVISORS,
   'township-tax-collector': [['public-fund-investment', 1]],
   'township-auditors': [['public-employee-bargaining', 1]],
 };
 const SOURCE_HOSTS = ['https://www.palegis.us/', 'https://www.legis.state.pa.us/'];
-// Philadelphia's entries cite the Home Rule Charter as American Legal Publishing prints it.
+// Philadelphia's entries cite the Home Rule Charter as American Legal Publishing prints it, or the
+// First Class City Government Law on legis.state.pa.us.
 const CHARTER_HOSTS = ['https://codelibrary.amlegal.com/codes/philadelphia/'];
-/** The hosts an entry's quoted rows may cite: the charter for Philadelphia, the statutes else. */
+/** The hosts an entry's quoted rows may cite. */
 function hostsFor(key: string): readonly string[] {
-  return key.startsWith('philadelphia-') ? CHARTER_HOSTS : SOURCE_HOSTS;
+  return key.startsWith('philadelphia-') ? [...CHARTER_HOSTS, ...SOURCE_HOSTS] : SOURCE_HOSTS;
 }
 // The first Monday of January after the November municipal election (8 Pa.C.S. § 806(b); 11
 // Pa.C.S. § 10701(a)(2); 53 P.S. §§ 65403(a), 65404(a), 65406(a); Philadelphia Home Rule Charter
@@ -639,19 +648,33 @@ describe('Pennsylvania statute pass, municipal', () => {
   });
 
   it('defaults stay where the pass wrote no powers', () => {
-    // Philadelphia's mayor entry (no charter power section read) keeps the mayor defaults with no
-    // quote; a third-class city controller carries pension-investment from 11 Pa.C.S. § 14341(a);
-    // a placeholder office has no rows.
-    expect(entry('philadelphia-mayor').powers).toEqual([]);
-    expect(
-      powerRows(PHILADELPHIA, 'Philadelphia city Mayor').map((r) => [r[0], r[1], r[2]]),
-    ).toEqual(
-      byPower([
-        ['public-employee-bargaining', 2, null],
-        ['rent-tenant-rules', 3, null],
-        ['zoning-land-use', 3, null],
-      ] as const),
+    // Philadelphia's mayor carries quoted First Class City executive powers (53 P.S. §§ 12121,
+    // 12122); a third-class city controller carries pension-investment from 11 Pa.C.S. § 14341(a);
+    // a placeholder office has no expanded power rows even though its template entry records them.
+    expect(entry('philadelphia-mayor').powers.map((p) => [p.power, p.relevance])).toEqual(
+      PHILADELPHIA_MAYOR,
     );
+    expect(
+      powerRows(PHILADELPHIA, 'Philadelphia city Mayor').map((r) => [
+        r[0],
+        r[1],
+        r[2] !== null,
+        r[3],
+      ]),
+    ).toEqual([
+      [
+        'police-jail-budget',
+        2,
+        true,
+        'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1919/0/0274..HTM',
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        true,
+        'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1919/0/0274..HTM',
+      ],
+    ]);
     expect(
       powerRows(MCKEESPORT, 'McKeesport city Controller').map((r) => [r[0], r[1], r[2] !== null]),
     ).toEqual([['pension-investment', 2, true]]);
@@ -745,11 +768,10 @@ describe('Pennsylvania statute pass, municipal', () => {
     ]);
     // The supervisors and the taxing authorities fix the tax collector's pay within a share of the
     // taxes collected (72 P.S. § 5511.35(a)); the supervisors' own pay is set by ordinance within
-    // the caps of 53 P.S. § 65606(a). The auditors' statutory hourly rate (53 P.S. § 65902(a)) has
-    // no pay period in the template's shape, so it is not stored.
+    // the caps of 53 P.S. § 65606(a); township auditors' pay is likewise marked local.
     const pay = (key: string) => [entry(key).pay, entry(key).pay_range];
     expect(pay('township-tax-collector')).toEqual([{ local: true }, null]);
     expect(pay('township-supervisors')).toEqual([{ local: true }, null]);
-    expect(pay('township-auditors')).toEqual([null, null]);
+    expect(pay('township-auditors')).toEqual([{ local: true }, null]);
   });
 });
