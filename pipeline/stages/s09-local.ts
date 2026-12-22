@@ -333,6 +333,19 @@ import {
   readAlabamaCountyOfficers,
 } from '../sources/state-local-rosters/al-officers.ts';
 import {
+  KS_COUNTY_CLERKS,
+  kansasCountyClerkTitle,
+  readKansasCountyClerks,
+} from '../sources/state-local-rosters/ks-clerks.ts';
+import {
+  KY_COUNTY_WEBSITES,
+  readKentuckyCountyWebsites,
+} from '../sources/state-local-rosters/ky-websites.ts';
+import {
+  LA_MUNICIPAL_MAYORS,
+  readLouisianaMunicipalMayors,
+} from '../sources/state-local-rosters/la-mayors.ts';
+import {
   MT_DISTRICT_CLERKS,
   montanaDistrictClerkTitle,
   readMontanaDistrictClerks,
@@ -342,10 +355,24 @@ import {
   readNorthCarolinaCountyWebsites,
 } from '../sources/state-local-rosters/nc-websites.ts';
 import {
+  ND_COURTS_OFFICERS,
+  northDakotaCourtOfficerTitle,
+  readNorthDakotaCourtOfficers,
+} from '../sources/state-local-rosters/nd-courts.ts';
+import {
   NM_COUNTY_CLERKS,
   newMexicoClerkTitle,
   readNewMexicoCountyClerks,
 } from '../sources/state-local-rosters/nm-clerks.ts';
+import {
+  OR_BLUEBOOK_COUNTIES,
+  oregonBlueBookTitle,
+  readOregonBlueBookCounties,
+} from '../sources/state-local-rosters/or-bluebook.ts';
+import {
+  PA_COUNTY_WEBSITES,
+  readPennsylvaniaCountyWebsites,
+} from '../sources/state-local-rosters/pa-websites.ts';
 import {
   UT_COUNTY_WEBSITES,
   readUtahCountyWebsites,
@@ -1563,6 +1590,9 @@ const exactTitles = new Map<
   [MT_DISTRICT_CLERKS.key, montanaDistrictClerkTitle],
   [NM_COUNTY_CLERKS.key, newMexicoClerkTitle],
   [WY_COUNTY_CLERKS.key, wyomingClerkTitle],
+  [KS_COUNTY_CLERKS.key, kansasCountyClerkTitle],
+  [OR_BLUEBOOK_COUNTIES.key, oregonBlueBookTitle],
+  [ND_COURTS_OFFICERS.key, northDakotaCourtOfficerTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -1696,11 +1726,22 @@ export function placeDirectoryRows(input: {
     ? texasDistrictSeats(input)
     : null;
   const texasTax = input.rows.some((row) => isTxTax(row.directory)) ? txTaxSeats(input) : null;
-  const louisiana = input.rows.some((row) => row.directory.startsWith('la-sos-'))
+  const louisiana = input.rows.some(
+    (row) => row.directory.startsWith('la-sos-') && row.directory !== LA_MUNICIPAL_MAYORS.key,
+  )
     ? louisianaSeats(input)
     : null;
-  const kansas = input.rows.some((row) => row.directory.startsWith('ks-')) ? ksSeats(input) : null;
-  const northDakota = input.rows.some((row) => row.directory.startsWith('nd-'))
+  const kansas = input.rows.some(
+    (row) => row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key,
+  )
+    ? ksSeats(input)
+    : null;
+  const northDakota = input.rows.some(
+    (row) =>
+      row.directory.startsWith('nd-') &&
+      row.directory !== ND_CITY_WEBSITES.key &&
+      row.directory !== ND_COURTS_OFFICERS.key,
+  )
     ? ndSeats(input)
     : null;
   const waWinners = input.rows.some((row) => waElectedSource(row.directory))
@@ -1732,7 +1773,9 @@ export function placeDirectoryRows(input: {
   const townships = input.rows.some((row) => row.directory.startsWith('mn-'))
     ? townshipSeats(input)
     : null;
-  const kentucky = input.rows.some((r) => r.directory.startsWith('ky-'))
+  const kentucky = input.rows.some(
+    (row) => row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key,
+  )
     ? kentuckySeats(input)
     : null;
   const singleCounty = input.rows.some((row) => singleCountySource(row.directory))
@@ -1814,10 +1857,12 @@ export function placeDirectoryRows(input: {
         isIllinoisTownship(row.directory) ||
         row.directory === NJ_DCA ||
         singleCountySource(row.directory) ||
-        row.directory.startsWith('la-sos-') ||
-        row.directory.startsWith('ks-') ||
-        (row.directory.startsWith('nd-') && row.directory !== ND_CITY_WEBSITES.key) ||
-        row.directory.startsWith('ky-')) &&
+        (row.directory.startsWith('la-sos-') && row.directory !== LA_MUNICIPAL_MAYORS.key) ||
+        (row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key) ||
+        (row.directory.startsWith('nd-') &&
+          row.directory !== ND_CITY_WEBSITES.key &&
+          row.directory !== ND_COURTS_OFFICERS.key) ||
+        (row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key)) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
           status === 'terms_refused')) ||
@@ -1883,9 +1928,11 @@ export function placeDirectoryRows(input: {
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
         singleCountySource(row.directory) ||
-        row.directory.startsWith('la-sos-') ||
-        row.directory.startsWith('ks-') ||
-        (row.directory.startsWith('nd-') && row.directory !== ND_CITY_WEBSITES.key) ||
+        (row.directory.startsWith('la-sos-') && row.directory !== LA_MUNICIPAL_MAYORS.key) ||
+        (row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key) ||
+        (row.directory.startsWith('nd-') &&
+          row.directory !== ND_CITY_WEBSITES.key &&
+          row.directory !== ND_COURTS_OFFICERS.key) ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
         oregonCommittee(row.directory) ||
@@ -1893,7 +1940,7 @@ export function placeDirectoryRows(input: {
         row.directory === ALLEGHENY_COMMITTEE.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
-        row.directory.startsWith('ky-') ||
+        (row.directory.startsWith('ky-') && row.directory !== KY_COUNTY_WEBSITES.key) ||
         row.directory.startsWith('ar-') ||
         row.directory.startsWith('ok-') ||
         row.directory === rockIsland.key ||
@@ -4679,7 +4726,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
     [IA_LOCAL_WEBSITES.key, (ctx) => readIowaLocalWebsites(ctx)],
   ],
-  LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
+  LA: [
+    ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
+    [LA_MUNICIPAL_MAYORS.key, (ctx) => readLouisianaMunicipalMayors(ctx)],
+  ],
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
   MN: [
@@ -4689,10 +4739,14 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MO: [[MO_MANUAL.key, readMissouriManual]],
   MS: [[MS_DIRECTORY.key, readMississippi]],
   MT: [[MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)]],
-  KS: ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
+  KS: [
+    ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
+    [KS_COUNTY_CLERKS.key, (ctx) => readKansasCountyClerks(ctx)],
+  ],
   ND: [
     ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
     [ND_CITY_WEBSITES.key, (ctx) => readNorthDakotaCityWebsites(ctx)],
+    [ND_COURTS_OFFICERS.key, (ctx) => readNorthDakotaCourtOfficers(ctx)],
   ],
   NC: [
     [NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)],
@@ -4712,6 +4766,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   KY: [
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
     [KY_COURTS.key, readKyCourts],
+    [KY_COUNTY_WEBSITES.key, (ctx) => readKentuckyCountyWebsites(ctx)],
   ],
   AR: [
     [AR_CIRCUITS.key, readCircuitJudges],
@@ -4730,6 +4785,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MULTNOMAH_PCP.key, readMultnomah],
     [LANE_PCP.key, readLane],
     [MARION_PCP.key, readMarion],
+    [OR_BLUEBOOK_COUNTIES.key, (ctx) => readOregonBlueBookCounties(ctx)],
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],
@@ -4752,6 +4808,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
           ? Promise.resolve({ kind: 'deferred', directory: PA_DCED_OFFICIALS.key })
           : readPennsylvaniaOfficials(ctx, { session: browser }),
     ],
+    [PA_COUNTY_WEBSITES.key, (ctx) => readPennsylvaniaCountyWebsites(ctx)],
   ],
   IL: [
     ...illinoisTownships.map((s): DirectoryReader => [
