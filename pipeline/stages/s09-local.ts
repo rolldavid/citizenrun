@@ -281,6 +281,11 @@ import {
 } from '../sources/state-local-rosters/nj-sussex.ts';
 import { sussexSeats } from './local/nj-sussex.ts';
 import { NJ_DCA, njPeriod, readNjMayors } from '../sources/state-local-rosters/nj-mayors.ts';
+import {
+  NJ_DOS_COUNTY_CLERKS,
+  njCountyClerkTitle,
+  readNjCountyClerks,
+} from '../sources/state-local-rosters/nj-county-clerks.ts';
 import { NJ_GOV_WEBSITES, readNjWebsites } from '../sources/state-local-rosters/nj-websites.ts';
 import { isSiteKey, siteDay, sitesFor } from '../sources/state-local-rosters/officer-sites.ts';
 import { unitHosts } from '../sources/state-local-rosters/official-site.ts';
@@ -697,7 +702,22 @@ import {
   wiTownPeriod,
   readWiTownBoards,
 } from '../sources/state-local-rosters/wi-towns.ts';
+import {
+  CT_OPM_CEOS,
+  ctOpmCeoOfficeTitle,
+  readCtOpmCeos,
+} from '../sources/state-local-rosters/ct-opm-ceos.ts';
 import { CT_OPM_FORMS, readCtOpmForms } from '../sources/state-local-rosters/ct-opm-forms.ts';
+import {
+  CT_OPM_TAX_COLLECTORS,
+  ctOpmTaxCollectorTitle,
+  readCtOpmTaxCollectors,
+} from '../sources/state-local-rosters/ct-opm-tax-collectors.ts';
+import { CT_GOV_WEBSITES, readCtWebsites } from '../sources/state-local-rosters/ct-websites.ts';
+import {
+  TX_SOS_COUNTY_WEBSITES,
+  readTxCountyWebsites,
+} from '../sources/state-local-rosters/tx-websites.ts';
 import {
   ctBooks,
   ctPeriod,
@@ -1770,6 +1790,9 @@ const exactTitles = new Map<
   [ID_SOS_CLERKS.key, idSosClerkTitle],
   [WV_SOS_CLERKS.key, wvSosClerkTitle],
   [TX_SOS_COUNTY_OFFICERS.key, txSosCountyOfficerTitle],
+  [CT_OPM_CEOS.key, ctOpmCeoOfficeTitle],
+  [CT_OPM_TAX_COLLECTORS.key, ctOpmTaxCollectorTitle],
+  [NJ_DOS_COUNTY_CLERKS.key, njCountyClerkTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -4944,6 +4967,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   CT: [
     ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
     [CT_OPM_FORMS.key, readCtOpmForms],
+    [CT_OPM_CEOS.key, (ctx) => readCtOpmCeos(ctx)],
+    [CT_OPM_TAX_COLLECTORS.key, (ctx) => readCtOpmTaxCollectors(ctx)],
+    [CT_GOV_WEBSITES.key, readCtWebsites],
   ],
   DC: [[DC_ANC.key, readAncDirectory]],
   DE: [[DE_LOCAL_WEBSITES.key, (ctx) => readDelawareLocalWebsites(ctx)]],
@@ -5009,6 +5035,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   NJ: [
     [NJ_DCA, readNjMayors],
+    [NJ_DOS_COUNTY_CLERKS.key, readNjCountyClerks],
     [SUSSEX_COMMITTEE.key, readSussex],
     [NJ_GOV_WEBSITES.key, readNjWebsites],
   ],
@@ -5091,6 +5118,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_DISTRICT, readTexasDistrictJudges],
     [TX_STATUTORY, readTexasStatutoryJudges],
     [TX_SOS_COUNTY_OFFICERS.key, readTxSosCountyOfficers],
+    [TX_SOS_COUNTY_WEBSITES.key, readTxCountyWebsites],
   ],
   UT: [[UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)]],
   VA: [

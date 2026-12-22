@@ -41023,3 +41023,133 @@
   notes: 'Sitting Fulton County Board of Commissioners (Chairman At-Large and Districts 1-6) read from www.fultoncountyga.gov; zero contact data retained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-opm-ceos
+  kind: crawl_host
+  name: 'Connecticut OPM Chief Executive Officer List'
+  publisher: 'Connecticut Office of Policy and Management'
+  url: https://portal.ct.gov/opm/-/media/opm/igpp/municipal-directories/chief-executive-officer-listing.pdf
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Connecticut OPM public directory; the CT.gov disclaimer and state privacy policy state no scraping, indemnification, or non-commercial restriction on public records.'
+  licence_spdx: null
+  attribution: 'Connecticut Office of Policy and Management'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/opm/-/media/opm/igpp/municipal-directories/chief-executive-officer-listing.pdf',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Official Connecticut OPM PDF listing municipal chief executive officers across all 169 Connecticut municipalities and boroughs; retains only sitting elected Mayors, First Selectmen/Selectwomen/Selectpersons and Borough Wardens while excluding appointed managers/administrators, acting/vacant entries and all phone and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-opm-tax-collectors
+  kind: crawl_host
+  name: 'Connecticut OPM Municipal Tax Collector List (Elected)'
+  publisher: 'Connecticut Office of Policy and Management'
+  url: https://portal.ct.gov/opm/-/media/opm/igpp/municipal-directories/tax-collector-list.pdf
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Connecticut OPM public directory; the CT.gov disclaimer and state privacy policy state no scraping, indemnification, or non-commercial restriction on public records.'
+  licence_spdx: null
+  attribution: 'Connecticut Office of Policy and Management'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/opm/-/media/opm/igpp/municipal-directories/tax-collector-list.pdf',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Official Connecticut OPM PDF listing municipal tax collectors with an explicit Appointed or Elected column; retains only sitting Elected tax collectors while excluding all Appointed collectors, vacant/acting entries and all phone and email columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-gov-municipal-websites
+  kind: crawl_host
+  name: 'Connecticut Cities and Towns Directory'
+  publisher: 'State of Connecticut'
+  url: https://portal.ct.gov/government/cities-and-towns
+  terms_url: https://portal.ct.gov/Policies/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official State of Connecticut portal directory of all 169 cities and towns; the CT.gov disclaimer and state privacy policy state no scraping, indemnification, or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of Connecticut'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/government/cities-and-towns',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official State of Connecticut directory listing all 169 cities and towns with their official municipal websites; excludes state portal and social-media hosts and retains zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-county-websites
+  kind: crawl_host
+  name: 'Texas Secretary of State County Official Websites Directory'
+  publisher: 'Texas Secretary of State'
+  url: https://www.sos.texas.gov/elections/election-officials-and-officeholders?role=Voter%20registration%20official&page=0
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official Texas Secretary of State public directory; the site disclaimer states that linking functions are provided as a public service with no scraping, indemnification, or reuse restriction.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.sos.texas.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders?role=Voter%20registration%20official&page=0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Six paginated pages of the Texas Secretary of State county directory read strictly for county official website links (normalizing subpages to root origins for unitSite and preserving elections subpages as officePage); excludes social-media and state hosts and never reads officer names or contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-dos-county-clerks
+  kind: crawl_host
+  name: 'New Jersey Division of Elections County Clerks Directory'
+  publisher: 'New Jersey Division of Elections'
+  url: https://www.nj.gov/state/elections/vote-county-election-officials.shtml
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-22
+  basis: 'Official State of New Jersey directory; the NJ.gov Legal Statement explicitly allows anyone to view, copy or distribute State information found on its pages without obligation to the State.'
+  licence_spdx: null
+  attribution: 'New Jersey Division of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nj.gov/state/elections/vote-county-election-officials.shtml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official directory of all 21 New Jersey counties; reads only sitting constitutionally elected County Clerks and their official office websites while excluding Acting/Interim/Vacant clerks, appointed election offices and all address, phone, fax and office-hours lines.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
