@@ -769,6 +769,20 @@ import {
   readMoDpsSheriffs,
 } from '../sources/state-local-rosters/mo-dps-sheriffs.ts';
 import {
+  MO_JACKSON_OFFICIALS,
+  jacksonOfficialTitle,
+  readJacksonOfficials,
+} from '../sources/state-local-rosters/mo-jackson-officials.ts';
+import {
+  MO_STLOUIS_OFFICIALS,
+  readStLouisOfficials,
+  stLouisOfficialTitle,
+} from '../sources/state-local-rosters/mo-stlouis-officials.ts';
+import {
+  WV_BERKELEY_COMMISSION,
+  readBerkeleyCommission,
+} from '../sources/state-local-rosters/wv-berkeley-commission.ts';
+import {
   ID_SOS_CLERKS,
   idSosClerkTitle,
   readIdCountyClerks,
@@ -1842,6 +1856,8 @@ const exactTitles = new Map<
   [VT_CLERKS_TREASURERS.key, vtClerkTreasurerTitle],
   [CA_COUNTY_ELECTIONS.key, caCountyClerkTitle],
   [MO_DPS_SHERIFFS.key, moDpsSheriffTitle],
+  [MO_JACKSON_OFFICIALS.key, jacksonOfficialTitle],
+  [MO_STLOUIS_OFFICIALS.key, stLouisOfficialTitle],
   [ID_SOS_CLERKS.key, idSosClerkTitle],
   [WV_SOS_CLERKS.key, wvSosClerkTitle],
   [TX_SOS_COUNTY_OFFICERS.key, txSosCountyOfficerTitle],
@@ -5107,6 +5123,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   MO: [
     [MO_MANUAL.key, readMissouriManual],
     [MO_DPS_SHERIFFS.key, readMoDpsSheriffs],
+    [MO_STLOUIS_OFFICIALS.key, readStLouisOfficials],
+    [MO_JACKSON_OFFICIALS.key, readJacksonOfficials],
   ],
   MS: [[MS_DIRECTORY.key, readMississippi]],
   MT: [[MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)]],
@@ -5249,6 +5267,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   WV: [
     [WV_COURTS.key, readWvCourts],
     [WV_SOS_CLERKS.key, readWvCountyClerks],
+    [WV_BERKELEY_COMMISSION.key, readBerkeleyCommission],
   ],
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],

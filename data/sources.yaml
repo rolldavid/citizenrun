@@ -13658,9 +13658,9 @@
   basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Tennessee Administrative Office of the Courts'
-  robots_checked_on: '2026-12-04'
+  robots_checked_on: '2026-12-22'
   ci_status: unknown
-  notes: 'Serves the court pages and rosters the Tennessee courts template cites. robots.txt answered 200 with a JavaScript challenge body on 2026-12-04; the templates run of 2026-12-07 read the cited pages with 200. Terms page not read.'
+  notes: 'Serves the court pages and rosters the Tennessee courts template cites. Live check on 2026-12-22 confirmed robots.txt and all appellate/trial judge directory pages return HTTP 200 with a JavaScript proof-of-work challenge (leastFactor), which is never solved or bypassed. Terms page not read.'
   hosts: [www.tncourts.gov, tncourts.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -13710,10 +13710,17 @@
   basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Shelby County Election Commission'
-  robots_checked_on: '2026-12-04'
+  robots_checked_on: '2026-12-22'
   ci_status: unknown
-  notes: 'Serves the key dates and offices-to-be-elected sheets and sample ballots the Tennessee rules fixtures and template cite. robots.txt (200) disallows /wp-admin/ only and asks a crawl delay of 10 seconds. Terms page not read.'
+  notes: 'Serves the key dates and offices-to-be-elected sheets and sample ballots the Tennessee rules fixtures and template cite. Live check on 2026-12-22 confirmed robots.txt (200) disallows /wp-admin/ only with Crawl-delay: 10, and /upcoming-elections/ answered 200 over plain HTTP. No terms page linked.'
   hosts: [www.electionsshelbytn.gov, electionsshelbytn.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.electionsshelbytn.gov/upcoming-elections/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -15651,16 +15658,24 @@
   name: 'Michigan House Fiscal Agency, FY 2026-27 judicial compensation'
   publisher: 'Michigan House Fiscal Agency'
   url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public judicial salary table in the November 2026 Fiscal Snapshot. Cite the annual rate with a link to the report.'
+  terms_url: https://www.house.mi.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public judicial salary table in the November 2026 Fiscal Snapshot. Disclaimer states information is provided as a public service for informational use with attribution; cite the annual rate with a link to the report.'
   licence_spdx: null
   attribution: 'Michigan House Fiscal Agency'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: MI
+  hosts: [www.house.mi.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
   owner_item: mi-hfa-judicial-salaries
-  notes: 'The plain client could not verify the certificate chain on December 20, 2026. A local browser verified the certificate and received HTTP 200 for robots.txt and the report. An indexed copy must match this exact edition.'
+  notes: 'Server omits its DigiCert Global G3 TLS ECC SHA384 2020 CA1 intermediate certificate; bundled in pipeline/lib/fetch/intermediates/ so Node TLS verifies the full chain against DigiCert Global Root G3. Live check on 2026-12-22 received HTTP 200 for robots.txt (Allow: /, Disallow: /Admin), /disclaimer, and the PDF (249,917 bytes, exact digest match).'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
@@ -15670,15 +15685,23 @@
   publisher: 'North Carolina General Assembly'
   url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf
   terms_url: https://www.ncleg.gov/Disclaimer
-  terms_read_on: 2026-12-20
+  terms_read_on: 2026-12-22
   basis: 'Public session law, sections 41.6 and 41.7, quoted with a link to the General Assembly.'
   licence_spdx: null
   attribution: 'North Carolina General Assembly'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: NC
+  hosts: [www.ncleg.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
   owner_item: nc-sl2026-41-salaries
-  notes: 'The automated run had a network error without an HTTP status on December 20, 2026. The local fetcher received HTTP 200 for the same PDF and verified the three salary quotes against its text layer. Only this exact indexed edition is eligible.'
+  notes: 'Live check on 2026-12-22 confirmed plain HTTP 200 for robots.txt (Disallow: /WHPTest/, /Ethics/; Crawl-delay: 2), /Disclaimer, and SL2026-41.pdf (4,383,182 bytes, exact match with ETag and Last-Modified).'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
@@ -15689,14 +15712,22 @@
   publisher: 'Missouri Secretary of State'
   url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
   terms_url: https://www.sos.mo.gov/ipolicy
-  terms_read_on: 2026-12-20
+  terms_read_on: 2026-12-22
   basis: 'Public salary schedules published in the Missouri Register under RSMo 476.405 and 105.005, quoted with a link to the issue.'
   licence_spdx: null
   attribution: 'Missouri Secretary of State, Missouri Register'
-  robots_checked_on: 2026-12-20
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: MO
-  notes: 'Appendices D and E give rates by position for the fiscal year beginning July 1, 2026. The fetcher read the text layer of the published issue on 2026-12-20.'
+  hosts: [www.sos.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Appendices D and E give rates by position for the fiscal year beginning July 1, 2026. Live check on 2026-12-22 confirmed plain HTTP 200 for robots.txt, /ipolicy, and v51n23.pdf (4,925,466 bytes, exact match with ETag and Last-Modified).'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -15773,14 +15804,14 @@
   name: 'City of St. Louis charter, aldermen pages and ward boundaries'
   publisher: 'City of St. Louis'
   url: https://www.stlouis-mo.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: "Public government records and the City's own ward boundary layer, linked to their source."
+  terms_url: https://www.stlouis-mo.gov/government/departments/information-technology/web-development/privacy.cfm
+  terms_read_on: 2026-12-22
+  basis: "Public government records and the City's own ward boundary layer, linked to their source. Privacy and Security Policy states no restriction on automated reading or factual reuse."
   licence_spdx: null
   attribution: 'City of St. Louis'
-  robots_checked_on: 2026-12-09
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the City charter (its articles IV and XVI among others) and the aldermen and election pages the Missouri template cites, and the 2020 Wards layer of data/boundary_sources.yaml (the City's map server maps8.stlouis-mo.gov, listed on its Ward Boundaries dataset page, which states no licence). robots.txt of www.stlouis-mo.gov has no disallow for the paths read. Terms page not read."
+  notes: "Serves the City charter (its articles IV and XVI among others) and the aldermen and election pages the Missouri template cites, and the 2020 Wards layer (maps8.stlouis-mo.gov). Live check on 2026-12-22 confirmed robots.txt (200) allows all cited paths and pages answer 200 over plain HTTP."
   hosts: [www.stlouis-mo.gov, maps8.stlouis-mo.gov, static.stlouis-mo.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -15790,15 +15821,22 @@
   name: 'Jackson County, Missouri charter'
   publisher: 'Jackson County, Missouri'
   url: https://www.jacksongov.org/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: the county charter the Missouri template cites, linked to its source.'
+  terms_url: https://www.jacksongov.org/Our-Web-Policies
+  terms_read_on: 2026-12-22
+  basis: 'Public government records: the county charter and official pages, linked to their source. Web Policies and Privacy Policy state standard disclaimers and Missouri Sunshine Law public records access with no restriction on automated reading.'
   licence_spdx: null
   attribution: 'Jackson County, Missouri'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: 'Serves the Jackson County charter PDF the Missouri template cites. robots.txt and terms page not read by this unit; the templates run reads robots.txt before each page.'
+  notes: 'Serves the Jackson County charter PDF and elected official pages. Live check on 2026-12-22 confirmed robots.txt (200) allows /files/sharedassets/ and /Government/Elected-Officials, and the charter PDF answered HTTP 200 (498,133 bytes).'
   hosts: [www.jacksongov.org]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -15881,14 +15919,15 @@
   name: 'New York Department of State publications'
   publisher: 'New York State Department of State'
   url: https://dos.ny.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: the Local Government Handbook and the constitution as published, quoted with a link to the page.'
+  terms_url: https://dos.ny.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public government records: the Local Government Handbook and the constitution as published, quoted with a link to the page. Disclaimer covers external links only and states no restriction on reading public documents.'
   licence_spdx: null
   attribution: 'New York State Department of State'
-  robots_checked_on: 2026-12-09
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: 'Serves the Local Government Handbook (2024) and the constitution text the New York template and rules module cite. robots.txt answered 200 on 2026-12-09 with one User-agent * group whose Disallow lines (administrative and search paths) do not match /system/files/. Terms page not read.'
+  hosts: [dos.ny.gov]
+  notes: 'Serves the Local Government Handbook and the constitution text. Live check on 2026-12-22 confirmed robots.txt (200) disallows only Drupal core/admin/search paths and allows /system/files/, and /disclaimer answered 200.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -23121,61 +23160,80 @@
 - id: mo-stlouis-mo-gov
   kind: crawl_host
   name: "St. Louis's ward count"
-  publisher: 'The site at www.stlouis-mo.gov'
+  publisher: 'City of St. Louis'
   url: https://www.stlouis-mo.gov/government/city-government-structure.cfm
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://www.stlouis-mo.gov/government/departments/information-technology/web-development/privacy.cfm
+  terms_read_on: 2026-12-22
+  basis: 'Public government pages of the City of St. Louis. Privacy and Security Policy states no restriction on automated reading or factual reuse.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'City of St. Louis'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: MO
-  notes: 'Registered for browser collection (D-1005). Page: https://www.stlouis-mo.gov/government/city-government-structure.cfm. The host did not answer (a timeout or a refused connection) when last read; a gap, retried. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - {
+        url: 'https://www.stlouis-mo.gov/government/city-government-structure.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified plain HTTP 200 on 2026-12-22 (redirects to /government/about/city-government-structure.cfm). robots.txt allows path.'
   cadence: weekly
-  schedule: { by_hand: 'A gap: the host is retried, and the pages are read when it answers.' }
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: http
-  mode_reason: unreachable
+  mode_checked_on: 2026-12-22
 
 - id: mo-stlouis-mo-gov-board-of-alderman-history
   kind: crawl_host
   name: 'The Board of Aldermen history page behind the aldermen quote'
-  publisher: 'The site at www.stlouis-mo.gov'
+  publisher: 'City of St. Louis'
   url: https://www.stlouis-mo.gov/government/departments/aldermen/about/board-of-alderman-history.cfm
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://www.stlouis-mo.gov/government/departments/information-technology/web-development/privacy.cfm
+  terms_read_on: 2026-12-22
+  basis: 'Public government pages of the City of St. Louis. Privacy and Security Policy states no restriction on automated reading or factual reuse.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'City of St. Louis'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: MO
-  notes: 'Registered for browser collection (D-1005). Page: https://www.stlouis-mo.gov/government/departments/aldermen/about/board-of-alderman-history.cfm. The host did not answer (a timeout or a refused connection) when last read; a gap, retried. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - {
+        url: 'https://www.stlouis-mo.gov/government/departments/aldermen/about/board-of-alderman-history.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified plain HTTP 200 on 2026-12-22. robots.txt allows path.'
   cadence: weekly
-  schedule: { by_hand: 'A gap: the host is retried, and the pages are read when it answers.' }
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: http
-  mode_reason: unreachable
+  mode_checked_on: 2026-12-22
 
 - id: mo-jacksongov-org
   kind: crawl_host
   name: "Jackson County's charter PDF"
-  publisher: 'The site at www.jacksongov.org'
+  publisher: 'Jackson County, Missouri'
   url: https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://www.jacksongov.org/Our-Web-Policies
+  terms_read_on: 2026-12-22
+  basis: 'Public county charter published by Jackson County, Missouri. Web Policies and Privacy Policy state standard disclaimers and Missouri Sunshine Law public records access with no restriction on automated reading.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'Jackson County, Missouri'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: MO
-  notes: 'Registered for browser collection (D-1005). Page: https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf. The plain HTTP client was answered a 403. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - {
+        url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified plain HTTP 200 on 2026-12-22 (498,133 bytes, application/pdf). robots.txt (200) allows /files/sharedassets/.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
-  mirror: wayback
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+  mode: http
+  mode_checked_on: 2026-12-22
 
 - id: mt-gfps-k12-mt-us
   kind: crawl_host
@@ -31547,14 +31605,22 @@
   publisher: 'Missouri Secretary of State'
   url: https://www.sos.mo.gov/cmsimages/bluebook/2025-2026/8_Counties.pdf
   terms_url: https://www.sos.mo.gov/ipolicy
-  terms_read_on: 2026-12-17
+  terms_read_on: 2026-12-22
   basis: 'County officials reported by local governments in the state manual. The state privacy policy was reviewed for this public document.'
   licence_spdx: null
   attribution: 'Missouri Secretary of State'
-  robots_checked_on: 2026-12-17
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: MO
-  notes: 'Read county headings, unambiguous office titles and names only. Omit contact details, appointed posts and unplaced seats. The reader checks the file digest and stops after the edition expires.'
+  hosts: [www.sos.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.mo.gov/cmsimages/bluebook/2025-2026/8_Counties.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Read county headings, unambiguous office titles and names only. Omit contact details, appointed posts and unplaced seats. Live check on 2026-12-22 confirmed plain HTTP 200 (713,691 bytes, exact digest match with ETag and Last-Modified).'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -41491,3 +41557,109 @@
   notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Each county board publishes live current Central Committee Members (category 21) with exact 2020 Census TIGER VTD NAME20 matches in all-actual VTD counties.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-stlouis-elected-officials
+  kind: crawl_host
+  name: 'City of St. Louis Elected Officials'
+  publisher: 'City of St. Louis'
+  url: https://www.stlouis-mo.gov/government/elected-officials/index.cfm
+  terms_url: https://www.stlouis-mo.gov/government/departments/information-technology/web-development/privacy.cfm
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting City of St. Louis elected officials (Mayor, Comptroller, President of the Board of Aldermen, and Ward 1–14 alderpersons). Privacy and Security Policy states no restriction on automated reading or factual reuse.'
+  licence_spdx: null
+  attribution: 'City of St. Louis'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MO
+  hosts: [www.stlouis-mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.stlouis-mo.gov/government/elected-officials/index.cfm',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [name, role]
+  notes: 'Verified 2026-12-22: robots.txt on www.stlouis-mo.gov answered 200 and allows /government/elected-officials/index.cfm. Reads 17 sitting municipal officials (Mayor, Comptroller, President of the Board of Aldermen, Wards 1–14); phone numbers, profile links and interim/acting listings are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-jackson-elected-officials
+  kind: crawl_host
+  name: 'Jackson County, Missouri Elected Officials'
+  publisher: 'Jackson County, Missouri'
+  url: https://www.jacksongov.org/Government/Elected-Officials
+  terms_url: https://www.jacksongov.org/Our-Web-Policies
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of all twelve Jackson County charter elected officials (County Executive, six District Legislators, three At-Large District Legislators, Sheriff, and Prosecuting Attorney). Web Policies and Privacy Policy cite Missouri Sunshine Law public records access with no restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Jackson County, Missouri'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MO
+  hosts: [www.jacksongov.org]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksongov.org/Government/Elected-Officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [officeTitle, name]
+  notes: 'Verified 2026-12-22: robots.txt on www.jacksongov.org answered 200 and allows /Government/Elected-Officials. Reads all twelve sitting charter elected officials from canonical official links; vacant, interim or conflicting entries fail closed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-berkeley-commission
+  kind: crawl_host
+  name: 'Berkeley County Commission'
+  publisher: 'Berkeley County, West Virginia'
+  url: https://berkeleywv.org/160/County-Commission
+  terms_url: https://berkeleywv.org/copyright
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of the five countywide-elected Berkeley County Commissioners and their six-year terms. Copyright notice states no restriction on automated reading or factual reuse of public official listings.'
+  licence_spdx: null
+  attribution: 'Berkeley County, West Virginia'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WV
+  hosts: [berkeleywv.org]
+  robots_decisions:
+    - {
+        url: 'https://berkeleywv.org/160/County-Commission',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [name, role, district]
+  notes: 'Verified 2026-12-22: robots.txt on berkeleywv.org answered 200 (Crawl-delay: 10) and allows /160/County-Commission. Reads all five sitting commissioners plus stated five-member body size and six-year term length; email links are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-knox-election
+  kind: crawl_host
+  name: 'Knox County Election Commission'
+  publisher: 'Knox County, Tennessee'
+  url: https://www.knoxcounty.org/election/
+  terms_url: https://www.knoxcounty.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official public election notices, sample ballots and precinct reports published by Knox County Election Commission. Privacy policy and disclaimer state no restriction on automated reading or factual reuse.'
+  licence_spdx: null
+  attribution: 'Knox County Election Commission'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TN
+  hosts: [www.knoxcounty.org]
+  robots_decisions:
+    - {
+        url: 'https://www.knoxcounty.org/election/',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt on www.knoxcounty.org answered 200 (User-agent: * Allow: /, disallowing only /apps/election/liveresults/ and admin/search paths), and /election/ answered HTTP 200.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
