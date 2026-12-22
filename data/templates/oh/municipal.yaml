@@ -2222,7 +2222,22 @@ government_types:
           source_url: https://www.reynoldsburg.gov/305/Reynoldsburg-City-Charter
           quote: 'nominated at a partisan primary'
           citation: Reynoldsburg Charter sec. 9.01 (primary may be omitted if uncontested)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 1
+            source_url: https://www.reynoldsburg.gov/DocumentCenter/View/1662/2017-City-of-Reynoldsburg-Charter-PDF
+            quote: The President of Council shall be the presiding officer of the Council but shall vote on any matter before the Council only in the event of a tie vote among the members of the Council.
+            citation: Reynoldsburg Charter sec. 3.04(b)
+          - power: property-tax-levy
+            relevance: 1
+            source_url: https://www.reynoldsburg.gov/DocumentCenter/View/1662/2017-City-of-Reynoldsburg-Charter-PDF
+            quote: The President of Council shall be the presiding officer of the Council but shall vote on any matter before the Council only in the event of a tie vote among the members of the Council.
+            citation: Reynoldsburg Charter sec. 3.04(b)
+          - power: police-jail-budget
+            relevance: 1
+            source_url: https://www.reynoldsburg.gov/DocumentCenter/View/1662/2017-City-of-Reynoldsburg-Charter-PDF
+            quote: The President of Council shall be the presiding officer of the Council but shall vote on any matter before the Council only in the event of a tie vote among the members of the Council.
+            citation: Reynoldsburg Charter sec. 3.04(b)
         pay: { local: true }
         pay_range: null
         benefits: null

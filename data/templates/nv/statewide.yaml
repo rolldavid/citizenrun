@@ -74,7 +74,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-703.html'
         quote: 'The Commission consists of three Commissioners appointed by the Governor for terms of 4 years.'
         citation: 'NRS 703.030(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17006200
+      period: 'year'
+      source_url: 'https://www.hr.nv.gov/siteassets/sections/compensation/2025/Unclassified_FY26_-_Updated_12.15.2025.pdf'
+      quote: 'E1020 170,062 6,522.93 465.9233 81.54'
+      citation: 'Nevada Division of Human Resource Management, Pay Policy 30 (Elected Officials EE/ER), effective July 7, 2025 (updated Dec. 15, 2025), E1020 Governor'
     pay_range: null
     benefits: null
     eligibility:
@@ -144,7 +150,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
         quote: 'He shall be President of the Senate, but shall only have a casting vote therein.'
         citation: 'Nev. Const. art. 5, § 17'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7236700
+      period: 'year'
+      source_url: 'https://www.hr.nv.gov/siteassets/sections/compensation/2025/Unclassified_FY26_-_Updated_12.15.2025.pdf'
+      quote: 'E1070 72,367 2,775.72 198.2658 34.70'
+      citation: 'Nevada Division of Human Resource Management, Pay Policy 30 (Elected Officials EE/ER), effective July 7, 2025 (updated Dec. 15, 2025), E1070 Lieutenant Governor'
     pay_range: null
     benefits: null
     eligibility:
@@ -219,7 +231,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
         quote: 'The Secretary of State shall adopt regulations, not inconsistent with the election laws of this State, for the conduct of primary, presidential preference primary, general, special and district elections in all cities and counties.'
         citation: 'NRS 293.247(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11699400
+      period: 'year'
+      source_url: 'https://www.hr.nv.gov/siteassets/sections/compensation/2025/Unclassified_FY26_-_Updated_12.15.2025.pdf'
+      quote: 'E1040 116,994 4,487.44 320.5315 56.09'
+      citation: 'Nevada Division of Human Resource Management, Pay Policy 30 (Elected Officials EE/ER), effective July 7, 2025 (updated Dec. 15, 2025), E1040 Secretary of State'
     pay_range: null
     benefits: null
     eligibility:
@@ -289,7 +307,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-226.html'
         quote: 'Shall establish the policies to be followed in the investment of money of the State, subject to the periodic review and approval or disapproval of those policies by the State Board of Finance.'
         citation: 'NRS 226.110(1)(c)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11699400
+      period: 'year'
+      source_url: 'https://www.hr.nv.gov/siteassets/sections/compensation/2025/Unclassified_FY26_-_Updated_12.15.2025.pdf'
+      quote: 'E1060 116,994 4,487.44 320.5315 56.09'
+      citation: 'Nevada Division of Human Resource Management, Pay Policy 30 (Elected Officials EE/ER), effective July 7, 2025 (updated Dec. 15, 2025), E1060 Treasurer'
     pay_range: null
     benefits: null
     eligibility:
@@ -359,7 +383,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
         quote: 'The State Board of Finance shall review and approve or disapprove the policies established by the State Treasurer for investment of money of the State and of money in the Local Government Pooled Investment Fund.'
         citation: 'NRS 355.045'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11699400
+      period: 'year'
+      source_url: 'https://www.hr.nv.gov/siteassets/sections/compensation/2025/Unclassified_FY26_-_Updated_12.15.2025.pdf'
+      quote: 'E1050 116,994 4,487.44 320.5315 56.09'
+      citation: 'Nevada Division of Human Resource Management, Pay Policy 30 (Elected Officials EE/ER), effective July 7, 2025 (updated Dec. 15, 2025), E1050 Controller'
     pay_range: null
     benefits: null
     eligibility:
@@ -434,7 +464,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-607.html'
         quote: 'Upon the complaint of the Labor Commissioner, the Attorney General shall prosecute all criminal violations of law that are reported to the Attorney General by the Labor Commissioner.'
         citation: 'NRS 607.220'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16041200
+      period: 'year'
+      source_url: 'https://www.hr.nv.gov/siteassets/sections/compensation/2025/Unclassified_FY26_-_Updated_12.15.2025.pdf'
+      quote: 'E1030 160,412 6,152.79 439.4849 76.91'
+      citation: 'Nevada Division of Human Resource Management, Pay Policy 30 (Elected Officials EE/ER), effective July 7, 2025 (updated Dec. 15, 2025), E1030 Attorney General'
     pay_range: null
     benefits: null
     eligibility:

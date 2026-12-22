@@ -542,7 +542,12 @@ statewide:
       source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 3
+        source_url: 'https://www.mid.ms.gov/mississippi-insurance-department/healthcare/rate-filing-information/the-rate-review-process-heres-how-it-works/'
+        quote: 'If the rate increase is not approved as requested, then the insurer has the right to petition the Commissioner of Insurance for a hearing.'
+        citation: 'Mississippi Insurance Department, The Rate Review Process (Miss. Code Ann. § 83-2-11)'
     pay:
       kind: 'salary'
       amount_cents: 15000000
@@ -958,7 +963,13 @@ statewide:
         source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/1500-1599/HB1590CS.htm'
         quote: '(4) Subject to the above terms, conditions, limitations and restrictions, the board shall have power to sell, assign, transfer and dispose of any of the securities and investments of the system, provided that said sale, assignment or transfer has the majority approval of the entire board.'
         citation: 'Miss. Code Ann. 25-11-121(4)'
-    pay: null
+    pay:
+      kind: 'stipend'
+      amount_cents: 30000
+      period: 'month'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/1500-1599/HB1590CS.htm'
+      quote: 'Each member of the board shall receive as compensation for his or her services Three Hundred Dollars ($300.00) per month.'
+      citation: 'Miss. Code Ann. § 25-11-15(10)'
     pay_range: null
     benefits: null
     eligibility: []

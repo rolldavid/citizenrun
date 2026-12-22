@@ -222,7 +222,13 @@ statewide:
     track_set: 'nj_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://pub.njleg.gov/Bills/2010/PL11/78_.HTM'
+      quote: 'The members of the board shall serve without compensation but shall be reimbursed for any necessary expenditures. No employee shall suffer loss of salary or wages through the serving on the board.'
+      citation: 'N.J.S.A. 43:15A-17(a)(3) (P.L.2011, c.78, s.3)'
     pay_range: null
     benefits: null
     eligibility:
@@ -264,7 +270,13 @@ statewide:
     track_set: 'nj_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.nj.gov/treasury/pensions/documents/board-agendas/njsa18a56-58.pdf'
+      quote: 'The members of the board shall serve without compensation but shall be reimbursed for any necessary expenditures.'
+      citation: 'N.J.S.A. 18A:66-56'
     pay_range: null
     benefits: null
     eligibility: []
