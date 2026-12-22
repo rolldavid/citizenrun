@@ -4,7 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { useUnreadMessageCounts } from '@/features/messages';
-import { useGetAppBar } from '@/features/nudges';
+import { useGetAppBar } from '@/features/nudges/root';
 import { reportClientError } from '@/lib/client-errors';
 import {
   clearRememberedNext,
