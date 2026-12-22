@@ -5,14 +5,15 @@ name: perf
 # written into a run line. perf:android and map-features.ts run on the operator's machine only.
 # One dispatch starts one measurement, and no input is required, so each job can be dispatched
 # with its own inputs alone: `-f run=<api|api-address|tiles> -f milestone=<nn>` for those jobs,
-# `-f media=true` (with run left at none) for the media job.
+# `-f media=true` (with run left at none) for the media job, and
+# `-f run=lighthouse -f lighthouse_paths=<paths>` for the lighthouse job.
 on:
   workflow_dispatch:
     inputs:
       run:
         description: Which measurement to run; none when only the media job runs
         type: choice
-        options: [none, api, api-address, tiles]
+        options: [none, api, api-address, tiles, lighthouse]
         default: none
         required: false
       milestone:
@@ -32,6 +33,11 @@ on:
         description: Measure BUD-photo-live and BUD-video-live
         type: boolean
         default: false
+      lighthouse_paths:
+        description: Comma-separated public paths for perf:lighthouse, such as /office/a,/office/b
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -171,4 +177,28 @@ jobs:
           path: |
             ${{ runner.temp }}/perf-media-photo.json
             ${{ runner.temp }}/perf-media-video.json
+          retention-days: 30
+
+  lighthouse:
+    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.run == 'lighthouse' && inputs.lighthouse_paths != ''
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The paths reach the runner only through env; perf:lighthouse validates each one.
+      - name: Measure the public pages
+        env:
+          PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
+          LIGHTHOUSE_PATHS: ${{ inputs.lighthouse_paths }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: pnpm perf:lighthouse --base-url "$PERF_BASE_URL" --paths "$LIGHTHOUSE_PATHS" --runs 5 --environment staging --out "$RUNNER_TEMP/perf-lighthouse.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-lighthouse
+          path: ${{ runner.temp }}/perf-lighthouse.json
           retention-days: 30
