@@ -52,6 +52,7 @@ export const RATE_LIMIT_POLICIES = {
   ],
   'uploads.create': [{ subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' }], // E-UPL-01
   'me.pushToken': [{ subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' }], // E-ME-15
+  'me.events': [{ subject: 'user', action: 'app_events', limit: 10, window: '1m', store: 'db' }], // E-ME-17
   // E-SAFE-02, D-408
   clientErrors: [
     { subject: 'user', action: 'client_err', limit: 20, window: '1m', store: 'db' },
@@ -107,6 +108,11 @@ export const RATE_LIMIT_POLICIES = {
   web_unsub_post: [
     { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
   ], // E-WEB-13
+  web_wellknown: [
+    { subject: 'ip', action: 'web_wellknown', limit: 120, window: '1m', store: 'memory' },
+  ], // E-WEB-20 to E-WEB-23
+  web_form: [{ subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' }], // E-WEB-31, E-WEB-33
+  web_beacon: [{ subject: 'ip', action: 'web_beacon', limit: 30, window: '1m', store: 'memory' }], // E-WEB-34
   'funding.read': [
     { subject: 'user', action: 'funding_read', limit: 600, window: '1m', store: 'db' },
     {

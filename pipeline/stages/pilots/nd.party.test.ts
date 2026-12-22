@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ndRules } from '@citizenrun/rules/states/nd';
 import { ndPartyPart } from '@citizenrun/rules/states/nd/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -25,6 +27,9 @@ const NOW = new Date('2026-12-14T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nd', 'party.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nd', 'party');
 const CHAPTER = 'https://ndlegis.gov/cencode/t16-1c03.pdf';
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'nd');
+/** Chapter 16.1-01, whose section 16.1-01-04 defines the qualified elector. */
+const ELECTORS = 'https://ndlegis.gov/cencode/t16-1c01.pdf';
 
 /** The two established parties of the Secretary of State's "Political Parties" page. */
 const PARTIES = ['democratic_nonpartisan_league', 'republican'] as const;
@@ -148,6 +153,9 @@ describe('North Dakota party family', () => {
         ['residency', 'N.D.C.C. § 16.1-03-03'],
         ['other', 'N.D.C.C. § 16.1-03-02(1)'],
         ['other', 'N.D.C.C. § 16.1-03-02(3)'],
+        ['min_age', 'N.D.C.C. § 16.1-01-04(1)(b)'],
+        ['other', 'N.D.C.C. § 16.1-01-04(1)(a)'],
+        ['residency', 'N.D.C.C. § 16.1-01-04(1)(c)'],
       ]);
     }
     // Every value is cited to chapter 16.1-03 on the Legislative Assembly's own site.
@@ -234,5 +242,113 @@ describe('North Dakota party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+describe('North Dakota statute pass, party', () => {
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'ND',
+      officeTypeIds,
+      powerIds,
+      rules: ndRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: ndRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template carries the fragment's block as written.
+    expect(merged.party_committee).toEqual(fragment.template.party_committee);
+    const [entry] = merged.party_committee.offices;
+    expect(entry?.key).toBe('precinct-committeeman');
+    // Chapter 16.1-03 gives a two-year term (16.1-03-03) and fixes no day on which it begins.
+    expect(entry?.term_start).toBeNull();
+    expect(entry?.term_years?.value).toBe(2);
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toBeNull();
+    // The wave's three rows from chapter 16.1-03, then the qualified elector of 16.1-03-02(1) as
+    // 16.1-01-04(1) defines one: eighteen, a citizen, thirty days in the precinct.
+    expect(
+      entry?.eligibility.map((row) => [row.kind, row.value, row.source_url, row.citation]),
+    ).toEqual([
+      [
+        'residency',
+        'an elector of the precinct in which the committeeman resides',
+        CHAPTER,
+        'N.D.C.C. § 16.1-03-03',
+      ],
+      [
+        'other',
+        'a qualified elector, to be elected at the party caucus',
+        CHAPTER,
+        'N.D.C.C. § 16.1-03-02(1)',
+      ],
+      [
+        'other',
+        'takes part in no more than one caucus in a year',
+        CHAPTER,
+        'N.D.C.C. § 16.1-03-02(3)',
+      ],
+      ['min_age', '18', ELECTORS, 'N.D.C.C. § 16.1-01-04(1)(b)'],
+      ['other', 'a citizen of the United States', ELECTORS, 'N.D.C.C. § 16.1-01-04(1)(a)'],
+      [
+        'residency',
+        'a North Dakota resident who has resided in the precinct at least thirty days immediately preceding any election',
+        ELECTORS,
+        'N.D.C.C. § 16.1-01-04(1)(c)',
+      ],
+    ]);
+    expect(entry?.eligibility.slice(3).map((row) => row.quote)).toEqual([
+      'Eighteen years or older; and',
+      'To qualify as an elector of this state, an individual must be: a. A citizen of the United States;',
+      'A resident of this state who has resided in the precinct at least thirty days immediately preceding any election.',
+    ]);
+    expect(entry?.job_restrictions).toEqual([]);
+
+    // The state's common rows are all `other`, so the entry's own `other` rows replace them.
+    const commonKinds = new Set(merged.eligibility_common.map((row) => row.kind));
+    expect([...commonKinds]).toEqual(['other']);
+    const commonUrls = new Set(merged.eligibility_common.map((row) => row.source_url));
+    const byKind = (kind: string) => (entry?.eligibility ?? []).filter((row) => row.kind === kind);
+    // The expansion orders rows by kind, the entry's order holding within a kind.
+    const expected = ['min_age', 'residency', 'other'].flatMap(byKind);
+    expect(expected).toHaveLength(6);
+    for (const [geoid] of COUNTIES) {
+      for (const party of PARTIES) {
+        const offices = officesOf(mergedRun, `party:ND:${geoid}:${party}`);
+        expect(offices.map((o) => o.office_type_id)).toEqual(['party-precinct-committee']);
+        const [office] = offices;
+        // The harness grounds nothing, so each row is one ungrounded source: low.
+        expect(office?.eligibility).toEqual(
+          expected.map((row) => ({
+            kind: row.kind,
+            value: row.value,
+            quote: row.quote,
+            source_url: row.source_url,
+            confidence: 'low',
+          })),
+        );
+        expect(
+          (office?.eligibility ?? []).some((row) => commonUrls.has(row.source_url ?? '')),
+        ).toBe(false);
+        expect(office?.term_years).toBe(2);
+        expect(office?.party_selection).toBe('caucus');
+        expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);
+      }
+    }
   });
 });

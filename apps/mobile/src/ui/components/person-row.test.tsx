@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { size, space } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { avatarInitials } from './avatar';
@@ -50,6 +50,12 @@ const STATE_NAMES = [
   'accountWithLine',
   'accountBlocked',
   'accountLongHandle',
+  'partyTag',
+  'nonpartisan',
+  'partyUnknown',
+  'partyConflict',
+  'fusion',
+  'statusAndParty',
 ] as const;
 
 const ALL: Readonly<Record<StateName, PersonRowProps>> = STATES;
@@ -88,6 +94,22 @@ function frameOf(row: HTMLElement): HTMLElement {
   return frame;
 }
 
+/** A color as the page writes it back, so a token and a rendered color compare. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
+/** The pill a tag's word stands in. */
+function pillOf(word: HTMLElement): HTMLElement {
+  const pill = word.closest<HTMLElement>('[style*="border-radius: 9999px"]');
+  if (pill === null) {
+    throw new Error('the word stands in no tag');
+  }
+  return pill;
+}
+
 /** True when `first` is drawn before `second`. */
 function precedes(first: Element, second: Element): boolean {
   return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
@@ -113,7 +135,7 @@ function viewportNow(): () => void {
 }
 
 describe('PersonRow', () => {
-  // One theme and one text size a case: thirteen rows four times over is a long case on a slow machine.
+  // One theme and one text size a case: nineteen rows four times over is a long case on a slow machine.
   it.each([
     ['renders every state', 'light', 1],
     ['renders every state at large text', 'light', 1.3],
@@ -156,7 +178,7 @@ describe('PersonRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the thirteen states', () => {
+  it('the fixtures hold the nineteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.holder).toMatchObject({
       name: 'Carol Wynn',
@@ -190,6 +212,28 @@ describe('PersonRow', () => {
     expect(STATES.accountBlocked.action).not.toBeNull();
     expect(STATES.accountLongHandle.handle).toHaveLength(20);
     expect(STATES.accountLongHandle.name).toHaveLength(50);
+    // The party states: one word a tag, the status before the party, and a note only where sources differ.
+    expect(STATES.partyTag.tags).toEqual([{ text: 'Democratic', variant: 'neutral' }]);
+    expect(STATES.nonpartisan.tags).toEqual([{ text: 'Nonpartisan', variant: 'neutral' }]);
+    expect(STATES.partyUnknown.tags).toEqual([{ text: 'Party not known yet', variant: 'unknown' }]);
+    expect(STATES.partyConflict.tags.map((tag) => tag.text)).toEqual(['Democratic', 'Independent']);
+    expect(STATES.partyConflict.note).toBe('Sources differ on party.');
+    expect(STATES.fusion.tags).toEqual([
+      { text: 'Democratic, working families', variant: 'neutral' },
+    ]);
+    expect(STATES.statusAndParty.tags).toEqual([
+      { text: 'Filed', variant: 'solid' },
+      { text: 'Republican', variant: 'neutral' },
+    ]);
+    for (const state of [
+      'partyTag',
+      'nonpartisan',
+      'partyUnknown',
+      'fusion',
+      'statusAndParty',
+    ] as const) {
+      expect('note' in STATES[state], state).toBe(false);
+    }
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -499,6 +543,19 @@ describe('PersonRow', () => {
         if (fixture.tag === null || fixture.action !== null) {
           continue;
         }
+        const long = within(frame).getByText(fixture.tag.label);
+        const holder = pillOf(long).parentElement;
+        if (holder?.style.maxWidth === '100%') {
+          // A long tag on a phone or with larger text stands under the line, in a row of its own
+          // that ends at the row's measure: it reaches past nothing, and takes no width off the
+          // words. The case after this one says when.
+          expect(fixture.tag.label.length, where).toBeGreaterThan(18);
+          expect(holder.parentElement?.style.flexWrap, where).toBe('wrap');
+          expect(holder.parentElement?.contains(line), where).toBe(false);
+          expect(precedes(line, long), where).toBe(true);
+          expect(chevrons(frame), where).toHaveLength(0);
+          continue;
+        }
         // A tag at the right: the words and the tag stand in one row that wraps. The words are as
         // wide as what they print, so a tag that does not fit beside them goes under them and
         // they keep the whole measure.
@@ -523,6 +580,299 @@ describe('PersonRow', () => {
         expect(precedes(line, tag), where).toBe(true);
       }
     }
+  });
+
+  it('a party is a word in a neutral tag, and an unknown party the dashed tag', () => {
+    const restore = viewportNow();
+    try {
+      for (const theme of ['light', 'dark'] as const) {
+        for (const [width, height] of [
+          [360, 740],
+          [1440, 900],
+        ] as const) {
+          setViewport(width, height);
+          const where = `${theme} ${String(width)}`;
+          // A neutral tag: the well, with the text color. No party has a color of its own.
+          const fills = new Set<string>();
+          for (const state of ['partyTag', 'nonpartisan', 'partyConflict', 'fusion'] as const) {
+            const frame = frameOf(draw(STATES[state], { theme }));
+            for (const tag of STATES[state].tags) {
+              const word = within(frame).getByText(tag.text);
+              const pill = pillOf(word);
+              expect(pill.style.backgroundColor, `${state} ${where}`).toBe(
+                written(color[theme].well),
+              );
+              expect(pill.style.borderStyle, `${state} ${where}`).not.toBe('dashed');
+              expect(word.style.color, `${state} ${where}`).toBe(written(color[theme].text));
+              expect(word.style.textTransform, `${state} ${where}`).toBe('uppercase');
+              fills.add(pill.style.backgroundColor);
+            }
+          }
+          expect(fills.size, where).toBe(1);
+          // Not known yet: the dashed outline, no fill, full contrast, and said once.
+          const unknown = frameOf(draw(STATES.partyUnknown, { theme }));
+          const word = within(unknown).getByText('Party not known yet');
+          expect(pillOf(word).style.borderStyle, where).toBe('dashed');
+          expect(pillOf(word).style.backgroundColor, where).toBe('');
+          expect(word.style.color, where).toBe(written(color[theme].text));
+          expect(unknown.textContent.match(/not known yet/giu), where).toHaveLength(1);
+          // A filing in force is the solid tag; the party beside it stays neutral.
+          const both = frameOf(draw(STATES.statusAndParty, { theme }));
+          expect(pillOf(within(both).getByText('Filed')).style.backgroundColor, where).toBe(
+            written(color[theme].tintBlue),
+          );
+          expect(pillOf(within(both).getByText('Republican')).style.backgroundColor, where).toBe(
+            written(color[theme].well),
+          );
+        }
+      }
+    } finally {
+      restore();
+    }
+  });
+
+  it('one tag is the row it was: the one-tag form and a list of one draw the same', () => {
+    const restore = viewportNow();
+    try {
+      for (const [width, height] of [
+        [360, 740],
+        [1440, 900],
+      ] as const) {
+        setViewport(width, height);
+        for (const scale of [1, 1.3]) {
+          const one = frameOf(draw(STATES.holder, { textScale: scale })).outerHTML;
+          const listed = frameOf(
+            draw(
+              {
+                ...STATES.holder,
+                tag: null,
+                tags: [{ text: 'Independent', variant: 'neutral' }],
+              },
+              { textScale: scale },
+            ),
+          ).outerHTML;
+          expect(listed, `${String(width)} at ${String(scale)}`).toBe(one);
+        }
+      }
+      // Where both are given, the list is what is drawn.
+      const both = frameOf(
+        draw({ ...STATES.holder, tags: [{ text: 'Nonpartisan', variant: 'neutral' }] }),
+      );
+      expect(within(both).getByText('Nonpartisan')).toBeDefined();
+      expect(within(both).queryByText('Independent')).toBeNull();
+      // An empty list draws no tag, whatever the one-tag form holds.
+      const none = frameOf(draw({ ...STATES.holder, tags: [] }));
+      expect(within(none).queryByText('Independent')).toBeNull();
+      expect(chevrons(none)).toHaveLength(1);
+    } finally {
+      restore();
+    }
+  });
+
+  it('sources that differ: both words, each its own tag, then the note', () => {
+    const restore = viewportNow();
+    try {
+      // On a phone the two tags stand under the line, and the note under them.
+      setViewport(390, 844);
+      const row = draw(STATES.partyConflict);
+      const frame = frameOf(row);
+      const line = within(frame).getByText('Holder since 2019');
+      const first = within(frame).getByText('Democratic');
+      const second = within(frame).getByText('Independent');
+      const note = within(frame).getByText('Sources differ on party.');
+      expect(precedes(within(frame).getByText('Ben Holloway'), line)).toBe(true);
+      expect(precedes(line, first)).toBe(true);
+      expect(precedes(first, second)).toBe(true);
+      expect(precedes(second, note)).toBe(true);
+      expect(pillOf(first)).not.toBe(pillOf(second));
+      // The note is one more caption line in the secondary color, and wraps.
+      expect(note.style.fontFamily).toBe(typography.caption.style.fontFamily);
+      expect(note.style.color).toBe(written(color.light.textSecondary));
+      expect(window.getComputedStyle(note).whiteSpace).not.toBe('nowrap');
+      // Read in the order drawn.
+      expect(
+        screen.getByRole('link', {
+          name: 'Ben Holloway. Holder since 2019. Democratic. Independent. Sources differ on party',
+        }),
+      ).toBe(row);
+      expect(row.textContent.replace(/\s+/g, ' ').trim()).toContain(
+        'Ben Holloway Holder since 2019 Democratic Independent Sources differ on party.',
+      );
+      // A marked row takes no chevron.
+      expect(chevrons(frame)).toHaveLength(0);
+
+      // On a wide window the tags stand at the row's end, beside the words, and the note under the line.
+      setViewport(1440, 900);
+      const wideRow = draw(STATES.partyConflict);
+      const wide = frameOf(wideRow);
+      const wideNote = within(wide).getByText('Sources differ on party.');
+      expect(precedes(within(wide).getByText('Holder since 2019'), wideNote)).toBe(true);
+      expect(precedes(wideNote, within(wide).getByText('Democratic'))).toBe(true);
+      expect(
+        screen.getByRole('link', {
+          name: 'Ben Holloway. Holder since 2019. Sources differ on party. Democratic. Independent',
+        }),
+      ).toBe(wideRow);
+      // With larger text they go under the line there too.
+      const large = frameOf(draw(STATES.partyConflict, { textScale: 1.3 }));
+      expect(
+        precedes(
+          within(large).getByText('Independent'),
+          within(large).getByText('Sources differ on party.'),
+        ),
+      ).toBe(true);
+    } finally {
+      restore();
+    }
+  });
+
+  it('three tags wrap and none is cut', () => {
+    const restore = viewportNow();
+    try {
+      // The narrowest phone at the largest text: a status, two parties that differ, and the note.
+      setViewport(360, 740);
+      const three: PersonRowProps = {
+        ...STATES.statusAndParty,
+        tags: [
+          { text: 'Committee registered', variant: 'neutral' },
+          { text: 'Democratic, working families', variant: 'neutral' },
+          { text: 'Party not known yet', variant: 'unknown' },
+        ],
+        note: 'Sources differ on party.',
+        testID: 'gallery.person-row-three-tags',
+      };
+      for (const scale of [1, 1.3]) {
+        const where = `at ${String(scale)}`;
+        const frame = frameOf(draw(three, { textScale: scale }));
+        const words = (three.tags ?? []).map((tag) => within(frame).getByText(tag.text));
+        // Every word is drawn whole, in the order given, under the line.
+        expect(
+          words.map((word) => word.textContent),
+          where,
+        ).toEqual(['Committee registered', 'Democratic, working families', 'Party not known yet']);
+        const line = within(frame).getByText('Filed Thu, Nov 12');
+        const [first, second, third] = words;
+        if (first === undefined || second === undefined || third === undefined) {
+          throw new Error('a tag is missing');
+        }
+        expect(precedes(line, first), where).toBe(true);
+        expect(precedes(first, second), where).toBe(true);
+        expect(precedes(second, third), where).toBe(true);
+        // The tags stand in one row that wraps, so a tag that does not fit goes to the next line.
+        const holders = words.map((word) => pillOf(word).parentElement);
+        const row = holders[0]?.parentElement;
+        expect(row?.style.flexDirection, where).toBe('row');
+        expect(row?.style.flexWrap, where).toBe('wrap');
+        expect(row?.style.gap, where).toBe(`${String(space.x2)}px`);
+        for (const holder of holders) {
+          expect(holder?.parentElement, where).toBe(row);
+          // A tag keeps the width of its words beside another: none is squeezed to share a line.
+          expect(holder?.style.flexShrink, where).toBe('0');
+          expect(holder?.style.flexBasis, where).not.toBe('0%');
+          expect(holder?.style.width, where).toBe('');
+          expect(holder?.style.maxWidth, where).toBe('100%');
+        }
+        // Nothing holds the row to a height: it grows with its tags.
+        for (let box: HTMLElement | null = third; box !== null && box !== frame.parentElement;) {
+          expect(box.style.height, where).toBe('');
+          expect(box.style.maxHeight, where).toBe('');
+          box = box.parentElement;
+        }
+        // The words keep the whole measure: the tags take no width off them.
+        expect(row?.contains(line), where).toBe(false);
+        expect(precedes(third, within(frame).getByText('Sources differ on party.')), where).toBe(
+          true,
+        );
+      }
+    } finally {
+      restore();
+    }
+  });
+
+  it('one long tag stands under the line on a phone and with larger text, and beside the words otherwise', () => {
+    const restore = viewportNow();
+    try {
+      /** True when the tag is in the wrapping row under the line, held to the row's measure. */
+      const under = (frame: HTMLElement, word: string): boolean => {
+        const holder = pillOf(within(frame).getByText(word)).parentElement;
+        return (
+          holder?.style.maxWidth === '100%' &&
+          holder.parentElement?.style.marginTop === `${String(space.x1)}px`
+        );
+      };
+      // Two parties in one tag are longer than a phone's row holds beside a name.
+      setViewport(360, 740);
+      expect(under(frameOf(draw(STATES.fusion)), 'Democratic, working families')).toBe(true);
+      expect(under(frameOf(draw(STATES.partyUnknown)), 'Party not known yet')).toBe(true);
+      // A short tag stays the row's own mark, beside the words.
+      expect(under(frameOf(draw(STATES.partyTag)), 'Democratic')).toBe(false);
+      expect(under(frameOf(draw(STATES.partyTag, { textScale: 1.3 })), 'Democratic')).toBe(false);
+      // On a wide window the long tag stands at the row's end, and under the line with larger text.
+      setViewport(1440, 900);
+      expect(under(frameOf(draw(STATES.fusion)), 'Democratic, working families')).toBe(false);
+      const large = draw(STATES.fusion, { textScale: 1.3 });
+      expect(under(frameOf(large), 'Democratic, working families')).toBe(true);
+      // A tag is one line. The longer it is, the less it grows with larger text, so it stays whole
+      // in the narrowest row: 28 characters keep the size of their role, and a short tag grows as
+      // every text does.
+      const eyebrow = typography.eyebrow.style.fontSize ?? 0;
+      const sizeOf = (frame: HTMLElement, word: string): number =>
+        parseFloat(within(frame).getByText(word).style.fontSize);
+      expect(sizeOf(frameOf(large), 'Democratic, working families')).toBeCloseTo(eyebrow);
+      expect(
+        sizeOf(frameOf(draw(STATES.partyUnknown, { textScale: 1.3 })), 'Party not known yet'),
+      ).toBeCloseTo(eyebrow * 1.3);
+      const pair = draw(
+        { ...STATES.fusion, tags: [{ text: 'Democratic, Libertarian', variant: 'neutral' }] },
+        { textScale: 1.3 },
+      );
+      expect(sizeOf(frameOf(pair), 'Democratic, Libertarian')).toBeCloseTo((eyebrow * 28) / 23);
+      // One longer than any row is held to the row's measure: nothing reaches past the row card.
+      const held = pillOf(
+        within(frameOf(large)).getByText('Democratic, working families'),
+      ).parentElement;
+      expect(held?.style.overflow).toBe('hidden');
+      expect(held?.style.maxWidth).toBe('100%');
+      // Read after the line either way, and the row takes no chevron.
+      expect(large.getAttribute('aria-label')).toBe(
+        'Luis Marrero. Filed Thu, Nov 12. Democratic, working families',
+      );
+      expect(chevrons(frameOf(large))).toHaveLength(0);
+    } finally {
+      restore();
+    }
+  });
+
+  it('beside an action the tags go in front of the line, the status first', () => {
+    const row = draw({
+      ...STATES.statusAndParty,
+      action: (
+        <Button
+          variant="secondary"
+          size="sm"
+          label="Follow"
+          onPress={() => undefined}
+          testID="gallery.person-row-status-and-party-follow"
+        />
+      ),
+      note: 'Sources differ on party.',
+    });
+    const frame = frameOf(row);
+    const status = within(frame).getByText('Filed');
+    const party = within(frame).getByText('Republican');
+    const line = within(frame).getByText('Filed Thu, Nov 12');
+    expect(precedes(within(frame).getByText('Tasha Whitfield'), status)).toBe(true);
+    expect(precedes(status, party)).toBe(true);
+    expect(precedes(party, line)).toBe(true);
+    expect(precedes(line, within(frame).getByText('Sources differ on party.'))).toBe(true);
+    // The tags are in the link and the action is beside it.
+    expect(row.contains(party)).toBe(true);
+    expect(row.getAttribute('aria-label')).toBe(
+      'Tasha Whitfield. Filed. Republican. Filed Thu, Nov 12. Sources differ on party',
+    );
+    expect(
+      row.contains(within(frame).getByTestId('gallery.person-row-status-and-party-follow')),
+    ).toBe(false);
   });
 
   it('not a link', () => {

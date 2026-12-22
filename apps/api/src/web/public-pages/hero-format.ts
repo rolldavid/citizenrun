@@ -1,0 +1,293 @@
+// The pieces of the public pages' visible hero (03e section 10.3): pure functions that return
+// escaped HTML fragments, or plain text the caller escapes.
+import {
+  assertNever,
+  dealLine,
+  formatDate,
+  formatLocalTime,
+  formatMoney,
+  formatNumber,
+  isAbout,
+  officePlace,
+  partyLabel,
+} from '@citizenrun/shared';
+import type {
+  CandidacyStatus,
+  OfficeDetail,
+  OfficeRef,
+  OfficeSummary,
+  TFunction,
+} from '@citizenrun/shared';
+import { escapeHtml, isSafeHref } from '../escape.ts';
+
+/** One row of the office facts: the label's text and the value as escaped HTML. */
+export type OfficeFact = { term: string; definition: string };
+
+const LOCALE = 'en';
+const LEADING_WWW = /^www\./;
+
+/** The lower-case host of a safe absolute link, without a leading `www.`; null otherwise. */
+export function sourceDomain(url: string): string | null {
+  if (url.startsWith('/') || !isSafeHref(url)) {
+    return null;
+  }
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(LEADING_WWW, '');
+    return host === '' ? null : host;
+  } catch {
+    return null;
+  }
+}
+
+/** A link written into a hero, every value escaped; `rel` keeps a sourced page from our ranking. */
+export function heroLink(href: string, text: string, className: string | null): string {
+  const classAttribute = className === null ? '' : ` class="${escapeHtml(className)}"`;
+  return `<a${classAttribute} href="${escapeHtml(href)}" rel="nofollow noopener noreferrer">${escapeHtml(text)}</a>`;
+}
+
+/**
+ * The hero's largest image: fixed sizes, high priority, every value escaped. Null when `src` is
+ * not a safe link.
+ */
+export function heroImg(
+  src: string,
+  width: number,
+  height: number,
+  alt: string,
+  className: string | null = null,
+): string | null {
+  if (!isSafeHref(src)) {
+    return null;
+  }
+  const classAttribute = className === null ? '' : ` class="${escapeHtml(className)}"`;
+  return (
+    `<img${classAttribute} src="${escapeHtml(src)}" width="${String(width)}" height="${String(height)}"` +
+    ` alt="${escapeHtml(alt)}" fetchpriority="high" decoding="async">`
+  );
+}
+
+function payFact(detail: OfficeDetail, t: TFunction): string {
+  const [pay = ''] = dealLine(
+    {
+      pay: {
+        amountCents: detail.payAmountCents,
+        period: detail.payPeriod,
+        kind: detail.payKind,
+        benefits: detail.benefits,
+        about: isAbout(detail.payAmountCents, detail.fieldMeta.payAmountCents ?? null, null),
+      },
+      // Only the pay sentence is used.
+      hours: { perWeek: null, fullTime: null, about: false },
+      impact: null,
+      votes: { value: null, about: false },
+    },
+    t,
+    LOCALE,
+  );
+  return escapeHtml(pay);
+}
+
+function electionFact(detail: OfficeDetail, t: TFunction): string {
+  const election = detail.nextElection;
+  if (election === null) {
+    return escapeHtml(t('common:ui.closing.none'));
+  }
+  const date = formatDate(election.electionDate, LOCALE, 'long');
+  switch (election.kind) {
+    case 'primary':
+      return escapeHtml(t('office:publicPage.electionPrimary', { date }));
+    case 'primary_runoff':
+      return escapeHtml(t('office:publicPage.electionPrimaryRunoff', { date }));
+    case 'general':
+      return escapeHtml(t('office:publicPage.electionGeneral', { date }));
+    case 'general_runoff':
+      return escapeHtml(t('office:publicPage.electionGeneralRunoff', { date }));
+    case 'special':
+      return escapeHtml(t('office:publicPage.electionSpecial', { date }));
+    case 'retention':
+      return escapeHtml(t('office:publicPage.electionRetention', { date }));
+    default:
+      return assertNever(election.kind);
+  }
+}
+
+function confidenceWord(confidence: 'high' | 'medium' | 'low', t: TFunction): string {
+  switch (confidence) {
+    case 'high':
+      return t('office:publicPage.confidenceHigh');
+    case 'medium':
+      return t('office:publicPage.confidenceMedium');
+    case 'low':
+      return t('office:publicPage.confidenceLow');
+    default:
+      return assertNever(confidence);
+  }
+}
+
+function deadlineFact(detail: OfficeDetail, t: TFunction): string {
+  const deadline = detail.filingDeadline;
+  if (deadline === null) {
+    switch (detail.filingStatus) {
+      case 'closed':
+        return escapeHtml(t('cards:deadline.closed'));
+      case 'no_election':
+        return escapeHtml(t('common:ui.closing.none'));
+      case 'dates_not_known':
+      case 'not_open_yet':
+      case 'open':
+      case 'opens_not_known':
+        return escapeHtml(t('cards:deadline.unknown'));
+      default:
+        return assertNever(detail.filingStatus);
+    }
+  }
+  const date = formatDate(deadline.date, LOCALE, 'weekday');
+  const when =
+    deadline.time === null
+      ? date
+      : t('office:publicPage.deadlineAt', {
+          date,
+          time: formatLocalTime(deadline.time, deadline.timezone, t),
+        });
+  const parts = [escapeHtml(when)];
+  const proof = detail.fieldMeta.filingDeadline;
+  if (proof !== undefined) {
+    parts.push(
+      `<span class="os-hero__confidence">${escapeHtml(confidenceWord(proof.confidence, t))}</span>`,
+    );
+    const domain = proof.sourceUrl === null ? null : sourceDomain(proof.sourceUrl);
+    if (proof.sourceUrl !== null && domain !== null) {
+      parts.push(heroLink(proof.sourceUrl, domain, 'os-hero__source'));
+    }
+  }
+  return parts.join(' ');
+}
+
+function feeFact(detail: OfficeDetail, t: TFunction): string {
+  const fee = detail.filingFeeCents;
+  if (fee === null) {
+    return escapeHtml(t('common:notKnownYet'));
+  }
+  if (fee === 0) {
+    return escapeHtml(t('office:filing.noFee'));
+  }
+  const value = formatMoney(fee, LOCALE);
+  return escapeHtml(
+    isAbout(fee, detail.fieldMeta.filingFeeCents ?? null, null)
+      ? t('common:aboutValue', { value })
+      : value,
+  );
+}
+
+function signaturesFact(detail: OfficeDetail, t: TFunction): string {
+  const signatures = detail.signaturesRequired;
+  if (signatures === null) {
+    return escapeHtml(t('common:notKnownYet'));
+  }
+  const value = formatNumber(signatures, LOCALE);
+  return escapeHtml(
+    isAbout(signatures, detail.fieldMeta.signaturesRequired ?? null, null)
+      ? t('common:aboutValue', { value })
+      : value,
+  );
+}
+
+function candidateLine(name: string, status: CandidacyStatus, t: TFunction): string {
+  switch (status) {
+    case 'committee_registered':
+      return t('office:publicPage.candidateCommitteeRegistered', { name });
+    case 'filed':
+      return t('office:publicPage.candidateFiled', { name });
+    case 'qualified':
+      return t('office:publicPage.candidateQualified', { name });
+    case 'on_ballot':
+      return t('office:publicPage.candidateOnBallot', { name });
+    case 'advanced':
+      return t('office:publicPage.candidateAdvanced', { name });
+    case 'withdrawn':
+      return t('office:publicPage.candidateWithdrawn', { name });
+    case 'disqualified':
+      return t('office:publicPage.candidateDisqualified', { name });
+    case 'won':
+      return t('office:publicPage.candidateWon', { name });
+    case 'lost':
+      return t('office:publicPage.candidateLost', { name });
+    default:
+      return assertNever(status);
+  }
+}
+
+/**
+ * The eight facts of the office hero, in 03e section 10.3's order. Officeholders and filed
+ * candidates are people from public records; no user is ever named here (INV-56).
+ */
+export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+  const holders = detail.officeholders.map((holder) => holder.person.name);
+  const candidates = detail.candidates.map((candidacy) =>
+    candidateLine(candidacy.person.name, candidacy.status, t),
+  );
+  return [
+    { term: t('office:publicPage.factPay'), definition: payFact(detail, t) },
+    { term: t('office:publicPage.factNextElection'), definition: electionFact(detail, t) },
+    { term: t('office:publicPage.factDeadline'), definition: deadlineFact(detail, t) },
+    { term: t('office:publicPage.factFee'), definition: feeFact(detail, t) },
+    { term: t('office:publicPage.factSignatures'), definition: signaturesFact(detail, t) },
+    {
+      term: t('office:publicPage.factWhereToFile'),
+      definition: escapeHtml(detail.whereToFile ?? t('common:notKnownYet')),
+    },
+    {
+      term: t('office:publicPage.factHolders'),
+      definition: escapeHtml(
+        holders.length > 0 ? holders.join(', ') : t('office:publicPage.noneListed'),
+      ),
+    },
+    {
+      term: t('office:publicPage.factCandidates'),
+      definition: escapeHtml(
+        candidates.length > 0 ? candidates.join(', ') : t('office:publicPage.noneFiled'),
+      ),
+    },
+  ];
+}
+
+/** A candidacy status's timeline line with its medium date (03e section 10.3). */
+export function timelineLine(status: CandidacyStatus, on: string, t: TFunction): string {
+  const date = formatDate(on, LOCALE, 'medium');
+  switch (status) {
+    case 'committee_registered':
+      return t('profile:publicPage.timelineCommitteeRegistered', { date });
+    case 'filed':
+      return t('profile:publicPage.timelineFiled', { date });
+    case 'qualified':
+      return t('profile:publicPage.timelineQualified', { date });
+    case 'on_ballot':
+      return t('profile:publicPage.timelineOnBallot', { date });
+    case 'advanced':
+      return t('profile:publicPage.timelineAdvanced', { date });
+    case 'withdrawn':
+      return t('profile:publicPage.timelineWithdrawn', { date });
+    case 'disqualified':
+      return t('profile:publicPage.timelineDisqualified', { date });
+    case 'won':
+      return t('profile:publicPage.timelineWon', { date });
+    case 'lost':
+      return t('profile:publicPage.timelineLost', { date });
+    default:
+      return assertNever(status);
+  }
+}
+
+/**
+ * The candidate hero's subtitle, plain text: the office and its place, then the party word only
+ * when the person's party is known and that office is partisan. The word is L-party-label's.
+ */
+export function personSubtitle(
+  office: OfficeRef,
+  party: string | null,
+  partisan: OfficeSummary['partisan'],
+  t: TFunction,
+): string {
+  const base = `${office.title}, ${officePlace(office.jurisdictionName, office.state)}`;
+  return party !== null && partisan === true ? `${base}, ${partyLabel(party, t)}` : base;
+}

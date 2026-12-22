@@ -302,7 +302,17 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The County Judge, in addition to other powers and duties provided for by the Constitution and by law, shall preside over the Quorum Court without a vote but with the power of veto; authorize and approve disbursement of appropriated county funds; operate the system of county roads;'
+            citation: 'Ark. Const. amend. 55, § 3 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The County Courts shall have exclusive original jurisdiction in all matters relating to county taxes, roads, bridges, ferries, paupers, bastardy, vagrants, the apprenticeship of minors, the disbursement of money for county purposes, and in every other case that may be necessary to the internal improvement and local concerns of the respective counties. The County Court shall be held by one judge, except in cases otherwise herein provided.'
+            citation: 'Ark. Const. art. 7, § 28 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -358,7 +368,12 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The sheriff shall: (i) Apprehend and commit to jail all felons and other offenders;'
+            citation: 'Ark. Code § 14-14-1301(a)(5)(B)(i) (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -458,7 +473,12 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The county clerk shall be the custodian of the absentee ballots and early voting ballots for any early voting conducted by the county clerk.'
+            citation: 'Ark. Code § 7-5-401(a) (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -515,7 +535,12 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'do solemnly swear that the value of all real and personal property, moneys, credits, investments in bonds, stocks, joint-stock companies, of which statements may be made to me by persons required by law, will be appraised at its actual cash value'
+            citation: 'Ark. Code § 14-15-201 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -647,6 +672,70 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'perry-tax-collector'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Perry County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2025R/Public/ACT985.pdf'
+            quote: 'elect both a sheriff and a tax collector, and each officer so elected shall'
+            citation: 'Act 985 of 2025, § 1(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2025R/Public/ACT985.pdf'
+          quote: 'elect both a sheriff and a tax collector, and each officer so elected shall'
+          citation: 'Act 985 of 2025, § 1(b)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+          quote: 'If a separate collector of taxes has been created by law for a county, the qualified electors of that county shall elect one (1) collector of taxes for a term of four (4) years, with duties as provided by law.'
+          citation: 'Ark. Const. art. 7, § 46 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2025R/Public/ACT985.pdf'
+          quote: 'take office on January 1, 2027.'
+          citation: 'Act 985 of 2025, § 1(b)'
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'surveyor'
         office_type: 'county-row-other'
         applies_to: null
@@ -743,7 +832,27 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The Justices of the Peace of each county shall sit with and assist the County Judge in levying the county taxes, and in making appropriations for the expenses of the county, in the manner to be prescribed by law;'
+            citation: 'Ark. Const. art. 7, § 30 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'County quorum courts may annually levy a county road tax not to exceed three (3) mills on the dollar on all taxable real and personal property within their respective counties. Revenues derived from the county road tax shall be used for the sole purpose of constructing and repairing public roads and bridges within the county wherein levied.'
+            citation: 'Ark. Const. amend. 61 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'In addition to other powers conferred by the Constitution and by law, the Quorum Court shall have the power to override the veto of the County Judge by a vote of three-fifths of the total membership; fix the number and compensation of deputies and county employees;'
+            citation: 'Ark. Const. amend. 55, § 4 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'provided that any county where there may be more than one hospital qualified to receive the proceeds of such tax, the quorum court at its meeting for the purpose of adopting the county’s budget, shall provide for the apportionment of the proceeds of said tax between the institutions so qualified according to their respective needs.'
+            citation: 'Ark. Const. amend. 32, § 2 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -798,7 +907,27 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The Justices of the Peace of each county shall sit with and assist the County Judge in levying the county taxes, and in making appropriations for the expenses of the county, in the manner to be prescribed by law;'
+            citation: 'Ark. Const. art. 7, § 30 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'County quorum courts may annually levy a county road tax not to exceed three (3) mills on the dollar on all taxable real and personal property within their respective counties. Revenues derived from the county road tax shall be used for the sole purpose of constructing and repairing public roads and bridges within the county wherein levied.'
+            citation: 'Ark. Const. amend. 61 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'In addition to other powers conferred by the Constitution and by law, the Quorum Court shall have the power to override the veto of the County Judge by a vote of three-fifths of the total membership; fix the number and compensation of deputies and county employees;'
+            citation: 'Ark. Const. amend. 55, § 4 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'provided that any county where there may be more than one hospital qualified to receive the proceeds of such tax, the quorum court at its meeting for the purpose of adopting the county’s budget, shall provide for the apportionment of the proceeds of said tax between the institutions so qualified according to their respective needs.'
+            citation: 'Ark. Const. amend. 32, § 2 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -853,7 +982,27 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The Justices of the Peace of each county shall sit with and assist the County Judge in levying the county taxes, and in making appropriations for the expenses of the county, in the manner to be prescribed by law;'
+            citation: 'Ark. Const. art. 7, § 30 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'County quorum courts may annually levy a county road tax not to exceed three (3) mills on the dollar on all taxable real and personal property within their respective counties. Revenues derived from the county road tax shall be used for the sole purpose of constructing and repairing public roads and bridges within the county wherein levied.'
+            citation: 'Ark. Const. amend. 61 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'In addition to other powers conferred by the Constitution and by law, the Quorum Court shall have the power to override the veto of the County Judge by a vote of three-fifths of the total membership; fix the number and compensation of deputies and county employees;'
+            citation: 'Ark. Const. amend. 55, § 4 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'provided that any county where there may be more than one hospital qualified to receive the proceeds of such tax, the quorum court at its meeting for the purpose of adopting the county’s budget, shall provide for the apportionment of the proceeds of said tax between the institutions so qualified according to their respective needs.'
+            citation: 'Ark. Const. amend. 32, § 2 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -908,7 +1057,27 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The Justices of the Peace of each county shall sit with and assist the County Judge in levying the county taxes, and in making appropriations for the expenses of the county, in the manner to be prescribed by law;'
+            citation: 'Ark. Const. art. 7, § 30 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'County quorum courts may annually levy a county road tax not to exceed three (3) mills on the dollar on all taxable real and personal property within their respective counties. Revenues derived from the county road tax shall be used for the sole purpose of constructing and repairing public roads and bridges within the county wherein levied.'
+            citation: 'Ark. Const. amend. 61 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'In addition to other powers conferred by the Constitution and by law, the Quorum Court shall have the power to override the veto of the County Judge by a vote of three-fifths of the total membership; fix the number and compensation of deputies and county employees;'
+            citation: 'Ark. Const. amend. 55, § 4 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'provided that any county where there may be more than one hospital qualified to receive the proceeds of such tax, the quorum court at its meeting for the purpose of adopting the county’s budget, shall provide for the apportionment of the proceeds of said tax between the institutions so qualified according to their respective needs.'
+            citation: 'Ark. Const. amend. 32, § 2 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -963,7 +1132,27 @@ government_types:
           source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
           quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
           citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'The Justices of the Peace of each county shall sit with and assist the County Judge in levying the county taxes, and in making appropriations for the expenses of the county, in the manner to be prescribed by law;'
+            citation: 'Ark. Const. art. 7, § 30 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'County quorum courts may annually levy a county road tax not to exceed three (3) mills on the dollar on all taxable real and personal property within their respective counties. Revenues derived from the county road tax shall be used for the sole purpose of constructing and repairing public roads and bridges within the county wherein levied.'
+            citation: 'Ark. Const. amend. 61 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'In addition to other powers conferred by the Constitution and by law, the Quorum Court shall have the power to override the veto of the County Judge by a vote of three-fifths of the total membership; fix the number and compensation of deputies and county employees;'
+            citation: 'Ark. Const. amend. 55, § 4 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+            quote: 'provided that any county where there may be more than one hospital qualified to receive the proceeds of such tax, the quorum court at its meeting for the purpose of adopting the county’s budget, shall provide for the apportionment of the proceeds of said tax between the institutions so qualified according to their respective needs.'
+            citation: 'Ark. Const. amend. 32, § 2 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
         pay:
           local: true
         pay_range: null
@@ -1020,7 +1209,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1081,7 +1275,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1142,7 +1341,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1203,7 +1407,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1264,7 +1473,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1325,7 +1539,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1386,7 +1605,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1447,7 +1671,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1508,7 +1737,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1569,7 +1803,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1630,7 +1869,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1691,7 +1935,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1752,7 +2001,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1813,7 +2067,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1874,7 +2133,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1935,7 +2199,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -1996,7 +2265,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2057,7 +2331,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2118,7 +2397,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2179,7 +2463,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2240,7 +2529,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2301,7 +2595,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2362,7 +2661,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2423,7 +2727,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2484,7 +2793,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2545,7 +2859,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2606,7 +2925,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null
@@ -2667,7 +2991,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
       citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'All offenses heretofore required to be prosecuted by indictment may be prosecuted either by indictment by a grand jury or information filed by the Prosecuting Attorney.'
+        citation: 'Ark. Const. amend. 21, § 1 (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)'
     pay: null
     pay_range: null
     benefits: null

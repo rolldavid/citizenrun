@@ -15,7 +15,7 @@ export function OfficeNotices({
   data,
   t,
 }: Pick<OfficeBlockProps, 'data' | 't'>): JSX.Element | null {
-  const notices = presentNotices(data.office, t, data.onOpenSource);
+  const notices = presentNotices(data.office, t, data.onOpenSource, data.depth.partySeat);
   if (notices.length === 0) {
     return null;
   }

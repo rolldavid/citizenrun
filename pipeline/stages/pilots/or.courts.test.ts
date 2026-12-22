@@ -8,14 +8,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { orRules } from '@citizenrun/rules/states/or';
 import { orCourtsPart } from '@citizenrun/rules/states/or/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -338,5 +344,179 @@ describe('Oregon courts family', () => {
     // A single judgeship's year is its own: with no derived cycle it has no election.
     expect(datesOf('Judge of the Oregon Tax Court')).toEqual([]);
     expect(datesOf('Judge of the Circuit Court, Eighth Judicial District')).toEqual([]);
+  });
+});
+
+// The statute pass on the merged template (data/templates/or) with the state's composed rules, over
+// the same captured counties. Every expected value is written by hand from the fragment and ORS
+// 1.305, 105.110, 137.010, 138.052, 138.257 and 305.412. Oregon has no court elected by the voters of
+// one county alone (each one-county judicial district of ORS 3.012(1) is its own county union) and no
+// retention election (Or. Const. art. VII (Amended), sec. 1; ORS 3.030).
+describe('Oregon statute pass, court', () => {
+  const TEMPLATE_DIR = join(repoRoot(), 'data', 'templates', 'or');
+  const ORS = 'https://www.oregonlegislature.gov/bills_laws/ors/';
+  const STATE_KEY = 'state:OR';
+  let statute: PilotRun;
+  let merged: StateTemplate;
+
+  beforeAll(async () => {
+    merged = StateTemplateSchema.parse(parseYaml(await readTemplateFile(TEMPLATE_DIR)));
+    statute = await runPilotExpansion({
+      templatePath: TEMPLATE_DIR,
+      rules: orRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  // Entries come from the merged template as read from the folder; the run's own template is
+  // narrowed to the captured units.
+  function entry(key: string) {
+    const found = merged.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function officeOf(key: string) {
+    const title = entry(key).title;
+    const found = officesOf(statute, STATE_KEY).find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office for ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(key: string) {
+    return statute.expand.officePowers.filter((p) => p.office_key === officeOf(key).slug);
+  }
+
+  function courtKeys() {
+    return merged.statewide.filter((e) => COURT_TYPES.has(e.office_type)).map((e) => e.key);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The circuit courts of the captured counties: Multnomah (4th), Gilliam (7th), Baker (8th).
+    for (const key of ['circuit-judge-4', 'circuit-judge-7', 'circuit-judge-8']) {
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.relevance, p.source_url]),
+        key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, `${ORS}ors137.html`],
+        ['housing-court', 2, `${ORS}ors105.html`],
+      ]);
+    }
+    expect(
+      powersOf('supreme-court-justice').map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([['bail-and-sentencing', 2, `${ORS}ors138.html`]]);
+    expect(
+      powersOf('court-of-appeals-judge').map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([['bail-and-sentencing', 2, `${ORS}ors138.html`]]);
+    expect(powersOf('tax-court-judge').map((p) => [p.power_id, p.relevance, p.source_url])).toEqual(
+      [['assessment-appeals', 2, `${ORS}ors305.html`]],
+    );
+    // Each row's quote is the entry's own, word for word (rows come sorted by power id).
+    for (const key of [
+      'supreme-court-justice',
+      'court-of-appeals-judge',
+      'tax-court-judge',
+      'circuit-judge-4',
+    ]) {
+      const own = entry(key)
+        .powers.map((p) => [p.power, p.quote, p.source_url])
+        .sort((a, b) => ((a[0] ?? '') < (b[0] ?? '') ? -1 : 1));
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.quote, p.source_url]),
+        key,
+      ).toEqual(own);
+    }
+    expect(powersOf('circuit-judge-7').find((p) => p.power_id === 'housing-court')?.quote).toBe(
+      'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.',
+    );
+    expect(powersOf('tax-court-judge')[0]?.quote).toBe(
+      'When the determination of real market value or the correct valuation of any property subject to special assessment is an issue before the tax court, the court has jurisdiction to determine the real market value or correct valuation on the basis of the evidence before the court, without regard to the values pleaded by the parties.',
+    );
+    // Every court entry of the merged template has its powers: 30 entries in all.
+    expect(courtKeys()).toHaveLength(30);
+    for (const key of courtKeys()) {
+      expect(entry(key).powers.length, key).toBeGreaterThan(0);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect([...(defaults.get('trial-judge') ?? new Map<string, number>())]).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    // The Tax Court is a trial-judge office whose list replaces both defaults: it hears no criminal
+    // case and no eviction (ORS 305.410), so neither default is carried, and no row is unquoted.
+    expect(powersOf('tax-court-judge').map((p) => p.power_id)).toEqual(['assessment-appeals']);
+    for (const key of [
+      'supreme-court-justice',
+      'court-of-appeals-judge',
+      'tax-court-judge',
+      'circuit-judge-8',
+    ]) {
+      for (const row of powersOf(key)) {
+        expect(row.quote, `${key} ${row.power_id}`).not.toBeNull();
+      }
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Gilliam (41021) is in the seventh judicial district with four other counties, Multnomah
+    // (41051) is the fourth and Baker (41001) the eighth (ORS 3.012(1)(d), (g), (h)).
+    const cases = [
+      ['41021', 'Judge of the Circuit Court, Seventh Judicial District', 4],
+      ['41051', 'Judge of the Circuit Court, Fourth Judicial District', 38],
+      ['41001', 'Judge of the Circuit Court, Eighth Judicial District', 1],
+    ] as const;
+    for (const [geoid, title, seats] of cases) {
+      const set = merged.county_sets.find((s) => s.counties.includes(geoid));
+      expect(set, geoid).toBeDefined();
+      const union = `county_union:OR:${set?.id ?? ''}`;
+      const offices = officesOf(statute, STATE_KEY).filter((o) => o.district_key === union);
+      expect(
+        offices.map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.district_key]),
+        geoid,
+      ).toEqual([[title, 'trial-judge', seats, 6, union]]);
+    }
+    expect(merged.county_sets.find((s) => s.counties.includes('41021'))?.counties).toEqual([
+      '41021',
+      '41027',
+      '41055',
+      '41065',
+      '41069',
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // ORS 1.305: the first Monday in January following the election, for every court entry.
+    for (const key of courtKeys()) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(rule?.citation, key).toBe('ORS 1.305');
+      expect(rule?.source_url, key).toBe(`${ORS}ors001.html`);
+    }
+    const rule = entry('circuit-judge-4').term_start;
+    // A judge elected at the 2026 primary or general takes office on 4 January 2027.
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-04');
+    expect(rule === null ? null : termStartDate(rule.value, 2028)).toBe('2029-01-01');
+  });
+
+  it('no court has a retention election', () => {
+    for (const key of courtKeys()) {
+      expect(entry(key).retention, key).toBeNull();
+    }
+    expect(statute.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
   });
 });

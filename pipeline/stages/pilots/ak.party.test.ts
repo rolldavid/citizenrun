@@ -7,22 +7,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { akRules } from '@citizenrun/rules/states/ak';
 import { akPartyPart } from '@citizenrun/rules/states/ak/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
-import { loadPilotUnits, runPilotExpansion } from './harness.ts';
+import { loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
 
 const TODAY = '2026-12-15';
 const NOW = new Date('2026-12-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ak', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ak');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ak', 'party');
 
 /** The three recognized parties the Division of Elections' Political Parties page lists, as keyed. */
@@ -227,5 +230,74 @@ describe('Alaska party family', () => {
     expect(
       meetingRun.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party'),
     ).toHaveLength(COUNTIES.length * PARTIES.length * 2);
+  });
+});
+
+describe('Alaska statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, the Municipality of Anchorage and the Bethel Census Area.
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'AK',
+      officeTypeIds,
+      powerIds,
+      rules: akRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: akRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    expect(merged.party_committee.selection.value).toBe('none');
+    expect(merged.party_committee.offices.map((o) => o.key)).toEqual([
+      'precinct-party-committee-member',
+      'party-district-committee-member',
+    ]);
+
+    // Written explicitly on both entries: no section of Title 15 fixes when a committee member's
+    // term begins or states a term, and neither Title 15 nor the Constitution states a
+    // qualification for a committee member.
+    for (const [index, written] of committee.offices.entries()) {
+      expect('term_start' in written, written.key).toBe(true);
+      expect(written.term_start, written.key).toBeNull();
+      const entry = merged.party_committee.offices[index];
+      expect(entry?.term_start, written.key).toBeNull();
+      expect(entry?.term_years, written.key).toBeNull();
+      expect(mergedRun.template.template.party_committee.offices[index]?.term_start).toBeNull();
+      expect(entry?.eligibility, written.key).toEqual([]);
+      expect(entry?.job_restrictions, written.key).toEqual([]);
+    }
+
+    // With the selection `none`, neither saved county gets a party unit, office or election under
+    // the merged module, so no party office carries a term start or an eligibility row.
+    expect(mergedRun.expand.jurisdictions.filter((j) => j.kind === 'party')).toEqual([]);
+    expect(mergedRun.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party')).toEqual([]);
+    for (const [geoid] of COUNTIES) {
+      for (const party of PARTIES) {
+        expect(officesOf(mergedRun, `party:AK:${geoid}:${party}`)).toEqual([]);
+      }
+    }
+    expect(
+      mergedRun.expand.offices.filter(
+        (o) =>
+          o.office_type_id === 'party-precinct-committee' || o.office_type_id === 'party-committee',
+      ),
+    ).toEqual([]);
   });
 });

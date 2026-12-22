@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wyRules } from '@citizenrun/rules/states/wy';
 import {
   WY_SCHOOL_COLLEGE,
   WY_SCHOOL_NONPARTISAN,
@@ -23,8 +24,8 @@ import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
-import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -336,5 +337,266 @@ describe('Wyoming school and education boards fragment', () => {
     expect(run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:')).length).toBe(
       12,
     );
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: the boards' and the Superintendent's powers are quoted from the Wyoming Statutes as
+// the Legislature publishes them (titles 9 and 21), and every expected value is written by hand
+// from those sections.
+describe('Wyoming statute pass, school', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'wy');
+  const TITLE = (n: string) => `https://wyoleg.gov/statutes/compress/title${n}.pdf`;
+  const CONSTITUTION = TITLE('97');
+  const SUPERINTENDENT = 'Wyoming Superintendent of Public Instruction';
+  const LCCC_BOARD = 'Laramie County Community College Board of Trustees';
+  const CWC_BOARD = 'Central Wyoming College Board of Trustees';
+
+  type Cited = readonly [power: string, relevance: number, page: string, citation: string];
+
+  // 21-3-110(a)(i) the board's rules and policies for its schools; 21-3-110(a)(vi) the levy the
+  // board estimates and certifies to the county commissioners; 21-3-111(a)(vi) the board employs
+  // and pays the superintendent, principals, teachers and other personnel.
+  const BOARD: readonly Cited[] = [
+    ['school-governance', 3, TITLE('21'), 'W.S. 21-3-110(a)(i)'],
+    ['property-tax-levy', 2, TITLE('21'), 'W.S. 21-3-110(a)(vi)'],
+    ['public-employee-bargaining', 3, TITLE('21'), 'W.S. 21-3-111(a)(vi)'],
+  ];
+  // 21-18-304(a)(i) the college's rules; 21-18-303(b) the board's own additional mill.
+  const COLLEGE: readonly Cited[] = [
+    ['school-governance', 3, TITLE('21'), 'W.S. 21-18-304(a)(i)'],
+    ['property-tax-levy', 2, TITLE('21'), 'W.S. 21-18-303(b)'],
+  ];
+  // 21-2-201(a) the general supervision of the public schools; art. 18, § 3 the board of land
+  // commissioners; 9-4-716(a) the same five officers as the state loan and investment board.
+  const SUPERINTENDENT_POWERS: readonly Cited[] = [
+    ['state-education-policy', 3, TITLE('21'), 'W.S. 21-2-201(a)'],
+    ['state-land-leasing', 2, CONSTITUTION, 'Wyo. Const. art. 18, § 3'],
+    ['public-fund-investment', 2, TITLE('09'), 'W.S. 9-4-716(a)'],
+  ];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: wyRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    const [entry] = found;
+    if (entry === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  const entryPowers = (key: string): Cited[] =>
+    mergedEntry(key).powers.map((p): Cited => [p.power, p.relevance, p.source_url, p.citation]);
+
+  /** An office's power rows as [power, relevance, page, quote], by power id. */
+  function rowsOf(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** An entry's powers as [power, relevance, page, quote], by power id. */
+  const quotedRows = (key: string) =>
+    mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const { entry } of templateOfficeEntries(template)) {
+      if (OWN_KEYS.has(entry.key)) {
+        expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+      }
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    expect(entryPowers('school-board')).toEqual(BOARD);
+    expect(entryPowers('community-college-board')).toEqual(COLLEGE);
+    expect(entryPowers('superintendent-of-public-instruction')).toEqual(SUPERINTENDENT_POWERS);
+    expect(mergedEntry('school-board').powers[0]?.quote).toBe(
+      '(a) The board of trustees in each school district shall: (i) Prescribe and enforce rules, regulations and policies for its own government and for the government of the schools under its jurisdiction.',
+    );
+    expect(mergedEntry('community-college-board').powers[1]?.quote).toBe(
+      '(b) In addition to the levy imposed under W.S. 21-18-304(a)(vii) and any levy imposed under W.S. 21-18-311(f), the community college district board may approve up to one (1) additional mill levy on the assessed value of the district for a period not to exceed two (2) years for the regular support and operation of the college.',
+    );
+    // The college boards and the Superintendent carry their entry's rows, page and quote included.
+    for (const [unit, title, key] of [
+      [LCCC, LCCC_BOARD, 'community-college-board'],
+      [CWC, CWC_BOARD, 'community-college-board'],
+      [STATE, SUPERINTENDENT, 'superintendent-of-public-instruction'],
+    ] as const) {
+      expect(rowsOf(unit, title), title).toEqual(quotedRows(key));
+    }
+    expect(rowsOf(STATE, SUPERINTENDENT).map((r) => [r[0], r[1]])).toEqual([
+      ['public-fund-investment', 2],
+      ['state-education-policy', 3],
+      ['state-land-leasing', 2],
+    ]);
+    // Every school board is the placeholder entry's office, which takes no power rows until its
+    // seats are known (PIPE-expand step 2).
+    for (const key of SCHOOL_DISTRICTS) {
+      const boards = officesOf(merged, key).filter((o) => o.office_type_id === 'school-board');
+      expect(
+        boards.map((o) => o.placeholder),
+        key,
+      ).toEqual([true]);
+      const slugs = new Set(boards.map((o) => o.slug));
+      expect(
+        merged.expand.officePowers.filter((p) => slugs.has(p.office_key)),
+        key,
+      ).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The school board's list replaces its four defaults: no section of title 21 or 39 gives a
+    // board an abatement, and the board alone employs and pays its staff (21-3-111(a)(vi)), so
+    // bargaining is 3, not the default's 2.
+    expect([...(defaults.get('school-board') ?? new Map<string, number>())].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    expect(
+      mergedEntry('school-board')
+        .powers.map((p) => [p.power, p.relevance] as const)
+        .sort((a, b) => a[0].localeCompare(b[0])),
+    ).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 3],
+      ['school-governance', 3],
+    ]);
+    // A college board has no national default: its offices carry only the two quoted rows.
+    expect(defaults.get('community-college-board')).toBeUndefined();
+    for (const [unit, title] of [
+      [LCCC, LCCC_BOARD],
+      [CWC, CWC_BOARD],
+    ] as const) {
+      const rows = rowsOf(unit, title);
+      expect(
+        rows.map((r) => [r[0], r[1]]),
+        title,
+      ).toEqual([
+        ['property-tax-levy', 2],
+        ['school-governance', 3],
+      ]);
+      expect(
+        rows.filter((r) => r[3] === null),
+        title,
+      ).toEqual([]);
+    }
+    // The Superintendent's one default, carried at the 3 the general supervision gives it.
+    expect([...(defaults.get('state-education-board') ?? new Map<string, number>())]).toEqual([
+      ['state-education-policy', 2],
+    ]);
+    expect(
+      rowsOf(STATE, SUPERINTENDENT)
+        .find((r) => r[0] === 'state-education-policy')
+        ?.slice(0, 2),
+    ).toEqual(['state-education-policy', 3]);
+  });
+
+  it('terms start as the law says', () => {
+    // 22-22-102(a): trustees' terms begin at noon on the first day in December after the election.
+    for (const key of ['school-board', 'community-college-board']) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.source_url, rule?.citation], key).toEqual([
+        { month: 12, day: 1, nth_weekday: null, year_offset: 0 },
+        TITLE('22'),
+        'W.S. 22-22-102(a)',
+      ]);
+      expect(rule === null ? null : termStartDate(rule.value, 2028), key).toBe('2028-12-01');
+    }
+    // 22-2-107: state officers assume office on the first Monday in January after the election.
+    const rule = mergedEntry('superintendent-of-public-instruction').term_start;
+    expect([rule?.source_url, rule?.citation]).toEqual([TITLE('22'), 'W.S. 22-2-107']);
+    expect(rule === null ? null : termStartDate(rule.value, 2030)).toBe('2031-01-06');
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 21-3-107: school trustees serve without compensation (mileage is not pay), and no section
+    // sets a maximum.
+    expect([mergedEntry('school-board').pay, mergedEntry('school-board').pay_range]).toEqual([
+      {
+        kind: 'none',
+        amount_cents: 0,
+        period: 'year',
+        source_url: TITLE('21'),
+        quote:
+          'The members of the boards of trustees of each school district shall serve without compensation; provided, that the members may receive mileage to and from board meetings at a rate not to exceed the maximum allowed by law for state employees.',
+        citation: 'W.S. 21-3-107',
+      },
+      null,
+    ]);
+    // Chapter 18 states no pay and no cap for a college trustee: not known yet.
+    expect([
+      mergedEntry('community-college-board').pay,
+      mergedEntry('community-college-board').pay_range,
+    ]).toEqual([null, null]);
+    // A college board's office carries no pay figure and no maximum; a school board's placeholder
+    // office carries no act-on value at all (PIPE-expand step 2).
+    for (const [unit, title] of [
+      [LCCC, LCCC_BOARD],
+      [CWC, CWC_BOARD],
+      [LARAMIE_1, 'Laramie County School District 1 Board of Trustees'],
+      [FREMONT_21, 'Fremont County School District 21 Board of Trustees'],
+    ] as const) {
+      const office = mergedOffice(unit, title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The county superintendency is abolished (21-8-101), a board employs its district's
+    // superintendent (21-3-111(a)(vi)), and the Governor appoints the University of Wyoming's
+    // trustees (21-17-201): no entry and no office of these types.
+    const types = new Set(['school-superintendent', 'university-regent']);
+    expect(
+      templateOfficeEntries(merged.template.template).filter(({ entry }) =>
+        types.has(entry.office_type),
+      ),
+    ).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
+    // The Superintendent of Public Instruction is the state's one elected education office.
+    expect(
+      merged.expand.offices
+        .filter((o) => o.office_type_id === 'state-education-board')
+        .map((o) => [o.title, o.seats]),
+    ).toEqual([[SUPERINTENDENT, 1]]);
   });
 });

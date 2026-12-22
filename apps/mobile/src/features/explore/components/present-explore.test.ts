@@ -21,6 +21,7 @@ import type { ExploreMapSheet, ExploreReadyData } from '../view-models/explore.t
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import {
+  EXPLORE_SORT_CHIPS,
   exploreCellPresenter,
   presentApplyLabel,
   presentChips,
@@ -29,7 +30,9 @@ import {
   presentNearMeFailure,
   presentScopeSentence,
   presentSheet,
+  presentSortChips,
   presentSortLine,
+  presentSortOption,
 } from './present-explore';
 
 // The words are pure. The parts that draw a row (its tile, its flag, its text) load modules only a
@@ -114,8 +117,32 @@ describe('presentScopeSentence', () => {
   });
 
   it('says how the offices are sorted', () => {
-    expect(presentSortLine('ease', t)).toBe('Sorted by ease');
+    expect(presentSortLine('ease', t)).toBe('Sorted by: easiest');
+    expect(presentSortLine('impact', t)).toBe('Sorted by: most impact on your issues');
+    expect(presentSortLine('pay', t)).toBe('Sorted by: most pay');
+    expect(presentSortLine('opportunity', t)).toBe('Sorted by opportunity');
     expect(presentSortLine('deadline', t)).toBe('Sorted by filing deadline');
+  });
+});
+
+describe('presentSortChips', () => {
+  it('three plain chips, the impact chip worded for a viewer with no issues', () => {
+    expect(presentSortChips(true, t)).toEqual([
+      { kind: 'plain', id: 'ease', label: 'Easiest' },
+      { kind: 'plain', id: 'impact', label: 'Most impact on my issues' },
+      { kind: 'plain', id: 'pay', label: 'Most pay' },
+    ]);
+    expect(presentSortChips(false, t).map((chip) => chip.label)).toEqual([
+      'Easiest',
+      'Most impact',
+      'Most pay',
+    ]);
+    // The chips are the three sorts and no other.
+    expect(presentSortChips(true, t).map((chip) => chip.id)).toEqual([...EXPLORE_SORT_CHIPS]);
+    // The sheet names the three sorts as the chips do.
+    expect(presentSortOption('ease', t)).toBe('Easiest');
+    expect(presentSortOption('impact', t)).toBe('Most impact on my issues');
+    expect(presentSortOption('pay', t)).toBe('Most pay');
   });
 });
 

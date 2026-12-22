@@ -16,6 +16,7 @@ import { nhRules } from '@citizenrun/rules/states/nh';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
 import { appliesTo } from '../expand/offices.ts';
@@ -613,5 +614,239 @@ describe('New Hampshire, the full-state check', () => {
     for (const j of party) {
       expect(officesOf(family('party'), j.source_key), j.source_key).toHaveLength(1);
     }
+  });
+});
+
+describe('New Hampshire statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed (statewide, counties,
+  // municipal, schools and special districts wrote values; courts and party changed only their
+  // comments, and their cases read the absences those comments state), each reading on the merged
+  // expansion over that family's saved units the rows the family wrote, worked by hand from its
+  // fragment and the section it quotes. An entry with a `powers` list replaces its type's defaults;
+  // an entry with none keeps them, unquoted (PIPE-data-relevance).
+  const RSA = (path: string) => `https://gc.nh.gov/rsa/html/${path}`;
+  const MANCHESTER = 'census:170001';
+  const CONCORD = 'census:204917';
+  const CONCORD_CHARTER = 'https://www.concordnh.gov/DocumentCenter/View/103';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Family, key: string, title: string): PowerRow[] {
+    const run = family(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Family, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Governor appoints and approves, the General Court elects the officers', () => {
+    // RSA 490-F:7, III; 400-A:3; 273:1; 100-A:14, I; 6:8, I; 21-N:10, III; 14:9; 363:3.
+    expect(cited('statewide', STATE, 'Governor of New Hampshire')).toEqual([
+      ['bail-and-sentencing', 1, RSA('LI/490-F/490-F-mrg.htm')],
+      ['insurance-rate-review', 1, RSA('XXXVII/400-A/400-A-3.htm')],
+      ['labor-law-enforcement', 1, RSA('XXIII/273/273-1.htm')],
+      ['pension-investment', 1, RSA('VI/100-A/100-A-14.htm')],
+      ['public-fund-investment', 2, RSA('I/6/6-mrg.htm')],
+      ['state-education-policy', 1, RSA('I/21-N/21-N-10.htm')],
+      ['state-legislation', 2, RSA('I/14/14-mrg.htm')],
+      ['utility-rates', 1, RSA('XXXIV/363/363-mrg.htm')],
+    ]);
+    expect(
+      powersOf('statewide', STATE, 'Governor of New Hampshire').find(
+        (r) => r[0] === 'public-fund-investment',
+      )?.[2],
+    ).toBe(
+      'All funds over which the state has exclusive control, aside from such sums of money as the treasurer may deem necessary to hold or deposit for meeting current expenses, shall be invested by the treasurer, with the approval of the governor and council',
+    );
+    // RSA 14:8 quotes the two defaults; RSA 14:2-b's organizational convening elects the
+    // secretary of state and the state treasurer. Both chambers carry the same four rows.
+    for (const chamber of template.legislature) {
+      expect(chamber.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+        ['state-legislation', 2, 'RSA 14:8'],
+        ['state-health-law', 2, 'RSA 14:8'],
+        ['election-administration', 1, 'RSA 14:2-b'],
+        ['public-fund-investment', 1, 'RSA 14:2-b'],
+      ]);
+      // RSA 655:29 (age, domicile, felony) with RSA 655:7 or 655:8 (remaining an inhabitant).
+      expect(chamber.eligibility.map((e) => e.kind)).toEqual([
+        'min_age',
+        'residency',
+        'residency',
+        'other',
+      ]);
+      expect(chamber.job_restrictions.map((j) => j.kind)).toEqual(['outside_employment_ban']);
+    }
+    expect(template.legislature.map((c) => c.eligibility[2]?.citation)).toEqual([
+      'RSA 655:7 (N.H. Const. pt. 2, art. 29)',
+      'RSA 655:8 (N.H. Const. pt. 2, art. 14)',
+    ]);
+    // RSA 653:10 sends the start to the Constitution, which was not read: none is written.
+    expect(template.statewide[0]?.term_start ?? null).toBeNull();
+  });
+
+  it("counties: the convention's budget leaves the commissioners a share, and Coos zones", () => {
+    // RSA 24:14, II, 30-B:6, I, 273-A:1, II, and for a county with unincorporated places 28:7-b.
+    const commission = (county: string) => [
+      ['police-jail-budget', 2, RSA('II/30-B/30-B-mrg.htm')],
+      ['property-tax-levy', 2, RSA('II/24/24-mrg.htm')],
+      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
+      ...(county === 'Coos' ? [['zoning-land-use', 2, RSA('II/28/28-mrg.htm')]] : []),
+    ];
+    expect(cited('counties', COOS, 'Coos County Commissioner, District 1')).toEqual(
+      commission('Coos'),
+    );
+    expect(cited('counties', HILLSBOROUGH, 'Hillsborough County Commissioner, District 1')).toEqual(
+      commission('Hillsborough'),
+    );
+    // RSA 24:13-c, VII: Hillsborough's budget falls back on the commissioners' after September 1.
+    expect(
+      powersOf('counties', HILLSBOROUGH, 'Hillsborough County Commissioner, District 1').find(
+        (r) => r[0] === 'property-tax-levy',
+      )?.[2],
+    ).toBe(
+      'If the county convention does not adopt its annual budget by September 1 the budget as proposed by the county commissioners shall take effect.',
+    );
+    // RSA 104:6, I; 7:34; 29:1, IV: each officer's default at 2.
+    expect(cited('counties', COOS, 'Coos County Sheriff')).toEqual([
+      ['jail-and-patrol', 2, RSA('VII/104/104-mrg.htm')],
+    ]);
+    expect(cited('counties', COOS, 'Coos County Attorney')).toEqual([
+      ['charging-decisions', 2, RSA('I/7/7-mrg.htm')],
+    ]);
+    expect(cited('counties', COOS, 'Coos County Treasurer')).toEqual([
+      ['public-fund-investment', 2, RSA('II/29/29-mrg.htm')],
+    ]);
+    // The registers' duties match no id, and their type has no default.
+    expect(powersOf('counties', COOS, 'Coos County Register of Deeds')).toEqual([]);
+    // RSA 653:10's "first Wednesday after the first Tuesday in January" fits no term-start rule.
+    const county = template.government_types.find((t) => t.kind === 'county');
+    expect(county?.offices.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);
+  });
+
+  it("municipal: the select board sets the investment policy, Concord's term starts in January", () => {
+    // RSA 41:9, VII: the selectmen's investment policy.
+    expect(cited('municipal', BOW, 'Selectman, Bow town')).toEqual([
+      ['public-fund-investment', 2, RSA('III/41/41-9.htm')],
+    ]);
+    // RSA 654:25 in the supervisors' own words; RSA 31:25 the trustees' own policy, each at 3.
+    expect(powersOf('municipal', BOW, 'Supervisor of the checklist, Bow town')).toEqual([
+      [
+        'election-administration',
+        3,
+        'the supervisors of the checklist shall compile and correct the checklist.',
+        RSA('LXIII/654/654-25.htm'),
+      ],
+    ]);
+    expect(cited('municipal', BOW, 'Trustee of trust funds, Bow town')).toEqual([
+      ['public-fund-investment', 3, RSA('III/31/31-25.htm')],
+    ]);
+    // Manchester's Mayor: zoning and building code (RSA 672:8, I(c)), police (47:13), bargaining.
+    expect(cited('municipal', MANCHESTER, 'Mayor, Manchester city')).toEqual([
+      ['building-energy-codes', 2, RSA('XII/155-A/155-A-mrg.htm')],
+      ['police-jail-budget', 2, RSA('III/47/47-mrg.htm')],
+      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
+      ['zoning-land-use', 2, RSA('LXIV/674/674-mrg.htm')],
+    ]);
+    // Concord Charter § 10: the council regulates campaign reporting by ordinance.
+    expect(
+      cited('municipal', CONCORD, 'Mayor, Concord city').filter((r) => r[2] === CONCORD_CHARTER),
+    ).toEqual([
+      ['local-campaign-finance', 3, CONCORD_CHARTER],
+      ['property-tax-levy', 2, CONCORD_CHARTER],
+    ]);
+    // Charter § 11: the officers elected in November 2027 take office on 1 January 2028.
+    const city = template.government_types.find((t) => t.kind === 'city');
+    const concord = city?.offices.find((o) => o.key === 'concord-mayor')?.term_start?.value;
+    expect(concord === undefined ? null : termStartDate(concord, 2027)).toBe('2028-01-01');
+  });
+
+  it('schools: the board governs, shares the levy and the bargaining, and the district pays it', () => {
+    // RSA 198:4, 273-A:1, II, 189:1-a, II; RSA 195:5 and 195:12 for a cooperative board.
+    expect(cited('schools', ALTON, 'Alton School District School Board')).toEqual([
+      ['property-tax-levy', 2, RSA('XV/198/198-mrg.htm')],
+      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
+      ['school-governance', 3, RSA('XV/189/189-mrg.htm')],
+    ]);
+    expect(
+      cited('schools', OYSTER_RIVER, 'Oyster River Cooperative School District School Board'),
+    ).toEqual([
+      ['property-tax-levy', 2, RSA('XV/195/195-mrg.htm')],
+      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
+      ['school-governance', 3, RSA('XV/195/195-mrg.htm')],
+    ]);
+    // A placeholder office takes no powers.
+    expect(
+      powersOf('schools', LACONIA_SCHOOLS, 'Laconia School District Board of Education'),
+    ).toEqual([]);
+    // RSA 194:10: the district meeting sets the salaries, so the pay is local and no column is set.
+    const district = template.government_types.find((t) => t.kind === 'school_district');
+    expect(district?.offices.find((o) => o.key === 'school-board')?.pay).toEqual({ local: true });
+    const alton = officeByTitle(family('schools'), ALTON, 'Alton School District School Board');
+    expect([alton.pay_kind, alton.pay_amount_cents, alton.pay_max_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("special districts: a water precinct's commissioners set its rates and sit on its recount", () => {
+    // RSA 38:28 (the governing body, RSA 21:48), 670:11, and 41:9, VII held by RSA 52:8.
+    const precinct = 'Freedom Village Water Precinct';
+    expect(cited('special-districts', FREEDOM_WATER, `Commissioner, ${precinct}`)).toEqual([
+      ['election-administration', 2, RSA('LXIII/670/670-mrg.htm')],
+      ['public-fund-investment', 2, RSA('III/41/41-mrg.htm')],
+      ['water-supply-rates', 3, RSA('III/38/38-mrg.htm')],
+    ]);
+    // RSA 41:29, IV: the treasurer invests under the commissioners' policy.
+    expect(powersOf('special-districts', FREEDOM_WATER, `Treasurer, ${precinct}`)).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.',
+        RSA('III/41/41-mrg.htm'),
+      ],
+    ]);
+    expect(cited('special-districts', FREEDOM_WATER, `Moderator, ${precinct}`)).toEqual([
+      ['election-administration', 2, RSA('LXIII/670/670-mrg.htm')],
+    ]);
+    // A fire district no statute ties to RSA 52 stays on the placeholder, with no rows.
+    expect(powersOf('special-districts', ANDOVER_FIRE, 'Andover Fire District')).toEqual([]);
+    // RSA 670:2: an officer assumes office on election and qualification, no calendar day.
+    const offices = template.special_districts.flatMap((b) => b.offices);
+    expect(offices.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);
+  });
+
+  it('courts: no judge is elected and none stands for retention', () => {
+    // RSA 490:1, 491:1, 490-F:3 and 455-A:1 appoint every justice; RSA 493:2 vacates at 70.
+    const courtTypes = new Set(['state-appellate-judge', 'trial-judge', 'justice-of-the-peace']);
+    for (const name of FAMILIES) {
+      const run = family(name);
+      expect(run.expand.offices.filter((o) => courtTypes.has(o.office_type_id))).toEqual([]);
+      expect(run.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
+    }
+    expect(template.statewide.filter((o) => courtTypes.has(o.office_type))).toEqual([]);
+    expect(template.county_sets.filter((s) => s.id.startsWith('court-'))).toEqual([]);
+  });
+
+  it('party: Title LXIII gives a county committee member no term start and no qualification', () => {
+    // RSA 667:21, I and 667:22: the convention chooses the committee for 2 years.
+    const [member] = template.party_committee.offices;
+    expect([member?.term_start, member?.eligibility, member?.job_restrictions]).toEqual([
+      null,
+      [],
+      [],
+    ]);
+    const office = officeByTitle(
+      family('party'),
+      HILLSBOROUGH_DEMOCRATIC,
+      'Hillsborough County Democratic Party County Committee Member',
+    );
+    expect([office.term_years, office.party_selection]).toEqual([2, 'party_meeting']);
   });
 });

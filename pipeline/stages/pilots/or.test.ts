@@ -446,3 +446,239 @@ describe('Oregon, the merged template', () => {
     }
   });
 });
+
+describe('Oregon statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units one value the family wrote, worked by hand from its
+  // fragment and the section it quotes.
+  const ORS = 'https://www.oregonlegislature.gov/bills_laws/ors/';
+  const CONSTITUTION = 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx';
+  const FIRST_MONDAY_OF_JANUARY_AFTER = {
+    month: 1,
+    day: null,
+    nth_weekday: { n: 1, weekday: 'mon' },
+    year_offset: 1,
+  };
+
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byFirst);
+  }
+
+  it("statewide: the Labor Commissioner's enforcement and the chambers' qualifications", () => {
+    // ORS 651.050(1): the Commissioner causes the employment laws to be enforced, 3 (the default's
+    // 2 is not carried).
+    expect(
+      powersOf(capture('statewide'), STATE, 'Commissioner of the Bureau of Labor and Industries'),
+    ).toEqual([
+      [
+        'labor-law-enforcement',
+        3,
+        'The Commissioner of the Bureau of Labor and Industries shall cause to be enforced: (1) All laws regulating the employment of adults and minors.',
+        `${ORS}ors651.html`,
+      ],
+    ]);
+    // Or. Const. art. IV, § 8(4) is a new eligibility row on both chambers; art. II, § 10 moved
+    // from eligibility to the chambers' one job restriction.
+    const chambers = capture('statewide').template.template.legislature;
+    expect(chambers.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
+    for (const chamber of chambers) {
+      expect(
+        chamber.eligibility.map((e) => [e.kind, e.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['min_age', 'Or. Const. art. IV, § 8(2)'],
+        ['other', 'Or. Const. art. IV, § 8(1)(a)(A)'],
+        ['residency', 'Or. Const. art. IV, § 8(1)(a)(B)'],
+        ['other', 'Or. Const. art. IV, § 8(4)'],
+        ['other', 'Or. Const. art. IV, § 15'],
+      ]);
+      expect(
+        chamber.job_restrictions.map((r) => [r.kind, r.source_url, r.citation]),
+        chamber.office_type,
+      ).toEqual([['outside_employment_ban', CONSTITUTION, 'Or. Const. art. II, § 10']]);
+    }
+    // ORS 176.010: the Governor's term begins on an event, so no term start is written.
+    const governor = capture('statewide').template.template.statewide.find(
+      (e) => e.key === 'governor',
+    );
+    expect(governor?.term_start ?? null).toBeNull();
+  });
+
+  it("counties: the district attorney's prosecutions and the board's nine rows", () => {
+    // ORS 8.660(1): the district attorney conducts every prosecution in the county, 3.
+    expect(powersOf(capture('counties'), MARION, 'Marion County District Attorney')).toEqual([
+      [
+        'charging-decisions',
+        3,
+        '(1) The district attorney shall attend the terms of all courts having jurisdiction of public offenses within the district attorney’s county, and, except as otherwise provided in this section, conduct, on behalf of the state, all prosecutions for such offenses therein.',
+        `${ORS}ors008.html`,
+      ],
+    ]);
+    // A board of commissioners carries the governing body's nine rows, each on its own chapter;
+    // `building-energy-codes` is not carried (ORS 455.040(1)).
+    expect(
+      powersOf(capture('counties'), MARION, 'Marion County Board of Commissioners').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['assessment-appeals', 1, `${ORS}ors309.html`],
+      ['local-transport-funding', 2, `${ORS}ors368.html`],
+      ['local-wage-labor-standards', 2, `${ORS}ors653.html`],
+      ['police-jail-budget', 2, `${ORS}ors169.html`],
+      ['property-tax-levy', 2, `${ORS}ors294.html`],
+      ['public-employee-bargaining', 2, `${ORS}ors204.html`],
+      ['public-health-programs', 2, `${ORS}ors431.html`],
+      ['tax-abatements', 2, `${ORS}ors285C.html`],
+      ['zoning-land-use', 3, `${ORS}ors215.html`],
+    ]);
+    // ORS 204.020(1): the sheriff's term begins on the first Monday of January after the election.
+    const county = capture('counties').template.template.government_types.find(
+      (g) => g.key === 'county',
+    );
+    const sheriff = county?.offices.find((o) => o.key === 'sheriff');
+    expect(sheriff?.term_start?.value).toEqual(FIRST_MONDAY_OF_JANUARY_AFTER);
+    expect(sheriff?.term_start?.source_url).toBe(`${ORS}ors204.html`);
+  });
+
+  it("municipal: Portland's council levies the city's taxes, and a placeholder council takes none", () => {
+    // Portland City Charter § 7-110: the Council levies the taxes, 3; the other eight rows by id.
+    const district1 = powersOf(capture('municipal'), PORTLAND, 'Portland city Council, District 1');
+    expect(district1.find((r) => r[0] === 'property-tax-levy')).toEqual([
+      'property-tax-levy',
+      3,
+      'The Council shall, subject to applicable statutory provisions and at the time provided by law, levy upon all property not exempt from taxation, taxes for the coming fiscal year',
+      'https://www.portland.gov/charter/7/1/110',
+    ]);
+    expect(district1.map((r) => [r[0], r[1]])).toEqual([
+      ['local-campaign-finance', 2],
+      ['local-transport-funding', 2],
+      ['local-wage-labor-standards', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 3],
+      ['public-employee-bargaining', 2],
+      ['tax-abatements', 2],
+      ['utility-rates', 2],
+      ['zoning-land-use', 3],
+    ]);
+    // The placeholder entry cites seven rows, which reach no office (PIPE-expand step 2).
+    expect(powersOf(capture('municipal'), GRESHAM, 'Gresham city Council')).toEqual([]);
+  });
+
+  it("schools: a community college board's supervision, levy and employees", () => {
+    const chapter341 = `${ORS}ors341.html`;
+    expect(
+      powersOf(capture('schools'), PORTLAND_COLLEGE, 'Portland Cmty College Board of Education'),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'Subject to the Local Budget Law (ORS 294.305 to 294.565) and sections 11 and 11b, Article XI of the Oregon Constitution, each community college district shall prepare annually an estimate of the amount of funds necessary to carry out the purposes of the district and may levy a tax upon all assessable property in the district.',
+        chapter341,
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        'Subject to ORS chapters 238 and 238A, employ administrative officers, professional personnel and other employees, define their duties, terms and conditions of employment and prescribe compensation therefor, pursuant to ORS 243.650 to 243.809.',
+        chapter341,
+      ],
+      [
+        'school-governance',
+        3,
+        'The board of education of a community college district shall be responsible for the general supervision and control of any and all community colleges operated by the district.',
+        chapter341,
+      ],
+    ]);
+    // A school district's step 3 placeholder carries no power row.
+    expect(powersOf(capture('schools'), PORTLAND_SCHOOLS, 'Portland School District 1J')).toEqual(
+      [],
+    );
+  });
+
+  it("special districts: a fire district board's rows wait on grounded quotes", () => {
+    // ORS 478.410(1), 478.260(1) and 478.390 are written only where each quote is grounded (the
+    // expand stage's district scope); the saved run carries no grounding marks, so no rows.
+    expect(
+      powersOf(
+        capture('special-districts'),
+        FIRE,
+        'Deschutes County Rural Fire Protection District 2 Board of Directors',
+      ),
+    ).toEqual([]);
+    // An unclassified district's placeholder carries none.
+    expect(
+      powersOf(capture('special-districts'), UNCLASSIFIED, 'Tumalo Basin Sewer Disrict'),
+    ).toEqual([]);
+  });
+
+  it('courts: a circuit judge sentences, and every judge starts on the first Monday of January', async () => {
+    // ORS 137.010(1) (3) and ORS 105.110 (2, shared with the justices of the peace).
+    expect(
+      powersOf(
+        capture('courts'),
+        STATE,
+        'Judge of the Circuit Court, Fourth Judicial District',
+      ).map((r) => [r[0], r[1], r[3]]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, `${ORS}ors137.html`],
+      ['housing-court', 2, `${ORS}ors105.html`],
+    ]);
+    // ORS 305.412: the Tax Court decides value, 2; neither trial-judge default is carried.
+    expect(
+      powersOf(capture('courts'), STATE, 'Judge of the Oregon Tax Court').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([['assessment-appeals', 2, `${ORS}ors305.html`]]);
+    // ORS 1.305 on all 30 court entries of the merged template.
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'OR',
+      officeTypeIds,
+      powerIds,
+      rules: orRules,
+      isFixture: false,
+    });
+    const statewide = result.ok ? result.template.statewide : [];
+    const courts = statewide.filter(
+      (e) => e.office_type === 'state-appellate-judge' || e.office_type === 'trial-judge',
+    );
+    expect(courts).toHaveLength(30);
+    for (const entry of courts) {
+      expect(entry.term_start?.value, entry.key).toEqual(FIRST_MONDAY_OF_JANUARY_AFTER);
+      expect(entry.term_start?.source_url, entry.key).toBe(`${ORS}ors001.html`);
+    }
+  });
+
+  it('party: a precinct committeeperson carries seven eligibility rows and no term start', () => {
+    const office = officeByTitle(
+      capture('party'),
+      MULTNOMAH_DEMOCRATS,
+      'Multnomah County Democratic Party Precinct Committeeperson',
+    );
+    // In kind order: ORS 248.017(1); 248.015(2) twice; 249.046(1), 248.015(4) (the pass);
+    // 248.015(1); 248.017(2) (the pass).
+    expect((office.eligibility ?? []).map((e) => [e.kind, e.source_url])).toEqual([
+      ['min_age', `${ORS}ors248.html`],
+      ['registered_voter', `${ORS}ors248.html`],
+      ['party_member', `${ORS}ors248.html`],
+      ['party_member', `${ORS}ors249.html`],
+      ['party_member', `${ORS}ors248.html`],
+      ['other', `${ORS}ors248.html`],
+      ['other', `${ORS}ors248.html`],
+    ]);
+    // ORS 248.015(6): the 35th day after the primary is no term-start rule.
+    expect(
+      capture('party').template.template.party_committee.offices.map((o) => [o.key, o.term_start]),
+    ).toEqual([['precinct-committeeperson', null]]);
+  });
+});

@@ -66,7 +66,52 @@ government_types:
           source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
           quote: 'Elections of the members of the Commission and, if authorized, any elected Chair of the Commission shall be non-partisan.'
           citation: 'Johnson County Home Rule Charter, § 3.01'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0012.html'
+            quote: 'Fifth. Apportion and order the levying of taxes as provided by law.'
+            citation: 'K.S.A. 19-212, Fifth'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0041.html'
+            quote: 'This act is enabling legislation for the enactment of planning and zoning laws and regulations by cities and counties for the protection of the public health, safety and welfare'
+            citation: 'K.S.A. 12-741(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0068.html'
+            quote: 'The board of county commissioners of any county located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-768'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/kanconst/093_011_0013.html'
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: "The sheriff shall submit a budget for the financing of the operation of the sheriff's office to the board of county commissioners for their approval."
+            citation: 'K.S.A. 19-805(c)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0001.html'
+            quote: 'The board of county commissioners of each county shall act as the county board of health for the county.'
+            citation: 'K.S.A. 65-201(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch68/068_005_0101.html'
+            quote: 'The board of county commissioners of each of the several counties is hereby authorized to levy an annual tax upon all taxable tangible property in the county in an amount not to exceed the limitation prescribed by K.S.A. 79-1947, and amendments thereto, for road and bridge purposes'
+            citation: 'K.S.A. 68-5,101'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: 'Any personnel action taken by the sheriff under this section shall be subject to the following: (1) Personnel policies and procedures established by the board of county commissioners for all county employees other than elected officials; (2) any pay plan established by the board of county commissioners for all county employees other than elected officials;'
+            citation: 'K.S.A. 19-805(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay:
           local: true
         pay_range: null
@@ -127,7 +172,52 @@ government_types:
           source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
           quote: 'Elections of the members of the Commission and, if authorized, any elected Chair of the Commission shall be non-partisan.'
           citation: 'Johnson County Home Rule Charter, § 3.01'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0012.html'
+            quote: 'Fifth. Apportion and order the levying of taxes as provided by law.'
+            citation: 'K.S.A. 19-212, Fifth'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0041.html'
+            quote: 'This act is enabling legislation for the enactment of planning and zoning laws and regulations by cities and counties for the protection of the public health, safety and welfare'
+            citation: 'K.S.A. 12-741(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0068.html'
+            quote: 'The board of county commissioners of any county located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-768'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/kanconst/093_011_0013.html'
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: "The sheriff shall submit a budget for the financing of the operation of the sheriff's office to the board of county commissioners for their approval."
+            citation: 'K.S.A. 19-805(c)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0001.html'
+            quote: 'The board of county commissioners of each county shall act as the county board of health for the county.'
+            citation: 'K.S.A. 65-201(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch68/068_005_0101.html'
+            quote: 'The board of county commissioners of each of the several counties is hereby authorized to levy an annual tax upon all taxable tangible property in the county in an amount not to exceed the limitation prescribed by K.S.A. 79-1947, and amendments thereto, for road and bridge purposes'
+            citation: 'K.S.A. 68-5,101'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: 'Any personnel action taken by the sheriff under this section shall be subject to the following: (1) Personnel policies and procedures established by the board of county commissioners for all county employees other than elected officials; (2) any pay plan established by the board of county commissioners for all county employees other than elected officials;'
+            citation: 'K.S.A. 19-805(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay:
           local: true
         pay_range: null
@@ -188,7 +278,52 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0012.html'
+            quote: 'Fifth. Apportion and order the levying of taxes as provided by law.'
+            citation: 'K.S.A. 19-212, Fifth'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0041.html'
+            quote: 'This act is enabling legislation for the enactment of planning and zoning laws and regulations by cities and counties for the protection of the public health, safety and welfare'
+            citation: 'K.S.A. 12-741(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0068.html'
+            quote: 'The board of county commissioners of any county located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-768'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/kanconst/093_011_0013.html'
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: "The sheriff shall submit a budget for the financing of the operation of the sheriff's office to the board of county commissioners for their approval."
+            citation: 'K.S.A. 19-805(c)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0001.html'
+            quote: 'The board of county commissioners of each county shall act as the county board of health for the county.'
+            citation: 'K.S.A. 65-201(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch68/068_005_0101.html'
+            quote: 'The board of county commissioners of each of the several counties is hereby authorized to levy an annual tax upon all taxable tangible property in the county in an amount not to exceed the limitation prescribed by K.S.A. 79-1947, and amendments thereto, for road and bridge purposes'
+            citation: 'K.S.A. 68-5,101'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: 'Any personnel action taken by the sheriff under this section shall be subject to the following: (1) Personnel policies and procedures established by the board of county commissioners for all county employees other than elected officials; (2) any pay plan established by the board of county commissioners for all county employees other than elected officials;'
+            citation: 'K.S.A. 19-805(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay:
           local: true
         pay_range: null
@@ -249,7 +384,52 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0012.html'
+            quote: 'Fifth. Apportion and order the levying of taxes as provided by law.'
+            citation: 'K.S.A. 19-212, Fifth'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0041.html'
+            quote: 'This act is enabling legislation for the enactment of planning and zoning laws and regulations by cities and counties for the protection of the public health, safety and welfare'
+            citation: 'K.S.A. 12-741(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0068.html'
+            quote: 'The board of county commissioners of any county located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-768'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/kanconst/093_011_0013.html'
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: "The sheriff shall submit a budget for the financing of the operation of the sheriff's office to the board of county commissioners for their approval."
+            citation: 'K.S.A. 19-805(c)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0001.html'
+            quote: 'The board of county commissioners of each county shall act as the county board of health for the county.'
+            citation: 'K.S.A. 65-201(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch68/068_005_0101.html'
+            quote: 'The board of county commissioners of each of the several counties is hereby authorized to levy an annual tax upon all taxable tangible property in the county in an amount not to exceed the limitation prescribed by K.S.A. 79-1947, and amendments thereto, for road and bridge purposes'
+            citation: 'K.S.A. 68-5,101'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: 'Any personnel action taken by the sheriff under this section shall be subject to the following: (1) Personnel policies and procedures established by the board of county commissioners for all county employees other than elected officials; (2) any pay plan established by the board of county commissioners for all county employees other than elected officials;'
+            citation: 'K.S.A. 19-805(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay:
           local: true
         pay_range: null
@@ -310,7 +490,52 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0012.html'
+            quote: 'Fifth. Apportion and order the levying of taxes as provided by law.'
+            citation: 'K.S.A. 19-212, Fifth'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0041.html'
+            quote: 'This act is enabling legislation for the enactment of planning and zoning laws and regulations by cities and counties for the protection of the public health, safety and welfare'
+            citation: 'K.S.A. 12-741(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0068.html'
+            quote: 'The board of county commissioners of any county located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-768'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/kanconst/093_011_0013.html'
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: "The sheriff shall submit a budget for the financing of the operation of the sheriff's office to the board of county commissioners for their approval."
+            citation: 'K.S.A. 19-805(c)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0001.html'
+            quote: 'The board of county commissioners of each county shall act as the county board of health for the county.'
+            citation: 'K.S.A. 65-201(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch68/068_005_0101.html'
+            quote: 'The board of county commissioners of each of the several counties is hereby authorized to levy an annual tax upon all taxable tangible property in the county in an amount not to exceed the limitation prescribed by K.S.A. 79-1947, and amendments thereto, for road and bridge purposes'
+            citation: 'K.S.A. 68-5,101'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0005.html'
+            quote: 'Any personnel action taken by the sheriff under this section shall be subject to the following: (1) Personnel policies and procedures established by the board of county commissioners for all county employees other than elected officials; (2) any pay plan established by the board of county commissioners for all county employees other than elected officials;'
+            citation: 'K.S.A. 19-805(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay:
           local: true
         pay_range: null
@@ -375,7 +600,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_025_0004.html'
+            quote: '"County election officer" means the election commissioner in counties having an election commissioner, and the county clerk in counties which do not have an election commissioner. "Chief state election official" means the secretary of state.'
+            citation: 'K.S.A. 25-2504'
         pay:
           local: true
         pay_range: null
@@ -435,7 +665,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0006.html'
+            quote: 'It shall be the duty of the county treasurer to receive all moneys belonging to the county, from whatsoever source they may be derived, and all other moneys which are by law directed to be paid to him or her. In all cases when such payment is made to the county treasurer by personal check, such check shall be cashed as expeditiously as possible. All money received by him or her for the use of the county shall be paid out by him or her only on the orders of the board of commissioners, according to law, except where special provision for the payment thereof is or shall be otherwise made by law.'
+            citation: 'K.S.A. 19-506'
         pay:
           local: true
         pay_range: null
@@ -555,7 +790,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0011.html'
+            quote: "The sheriff shall have the charge and custody of the jail of the sheriff's county, and all the prisoners in such jail, and shall keep such jail personally, or by a deputy or jailer, for whose official acts the sheriff and sureties of the sheriff shall be liable."
+            citation: 'K.S.A. 19-811'
         pay:
           local: true
         pay_range: null
@@ -620,7 +860,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0002.html'
+            quote: 'Except as otherwise provided in this section, it shall be the duty of the county attorney to appear in any court having jurisdiction within the county and prosecute or defend on behalf of the people all actions and proceedings, civil or criminal, in which the state or the county is a party or interested.'
+            citation: 'K.S.A. 19-702(a)'
         pay:
           local: true
         pay_range: null
@@ -685,7 +930,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0004.html'
+            quote: 'Except as otherwise provided in this section, it shall be the duty of the district attorney to appear in the several courts of the judicial district in which the district attorney is elected and to prosecute or defend, on behalf of the people therein, all matters arising under the laws of this state, and such civil matters as are instituted by the district attorney, in which the state or any county in such judicial district is a party or has an interest.'
+            citation: 'K.S.A. 22a-104(a)'
         pay:
           local: true
         pay_range: null
@@ -755,7 +1005,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0004.html'
+            quote: 'Except as otherwise provided in this section, it shall be the duty of the district attorney to appear in the several courts of the judicial district in which the district attorney is elected and to prosecute or defend, on behalf of the people therein, all matters arising under the laws of this state, and such civil matters as are instituted by the district attorney, in which the state or any county in such judicial district is a party or has an interest.'
+            citation: 'K.S.A. 22a-104(a)'
         pay:
           local: true
         pay_range: null
@@ -825,7 +1080,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0004.html'
+            quote: 'Except as otherwise provided in this section, it shall be the duty of the district attorney to appear in the several courts of the judicial district in which the district attorney is elected and to prosecute or defend, on behalf of the people therein, all matters arising under the laws of this state, and such civil matters as are instituted by the district attorney, in which the state or any county in such judicial district is a party or has an interest.'
+            citation: 'K.S.A. 22a-104(a)'
         pay:
           local: true
         pay_range: null
@@ -895,7 +1155,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0004.html'
+            quote: 'Except as otherwise provided in this section, it shall be the duty of the district attorney to appear in the several courts of the judicial district in which the district attorney is elected and to prosecute or defend, on behalf of the people therein, all matters arising under the laws of this state, and such civil matters as are instituted by the district attorney, in which the state or any county in such judicial district is a party or has an interest.'
+            citation: 'K.S.A. 22a-104(a)'
         pay:
           local: true
         pay_range: null
@@ -965,7 +1230,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0004.html'
+            quote: 'Except as otherwise provided in this section, it shall be the duty of the district attorney to appear in the several courts of the judicial district in which the district attorney is elected and to prosecute or defend, on behalf of the people therein, all matters arising under the laws of this state, and such civil matters as are instituted by the district attorney, in which the state or any county in such judicial district is a party or has an interest.'
+            citation: 'K.S.A. 22a-104(a)'
         pay:
           local: true
         pay_range: null
@@ -1072,7 +1342,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_025_0004.html'
+            quote: '"County election officer" means the election commissioner in counties having an election commissioner, and the county clerk in counties which do not have an election commissioner. "Chief state election official" means the secretary of state.'
+            citation: 'K.S.A. 25-2504'
         pay:
           local: true
         pay_range: null
@@ -1132,7 +1407,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0006.html'
+            quote: 'It shall be the duty of the county treasurer to receive all moneys belonging to the county, from whatsoever source they may be derived, and all other moneys which are by law directed to be paid to him or her. In all cases when such payment is made to the county treasurer by personal check, such check shall be cashed as expeditiously as possible. All money received by him or her for the use of the county shall be paid out by him or her only on the orders of the board of commissioners, according to law, except where special provision for the payment thereof is or shall be otherwise made by law.'
+            citation: 'K.S.A. 19-506'
         pay:
           local: true
         pay_range: null
@@ -1252,7 +1532,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0011.html'
+            quote: "The sheriff shall have the charge and custody of the jail of the sheriff's county, and all the prisoners in such jail, and shall keep such jail personally, or by a deputy or jailer, for whose official acts the sheriff and sureties of the sheriff shall be liable."
+            citation: 'K.S.A. 19-811'
         pay:
           local: true
         pay_range: null
@@ -1317,7 +1602,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0002.html'
+            quote: 'Except as otherwise provided in this section, it shall be the duty of the county attorney to appear in any court having jurisdiction within the county and prosecute or defend on behalf of the people all actions and proceedings, civil or criminal, in which the state or the county is a party or interested.'
+            citation: 'K.S.A. 19-702(a)'
         pay:
           local: true
         pay_range: null
@@ -1382,7 +1672,12 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0004.html'
+            quote: 'Except as otherwise provided in this section, it shall be the duty of the district attorney to appear in the several courts of the judicial district in which the district attorney is elected and to prosecute or defend, on behalf of the people therein, all matters arising under the laws of this state, and such civil matters as are instituted by the district attorney, in which the state or any county in such judicial district is a party or has an interest.'
+            citation: 'K.S.A. 22a-104(a)'
         pay:
           local: true
         pay_range: null

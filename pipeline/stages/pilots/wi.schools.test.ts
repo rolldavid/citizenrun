@@ -7,14 +7,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wiRules } from '@citizenrun/rules/states/wi';
 import { wiSchoolsPart } from '@citizenrun/rules/states/wi/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -265,5 +268,295 @@ describe('WI school and education boards', () => {
     ).toEqual([
       ['nonpartisan', null, '2027-01-05', '17:00', null, null, 'the school district clerk'],
     ]);
+  });
+});
+
+// D-942: the statute pass on the merged folder with the registered module, over the same saved
+// units. Every expected row is written by hand from the Wisconsin Statutes and Constitution as the
+// Legislative Reference Bureau publishes each section.
+const MERGED = join(repoRoot(), 'data', 'templates', 'wi');
+const STAT = 'https://docs.legis.wisconsin.gov/document/statutes/';
+const CONSTITUTION = 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/';
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string, quote: string];
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+/** 66.1105 (4m) (a): the school district chooses one member of a tax incremental district's joint review board. */
+const JOINT_REVIEW_BOARD: PowerRow = [
+  'school-tax-abatements',
+  1,
+  `${STAT}66.1105(4m)`,
+  'the board shall consist of one representative chosen by the school district that has power to levy taxes on the property within the tax incremental district',
+];
+
+/** Milwaukee's board of school directors (ch. 119). */
+const MILWAUKEE_POWERS: readonly PowerRow[] = byPower([
+  [
+    'school-governance',
+    3,
+    `${STAT}119.16`,
+    'The board shall have the possession, care, control and management of the schools, facilities, operations, property and affairs of the school district.',
+  ],
+  [
+    'property-tax-levy',
+    2,
+    `${STAT}119.46`,
+    'The common council shall levy and collect a tax upon all the property subject to taxation in the city, which shall be equal to the amount of money required by the board for the purposes set forth in this subsection, at the same time and in the same manner as other taxes are levied and collected.',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    `${STAT}119.18`,
+    'Subject to ss. 63.18 to 63.53 when applicable, the board may employ and determine the qualifications, duties and compensation of any persons as are required in the operation and management of the schools.',
+  ],
+  JOINT_REVIEW_BOARD,
+]);
+
+/** Every other school board: common and union high (subch. I of ch. 120) and unified (120.44 (2)). */
+const BOARD_POWERS: readonly PowerRow[] = byPower([
+  [
+    'school-governance',
+    3,
+    `${STAT}118.24`,
+    'A school board may employ a school district administrator, a business manager and school principals and assistants to such persons.',
+  ],
+  [
+    'property-tax-levy',
+    2,
+    `${STAT}120.12`,
+    'Annually on or before November 1, determine the amount necessary to be raised to operate and maintain the schools of the school district and public library facilities operated by the school district under s. 43.52, if the annual meeting has not voted a tax sufficient for such purposes for the school year.',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    `${STAT}120.12`,
+    'If collectively bargaining with employees of the school district, determine the maximum total base wages expenditure that is subject to collective bargaining under s. 111.70 (4) (mb) 2., calculating the consumer price index change using the method the department of revenue uses under s. 73.03 (68).',
+  ],
+  JOINT_REVIEW_BOARD,
+]);
+
+/** Wis. Const. art. X, sec. 1: supervision shared with the officers the legislature directs. */
+const SUPERINTENDENT_POWERS: readonly PowerRow[] = [
+  [
+    'state-education-policy',
+    2,
+    `${CONSTITUTION}X,1`,
+    'The supervision of public instruction shall be vested in a state superintendent and such other officers as the legislature shall direct;',
+  ],
+];
+
+const MILWAUKEE_KEYS: readonly string[] = [
+  'milwaukee-board-of-school-directors-at-large',
+  'milwaukee-board-of-school-directors-districts',
+];
+const SUPERINTENDENT_KEY = 'state-superintendent-of-public-instruction';
+
+/** The offices of the saved units this pass checks: Milwaukee's two kinds, three other boards. */
+const MILWAUKEE_OFFICES: readonly string[] = [
+  'Milwaukee School District Board of School Directors, At Large',
+  'Milwaukee School District Board of School Directors, District 1',
+  'Milwaukee School District Board of School Directors, District 8',
+];
+const BOARD_OFFICES: readonly string[] = [
+  'Stone Bank School District School Board',
+  'Arrowhead Union High School District School Board',
+  'Waukesha School District School Board',
+];
+
+/** The school and education office types no Wisconsin voter elects. */
+const NOT_ELECTED: readonly string[] = [
+  'community-college-board',
+  'school-superintendent',
+  'university-regent',
+];
+
+describe('Wisconsin statute pass, school', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: wiRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    expect(found, key).toHaveLength(1);
+    const [entry] = found;
+    if (entry === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return entry;
+  }
+
+  function entryPowers(entry: OfficeEntry): PowerRow[] {
+    return byPower(
+      entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote]),
+    );
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  function mergedPowers(title: string): PowerRow[] {
+    const slug = mergedOffice(title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? '', p.quote ?? '']),
+    );
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(MERGED);
+    expect(text).toContain('Wis. Stat. 66.1105(4m)(a)');
+    for (const key of OWN_KEYS) {
+      expect(mergedEntry(key).key).toBe(key);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const key of MILWAUKEE_KEYS) {
+      expect(entryPowers(mergedEntry(key)), key).toEqual(MILWAUKEE_POWERS);
+      expect(
+        mergedEntry(key).powers.map((p) => p.citation),
+        key,
+      ).toEqual([
+        'Wis. Stat. 119.16(1m)',
+        'Wis. Stat. 119.46(1)',
+        'Wis. Stat. 119.18(10)(b)',
+        'Wis. Stat. 66.1105(4m)(a)',
+      ]);
+    }
+    expect(entryPowers(mergedEntry('school-board'))).toEqual(BOARD_POWERS);
+    expect(mergedEntry('school-board').powers.map((p) => p.citation)).toEqual([
+      'Wis. Stat. 118.24(1)',
+      'Wis. Stat. 120.12(3)(a)',
+      'Wis. Stat. 120.12(4m)',
+      'Wis. Stat. 66.1105(4m)(a)',
+    ]);
+    expect(entryPowers(mergedEntry(SUPERINTENDENT_KEY))).toEqual(SUPERINTENDENT_POWERS);
+    // The expanded offices carry the same rows, quote and page included.
+    for (const title of MILWAUKEE_OFFICES) {
+      expect(mergedPowers(title), title).toEqual(MILWAUKEE_POWERS);
+    }
+    expect(mergedPowers('State Superintendent of Public Instruction')).toEqual(
+      SUPERINTENDENT_POWERS,
+    );
+  });
+
+  it('a placeholder board keeps its statute rows in the template but takes no power rows', () => {
+    // PIPE-expand step 2: the office of a `placeholder: true` entry has no powers until its seats
+    // are known; the entry still quotes the statute (above).
+    expect(mergedEntry('school-board').placeholder).toBe(true);
+    for (const title of BOARD_OFFICES) {
+      expect(mergedOffice(title).placeholder, title).toBe(true);
+      expect(mergedPowers(title), title).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // Every school-board default is carried, the abatement row at 1 instead of the default's 2: the
+    // district only chooses one member of the joint review board that approves a tax incremental
+    // district (66.1105 (4m) (a), (b) 2.).
+    const board = defaults.get('school-board');
+    expect(board?.get('school-tax-abatements')).toBe(2);
+    const defaultIds = [...(board?.keys() ?? [])].sort();
+    for (const title of MILWAUKEE_OFFICES) {
+      const rows = mergedPowers(title);
+      expect(
+        rows.map((row) => row[0]),
+        title,
+      ).toEqual(defaultIds);
+      expect(rows.find((row) => row[0] === 'school-tax-abatements')?.[1], title).toBe(1);
+    }
+    expect(entryPowers(mergedEntry('school-board')).map((row) => row[0])).toEqual(defaultIds);
+    // The State Superintendent keeps the default's id and relevance, now with its quote.
+    expect(defaults.get('state-education-board')?.get('state-education-policy')).toBe(2);
+  });
+
+  it('terms start as the law says', () => {
+    // 120.06 (4) (the wave's): a board member elected at the spring election takes office on the
+    // 4th Monday in April of that year; 120.42 (2) says the same for a unified district.
+    const board = mergedEntry('school-board').term_start;
+    expect([board?.value, board?.citation, board?.source_url]).toEqual([
+      { month: 4, day: null, nth_weekday: { n: 4, weekday: 'mon' }, year_offset: 0 },
+      'Wis. Stat. 120.06(4)',
+      `${STAT}120.06`,
+    ]);
+    expect(
+      board === null ? null : [termStartDate(board.value, 2027), termStartDate(board.value, 2031)],
+    ).toEqual(['2027-04-26', '2031-04-28']);
+    // 8.25 (4) (b) 1. (the wave's): the State Superintendent's term commences on the first Monday
+    // of July after the spring election.
+    const superintendent = mergedEntry(SUPERINTENDENT_KEY).term_start;
+    expect(
+      superintendent === null
+        ? null
+        : [termStartDate(superintendent.value, 2029), termStartDate(superintendent.value, 2033)],
+    ).toEqual(['2029-07-02', '2033-07-04']);
+    // Chapter 119 fixes no day on which a Milwaukee board member takes office (119.08 sets the
+    // election and the 4-year term; 119.10 (2) only the organizational meeting): no start.
+    for (const key of MILWAUKEE_KEYS) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // No statute fixes or caps a Wisconsin school board member's pay: the annual meeting votes it
+    // in a common or union high school district (120.10 (3)), a unified board fixes it (120.43
+    // (3)) and Milwaukee's board sets its own salary (119.12 (3)). Every entry is local and no
+    // office carries a statute amount or a maximum.
+    for (const key of [...MILWAUKEE_KEYS, 'school-board']) {
+      expect(mergedEntry(key).pay, key).toEqual({ local: true });
+      expect(mergedEntry(key).pay_range, key).toBeNull();
+    }
+    for (const title of [...MILWAUKEE_OFFICES, ...BOARD_OFFICES]) {
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The only elected superintendent is the State Superintendent of Public Instruction (art. X,
+    // sec. 1; 8.25 (4) (a)), typed as the state education office. A school board employs its
+    // district administrator (118.24 (1)), the University of Wisconsin regents are appointed
+    // (15.91) and technical college district boards are appointed (38.10 (1)).
+    const superintendents = merged.expand.offices
+      .filter((o) => o.title === 'State Superintendent of Public Instruction')
+      .map((o) => [o.office_type_id, o.seats, o.placeholder]);
+    expect(superintendents).toEqual([['state-education-board', 1, false]]);
+    const types = new Set(
+      templateOfficeEntries(merged.template.template).map(({ entry }) => entry.office_type),
+    );
+    expect(NOT_ELECTED.filter((type) => types.has(type))).toEqual([]);
+    expect(merged.expand.offices.filter((o) => NOT_ELECTED.includes(o.office_type_id))).toEqual([]);
   });
 });

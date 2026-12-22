@@ -9,14 +9,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ndRules } from '@citizenrun/rules/states/nd';
 import { ND_COUNTY_NONPARTISAN, ndCountiesPart } from '@citizenrun/rules/states/nd/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -328,5 +329,218 @@ describe('North Dakota counties fragment', () => {
     for (const key of ['recorder', 'sheriff', 'states-attorney']) {
       expect(start(key), key).toEqual(['2027-01-01', 'N.D.C.C. § 11-10-05']);
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the North Dakota Century Code on the Legislative
+// Assembly's site; every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'nd');
+const CODE = (chapter: string) => `https://ndlegis.gov/cencode/${chapter}.pdf`;
+
+type PowerRow = [string, number];
+
+describe('North Dakota statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: ndRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's county entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const slug = found[0].slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The board of county commissioners: the county levy (11-11-14(3)) and equalization
+  // (11-11-14(7)), which the state board of equalization equalizes again; county zoning, which
+  // cities and township boards hold in their own areas (11-33-01); the state building code,
+  // which the county adopts and may amend only where it elects to enforce it (54-21.3-03(6));
+  // the exemptions of chapter 40-57.1, whose "municipality" includes a county (40-57.1-02(2));
+  // jails and law enforcement buildings, which the sheriff keeps (11-11-14(29)); the public
+  // health unit's budget, which the unit prepares (23-35-11); the road and bridge levy within its
+  // mill cap (24-05-01(1)); and the pay of the officers' deputies and clerks, whom the officers
+  // appoint (11-10-11).
+  const COMMISSION: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['assessment-appeals', 2],
+    ['zoning-land-use', 2],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+  ];
+
+  type PowerCase = [unit: string, title: string, key: string, powers: PowerRow[]];
+  const CASES: PowerCase[] = [
+    [
+      BURLEIGH_COUNTY,
+      'Burleigh County Board of Commissioners',
+      'burleigh-county-commissioners',
+      COMMISSION,
+    ],
+    // 11-15-03(1)(f): the county jail and its prisoners.
+    [CASS_COUNTY, 'Cass County Sheriff', 'sheriff', [['jail-and-patrol', 3]]],
+    // 11-16-01(1)(a): every prosecution for a public offense.
+    [SLOPE_COUNTY, "Slope County State's Attorney", 'states-attorney', [['charging-decisions', 3]]],
+    // 11-13-02(9): notices, canvass and certificates; the secretary of state supervises.
+    [CASS_COUNTY, 'Cass County Auditor', 'county-auditor', [['election-administration', 2]]],
+    // 21-04-04: deposits in the depository the board designates.
+    [SLOPE_COUNTY, 'Slope County Treasurer', 'county-treasurer', [['public-fund-investment', 2]]],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byTitle),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byTitle),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url ?? '', `${title} ${row.power_id}`).toMatch(
+          /^https:\/\/ndlegis\.gov\/cencode\/t[0-9.-]+c[0-9.-]+\.pdf$/,
+        );
+      }
+    }
+    const board = mergedEntry('burleigh-county-commissioners').powers;
+    const cited = (id: string) => {
+      const found = board.find((p) => p.power === id);
+      return [found?.citation, found?.source_url];
+    };
+    expect(cited('zoning-land-use')).toEqual(['N.D.C.C. § 11-33-01', CODE('t11c33')]);
+    expect(cited('building-energy-codes')).toEqual(['N.D.C.C. § 54-21.3-03(6)', CODE('t54c21-3')]);
+    expect(cited('tax-abatements')).toEqual([
+      'N.D.C.C. §§ 40-57.1-02(2), 40-57.1-03(1)',
+      CODE('t40c57-1'),
+    ]);
+    expect(cited('public-health-programs')).toEqual(['N.D.C.C. § 23-35-11', CODE('t23c35')]);
+    expect(cited('local-transport-funding')).toEqual(['N.D.C.C. § 24-05-01(1)', CODE('t24c05')]);
+    expect(cited('public-employee-bargaining')).toEqual(['N.D.C.C. § 11-10-11', CODE('t11c10')]);
+    expect(
+      powersOf(BURLEIGH_COUNTY, 'Burleigh County Board of Commissioners').find(
+        (r) => r.power_id === 'police-jail-budget',
+      )?.quote,
+    ).toBe(
+      '29. To construct, equip, operate, and maintain county buildings, including court facilities, correction centers, jails, and other law enforcement facilities.',
+    );
+    const treasurer = mergedEntry('county-treasurer').powers[0];
+    expect([treasurer?.citation, treasurer?.source_url]).toEqual([
+      'N.D.C.C. § 21-04-04',
+      CODE('t21c04'),
+    ]);
+    // The sections are general law for every county, so the placeholder entry carries the same
+    // list as the cited board.
+    expect(mergedEntry('county-commissioners').powers).toEqual(board);
+  });
+
+  it("a placeholder board's office takes no powers", () => {
+    // PIPE-expand step 2: the office of a `placeholder: true` entry has no powers, so the Cass
+    // and Slope boards, on the placeholder entry, show none though the entry carries the list.
+    expect(mergedEntry('county-commissioners').powers).toHaveLength(COMMISSION.length);
+    expect(powersOf(CASS_COUNTY, 'Cass County Board of Commissioners')).toEqual([]);
+    expect(powersOf(SLOPE_COUNTY, 'Slope County Board of Commissioners')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's list replaces its type's nine defaults. Not carried: local wage standards (a
+    // political subdivision may not enact a living wage mandate above the state minimum,
+    // 34-06-23(2), and no section read grants a county a wage, leave or contractor standard).
+    const board = powersOf(BURLEIGH_COUNTY, 'Burleigh County Board of Commissioners');
+    const boardDefaults = defaults.get('county-commission');
+    expect(boardDefaults?.has('local-wage-labor-standards')).toBe(true);
+    expect(board.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
+    // Carried at the statute's relevance, not the default's.
+    const relevance = (id: string) => board.find((r) => r.power_id === id)?.relevance;
+    expect(boardDefaults?.get('zoning-land-use')).toBe(3);
+    expect(relevance('zoning-land-use')).toBe(2);
+    expect(boardDefaults?.get('public-health-programs')).toBe(3);
+    expect(relevance('public-health-programs')).toBe(2);
+    // Equalization is the statute's, not a default of the type.
+    expect(boardDefaults?.has('assessment-appeals')).toBe(false);
+    expect(relevance('assessment-appeals')).toBe(2);
+    expect(board.every((r) => r.quote !== null)).toBe(true);
+    // The auditor: statewide election rules are not carried (no section read gives them to the
+    // auditor), and election administration is shared with the secretary of state.
+    expect(defaults.get('county-clerk')?.get('election-administration')).toBe(3);
+    expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
+    expect(
+      powersOf(CASS_COUNTY, 'Cass County Auditor').map((r): PowerRow => [r.power_id, r.relevance]),
+    ).toEqual([['election-administration', 2]]);
+    // The sheriff, the state's attorney and the treasurer keep their defaults' relevance, quoted.
+    for (const [unit, title, type] of [
+      [CASS_COUNTY, 'Cass County Sheriff', 'sheriff'],
+      [SLOPE_COUNTY, "Slope County State's Attorney", 'district-attorney'],
+      [CASS_COUNTY, 'Cass County Treasurer', 'county-treasurer'],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? new Map<string, number>())]);
+      expect(
+        rows.every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    // The recorder (`county-row-other`) has no national default and no power of the list.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(mergedEntry('recorder').powers).toEqual([]);
+    expect(powersOf(SLOPE_COUNTY, 'Slope County Recorder')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 11-10-05: the recorder's, sheriff's and state's attorney's terms begin on January 1 next
+    // after the election; 11-13-01 the auditor's on April 1; 11-14-02 the treasurer's on May 1;
+    // 11-10-05.1 a commissioner's on the first Monday in December.
+    expect(mergedEntry('sheriff').term_start).toEqual({
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: CODE('t11c10'),
+      quote:
+        "Except as otherwise specifically provided by the laws of this state, the regular term of office of each county officer, when the officer is elected for a full term, shall commence on the first of January next succeeding the officer's election",
+      citation: 'N.D.C.C. § 11-10-05',
+    });
+    const start = (key: string, year: number) => {
+      const rule = mergedEntry(key).term_start;
+      return rule === null ? null : [termStartDate(rule.value, year), rule.source_url];
+    };
+    expect(start('sheriff', 2030)).toEqual(['2031-01-01', CODE('t11c10')]);
+    expect(start('county-auditor', 2030)).toEqual(['2031-04-01', CODE('t11c13')]);
+    expect(start('county-treasurer', 2030)).toEqual(['2031-05-01', CODE('t11c14')]);
+    expect(start('county-commissioners', 2028)).toEqual(['2028-12-04', CODE('t11c10')]);
+    expect(start('burleigh-county-commissioners', 2028)).toEqual(['2028-12-04', CODE('t11c10')]);
   });
 });

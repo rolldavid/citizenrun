@@ -57,7 +57,29 @@ government_types:
         schedule: 'wi_school_spring'
         track_set: 'wi_school_spring'
         partisan: null
-        powers: []
+        # D-942: the board's own powers (119.16(1m), 119.46(1), 119.18(10)(b)) and its seat on a
+        # tax incremental district's joint review board (66.1105(4m)(a)).
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.16'
+            quote: 'The board shall have the possession, care, control and management of the schools, facilities, operations, property and affairs of the school district.'
+            citation: 'Wis. Stat. 119.16(1m)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.46'
+            quote: 'The common council shall levy and collect a tax upon all the property subject to taxation in the city, which shall be equal to the amount of money required by the board for the purposes set forth in this subsection, at the same time and in the same manner as other taxes are levied and collected.'
+            citation: 'Wis. Stat. 119.46(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.18'
+            quote: 'Subject to ss. 63.18 to 63.53 when applicable, the board may employ and determine the qualifications, duties and compensation of any persons as are required in the operation and management of the schools.'
+            citation: 'Wis. Stat. 119.18(10)(b)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.1105(4m)'
+            quote: 'the board shall consist of one representative chosen by the school district that has power to levy taxes on the property within the tax incremental district'
+            citation: 'Wis. Stat. 66.1105(4m)(a)'
         pay:
           local: true
         pay_range: null
@@ -103,7 +125,29 @@ government_types:
         schedule: 'wi_school_spring'
         track_set: 'wi_school_spring'
         partisan: null
-        powers: []
+        # D-942: the board's own powers (119.16(1m), 119.46(1), 119.18(10)(b)) and its seat on a
+        # tax incremental district's joint review board (66.1105(4m)(a)).
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.16'
+            quote: 'The board shall have the possession, care, control and management of the schools, facilities, operations, property and affairs of the school district.'
+            citation: 'Wis. Stat. 119.16(1m)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.46'
+            quote: 'The common council shall levy and collect a tax upon all the property subject to taxation in the city, which shall be equal to the amount of money required by the board for the purposes set forth in this subsection, at the same time and in the same manner as other taxes are levied and collected.'
+            citation: 'Wis. Stat. 119.46(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.18'
+            quote: 'Subject to ss. 63.18 to 63.53 when applicable, the board may employ and determine the qualifications, duties and compensation of any persons as are required in the operation and management of the schools.'
+            citation: 'Wis. Stat. 119.18(10)(b)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.1105(4m)'
+            quote: 'the board shall consist of one representative chosen by the school district that has power to levy taxes on the property within the tax incremental district'
+            citation: 'Wis. Stat. 66.1105(4m)(a)'
         pay:
           local: true
         pay_range: null
@@ -149,7 +193,30 @@ government_types:
         schedule: 'wi_school_spring'
         track_set: 'wi_school_spring'
         partisan: null
-        powers: []
+        # D-942: the board's own powers (118.24(1); 120.12(3)(a) and (4m), which 120.44(2) gives a
+        # unified board too) and its seat on a tax incremental district's joint review board
+        # (66.1105(4m)(a)).
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/118.24'
+            quote: 'A school board may employ a school district administrator, a business manager and school principals and assistants to such persons.'
+            citation: 'Wis. Stat. 118.24(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.12'
+            quote: 'Annually on or before November 1, determine the amount necessary to be raised to operate and maintain the schools of the school district and public library facilities operated by the school district under s. 43.52, if the annual meeting has not voted a tax sufficient for such purposes for the school year.'
+            citation: 'Wis. Stat. 120.12(3)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.12'
+            quote: 'If collectively bargaining with employees of the school district, determine the maximum total base wages expenditure that is subject to collective bargaining under s. 111.70 (4) (mb) 2., calculating the consumer price index change using the method the department of revenue uses under s. 73.03 (68).'
+            citation: 'Wis. Stat. 120.12(4m)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.1105(4m)'
+            quote: 'the board shall consist of one representative chosen by the school district that has power to levy taxes on the property within the tax incremental district'
+            citation: 'Wis. Stat. 66.1105(4m)(a)'
         pay:
           local: true
         pay_range: null
@@ -236,7 +303,14 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.60'
       quote: 'The names of candidates for the same office shall be placed in the same column. No party designation may appear on the official ballot.'
       citation: 'Wis. Stat. 5.60(1)(ar)'
-    powers: []
+    # D-942: the constitution vests supervision in the State Superintendent and the officers the
+    # legislature directs.
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/X,1'
+        quote: 'The supervision of public instruction shall be vested in a state superintendent and such other officers as the legislature shall direct;'
+        citation: 'Wis. Const. art. X, sec. 1'
     pay: null
     pay_range: null
     benefits: null

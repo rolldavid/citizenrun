@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { deRules } from '@citizenrun/rules/states/de';
 import { dePartyPart } from '@citizenrun/rules/states/de/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -22,6 +24,7 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 const TODAY = '2026-12-16';
 const NOW = new Date('2026-12-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'de', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'de');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'de', 'party');
 
 /** The major parties, "the Democratic and Republican Parties" (the Department's ballot page). */
@@ -265,5 +268,107 @@ describe('Delaware party family', () => {
       noneRun.expand.districts.filter((d) => d.source_key.startsWith('county_approx:party:')),
     ).toEqual([]);
     expect(noneRun.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party')).toEqual([]);
+  });
+});
+
+describe('Delaware statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, all three counties. Every expected value is written by hand from
+  // 15 Del. C. §§ 101(9), 204, 217 and 301(d) and article V of the Constitution, on the Code's site.
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  /** The expansion's order of eligibility kinds (PIPE-expand step 2). */
+  const KIND_ORDER = [
+    'min_age',
+    'residency',
+    'registered_voter',
+    'party_member',
+    'outside_employment_ban',
+    'resign_to_run',
+    'other',
+  ];
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'DE',
+      officeTypeIds,
+      powerIds,
+      rules: deRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: deRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    expect(merged.party_committee.offices.map((o) => o.key)).toEqual(['county-committee-member']);
+
+    // Written explicitly: no section of Title 15 or of article V fixes when a county committee
+    // member's term begins or states a term (§ 101(9) leaves the committee to the party), and
+    // Title 15 states no qualification for a member. §§ 204, 217 and 301(d) bar the Board, the
+    // department directors and the Commissioner from a party position: rows of those offices, not
+    // of the committee member, so the entry adds no eligibility row and no job restriction.
+    const [written] = committee.offices;
+    expect(written && 'term_start' in written).toBe(true);
+    expect(written?.term_start).toBeNull();
+    const [entry] = merged.party_committee.offices;
+    expect(entry?.term_start).toBeNull();
+    expect(entry?.term_years).toBeNull();
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toBeNull();
+    expect(entry?.eligibility).toEqual([]);
+    expect(entry?.job_restrictions).toEqual([]);
+
+    // With no row of its own, each party office of the three counties carries the state's common
+    // rows (the statewide family's `eligibility_common`) in kind order; the harness grounds nothing,
+    // so each is low.
+    const common = merged.eligibility_common
+      .map((row, index) => ({ row, index, rank: KIND_ORDER.indexOf(row.kind) }))
+      .sort((a, b) => a.rank - b.rank || a.index - b.index)
+      .map(({ row }) => ({
+        kind: row.kind,
+        value: row.value,
+        quote: row.quote,
+        source_url: row.source_url,
+        confidence: 'low',
+      }));
+    const partyKeys = mergedRun.expand.jurisdictions
+      .filter((j) => j.kind === 'party')
+      .map((j) => j.source_key);
+    expect(partyKeys).toHaveLength(COUNTIES.length * PARTIES.length);
+    for (const [geoid, county] of COUNTIES) {
+      for (const party of PARTIES) {
+        const key = `party:DE:${geoid}:${party}`;
+        const label = party === 'democratic' ? 'Democratic' : 'Republican';
+        const offices = officesOf(mergedRun, key);
+        expect(
+          offices.map((o) => [o.title, o.office_type_id, o.term_years, o.party_selection]),
+          key,
+        ).toEqual([
+          [
+            `${county} ${label} Party County Committee Member`,
+            'party-committee',
+            null,
+            'party_meeting',
+          ],
+        ]);
+        for (const office of offices) {
+          expect(office.eligibility ?? [], office.title).toEqual(common);
+          expect(electionsOf(mergedRun, office.slug)).toEqual([]);
+        }
+      }
+    }
   });
 });

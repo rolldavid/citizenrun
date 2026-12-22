@@ -11,6 +11,7 @@ import { space } from '@/ui/tokens';
 
 import { FactGrid, ROWS } from './office-facts';
 import { OfficeFundingPointer } from './office-funding-pointer';
+import { OfficePersonDepth } from './office-person-depth';
 import { OfficeRecordPointer } from './office-record-pointer';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
@@ -21,16 +22,23 @@ import { presentCash } from './present-office-scores';
 
 const NONE: ViewStyle = { paddingVertical: space.x3 };
 const ENTRENCHED: ViewStyle = { marginTop: space.x2 };
+// A caption under a holder's row starts where the row's words start being read: at the row's edge.
+const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
 
 /**
- * Block 10: who holds the office now, every person the same row card. Under a holder with campaign
+ * Block 10: who holds the office now, every person the same row card: the party as a word in a
+ * neutral tag, the year the holder took the seat and the day the term ends (D-944). Under a holder
+ * who next faces a vote to be kept, the line that says so; under a holder whose dates have a
+ * source, the row that names it and opens their footing. Under a holder with campaign
  * cash on record, the cash and the day it was reported, which opens the report; under a holder
  * with a funding line, that line, the same words for each. Under them all, the one line that says
- * nobody has run against the holder in years, when that is so.
+ * nobody has run against the holder in years, when that is so. Under a holder's row and the lines
+ * that belong to it, the control that opens their positions on the viewer's issues, where they
+ * have any (D-943).
  */
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
-  const holders = presentHolders(data.office, data.officeholders, t, ctx, page);
+  const holders = presentHolders(data.office, data.officeholders, t, ctx, page, data.depth);
   // In the order of the rows: a holder's cash, or null for a holder with none on record.
   const cash = data.officeholders.map(({ holder }): Fact | null => {
     const value = presentCash(holder, t, ctx);
@@ -57,13 +65,30 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
       <SectionHeader label={t('office:section.holders')} />
       {holders.none === null ? (
         <View style={ROWS}>
-          {holders.rows.map(({ person: row, term }, index) => {
+          {holders.rows.map(({ person: row, source, retention }, index) => {
             const reported = cash[index] ?? null;
             const holder = data.officeholders[index]?.holder;
             return (
               <Fragment key={row.testID}>
                 <PersonRow {...row} />
-                {term === null ? null : <SourceLink {...term} />}
+                {retention === null ? null : (
+                  <View style={UNDER_ROW}>
+                    <Text role="caption" tone="secondary">
+                      {retention}
+                    </Text>
+                  </View>
+                )}
+                {source === null ? null : <SourceLink {...source} />}
+                {holder === undefined ? null : (
+                  <OfficePersonDepth
+                    data={data}
+                    t={t}
+                    ctx={ctx}
+                    index={index}
+                    person={holder.person}
+                    href={data.officeholders[index]?.entry.href ?? null}
+                  />
+                )}
                 <OfficeRecordPointer item={holder} slug={holder?.person.slug} t={t} />
                 <OfficeFundingPointer item={holder} slug={holder?.person.slug} t={t} />
                 {reported === null ? null : <FactGrid rows={[reported]} />}

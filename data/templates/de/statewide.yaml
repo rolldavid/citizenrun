@@ -63,7 +63,37 @@ statewide:
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
       quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
       citation: '15 Del. C. § 3101A'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'Every bill which shall have passed both Houses of the General Assembly shall, before it becomes law, be presented to the Governor; if the Governor approves, the Governor shall sign it; but if the Governor shall not approve, the Governor shall return it, with objections, to the House in which it shall have originated, which House shall enter the objections at large on the journal and proceed to reconsider it.'
+        citation: 'Del. Const. art. III, § 18(a)'
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-05.shtml'
+        quote: 'The Chief Justice and Justices of the Supreme Court, the Chancellor and Vice-Chancellors of the Court of Chancery, the President Judge and Judges of the Superior Court, the Chief Judge and Judges of the Family Court, the Chief Judge and Judges of the Court of Common Pleas, and the Chief Magistrate of the Justice of the Peace Court shall be appointed by the Governor, by and with the consent of a majority of all the members elected to the Senate, for a term of 12 years each, and the persons so appointed shall enter upon the discharge of the duties of their respective offices upon taking the oath of office prescribed by this Constitution.'
+        citation: 'Del. Const. art. IV, § 3(a)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://delcode.delaware.gov/title26/c001/sc01/index.html'
+        quote: 'The Public Service Commission is continued except that it shall consist of only 5 members, each of whom shall have been or shall be appointed by the Governor and confirmed by a majority of the members elected to the Senate.'
+        citation: '26 Del. C. § 103(a)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://delcode.delaware.gov/title14/c001/sc01/index.html'
+        quote: 'The Governor shall appoint, with Senate confirmation, 7 voting members.'
+        citation: '14 Del. C. § 104(a)(1)'
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://delcode.delaware.gov/title29/c027/index.html'
+        quote: 'The Board shall be composed of 9 members. Each member of the Board shall have 1 vote. The State Treasurer, the Secretary of Finance, the Secretary of State and the Controller General shall be members of the Board and shall serve on the Board ex officio. Five members shall be appointed by the Governor and confirmed by the Senate.'
+        citation: '29 Del. C. § 2716(b)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://delcode.delaware.gov/title29/c083/sc01/index.html'
+        quote: 'Four other members who shall be appointed by the Governor with the consent of a majority of the members elected to the Senate;'
+        citation: '29 Del. C. § 8308(e)(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -129,7 +159,12 @@ statewide:
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
       quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
       citation: '15 Del. C. § 3101A'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'the Lieutenant Governor shall be President of the Senate, but shall have no vote unless the Senate be equally divided.'
+        citation: 'Del. Const. art. III, § 19(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -195,7 +230,12 @@ statewide:
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
       quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
       citation: '15 Del. C. § 3101A'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 3
+        source_url: 'https://delcode.delaware.gov/title18/c025/index.html'
+        quote: 'If within 30 days after a specific inland marine rate on a risk specially rated by a rating organization subject to § 2504(b) of this title, or a special surety or guaranty bond subject to § 2506(b) of this title, has become effective, or if upon review of any other filing, the Commissioner finds that such filing does not meet the requirements of this chapter, the Commissioner shall issue an order disapproving the filing and state that a hearing will be granted within 20 days after request in writing by the insurer or rating organization which made such filing.'
+        citation: '18 Del. C. § 2507'
     pay: null
     pay_range: null
     benefits: null
@@ -256,7 +296,17 @@ statewide:
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
       quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
       citation: '15 Del. C. § 3101A'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://delcode.delaware.gov/title29/c025/sc01/index.html'
+        quote: 'The Attorney General may appoint, from the practicing members of the Bar of this State, a lawyer resident in this State who shall be designated as the State Prosecutor and who shall serve on a full-time basis under the direct control of the Attorney General. The State Prosecutor shall be responsible for the prosecution of all criminal matters and shall have such powers and duties as the Attorney General shall designate.'
+        citation: '29 Del. C. § 2505(c)'
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://delcode.delaware.gov/title19/c011/index.html'
+        quote: 'In addition to pursuing penalties under this section, the Department may provide findings, and supporting evidence, from a completed investigation under this section to the Department of Justice for consideration of prosecution under § 841D of Title 11.'
+        citation: '19 Del. C. § 1102A(l)'
     pay: null
     pay_range: null
     benefits: null
@@ -317,7 +367,12 @@ statewide:
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
       quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
       citation: '15 Del. C. § 3101A'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://delcode.delaware.gov/title29/c027/index.html'
+        quote: 'The investment of money belonging to the State shall be made by the State Treasurer in accordance with policies established by the Board and subject to the terms, conditions and other matters, including the designation of permissible investments relating to the investment of the money belonging to the State, except for money deposited in any state pension fund or funds of the State Deferred Compensation Program.'
+        citation: '29 Del. C. § 2716(e)(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -420,7 +475,22 @@ legislature:
     pay: null
     schedule: 'de_senate'
     track_set: 'de_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'The legislative power of this State shall be vested in a General Assembly, which shall consist of a Senate and House of Representatives.'
+        citation: 'Del. Const. art. II, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'The legislative power of this State shall be vested in a General Assembly, which shall consist of a Senate and House of Representatives.'
+        citation: 'Del. Const. art. II, § 1'
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-05.shtml'
+        quote: 'If a vacancy shall occur, by expiration of term or otherwise, at a time when the Senate shall not be in session, the Governor shall within a period from 30 days before to 90 days after the happening of any such vacancy convene the Senate for the purpose of confirming an appointment to fill the vacancy and the transaction of such other executive business as may come before it.'
+        citation: 'Del. Const. art. IV, § 3(a)'
     eligibility:
       - kind: 'min_age'
         value: '27'
@@ -437,6 +507,11 @@ legislature:
         source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
         quote: 'A Senator shall continuously reside in the Senatorial District in which the Senator was chosen during the Senator’s term of office.'
         citation: 'Del. Const. art. II, § 3(b)'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public money, bribery, perjury or another infamous crime'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No person who shall be convicted of embezzlement of the public money, bribery, perjury, or other infamous crime, shall be eligible to a seat in either House of the General Assembly, or capable of holding any office of trust, honor, or profit under this State.'
+        citation: 'Del. Const. art. II, § 21'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not, while a member, be a member of Congress or hold an office under the State or the United States, other than an officer appointed by the courts, an attorney-at-law or a militia officer, nor be concerned in an army or navy contract'
@@ -488,6 +563,11 @@ legislature:
         source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
         quote: 'A Representative shall continuously reside in the Representative District in which the Representative was chosen during the Representative’s term of office.'
         citation: 'Del. Const. art. II, § 3(b)'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public money, bribery, perjury or another infamous crime'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No person who shall be convicted of embezzlement of the public money, bribery, perjury, or other infamous crime, shall be eligible to a seat in either House of the General Assembly, or capable of holding any office of trust, honor, or profit under this State.'
+        citation: 'Del. Const. art. II, § 21'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not, while a member, be a member of Congress or hold an office under the State or the United States, other than an officer appointed by the courts, an attorney-at-law or a militia officer, nor be concerned in an army or navy contract'

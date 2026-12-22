@@ -11,13 +11,17 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { alRules } from '@citizenrun/rules/states/al';
 import { alHolidays } from '@citizenrun/rules/states/al/holidays';
 import { alStatewidePart } from '@citizenrun/rules/states/al/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -420,5 +424,192 @@ describe('AL statewide family', () => {
       ['tiger:sldu:01001', 1, 'al_quadrennial', group, 4],
       ['tiger:sldu:01035', 1, 'al_quadrennial', group, 4],
     ]);
+  });
+});
+
+describe('Alabama statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'al');
+  const CONST =
+    'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf';
+  const ACT_2026 =
+    'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf';
+  const TRUSTEES = [
+    'trs-board-elected-trustees',
+    'ers-board-state-employee-trustees',
+    'ers-board-retiree-trustees',
+    'ers-board-local-employer-trustees',
+  ] as const;
+
+  let merged: PilotRun;
+  let ownKeys: readonly string[];
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: alRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+    const own = await readFile(FRAGMENT, 'utf8');
+    ownKeys = [...own.matchAll(/^ {2}- key: '([a-z0-9-]+)'$/gm)].map((m) => m[1] ?? '');
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('Ala. Const. § 219.06(c)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The veto (Const. § 125), a seat on the Alabama Trust Fund's board (§ 219.02, § 3(a)) and the
+    // appointment of the Secretary of Energy who directs the Public Service Commission (§ 37-1-12 as
+    // amended in 2026).
+    expect(powerRows('Governor of Alabama').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['public-fund-investment', 2, CONST],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, ACT_2026],
+    ]);
+    // Two of the Trust Fund's nine trustees, and a vote in the Senate only on a tie (§ 117).
+    expect(powerRows('Lieutenant Governor of Alabama').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['public-fund-investment', 1, CONST],
+      ['state-legislation', 1, CONST],
+    ]);
+    // The Treasurer alone manages and invests the penny trust fund (§ 219.06(c)).
+    expect(powerRows('State Treasurer of Alabama').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['public-fund-investment', 3, CONST],
+    ]);
+    // The boards of control manage the retirement systems' assets (§ 138.03).
+    for (const key of TRUSTEES) {
+      expect(
+        powerRows(mergedEntry(key).title).map((r) => [r[0], r[1], r[2]]),
+        key,
+      ).toEqual([['pension-investment', 3, CONST]]);
+    }
+    // Each row carries its entry's quote and source.
+    for (const key of ['governor', 'lieutenant-governor', 'state-treasurer', ...TRUSTEES]) {
+      const entry = mergedEntry(key);
+      expect(powerRows(entry.title), key).toEqual(asRows(entry.powers));
+    }
+    expect(powerRows('State Treasurer of Alabama')[0]?.[3]).toBe(
+      '(c) Funds in the penny trust fund are to be managed and invested by the state treasurer who may receive funds from any source not prohibited by law.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Governor's national default is carried with the veto's quote, not as a default.
+    expect(powerRows('Governor of Alabama').find((r) => r[0] === 'state-legislation')?.[3]).toMatch(
+      /^Every bill which shall have passed both houses of the legislature/,
+    );
+    // The Secretary of State and the Public Service Commission have no `powers` of their own, so
+    // they keep their types' national defaults, with no quote.
+    expect(mergedEntry('secretary-of-state').powers).toEqual([]);
+    expect(powerRows('Secretary of State of Alabama')).toEqual([
+      ['election-administration', 3, null, null],
+      ['election-rules-enforcement', 3, null, null],
+    ]);
+    expect(mergedEntry('public-service-commission-president').powers).toEqual([]);
+    expect(powerRows('President, Public Service Commission')).toEqual([
+      ['large-load-contracts', 3, null, null],
+      ['utility-rates', 3, null, null],
+      ['utility-resource-plans', 3, null, null],
+    ]);
+    // The Treasurer's default `pension-investment` is not carried: the list replaces the defaults.
+    expect(powerRows('State Treasurer of Alabama').map((r) => r[0])).toEqual([
+      'public-fund-investment',
+    ]);
+    // The chambers keep their national defaults: the Constitution gives them no power an id names
+    // beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Const. § 47 (age; three years in the state and one in the district), § 54 (expelled for
+    // corruption), § 60 (convicted of an infamous crime) and § 280 (no federal office of profit) as
+    // the job restriction. The chambers set the `other` kind, so the common row of the same kind
+    // does not merge in; § 60 is written on each chamber for that reason.
+    const rest = [
+      [
+        'residency',
+        'a citizen and resident of Alabama for three years and a resident of the district for one year before the election',
+      ],
+      [
+        'outside_employment_ban',
+        'may not hold an office of profit under the United States, other than a postmastership paid no more than $200 a year, while holding an office of profit under Alabama',
+      ],
+      ['other', 'not expelled from either house for corruption'],
+      [
+        'other',
+        'not convicted of embezzlement of public money, bribery, perjury or another infamous crime',
+      ],
+    ];
+    for (const [type, age] of [
+      ['state-senate', '25'],
+      ['state-house', '21'],
+    ] as const) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        type,
+      ).toEqual([['min_age', age], ...rest]);
+    }
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        [...chamber.eligibility, ...chamber.job_restrictions].map((e) => [e.kind, e.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['min_age', 'Ala. Const. § 47'],
+        ['residency', 'Ala. Const. § 47'],
+        ['other', 'Ala. Const. § 54'],
+        ['other', 'Ala. Const. § 60'],
+        ['outside_employment_ban', 'Ala. Const. § 280'],
+      ]);
+      expect(chamber.job_restrictions[0]?.source_url).toBe(CONST);
+    }
+  });
+
+  it('term starts the schema cannot state stay unset', () => {
+    // The Legislature's terms commence on the day after the general election (Const. § 46(a)), the
+    // executive officers' on the first Monday after the second Tuesday in January (§ 116), and the
+    // commissioners elected after 1 June 2026 on that same Monday (§ 37-1-3(c) as amended): days a
+    // fixed date or an nth weekday cannot state, so no rule is written and no term end derived.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start, chamber.office_type).toBeNull();
+    }
+    expect(ownKeys).toHaveLength(21);
+    for (const key of ownKeys) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });

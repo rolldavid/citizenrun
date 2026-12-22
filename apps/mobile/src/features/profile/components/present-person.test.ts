@@ -6,16 +6,25 @@ import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
+import { personDepthOf } from '@/lib/view-models/depth';
+import type { SeatOfficeFacts } from '@/lib/view-models/depth';
+import type { Proof } from '@/lib/view-models/depth.types';
+import type { SupportLink } from '@/lib/view-models/win.types';
 import { OfficeTile } from '@/ui/components/office-tile';
+import type { FieldProofBind } from '@/ui/present/present-field-proof';
 
 import {
   candidacyTagFor,
   outsideLinkDomain,
   presentCandidacy,
+  presentPersonFacts,
   presentPersonHeader,
-  presentSeatRow,
+  presentPersonPartyProof,
+  presentPersonPositions,
+  presentPersonSupport,
+  presentSeat,
 } from './present-person';
-import type { PresentCtx } from './present-person';
+import type { PositionsBind, PresentCtx } from './present-person';
 import { errorSentence } from './use-person-t';
 
 // The presenters name the office tile they hand to the row, and never draw it. The part that draws
@@ -50,6 +59,38 @@ function newestOf(data: PersonReadyData): CandidacyView {
 
 function withPerson(data: PersonReadyData, over: Partial<PersonDetail>): PersonReadyData {
   return { ...data, person: { ...data.person, ...over } };
+}
+
+/** The same person with other fields, and the depth facts read again from them. */
+function reread(
+  data: PersonReadyData,
+  over: Partial<PersonDetail>,
+  seatOffice: SeatOfficeFacts | null = null,
+): PersonReadyData {
+  const person = { ...data.person, ...over };
+  return {
+    ...data,
+    person,
+    seats: person.seats.map((each) => ({ seat: each, officeHref: `/office/${each.office.slug}` })),
+    depth: personDepthOf(person, seatOffice),
+  };
+}
+
+/** A seat's office that says only how its ballot reads. */
+function ballot(partisan: boolean): SeatOfficeFacts {
+  return { partisan, nextElection: null, nextElectionDetail: null };
+}
+
+const BIND: FieldProofBind = { onReport: null, onClose: () => undefined };
+
+/** The tags of a header as their words and forms. */
+function tagsOf(data: PersonReadyData): readonly unknown[] {
+  return presentPersonHeader(data, t).tags;
+}
+
+/** A party label that names no party. */
+function noParty(label: PersonDetail['partyLabel']): PersonDetail['partyLabel'] {
+  return { ...label, kind: 'unknown', key: null, name: null, lines: [] };
 }
 
 /** The props of an element a presenter made. */
@@ -87,31 +128,122 @@ describe('presentPersonHeader', () => {
     expect(presentPersonHeader(dataOf(fixtures.personRetired), t).lines).toEqual([]);
   });
 
-  it('party tag', () => {
-    expect(presentPersonHeader(OFFICEHOLDER, t).tag).toEqual({
-      label: 'Democratic',
-      variant: 'outline',
-    });
-    // The party is known and the office is nonpartisan.
-    expect(dataOf(fixtures.personNoPhoto).person.party).toBe('democratic');
-    expect(presentPersonHeader(dataOf(fixtures.personNoPhoto), t).tag).toBeNull();
+  it('party tag in the header', () => {
+    const known = dataOf(fixtures.personPartyKnown);
+    expect(tagsOf(known)).toEqual([{ text: 'Democratic', variant: 'neutral', part: 'party' }]);
+    expect(presentPersonHeader(known, t).lines).toEqual(['County Treasurer, Fixture Wren County']);
     // A party the catalog has no word for is shown as it is stored.
-    const other = withPerson(OFFICEHOLDER, { party: 'working_families' });
-    expect(presentPersonHeader(other, t).tag).toEqual({
-      label: 'working families',
-      variant: 'outline',
+    const other = reread(OFFICEHOLDER, {
+      party: 'zz_harvest_party',
+      partyLabel: { ...OFFICEHOLDER.person.partyLabel, key: 'zz_harvest_party' },
+      seats: OFFICEHOLDER.person.seats.map((each) => ({
+        ...each,
+        partyLabel: { ...each.partyLabel, key: 'zz_harvest_party' },
+      })),
     });
-    expect(presentPersonHeader(withPerson(OFFICEHOLDER, { party: null }), t).tag).toBeNull();
+    expect(tagsOf(other)).toEqual([
+      { text: 'zz harvest party', variant: 'neutral', part: 'party' },
+    ]);
+    // An independent is a party word like any other.
+    expect(tagsOf(dataOf(fixtures.personPresident))).toEqual([
+      { text: 'Independent', variant: 'neutral', part: 'party' },
+    ]);
   });
 
-  it('the status of the newest candidacy stands in place of the party', () => {
-    expect(UNCLAIMED.showParty).toBe(true);
-    expect(UNCLAIMED.person.party).not.toBeNull();
-    expect(presentPersonHeader(UNCLAIMED, t).tag).toEqual({ label: 'Filed', variant: 'solid' });
+  it('two tags and the note', () => {
+    const header = presentPersonHeader(dataOf(fixtures.personPartyConflict), t);
+    expect(header.tags).toEqual([
+      { text: 'Democratic', variant: 'neutral', part: 'party' },
+      { text: 'Independent', variant: 'neutral', part: 'party' },
+    ]);
+    // The note is the last of the lines, under its own id.
+    expect(header.lines).toEqual([
+      'County Treasurer, Fixture Wren County',
+      'Sources differ on party.',
+    ]);
+    expect(header.partTestIDs?.lines).toEqual([null, 'person.party-note']);
+  });
+
+  it('nonpartisan judge', () => {
+    const judge = dataOf(fixtures.personNonpartisanJudge);
+    expect(tagsOf(judge)).toEqual([{ text: 'Nonpartisan', variant: 'neutral', part: 'party' }]);
+    // The seat's ballot is what is said, whatever party the person has.
+    const member = reread(judge, { party: 'democratic' }, ballot(false));
+    expect(tagsOf(member)).toEqual([{ text: 'Nonpartisan', variant: 'neutral', part: 'party' }]);
+  });
+
+  it('fusion', () => {
+    expect(tagsOf(dataOf(fixtures.personFusion))).toEqual([
+      { text: 'Democratic, working families', variant: 'neutral', part: 'party' },
+    ]);
+  });
+
+  it('a partisan seat with no party known says so once, in the dashed tag', () => {
+    const known = dataOf(fixtures.personPartyKnown);
+    const unknown = reread(
+      known,
+      {
+        party: null,
+        partyLabel: noParty(known.person.partyLabel),
+        fieldMeta: {},
+        seats: known.person.seats.map((each) => ({
+          ...each,
+          partyLabel: noParty(each.partyLabel),
+        })),
+      },
+      ballot(true),
+    );
+    expect(tagsOf(unknown)).toEqual([
+      { text: 'Party not known yet', variant: 'unknown', part: 'party' },
+    ]);
+    expect(presentPersonHeader(unknown, t).lines).toEqual([
+      'County Treasurer, Fixture Wren County',
+    ]);
+    // The Facts group does not say it a second time.
+    expect(presentPersonFacts(unknown, t, CTX, BIND, true).map((fact) => fact.id)).toEqual([
+      'since',
+      'termEnds',
+      'nextElection',
+    ]);
+  });
+
+  it('no party is guessed where neither the party nor the ballot is known', () => {
+    const blank = reread(OFFICEHOLDER, {
+      party: null,
+      partyLabel: noParty(OFFICEHOLDER.person.partyLabel),
+      seats: OFFICEHOLDER.person.seats.map((each) => ({
+        ...each,
+        partyLabel: noParty(each.partyLabel),
+      })),
+    });
+    expect(tagsOf(blank)).toEqual([]);
+    expect(presentPersonPartyProof(blank, t, CTX, BIND)).toBeNull();
+  });
+
+  it('the status of the newest candidacy stands first, then the party', () => {
+    expect(UNCLAIMED.person.party).toBe('democratic');
+    expect(tagsOf(UNCLAIMED)).toEqual([
+      { text: 'Filed', variant: 'solid', part: 'status' },
+      { text: 'Democratic', variant: 'neutral', part: 'party' },
+    ]);
     // Newest first: the candidacy of the coming election, not the one lost before.
     expect(CLAIMED.person.candidacies.map((each) => each.status)).toEqual(['qualified', 'lost']);
-    expect(presentPersonHeader(CLAIMED, t).tag).toEqual({ label: 'Qualified', variant: 'solid' });
-    expect(presentPersonHeader(CLAIMED, t).partTestIDs?.tag).toBe('person.badge');
+    expect(tagsOf(CLAIMED)[0]).toEqual({ text: 'Qualified', variant: 'solid', part: 'status' });
+    // A status that is over is a neutral tag, as a party is: its place tells them apart.
+    const lost = withPerson(UNCLAIMED, {
+      candidacies: UNCLAIMED.person.candidacies.map((each) => ({ ...each, status: 'lost' })),
+    });
+    expect(tagsOf(lost)[0]).toEqual({ text: 'Lost', variant: 'neutral', part: 'status' });
+    // The tags carry their own ids, so the header names none for them.
+    expect(presentPersonHeader(CLAIMED, t).partTestIDs?.tag).toBeUndefined();
+  });
+
+  it('a person with no seat and no race has no party tag', () => {
+    const former = dataOf(fixtures.personNoCurrentSeat);
+    expect(former.person.party).toBe('democratic');
+    expect(former.person.candidacies).toEqual([]);
+    expect(tagsOf(former)).toEqual([]);
+    expect(presentPersonPartyProof(former, t, CTX, BIND)).toBeNull();
   });
 
   it('the office line is the office run for, else the office held', () => {
@@ -385,22 +517,114 @@ describe('outsideLinkDomain', () => {
   });
 });
 
-describe('presentSeatRow', () => {
+/** A proof that says its value was worked out from a result of that year. */
+function fromResult(year: number | null): Proof {
+  return {
+    meta: null,
+    derivedFrom: { kind: 'result', rule: 'result_winner', year, sourceUrl: null },
+    cadence: null,
+    conflict: null,
+    asOf: null,
+    stale: false,
+  };
+}
+
+describe('presentSeat', () => {
   it('seat lines', () => {
-    expect(
-      presentSeatRow(seat({ current: true, since: '2019-01-01', until: null }), t).subtitle,
-    ).toBe('Since 2019');
-    expect(
-      presentSeatRow(seat({ current: false, since: '2015-01-01', until: '2018-12-31' }), t)
-        .subtitle,
-    ).toBe('Until 2018');
-    expect(presentSeatRow(seat({ current: true, since: null, until: null }), t).subtitle).toBe(
-      'Start year not known yet',
+    const current = presentSeat(seat({ current: true, since: '2019-01-01' }), null, t, CTX);
+    expect(current.row.subtitle).toBe('Since 2019');
+    expect(current.line).toBe('County Treasurer · since 2019');
+    const ended = presentSeat(
+      seat({ current: false, since: '2015-01-01', until: '2018-12-31' }),
+      null,
+      t,
+      CTX,
     );
+    expect(ended.row.subtitle).toBe('Until 2018');
+    expect(ended.line).toBeNull();
+    const unknown = presentSeat(seat({ current: true, since: null, until: null }), null, t, CTX);
+    expect(unknown.row.subtitle).toBe('Start year not known yet');
+    expect(unknown.line).toBeNull();
     // A past seat whose end is not known says no year it cannot stand behind.
     expect(
-      presentSeatRow(seat({ current: false, since: '2015-01-01', until: null }), t).subtitle,
+      presentSeat(seat({ current: false, since: '2015-01-01', until: null }), null, t, CTX).row
+        .subtitle,
     ).toBe('Start year not known yet');
+  });
+
+  it('seats with term ends', () => {
+    const data = dataOf(fixtures.personTermEnds);
+    const [treasurer, deputy] = data.seats.map((item, index) =>
+      presentSeat(item, data.depth.seats[index] ?? null, t, CTX),
+    );
+    // The seat held now: the year it began and the day its term ends.
+    expect(treasurer?.row.title).toBe('County Treasurer');
+    expect(treasurer?.row.subtitle).toBe('Since 2019 · term ends Jan 4, 2027');
+    expect(treasurer?.line).toBe('County Treasurer · since 2019, term ends Jan 4, 2027');
+    // Its dates were read, not worked out: no note.
+    expect(treasurer?.note).toBeNull();
+    // The seat that ended reads its year, whatever its term was to be.
+    expect(deputy?.row.subtitle).toBe('Until 2018');
+    expect(deputy?.line).toBeNull();
+    expect(deputy?.note).toBeNull();
+  });
+
+  it('a term end with no start, and a start with a term end', () => {
+    const endOnly = presentSeat(
+      seat({ current: true, since: null, termEnd: '2029-01-02' }),
+      null,
+      t,
+      CTX,
+    );
+    expect(endOnly.row.subtitle).toBe('Term ends Jan 2, 2029');
+    expect(endOnly.line).toBe('County Treasurer · term ends Jan 2, 2029');
+    const both = presentSeat(
+      seat({ current: true, since: '2021-01-04', termEnd: '2029-01-02' }),
+      null,
+      t,
+      CTX,
+    );
+    expect(both.line).toContain('since 2021, term ends Jan 2, 2029');
+  });
+
+  it('a date worked out from a result says so under the term', () => {
+    const item = seat({ current: true, since: '2021-01-04', termEnd: '2029-01-02' });
+    const officeId = item.seat.office.id;
+    const derivedEnd = presentSeat(
+      item,
+      {
+        officeId,
+        since: { value: '2021-01-04', proof: null },
+        termEndsOn: { value: '2029-01-02', proof: fromResult(2024) },
+      },
+      t,
+      CTX,
+    );
+    expect(derivedEnd.note).toBe('From the 2024 result.');
+    // A result whose year is not sent names no year.
+    const undated = presentSeat(
+      item,
+      {
+        officeId,
+        since: { value: '2021-01-04', proof: fromResult(null) },
+        termEndsOn: { value: '2029-01-02', proof: null },
+      },
+      t,
+      CTX,
+    );
+    expect(undated.note).toBe('From an election result.');
+    // A seat that ended draws no term, so it carries no note about one.
+    const ended = presentSeat(
+      seat({ current: false, since: '2015-01-01', until: '2018-12-31', termEnd: '2018-12-31' }),
+      {
+        officeId,
+        since: { value: '2015-01-01', proof: null },
+        termEndsOn: { value: '2018-12-31', proof: fromResult(2014) },
+      },
+      t,
+      CTX,
+    );
+    expect(ended.note).toBeNull();
   });
 
   it('the row is the plain office tile, the title and a way to the office', () => {
@@ -408,7 +632,7 @@ describe('presentSeatRow', () => {
     if (first === undefined) {
       throw new Error('the fixture has a seat');
     }
-    const row = presentSeatRow(first, t);
+    const { row } = presentSeat(first, null, t, CTX);
     expect(isValidElement(row.leading) ? row.leading.type : null).toBe(OfficeTile);
     expect(propsOf(row.leading)).toEqual({ illustration: null, size: 'md' });
     expect(row.title).toBe('County Treasurer');
@@ -417,6 +641,358 @@ describe('presentSeatRow', () => {
     expect(row.testID).toBe('person.seat-county-treasurer-wren');
     // The place is in the header; a row never repeats it.
     expect(JSON.stringify([row.title, row.subtitle])).not.toContain('Wren County');
+  });
+});
+
+describe('presentPersonFacts', () => {
+  it('facts tiles carry proofs', () => {
+    const data = dataOf(fixtures.personTermEnds);
+    const facts = presentPersonFacts(data, t, CTX, BIND, false);
+    expect(facts.map((fact) => [fact.id, fact.label, fact.value.text])).toEqual([
+      ['party', 'Party', 'Democratic'],
+      ['since', 'In office since', '2019'],
+      ['termEnds', 'Term ends', 'Jan 4, 2027'],
+      ['nextElection', 'Next election for this seat', 'Apr 6, 2027'],
+    ]);
+    expect(facts.map((fact) => fact.testID)).toEqual([
+      'person.facts-party',
+      'person.facts-since',
+      'person.facts-termEnds',
+      'person.facts-nextElection',
+    ]);
+    const [party, since, termEnds, nextElection] = facts;
+    // The party: where it was read, the text it was read from, and the day.
+    expect(party?.proof).toMatchObject({
+      label: 'Party',
+      value: 'Democratic',
+      confidence: 'High confidence',
+      disputed: null,
+      onReport: null,
+    });
+    expect(party?.proof?.sources).toEqual([
+      {
+        publisher: 'wrencounty.example',
+        url: 'https://wrencounty.example/officials/roster',
+        quote: 'Carol Wynn (Democratic), County Treasurer.',
+        checked: 'Checked Nov 9, 2026',
+        value: null,
+      },
+    ]);
+    expect(nextElection?.proof?.sources).toEqual([
+      {
+        publisher: 'wrencounty.example',
+        url: 'https://wrencounty.example/elections/calendar',
+        quote: 'The general election is April 6, 2027.',
+        checked: 'Checked Nov 9, 2026',
+        value: null,
+      },
+    ]);
+    // A seat's dates come with no source of their own: their tiles open nothing and add no caption.
+    expect(since?.proof).toBeNull();
+    expect(termEnds?.proof).toBeNull();
+    expect(facts.map((fact) => fact.mark)).toEqual([null, null, null, null]);
+    // Closing a proof goes through the page's own binding.
+    expect(party?.proof?.onClose).toBe(BIND.onClose);
+  });
+
+  it('sources that differ mark the party tile and name each source in its proof', () => {
+    const facts = presentPersonFacts(dataOf(fixtures.personPartyConflict), t, CTX, BIND, false);
+    const party = facts.find((fact) => fact.id === 'party');
+    expect(party?.value.text).toBe('Democratic and Independent');
+    expect(party?.mark).toEqual({ kind: 'disputed', text: 'Sources differ.' });
+    expect(party?.proof?.disputed).toBe(
+      'These sources disagree. We show both until one is corrected.',
+    );
+    expect(party?.proof?.sources.map((source) => [source.publisher, source.value])).toEqual([
+      ['wrencounty.example', 'Democratic'],
+      ['example.test', 'Independent'],
+    ]);
+  });
+
+  it('what no source gives reads not known yet, once', () => {
+    // The minimal page: the party and the start are known, the term's end and the election are not.
+    const facts = presentPersonFacts(OFFICEHOLDER, t, CTX, BIND, false);
+    expect(facts.map((fact) => [fact.id, fact.value.text])).toEqual([
+      ['party', 'Democratic'],
+      ['since', '2019'],
+      ['termEnds', null],
+      ['nextElection', null],
+    ]);
+    expect(facts.every((fact) => fact.proof === null)).toBe(true);
+    // A start nobody knows is said by the seat's own row, and is no tile.
+    const data = dataOf(fixtures.personAllUnknown);
+    expect(data.seats[0]?.seat.since).toBeNull();
+    expect(presentPersonFacts(data, t, CTX, BIND, false).map((fact) => fact.id)).not.toContain(
+      'since',
+    );
+  });
+
+  it('the next election waits for the office of the seat', () => {
+    const loading: PersonReadyData = { ...OFFICEHOLDER, where: { status: 'loading' } };
+    expect(presentPersonFacts(loading, t, CTX, BIND, false).map((fact) => fact.id)).toEqual([
+      'party',
+      'since',
+      'termEnds',
+    ]);
+  });
+
+  it('a party of two words takes a whole row on a phone', () => {
+    const fusion = dataOf(fixtures.personFusion);
+    expect(presentPersonFacts(fusion, t, CTX, BIND, true)[0]).toMatchObject({
+      id: 'party',
+      value: { text: 'Democratic, working families' },
+      form: 'wide',
+    });
+    expect(presentPersonFacts(fusion, t, CTX, BIND, false)[0]?.form).toBe('plain');
+    // One word stays half a row.
+    expect(presentPersonFacts(OFFICEHOLDER, t, CTX, BIND, true)[0]?.form).toBe('plain');
+  });
+
+  it('a seat on a nonpartisan ballot says so, with where that was read', () => {
+    const facts = presentPersonFacts(dataOf(fixtures.personNonpartisanJudge), t, CTX, BIND, false);
+    expect(facts.map((fact) => [fact.id, fact.value.text])).toEqual([
+      ['party', 'Nonpartisan'],
+      ['since', '2014'],
+      ['termEnds', 'Jan 1, 2029'],
+      ['nextElection', 'Nov 7, 2028'],
+    ]);
+    expect(facts[0]?.proof?.sources.map((source) => source.publisher)).toEqual([
+      'wrencounty.example',
+    ]);
+  });
+
+  it('no seat, no facts', () => {
+    const former = dataOf(fixtures.personNoCurrentSeat);
+    expect(former.seats.some((each) => each.seat.current)).toBe(false);
+    expect(former.person.candidacies).toEqual([]);
+    expect(presentPersonFacts(former, t, CTX, BIND, false)).toEqual([]);
+  });
+
+  it('a candidate with no seat has the party alone', () => {
+    const candidate = reread(UNCLAIMED, { seats: [] });
+    expect(candidate.person.candidacies.length).toBeGreaterThan(0);
+    const facts = presentPersonFacts(candidate, t, CTX, BIND, false);
+    expect(facts.map((fact) => [fact.id, fact.value.text])).toEqual([['party', 'Democratic']]);
+  });
+});
+
+/** A field the fixture is known to hold. */
+function held(value: string | null): string {
+  if (value === null) {
+    throw new Error('the fixture holds the value');
+  }
+  return value;
+}
+
+describe('presentPersonPositions', () => {
+  const POSITIONS = dataOf(fixtures.personPositions);
+  const CLOSED: PositionsBind = {
+    open: new Set<string>(),
+    onToggle: () => undefined,
+    onOpenLink: () => undefined,
+  };
+
+  it("positions on the viewer's issues", () => {
+    const onToggle = vi.fn<(issueId: string) => void>();
+    const shown = presentPersonPositions(POSITIONS, t, CTX, {
+      ...CLOSED,
+      open: new Set(['rent-housing', 'property-taxes']),
+      onToggle,
+    });
+    if (shown?.kind !== 'summaries') {
+      throw new Error('the fixture has summaries');
+    }
+    // The starred issue first, then the viewer's others in their order, each by its neutral name.
+    expect(
+      shown.summaries.map((each) => [each.testID, each.issue.name, each.issue.tile.issueId]),
+    ).toEqual([
+      ['person.position-property-taxes', 'Property taxes', 'property-taxes'],
+      ['person.position-rent-housing', 'Housing costs', 'rent-housing'],
+      ['person.position-corporate-subsidies', 'Tax breaks', 'corporate-subsidies'],
+    ]);
+    const [taxes, housing, breaks] = shown.summaries;
+    if (taxes === undefined || housing === undefined || breaks === undefined) {
+      throw new Error('the fixture has three summaries');
+    }
+    // A model's sentence is drawn as sent, with what it is based on and the words it quotes.
+    expect(housing.text).toBe('Voted for each of the 3 fixture resolutions on this issue.');
+    expect(housing.basis).toBe('Based on 3 votes and 1 statement.');
+    expect(housing.provenance).toBe(
+      'Summarized by an AI model from the record. Medium confidence.',
+    );
+    expect(housing.quotes).toEqual([
+      {
+        text: 'Fixture words on keeping assessments fair for renters.',
+        meta: 'Statement, Oct 1, 2026',
+        url: 'https://example.test/fixture-words/carol-wynn',
+        host: 'example.test',
+      },
+    ]);
+    // A fixed rule's sentences are written from the record, of the person by name.
+    expect(taxes.text).toContain('Carol Wynn');
+    expect(taxes.text).toContain('Fixture Ord. 2026-14');
+    expect(taxes.text).not.toContain('office:');
+    expect(taxes.basis).toBe('Based on 7 votes.');
+    expect(taxes.provenance).toBe('Written from the record by a fixed rule.');
+    expect(taxes.quotes).toEqual([]);
+    // The two are the same props: who wrote a summary changes no part of its frame.
+    expect(Object.keys(taxes).sort()).toEqual(Object.keys(housing).sort());
+    // Quotes open by issue, and only where there are quotes to open.
+    expect(shown.summaries.map((each) => each.open)).toEqual([false, true, false]);
+    breaks.onToggle();
+    expect(onToggle.mock.calls).toEqual([['corporate-subsidies']]);
+  });
+
+  it('none sentence for an empty list', () => {
+    const none = dataOf(fixtures.personPositionsNone);
+    expect(none.positions).toEqual([]);
+    expect(presentPersonPositions(none, t, CTX, CLOSED)).toEqual({
+      kind: 'none',
+      text: 'No summary yet: there are no votes, bills or statements on your issues to summarize.',
+    });
+  });
+
+  it('nothing for a null list', () => {
+    expect(OFFICEHOLDER.positions).toBeNull();
+    expect(presentPersonPositions(OFFICEHOLDER, t, CTX, CLOSED)).toBeNull();
+    // A retired profile draws none of what the record holds.
+    const retired = withPerson(POSITIONS, { retiredAt: '2027-01-05T00:00:00.000Z' });
+    expect(presentPersonPositions(retired, t, CTX, CLOSED)).toBeNull();
+  });
+});
+
+describe('presentPersonSupport', () => {
+  const SUPPORT = dataOf(fixtures.personSupportLinks);
+  const CAMPAIGN = 'https://example.test/fixture-campaign/carol-wynn';
+
+  /** A link read on the campaign's own site, which is its own source. */
+  function onSite(url: string, over: Partial<SupportLink> = {}): SupportLink {
+    return {
+      url,
+      host: 'example.test',
+      sourceKind: 'campaign_site',
+      sourceUrl: url,
+      checkedAt: '2026-11-09T12:00:00.000Z',
+      reachable: true,
+      ...over,
+    };
+  }
+
+  it('campaign links with their source', () => {
+    // The three pages in one order, each with the site it opens, then where they were read.
+    expect(presentPersonSupport(SUPPORT, t, CTX)).toEqual({
+      links: [
+        {
+          id: 'site',
+          label: 'Campaign site',
+          href: CAMPAIGN,
+          host: 'example.test',
+          testID: 'person.support-site',
+        },
+        {
+          id: 'donate',
+          label: "Donate on the campaign's site",
+          href: `${CAMPAIGN}/donate`,
+          host: 'example.test',
+          testID: 'person.support-donate',
+        },
+        {
+          id: 'volunteer',
+          label: 'Volunteer with the campaign',
+          href: `${CAMPAIGN}/volunteer`,
+          host: 'example.test',
+          testID: 'person.support-volunteer',
+        },
+      ],
+      source: {
+        text: 'Links from public records, checked Nov 9, 2026.',
+        pages: [
+          {
+            href: 'https://example.test/fixture-state-finance/carol-wynn',
+            label: 'Source: example.test',
+            testID: 'person.support-source-1',
+          },
+        ],
+      },
+    });
+    // Read on the campaign's own site: the sentence says so, and the site is not named again.
+    const site = onSite(CAMPAIGN);
+    const own = presentPersonSupport(
+      { ...SUPPORT, support: { site, donate: null, volunteer: null } },
+      t,
+      CTX,
+    );
+    expect(own?.links.map((link) => link.id)).toEqual(['site']);
+    expect(own?.source).toEqual({
+      text: "Links from the campaign's own site, checked Nov 9, 2026.",
+      pages: [],
+    });
+    // Read in both places: one sentence for both, with the oldest check among the links.
+    const filed = onSite(`${CAMPAIGN}/donate`, {
+      sourceKind: 'fec_form1',
+      sourceUrl: 'https://example.test/fixture-form-1',
+      checkedAt: '2026-10-02T23:30:00.000Z',
+    });
+    const both = presentPersonSupport(
+      { ...SUPPORT, support: { site, donate: filed, volunteer: null } },
+      t,
+      CTX,
+    );
+    expect(both?.source).toEqual({
+      text: "Links from the campaign's own site and from public records, checked Oct 2, 2026.",
+      pages: [
+        {
+          href: 'https://example.test/fixture-form-1',
+          label: 'Source: example.test',
+          testID: 'person.support-source-1',
+        },
+      ],
+    });
+    // No links, and a retired profile: nothing.
+    expect(OFFICEHOLDER.support).toBeNull();
+    expect(presentPersonSupport(OFFICEHOLDER, t, CTX)).toBeNull();
+    const retired = withPerson(SUPPORT, { retiredAt: '2027-01-05T00:00:00.000Z' });
+    expect(presentPersonSupport(retired, t, CTX)).toBeNull();
+  });
+
+  it("no duplicate of a claimed owner's link", () => {
+    const website = held(CLAIMED.person.website);
+    const donateUrl = held(CLAIMED.person.donateUrl);
+    const volunteerUrl = held(CLAIMED.person.volunteerUrl);
+    expect(CLAIMED.links.donate).not.toBeNull();
+    expect(CLAIMED.links.volunteer).not.toBeNull();
+    // The same three pages, one written with a slash at its end: the header offers each already.
+    const same = {
+      site: onSite(website),
+      donate: onSite(`${donateUrl}/`),
+      volunteer: onSite(volunteerUrl),
+    };
+    expect(presentPersonSupport({ ...CLAIMED, support: same }, t, CTX)).toBeNull();
+    // A page the header does not offer stands, alone.
+    const give = onSite(`${website}/give`);
+    const other = presentPersonSupport({ ...CLAIMED, support: { ...same, donate: give } }, t, CTX);
+    expect(other?.links.map((link) => [link.id, link.href])).toEqual([['donate', give.url]]);
+    // Where the page draws no Donate button, the campaign's donation page is no repeat.
+    const unoffered = presentPersonSupport(
+      { ...CLAIMED, links: { ...CLAIMED.links, donate: null }, support: same },
+      t,
+      CTX,
+    );
+    expect(unoffered?.links.map((link) => link.id)).toEqual(['donate']);
+    // The owner's own view has no Donate and no Volunteer button; its header link stays the site.
+    const owner = presentPersonSupport(
+      {
+        ...OWN,
+        support: {
+          site: onSite(held(OWN.person.website)),
+          donate: onSite(held(OWN.person.donateUrl)),
+          volunteer: onSite(held(OWN.person.volunteerUrl)),
+        },
+      },
+      t,
+      CTX,
+    );
+    expect(owner?.links.map((link) => link.id)).toEqual(['donate', 'volunteer']);
   });
 });
 

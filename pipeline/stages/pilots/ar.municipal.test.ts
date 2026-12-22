@@ -10,9 +10,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { arRules } from '@citizenrun/rules/states/ar';
 import { arMunicipalPart } from '@citizenrun/rules/states/ar/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -215,5 +217,180 @@ describe('Arkansas municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// D-942: the statute pass on the merged folder with the registered module, over the same saved
+// units. Every expected row below is written by hand from the sections the fragment quotes, which
+// Arkansas Legislative Audit's compilation of the municipal finance law reprints.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ar');
+const ALA = 'https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf';
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string | null];
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+/** The mayor sits on the depository board (19-5-106(b)(1)) and proposes the budget (14-58-201). */
+const MAYOR: readonly PowerRow[] = byPower([
+  ['public-fund-investment', 2, ALA],
+  ['police-jail-budget', 2, ALA],
+]);
+/** Every council adopts the budget (14-58-202(a)) and names one member to the depository board. */
+const COUNCIL: readonly PowerRow[] = byPower([
+  ['police-jail-budget', 2, ALA],
+  ['public-fund-investment', 1, ALA],
+]);
+/** A first-class council also fixes the pay of the departments it creates (14-58-301(a)). */
+const FIRST_CLASS_COUNCIL: readonly PowerRow[] = byPower([
+  ...COUNCIL,
+  ['public-employee-bargaining', 2, ALA],
+]);
+/** A clerk, a recorder-treasurer or a treasurer handles the city's deposits and investments. */
+const FUNDS_OFFICER: readonly PowerRow[] = [['public-fund-investment', 2, ALA]];
+
+const TREASURER_QUOTE =
+  "(1) With the approval of the county or municipal depository board, a treasurer may convert any funds in the treasurer's possession or under the treasurer's control and not presently needed for other purposes into one (1) or more of the following investments:";
+const BUDGET_QUOTE =
+  'On or before December 1 of each year, the mayor of all cities and incorporated towns having the mayor-council form of government shall submit to the governing body of the city or town, for its approval or disapproval, a proposed budget for operation of the city or town from January 1 to December 31 of the forthcoming year.';
+
+describe('Arkansas statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: arRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entryPowers(key: string): PowerRow[] {
+    const found = merged.template.template.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    return byPower(
+      (found[0]?.powers ?? []).map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+    );
+  }
+
+  /** An office's power rows as the expansion writes them, with their quotes. */
+  function powerRows(unit: string, title: string) {
+    const office = officesOf(merged, unit).find((o) => o.title === title);
+    expect(office, `${unit} ${title}`).toBeDefined();
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office?.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const),
+    );
+  }
+
+  const withoutQuote = (rows: readonly (readonly [string, number, string | null, unknown])[]) =>
+    rows.map(([power, relevance, url]): PowerRow => [power, relevance, url]);
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(MERGED);
+    expect(text).toContain('Ark. Code Ann. § 19-5-106(b)(1)(A)');
+    expect(text).toContain('Ark. Code Ann. § 14-58-301(a)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const key of [
+      'ar-muni-first-class-large-mayor',
+      'ar-muni-first-class-mayor',
+      'ar-muni-second-class-mayor',
+      'ar-muni-town-mayor',
+    ]) {
+      expect(entryPowers(key), key).toEqual(MAYOR);
+    }
+    for (const key of ['ar-muni-first-class-large-council', 'ar-muni-first-class-council']) {
+      expect(entryPowers(key), key).toEqual(FIRST_CLASS_COUNCIL);
+    }
+    for (const key of ['ar-muni-second-class-council', 'ar-muni-town-council']) {
+      expect(entryPowers(key), key).toEqual(COUNCIL);
+    }
+    for (const key of [
+      'ar-muni-first-class-large-clerk',
+      'ar-muni-first-class-large-treasurer',
+      'ar-muni-first-class-clerk',
+      'ar-muni-first-class-treasurer',
+      'ar-muni-second-class-treasurer',
+      'ar-muni-town-recorder-treasurer',
+    ]) {
+      expect(entryPowers(key), key).toEqual(FUNDS_OFFICER);
+    }
+
+    // Each mayor of the saved units carries the entry's rows with their quotes.
+    for (const [unit, title] of [
+      [LITTLE_ROCK, 'Little Rock city Mayor'],
+      [JACKSONVILLE, 'Jacksonville city Mayor'],
+      [WRIGHTSVILLE, 'Wrightsville city Mayor'],
+      [POYEN, 'Poyen town Mayor'],
+    ] as const) {
+      const rows = powerRows(unit, title);
+      expect(withoutQuote(rows), title).toEqual(MAYOR);
+      expect(rows.find((r) => r[0] === 'police-jail-budget')?.[3], title).toBe(BUDGET_QUOTE);
+    }
+    for (const [unit, title] of [
+      [LITTLE_ROCK, 'Little Rock city City Clerk'],
+      [LITTLE_ROCK, 'Little Rock city City Treasurer'],
+      [ALEXANDER, 'Alexander city City Treasurer'],
+      [CAMMACK_VILLAGE, 'Cammack Village city Treasurer or Clerk-Treasurer'],
+      [POYEN, 'Poyen town Recorder-Treasurer'],
+    ] as const) {
+      expect(withoutQuote(powerRows(unit, title)), title).toEqual(FUNDS_OFFICER);
+    }
+    expect(powerRows(ALEXANDER, 'Alexander city City Treasurer')[0]?.[3]).toBe(TREASURER_QUOTE);
+
+    // Every council is the body's placeholder, which carries no powers (PIPE-expand step 2), so the
+    // lists stay in the template.
+    for (const [unit, title] of [
+      [LITTLE_ROCK, 'Little Rock city City Council'],
+      [WRIGHTSVILLE, 'Wrightsville city City Council'],
+      [POYEN, 'Poyen town Town Council'],
+    ] as const) {
+      expect(officesOf(merged, unit).find((o) => o.title === title)?.placeholder, title).toBe(true);
+      expect(powerRows(unit, title), title).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No section read grants the city or town attorney a power of the list, so the attorney keeps
+    // the type's default (relevance-defaults: city-officer), with no quote.
+    for (const [unit, title] of [
+      [LITTLE_ROCK, 'Little Rock city City Attorney'],
+      [WRIGHTSVILLE, 'Wrightsville city City Attorney'],
+      [POYEN, 'Poyen town Town Attorney'],
+    ] as const) {
+      expect(powerRows(unit, title), title).toEqual([['public-fund-investment', 2, null, null]]);
+    }
+  });
+
+  it('no municipal term start is written without a quoted rule', () => {
+    // Ark. Code 14-42-201(b) is on no government host this pass could read, and no election
+    // authority's publication states it, so every entry's term start stays not known yet.
+    const offices = merged.template.template.government_types
+      .filter((t) => t.kind === 'city')
+      .flatMap((t) => t.offices);
+    expect(offices).toHaveLength(18);
+    expect(offices.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);
+  });
+
+  it('Arkansas has no township government, so no township officer is written', () => {
+    // Arkansas townships are election areas of a county; their constables are county offices.
+    expect(merged.template.template.government_types.filter((t) => t.kind === 'township')).toEqual(
+      [],
+    );
+    for (const key of ALL) {
+      expect(
+        officesOf(merged, key).filter((o) => o.office_type_id.startsWith('township-')),
+        key,
+      ).toEqual([]);
+    }
   });
 });

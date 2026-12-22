@@ -15,6 +15,7 @@ import { vtRules } from '@citizenrun/rules/states/vt';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
 import { appliesTo } from '../expand/offices.ts';
@@ -604,5 +605,212 @@ describe('Vermont, the full-state check', () => {
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);
+  });
+});
+
+describe('Vermont statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed (statewide, municipal,
+  // schools, special districts, courts and party; the counties fragment did not change), each
+  // reading on the merged expansion over that family's saved units the rows the family wrote,
+  // worked by hand from its fragment and the section it quotes. An entry with a `powers` list
+  // replaces its type's defaults; an entry with none keeps them, unquoted (PIPE-data-relevance).
+  const LEG = 'https://legislature.vermont.gov/statutes/';
+  const CONSTITUTION = `${LEG}constitution-of-the-state-of-vermont/`;
+  const CHAPTER = (title: string, chapter: string) => `${LEG}fullchapter/${title}/${chapter}`;
+  const SECTION = (path: string) => `${LEG}section/${path}`;
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Family, key: string, title: string): PowerRow[] {
+    const run = family(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Family, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Secretary of State keeps the checklist, the Governor appoints and vetoes', () => {
+    // 17 V.S.A. §§ 2154(a) and 2907, each at 2: the town clerks and the prosecutors share them.
+    expect(powersOf('statewide', STATE, 'Secretary of State of Vermont')).toEqual([
+      [
+        'election-administration',
+        2,
+        'The Secretary of State shall maintain a uniform and nondiscriminatory statewide voter checklist. This checklist shall serve as the official voter registration list for all elections in the State.',
+        CHAPTER('17', '043'),
+      ],
+      [
+        'election-rules-enforcement',
+        2,
+        'The Secretary of State shall administer this chapter and shall perform all duties required under this chapter.',
+        CHAPTER('17', '061'),
+      ],
+    ]);
+    // Vt. Const. ch. II, §§ 11 and 32; 32 V.S.A. § 431(a); 3 V.S.A. § 522(a)(4); 30 V.S.A. § 3(c);
+    // 16 V.S.A. § 161; 21 V.S.A. § 1(b).
+    expect(cited('statewide', STATE, 'Governor of Vermont')).toEqual([
+      ['bail-and-sentencing', 1, CONSTITUTION],
+      ['labor-law-enforcement', 1, CHAPTER('21', '001')],
+      ['pension-investment', 1, CHAPTER('03', '017')],
+      ['public-fund-investment', 2, CHAPTER('32', '007')],
+      ['state-education-policy', 1, CHAPTER('16', '003')],
+      ['state-legislation', 2, CONSTITUTION],
+      ['utility-rates', 1, CHAPTER('30', '001')],
+    ]);
+    // The member-elected trustees elect one member of the commission that invests the funds
+    // (3 V.S.A. § 522(a)(2)): 1, not the type's default 3.
+    expect(
+      cited(
+        'statewide',
+        STATE,
+        'Board of Trustees of the State Teachers’ Retirement System, trustees elected by the members of the System',
+      ),
+    ).toEqual([['pension-investment', 1, CHAPTER('03', '017')]]);
+  });
+
+  it('municipal: the selectboard plans the roads, the clerk keeps the absentee list', () => {
+    // 19 V.S.A. § 304(a)(19) at 2; 24 V.S.A. § 933 at 1.
+    expect(cited('municipal', BRATTLEBORO_TOWN, 'Selectboard member, Brattleboro town')).toEqual([
+      ['local-transport-funding', 2, SECTION('19/003/00304')],
+      ['public-employee-bargaining', 1, SECTION('24/033/00933')],
+    ]);
+    // 17 V.S.A. § 2534(b).
+    expect(powersOf('municipal', JAMAICA_TOWN, 'Town clerk, Jamaica town')).toEqual([
+      [
+        'election-administration',
+        2,
+        'Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.',
+        SECTION('17/051/02534'),
+      ],
+    ]);
+    // § 2658: the moderator declares the votes except where the Australian ballot is used, so a
+    // floor town's moderator has the row and an Australian-ballot town's has none.
+    expect(cited('municipal', JAMAICA_TOWN, 'Town moderator, Jamaica town')).toEqual([
+      ['election-administration', 1, SECTION('17/055/02658')],
+    ]);
+    expect(powersOf('municipal', BRATTLEBORO_TOWN, 'Town moderator, Brattleboro town')).toEqual([]);
+    // Town officers' pay is the town's vote, or the selectboard's (24 V.S.A. §§ 932, 933).
+    const town = family('municipal').template.template.government_types.find(
+      (t) => t.kind === 'township',
+    );
+    expect(town?.offices.find((o) => o.key === 'town-clerk-floor-1')?.pay).toEqual({
+      local: true,
+    });
+  });
+
+  it('schools: a town board sets policy and bargains through its council', () => {
+    // 16 V.S.A. §§ 563(1) at 3 and 2004(a) at 2; the levy and abatement defaults are not carried.
+    expect(
+      powersOf('schools', HARTFORD_SCHOOLS, 'Hartford School District Board of School Directors'),
+    ).toEqual([
+      [
+        'public-employee-bargaining',
+        2,
+        'The school board, through its negotiations council, shall, upon request, negotiate with representatives of the teachers’ or administrators’ organization negotiations council on matters of salary, related economic conditions of employment',
+        CHAPTER('16', '057'),
+      ],
+      [
+        'school-governance',
+        3,
+        'The school board of a school district, in addition to other duties and authority specifically assigned by law: (1) Shall determine the educational policies of the school district.',
+        CHAPTER('16', '009'),
+      ],
+    ]);
+    // The charter city's board is on a placeholder entry: no power row (PIPE-expand step 2).
+    expect(
+      powersOf('schools', BURLINGTON_SCHOOLS, 'Burlington School District School Board'),
+    ).toEqual([]);
+    // § 423(a): the term begins the day of election, the annual meeting on the first Tuesday of
+    // March (17 V.S.A. § 2640(a)): 2 March 2027. Pay is the electorate's vote (§ 562(5)).
+    const board = family('schools')
+      .template.template.government_types.find((t) => t.kind === 'school_district')
+      ?.offices.find((o) => o.key === 'town-school-directors-a');
+    const rule = board?.term_start?.value;
+    expect(rule === undefined ? null : termStartDate(rule, 2027)).toBe('2027-03-02');
+    expect(board?.pay).toEqual({ local: true });
+  });
+
+  it('special districts: the prudential committee levies, the utility board sets the rates', () => {
+    // 20 V.S.A. § 2601.
+    expect(
+      powersOf(
+        'special-districts',
+        ALGIERS_FIRE,
+        'Prudential Committee member, Algiers Fire District 1',
+      ),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'The prudential committee and collector shall have the same power in assessing, levying, and collecting the tax, as town officers have in assessing and collecting town taxes, including the collection of interest on overdue taxes.',
+        CHAPTER('20', '171'),
+      ],
+    ]);
+    // The clerk keeps the record (§ 2487): no id, and the type has no default.
+    expect(powersOf('special-districts', ALGIERS_FIRE, 'Clerk, Algiers Fire District 1')).toEqual(
+      [],
+    );
+    // The charter's § 6(a)(2) to (4).
+    expect(
+      cited(
+        'special-districts',
+        EDWARD_FARRAR,
+        'Utility Commissioner (three-year term), Edward Farrar Utility District',
+      ),
+    ).toEqual([
+      ['property-tax-levy', 2, CHAPTER('24APPENDIX', '705')],
+      ['public-fund-investment', 2, CHAPTER('24APPENDIX', '705')],
+      ['water-supply-rates', 3, CHAPTER('24APPENDIX', '705')],
+    ]);
+  });
+
+  it('courts: the assistant judges set the county tax, the justices sit on the board', () => {
+    // 24 V.S.A. § 133(d) at 3; the trial-judge defaults are not carried.
+    expect(cited('courts', CHITTENDEN_COUNTY, 'Chittenden County Assistant Judge')).toEqual([
+      ['property-tax-levy', 3, SECTION('24/005/00133')],
+    ]);
+    // The Probate Division's jurisdiction matches no id: the probate judge keeps the type's
+    // defaults, unquoted.
+    expect(powersOf('courts', CHITTENDEN_COUNTY, 'Chittenden County Probate Judge')).toEqual([
+      ['bail-and-sentencing', 3, null, null],
+      ['housing-court', 2, null, null],
+    ]);
+    // A town's justices: the ballot delivery (17 V.S.A. § 2538(a)(2)) and, as members of the
+    // board of civil authority, its election officers (§ 2454(a)) and grand list appeals
+    // (32 V.S.A. § 4404(a)).
+    expect(cited('courts', BOLTON_TOWN, 'Justice of the peace, Bolton town')).toEqual([
+      ['assessment-appeals', 2, SECTION('32/131/04404')],
+      ['election-administration', 2, SECTION('17/051/02538')],
+      ['poll-worker-appointments', 3, SECTION('17/051/02454')],
+    ]);
+    // A city's justices: the ballot delivery only (a charter may make the board otherwise).
+    expect(cited('courts', WINOOSKI_CITY, 'Justice of the peace, Winooski city')).toEqual([
+      ['election-administration', 2, SECTION('17/051/02538')],
+    ]);
+  });
+
+  it('party: a county committee delegate is a voter of the town and of the county', () => {
+    // 17 V.S.A. §§ 2308(b) and 2309(b)(2), the registered-voter rows in the entry's order.
+    const run = family('party');
+    for (const key of CHITTENDEN_PARTIES) {
+      const member = officesOf(run, key).find((o) => o.office_type_id === 'party-committee');
+      expect(
+        (member?.eligibility ?? [])
+          .filter((e) => e.kind === 'registered_voter')
+          .map((e) => [e.value, e.source_url]),
+        key,
+      ).toEqual([
+        [
+          'a voter of the town that elects the delegate; need not be a member of the town committee',
+          CHAPTER('17', '045'),
+        ],
+        ['a voter of the county', CHAPTER('17', '045')],
+      ]);
+    }
   });
 });

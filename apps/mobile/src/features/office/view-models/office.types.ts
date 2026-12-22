@@ -1,4 +1,12 @@
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
+import type { OfficeDepth } from '@/lib/view-models/depth.types';
+import type {
+  PositionView,
+  RunDepth,
+  SupportLinks,
+  WinFacts,
+  WinPartKey,
+} from '@/lib/view-models/win.types';
 import type {
   OfficeCandidateView,
   ErrorCode,
@@ -32,6 +40,12 @@ export type OfficeFieldReport = {
 
 export type OfficeReadyData = {
   office: OfficeDetail; // unchanged; every nullable key stays null until drawn
+  depth: OfficeDepth; // officeDepthOf(office): the depth facts with their proofs (D-944)
+  win: OfficeWin; // block 3c "What it takes to win" (D-943, D-948)
+  positions: Readonly<Record<string, readonly PositionView[]>>; // blocks 10 and 15: by person id, on the viewer's issues; a person with none is absent
+  run: RunDepth; // block 12 "How to run" (D-945 item 3)
+  support: Readonly<Record<string, SupportLinks>>; // block 15 "Ways to help": by candidacy id; a candidacy with none is absent
+  openPerson: { id: string | null; onToggle: (id: string) => void }; // the holder or candidate row opened to its positions and links, by person id
   actions: OfficeActions;
   issues: readonly Issue[]; // for names and tiles
   signedIn: boolean;
@@ -58,6 +72,12 @@ export type OfficeReadyData = {
   repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenSource: (url: string) => void; // links.openExternal
   onRefresh: () => void;
+};
+
+/** Block 3c: the win path's facts and which part is open. */
+export type OfficeWin = WinFacts & {
+  openPart: WinPartKey | null;
+  onTogglePart: (key: WinPartKey) => void;
 };
 
 /** The members of the ready data the social layer adds: built by the hook, not by buildOffice. */

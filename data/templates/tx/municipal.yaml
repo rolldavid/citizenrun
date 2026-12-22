@@ -2314,6 +2314,21 @@ government_types:
             source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
             quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
             citation: 'Tex. Health & Safety Code § 121.031'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.33.htm
+            quote: 'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.'
+            citation: 'Tex. Util. Code § 33.001(a)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.'
+            citation: "Tex. Local Gov't Code § 214.902(a)"
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(c) Subject to Subsection (e), a municipality may establish procedures: (1) to adopt local amendments to the International Residential Code that may add, modify, or remove requirements set by the code; and'
+            citation: "Tex. Local Gov't Code § 214.212(c)"
         pay: null
         pay_range: null
         benefits: null
@@ -2422,6 +2437,21 @@ government_types:
             source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
             quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
             citation: 'Tex. Health & Safety Code § 121.031'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.33.htm
+            quote: 'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.'
+            citation: 'Tex. Util. Code § 33.001(a)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.'
+            citation: "Tex. Local Gov't Code § 214.902(a)"
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(c) Subject to Subsection (e), a municipality may establish procedures: (1) to adopt local amendments to the International Residential Code that may add, modify, or remove requirements set by the code; and'
+            citation: "Tex. Local Gov't Code § 214.212(c)"
         pay: null
         pay_range: null
         benefits: null
@@ -2530,6 +2560,21 @@ government_types:
             source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
             quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
             citation: 'Tex. Health & Safety Code § 121.031'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.33.htm
+            quote: 'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.'
+            citation: 'Tex. Util. Code § 33.001(a)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.'
+            citation: "Tex. Local Gov't Code § 214.902(a)"
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(c) Subject to Subsection (e), a municipality may establish procedures: (1) to adopt local amendments to the International Residential Code that may add, modify, or remove requirements set by the code; and'
+            citation: "Tex. Local Gov't Code § 214.212(c)"
         pay: null
         pay_range: null
         benefits: null
@@ -2638,6 +2683,21 @@ government_types:
             source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
             quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
             citation: 'Tex. Health & Safety Code § 121.031'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.33.htm
+            quote: 'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.'
+            citation: 'Tex. Util. Code § 33.001(a)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.'
+            citation: "Tex. Local Gov't Code § 214.902(a)"
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(c) Subject to Subsection (e), a municipality may establish procedures: (1) to adopt local amendments to the International Residential Code that may add, modify, or remove requirements set by the code; and'
+            citation: "Tex. Local Gov't Code § 214.212(c)"
         pay: null
         pay_range: null
         benefits: null
@@ -2746,6 +2806,21 @@ government_types:
             source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
             quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
             citation: 'Tex. Health & Safety Code § 121.031'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.33.htm
+            quote: 'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.'
+            citation: 'Tex. Util. Code § 33.001(a)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.'
+            citation: "Tex. Local Gov't Code § 214.902(a)"
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(c) Subject to Subsection (e), a municipality may establish procedures: (1) to adopt local amendments to the International Residential Code that may add, modify, or remove requirements set by the code; and'
+            citation: "Tex. Local Gov't Code § 214.212(c)"
         pay: null
         pay_range: null
         benefits: null
@@ -2854,6 +2929,21 @@ government_types:
             source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
             quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
             citation: 'Tex. Health & Safety Code § 121.031'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.33.htm
+            quote: 'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.'
+            citation: 'Tex. Util. Code § 33.001(a)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.'
+            citation: "Tex. Local Gov't Code § 214.902(a)"
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(c) Subject to Subsection (e), a municipality may establish procedures: (1) to adopt local amendments to the International Residential Code that may add, modify, or remove requirements set by the code; and'
+            citation: "Tex. Local Gov't Code § 214.212(c)"
         pay: null
         pay_range: null
         benefits: null
@@ -2923,7 +3013,52 @@ government_types:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
           quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
           citation: Tex. Elec. Code § 143.002
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5); San Antonio City Charter art. II, § 9, par. 1"
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a); San Antonio City Charter art. II, § 9, par. 1'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a); San Antonio City Charter art. II, § 9, par. 1'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a); San Antonio City Charter art. II, § 9, par. 1"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031; San Antonio City Charter art. II, § 9, par. 1'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.33.htm
+            quote: 'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.'
+            citation: 'Tex. Util. Code § 33.001(a); San Antonio City Charter art. II, § 9, par. 1'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.'
+            citation: "Tex. Local Gov't Code § 214.902(a); San Antonio City Charter art. II, § 9, par. 1"
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(c) Subject to Subsection (e), a municipality may establish procedures: (1) to adopt local amendments to the International Residential Code that may add, modify, or remove requirements set by the code; and'
+            citation: "Tex. Local Gov't Code § 214.212(c); San Antonio City Charter art. II, § 9, par. 1"
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/TN/htm/TN.311.htm
+            quote: '(a) A home-rule municipality has exclusive control over and under the public highways, streets, and alleys of the municipality.'
+            citation: 'Tex. Transp. Code § 311.001(a); San Antonio City Charter art. I, § 3, par. 1; San Antonio City Charter art. II, § 9, par. 1'
         pay: null
         pay_range: null
         benefits: null
@@ -3010,6 +3145,26 @@ government_types:
             source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
             quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
             citation: 'Tex. Health & Safety Code § 121.031'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.33.htm
+            quote: 'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.'
+            citation: 'Tex. Util. Code § 33.001(a)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(a) The governing body of a municipality may, by ordinance, establish rent control if: (1) the governing body finds that a housing emergency exists due to a disaster as defined by Section 418.004, Government Code; and (2) the governor approves the ordinance.'
+            citation: "Tex. Local Gov't Code § 214.902(a)"
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.214.htm
+            quote: '(c) Subject to Subsection (e), a municipality may establish procedures: (1) to adopt local amendments to the International Residential Code that may add, modify, or remove requirements set by the code; and'
+            citation: "Tex. Local Gov't Code § 214.212(c)"
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/TN/htm/TN.311.htm
+            quote: '(a) A home-rule municipality has exclusive control over and under the public highways, streets, and alleys of the municipality.'
+            citation: 'Tex. Transp. Code § 311.001(a); San Antonio City Charter art. I, § 3, par. 1'
         pay: null
         pay_range: null
         benefits: null

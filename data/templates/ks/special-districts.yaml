@@ -116,7 +116,14 @@ special_districts:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0005.html'
           quote: 'All elections shall be nonpartisan and shall be called and conducted by the county election officer.'
           citation: 'K.S.A. 19-3505(c)'
-        powers: []
+        powers:
+          # K.S.A. 19-3516(a): the board fixes the rates by resolution; no other body reviews them in
+          # the sections read (19-3514 also has it adopt the rules on rates).
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_035_0016.html'
+            quote: 'The board shall fix by resolution such rates, fees and charges for the services furnished by such water supply and distribution system as may be reasonable and necessary and provide for the manner of collecting and disbursing such revenues subject to the limitations hereinafter contained.'
+            citation: 'K.S.A. 19-3516(a)'
         # "Each member of the board shall receive a monthly salary in an amount determined by the
         # board" (K.S.A. 19-3505(e)): set by the body.
         pay:
@@ -311,7 +318,19 @@ special_districts:
         track_set: 'ks_district_meeting'
         # A secret ballot at the annual meeting; no section read says whether a party is named.
         partisan: null
-        powers: []
+        powers:
+          # K.S.A. 2-1908(g): the district and its supervisors develop the plans; the division only
+          # assists and coordinates (2-1904(f)).
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0008.html'
+            quote: '(g) to develop comprehensive plans for the conservation of soil and water resources and for the control and prevention of soil erosion, flood damages, impaired drainage, the effects of drought within the district and the maintenance and improvement of water quality'
+            citation: 'K.S.A. 2-1908(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html'
+            quote: 'The supervisors may employ a secretary, technical experts and such other officers, agents and employees, permanent and temporary, as they may require, and shall determine their qualifications, duties and compensation.'
+            citation: 'K.S.A. 2-1907'
         pay:
           kind: 'none'
           amount_cents: 0

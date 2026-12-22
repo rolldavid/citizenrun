@@ -1,4 +1,5 @@
 import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-map';
+import { officeDepthOf } from '@/lib/view-models/depth';
 import { toPartyLabel } from '@citizenrun/shared';
 import type {
   OfficeCandidateView,
@@ -6,6 +7,8 @@ import type {
   FieldMeta,
   FilingTrack,
   OfficeDetail,
+  OfficeLastResult,
+  PersonPosition,
   PersonSummary,
   PostView,
   PublicDeclarationView,
@@ -22,6 +25,14 @@ import {
   fixtureShareMenu,
 } from '@/lib/view-models/__fixtures__/social';
 import {
+  fixtureCampaignLinks,
+  fixtureFinanceReports,
+  fixturePositionModel,
+  fixturePositionTemplate,
+  fixtureWinLineMoneyRecord,
+  fixtureWinPathAllKnown,
+  fixtureWinPathSomeUnknown,
+  fixtureWinPathSwitchedOff,
   fixtureWinLineNotKnown,
   fixtureWinPathNotKnown,
 } from '@/lib/view-models/__fixtures__/civic';
@@ -29,7 +40,8 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { RepostFlow } from '@/features/post';
 
-import { buildCandidates, declaredRunnerEntry } from './office.build';
+import { buildCandidates, declaredRunnerEntry, officeWinOf } from './office.build';
+import type { OfficeOpenState } from './office.build';
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
 
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
@@ -643,6 +655,16 @@ const REPOST_CLOSED: RepostFlow = {
 /** The ready data every fixture but the generic states starts from. */
 const officeReadyData: OfficeReadyData = {
   office: OFFICE,
+  depth: officeDepthOf(OFFICE),
+  // ready() builds these again from the fixture's own office, issues and candidates.
+  ...officeWinOf({
+    office: OFFICE,
+    issues: [],
+    candidates: [],
+    open: { part: null, person: null },
+    onTogglePart: noop,
+    onTogglePerson: noop,
+  }),
   actions: {
     ...runStateFor(OFFICE, true),
     following: false,
@@ -702,9 +724,25 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
         ? null
         : { styleUrl: FIXTURE_LIVE_STYLE_URL, styleUrlDark: FIXTURE_LIVE_STYLE_URL, sources: [] },
   };
+  const open: OfficeOpenState = { part: data.win.openPart, person: data.openPerson.id };
   return {
     status: 'ready',
-    data: { ...data, where, actions: { ...data.actions, ...runStateFor(data.office, true) } },
+    data: {
+      ...data,
+      // The depth facts, the win block and the rows' positions and links are always those of the
+      // fixture's own office, as the page builds them.
+      depth: officeDepthOf(data.office),
+      ...officeWinOf({
+        office: data.office,
+        issues: data.issues,
+        candidates: data.candidates.entries.map((entry) => entry.candidacy),
+        open,
+        onTogglePart: noop,
+        onTogglePerson: noop,
+      }),
+      where,
+      actions: { ...data.actions, ...runStateFor(data.office, true) },
+    },
     refreshing: false,
     stale,
   };
@@ -1640,3 +1678,785 @@ export const officeShareMenu: OfficeViewModel = ready({
     onClose: noop,
   },
 });
+
+// The depth states (D-944, D-943 item 5): the holder's party and term, the pay's maximum, results
+// with their turnout and retention votes, the two national offices, judges and a party's precinct
+// seat. Every person, place and source is invented, as above.
+
+const ROSTER_SOURCE = 'https://wrencounty.example/officials/roster';
+const BUDGET_CENSUS_SOURCE = 'https://example.test/fixture-census-of-governments-2022';
+const PAY_CODE_SOURCE = 'https://wrencounty.example/code/treasurer-pay';
+const TURNOUT_SOURCE = 'https://example.test/fixture-registration-2024';
+/** The day the stale facts were last checked: past the target of a value checked daily. */
+const STALE_CHECKED_AT = '2026-03-02T15:00:00.000Z';
+
+/** A proof with some of its parts changed. */
+function proofWith(base: FieldMeta, over: Partial<FieldMeta>): FieldMeta {
+  return { ...base, ...over };
+}
+
+/** A value worked out by a stated rule: a derived value is held at low confidence (D-942 O-A). */
+function derivedProof(rule: NonNullable<FieldMeta['derived']>['rule']): FieldMeta {
+  return {
+    sourceUrl: RESULTS_SOURCE,
+    quote: null,
+    confidence: 'low',
+    checkedAt: CHECKED_AT,
+    ruleCitation: null,
+    asOf: CHECKED_AT.slice(0, 10),
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
+    derived: { rule, inputCount: 1 },
+  };
+}
+
+/** A party label as the county's roster gives it, in this office's context. */
+function rosterLabel(over: Partial<PersonSummary['partyLabel']>): PersonSummary['partyLabel'] {
+  return {
+    kind: 'party',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: ROSTER_SOURCE,
+    asOf: CHECKED_AT.slice(0, 10),
+    stale: false,
+    conflict: false,
+    ...over,
+  };
+}
+
+const DEMOCRATIC_ROSTER = rosterLabel({ key: 'democratic', name: 'Democratic' });
+
+/** Carol Wynn holding the seat since 2019, her term ending January 4, 2027. */
+const DEPTH_HOLDER: Officeholder = {
+  ...CAROL_HOLDER,
+  partyLabel: DEMOCRATIC_ROSTER,
+  termEnd: '2027-01-04',
+  fieldMeta: {
+    since: proof(ROSTER_SOURCE, 'Carol Wynn, County Treasurer, took office January 1, 2019.'),
+    termEnd: proof(ROSTER_SOURCE, 'The present term ends January 4, 2027.'),
+  },
+};
+
+/** The 2024 general's turnout: 34,505 votes of 111,300 registered voters, 31.0%. */
+const LAST_RESULT_REGISTERED: OfficeLastResult = {
+  resultId: '01890000-0000-7000-8000-000000000131',
+  electionDate: '2024-11-05',
+  totalVotes: 34505,
+  winnerVotes: 18204,
+  marginVotes: 1903,
+  marginPoints: 5.5,
+  contested: true,
+  certified: true,
+  sourceUrl: RESULTS_SOURCE,
+  checkedAt: CHECKED_AT,
+  turnoutRate: 31,
+  turnoutBasis: 'registered',
+  turnoutDenominator: 111300,
+  turnoutAsOf: '2024-10-15',
+  turnoutPopulationYear: null,
+  turnoutSourceUrl: TURNOUT_SOURCE,
+  turnoutConflict: null,
+};
+
+/** The office with every depth fact known, each with its proof. */
+const DEPTH_OFFICE: OfficeDetail = {
+  ...OFFICE,
+  featuredHolderTermEnd: '2027-01-04',
+  featuredHolderParty: DEMOCRATIC_ROSTER,
+  payMaxCents: 6000000,
+  payMaxPeriod: 'year',
+  payMaxAnnualCents: 6000000,
+  // Meeting times are sent as the parts of the day the office meets in.
+  meetingTimes: ['evenings'],
+  budget: {
+    cents: 8400000000,
+    year: 2022,
+    meta: proof(BUDGET_CENSUS_SOURCE, 'Total expenditure, Fixture Wren County, 2022: $84,000,000.'),
+  },
+  lastResult: LAST_RESULT_REGISTERED,
+  officeholders: [DEPTH_HOLDER],
+  candidates: [LUIS_FILED, DANA_COMMITTEE],
+  candidatesCount: 2,
+  nextElectionDetail: { ...ELECTION, candidatesCount: 2 },
+  upcomingElections: [{ ...ELECTION, candidatesCount: 2 }],
+  fieldMeta: {
+    ...OFFICE.fieldMeta,
+    payMaxCents: proof(PAY_CODE_SOURCE, 'The treasurer may be paid up to $60,000 a year.'),
+    payMaxPeriod: proof(PAY_CODE_SOURCE, 'The treasurer may be paid up to $60,000 a year.'),
+    meetingTimes: proof(PAY_CODE_SOURCE, 'The board meets on the first and third Tuesday at 7 pm.'),
+  },
+};
+
+/** The ready data of an office, its holder and candidate rows built from the office as the page builds them. */
+function depthData(office: OfficeDetail): OfficeReadyData {
+  return {
+    ...officeReadyData,
+    office,
+    officeholders: office.officeholders.map((each) => ({
+      holder: each,
+      entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+    })),
+    candidates: buildCandidates({
+      office,
+      allPages: null,
+      signedIn: true,
+      onToggleFollowPerson: noop,
+      onShowAll: noop,
+    }),
+  };
+}
+
+/** DEPTH_OFFICE with its one holder changed. */
+function withDepthHolder(over: Partial<Officeholder>): OfficeDetail {
+  const each = { ...DEPTH_HOLDER, ...over };
+  return {
+    ...DEPTH_OFFICE,
+    officeholders: [each],
+    featuredOfficeholder: each.person,
+    featuredHolderParty: each.partyLabel,
+  };
+}
+
+export const officeDepthReady: OfficeViewModel = ready(depthData(DEPTH_OFFICE));
+
+// The pay not known; the most the law allows is $12,000 a year (D-317: never the pay itself).
+export const officePayUpTo: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    ...PAY_UNKNOWN,
+    payMaxCents: 1200000,
+    payMaxPeriod: 'year',
+    payMaxAnnualCents: 1200000,
+    paySort: { cents: 1200000, basis: 'up_to' },
+    fieldMeta: {
+      ...without(DEPTH_OFFICE.fieldMeta, [
+        'payKind',
+        'payAmountCents',
+        'payAnnualCents',
+        'payPeriod',
+      ]),
+      payMaxCents: proof(PAY_CODE_SOURCE, 'The treasurer may be paid up to $12,000 a year.'),
+      payMaxPeriod: proof(PAY_CODE_SOURCE, 'The treasurer may be paid up to $12,000 a year.'),
+    },
+  }),
+);
+
+// Two sources give the holder's party differently; the office page is sent only that they differ.
+export const officePartyConflict: OfficeViewModel = ready(
+  depthData(withDepthHolder({ partyLabel: { ...DEMOCRATIC_ROSTER, conflict: true } })),
+);
+
+// The holder ran on two party lines, the main line first.
+export const officeFusion: OfficeViewModel = ready(
+  depthData(
+    withDepthHolder({
+      partyLabel: rosterLabel({
+        key: 'democratic',
+        name: 'Democratic',
+        lines: [
+          { key: 'democratic', name: 'Democratic' },
+          { key: 'working_families', name: 'Working Families' },
+        ],
+      }),
+    }),
+  ),
+);
+
+// The holder's dates worked out from the 2024 result; she is not running again, worked out from
+// the candidate list once filing closed.
+export const officeDerivedFacts: OfficeViewModel = ready(
+  depthData({
+    ...withDepthHolder({
+      since: '2025-01-06',
+      termEnd: '2029-01-01',
+      notRunning: true,
+      fieldMeta: { since: derivedProof('result_winner'), termEnd: derivedProof('result_cycle') },
+    }),
+    featuredHolderSince: '2025-01-06',
+    featuredHolderTermEnd: '2029-01-01',
+    openSeat: 'not_running',
+  }),
+);
+
+// A second source gives the pay as $48,000 a year.
+export const officeDisputedPay: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    fieldMeta: {
+      ...DEPTH_OFFICE.fieldMeta,
+      payAmountCents: proofWith(proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'), {
+        conflict: [
+          {
+            value: '4800000',
+            sourceUrl: 'https://example.test/fixture-salary-survey-2026',
+            checkedAt: CHECKED_AT,
+          },
+        ],
+      }),
+    },
+  }),
+);
+
+const RETENTION_ELECTION: ElectionView = {
+  ...ELECTION,
+  id: '01890000-0000-7000-8000-000000000181',
+  electionDate: '2028-11-07',
+  electionDateMeta: proof(FILING_SOURCE, 'The judge stands for retention on November 7, 2028.'),
+  kind: 'retention',
+  turnoutClass: 'presidential_general',
+  filingOpens: null,
+  filingDeadline: null,
+  deadlineBasis: null,
+  filingStatus: 'dates_not_known',
+  tracks: [],
+  candidatesCount: 0,
+};
+
+const JUDGE_ELENA = person(
+  '01890000-0000-7000-8000-000000000182',
+  'elena-vasquez-fixture',
+  'Elena Vasquez Fixture',
+  null,
+);
+
+/** A judge of the court of appeals, elected on a nonpartisan ballot and kept by retention votes. */
+const RETENTION_OFFICE: OfficeDetail = {
+  ...DEPTH_OFFICE,
+  title: 'Judge of the Court of Appeals, District 2',
+  officeTypeId: 'state-appellate-judge',
+  officeTypeName: 'Appellate Judge',
+  level: 'state',
+  partisan: false,
+  payAnnualCents: 15600000,
+  payAmountCents: 15600000,
+  payMaxCents: null,
+  payMaxPeriod: null,
+  payMaxAnnualCents: null,
+  fullTime: true,
+  hoursPerWeek: null,
+  termYears: 6,
+  nextElection: {
+    id: RETENTION_ELECTION.id,
+    electionDate: RETENTION_ELECTION.electionDate,
+    kind: 'retention',
+    party: null,
+  },
+  filingDeadline: null,
+  filingStatus: 'dates_not_known',
+  nextElectionDetail: RETENTION_ELECTION,
+  upcomingElections: [RETENTION_ELECTION],
+  candidates: [],
+  candidatesCount: 0,
+  lastResult: null,
+  results: [
+    {
+      id: '01890000-0000-7000-8000-000000000183',
+      electionDate: '2020-11-03',
+      kind: 'retention',
+      party: null,
+      turnoutClass: 'presidential_general',
+      totalVotes: 100000,
+      turnoutPct: null,
+      winnerVotes: null,
+      marginVotes: null,
+      contested: null,
+      candidates: null,
+      certified: true,
+      sourceUrl: 'https://example.test/fixture-results-2020-retention',
+      checkedAt: CHECKED_AT,
+      retention: { yesVotes: 71000, noVotes: 29000, yesPct: 71, retained: true },
+    },
+  ],
+  officeholders: [
+    {
+      ...holder(JUDGE_ELENA, '2014-01-06'),
+      partyLabel: rosterLabel({ kind: 'nonpartisan' }),
+      termEnd: '2029-01-01',
+      fieldMeta: {
+        since: proof(ROSTER_SOURCE, 'Judge Vasquez Fixture took office January 6, 2014.'),
+        termEnd: proof(ROSTER_SOURCE, 'The present term ends January 1, 2029.'),
+      },
+    },
+  ],
+  featuredOfficeholder: JUDGE_ELENA,
+  featuredHolderSince: '2014-01-06',
+  featuredHolderTermEnd: '2029-01-01',
+  featuredHolderParty: rosterLabel({ kind: 'nonpartisan' }),
+  fieldMeta: {
+    ...without(DEPTH_OFFICE.fieldMeta, ['payMaxCents', 'payMaxPeriod', 'hoursPerWeek']),
+    partisan: proof(FILING_SOURCE, 'Judges are elected on the nonpartisan ballot.'),
+  },
+};
+
+export const officeRetention: OfficeViewModel = ready(depthData(RETENTION_OFFICE));
+
+const JUDGE_MARCUS = person(
+  '01890000-0000-7000-8000-000000000184',
+  'marcus-oyelaran-fixture',
+  'Marcus Oyelaran Fixture',
+  'republican',
+);
+
+// A district judge chosen on a partisan ballot: the holder's party shows.
+export const officeJudgePartisan: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    title: 'District Court Judge, Department 4',
+    officeTypeId: 'trial-judge',
+    officeTypeName: 'Trial Judge',
+    partisan: true,
+    payMaxCents: null,
+    payMaxPeriod: null,
+    payMaxAnnualCents: null,
+    fullTime: true,
+    hoursPerWeek: null,
+    termYears: 6,
+    candidates: [],
+    candidatesCount: 0,
+    officeholders: [
+      {
+        ...holder(JUDGE_MARCUS, '2021-01-04'),
+        partyLabel: rosterLabel({ key: 'republican', name: 'Republican' }),
+        termEnd: '2027-01-04',
+        fieldMeta: {
+          since: proof(ROSTER_SOURCE, 'Judge Oyelaran Fixture took office January 4, 2021.'),
+          termEnd: proof(ROSTER_SOURCE, 'The present term ends January 4, 2027.'),
+        },
+      },
+    ],
+    featuredOfficeholder: JUDGE_MARCUS,
+    featuredHolderSince: '2021-01-04',
+    featuredHolderTermEnd: '2027-01-04',
+    featuredHolderParty: rosterLabel({ key: 'republican', name: 'Republican' }),
+    fieldMeta: without(DEPTH_OFFICE.fieldMeta, ['payMaxCents', 'payMaxPeriod', 'hoursPerWeek']),
+  }),
+);
+
+// No registration count is published: the turnout is of the adults who live in the county.
+export const officeTurnoutAdults: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    lastResult: {
+      ...LAST_RESULT_REGISTERED,
+      turnoutRate: 22.4,
+      turnoutBasis: 'adults',
+      turnoutDenominator: 154040,
+      turnoutAsOf: null,
+      turnoutPopulationYear: 2023,
+      turnoutSourceUrl: 'https://example.test/fixture-adults-2023',
+    },
+  }),
+);
+
+const NATION_ELECTION: ElectionView = {
+  ...ELECTION,
+  id: '01890000-0000-7000-8000-000000000191',
+  officeId: '01890000-0000-7000-8000-000000000192',
+  electionDate: '2028-11-07',
+  electionDateMeta: proof(FILING_SOURCE, 'The general election is November 7, 2028.'),
+  turnoutClass: 'presidential_general',
+  filingOpens: null,
+  filingDeadline: null,
+  deadlineBasis: null,
+  filingStatus: 'dates_not_known',
+  tracks: [],
+  candidatesCount: 0,
+};
+
+const ELECTORAL_SOURCE = 'https://example.test/fixture-electoral-college';
+
+/** The President's office: 270 of 538 electoral votes win it; paid $400,000 a year. */
+const PRESIDENT_OFFICE: OfficeDetail = {
+  ...OFFICE,
+  id: '01890000-0000-7000-8000-000000000192',
+  slug: 'fixture-president',
+  title: 'President',
+  officeTypeId: 'us-president',
+  officeTypeName: 'President',
+  level: 'federal',
+  state: 'US',
+  jurisdiction: {
+    id: '01890000-0000-7000-8000-000000000193',
+    name: 'Fixture Nation',
+    kind: 'nation',
+    state: 'US',
+    website: null,
+    timezone: null,
+  },
+  district: {
+    id: '01890000-0000-7000-8000-000000000194',
+    tileId: 194,
+    name: 'Fixture Nation',
+    level: 'federal',
+    geometryQuality: 'exact',
+  },
+  outline: null,
+  partisan: true,
+  payAnnualCents: 40000000,
+  payAmountCents: 40000000,
+  payPeriod: 'year',
+  payKind: 'salary',
+  paySort: { cents: 40000000, basis: 'annual' },
+  termPayCents: 160000000,
+  effectiveHourlyCents: null,
+  hoursPerWeek: null,
+  fitsDayJob: 'no',
+  fullTime: true,
+  benefits: null,
+  meetingTimes: null,
+  termYears: 4,
+  termLimitTerms: 2,
+  signaturesRequired: null,
+  filingFeeCents: null,
+  whereToFile: null,
+  votesToWin: null,
+  votesLow: null,
+  votesHigh: null,
+  votesEstimated: null,
+  nextElection: {
+    id: NATION_ELECTION.id,
+    electionDate: NATION_ELECTION.electionDate,
+    kind: 'general',
+    party: null,
+  },
+  filingDeadline: null,
+  filingStatus: 'dates_not_known',
+  nextElectionDetail: NATION_ELECTION,
+  upcomingElections: [NATION_ELECTION],
+  electoral: {
+    electionDate: '2028-11-07',
+    totalElectors: 538,
+    electoralVotesToWin: 270,
+    last: null,
+  },
+  budget: { cents: null, year: null, meta: null },
+  results: [],
+  lastResult: null,
+  officeholders: [],
+  featuredOfficeholder: null,
+  featuredHolderSince: null,
+  featuredHolderTermEnd: null,
+  featuredHolderParty: null,
+  candidates: [],
+  candidatesCount: 0,
+  fieldMeta: {
+    payAnnualCents: proof(ELECTORAL_SOURCE, 'The President is paid $400,000 a year.'),
+    payAmountCents: proof(ELECTORAL_SOURCE, 'The President is paid $400,000 a year.'),
+    payPeriod: proof(ELECTORAL_SOURCE, 'The President is paid $400,000 a year.'),
+    termYears: proof(ELECTORAL_SOURCE, 'The President holds office for four years.'),
+    partisan: proof(ELECTORAL_SOURCE, 'Candidates are nominated by party.', 'medium'),
+  },
+};
+
+export const officePresident: OfficeViewModel = ready(depthData(PRESIDENT_OFFICE));
+
+// The Vice President, elected on one ticket with the President; the pay is not known here.
+export const officeVicePresident: OfficeViewModel = ready(
+  depthData({
+    ...PRESIDENT_OFFICE,
+    ...PAY_UNKNOWN,
+    id: '01890000-0000-7000-8000-000000000195',
+    slug: 'fixture-vice-president',
+    title: 'Vice President',
+    officeTypeId: 'us-vice-president',
+    officeTypeName: 'Vice President',
+    paySort: { cents: null, basis: null },
+    termLimitTerms: null,
+    fieldMeta: {
+      termYears: proof(ELECTORAL_SOURCE, 'The Vice President holds office for four years.'),
+      partisan: proof(ELECTORAL_SOURCE, 'Candidates are nominated by party.', 'medium'),
+    },
+  }),
+);
+
+const PRECINCT_PRIMARY: ElectionView = {
+  ...ELECTION,
+  id: '01890000-0000-7000-8000-000000000196',
+  electionDate: '2027-03-16',
+  electionDateMeta: proof(FILING_SOURCE, 'The primary election is March 16, 2027.'),
+  kind: 'primary',
+  party: 'democratic',
+};
+
+// Only the party's voters in the precinct elect this seat, on the party's primary ballot.
+export const officePrecinctSeat: OfficeViewModel = ready(
+  depthData({
+    ...OFFICE,
+    title: 'Precinct Committee Member, Precinct 4-12',
+    officeTypeId: 'party-precinct-committee',
+    officeTypeName: 'Precinct Committee Member',
+    electorate: 'party',
+    partySelection: 'primary_ballot',
+    partisan: true,
+    district: { ...OFFICE.district, name: 'Precinct 4-12' },
+    ...PAY_UNKNOWN,
+    payKind: 'none',
+    payAnnualCents: 0,
+    nextElection: {
+      id: PRECINCT_PRIMARY.id,
+      electionDate: PRECINCT_PRIMARY.electionDate,
+      kind: 'primary',
+      party: 'democratic',
+    },
+    nextElectionDetail: PRECINCT_PRIMARY,
+    upcomingElections: [PRECINCT_PRIMARY],
+    officeholders: [],
+    featuredOfficeholder: null,
+    featuredHolderSince: null,
+    featuredHolderTermEnd: null,
+    featuredHolderParty: null,
+    fieldMeta: {
+      ...without(OFFICE.fieldMeta, ['payAmountCents', 'payPeriod']),
+      payAnnualCents: proof(FILING_SOURCE, 'Precinct committee members serve without pay.'),
+      payKind: proof(FILING_SOURCE, 'Precinct committee members serve without pay.'),
+      partySelection: proof(
+        FILING_SOURCE,
+        'Each party elects its precinct committee members at its primary.',
+      ),
+    },
+  }),
+);
+
+/** A proof last checked on March 2, longer ago than a value checked daily may be (D-945). */
+function staleProof(base: FieldMeta): FieldMeta {
+  return proofWith(base, {
+    checkedAt: STALE_CHECKED_AT,
+    asOf: STALE_CHECKED_AT.slice(0, 10),
+    stale: true,
+  });
+}
+
+const DEPTH_BUDGET_META = DEPTH_OFFICE.budget.meta ?? LOW_NO_LINK;
+
+// The pay and the hours past their freshness target; the budget past it and disputed too.
+export const officeStaleFacts: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    budget: {
+      ...DEPTH_OFFICE.budget,
+      meta: proofWith(staleProof(DEPTH_BUDGET_META), {
+        conflict: [
+          {
+            value: '7900000000',
+            sourceUrl: 'https://wrencounty.example/budget-2022-adopted',
+            checkedAt: STALE_CHECKED_AT,
+          },
+        ],
+      }),
+    },
+    fieldMeta: {
+      ...DEPTH_OFFICE.fieldMeta,
+      payAnnualCents: staleProof(proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.')),
+      payAmountCents: staleProof(proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.')),
+      hoursPerWeek: staleProof(proof(PAY_SOURCE, 'The treasurer works about 20 hours a week.')),
+    },
+  }),
+);
+
+// A long party word and a four-line title, for text at 130%.
+export const officeDepthTextScale: OfficeViewModel = ready(
+  depthData({
+    ...withDepthHolder({
+      partyLabel: rosterLabel({
+        key: 'working_families_party_of_the_zz_state',
+        // The invented party's name as the page words a key with no catalog name (L-party-label).
+        name: 'working families party of the zz state',
+      }),
+      person: { ...CAROL_WYNN, party: 'working_families_party_of_the_zz_state' },
+    }),
+    title: LONG_TITLE,
+  }),
+);
+
+// What it takes to win, the positions and campaign links of the listed people, and how to run
+// (D-943, D-945, D-948): the office in depth above, with Carol Wynn holding the seat and Luis
+// Marrero and Dana Okafor running for it. Every amount, vote, quote, report and page is invented.
+
+const WIN_OFFICE: OfficeDetail = {
+  ...DEPTH_OFFICE,
+  winPath: fixtureWinPathAllKnown,
+  winLine: {
+    ...fixtureWinLineMoneyRecord,
+    result: {
+      kind: 'margin',
+      year: 2024,
+      marginVotes: 1903,
+      marginPoints: 5.5,
+      seats: 1,
+      certified: true,
+    },
+  },
+};
+
+/** The ready office with the win part and the person row open as given. */
+function opened(
+  data: OfficeReadyData,
+  open: { part?: OfficeOpenState['part']; person?: string },
+): OfficeReadyData {
+  return {
+    ...data,
+    win: { ...data.win, openPart: open.part ?? null },
+    openPerson: { ...data.openPerson, id: open.person ?? null },
+  };
+}
+
+export const officeWinAllKnown: OfficeViewModel = ready(depthData(WIN_OFFICE));
+
+export const officeWinSomeUnknown: OfficeViewModel = ready(
+  depthData({ ...WIN_OFFICE, winPath: fixtureWinPathSomeUnknown }),
+);
+
+export const officeWinSwitchedOff: OfficeViewModel = ready(
+  depthData({
+    ...WIN_OFFICE,
+    winPath: fixtureWinPathSwitchedOff,
+    winLine: { ...WIN_OFFICE.winLine, money: null, record: null },
+  }),
+);
+
+// The filing deadline past its freshness target. A part's WinProof carries no age, so the mark
+// comes from the office's own proof of the deadline.
+export const officeWinStale: OfficeViewModel = ready(
+  depthData({
+    ...WIN_OFFICE,
+    fieldMeta: {
+      ...WIN_OFFICE.fieldMeta,
+      filingDeadline: staleProof(proof(FILING_SOURCE, 'Filing closes at 5:00 pm on November 27.')),
+    },
+  }),
+);
+
+type PositionInput = { issueId: string; topicName: string; votes: number; quote: string | null };
+
+const CAROL_ISSUES: readonly PositionInput[] = [
+  { issueId: 'property-taxes', topicName: 'Property taxes', votes: 7, quote: null },
+  {
+    issueId: 'rent-housing',
+    topicName: 'Housing costs',
+    votes: 3,
+    quote: 'Fixture words on keeping assessments fair for renters.',
+  },
+  { issueId: 'corporate-subsidies', topicName: 'Tax breaks', votes: 2, quote: null },
+];
+const LUIS_ISSUES: readonly PositionInput[] = [
+  {
+    issueId: 'property-taxes',
+    topicName: 'Property taxes',
+    votes: 0,
+    quote: 'Fixture words on publishing every assessment online.',
+  },
+];
+const DANA_ISSUES: readonly PositionInput[] = [
+  {
+    issueId: 'rent-housing',
+    topicName: 'Housing costs',
+    votes: 0,
+    quote: 'Fixture words on tax relief for older homeowners.',
+  },
+];
+
+/** Each issue's position, written by the model or by the fixed rule. */
+function positionsFor(
+  slug: string,
+  inputs: readonly PositionInput[],
+  method: 'model' | 'template',
+): PersonPosition[] {
+  return inputs.map((input) => {
+    const basis = { votes: input.votes, bills: 0, statements: input.quote === null ? 0 : 1 };
+    return method === 'model'
+      ? fixturePositionModel({
+          slug,
+          issueId: input.issueId,
+          topicName: input.topicName,
+          sentence:
+            input.votes > 0
+              ? `Voted for each of the ${String(input.votes)} fixture resolutions on this issue.`
+              : 'Has said the county should publish more of its fixture figures.',
+          quote: input.quote,
+          basis,
+        })
+      : fixturePositionTemplate({
+          slug,
+          issueId: input.issueId,
+          topicName: input.topicName,
+          quote: input.quote,
+          basis,
+        });
+  });
+}
+
+/** The office in full with every listed person's positions written one way. */
+function positionsOffice(method: 'model' | 'template'): OfficeDetail {
+  return {
+    ...WIN_OFFICE,
+    officeholders: WIN_OFFICE.officeholders.map((each) => ({
+      ...each,
+      positions: positionsFor('carol-wynn', CAROL_ISSUES, method),
+    })),
+    candidates: [
+      { ...LUIS_FILED, positions: positionsFor('luis-marrero', LUIS_ISSUES, method) },
+      { ...DANA_COMMITTEE, positions: positionsFor('dana-okafor', DANA_ISSUES, method) },
+    ],
+  };
+}
+
+// The holder's row open on her positions.
+export const officePositionsModel: OfficeViewModel = ready(
+  opened(depthData(positionsOffice('model')), { person: CAROL_WYNN.id }),
+);
+
+export const officePositionsTemplate: OfficeViewModel = ready(
+  opened(depthData(positionsOffice('template')), { person: CAROL_WYNN.id }),
+);
+
+// The run plan's page and two reports due after filing. The API sends no ballot-access steps on
+// the office, so the steps stay unsent.
+export const officeRunSteps: OfficeViewModel = ready(
+  depthData({ ...WIN_OFFICE, financeReports: fixtureFinanceReports }),
+);
+
+// No report known after filing: drawn as nothing, never as "none due".
+export const officeRunNoObligations: OfficeViewModel = ready(
+  depthData({ ...WIN_OFFICE, financeReports: [] }),
+);
+
+// Dana Okafor's campaign publishes its site, donation and volunteer pages; Luis Marrero's its site.
+export const officeSupportLinks: OfficeViewModel = ready(
+  opened(
+    depthData({
+      ...WIN_OFFICE,
+      candidates: [
+        { ...LUIS_FILED, campaignLinks: fixtureCampaignLinks('luis-marrero', ['website']) },
+        {
+          ...DANA_COMMITTEE,
+          campaignLinks: fixtureCampaignLinks('dana-okafor', ['website', 'donate', 'volunteer']),
+        },
+      ],
+    }),
+    { person: DANA_OKAFOR.id },
+  ),
+);
+
+// A four-line title and long names in the money and record sentences, for text at 130%.
+export const officeWinTextScale: OfficeViewModel = ready(
+  opened(
+    depthData({
+      ...WIN_OFFICE,
+      title: LONG_TITLE,
+      winPath: {
+        ...fixtureWinPathAllKnown,
+        money: {
+          ...fixtureWinPathAllKnown.money,
+          holders: fixtureWinPathAllKnown.money.holders.map((each) => ({
+            ...each,
+            name: LONG_HOLDER.name,
+          })),
+        },
+        record: { ...fixtureWinPathAllKnown.record, name: LONG_HOLDER.name },
+      },
+    }),
+    { part: 'money' },
+  ),
+);

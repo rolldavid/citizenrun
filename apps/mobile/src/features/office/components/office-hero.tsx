@@ -14,11 +14,11 @@ import { WordSpace } from '@/ui/components/fact-row';
 import { FactTile, FactTiles } from '@/ui/components/fact-tile';
 import { Hero } from '@/ui/components/hero';
 import { OverTarget, TouchTold, UNTOUCHED } from '@/ui/components/list-row';
-import type { PersonRowProps } from '@/ui/components/person-row';
+import type { PersonRowProps, PersonRowTag } from '@/ui/components/person-row';
 import { Pressable } from '@/ui/components/pressable';
 import { SourceLink } from '@/ui/components/source-link';
 import { Tag } from '@/ui/components/tag';
-import { Text } from '@/ui/components/text';
+import { Text, TextScaleLimit } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
 import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
@@ -70,6 +70,20 @@ const HOLDER_PARTS: ViewStyle = {
   rowGap: space.x1,
 };
 const HOLDER_WORDS: ViewStyle = { flexGrow: 1, flexShrink: 1, minWidth: 0 };
+// Several tags stand in a row that wraps; one wider than the card ends at the card's measure.
+const HOLDER_TAGS: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: space.x2,
+  maxWidth: '100%',
+};
+const HOLDER_TAG: ViewStyle = { flexShrink: 0, maxWidth: '100%', overflow: 'hidden' };
+/**
+ * The characters of a tag that the narrowest phone's card holds on one line at the size the role
+ * is drawn at, as C-PersonRow counts them: a longer tag grows less with larger text.
+ */
+const TAG_MEASURE = 28;
 
 type HolderCardProps = {
   /** The person whose round avatar leads the row; null where the row names nobody (an open seat). */
@@ -78,7 +92,10 @@ type HolderCardProps = {
   /** After the title: a handle. */
   handle: string | null;
   line: string | null;
-  tag: PersonRowProps['tag'];
+  /** The party as words in neutral tags, in order (D-944); none where nothing is said of it. */
+  tags: readonly PersonRowTag[];
+  /** One more caption line: that the sources differ on the party, or how a date was worked out. */
+  note: string | null;
   /** Null: not a link. */
   href: string | null;
   testID: string;
@@ -86,8 +103,9 @@ type HolderCardProps = {
 
 /**
  * The holder on the page's first screen, as a row card with the parts of C-PersonRow: the round
- * avatar, the name, one line and the party word. Nothing in it is cut: the name and the line wrap
- * and the card grows with them, and the tag goes under the words where the row is too narrow to
+ * avatar, the name, one line, a note where there is one, and the party as a word in a neutral tag,
+ * one tag for each party where the sources differ. Nothing in it is cut: the name and the line wrap
+ * and the card grows with them, and the tags go under the words where the row is too narrow to
  * hold both. It says what it prints in the order it is drawn, and with `href` it is one link. An
  * avatar's initials are drawn over that link and never in it, so its name holds every word in it.
  */
@@ -96,7 +114,8 @@ function HolderCard({
   title,
   handle,
   line,
-  tag,
+  tags,
+  note,
   href,
   testID,
 }: HolderCardProps): JSX.Element {
@@ -104,7 +123,7 @@ function HolderCard({
   // A card that draws an avatar over its link moves as one with it when pressed.
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
-  const said = [title, handle, line, tag === null ? null : tag.label]
+  const said = [title, handle, line, note, ...tags.map((tag) => tag.text)]
     .filter((part): part is string => part !== null && part !== '')
     .join('. ');
   // The name is printed beside the avatar, so no screen reader meets it.
@@ -144,11 +163,28 @@ function HolderCard({
               </Text>
             </>
           )}
+          {note === null ? null : (
+            <>
+              <WordSpace />
+              <Text role="caption" tone="secondary">
+                {note}
+              </Text>
+            </>
+          )}
         </View>
-        {tag === null ? null : (
-          <View>
-            <WordSpace />
-            <Tag label={tag.label} variant={tag.variant} />
+        {tags.length === 0 ? null : (
+          <View style={HOLDER_TAGS}>
+            {tags.map((tag, index) => (
+              <View key={`${String(index)}:${tag.text}`} style={HOLDER_TAG}>
+                <WordSpace />
+                <TextScaleLimit max={TAG_MEASURE / tag.text.length}>
+                  <Tag
+                    label={tag.text}
+                    variant={tag.variant === 'neutral' ? 'outline' : tag.variant}
+                  />
+                </TextScaleLimit>
+              </View>
+            ))}
           </View>
         )}
       </View>
@@ -262,7 +298,8 @@ export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
                   title={hero.holder.row.name ?? hero.holder.row.handle ?? ''}
                   handle={hero.holder.row.name === null ? null : hero.holder.row.handle}
                   line={hero.holder.row.line}
-                  tag={hero.holder.row.tag}
+                  tags={hero.holder.row.tags ?? []}
+                  note={hero.holder.row.note ?? null}
                   href={hero.holder.row.href}
                   testID={hero.holder.row.testID}
                 />
@@ -272,7 +309,8 @@ export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
                   title={hero.holder.title}
                   handle={null}
                   line={hero.holder.line}
-                  tag={null}
+                  tags={[]}
+                  note={null}
                   href={null}
                   testID={hero.holder.testID}
                 />

@@ -11,8 +11,12 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { txRules } from '@citizenrun/rules/states/tx';
 import { txSchoolsPart } from '@citizenrun/rules/states/tx/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -205,5 +209,199 @@ describe('TX school and education boards', () => {
         t.petition_due,
       ]),
     ).toEqual([['independent', '2027-11-13', '2027-12-13', '2028-03-08', '2028-06-22']]);
+  });
+});
+
+describe('Texas statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // a new saved unit (Shallowater Independent School District, Lubbock County) and the state.
+  const MERGED = join(repoRoot(), 'data', 'templates', 'tx');
+  const STATUTE_UNITS = join(
+    repoRoot(),
+    'pipeline',
+    'stages',
+    'pilots',
+    '__fixtures__',
+    'tx',
+    'statute',
+    'schools',
+  );
+  const ED_7 = 'https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm';
+  const ED_11 = 'https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm';
+  const ED_43 = 'https://tcss.legis.texas.gov/resources/ED/htm/ED.43.htm';
+  const ED_45 = 'https://tcss.legis.texas.gov/resources/ED/htm/ED.45.htm';
+  const GV_403 = 'https://tcss.legis.texas.gov/resources/GV/htm/GV.403.htm';
+  const SHALLOWATER = 'census:118803'; // Shallowater Independent School District (Lubbock)
+  const SBOE = Array.from(
+    { length: 15 },
+    (_, i) => `state-board-of-education-district-${String(i + 1)}`,
+  );
+  const BOARDS = ['shallowater-isd-trustees', 'whitney-isd-trustees'];
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: txRules,
+      units: await loadPilotUnits(STATUTE_UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'tx'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = entries.get(key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function listed(key: string) {
+    return entry(key)
+      .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The State Board of Education sets curriculum and graduation requirements (Educ. Code
+    // § 7.102(c)(4)) and invests the permanent school fund (§ 43.003), each a power it holds
+    // with the Legislature, the commissioner or the fund's corporation (§§ 7.102(b), 43.052).
+    for (const key of SBOE) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual([
+        ['state-education-policy', 2, ED_7, 'Tex. Educ. Code § 7.102(c)(4)'],
+        ['public-fund-investment', 2, ED_43, 'Tex. Educ. Code § 43.003'],
+      ]);
+    }
+    expect(entry('state-board-of-education-district-7').powers[0]?.quote).toBe(
+      'The board shall establish curriculum and graduation requirements.',
+    );
+    const seven = mergedOffice('State Board of Education, District 7');
+    expect(powersOf(seven.slug)).toEqual(listed('state-board-of-education-district-7'));
+    expect(powersOf(seven.slug)).toHaveLength(2);
+
+    // An independent school district's trustees govern its schools exclusively (§ 11.151(b)); the
+    // tax rate, a value-limitation agreement and the terms of employment are shared with the
+    // voters (§ 45.003), the governor (Gov't Code § 403.612(a)) and the superintendent
+    // (§ 11.1513(c)(2)).
+    for (const key of BOARDS) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual([
+        ['school-governance', 3, ED_11, 'Tex. Educ. Code § 11.151(b)'],
+        ['school-tax-abatements', 2, GV_403, "Tex. Gov't Code § 403.612(a)"],
+        ['property-tax-levy', 2, ED_45, 'Tex. Educ. Code § 45.002'],
+        ['public-employee-bargaining', 2, ED_11, 'Tex. Educ. Code § 11.1513(c)'],
+      ]);
+    }
+    expect(entry('shallowater-isd-trustees').powers[0]?.quote).toBe(
+      'the trustees as a body corporate have the exclusive power and duty to govern and oversee the management of the public schools of the district.',
+    );
+    const board = officesOf(merged, SHALLOWATER);
+    expect(board.map((o) => [o.office_type_id, o.title, o.placeholder])).toEqual([
+      ['school-board', 'Shallowater Independent School District Board of Trustees', false],
+    ]);
+    expect(powersOf(board[0]?.slug ?? '')).toEqual(listed('shallowater-isd-trustees'));
+    expect(powersOf(board[0]?.slug ?? '')).toHaveLength(4);
+  });
+
+  it('terms start as the law says', () => {
+    // Members' terms expire on January 1 of an odd-numbered year (Educ. Code § 7.104(a)), so a
+    // member elected on 3 November 2026 takes office on 1 January 2027.
+    const sboe = {
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: ED_7,
+      quote:
+        'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.',
+      citation: 'Tex. Educ. Code § 7.104(a)',
+    };
+    for (const key of SBOE) {
+      expect(entry(key).term_start, key).toEqual(sboe);
+    }
+    expect(termStartDate(sboe.value, 2026)).toBe('2027-01-01');
+    // A trustee files the oath with the board's president and the board organizes at its first
+    // meeting after each election and qualification (§ 11.061(a), (c)): no day the law fixes. The
+    // junior college trustees' § 130.082 fixes none either.
+    for (const key of [...BOARDS, 'junior-college-trustee']) {
+      expect(entry(key).term_start ?? null, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // "The trustees serve without compensation." (§ 11.061(d)); no maximum.
+    for (const key of BOARDS) {
+      expect(entry(key).pay, key).toEqual({
+        kind: 'none',
+        amount_cents: 0,
+        period: 'year',
+        source_url: ED_11,
+        quote: 'The trustees serve without compensation.',
+        citation: 'Tex. Educ. Code § 11.061(d)',
+      });
+    }
+    for (const office of [
+      officesOf(merged, SHALLOWATER)[0],
+      mergedOffice('State Board of Education, District 7'),
+    ]) {
+      expect(
+        [
+          office?.pay_kind,
+          office?.pay_amount_cents,
+          office?.pay_period,
+          office?.pay_max_cents,
+          office?.pay_max_period,
+        ],
+        office?.title,
+      ).toEqual(['none', 0, 'year', null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // A district's superintendent is employed by its board (Educ. Code § 11.201(b)), the
+    // commissioner is appointed by the governor (§ 7.051), and each university system's regents
+    // are appointed by the governor (§§ 65.11, 85.11, 95.02, 105.051, 109.002, 111.12): no entry
+    // and no office of either type.
+    for (const type of ['school-superintendent', 'university-regent']) {
+      expect(
+        [...entries.values()].filter((o) => o.office_type === type).map((o) => o.key),
+        type,
+      ).toEqual([]);
+      expect(
+        merged.expand.offices.filter((o) => o.office_type_id === type).map((o) => o.title),
+        type,
+      ).toEqual([]);
+    }
   });
 });

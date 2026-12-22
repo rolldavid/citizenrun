@@ -12,7 +12,10 @@
 # is on the Board of Elections' results of every general election from 2020 to 2024, the only such
 # race in the results of the thirty-nine cities and towns of 2022 and 2024. Its entry is an extension
 # of the town government type, narrowed to Tiverton. The term is left null: the charter section that
-# sets it was not readable on the town's own host.
+# sets it was not readable on the town's own host. No statute fixes when the term starts (§ 8-9-4),
+# so the entry has no term_start. The court's jurisdiction (§ 8-9-9: the probate of wills, the
+# administration of estates, guardians, conservators, the adoption of adults and changes of name)
+# matches no power id, so the powers list is empty and the office keeps its type's defaults (D-319).
 schema_version: 1
 state: 'RI'
 government_types:

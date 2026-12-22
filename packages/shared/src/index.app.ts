@@ -32,6 +32,8 @@ export { dealLine } from './text/deal-line.ts';
 export { leanLabel } from './text/lean-label.ts';
 export { partyLabel } from './text/party-label.ts';
 export type { DealInput } from './text/deal-line.ts';
+// The win path's sentences are drawn only by the pages that show them. Import
+// @citizenrun/shared/win-path there.
 export * from './web/index.ts';
 export * from './schemas/common.ts';
 export * from './schemas/auth.ts';

@@ -7,7 +7,9 @@
 # officers (K.S.A. 25-3801(b), 25-3807, 25-3808), so no other party office is on a ballot. The number of
 # precincts of a county is not stated in any text read, so the entry is a placeholder entry with no count.
 # No section read states a term in years for the seats or a term start the schema can express (members
-# take office "on the day after the primary election", 25-3801(a)), so both are null.
+# take office "on the day after the primary election", 25-3801(a)), so both are null. The seat's
+# eligibility is 25-3801(a)'s: the committeeman a man and the committeewoman a woman, each a party
+# member on the county's affiliation list, a qualified elector and a resident of the precinct.
 schema_version: 1
 state: 'KS'
 party_committee:
@@ -73,6 +75,12 @@ party_committee:
           value: 'a member of the party on the party affiliation list of the county election officer'
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
           quote: 'No person shall be eligible to file a declaration of intention to be a candidate for, to be a candidate for or hold the office of precinct committeeman or precinct committeewoman of a party in any precinct unless the person actually resides in such precinct, is a qualified elector and is a member of such party on the party affiliation list maintained in the office of the county election officer.'
+          citation: 'K.S.A. 25-3801(a)'
+        # D-942: the seat is held by a man (committeeman) or a woman (committeewoman) of the party.
+        - kind: 'other'
+          value: 'the precinct committeeman a man and the precinct committeewoman a woman, each from the party members residing in the precinct'
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_038_0001.html'
+          quote: 'At each primary election, the members of the party residing in each precinct in each county of the state shall elect a man from such members as precinct committeeman and a woman from such members as precinct committeewoman.'
           citation: 'K.S.A. 25-3801(a)'
       job_restrictions: []
       district: null

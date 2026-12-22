@@ -7,14 +7,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { miRules } from '@citizenrun/rules/states/mi';
 import { miSchoolsPart } from '@citizenrun/rules/states/mi/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -293,5 +295,289 @@ describe('MI school and education boards', () => {
       ['independent', '2028-07-20', '16:00'],
       ['write_in', '2028-10-27', '16:00'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units. Every power and pay figure is quoted from the Michigan Compiled Laws or the
+// Constitution on the Legislature's site; every expected row is written by hand from those
+// sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'mi');
+const MCL = 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-';
+const WCCCD_DISTRICT_1 =
+  'Wayne County Community College District Board of Trustees, Trustee District 1';
+
+type CitedPower = readonly [power: string, relevance: number, citation: string, sourceUrl: string];
+
+/** MCL 380.1229(1): the board employs the superintendent; 380.1231(1): it hires and contracts with
+ * teachers, the wages stated in each contract, bargained under 1947 PA 336; 380.1223(1): its
+ * treasurer invests the district's funds as the board's resolution authorizes. */
+const DETROIT_POWERS: readonly CitedPower[] = [
+  ['school-governance', 3, 'MCL 380.1229(1)', `${MCL}380-1229`],
+  ['public-employee-bargaining', 2, 'MCL 380.1231(1)', `${MCL}380-1231`],
+  ['public-fund-investment', 2, 'MCL 380.1223(1)', `${MCL}380-1223`],
+];
+/** Every other board: the same, with the operating levy capped by MCL 380.1211(1). */
+const BOARD_POWERS: readonly CitedPower[] = [
+  ['school-governance', 3, 'MCL 380.1229(1)', `${MCL}380-1229`],
+  ['property-tax-levy', 2, 'MCL 380.1211(1)', `${MCL}380-1211`],
+  ['public-employee-bargaining', 2, 'MCL 380.1231(1)', `${MCL}380-1231`],
+  ['public-fund-investment', 2, 'MCL 380.1223(1)', `${MCL}380-1223`],
+];
+/** Part 2 of the Community College Act, which governs Wayne County's district too (MCL 389.101):
+ * the chief executive (389.124(a)), the levy within the electors' rate (389.144(1)), staff and
+ * their terms of employment (389.123(d)), the treasurer's investments (389.142(1)). */
+const COLLEGE_POWERS: readonly CitedPower[] = [
+  ['school-governance', 3, 'MCL 389.124(a)', `${MCL}389-124`],
+  ['property-tax-levy', 2, 'MCL 389.144(1)', `${MCL}389-144`],
+  ['public-employee-bargaining', 2, 'MCL 389.123(d)', `${MCL}389-123`],
+  ['public-fund-investment', 2, 'MCL 389.142(1)', `${MCL}389-142`],
+];
+/** Const. 1963, art. VIII, § 3: leadership and general supervision, advising the legislature on
+ * the money. */
+const STATE_BOARD_POWERS: readonly CitedPower[] = [
+  ['state-education-policy', 2, 'Mich. Const. 1963, art. VIII, § 3', `${MCL}Article-VIII-3`],
+];
+/** Each university board fixes its employees' pay under its own act. */
+const UNIVERSITY_POWERS: readonly (readonly [title: string, key: string, row: CitedPower])[] = [
+  [
+    UM_REGENTS,
+    'university-of-michigan-regents',
+    ['public-employee-bargaining', 2, 'MCL 390.5', `${MCL}390-5`],
+  ],
+  [
+    MSU_TRUSTEES,
+    'michigan-state-university-trustees',
+    ['public-employee-bargaining', 2, 'MCL 390.107', `${MCL}390-107`],
+  ],
+  [
+    WSU_GOVERNORS,
+    'wayne-state-university-governors',
+    ['public-employee-bargaining', 2, 'MCL 390.645(2)', `${MCL}390-645`],
+  ],
+];
+
+describe('Michigan statute pass, school', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: miRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    expect(found, key).toHaveLength(1);
+    const [entry] = found;
+    if (entry === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  /** The entry's rows as [power, relevance, citation, page]. */
+  function cited(key: string): CitedPower[] {
+    return mergedEntry(key).powers.map((p): CitedPower => [
+      p.power,
+      p.relevance,
+      p.citation,
+      p.source_url,
+    ]);
+  }
+
+  /** The expanded office's power rows, sorted by power, as [power, relevance, quote, page]. */
+  function officeRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  /** The entry's rows in the same form. */
+  function entryRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(cited('detroit-community-district-board')).toEqual(DETROIT_POWERS);
+    expect(cited('local-school-board-member')).toEqual(BOARD_POWERS);
+    expect(cited('community-college-trustees')).toEqual(COLLEGE_POWERS);
+    expect(cited('wayne-county-community-college-trustees')).toEqual(COLLEGE_POWERS);
+    expect(cited('state-board-of-education')).toEqual(STATE_BOARD_POWERS);
+    for (const [, key, row] of UNIVERSITY_POWERS) {
+      expect(cited(key), key).toEqual([row]);
+    }
+    // The expanded offices carry the entry's rows, quote and page included.
+    for (const [title, key] of [
+      [DETROIT_BOARD, 'detroit-community-district-board'],
+      [SCHOOLCRAFT_BOARD, 'community-college-trustees'],
+      [WCCCD_DISTRICT_1, 'wayne-county-community-college-trustees'],
+      [STATE_BOARD, 'state-board-of-education'],
+      ...UNIVERSITY_POWERS.map(([t, k]) => [t, k] as const),
+    ] as const) {
+      const rows = officeRows(title);
+      expect(rows, title).toEqual(entryRows(key));
+      expect(rows.length, title).toBeGreaterThan(0);
+      for (const [power, , quote] of rows) {
+        expect(quote?.length ?? 0, `${title} ${power}`).toBeGreaterThan(0);
+      }
+    }
+    expect(officeRows(DETROIT_BOARD).find(([power]) => power === 'school-governance')?.[2]).toBe(
+      'Except as otherwise provided in subsection (4), the board of a school district, other than a school district that was organized as a primary school district during the 1995-1996 school year, or of an intermediate school district shall employ a superintendent of schools, who shall meet the requirements of section 1246.',
+    );
+    expect(
+      officeRows(SCHOOLCRAFT_BOARD).find(([power]) => power === 'property-tax-levy')?.[2],
+    ).toBe(
+      'The board of trustees of each community college district may levy for the purposes specified as within the power of the board a tax that does not exceed the rate previously or subsequently authorized by the qualified electors of the district or the rate derived through the previous adoption by the electors of the district of former 1955 PA 188, or the rate that is allocated to the community college district in accordance with the property tax limitation act, 1933 PA 62, MCL 211.201 to 211.217a.',
+    );
+  });
+
+  it("a placeholder board's office takes no powers", () => {
+    // PIPE-expand step 2: River Rouge's board is on the placeholder entry, which carries the
+    // statute's rows for the day its seats are known; its office has none until then.
+    expect(mergedEntry('local-school-board-member').placeholder).toBe(true);
+    expect(mergedOffice(RIVER_ROUGE_BOARD).placeholder).toBe(true);
+    expect(officeRows(RIVER_ROUGE_BOARD)).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The school board's four defaults: governance, bargaining and the levy are carried as the
+    // statute grants them; the abatement row is not (a 1974 PA 198 certificate is approved by the
+    // city, village or township and granted by the State Tax Commission, MCL 207.559(1), (2)).
+    // Detroit's community district has no levy row (MCL 380.386); both boards add the treasurer's
+    // investments, which no default names.
+    expect([...(defaults.get('school-board')?.entries() ?? [])].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    expect(officeRows(DETROIT_BOARD).map(([power, relevance]) => [power, relevance])).toEqual([
+      ['public-employee-bargaining', 2],
+      ['public-fund-investment', 2],
+      ['school-governance', 3],
+    ]);
+    // The State Board keeps the default's id and relevance, now with its quote.
+    expect(defaults.get('state-education-board')?.get('state-education-policy')).toBe(2);
+    expect(officeRows(STATE_BOARD).map(([power, relevance]) => [power, relevance])).toEqual([
+      ['state-education-policy', 2],
+    ]);
+    // A community college board and a university board have no defaults (no type row).
+    expect(defaults.get('community-college-board')).toBeUndefined();
+    expect(defaults.get('university-regent')).toBeUndefined();
+  });
+
+  it('terms start as the law says', () => {
+    // MCL 380.384(6) (the wave's): Detroit's board members' terms begin on January 1 following the
+    // election; MCL 168.289 (the wave's): the State Board's and the university boards' at noon on
+    // January 1 next following.
+    const detroit = mergedEntry('detroit-community-district-board').term_start;
+    expect([detroit?.value, detroit?.citation, detroit?.source_url]).toEqual([
+      { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      'MCL 380.384(6)',
+      `${MCL}380-384`,
+    ]);
+    expect(detroit === null ? null : termStartDate(detroit.value, 2028)).toBe('2029-01-01');
+    for (const key of [
+      'state-board-of-education',
+      'university-of-michigan-regents',
+      'michigan-state-university-trustees',
+      'wayne-state-university-governors',
+    ]) {
+      const start = mergedEntry(key).term_start;
+      expect([start?.citation, start?.source_url], key).toEqual(['MCL 168.289', `${MCL}168-289`]);
+      expect(start === null ? null : termStartDate(start.value, 2026), key).toBe('2027-01-01');
+    }
+    const college = mergedEntry('wayne-county-community-college-trustees').term_start;
+    expect([
+      college?.citation,
+      college === null ? null : termStartDate(college.value, 2028),
+    ]).toEqual(['MCL 389.83(3)', '2029-01-01']);
+  });
+
+  it('school and district pay and ceilings', () => {
+    const pay = (title: string) => {
+      const office = mergedOffice(title);
+      return [
+        office.pay_kind,
+        office.pay_amount_cents,
+        office.pay_period,
+        office.pay_max_cents,
+        office.pay_max_period,
+      ];
+    };
+    // MCL 389.112: no trustee but the board's secretary and treasurer may be paid; no maximum.
+    for (const title of [SCHOOLCRAFT_BOARD, WCCCD_DISTRICT_1]) {
+      expect(pay(title), title).toEqual(['none', 0, 'year', null, null]);
+    }
+    expect(mergedEntry('community-college-trustees').pay).toEqual({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      source_url: `${MCL}389-112`,
+      quote:
+        'No member of the board of trustees except the secretary and treasurer may receive any compensation for any services rendered the district.',
+      citation: 'MCL 389.112',
+    });
+    // No section read fixes, caps or leaves to the board a school board member's pay (MCL 380.1254
+    // pays expenses only; 380.417a's per diem is a first class district's), so Detroit's board and
+    // the placeholder entry's office have none.
+    for (const title of [DETROIT_BOARD, RIVER_ROUGE_BOARD]) {
+      expect(pay(title), title).toEqual([null, null, null, null, null]);
+    }
+    expect(mergedEntry('detroit-community-district-board').pay).toBeNull();
+    expect(mergedEntry('local-school-board-member').pay).toBeNull();
+    // MCL 390.103 and 390.644: Michigan State's trustees and Wayne State's governors serve without
+    // compensation; MCL 390.22 only pays the regents' expenses, so their pay is not known.
+    for (const title of [MSU_TRUSTEES, WSU_GOVERNORS]) {
+      expect(pay(title), title).toEqual(['none', 0, 'year', null, null]);
+    }
+    expect(pay(UM_REGENTS)).toEqual([null, null, null, null, null]);
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // Const. 1963, art. VIII, § 5: the three boards the voters elect, eight members each, as
+    // statewide offices of the regent type.
+    expect(
+      [UM_REGENTS, MSU_TRUSTEES, WSU_GOVERNORS].map((title) => {
+        const office = mergedOffice(title);
+        return [office.office_type_id, office.title, office.seats, office.placeholder];
+      }),
+    ).toEqual([
+      ['university-regent', UM_REGENTS, 8, false],
+      ['university-regent', MSU_TRUSTEES, 8, false],
+      ['university-regent', WSU_GOVERNORS, 8, false],
+    ]);
+    // MCL 380.1229(1): every board employs its superintendent, and art. VIII, § 3 has the State
+    // Board appoint the Superintendent of Public Instruction, so no superintendent is elected.
+    // Township officers are the municipal family's.
+    const types = new Set(
+      templateOfficeEntries(merged.template.template).map(({ entry }) => entry.office_type),
+    );
+    expect(types.has('school-superintendent')).toBe(false);
+    expect(
+      merged.expand.offices.filter((o) => o.office_type_id === 'school-superintendent'),
+    ).toEqual([]);
   });
 });

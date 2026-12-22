@@ -56,7 +56,17 @@ government_types:
           quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
           citation: 'ORS 204.010(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
         retention: null
         schedule: 'or_county_commission'
         track_set: 'or_county_partisan'
@@ -65,7 +75,52 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors215.html'
+            quote: '(1) Except as provided in ORS 527.722, the county governing body shall adopt and may from time to time revise a comprehensive plan and zoning, subdivision and other ordinances applicable to all of the land in the county.'
+            citation: 'ORS 215.050(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors285C.html'
+            quote: '(1) A determination under ORS 285C.606 (1) by the Oregon Business Development Commission that a project shall be exempt from property taxation under ORS 307.123 must be requested by official action of the governing body of the county in which the proposed eligible project will be located, taken at a regular or duly called special meeting of the governing body.'
+            citation: 'ORS 285C.609(1)'
+          - power: 'local-wage-labor-standards'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors653.html'
+            quote: '(3) A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
+            citation: 'ORS 653.017(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors169.html'
+            quote: '(1) The county court or board of county commissioners of each county is the inspector of the local correctional facilities in the county.'
+            citation: 'ORS 169.040(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors431.html'
+            quote: '(1) Subject to the availability of funds paid pursuant to ORS 431.380, each governing body of a local public health authority shall: (a) In collaboration with the local public health administrator appointed under ORS 431.418, develop public health policies and goals for the local public health authority;'
+            citation: 'ORS 431.415(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors368.html'
+            quote: '(1) County roads and work performed on county roads shall comply with specifications and standards, including standards for width, adopted by the county governing body.'
+            citation: 'ORS 368.036(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors294.html'
+            quote: '(1)(a) After the public hearing required under ORS 294.453 (1) and consideration of matters discussed at the public hearing, the governing body of a municipal corporation shall enact the ordinances or resolutions necessary to adopt the budget, to make the appropriations, to determine, make and declare the ad valorem property tax amount or rate to be certified to the assessor for either the ensuing year or each of the years of the ensuing budget period and to itemize and categorize the ad valorem property tax amount or rate as required under ORS 310.060.'
+            citation: 'ORS 294.456(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) Except as otherwise provided by law, the governing body of each county shall fix the compensation of its own members and of every other county officer, deputy and employee when the compensation of such individuals is paid from county funds.'
+            citation: 'ORS 204.116(1)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors309.html'
+            quote: '(1) The county governing body shall appoint: (a) A pool of members of the county governing body or the governing body’s designees who are eligible and willing to serve as members of the county property value appeals board.'
+            citation: 'ORS 309.067(1)(a)'
         pay:
           local: true
         pay_range: null
@@ -150,7 +205,17 @@ government_types:
           quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
           citation: 'ORS 204.010(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
         retention: null
         schedule: 'or_county_commission'
         track_set: 'or_county_partisan'
@@ -159,7 +224,52 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors215.html'
+            quote: '(1) Except as provided in ORS 527.722, the county governing body shall adopt and may from time to time revise a comprehensive plan and zoning, subdivision and other ordinances applicable to all of the land in the county.'
+            citation: 'ORS 215.050(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors285C.html'
+            quote: '(1) A determination under ORS 285C.606 (1) by the Oregon Business Development Commission that a project shall be exempt from property taxation under ORS 307.123 must be requested by official action of the governing body of the county in which the proposed eligible project will be located, taken at a regular or duly called special meeting of the governing body.'
+            citation: 'ORS 285C.609(1)'
+          - power: 'local-wage-labor-standards'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors653.html'
+            quote: '(3) A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
+            citation: 'ORS 653.017(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors169.html'
+            quote: '(1) The county court or board of county commissioners of each county is the inspector of the local correctional facilities in the county.'
+            citation: 'ORS 169.040(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors431.html'
+            quote: '(1) Subject to the availability of funds paid pursuant to ORS 431.380, each governing body of a local public health authority shall: (a) In collaboration with the local public health administrator appointed under ORS 431.418, develop public health policies and goals for the local public health authority;'
+            citation: 'ORS 431.415(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors368.html'
+            quote: '(1) County roads and work performed on county roads shall comply with specifications and standards, including standards for width, adopted by the county governing body.'
+            citation: 'ORS 368.036(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors294.html'
+            quote: '(1)(a) After the public hearing required under ORS 294.453 (1) and consideration of matters discussed at the public hearing, the governing body of a municipal corporation shall enact the ordinances or resolutions necessary to adopt the budget, to make the appropriations, to determine, make and declare the ad valorem property tax amount or rate to be certified to the assessor for either the ensuing year or each of the years of the ensuing budget period and to itemize and categorize the ad valorem property tax amount or rate as required under ORS 310.060.'
+            citation: 'ORS 294.456(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) Except as otherwise provided by law, the governing body of each county shall fix the compensation of its own members and of every other county officer, deputy and employee when the compensation of such individuals is paid from county funds.'
+            citation: 'ORS 204.116(1)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors309.html'
+            quote: '(1) The county governing body shall appoint: (a) A pool of members of the county governing body or the governing body’s designees who are eligible and willing to serve as members of the county property value appeals board.'
+            citation: 'ORS 309.067(1)(a)'
         pay:
           local: true
         pay_range: null
@@ -212,7 +322,17 @@ government_types:
           quote: 'There shall be elected in each County for the term of Four years a County Judge, who shall hold the County Court at times to be regulated by law.'
           citation: 'Or. Const. Art. VII (Original), § 11'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+          quote: 'all officers, except the Governor elected at any regular general biennial election after the adoption of this amendment shall assume the duties of their respective offices on the first Monday in January following such election.'
+          citation: 'Or. Const. Art. II, § 14'
         retention: null
         schedule: 'or_county_cycle'
         track_set: 'or_county_nonpartisan'
@@ -221,7 +341,52 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors215.html'
+            quote: '(1) Except as provided in ORS 527.722, the county governing body shall adopt and may from time to time revise a comprehensive plan and zoning, subdivision and other ordinances applicable to all of the land in the county.'
+            citation: 'ORS 215.050(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors285C.html'
+            quote: '(1) A determination under ORS 285C.606 (1) by the Oregon Business Development Commission that a project shall be exempt from property taxation under ORS 307.123 must be requested by official action of the governing body of the county in which the proposed eligible project will be located, taken at a regular or duly called special meeting of the governing body.'
+            citation: 'ORS 285C.609(1)'
+          - power: 'local-wage-labor-standards'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors653.html'
+            quote: '(3) A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
+            citation: 'ORS 653.017(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors169.html'
+            quote: '(1) The county court or board of county commissioners of each county is the inspector of the local correctional facilities in the county.'
+            citation: 'ORS 169.040(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors431.html'
+            quote: '(1) Subject to the availability of funds paid pursuant to ORS 431.380, each governing body of a local public health authority shall: (a) In collaboration with the local public health administrator appointed under ORS 431.418, develop public health policies and goals for the local public health authority;'
+            citation: 'ORS 431.415(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors368.html'
+            quote: '(1) County roads and work performed on county roads shall comply with specifications and standards, including standards for width, adopted by the county governing body.'
+            citation: 'ORS 368.036(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors294.html'
+            quote: '(1)(a) After the public hearing required under ORS 294.453 (1) and consideration of matters discussed at the public hearing, the governing body of a municipal corporation shall enact the ordinances or resolutions necessary to adopt the budget, to make the appropriations, to determine, make and declare the ad valorem property tax amount or rate to be certified to the assessor for either the ensuing year or each of the years of the ensuing budget period and to itemize and categorize the ad valorem property tax amount or rate as required under ORS 310.060.'
+            citation: 'ORS 294.456(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) Except as otherwise provided by law, the governing body of each county shall fix the compensation of its own members and of every other county officer, deputy and employee when the compensation of such individuals is paid from county funds.'
+            citation: 'ORS 204.116(1)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors309.html'
+            quote: '(1) The county governing body shall appoint: (a) A pool of members of the county governing body or the governing body’s designees who are eligible and willing to serve as members of the county property value appeals board.'
+            citation: 'ORS 309.067(1)(a)'
         pay:
           local: true
         pay_range: null
@@ -264,12 +429,67 @@ government_types:
           quote: 'There shall be elected in each County for the term of Four years a County Judge, who shall hold the County Court at times to be regulated by law.'
           citation: 'Or. Const. Art. VII (Original), § 11'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+          quote: 'all officers, except the Governor elected at any regular general biennial election after the adoption of this amendment shall assume the duties of their respective offices on the first Monday in January following such election.'
+          citation: 'Or. Const. Art. II, § 14'
         retention: null
         schedule: 'or_county_cycle'
         track_set: 'or_county_nonpartisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors215.html'
+            quote: '(1) Except as provided in ORS 527.722, the county governing body shall adopt and may from time to time revise a comprehensive plan and zoning, subdivision and other ordinances applicable to all of the land in the county.'
+            citation: 'ORS 215.050(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors285C.html'
+            quote: '(1) A determination under ORS 285C.606 (1) by the Oregon Business Development Commission that a project shall be exempt from property taxation under ORS 307.123 must be requested by official action of the governing body of the county in which the proposed eligible project will be located, taken at a regular or duly called special meeting of the governing body.'
+            citation: 'ORS 285C.609(1)'
+          - power: 'local-wage-labor-standards'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors653.html'
+            quote: '(3) A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
+            citation: 'ORS 653.017(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors169.html'
+            quote: '(1) The county court or board of county commissioners of each county is the inspector of the local correctional facilities in the county.'
+            citation: 'ORS 169.040(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors431.html'
+            quote: '(1) Subject to the availability of funds paid pursuant to ORS 431.380, each governing body of a local public health authority shall: (a) In collaboration with the local public health administrator appointed under ORS 431.418, develop public health policies and goals for the local public health authority;'
+            citation: 'ORS 431.415(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors368.html'
+            quote: '(1) County roads and work performed on county roads shall comply with specifications and standards, including standards for width, adopted by the county governing body.'
+            citation: 'ORS 368.036(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors294.html'
+            quote: '(1)(a) After the public hearing required under ORS 294.453 (1) and consideration of matters discussed at the public hearing, the governing body of a municipal corporation shall enact the ordinances or resolutions necessary to adopt the budget, to make the appropriations, to determine, make and declare the ad valorem property tax amount or rate to be certified to the assessor for either the ensuing year or each of the years of the ensuing budget period and to itemize and categorize the ad valorem property tax amount or rate as required under ORS 310.060.'
+            citation: 'ORS 294.456(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) Except as otherwise provided by law, the governing body of each county shall fix the compensation of its own members and of every other county officer, deputy and employee when the compensation of such individuals is paid from county funds.'
+            citation: 'ORS 204.116(1)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors309.html'
+            quote: '(1) The county governing body shall appoint: (a) A pool of members of the county governing body or the governing body’s designees who are eligible and willing to serve as members of the county property value appeals board.'
+            citation: 'ORS 309.067(1)(a)'
         pay:
           local: true
         pay_range: null
@@ -312,7 +532,17 @@ government_types:
           quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
           citation: 'ORS 204.010(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
         retention: null
         schedule: 'or_county_cycle'
         track_set: 'or_county_nonpartisan'
@@ -321,7 +551,12 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors206.html'
+            quote: 'The sheriff is the chief executive officer and conservator of the peace of the county. In the execution of the office of sheriff, it is the sheriff’s duty to: (1) Arrest and commit to prison all persons who break the peace, or attempt to break it, and all persons guilty of public offenses.'
+            citation: 'ORS 206.010(1)'
         pay:
           local: true
         pay_range: null
@@ -369,7 +604,17 @@ government_types:
           quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
           citation: 'ORS 204.010(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
         retention: null
         schedule: 'or_county_cycle'
         track_set: 'or_county_nonpartisan'
@@ -378,7 +623,17 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors246.html'
+            quote: '(1) Except as otherwise provided by law, the county clerk is the only elections officer who may conduct an election in this state. For purposes of this section, the conduct of an election includes, but is not limited to, establishing precincts, preparing ballots and sample ballots, and receiving and processing votes.'
+            citation: 'ORS 246.200(1)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors309.html'
+            quote: '(a) The property value appeals board shall consist of those persons selected by the county clerk from the pool of board members appointed under ORS 309.067.'
+            citation: 'ORS 309.020(1)(a)'
         pay:
           local: true
         pay_range: null
@@ -426,7 +681,17 @@ government_types:
           quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
           citation: 'ORS 204.010(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
         retention: null
         schedule: 'or_county_cycle'
         track_set: 'or_county_nonpartisan'
@@ -435,7 +700,12 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors308.html'
+            quote: '(1) The assessor shall proceed each year to assess the value of all taxable property within the county, except property that by law is to be otherwise assessed.'
+            citation: 'ORS 308.210(1)'
         pay:
           local: true
         pay_range: null
@@ -493,7 +763,17 @@ government_types:
           quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
           citation: 'ORS 204.010(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
         retention: null
         schedule: 'or_county_cycle'
         track_set: 'or_county_nonpartisan'
@@ -502,7 +782,12 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors294.html'
+            quote: '(1) Subject to ORS 294.040 and 294.135 to 294.155, the custodial officer may invest any sinking fund, bond fund or surplus funds in the custody of the custodial officer in the bank accounts, classes of securities at current market prices, insurance contracts and other investments listed in this section, but only after obtaining from the governing body of the county, municipality, political subdivision or school district a written order that has been entered in the minutes or journal of the governing body.'
+            citation: 'ORS 294.035(1)'
         pay:
           local: true
         pay_range: null
@@ -547,7 +832,17 @@ government_types:
           quote: 'A district attorney for each county shall be elected by the electors of the county, at the general election or, if applicable, at the election specified in ORS 249.088 next preceding the expiration of the term of the then incumbent. The district attorney shall hold office for the term of four years and until a successor is elected and qualified.'
           citation: 'ORS 8.610'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+          quote: 'all officers, except the Governor elected at any regular general biennial election after the adoption of this amendment shall assume the duties of their respective offices on the first Monday in January following such election.'
+          citation: 'Or. Const. Art. II, § 14'
         retention: null
         schedule: 'or_county_da'
         track_set: 'or_county_nonpartisan'
@@ -556,7 +851,12 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors008.html'
+            quote: '(1) The district attorney shall attend the terms of all courts having jurisdiction of public offenses within the district attorney’s county, and, except as otherwise provided in this section, conduct, on behalf of the state, all prosecutions for such offenses therein.'
+            citation: 'ORS 8.660(1)'
         pay:
           local: true
         pay_range: null

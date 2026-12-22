@@ -575,3 +575,165 @@ describe('Kentucky, the merged template', () => {
     }
   });
 });
+
+describe('Kentucky statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed in a value (the party
+  // fragment gained only an explicit null term start), each reading on the merged expansion over
+  // that family's saved units the power rows the family wrote, worked by hand from its fragment
+  // and the section it quotes.
+  const KRS = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=';
+  const CONSTITUTION =
+    'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=';
+  const VETO =
+    'All ordinances adopted by the council shall be submitted to the mayor who shall within ten (10) days after submission either approve the ordinance by affixing his signature or disapprove it by returning it to the council together with a statement of his objections.';
+  const BOARD_POWERS =
+    'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('statewide: the Attorney General directs prosecutions and the Treasurer sits on two boards', () => {
+    // KRS 15.200(1), 2 (the Commonwealth's and county attorneys charge).
+    expect(powersOf('statewide', STATE, 'Attorney General of Kentucky')).toEqual([
+      [
+        'charging-decisions',
+        2,
+        'the Attorney General may intervene, participate in, or direct any investigation or criminal action, or portions thereof, within the Commonwealth of Kentucky necessary to enforce the laws of the Commonwealth.',
+        `${KRS}51426`,
+      ],
+    ]);
+    // KRS 161.250(1)(b) (the teachers' retirement board) and 42.500(1)(a) (the State Investment
+    // Commission, which the Treasurer chairs), 2 each.
+    expect(
+      powersOf('statewide', STATE, 'State Treasurer of Kentucky').map((r) => [r[0], r[1], r[3]]),
+    ).toEqual([
+      ['pension-investment', 2, `${KRS}56060`],
+      ['public-fund-investment', 2, `${KRS}51389`],
+    ]);
+  });
+
+  it("counties: the fiscal court's commissioners hold six powers, and the sheriff patrols", () => {
+    // KRS 67.080(2)(b) and (d), 68.090(1), 64.530(1) (3: the fiscal court fixes every county
+    // employee's pay), 67.083(3)(d) and (k): a commission county's member of the fiscal court.
+    expect(
+      powersOf('counties', KENTON, 'Kenton County Commissioner, District 1').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['local-transport-funding', 2, `${KRS}23687`],
+      ['police-jail-budget', 2, `${KRS}23687`],
+      ['property-tax-levy', 2, `${KRS}24061`],
+      ['public-employee-bargaining', 3, `${KRS}43614`],
+      ['public-health-programs', 2, `${KRS}58142`],
+      ['zoning-land-use', 2, `${KRS}58142`],
+    ]);
+    // KRS 117.035(1), (2)(a) (a member of the county board of elections) and 70.150(1), 2 each.
+    const sheriff = powersOf('counties', WARREN, 'Warren County Sheriff');
+    expect(sheriff.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['election-administration', 2, `${KRS}54634`],
+      ['jail-and-patrol', 2, `${KRS}24209`],
+    ]);
+    expect(sheriff[1]?.[2]).toBe(
+      'The sheriff of each county and his deputies shall patrol all public roads in his county, and direct, regulate and control the traffic on such roads so as to maintain a maximum degree of safety.',
+    );
+    // The magistrates' list is on the placeholder entry, which expands no power row.
+    expect(powersOf('counties', ADAIR, 'Adair County Magistrate')).toEqual([]);
+  });
+
+  it("municipal: a general-form city's mayor vetoes ordinances and appoints the city's employees", () => {
+    // KRS 83A.130(6), one veto passage for three powers, and 83A.130(9), 2 each.
+    expect(powersOf('municipal', JEFFERSONTOWN, 'Jeffersontown city Mayor')).toEqual([
+      ['property-tax-levy', 2, VETO, `${KRS}25182`],
+      [
+        'public-employee-bargaining',
+        2,
+        'The mayor shall be the appointing authority with power to appoint and remove all city employees, including police officers, except as tenure and terms of employment are protected by statute, ordinance or contract and except for employees of the council.',
+        `${KRS}25182`,
+      ],
+      ['rent-tenant-rules', 2, VETO, `${KRS}25182`],
+      ['zoning-land-use', 2, VETO, `${KRS}25182`],
+    ]);
+    // The legislative body's list is on its placeholder entry, which expands no power row.
+    expect(
+      powersOf('municipal', JEFFERSONTOWN, 'Jeffersontown city City Legislative Body'),
+    ).toEqual([]);
+  });
+
+  it('schools: an independent board governs its schools and levies the school tax', () => {
+    // KRS 160.290(1), 3 and 2 (one sentence for one body's two powers), and 160.460(1), 2; the
+    // type's `school-tax-abatements` default is not carried.
+    expect(
+      powersOf(
+        'schools',
+        DANVILLE_SCHOOLS,
+        'Danville Independent School District Board of Education',
+      ),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461.",
+        `${KRS}57652`,
+      ],
+      ['public-employee-bargaining', 2, BOARD_POWERS, `${KRS}3700`],
+      ['school-governance', 3, BOARD_POWERS, `${KRS}3700`],
+    ]);
+  });
+
+  it("special districts: the conservation supervisors plan the district's soil conservation", () => {
+    // KRS 262.310, 3: the board's own plans.
+    expect(
+      powersOf(
+        'special-districts',
+        HENDERSON_SWCD,
+        'Henderson County Conservation District Board of Supervisors',
+      ),
+    ).toEqual([
+      [
+        'soil-water-conservation',
+        3,
+        'The board may develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion within the district.',
+        `${KRS}12740`,
+      ],
+    ]);
+  });
+
+  it('courts: circuit judges try felonies and district judges misdemeanours, both hear detainers', () => {
+    // Ky. Const. § 110(2)(b), 3, and KRS 383.270, 2, on every circuit; KRS 24A.110(2), 3, and
+    // 383.210(1), 2, on every judicial district. Kenton County is in the Sixteenth of each.
+    expect(
+      powersOf('courts', STATE, 'Circuit Judge, Sixteenth Judicial Circuit').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, `${CONSTITUTION}121`],
+      ['housing-court', 2, `${KRS}35713`],
+    ]);
+    expect(powersOf('courts', STATE, 'District Judge, Sixteenth Judicial District')).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.',
+        `${KRS}20690`,
+      ],
+      [
+        'housing-court',
+        2,
+        'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable',
+        `${KRS}35701`,
+      ],
+    ]);
+  });
+});

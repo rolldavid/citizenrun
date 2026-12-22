@@ -61,7 +61,27 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc03/index.html'
+            quote: 'The County Executive shall submit to the County Council a proposed revenue ordinance which will achieve sufficient revenues to balance the total operating budget, including the Local Service Function Budget.'
+            citation: '9 Del. C. § 1131(b)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'Not more than 15 days after receipt from the County Executive of any recommendation of measures for the establishment or amendment of a pay plan or portions thereof, the President of County Council shall introduce an ordinance for the adoption of such recommendations.'
+            citation: '9 Del. C. § 1162(b)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'Invest funds deemed by the Chief Financial Officer available for temporary investment in such obligations or in such manner as the County Executive may authorize;'
+            citation: '9 Del. C. § 1371(9)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'One regular member appointed by the County Executive with the advice and consent of the County Council, who serves at the pleasure of the County Executive.'
+            citation: '9 Del. C. § 1371A(1)b.'
         pay:
           local: true
         pay_range: null
@@ -121,7 +141,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -186,7 +231,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -256,7 +326,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -326,7 +421,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -396,7 +516,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -466,7 +611,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -536,7 +706,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -606,7 +801,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -676,7 +896,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -746,7 +991,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -816,7 +1086,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -886,7 +1181,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -956,7 +1276,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c026/sc01/index.html'
+            quote: 'The County Council may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures'
+            citation: '9 Del. C. § 2601(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'The County Council, at the meeting at which the annual operating budget ordinance is adopted, and within the limits of its power and subject to other provisions of this title, shall ordain such taxes and other revenue measures as will yield sufficient revenue, which, together with any available surplus, will balance the budget.'
+            citation: '9 Del. C. § 1158(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c011/sc04/index.html'
+            quote: 'All persons employed by the County or by any of its boards, whether as officers or otherwise, and paid either in part or in whole from appropriations made by the County Council, except those whose compensation is fixed by state law, shall be compensated only in accordance with pay plans adopted by the County Council.'
+            citation: '9 Del. C. § 1162(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c013/sc05/index.html'
+            quote: 'The Board of Assessment Review consists of 9 regular members and 3 alternate members, as follows: a. Eight regular members and 3 alternate members appointed by the County Council'
+            citation: '9 Del. C. § 1371A(1)a.'
         pay:
           local: true
         pay_range: null
@@ -1014,7 +1359,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_midterm_year'
         track_set: 'de_county_partisan'
         partisan:
@@ -1110,7 +1459,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_midterm_year'
         track_set: 'de_county_partisan'
         partisan:
@@ -1156,7 +1509,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_presidential_year'
         track_set: 'de_county_partisan'
         partisan:
@@ -1217,7 +1574,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c049/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts, and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, recreation, public activities or other purposes, and the uses of land for trade, industry, residence, parking, recreation, public activities, water supply conservation, soil conservation, or other similar purposes, in any portion or portions of Kent County which lie outside of incorporated municipalities'
+            citation: '9 Del. C. § 4901(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'This grant of power includes the power to: (1) Fix a tax rate upon the assessed valuation of all real property in Kent County, subject to assessment by the County;'
+            citation: '9 Del. C. § 4110(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The county government by its Levy Court may authorize and order the investment of idle funds kept as surplus and not reasonably required to be maintained on a demand basis in such manner as recommended by the Director of Finance.'
+            citation: '9 Del. C. § 4122'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The Levy Court shall appoint one member from each of the Levy Court Districts.'
+            citation: '9 Del. C. § 4125(a)'
         pay:
           local: true
         pay_range: null
@@ -1272,7 +1654,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c049/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts, and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, recreation, public activities or other purposes, and the uses of land for trade, industry, residence, parking, recreation, public activities, water supply conservation, soil conservation, or other similar purposes, in any portion or portions of Kent County which lie outside of incorporated municipalities'
+            citation: '9 Del. C. § 4901(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'This grant of power includes the power to: (1) Fix a tax rate upon the assessed valuation of all real property in Kent County, subject to assessment by the County;'
+            citation: '9 Del. C. § 4110(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The county government by its Levy Court may authorize and order the investment of idle funds kept as surplus and not reasonably required to be maintained on a demand basis in such manner as recommended by the Director of Finance.'
+            citation: '9 Del. C. § 4122'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The Levy Court shall appoint one member from each of the Levy Court Districts.'
+            citation: '9 Del. C. § 4125(a)'
         pay:
           local: true
         pay_range: null
@@ -1332,7 +1739,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c049/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts, and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, recreation, public activities or other purposes, and the uses of land for trade, industry, residence, parking, recreation, public activities, water supply conservation, soil conservation, or other similar purposes, in any portion or portions of Kent County which lie outside of incorporated municipalities'
+            citation: '9 Del. C. § 4901(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'This grant of power includes the power to: (1) Fix a tax rate upon the assessed valuation of all real property in Kent County, subject to assessment by the County;'
+            citation: '9 Del. C. § 4110(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The county government by its Levy Court may authorize and order the investment of idle funds kept as surplus and not reasonably required to be maintained on a demand basis in such manner as recommended by the Director of Finance.'
+            citation: '9 Del. C. § 4122'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The Levy Court shall appoint one member from each of the Levy Court Districts.'
+            citation: '9 Del. C. § 4125(a)'
         pay:
           local: true
         pay_range: null
@@ -1392,7 +1824,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c049/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts, and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, recreation, public activities or other purposes, and the uses of land for trade, industry, residence, parking, recreation, public activities, water supply conservation, soil conservation, or other similar purposes, in any portion or portions of Kent County which lie outside of incorporated municipalities'
+            citation: '9 Del. C. § 4901(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'This grant of power includes the power to: (1) Fix a tax rate upon the assessed valuation of all real property in Kent County, subject to assessment by the County;'
+            citation: '9 Del. C. § 4110(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The county government by its Levy Court may authorize and order the investment of idle funds kept as surplus and not reasonably required to be maintained on a demand basis in such manner as recommended by the Director of Finance.'
+            citation: '9 Del. C. § 4122'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The Levy Court shall appoint one member from each of the Levy Court Districts.'
+            citation: '9 Del. C. § 4125(a)'
         pay:
           local: true
         pay_range: null
@@ -1452,7 +1909,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c049/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts, and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, recreation, public activities or other purposes, and the uses of land for trade, industry, residence, parking, recreation, public activities, water supply conservation, soil conservation, or other similar purposes, in any portion or portions of Kent County which lie outside of incorporated municipalities'
+            citation: '9 Del. C. § 4901(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'This grant of power includes the power to: (1) Fix a tax rate upon the assessed valuation of all real property in Kent County, subject to assessment by the County;'
+            citation: '9 Del. C. § 4110(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The county government by its Levy Court may authorize and order the investment of idle funds kept as surplus and not reasonably required to be maintained on a demand basis in such manner as recommended by the Director of Finance.'
+            citation: '9 Del. C. § 4122'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The Levy Court shall appoint one member from each of the Levy Court Districts.'
+            citation: '9 Del. C. § 4125(a)'
         pay:
           local: true
         pay_range: null
@@ -1512,7 +1994,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c049/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts, and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, recreation, public activities or other purposes, and the uses of land for trade, industry, residence, parking, recreation, public activities, water supply conservation, soil conservation, or other similar purposes, in any portion or portions of Kent County which lie outside of incorporated municipalities'
+            citation: '9 Del. C. § 4901(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'This grant of power includes the power to: (1) Fix a tax rate upon the assessed valuation of all real property in Kent County, subject to assessment by the County;'
+            citation: '9 Del. C. § 4110(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The county government by its Levy Court may authorize and order the investment of idle funds kept as surplus and not reasonably required to be maintained on a demand basis in such manner as recommended by the Director of Finance.'
+            citation: '9 Del. C. § 4122'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The Levy Court shall appoint one member from each of the Levy Court Districts.'
+            citation: '9 Del. C. § 4125(a)'
         pay:
           local: true
         pay_range: null
@@ -1572,7 +2079,32 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c049/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts, and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, recreation, public activities or other purposes, and the uses of land for trade, industry, residence, parking, recreation, public activities, water supply conservation, soil conservation, or other similar purposes, in any portion or portions of Kent County which lie outside of incorporated municipalities'
+            citation: '9 Del. C. § 4901(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'This grant of power includes the power to: (1) Fix a tax rate upon the assessed valuation of all real property in Kent County, subject to assessment by the County;'
+            citation: '9 Del. C. § 4110(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The county government by its Levy Court may authorize and order the investment of idle funds kept as surplus and not reasonably required to be maintained on a demand basis in such manner as recommended by the Director of Finance.'
+            citation: '9 Del. C. § 4122'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c041/sc02/index.html'
+            quote: 'The Levy Court shall appoint one member from each of the Levy Court Districts.'
+            citation: '9 Del. C. § 4125(a)'
         pay:
           local: true
         pay_range: null
@@ -1620,7 +2152,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_midterm_year'
         track_set: 'de_county_partisan'
         partisan:
@@ -1716,7 +2252,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_presidential_year'
         track_set: 'de_county_partisan'
         partisan:
@@ -1762,7 +2302,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_presidential_year'
         track_set: 'de_county_partisan'
         partisan:
@@ -1822,7 +2366,37 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c069/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, parking, recreation, public activities or other purposes and the uses of land for trade, industry, residence, recreation, public activities, water supply conservation, soil conservation or other similar purposes, in that portion of Sussex County which is not included within the corporate limits of any city or town'
+            citation: '9 Del. C. § 6902(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'This grant of power includes the power to fix the tax rate upon the assessed valuation of all real property in Sussex County subject to assessment by the County.'
+            citation: '9 Del. C. § 7001(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'When approved by the Administrator, the rules shall be proposed to the county government, and the county government may by ordinance adopt them with or without amendment. These rules shall provide for: (1) The classification of all county positions, based on the duties, authority and responsibility of each position, with adequate provision for reclassification of any position, whenever warranted by changed circumstances; (2) A pay plan for all county positions;'
+            citation: '9 Del. C. § 7006(c)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Invest idle funds not reasonably required to be maintained on a demand basis in obligations of the United States or such other obligations or in such manner as recommended by the County Administrator and authorized by the county government.'
+            citation: '9 Del. C. § 7004(c)(9)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Sussex County Council shall provide compensation for members in amounts established by County Council in the county annual operating budget ordinance. Sussex County Council shall provide for the filling of vacancies on the Board of Assessment Review.'
+            citation: '9 Del. C. § 7004(e)(1)'
         pay:
           local: true
         pay_range: null
@@ -1887,7 +2461,37 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c069/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, parking, recreation, public activities or other purposes and the uses of land for trade, industry, residence, recreation, public activities, water supply conservation, soil conservation or other similar purposes, in that portion of Sussex County which is not included within the corporate limits of any city or town'
+            citation: '9 Del. C. § 6902(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'This grant of power includes the power to fix the tax rate upon the assessed valuation of all real property in Sussex County subject to assessment by the County.'
+            citation: '9 Del. C. § 7001(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'When approved by the Administrator, the rules shall be proposed to the county government, and the county government may by ordinance adopt them with or without amendment. These rules shall provide for: (1) The classification of all county positions, based on the duties, authority and responsibility of each position, with adequate provision for reclassification of any position, whenever warranted by changed circumstances; (2) A pay plan for all county positions;'
+            citation: '9 Del. C. § 7006(c)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Invest idle funds not reasonably required to be maintained on a demand basis in obligations of the United States or such other obligations or in such manner as recommended by the County Administrator and authorized by the county government.'
+            citation: '9 Del. C. § 7004(c)(9)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Sussex County Council shall provide compensation for members in amounts established by County Council in the county annual operating budget ordinance. Sussex County Council shall provide for the filling of vacancies on the Board of Assessment Review.'
+            citation: '9 Del. C. § 7004(e)(1)'
         pay:
           local: true
         pay_range: null
@@ -1952,7 +2556,37 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c069/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, parking, recreation, public activities or other purposes and the uses of land for trade, industry, residence, recreation, public activities, water supply conservation, soil conservation or other similar purposes, in that portion of Sussex County which is not included within the corporate limits of any city or town'
+            citation: '9 Del. C. § 6902(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'This grant of power includes the power to fix the tax rate upon the assessed valuation of all real property in Sussex County subject to assessment by the County.'
+            citation: '9 Del. C. § 7001(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'When approved by the Administrator, the rules shall be proposed to the county government, and the county government may by ordinance adopt them with or without amendment. These rules shall provide for: (1) The classification of all county positions, based on the duties, authority and responsibility of each position, with adequate provision for reclassification of any position, whenever warranted by changed circumstances; (2) A pay plan for all county positions;'
+            citation: '9 Del. C. § 7006(c)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Invest idle funds not reasonably required to be maintained on a demand basis in obligations of the United States or such other obligations or in such manner as recommended by the County Administrator and authorized by the county government.'
+            citation: '9 Del. C. § 7004(c)(9)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Sussex County Council shall provide compensation for members in amounts established by County Council in the county annual operating budget ordinance. Sussex County Council shall provide for the filling of vacancies on the Board of Assessment Review.'
+            citation: '9 Del. C. § 7004(e)(1)'
         pay:
           local: true
         pay_range: null
@@ -2017,7 +2651,37 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c069/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, parking, recreation, public activities or other purposes and the uses of land for trade, industry, residence, recreation, public activities, water supply conservation, soil conservation or other similar purposes, in that portion of Sussex County which is not included within the corporate limits of any city or town'
+            citation: '9 Del. C. § 6902(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'This grant of power includes the power to fix the tax rate upon the assessed valuation of all real property in Sussex County subject to assessment by the County.'
+            citation: '9 Del. C. § 7001(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'When approved by the Administrator, the rules shall be proposed to the county government, and the county government may by ordinance adopt them with or without amendment. These rules shall provide for: (1) The classification of all county positions, based on the duties, authority and responsibility of each position, with adequate provision for reclassification of any position, whenever warranted by changed circumstances; (2) A pay plan for all county positions;'
+            citation: '9 Del. C. § 7006(c)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Invest idle funds not reasonably required to be maintained on a demand basis in obligations of the United States or such other obligations or in such manner as recommended by the County Administrator and authorized by the county government.'
+            citation: '9 Del. C. § 7004(c)(9)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Sussex County Council shall provide compensation for members in amounts established by County Council in the county annual operating budget ordinance. Sussex County Council shall provide for the filling of vacancies on the Board of Assessment Review.'
+            citation: '9 Del. C. § 7004(e)(1)'
         pay:
           local: true
         pay_range: null
@@ -2082,7 +2746,37 @@ government_types:
           source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c069/sc01/index.html'
+            quote: 'The county government may, in accordance with the conditions and procedure specified in this subchapter, regulate the location, height, bulk and size of buildings, parking areas, and other structures, the percentage of lot which may be occupied, the size of yards, courts and other open spaces, the density and distribution of population, the location and uses of buildings, parking areas, and structures for trade, industry, residence, parking, recreation, public activities or other purposes and the uses of land for trade, industry, residence, recreation, public activities, water supply conservation, soil conservation or other similar purposes, in that portion of Sussex County which is not included within the corporate limits of any city or town'
+            citation: '9 Del. C. § 6902(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title16/c076/index.html'
+            quote: 'The Levy Court of Kent County and the County Councils of New Castle County and Sussex County may adopt and enforce building codes, plumbing codes, electrical codes or other similar codes.'
+            citation: '16 Del. C. § 7601'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'This grant of power includes the power to fix the tax rate upon the assessed valuation of all real property in Sussex County subject to assessment by the County.'
+            citation: '9 Del. C. § 7001(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'When approved by the Administrator, the rules shall be proposed to the county government, and the county government may by ordinance adopt them with or without amendment. These rules shall provide for: (1) The classification of all county positions, based on the duties, authority and responsibility of each position, with adequate provision for reclassification of any position, whenever warranted by changed circumstances; (2) A pay plan for all county positions;'
+            citation: '9 Del. C. § 7006(c)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Invest idle funds not reasonably required to be maintained on a demand basis in obligations of the United States or such other obligations or in such manner as recommended by the County Administrator and authorized by the county government.'
+            citation: '9 Del. C. § 7004(c)(9)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://delcode.delaware.gov/title9/c070/index.html'
+            quote: 'Sussex County Council shall provide compensation for members in amounts established by County Council in the county annual operating budget ordinance. Sussex County Council shall provide for the filling of vacancies on the Board of Assessment Review.'
+            citation: '9 Del. C. § 7004(e)(1)'
         pay:
           local: true
         pay_range: null
@@ -2135,7 +2829,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_midterm_year'
         track_set: 'de_county_partisan'
         partisan:
@@ -2231,7 +2929,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_midterm_year'
         track_set: 'de_county_partisan'
         partisan:
@@ -2277,7 +2979,11 @@ government_types:
           quote: 'The terms of office of Clerks of the Peace, Registers of Wills, Recorders, and Sheriffs shall be 4 years. These officers shall be chosen by the qualified electors of the respective counties at general elections and be commissioned by the Governor.'
           citation: 'Del. Const. art. III, § 22'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://delcode.delaware.gov/constitution/constitution-04.html'
+          quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+          citation: 'Del. Const. art. III, § 24'
         schedule: 'de_county_presidential_year'
         track_set: 'de_county_partisan'
         partisan:

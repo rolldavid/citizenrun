@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { officeDepthOf } from '@/lib/view-models/depth';
+
 import * as officeFixtures from './office.fixtures';
 import { officeReady } from './office.fixtures';
 import type { OfficeReadyData, OfficeViewModel } from './office.types';
@@ -78,6 +80,30 @@ describe('the office fixtures', () => {
         'officeReportSheet',
         'officeShareDialog',
         'officeShareMenu',
+        'officeDepthReady',
+        'officePayUpTo',
+        'officePartyConflict',
+        'officeFusion',
+        'officeDerivedFacts',
+        'officeDisputedPay',
+        'officeRetention',
+        'officeJudgePartisan',
+        'officeTurnoutAdults',
+        'officePresident',
+        'officeVicePresident',
+        'officePrecinctSeat',
+        'officeStaleFacts',
+        'officeDepthTextScale',
+        'officeWinAllKnown',
+        'officeWinSomeUnknown',
+        'officeWinSwitchedOff',
+        'officeWinStale',
+        'officePositionsModel',
+        'officePositionsTemplate',
+        'officeRunSteps',
+        'officeRunNoObligations',
+        'officeSupportLinks',
+        'officeWinTextScale',
       ].sort(),
     );
   });
@@ -409,5 +435,98 @@ describe('the office fixtures', () => {
       ),
     ).toEqual([...visitor.candidates.entries, ...visitor.officeholders].map(() => null));
     expect(visitor.candidates.entries).toHaveLength(4);
+  });
+});
+
+describe('the office depth fixtures', () => {
+  it('every ready state carries the depth facts of its own office', () => {
+    for (const [name, vm] of Object.entries(officeFixtures)) {
+      if (vm.status !== 'ready') continue;
+      expect(vm.data.depth, name).toEqual(officeDepthOf(vm.data.office));
+    }
+  });
+
+  it('every holder and candidate row is built from the office', () => {
+    for (const [name, vm] of Object.entries(officeFixtures)) {
+      if (vm.status !== 'ready') continue;
+      const { office, officeholders } = vm.data;
+      if (vm.data.depth.holders.length === 0) continue;
+      expect(
+        officeholders.map((each) => each.holder.person.id),
+        name,
+      ).toEqual(office.officeholders.map((each) => each.person.id));
+    }
+  });
+
+  it('draws each depth case', () => {
+    const ready = dataOf(officeFixtures.officeDepthReady);
+    expect(ready.depth.pay.max.value).toBe(6000000);
+    expect(ready.depth.holders[0]?.termEndsOn.value).toBe('2027-01-04');
+    expect(ready.depth.results[0]?.turnout).toEqual({
+      rateBp: 3100,
+      basis: 'registered',
+      base: 111300,
+      baseYear: 2024,
+    });
+    expect(dataOf(officeFixtures.officePayUpTo).depth.pay.amount.value).toBeNull();
+    expect(dataOf(officeFixtures.officePartyConflict).depth.holders[0]?.party.disputed).toBe(true);
+    expect(dataOf(officeFixtures.officeFusion).depth.holders[0]?.party.fusion).toEqual([
+      'working_families',
+    ]);
+    expect(
+      dataOf(officeFixtures.officeDerivedFacts).depth.holders[0]?.since.proof?.derivedFrom?.kind,
+    ).toBe('result');
+    expect(dataOf(officeFixtures.officeDisputedPay).depth.pay.amount.proof?.conflict).toHaveLength(
+      1,
+    );
+    const retention = dataOf(officeFixtures.officeRetention).depth;
+    expect(retention.results[0]?.retention).toEqual({ yes: 71000, no: 29000, retained: true });
+    expect(retention.holders[0]?.retentionNext).toBe('2028-11-07');
+    expect(retention.holders[0]?.party.partisan).toBe(false);
+    expect(dataOf(officeFixtures.officeJudgePartisan).depth.holders[0]?.party.party).toBe(
+      'republican',
+    );
+    expect(dataOf(officeFixtures.officeTurnoutAdults).depth.results[0]?.turnout?.basis).toBe(
+      'adults',
+    );
+    expect(dataOf(officeFixtures.officePresident).depth.electoral).toMatchObject({
+      votesToWin: 270,
+      total: 538,
+    });
+    expect(dataOf(officeFixtures.officeVicePresident).office.officeTypeId).toBe(
+      'us-vice-president',
+    );
+    expect(dataOf(officeFixtures.officePrecinctSeat).depth.partySeat).toMatchObject({
+      party: 'democratic',
+      precinctLabel: 'Precinct 4-12',
+    });
+    const stale = dataOf(officeFixtures.officeStaleFacts).depth;
+    expect(stale.pay.amount.proof).toMatchObject({ stale: true, asOf: '2026-03-02' });
+    expect(stale.proofs['hoursPerWeek']?.stale).toBe(true);
+    expect(stale.budget.cents.proof).toMatchObject({ stale: true });
+    expect(stale.budget.cents.proof?.conflict).toHaveLength(1);
+    expect(dataOf(officeFixtures.officeDepthTextScale).depth.holders[0]?.party.party).toBe(
+      'working_families_party_of_the_zz_state',
+    );
+  });
+
+  it('every depth office is invented and its sources are not real pages', () => {
+    const invented = {
+      officeDepthReady: officeFixtures.officeDepthReady,
+      officePresident: officeFixtures.officePresident,
+      officeVicePresident: officeFixtures.officeVicePresident,
+      officeRetention: officeFixtures.officeRetention,
+      officePrecinctSeat: officeFixtures.officePrecinctSeat,
+    };
+    for (const [name, vm] of Object.entries(invented)) {
+      const { office } = dataOf(vm);
+      expect(['ZZ', 'US']).toContain(office.state);
+      for (const meta of Object.values(office.fieldMeta)) {
+        const host =
+          meta?.sourceUrl === null || meta === undefined ? null : new URL(meta.sourceUrl).hostname;
+        if (host !== null)
+          expect(host.endsWith('.example') || host === 'example.test', name).toBe(true);
+      }
+    }
   });
 });

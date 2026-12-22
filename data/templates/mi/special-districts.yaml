@@ -85,7 +85,22 @@ special_districts:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
           quote: 'The election shall be nonpartisan and the directors shall be elected by the residents of the district at large.'
           citation: 'MCL 324.9307(2)'
-        powers: []
+        # D-942: the board develops the district's conservation plans, but the department approves
+        # and coordinates the programs of every district (MCL 324.9304(c)), so relevance 2; the board
+        # alone hires its staff and fixes their pay. Part 93 grants no levy: the district's expenses
+        # come from appropriations (MCL 324.9313).
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9308'
+            quote: '(j) To develop comprehensive plans for the conservation of farmland, forestland, and natural resources and for the control and prevention of soil erosion within the district or other conservation districts.'
+            citation: 'MCL 324.9308(1)(j)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
+            quote: 'The board may employ a secretary, technical experts, and such other officers, agents, and employees, permanent and temporary, as the board may require, and shall determine their qualifications, duties, and compensation.'
+            citation: 'MCL 324.9307(7)'
+        # A per diem the board may pay, with no amount and no maximum in the part (MCL 324.9307(5)).
         pay:
           local: true
         pay_range: null

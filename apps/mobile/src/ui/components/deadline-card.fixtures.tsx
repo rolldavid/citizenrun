@@ -32,7 +32,7 @@ function card(item: Extract<FeedItem, { type: 'deadline' }>, name: string): Dead
     altText: fixtureAltText(item, 0),
     href: `/office/${item.office.slug}#filing`,
     ...fixtureOfficeRows(item.office, testID),
-    resultLine: null,
+    winLine: null,
     onOpenMenu: press,
     itemKey: item.key,
     testID,

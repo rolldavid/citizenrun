@@ -5,6 +5,7 @@ export const EXPLORE_TEST_IDS = {
   grid: 'explore.grid',
   chips: 'explore.issue-chip',
   sort: 'explore.sort',
+  sortChips: 'explore.sort-chip',
   filterOpen: 'explore.filter-open',
   filter: 'explore.filter',
   filterWhere: 'explore.filter-where',

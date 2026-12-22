@@ -62,6 +62,10 @@ describe('the Explore fixtures', () => {
         'exploreError',
         'exploreOffline',
         'exploreStale',
+        'exploreSortEasiest',
+        'exploreSortImpact',
+        'exploreSortPay',
+        'exploreSortImpactNoIssues',
       ].sort(),
     );
   });

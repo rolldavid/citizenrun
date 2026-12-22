@@ -10,6 +10,7 @@
       "react-native": "./src/primitives/native.ts",
       "default": "./src/primitives/dom.ts"
     },
+    "./shell": "./src/shell.ts",
     "./server": "./src/server/index.ts",
     "./hello": "./src/templates/hello-card.tsx",
     "./assets/fonts/*": "./assets/fonts/*"

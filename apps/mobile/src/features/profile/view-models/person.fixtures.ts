@@ -1,7 +1,22 @@
 import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-map';
+import { personDepthOf } from '@/lib/view-models/depth';
+import type { SeatOfficeFacts } from '@/lib/view-models/depth';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
-import type { CandidacyView, OfficeRef, PersonDetail, UserSummary } from '@citizenrun/shared';
+import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
+import type { ViewerIssue } from '@/lib/view-models/win.types';
+import type {
+  CandidacyView,
+  FieldMeta,
+  OfficeRef,
+  PersonDetail,
+  UserSummary,
+} from '@citizenrun/shared';
 
+import {
+  fixtureCampaignLinks,
+  fixturePositionModel,
+  fixturePositionTemplate,
+} from '@/lib/view-models/__fixtures__/civic';
 import {
   FIXTURE_AMES_ID,
   fixtureBlockFlow,
@@ -113,6 +128,13 @@ const CAROL_WYNN: PersonDetail = {
   },
 };
 
+/** The viewer of the fixtures: property taxes starred, then housing costs and tax breaks. */
+const FIXTURE_VIEWER_ISSUES: readonly ViewerIssue[] = [
+  { issueId: 'rent-housing', starred: false },
+  { issueId: 'property-taxes', starred: true },
+  { issueId: 'corporate-subsidies', starred: false },
+];
+
 /** The ready data of a person, as the builder gives it for a detail and the party rule's answer. */
 function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
   const links = {
@@ -122,6 +144,7 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
   };
   return {
     person,
+    depth: personDepthOf(person),
     showParty,
     onToggleFollow: null,
     links,
@@ -134,6 +157,8 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     soliciting: showsSolicitingControl({ links, help: null }),
     record: null,
     funding: null,
+    positions: positionsOf(person.positions, FIXTURE_VIEWER_ISSUES),
+    support: supportLinksOf(person),
     // The posts block is not drawn until its first page answers.
     posts: null,
     share: noop,
@@ -148,8 +173,20 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
 
 const personReadyData: PersonReadyData = dataOf(CAROL_WYNN, true);
 
-function ready(data: PersonReadyData): PersonViewModel {
-  return { status: 'ready', data, refreshing: false, stale: false };
+/** A ready state whose depth facts are its own person's, with the current seat's office when given. */
+function ready(data: PersonReadyData, seatOffice: SeatOfficeFacts | null = null): PersonViewModel {
+  return {
+    status: 'ready',
+    data: {
+      ...data,
+      depth: personDepthOf(data.person, seatOffice),
+      // The positions and campaign links are always those of the fixture's own person.
+      positions: positionsOf(data.person.positions, FIXTURE_VIEWER_ISSUES),
+      support: supportLinksOf(data.person),
+    },
+    refreshing: false,
+    stale: false,
+  };
 }
 
 const LONG_NAME = 'Carolina Wynn-Abernathy Featherstonehaugh de las Montgomerie';
@@ -729,3 +766,303 @@ export const personToolsOff: PersonViewModel = ready({
   help: null,
   soliciting: false,
 });
+
+// The depth states (D-944): the person's party with its proof, a disagreement, a judge on a
+// nonpartisan ballot, a fusion candidate, the seats' term ends, and the President. Every person,
+// office and source is invented.
+
+const DEPTH_CHECKED_AT = '2026-11-09T15:00:00.000Z';
+const DEPTH_ROSTER = 'https://wrencounty.example/officials/roster';
+
+function depthProof(sourceUrl: string, quote: string): FieldMeta {
+  return {
+    sourceUrl,
+    quote,
+    confidence: 'high',
+    checkedAt: DEPTH_CHECKED_AT,
+    ruleCitation: null,
+    asOf: DEPTH_CHECKED_AT.slice(0, 10),
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
+  };
+}
+
+/** A party label as the county's roster gives it. */
+function rosterLabel(over: Partial<PersonDetail['partyLabel']>): PersonDetail['partyLabel'] {
+  return {
+    kind: 'party',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: DEPTH_ROSTER,
+    asOf: DEPTH_CHECKED_AT.slice(0, 10),
+    stale: false,
+    conflict: false,
+    ...over,
+  };
+}
+
+const DEMOCRATIC_ROSTER = rosterLabel({ key: 'democratic', name: 'Democratic' });
+const PARTY_PROOF = depthProof(DEPTH_ROSTER, 'Carol Wynn (Democratic), County Treasurer.');
+
+/** The treasurer's office as the person page reads it: partisan, next elected April 6, 2027. */
+const TREASURER_OFFICE: SeatOfficeFacts = {
+  partisan: true,
+  nextElection: {
+    id: '01890000-0000-7000-8000-000000000104',
+    electionDate: '2027-04-06',
+    kind: 'general',
+    party: null,
+  },
+  nextElectionDetail: null,
+};
+
+/** Carol Wynn with her party from the roster, her term ending January 4, 2027. */
+const CAROL_PARTY: PersonDetail = {
+  ...CAROL_WYNN,
+  partyLabel: DEMOCRATIC_ROSTER,
+  fieldMeta: { party: PARTY_PROOF },
+  seats: [
+    { ...TREASURER_SEAT, termEnd: '2027-01-04', partyLabel: DEMOCRATIC_ROSTER },
+    { ...DEPUTY_SEAT, partyLabel: DEMOCRATIC_ROSTER },
+  ],
+};
+
+export const personPartyKnown: PersonViewModel = ready(dataOf(CAROL_PARTY, true), TREASURER_OFFICE);
+
+// A second source lists her as an independent: both are said, neither is chosen.
+export const personPartyConflict: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_PARTY,
+      partyLabel: { ...DEMOCRATIC_ROSTER, conflict: true },
+      fieldMeta: {
+        party: {
+          ...PARTY_PROOF,
+          conflict: [
+            {
+              value: 'independent',
+              sourceUrl: 'https://example.test/fixture-voter-guide',
+              checkedAt: DEPTH_CHECKED_AT,
+            },
+          ],
+        },
+      },
+      seats: CAROL_PARTY.seats.map((seat) => ({
+        ...seat,
+        partyLabel: { ...DEMOCRATIC_ROSTER, conflict: true },
+      })),
+    },
+    true,
+  ),
+  TREASURER_OFFICE,
+);
+
+const APPEALS_COURT: OfficeRef = {
+  id: '01890000-0000-7000-8000-000000000501',
+  slug: 'court-of-appeals-district-2-zz',
+  title: 'Judge of the Court of Appeals, District 2',
+  state: 'ZZ',
+  jurisdictionName: 'Fixture State of ZZ',
+  retiredAt: null,
+};
+
+const NONPARTISAN_SEAT_LABEL = rosterLabel({ kind: 'nonpartisan' });
+
+// A judge chosen on a nonpartisan ballot: the seat says "Nonpartisan".
+export const personNonpartisanJudge: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      id: '01890000-0000-7000-8000-000000000502',
+      slug: 'elena-vasquez-fixture',
+      name: 'Elena Vasquez Fixture',
+      party: null,
+      partyLabel: rosterLabel({ kind: 'unknown', sourceUrl: null, asOf: null }),
+      website: null,
+      seats: [
+        {
+          office: APPEALS_COURT,
+          seatLabel: null,
+          since: '2014-01-06',
+          until: null,
+          termEnd: '2029-01-01',
+          current: true,
+          partyLabel: NONPARTISAN_SEAT_LABEL,
+        },
+      ],
+    },
+    false,
+  ),
+  {
+    partisan: false,
+    nextElection: {
+      id: '01890000-0000-7000-8000-000000000503',
+      electionDate: '2028-11-07',
+      kind: 'retention',
+      party: null,
+    },
+    nextElectionDetail: null,
+  },
+);
+
+const FUSION_LABEL = rosterLabel({
+  key: 'democratic',
+  name: 'Democratic',
+  lines: [
+    { key: 'democratic', name: 'Democratic' },
+    { key: 'working_families', name: 'Working Families' },
+  ],
+});
+
+// A candidate on two party lines, the main line first.
+export const personFusion: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_PARTY,
+      partyLabel: FUSION_LABEL,
+      seats: CAROL_PARTY.seats.map((seat) => ({ ...seat, partyLabel: FUSION_LABEL })),
+    },
+    true,
+  ),
+  TREASURER_OFFICE,
+);
+
+// Two seats: the deputy's, ended, and the treasurer's, whose term ends January 4, 2027.
+export const personTermEnds: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_PARTY,
+      seats: [
+        { ...TREASURER_SEAT, termEnd: '2027-01-04', partyLabel: DEMOCRATIC_ROSTER },
+        { ...DEPUTY_SEAT, termEnd: '2018-12-31', partyLabel: DEMOCRATIC_ROSTER },
+      ],
+    },
+    true,
+  ),
+  {
+    ...TREASURER_OFFICE,
+    nextElectionDetail: {
+      id: '01890000-0000-7000-8000-000000000104',
+      officeId: TREASURER.id,
+      electionDate: '2027-04-06',
+      electionDateMeta: depthProof(
+        'https://wrencounty.example/elections/calendar',
+        'The general election is April 6, 2027.',
+      ),
+      kind: 'general',
+      party: null,
+      turnoutClass: 'spring_local',
+      filingOpens: null,
+      filingDeadline: null,
+      petitionDue: null,
+      deadlineBasis: null,
+      deadlineConflict: null,
+      filingStatus: 'dates_not_known',
+      tracks: [],
+      candidatesCount: 0,
+    },
+  },
+);
+
+const PRESIDENT: OfficeRef = {
+  id: '01890000-0000-7000-8000-000000000192',
+  slug: 'fixture-president',
+  title: 'President',
+  state: 'US',
+  jurisdictionName: 'Fixture Nation',
+  retiredAt: null,
+};
+
+const PRESIDENT_LABEL = rosterLabel({
+  kind: 'independent',
+  sourceUrl: 'https://example.test/fixture-electoral-college',
+});
+
+// An invented holder of the nation's office, elected as an independent.
+export const personPresident: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      id: '01890000-0000-7000-8000-000000000504',
+      slug: 'marisol-ekdahl-fixture',
+      name: 'Marisol Ekdahl Fixture',
+      party: 'independent',
+      partyLabel: PRESIDENT_LABEL,
+      website: null,
+      seats: [
+        {
+          office: PRESIDENT,
+          seatLabel: null,
+          since: '2025-01-20',
+          until: null,
+          termEnd: '2029-01-20',
+          current: true,
+          partyLabel: PRESIDENT_LABEL,
+        },
+      ],
+    },
+    true,
+  ),
+  {
+    partisan: true,
+    nextElection: {
+      id: '01890000-0000-7000-8000-000000000191',
+      electionDate: '2028-11-07',
+      kind: 'general',
+      party: null,
+    },
+    nextElectionDetail: null,
+  },
+);
+
+// "On your issues" and the campaign's own links (D-943, D-948). The positions, quotes and pages
+// are invented, on example.test.
+
+const CAROL_POSITIONS = [
+  fixturePositionModel({
+    slug: 'carol-wynn',
+    issueId: 'rent-housing',
+    topicName: 'Housing costs',
+    sentence: 'Voted for each of the 3 fixture resolutions on this issue.',
+    quote: 'Fixture words on keeping assessments fair for renters.',
+    basis: { votes: 3, bills: 0, statements: 1 },
+  }),
+  fixturePositionTemplate({
+    slug: 'carol-wynn',
+    issueId: 'property-taxes',
+    topicName: 'Property taxes',
+    quote: null,
+    basis: { votes: 7, bills: 0, statements: 0 },
+  }),
+  fixturePositionModel({
+    slug: 'carol-wynn',
+    issueId: 'corporate-subsidies',
+    topicName: 'Tax breaks',
+    sentence: 'Voted for both fixture resolutions on this issue.',
+    quote: null,
+    basis: { votes: 2, bills: 0, statements: 0 },
+  }),
+];
+
+// One summary by the model and one by the fixed rule; property taxes, starred, first.
+export const personPositions: PersonViewModel = ready(
+  dataOf({ ...CAROL_WYNN, positions: CAROL_POSITIONS }, true),
+);
+
+// The Record section shows and no issue of the viewer's has a vote, bill or statement.
+export const personPositionsNone: PersonViewModel = ready(
+  dataOf({ ...CAROL_WYNN, positions: [] }, true),
+);
+
+// A candidate whose campaign publishes its site and its donation and volunteer pages.
+export const personSupportLinks: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_UNCLAIMED,
+      campaignLinks: fixtureCampaignLinks('carol-wynn', ['website', 'donate', 'volunteer']),
+    },
+    true,
+  ),
+);

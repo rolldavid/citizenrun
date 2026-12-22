@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { OfficeDetailSchema, OfficeSummarySchema, PersonDetailSchema } from './civic.ts';
+import type { OFFICE_USER_CONTENT_KEYS, PERSON_USER_CONTENT_KEYS } from './civic.ts';
 import { CommitteeDetailSchema, MoneyMethodSchema, PersonMoneySchema } from './funding.ts';
 import {
   CorrectionsPageSchema,
@@ -8,6 +10,8 @@ import {
   RecordVoteRowPageSchema,
   RubricSchema,
 } from './record.ts';
+import { PostViewSchema } from './posts.ts';
+import { UserProfileSchema } from './user-profile.ts';
 
 /** The liveness answer of `GET /healthz` (E-WEB-01). */
 export const HealthzResponseSchema = z
@@ -49,9 +53,76 @@ export const PublicPageMetaSchema = z
     appleItunesApp: z.string().nullable(),
     locale: z.literal('en_US'),
   })
-  .meta({ id: 'PublicPageMeta' });
+  .strict();
 
 export type PublicPageMeta = z.infer<typeof PublicPageMetaSchema>;
+
+// The keys a public office or candidate page leaves out of its data block (INV-56, INV-60). The
+// `satisfies` fails the typecheck when a user-content key list changes and the mask does not.
+const OFFICE_PUBLIC_OMIT = {
+  declaredRunners: true,
+  declaredRunnersCount: true,
+} as const satisfies Record<(typeof OFFICE_USER_CONTENT_KEYS)[number], true>;
+
+const PERSON_PUBLIC_OMIT = { claimedBy: true } as const satisfies Record<
+  (typeof PERSON_USER_CONTENT_KEYS)[number],
+  true
+>;
+
+/** The logged-out office of a public office page, without the keys that hold user content. */
+export const OfficeDetailPublicSchema = OfficeDetailSchema.omit(OFFICE_PUBLIC_OMIT);
+
+export type OfficeDetailPublic = z.infer<typeof OfficeDetailPublicSchema>;
+
+/** The logged-out person of a public candidate page, without the keys that hold user content. */
+export const PersonDetailPublicSchema = PersonDetailSchema.omit(PERSON_PUBLIC_OMIT);
+
+export type PersonDetailPublic = z.infer<typeof PersonDetailPublicSchema>;
+
+/**
+ * The JSON in `#os-page-data` of the four public pages and the landing page (L-public-page-data):
+ * office and candidate pages carry the logged-out body as placeholder data, user and post pages the
+ * viewer's own body as initial data, the landing page its office sample.
+ */
+export const PublicPageDataSchema = z.discriminatedUnion('route', [
+  z.object({
+    v: z.literal(1),
+    route: z.literal('office'),
+    params: z.object({ slug: z.string() }),
+    mode: z.literal('placeholder'),
+    data: OfficeDetailPublicSchema,
+  }),
+  z.object({
+    v: z.literal(1),
+    route: z.literal('person'),
+    params: z.object({ slug: z.string() }),
+    mode: z.literal('placeholder'),
+    data: PersonDetailPublicSchema,
+  }),
+  z.object({
+    v: z.literal(1),
+    route: z.literal('user'),
+    params: z.object({ handle: z.string() }),
+    mode: z.literal('initial'),
+    data: UserProfileSchema,
+  }),
+  z.object({
+    v: z.literal(1),
+    route: z.literal('post'),
+    params: z.object({ id: z.string() }),
+    mode: z.literal('initial'),
+    data: PostViewSchema,
+  }),
+  z.object({
+    v: z.literal(1),
+    route: z.literal('landing'),
+    params: z.object({}).strict(),
+    mode: z.literal('initial'),
+    data: z.object({ offices: z.array(OfficeSummarySchema) }).strict(),
+  }),
+]);
+
+export type PublicPageData = z.infer<typeof PublicPageDataSchema>;
 
 /**
  * The JSON in `#os-page-data` of a record page (E-RWEB-01 to E-RWEB-08, D-949): the exact

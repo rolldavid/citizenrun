@@ -59,6 +59,13 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
         citation: 'Wyo. Const. art. 18, § 3'
+      # The board of land commissioners is the state loan and investment board (11-34-102(b)), whose
+      # investment policy binds the state treasurer (9-4-715, 9-4-716).
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+        quote: 'The board, in consultation with the investment funds committee, shall adopt investment policy statements for state funds and shall review those policy statements at least annually.'
+        citation: 'W.S. 9-4-716(a)'
     pay:
       kind: 'salary'
       amount_cents: 12500000
@@ -128,7 +135,25 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(a) The nonpartisan ballot shall contain the offices and ballot propositions to be voted on in the following order: (i) Retention of justices of the supreme court; (ii) Retention of district court judges; (iii) Retention of circuit court judges; (iv) Retention of magistrates; (v) Repealed By Laws 2004, Chapter 42, § 2 and Chapter 94, § 4. (vi) Candidates for municipal offices; (vii) Candidates for community college trustees; (viii) Candidates for school board trustees;'
           citation: 'W.S. 22-6-125(a)(viii)'
-        powers: []
+        # D-942: the board's own grants. The county commissioners levy the tax the board certifies
+        # within the statute's mills (21-13-102), so the levy is 2; no section of title 21 or 39
+        # gives a board an abatement, so that default is not carried.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+            quote: '(a) The board of trustees in each school district shall: (i) Prescribe and enforce rules, regulations and policies for its own government and for the government of the schools under its jurisdiction.'
+            citation: 'W.S. 21-3-110(a)(i)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+            quote: '(vi) Estimate the amount of funds required to be raised for public school purposes through a tax levy upon the property lying within the district and in accordance with the Uniform Municipal Fiscal Procedures Act present to the board of county commissioners of each county included in whole or in part within the district a certified copy of the budget as finally adopted with a certified estimate of the tax required to raise the appropriate amount.'
+            citation: 'W.S. 21-3-110(a)(vi)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+            quote: "(vi) Employ and determine the salaries and duties of: (A) A superintendent of schools who shall be the chief administrative officer of the district; (B) Principals who shall assume the administrative responsibility and instructional leadership of any schools to which they are assigned in accordance with policies adopted by the board of trustees, provided that in the event a superintendent of schools shall request recommendations from a principal concerning the suspension, dismissal, assignment, transfer or termination of any teacher employed in the school to which the principal is assigned, such recommendation shall be given only after periodic evaluation of the teacher's classroom performance; (C) Teachers who shall provide the expertise in their areas of instruction; (D) Other certified professional employees; and (E) Other personnel."
+            citation: 'W.S. 21-3-111(a)(vi)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -211,6 +236,13 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
             quote: '(i) Prescribe and enforce rules and regulations for its own government and for government of the community college under its jurisdiction.'
             citation: 'W.S. 21-18-304(a)(i)'
+          # The board's own mill beside the four mills it certifies (21-18-304(a)(vii)) and the
+          # mills its electors approve (21-18-311(f)): one levying body of several, so 2.
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+            quote: '(b) In addition to the levy imposed under W.S. 21-18-304(a)(vii) and any levy imposed under W.S. 21-18-311(f), the community college district board may approve up to one (1) additional mill levy on the assessed value of the district for a period not to exceed two (2) years for the regular support and operation of the college.'
+            citation: 'W.S. 21-18-303(b)'
         pay: null
         pay_range: null
         benefits: null

@@ -69,7 +69,24 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
-        powers: []
+        # D-942: the board's own powers (KRS 160.290(1), 160.460(1)); the type's school-tax-abatements
+        # default is not carried, since no section read grants it.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57652'
+            quote: "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461."
+            citation: 'KRS 160.460(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -156,7 +173,24 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
-        powers: []
+        # D-942: the board's own powers (KRS 160.290(1), 160.460(1)); the type's school-tax-abatements
+        # default is not carried, since no section read grants it.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57652'
+            quote: "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461."
+            citation: 'KRS 160.460(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -249,7 +283,24 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
-        powers: []
+        # D-942: the board's own powers (KRS 160.290(1), 160.460(1)); the type's school-tax-abatements
+        # default is not carried, since no section read grants it.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57652'
+            quote: "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461."
+            citation: 'KRS 160.460(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -344,7 +395,24 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
-        powers: []
+        # D-942: the board's own powers (KRS 160.290(1), 160.460(1)); the type's school-tax-abatements
+        # default is not carried, since no section read grants it.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57652'
+            quote: "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461."
+            citation: 'KRS 160.460(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -439,7 +507,24 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
-        powers: []
+        # D-942: the board's own powers (KRS 160.290(1), 160.460(1)); the type's school-tax-abatements
+        # default is not carried, since no section read grants it.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57652'
+            quote: "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461."
+            citation: 'KRS 160.460(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -534,7 +619,24 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
-        powers: []
+        # D-942: the board's own powers (KRS 160.290(1), 160.460(1)); the type's school-tax-abatements
+        # default is not carried, since no section read grants it.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57652'
+            quote: "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461."
+            citation: 'KRS 160.460(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -629,7 +731,24 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
           quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
           citation: 'KRS 160.250(1)'
-        powers: []
+        # D-942: the board's own powers (KRS 160.290(1), 160.460(1)); the type's school-tax-abatements
+        # default is not carried, since no section read grants it.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57652'
+            quote: "All school taxes shall be levied by the board of education of each school district. The tax-levying authority shall levy an ad valorem tax within the limits prescribed in KRS 160.470, which will obtain for the school district the amount of money needed as shown in the district's working budget submitted under KRS 160.461."
+            citation: 'KRS 160.460(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
+            quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
+            citation: 'KRS 160.290(1)'
         pay: null
         pay_range: null
         benefits: null

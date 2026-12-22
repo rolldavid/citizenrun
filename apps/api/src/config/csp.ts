@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { DOCUMENT_PAGE_CSS } from '@citizenrun/shared';
+import { DOCUMENT_PAGE_CSS, PUBLIC_HERO_CSS } from '@citizenrun/shared';
 import type { ApiEnv } from '../env.ts';
 import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
 
@@ -16,13 +16,13 @@ export function sha256Source(text: string): string {
 
 /**
  * Hashes of the server's own page stylesheets and scripts, computed once at start (L-csp): the
- * document stylesheet and the unsubscribe page's script.
+ * public pages' hero stylesheet, the document stylesheet and the unsubscribe page's script.
  */
 export const pageHashes: {
   readonly styles: readonly string[];
   readonly scripts: readonly string[];
 } = Object.freeze({
-  styles: Object.freeze([sha256Source(DOCUMENT_PAGE_CSS)]),
+  styles: Object.freeze([sha256Source(PUBLIC_HERO_CSS), sha256Source(DOCUMENT_PAGE_CSS)]),
   scripts: Object.freeze([sha256Source(UNSUBSCRIBE_PAGE_JS)]),
 });
 

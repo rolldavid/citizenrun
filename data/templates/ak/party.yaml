@@ -10,6 +10,8 @@
 # members are chosen, how many there are or how long they serve: party organization is each party's
 # own (D-318), so the selection is `none` and expansion creates no party office (PIPE-expand step 6).
 # The two entries below are the ones the schema needs; neither becomes an office.
+# Neither Title 15 nor the Constitution fixes the day a committee member's term begins or states a
+# qualification for a committee member, so both entries carry no term start and no eligibility row.
 schema_version: 1
 state: 'AK'
 party_committee:
@@ -49,6 +51,8 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no section of Title 15 fixes when a committee member's term begins.
+      term_start: null
       schedule: 'ak_party_committee'
       track_set: 'ak_party_no_filing'
       partisan:
@@ -79,6 +83,8 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no section of Title 15 fixes when a committee member's term begins.
+      term_start: null
       schedule: 'ak_party_committee'
       track_set: 'ak_party_no_filing'
       partisan:

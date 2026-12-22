@@ -58,7 +58,9 @@ party_committee:
       term_limit_terms: null
       # O-D: no term start; the committee is chosen at the state convention, held on a day the
       # party's state chairman calls between the third Tuesday of September and the last Tuesday of
-      # October (RSA 667:21, I), or in county convention on the chairman's call (RSA 667:22).
+      # October (RSA 667:21, I), or in county convention on the chairman's call (RSA 667:22). A party
+      # may set its convention's date by its own constitution or bylaws (RSA 667:21, II). No section
+      # of Title LXIII fixes when a county committee member's term begins.
       term_start: null
       schedule: 'nh_party_no_public_election'
       track_set: 'nh_party_no_filing'
@@ -71,7 +73,10 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
-      # RSA 667:22 states no qualification for a county committee member.
+      # RSA 667:22 states no qualification for a county committee member, and no other section of
+      # Title LXIII does: the registered-voter rule of RSA 653:6 is the state convention delegate's,
+      # and RSA 667:22's "if they have met the requirements of RSA 667:21" qualifies the convention
+      # members who choose the committee, not its members.
       eligibility: []
       job_restrictions: []
       district: null

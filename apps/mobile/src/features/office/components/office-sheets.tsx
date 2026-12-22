@@ -1,15 +1,19 @@
 import type { CardContext } from '@citizenrun/cards';
-import type { TFunction } from '@citizenrun/shared';
+import type { FieldReportField, TFunction } from '@citizenrun/shared';
 import { createContext, useContext, useMemo, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
+import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { Button } from '@/ui/components/button';
+import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
+import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import { SourcesSheet } from '@/ui/components/sources-sheet';
 import type { SourceEntry } from '@/ui/present';
 
 import { FieldReportSheet } from './field-report-sheet';
 import { OFFICE_TEST_IDS } from './office-test-ids';
+import { presentRun } from './present-office';
 import type { OfficeBlockId, OfficePageActions } from './present-office';
 import { TracksSheet } from './tracks-sheet';
 
@@ -42,9 +46,10 @@ export function useOfficeSheets(): OfficePageActions {
 }
 
 /**
- * The three sheets of the office page and the way to them: the sources of a value or a section,
- * the filing steps, and the field report. One is open at a time, and opening a second takes the
- * place of the first.
+ * The four sheets of the office page and the way to them: the footing of one value (the page's one
+ * C-FieldProofSheet, which every tile, row and result opens), the sources of a section, the filing
+ * steps, and the field report. One is open at a time, and opening a second takes the place of the
+ * first. A report opened from a value's footing starts on that value's field.
  */
 export function OfficeSheets({
   vm,
@@ -53,10 +58,15 @@ export function OfficeSheets({
   onScrollToBlock,
   children,
 }: OfficeSheetsProps): JSX.Element {
-  const [open, setOpen] = useState<'sources' | 'steps' | 'report' | null>(null);
+  const [open, setOpen] = useState<'sources' | 'proof' | 'steps' | 'report' | null>(null);
   // Kept after the sheet closes, so its words stay while it leaves.
   const [shown, setShown] = useState<Shown>(NOTHING_SHOWN);
-  const { office, fieldReport } = vm.data;
+  const [proof, setProof] = useState<FieldProofProps | null>(null);
+  // The field a report opened from a value's footing starts on.
+  const [reportField, setReportField] = useState<FieldReportField | null>(null);
+  const { office, fieldReport, onOpenSource } = vm.data;
+  // A report cannot be sent by a visitor, nor without a connection: the footing then offers none.
+  const canReport = fieldReport !== null && !vm.stale;
 
   const actions = useMemo<OfficePageActions>(
     () => ({
@@ -64,15 +74,32 @@ export function OfficeSheets({
         setShown({ title, sources });
         setOpen('sources');
       },
+      openProof: (footing) => {
+        setProof(footing);
+        setOpen('proof');
+      },
+      proofBind: (field) => ({
+        onOpenSource,
+        onReport: canReport
+          ? () => {
+              setReportField(field);
+              setOpen('report');
+            }
+          : null,
+        onClose: () => {
+          setOpen((now) => (now === 'proof' ? null : now));
+        },
+      }),
       openSteps: () => {
         setOpen('steps');
       },
       openReport: () => {
+        setReportField(null);
         setOpen('report');
       },
       scrollToBlock: onScrollToBlock,
     }),
-    [onScrollToBlock],
+    [onScrollToBlock, onOpenSource, canReport],
   );
 
   const close = (): void => {
@@ -103,10 +130,15 @@ export function OfficeSheets({
             })}
         testID={OFFICE_TEST_IDS.sourcesSheet}
       />
+      <FieldProofSheet
+        proof={open === 'proof' ? proof : null}
+        testID={DEPTH_TEST_IDS.officeProofSheet}
+      />
       <TracksSheet
         open={open === 'steps'}
         onClose={close}
         election={office.nextElectionDetail}
+        steps={presentRun(vm.data.run, office, t, ctx, actions).steps}
         t={t}
         ctx={ctx}
         onOpenSources={actions.openSources}
@@ -116,11 +148,13 @@ export function OfficeSheets({
           open={open === 'report'}
           onClose={() => {
             close();
+            setReportField(null);
             // The answer of one report is not shown over the next.
             fieldReport.onReset();
           }}
           fieldReport={fieldReport}
           stale={vm.stale}
+          preset={reportField}
           t={t}
         />
       )}

@@ -1,18 +1,22 @@
 // Florida's party family (each major party's executive committee members and the Republican state
 // committeemen and committeewomen) checked as its own fragment, before the state's folder has
-// state.yaml. Every expected value below is written by hand from data/templates/fl/party.yaml, the
-// Florida Election Code (ss. 99.012, 100.031, 100.061, 103.091) and the family's part.
+// state.yaml, and then on the merged folder. Every expected value below is written by hand from
+// data/templates/fl/party.yaml, the Florida Election Code (ss. 99.012, 99.021, 100.031, 100.061,
+// 103.091) and the family's part.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { flRules } from '@citizenrun/rules/states/fl';
 import { flHolidays } from '@citizenrun/rules/states/fl/holidays';
 import { flPartyPart } from '@citizenrun/rules/states/fl/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -174,8 +178,20 @@ describe('Florida party family', () => {
       ],
     ]);
     expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
-      [['residency', 's. 103.091(1), F.S.']],
-      [['party_member', 's. 103.091(1), F.S.']],
+      [
+        ['residency', 's. 103.091(1), F.S.'],
+        // Added by the statute pass (D-942): the candidate oath s. 99.021(2) applies.
+        ['registered_voter', 's. 99.021(1)(a)1., (2), F.S.'],
+        ['party_member', 's. 99.021(1)(b)2., (2), F.S.'],
+        ['other', 's. 99.021(2), F.S.'],
+      ],
+      [
+        ['party_member', 's. 103.091(1), F.S.'],
+        // Added by the statute pass (D-942): the candidate oath s. 99.021(2) applies.
+        ['registered_voter', 's. 99.021(1)(a)1., (2), F.S.'],
+        ['party_member', 's. 99.021(1)(b)2., (2), F.S.'],
+        ['other', 's. 99.021(2), F.S.'],
+      ],
     ]);
   });
 
@@ -301,6 +317,184 @@ describe('Florida party family', () => {
               'the supervisor of elections or the Department of State',
             ],
           ]);
+        }
+      }
+    }
+  });
+});
+
+describe('Florida statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, Liberty and Miami-Dade.
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'fl');
+  const S_103_091 = 'https://www.flsenate.gov/Laws/Statutes/2025/103.091';
+  const S_99_021 = 'https://www.flsenate.gov/Laws/Statutes/2026/99.021';
+  const TERMS_COMMENCE =
+    'The terms commence on the first day of the month following each presidential general election; but the names of candidates for political party offices may not be placed on the ballot at any other election.';
+  const RESIDENT =
+    'Each county committeeman or committeewoman shall be a resident of the precinct from which he or she is elected.';
+  const GOOD_STANDING =
+    'Each state committeeman or committeewoman must be a member in good standing of the county executive committee for the county in which the state committeeman or committeewoman is a registered voter.';
+  const ELECTOR = 'that he or she is a qualified elector of County, Florida;';
+  const MEMBER_365 =
+    '2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.';
+  const OATH_APPLIES =
+    'The provisions of subsection (1) relating to the oath required of candidates, and the form of oath prescribed, shall apply with equal force and effect to, and shall be the oath required of, a candidate for election to a political party executive committee office, as provided by law.';
+
+  // The rows of s. 99.021 the pass wrote on both entries: s. 99.021(2) makes the candidate oath of
+  // subsection (1) the oath of a party executive committee candidate.
+  const OATH_ROWS = {
+    elector: [
+      'registered_voter',
+      'a qualified elector of the county',
+      S_99_021,
+      ELECTOR,
+      's. 99.021(1)(a)1., (2), F.S.',
+    ],
+    member: [
+      'party_member',
+      'a registered member of the party for at least the 365 consecutive days before qualifying begins',
+      S_99_021,
+      MEMBER_365,
+      's. 99.021(1)(b)2., (2), F.S.',
+    ],
+    oath: [
+      'other',
+      'takes the candidate oath of s. 99.021(1): qualified under the Constitution and laws of Florida to hold the office',
+      S_99_021,
+      OATH_APPLIES,
+      's. 99.021(2), F.S.',
+    ],
+  } as const;
+  const RESIDENCY_ROW = [
+    'residency',
+    'resident of the precinct from which elected',
+    S_103_091,
+    RESIDENT,
+    's. 103.091(1), F.S.',
+  ] as const;
+  const GOOD_STANDING_ROW = [
+    'party_member',
+    'member in good standing of the county executive committee of the county where registered to vote',
+    S_103_091,
+    GOOD_STANDING,
+    's. 103.091(1), F.S.',
+  ] as const;
+
+  /** An office's eligibility as the expansion writes it: kind order, entry rows, ungrounded (low). */
+  function expanded(row: readonly [string, string, string, string, string]) {
+    const [kind, value, sourceUrl, quote] = row;
+    return { kind, value, quote, source_url: sourceUrl, confidence: 'low' };
+  }
+
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'FL',
+      officeTypeIds,
+      powerIds,
+      rules: flRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: flRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(merged.party_committee).toEqual(fragment.template.party_committee);
+
+    // Term start (s. 103.091(4)): the first day of the month after the presidential general, so
+    // 1 December of the election year; the members elected at the 2028 primary take office on
+    // 1 December 2028, the month after the general of 7 November 2028.
+    const termStart = { month: 12, day: 1, nth_weekday: null, year_offset: 0 };
+    expect(
+      merged.party_committee.offices.map((o) => [
+        o.key,
+        o.term_start?.value,
+        o.term_start?.source_url,
+        o.term_start?.quote,
+        o.term_start?.citation,
+      ]),
+    ).toEqual(
+      [PRECINCT, STATE_COMMITTEE].map((key) => [
+        key,
+        termStart,
+        S_103_091,
+        TERMS_COMMENCE,
+        's. 103.091(4), F.S.',
+      ]),
+    );
+    expect(
+      mergedRun.template.template.party_committee.offices.map((o) => o.term_start?.value),
+    ).toEqual([termStart, termStart]);
+    expect(termStartDate(termStart, 2028)).toBe('2028-12-01');
+
+    // Eligibility: the precinct member's residence (s. 103.091(1)) and the state member's standing
+    // on the county committee (s. 103.091(1)), each with the three rows of the candidate oath.
+    const precinctRows = [RESIDENCY_ROW, OATH_ROWS.elector, OATH_ROWS.member, OATH_ROWS.oath];
+    const stateRows = [GOOD_STANDING_ROW, OATH_ROWS.elector, OATH_ROWS.member, OATH_ROWS.oath];
+    expect(
+      merged.party_committee.offices.map((o) =>
+        o.eligibility.map((row) => [row.kind, row.value, row.source_url, row.quote, row.citation]),
+      ),
+    ).toEqual([precinctRows, stateRows]);
+    // Political party offices are exempt from resign-to-run (s. 99.012(7)(a)).
+    expect(merged.party_committee.offices.map((o) => o.job_restrictions)).toEqual([[], []]);
+
+    // Each saved county's party offices carry the entry's rows, which replace every common row of
+    // their kinds: the no-party-affiliation statement of s. 99.021(1)(c) and the nomination-only
+    // membership row are not carried to a party office. The harness grounds nothing, so each row
+    // is low.
+    const commonNoParty = merged.eligibility_common.find((row) =>
+      row.citation.startsWith('s. 99.021(1)(c)'),
+    );
+    expect(commonNoParty?.kind).toBe('other');
+    const precinctExpected = [RESIDENCY_ROW, OATH_ROWS.elector, OATH_ROWS.member, OATH_ROWS.oath];
+    const stateExpected = [OATH_ROWS.elector, GOOD_STANDING_ROW, OATH_ROWS.member, OATH_ROWS.oath];
+    for (const [geoid, county] of COUNTIES) {
+      for (const [party, label] of PARTIES) {
+        const jurisdiction = `party:FL:${geoid}:${party}`;
+        const offices = officesOf(mergedRun, jurisdiction);
+        expect(
+          offices.map((o) => [o.title, o.office_type_id, o.term_years]),
+          jurisdiction,
+        ).toEqual(
+          [
+            [
+              `${county} ${label} Party Precinct Committeeman and Committeewoman`,
+              'party-precinct-committee',
+              4,
+            ],
+            [
+              `${county} ${label} Party State Committeeman and Committeewoman`,
+              'party-committee',
+              4,
+            ],
+          ].slice(0, party === 'republican' ? 2 : 1),
+        );
+        const [precinct, state] = offices;
+        expect(precinct?.eligibility, jurisdiction).toEqual(precinctExpected.map(expanded));
+        if (party === 'republican') {
+          expect(state?.eligibility, jurisdiction).toEqual(stateExpected.map(expanded));
+        }
+        for (const office of offices) {
+          expect(
+            (office.eligibility ?? []).some((row) => row.quote === commonNoParty?.quote),
+            office.title,
+          ).toBe(false);
         }
       }
     }

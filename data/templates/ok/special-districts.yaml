@@ -85,7 +85,22 @@ special_districts:
           source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
           quote: 'Filing for the office of member of the board of directors shall be with the county election board on a nonpartisan basis from 8 a.m. on the first Monday after Independence Day until 5 p.m. on the next succeeding Wednesday each year.'
           citation: '19 O.S. § 901.5(E)(4)'
-        powers: []
+        # D-942: the board levies the district's operating assessment up to seven mills itself (over
+        # seven, up to ten, only with the electors' approval, § 901.19(B)(2)); it fixes its employees'
+        # pay, but a full-time firefighters' contract left unagreed goes to arbitration and may go to
+        # the district's voters (§§ 901.30-3(B), 901.30-6(A)), so that power is shared. The type has
+        # no national default. § 901.8's fire-hazard regulations are recorded as a power with no id.
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: '1. Except as otherwise provided by this subsection, the board shall also levy an annual assessment sufficient to care for the cost of operation of the district and the maintenance of the fire department and its equipment, and for payment of salaries of the officers and employees of the district, provided, that no such annual assessment for operation, maintenance, and salaries shall exceed seven (7) mills on the dollar of assessed value of the property in the district.'
+            citation: '19 O.S. § 901.19(B)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: '7. Employ such officers and employees as may be required, fix their compensation and prescribe their duties;'
+            citation: '19 O.S. § 901.7(A)(7)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -159,8 +174,8 @@ special_districts:
       name_patterns:
         - '\bmaster conservancy district\b'
     offices: []
-  # Conservancy districts: directors elected by the owners of the land on which benefits are
-  # appraised, one vote per owner, in open court (a landowner electorate).
+  # Conservancy districts: directors elected at a meeting of the owners of the land on which
+  # benefits are appraised, one vote per owner, in open court (a landowner electorate).
   - key: 'conservancy-district'
     enabling_statute:
       value: 'Conservancy districts established by the district court'
@@ -170,7 +185,7 @@ special_districts:
     elected:
       value: false
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
-      quote: 'The president of the temporary board of firectors shall, in open court and under the supervision of the district judge, conduct the election, and at such election each and every owner of any lands on which appraised benefits have been confirmed shall be entitled to one vote for each director, in person or by proxy in writing duly signed and verified by affidavit.'
+      quote: 'Within twenty (20) days after the confirmation of appraisements of benefits for said district, the court clerk of the district court in which the petition has been filed, or to which it has been assigned, shall give notice, as heretofore provided, calling a meeting of the owners of all the lands on which appraised benefits have been confirmed situated in said district, at a day and hour specified at some public place in the judicial district in which the district was organized, for the purpose of electing a permanent board of three (3) directors who shall be residents within a county in which the district is located and shall be owners of land on which appraised benefits have been confirmed.'
       citation: '82 O.S. § 561'
     classifier:
       function_names:
@@ -267,8 +282,22 @@ special_districts:
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
         partisan: null
-        powers: []
+        # D-942: the district develops its conservation programs and work plans, which the
+        # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
+        # directors alone set their employees' duties and pay.
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '8. Develop resource conservation programs and annual work plans as provided in the Conservation District Act;'
+            citation: '27A O.S. § 3-3-105(A)(8)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: 'A. The directors of a district may employ a secretary, technical experts and other employees as necessary and determine their duties and compensation.'
+            citation: '27A O.S. § 3-3-103(A)'
         # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
+        # The maximum belongs to the statute pay file (D-942 O-C), not to this entry.
         pay: null
         pay_range: null
         benefits: null
@@ -331,8 +360,22 @@ special_districts:
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
         partisan: null
-        powers: []
+        # D-942: the district develops its conservation programs and work plans, which the
+        # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
+        # directors alone set their employees' duties and pay.
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '8. Develop resource conservation programs and annual work plans as provided in the Conservation District Act;'
+            citation: '27A O.S. § 3-3-105(A)(8)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: 'A. The directors of a district may employ a secretary, technical experts and other employees as necessary and determine their duties and compensation.'
+            citation: '27A O.S. § 3-3-103(A)'
         # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
+        # The maximum belongs to the statute pay file (D-942 O-C), not to this entry.
         pay: null
         pay_range: null
         benefits: null
@@ -395,8 +438,22 @@ special_districts:
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
         partisan: null
-        powers: []
+        # D-942: the district develops its conservation programs and work plans, which the
+        # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
+        # directors alone set their employees' duties and pay.
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '8. Develop resource conservation programs and annual work plans as provided in the Conservation District Act;'
+            citation: '27A O.S. § 3-3-105(A)(8)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: 'A. The directors of a district may employ a secretary, technical experts and other employees as necessary and determine their duties and compensation.'
+            citation: '27A O.S. § 3-3-103(A)'
         # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
+        # The maximum belongs to the statute pay file (D-942 O-C), not to this entry.
         pay: null
         pay_range: null
         benefits: null

@@ -99,7 +99,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -151,7 +166,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -203,7 +233,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -255,7 +300,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -307,7 +367,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -359,7 +434,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -411,7 +501,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -463,7 +568,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -515,7 +635,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -572,7 +707,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -624,7 +774,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -676,7 +841,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
           quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
           citation: 'N.D.C.C. § 61-24.5-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -734,7 +914,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
           quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
           citation: 'N.D.C.C. § 40-21-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -786,7 +981,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
           quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
           citation: 'N.D.C.C. § 40-21-06'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To enter into a contract or contracts for a supply of water from the United States or the state water commission and to sell, lease, and otherwise contract to furnish any such water for beneficial use to persons or entities within or outside the authority.'
+            citation: 'N.D.C.C. § 61-24.5-09(9)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'To appoint and fix the compensation of such employees as the board shall deem necessary to conduct the business and affairs of the authority'
+            citation: 'N.D.C.C. § 61-24.5-09(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The board may invest any funds on hand, not needed for immediate disbursement or which are held in reserve for future payments, in bonds of the United States, certificates of deposit guaranteed or insured by the United States or an instrumentality or agency thereof, and bonds or certificates of indebtedness of the state of North Dakota or any of its political subdivisions.'
+            citation: 'N.D.C.C. § 61-24.5-10'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -889,7 +1099,22 @@ special_districts:
           source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
           quote: 'Candidates must be elected on a nonpartisan ballot.'
           citation: 'N.D.C.C. § 4.1-20-18(2)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+            quote: 'To carry out preventive and control measures within the district, including engineering operations, methods of cultivation, the growing of vegetation, and changes in use of land, on lands owned or controlled by this state or any of its agencies, with the cooperation of the agency administering and having jurisdiction of the land, and on any other lands within the district upon obtaining the consent of the occupier of those lands or the necessary rights or interest in those lands.'
+            citation: 'N.D.C.C. § 4.1-20-24(1)(c)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+            quote: 'The supervisors may make a general fund tax levy, not exceeding two and one-half mills, for the payment of the expenses of the district'
+            citation: 'N.D.C.C. § 4.1-20-24(1)(q)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+            quote: 'The supervisors may employ necessary permanent and temporary officers, agents, or employees, and shall determine their qualifications, duties, and compensation.'
+            citation: 'N.D.C.C. § 4.1-20-20'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -957,7 +1182,17 @@ special_districts:
         schedule: 'nd_district_city'
         track_set: 'nd_district_city_petition'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+            quote: 'Levy taxes upon all the property within the district for the purpose of maintaining and improving parks, boulevards, and ways, and to defray the expenses of the district.'
+            citation: 'N.D.C.C. § 40-49-12(7)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+            quote: 'Employ such engineers, surveyors, clerks, and other employees, including a police force, as may be necessary, define and prescribe their respective duties, and fix and pay their compensation.'
+            citation: 'N.D.C.C. § 40-49-12(5)'
         pay: { local: true }
         pay_range: null
         benefits: null

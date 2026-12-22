@@ -1,16 +1,21 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
+import type { MiddlewareHandler } from 'hono';
 import { compress } from 'hono/compress';
 import type { Deps } from '../deps.ts';
 import { limit } from '../middleware/rate-limit.ts';
 import { createRouter } from '../router.ts';
 import type { ApiEnv, RouteContext } from '../router.ts';
+import { beaconRoutes } from '../web/beacon.ts';
 import { shellHandler, webOnly } from '../web/catch-all.ts';
 import { registerDocumentRoutes } from '../web/documents/routes.ts';
+import { goHostDispatch, resolveGoHostName } from '../web/go-host.ts';
 import { mediaRedirectRoutes } from '../web/media-redirect.ts';
 import { ogRoutes } from '../web/og.ts';
 import { robotsHandler } from '../web/robots.ts';
+import { sitemapRoutes } from '../web/sitemap.ts';
 import { staticFiles } from '../web/static.ts';
 import { registerUnsubscribeRoutes } from '../web/unsubscribe.ts';
+import { wellKnownFilesFor, wellKnownRoutes } from '../web/well-known.ts';
 import { registerAuthRoutes } from './auth/index.ts';
 import { registerCalendarRoutes } from './calendar/index.ts';
 import { registerCommentRoutes } from './comments/index.ts';
@@ -45,8 +50,31 @@ import { registerUserRoutes } from './users/index.ts';
 export type RegistryOptions = { devMailbox: boolean };
 
 /**
- * The route registry. Groups are attached in the order D-163 fixes: `/v1`, `/og`, `/m`, tiles and
- * map style, `/.well-known`, sitemap, robots, health and legal, static files, then the catch-all.
+ * D-163 row 0: the go host. Registration reads no member of `deps`, so the host is resolved from
+ * `deps.env` at the first request; while the variant has no host (OI-domain) every request passes on.
+ */
+function goHostRow(deps: Deps): MiddlewareHandler<ApiEnv> {
+  let dispatch: MiddlewareHandler<ApiEnv> | null | undefined;
+  return async (c, next) => {
+    if (dispatch === undefined) {
+      const goHostName = resolveGoHostName(deps.env.APP_ENV);
+      dispatch =
+        goHostName === null
+          ? null
+          : goHostDispatch(goHostName, wellKnownFilesFor(deps), deps, deps.env);
+    }
+    if (dispatch === null) {
+      await next();
+      return;
+    }
+    return dispatch(c, next);
+  };
+}
+
+/**
+ * The route registry. Groups are attached in the order D-163 fixes: the go host, `/v1`, `/og`, `/m`,
+ * tiles and map style, `/.well-known`, sitemap, robots, health and legal, static files, then the
+ * catch-all.
  * Registration reads no member of `deps`; the development router is attached only when
  * `options.devMailbox` is true (E-AUTH-11).
  */
@@ -56,6 +84,9 @@ export function registerRoutes(
   ctx: RouteContext,
   options: RegistryOptions,
 ): void {
+  // D-163 row 0: a request to the go host is answered by the go host alone.
+  app.use('*', goHostRow(deps));
+
   // D-163 row 1: the /v1 routers.
   const v1 = createRouter();
   registerAuthRoutes(v1, deps, ctx);
@@ -98,14 +129,21 @@ export function registerRoutes(
   registerMapFileRoutes(app, deps);
   registerTileAndMapFallback(app);
 
+  // D-163 row 5: the app-link association files.
+  app.route('/', wellKnownRoutes(deps));
+
+  // D-163 row 6: the sitemap index and its parts.
+  app.route('/', sitemapRoutes(deps));
+
   // D-163
   app.get('/robots.txt', limit(deps, 'web_seo'), robotsHandler(deps));
 
-  // D-163 row 8: /healthz and /readyz, the legal pages, then the unsubscribe page, before the
-  // static files (D-163).
+  // D-163 row 8: /healthz and /readyz, the document pages, the unsubscribe page and the click
+  // beacon, before the static files (D-163).
   registerHealthRoutes(app, deps);
   registerDocumentRoutes(app, deps);
   registerUnsubscribeRoutes(app, deps);
+  app.route('/', beaconRoutes(deps));
 
   // D-163
   app.use('*', staticFiles(deps));

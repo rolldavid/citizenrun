@@ -503,3 +503,140 @@ describe('Arkansas, the merged template', () => {
     }
   });
 });
+
+describe('Arkansas statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed in a value (the
+  // special-district fragment is unchanged and the party fragment gained a comment only), each
+  // reading on the merged expansion over that family's saved units one value the family wrote,
+  // worked by hand from its fragment and the section it quotes.
+  const ELC =
+    'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf';
+  const ACT_419 =
+    'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=419.pdf&ddBienniumSession=2025%2F2025R';
+  const LAND_STATUTES =
+    'https://coslstorage.blob.core.windows.net/web-resources/mineral-leasing/Natural%20Recources%20statutes%20(for%20web)%202-2026.pdf';
+  const AUDIT_REPRINT =
+    'https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf';
+  const CIRCUIT_COURTS = 'https://arcourts.gov/courts/circuit-courts';
+  const DISTRICT_COURTS = 'https://arcourts.gov/courts/district-courts';
+  const ORDER_18 =
+    'Supreme Court Administrative Order 18 provides that a state district court judge may be referred matters pending in circuit court including but not limited to protective orders, forcible entry, and detainer, unlawful detainer, and matters of an emergency or uncontested nature.';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('statewide: the Treasurer invests State Treasury funds and the land commissioner leases', () => {
+    // § 19-3-404(b) as Act 419 of 2025 recodified it, 2 (the State Board of Finance sets policy).
+    expect(powersOf('statewide', STATE, 'Treasurer of State of Arkansas')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        '(b) The Treasurer of State may invest or deposit funds in the State',
+        ACT_419,
+      ],
+    ]);
+    // § 22-5-801(a), in the Commissioner's own publication of the subchapter, 3; the type's
+    // `oil-gas-permits` default is not carried.
+    expect(
+      powersOf('statewide', STATE, 'Commissioner of State Lands of Arkansas').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([['state-land-leasing', 3, LAND_STATUTES]]);
+  });
+
+  it('counties: the sheriff commits offenders to jail, and the quorum court holds four powers', () => {
+    // § 14-14-1301(a)(5)(B)(i), in the Secretary of State's compilation, 3.
+    expect(powersOf('counties', CRAIGHEAD, 'Craighead County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        'The sheriff shall: (i) Apprehend and commit to jail all felons and other offenders;',
+        ELC,
+      ],
+    ]);
+    // Art. 7, § 30, 2; Amendment 61, 2; Amendment 55, § 4, 3; Amendment 32, § 2, 1: every
+    // justice of the peace of the nine-district class, all quoted from the compilation.
+    const justice = powersOf(
+      'counties',
+      CALHOUN,
+      'Calhoun County Justice of the Peace, District 1',
+    );
+    expect(justice.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['local-transport-funding', 2, ELC],
+      ['property-tax-levy', 2, ELC],
+      ['public-employee-bargaining', 3, ELC],
+      ['public-hospital-governance', 1, ELC],
+    ]);
+    expect(justice.every((r) => (r[2]?.length ?? 0) > 0)).toBe(true);
+  });
+
+  it('municipal: the mayor proposes the budget and sits on the depository board', () => {
+    // § 14-58-201, 2, and § 19-5-106(b)(1)(A), 2, in Arkansas Legislative Audit's reprint.
+    expect(powersOf('municipal', LITTLE_ROCK, 'Little Rock city Mayor')).toEqual([
+      [
+        'police-jail-budget',
+        2,
+        'On or before December 1 of each year, the mayor of all cities and incorporated towns having the mayor-council form of government shall submit to the governing body of the city or town, for its approval or disapproval, a proposed budget for operation of the city or town from January 1 to December 31 of the forthcoming year.',
+        AUDIT_REPRINT,
+      ],
+      [
+        'public-fund-investment',
+        2,
+        '(1) Except as provided in subdivision (b)(2) of this section, the following persons shall constitute a three-member board to designate depositories and supervise the depositing of municipal funds: (A) A mayor;',
+        AUDIT_REPRINT,
+      ],
+    ]);
+    // The council's list is on its placeholder entry, which expands no power row.
+    expect(powersOf('municipal', LITTLE_ROCK, 'Little Rock city City Council')).toEqual([]);
+  });
+
+  it("schools: the board's budget and proposed rate are quoted, on its placeholder entry", () => {
+    // Ark. Const. art. 14, § 3(c)(1), 3 and 2, in the compilation; the entry is the type's
+    // placeholder, so Scranton's board office carries no power row.
+    const board = capture('schools')
+      .template.template.government_types.find((g) => g.key === 'school-district')
+      ?.offices.find((o) => o.key === 'board-of-directors');
+    expect(board?.powers.map((p) => [p.power, p.relevance, p.source_url, p.citation])).toEqual([
+      ['school-governance', 3, ELC, 'Ark. Const. art. 14, § 3(c)(1)'],
+      ['property-tax-levy', 2, ELC, 'Ark. Const. art. 14, § 3(c)(1)'],
+    ]);
+    expect(board?.partisan?.source_url).toBe(ELC);
+    expect(powersOf('schools', SCRANTON, 'Scranton School District Board of Directors')).toEqual(
+      [],
+    );
+  });
+
+  it('courts: circuit judges sentence felonies, and district judges hear misdemeanours', () => {
+    // Amendment 80 as the circuit courts page states it, 3; Administrative Order 18, 2.
+    expect(powersOf('courts', STATE, 'Circuit Judge, Sixth Judicial Circuit')).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        'Circuit courts are general jurisdiction trial courts. Effective January 1, 2002, circuit courts shall consist of five subject matter divisions: criminal, civil, probate, domestic relations, and juvenile.',
+        CIRCUIT_COURTS,
+      ],
+      ['housing-court', 2, ORDER_18, DISTRICT_COURTS],
+    ]);
+    // The district courts page: misdemeanours and preliminary felony matters, 2 (below the
+    // type's default 3); unlawful detainer on referral, 2.
+    expect(powersOf('courts', STATE, 'State District Judge, District 31, Little Rock')).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'These courts have subject matter jurisdiction over traffic violations, misdemeanors offenses, violations of state law and local ordinances, preliminary felony matters',
+        DISTRICT_COURTS,
+      ],
+      ['housing-court', 2, ORDER_18, DISTRICT_COURTS],
+    ]);
+  });
+});

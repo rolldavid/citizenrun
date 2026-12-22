@@ -22,6 +22,8 @@ import { presentDealParts } from './present-office-scores';
 export type OfficeDealProps = OfficeBlockProps & {
   /** Moves the page to the effort section with one of its panels open. */
   onOpenPanel: (panel: OfficePanel) => void;
+  /** Moves the page to "What it takes to win"; null on a page that draws no such block. */
+  onOpenWin: (() => void) | null;
 };
 
 const VISIBLE_ISSUES = 3;
@@ -43,22 +45,38 @@ const CHIPS: ViewStyle = {
 
 /**
  * Block 3: the deal in whole sentences under its head, then the issues the office moves as small
- * chips. A sentence that states a figure opens what explains it: pay the pay section, impact and
- * the votes to win the panel their score is worked out in.
+ * chips. A sentence that states a figure opens what explains it: pay the pay section, impact the
+ * panel its score is worked out in, the votes to win the block that says what winning takes (the
+ * Ease panel on a page without that block), and electoral votes the block that says how the
+ * office is won.
  */
-export function OfficeDeal({ data, t, ctx, onOpenPanel }: OfficeDealProps): JSX.Element {
+export function OfficeDeal({ data, t, ctx, onOpenPanel, onOpenWin }: OfficeDealProps): JSX.Element {
   const page = useOfficeSheets();
-  const parts = presentDealParts(data.office, data.issues, t, ctx, {
-    pay: () => {
-      page.scrollToBlock('pay');
+  const parts = presentDealParts(
+    data.office,
+    data.issues,
+    t,
+    ctx,
+    {
+      pay: () => {
+        page.scrollToBlock('pay');
+      },
+      impact: () => {
+        onOpenPanel('impact');
+      },
+      votes: () => {
+        if (onOpenWin === null) {
+          onOpenPanel('ease');
+        } else {
+          onOpenWin();
+        }
+      },
+      electoral: () => {
+        page.scrollToBlock('electoral');
+      },
     },
-    impact: () => {
-      onOpenPanel('impact');
-    },
-    votes: () => {
-      onOpenPanel('ease');
-    },
-  });
+    data.depth,
+  );
   const chips = presentIssueChips(data.office, data.issues, data.singleIssue, t);
   // A selectable issue is always reachable. Only shorten a long list of read-only tags.
   const [expandedOffice, setExpandedOffice] = useState<string | null>(null);

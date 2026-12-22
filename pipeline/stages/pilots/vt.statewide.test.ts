@@ -10,19 +10,22 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { vtRules } from '@citizenrun/rules/states/vt';
 import { vtHolidays } from '@citizenrun/rules/states/vt/holidays';
 import { vtStatewidePart } from '@citizenrun/rules/states/vt/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -222,6 +225,15 @@ describe('VT statewide family', () => {
             ? 'may not at the same time hold the office of Governor, Lieutenant Governor, Justice of the Supreme Court, Treasurer, member of the House, Surveyor-General or Sheriff'
             : 'may not at the same time hold the office of Governor, Lieutenant Governor, Justice of the Supreme Court, Treasurer, member of the Senate, Surveyor-General or Sheriff',
         ],
+        // Vt. Const. ch. II, §§ 54 (second sentence) and 55.
+        [
+          'outside_employment_ban',
+          'may not hold an office of profit or trust under the authority of Congress, members of the reserve components not on extended active duty excepted',
+        ],
+        [
+          'other',
+          'incapable of serving for the year after an election at which the person gave or promised a reward to be elected',
+        ],
       ]);
     }
   });
@@ -353,5 +365,226 @@ describe('VT statewide family', () => {
       expect(text, name).not.toContain('2028-04-24');
       expect(text, name).not.toMatch(/2028-\d\d-\d\d/);
     }
+  });
+});
+
+describe('Vermont statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'vt');
+  const CONST = 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/';
+  const VSA = (title: string, chapter: string) =>
+    `https://legislature.vermont.gov/statutes/fullchapter/${title}/${chapter}`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder with the registered module, over this family's saved units.
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: vtRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor returns bills with objections (Vt. Const. ch. II, § 11); fills judicial
+    // vacancies from the nominating body's list (§ 32); selects the Treasury's banks with the
+    // Treasurer (32 V.S.A. § 431(a)); appoints two members of the Vermont Pension Investment
+    // Commission (3 V.S.A. § 522(a)(4)), the Public Utility Commission's members (30 V.S.A. § 3(c)),
+    // eight members of the State Board of Education (16 V.S.A. § 161) and the Commissioner of Labor
+    // (21 V.S.A. § 1(b)).
+    expect(summary('governor')).toEqual([
+      ['bail-and-sentencing', 1, CONST],
+      ['labor-law-enforcement', 1, VSA('21', '001')],
+      ['pension-investment', 1, VSA('03', '017')],
+      ['public-fund-investment', 2, VSA('32', '007')],
+      ['state-education-policy', 1, VSA('16', '003')],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, VSA('30', '001')],
+    ]);
+    // The Secretary of State keeps the statewide checklist that town clerks edit (17 V.S.A.
+    // § 2154(a)) and administers the campaign finance chapter (§ 2907), which the Attorney General
+    // and the State's Attorneys enforce (§ 2903(c)).
+    expect(summary('secretary-of-state')).toEqual([
+      ['election-administration', 2, VSA('17', '043')],
+      ['election-rules-enforcement', 2, VSA('17', '061')],
+    ]);
+    // The Treasurer adopts the investment guidelines (32 V.S.A. § 433(c)) and sits on the
+    // Commission, which invests the retirement funds (3 V.S.A. §§ 522(a)(5), 523(a)).
+    expect(summary('treasurer')).toEqual([
+      ['pension-investment', 2, VSA('03', '017')],
+      ['public-fund-investment', 3, VSA('32', '007')],
+    ]);
+    // The Attorney General has a State's Attorney's authority statewide (3 V.S.A. § 152) and shares
+    // the enforcement of the fair employment and campaign finance laws with them (21 V.S.A.
+    // § 495b(a)(1); 17 V.S.A. § 2903(c)).
+    expect(summary('attorney-general')).toEqual([
+      ['charging-decisions', 2, VSA('03', '007')],
+      ['election-rules-enforcement', 2, VSA('17', '061')],
+      ['labor-law-enforcement', 2, VSA('21', '005')],
+    ]);
+    // The member-elected trustees elect a member of the Commission (3 V.S.A. § 522(a)(2), (3)).
+    expect(summary('teachers-retirement-trustees')).toEqual([
+      ['pension-investment', 1, VSA('03', '017')],
+    ]);
+    expect(summary('municipal-retirement-employee-representatives')).toEqual([
+      ['pension-investment', 1, VSA('03', '017')],
+    ]);
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    expect(withPowers.map((e) => e.key)).toEqual([
+      'governor',
+      'secretary-of-state',
+      'treasurer',
+      'attorney-general',
+      'teachers-retirement-trustees',
+      'municipal-retirement-employee-representatives',
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Lieutenant Governor and the Auditor of Accounts write no powers, and their type has no
+    // defaults, so they carry none.
+    expect([...(defaults.get('statewide-executive-other') ?? [])]).toEqual([]);
+    for (const key of ['lieutenant-governor', 'auditor-of-accounts']) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+      expect(powerRows(key), key).toEqual([]);
+    }
+    // The pension board's default (3) is not carried: the Commission, not the board, invests the
+    // System's assets (3 V.S.A. § 523(a)); the board elects one of its members (relevance 1).
+    expect([...(defaults.get('pension-board') ?? [])]).toEqual([['pension-investment', 3]]);
+    // The chambers carry both national defaults, each now quoted from the General Assembly's powers.
+    for (const chamber of merged.template.template.legislature) {
+      expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2, CONST, 'Vt. Const. ch. II, § 2'],
+        ['state-health-law', 2, CONST, 'Vt. Const. ch. II, § 6'],
+      ]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Ch. II, § 15: two years in the State, the last in the district; § 54: the incompatible
+    // offices, and no office of profit or trust under Congress; § 55: no one who bought the
+    // election serves the year after it. The constitution states no age and no voter requirement
+    // for a member, and the template has no common row.
+    expect(merged.template.template.eligibility_common).toEqual([]);
+    for (const [type, other] of [
+      ['state-senate', 'member of the House'],
+      ['state-house', 'member of the Senate'],
+    ] as const) {
+      const shape = chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+      expect(shape, type).toEqual([
+        [
+          'residency',
+          'resided in Vermont for two years, the last year in the legislative district',
+          CONST,
+        ],
+        [
+          'outside_employment_ban',
+          `may not at the same time hold the office of Governor, Lieutenant Governor, Justice of the Supreme Court, Treasurer, ${other}, Surveyor-General or Sheriff`,
+          CONST,
+        ],
+        [
+          'outside_employment_ban',
+          'may not hold an office of profit or trust under the authority of Congress, members of the reserve components not on extended active duty excepted',
+          CONST,
+        ],
+        [
+          'other',
+          'incapable of serving for the year after an election at which the person gave or promised a reward to be elected',
+          CONST,
+        ],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Ch. II, § 46: the members' terms commence "on the first Wednesday next after the first Monday
+    // of January following their election": 8 January 2025 (the first Monday is the 6th) and
+    // 6 January 2027 (the first Monday is the 4th). That is the second Wednesday of January in one
+    // year and the first in the other, so no rule of the template's form states it, and the
+    // chambers carry none.
+    const nth = (n: number) => ({
+      month: 1,
+      day: null,
+      nth_weekday: { n, weekday: 'wed' as const },
+      year_offset: 1,
+    });
+    expect([termStartDate(nth(1), 2024), termStartDate(nth(1), 2026)]).toEqual([
+      '2025-01-01',
+      '2027-01-06',
+    ]);
+    expect([termStartDate(nth(2), 2024), termStartDate(nth(2), 2026)]).toEqual([
+      '2025-01-08',
+      '2027-01-13',
+    ]);
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // The Governor, Lieutenant Governor and Treasurer begin "when they shall be chosen and
+    // qualified" (§ 49), the Attorney General when the canvass declares the election (3 V.S.A.
+    // § 151); no section read fixes a day for the Secretary of State, the Auditor or the pension
+    // trustees, and the municipal board's 1 July (24 V.S.A. § 5062(n)) follows elections whose date
+    // the board sets.
+    expect(fragment.template.statewide.map((e) => [e.key, e.term_start])).toEqual([
+      ['governor', null],
+      ['lieutenant-governor', null],
+      ['secretary-of-state', null],
+      ['treasurer', null],
+      ['auditor-of-accounts', null],
+      ['attorney-general', null],
+      ['teachers-retirement-trustees', null],
+      ['municipal-retirement-employee-representatives', null],
+    ]);
   });
 });

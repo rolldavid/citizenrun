@@ -2,15 +2,37 @@ import { describe, expect, it } from 'vitest';
 import { APP_EVENT_NAMES, APP_EVENT_PROPS, NUDGE_IDS } from './app-events.ts';
 
 describe('app events', () => {
-  it('four event names', () => {
+  it('seven event names', () => {
     expect(APP_EVENT_NAMES.options).toEqual([
       'account_created',
       'onboarding_step',
       'onboarding_done',
       'run_tap',
+      'nudge_shown',
+      'nudge_clicked',
+      'nudge_dismissed',
     ]);
     expect(Object.keys(APP_EVENT_PROPS).sort()).toEqual([...APP_EVENT_NAMES.options].sort());
-    expect(APP_EVENT_NAMES.safeParse('nudge_shown').success).toBe(false);
+    expect(APP_EVENT_NAMES.safeParse('nudge_seen').success).toBe(false);
+  });
+
+  it('nudge events carry a nudge id only, and a logged-out click its target', () => {
+    for (const name of ['nudge_shown', 'nudge_dismissed', 'nudge_clicked'] as const) {
+      expect(APP_EVENT_PROPS[name].safeParse({ nudge: 'after_run' }).success).toBe(true);
+      expect(APP_EVENT_PROPS[name].safeParse({ nudge: 'bar' }).success).toBe(false);
+      expect(APP_EVENT_PROPS[name].safeParse({ nudge: 'after_run', extra: 'x' }).success).toBe(
+        false,
+      );
+    }
+    const loggedOut = { nudge: 'public_page', target: 'ios', logged_out: true };
+    expect(APP_EVENT_PROPS.nudge_clicked.parse(loggedOut)).toEqual(loggedOut);
+    expect(APP_EVENT_PROPS.nudge_clicked.safeParse({ ...loggedOut, target: null }).success).toBe(
+      true,
+    );
+    expect(
+      APP_EVENT_PROPS.nudge_clicked.safeParse({ ...loggedOut, logged_out: false }).success,
+    ).toBe(false);
+    expect(APP_EVENT_PROPS.nudge_shown.safeParse(loggedOut).success).toBe(false);
   });
 
   it('run_tap is an app event', () => {

@@ -705,3 +705,198 @@ describe('Kansas, the merged template', () => {
     }
   });
 });
+
+describe('Kansas statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed (all seven), each reading on
+  // the merged expansion over that family's saved units the rows the family wrote, worked by hand
+  // from its fragment and the section it quotes. An entry with a `powers` list replaces its type's
+  // defaults; an entry with none keeps them, unquoted (PIPE-data-relevance).
+  const KSA = (page: string) => `https://www.ksrevisor.gov/statutes/chapters/${page}.html`;
+  const CONSTITUTION = (article: number, section: number) =>
+    `https://www.ksrevisor.gov/kanconst/093_${String(article).padStart(3, '0')}_${String(section).padStart(4, '0')}.html`;
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Capture, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Commissioner of Insurance approves rates, the Lieutenant Governor has none', () => {
+    // K.S.A. 40-955(c) at 3: the Commissioner alone approves the filings it names.
+    expect(powersOf('statewide', STATE, 'Commissioner of Insurance of Kansas')).toEqual([
+      [
+        'insurance-rate-review',
+        3,
+        'Any rate filing for the basic coverage required by K.S.A. 40-3401 et seq., and amendments thereto, loss costs filings for workers compensation, and rates for assigned risk plans established by article 21 of chapter 40 of the Kansas Statutes Annotated or rules and regulations established by the commissioner shall require approval by the commissioner before its use by the insurer in this state.',
+        KSA('ch40/040_009_0055'),
+      ],
+    ]);
+    // The pooled money investment board (75-4221a(a)) and the KPERS board (74-4905(a)(3)), each 2.
+    expect(cited('statewide', STATE, 'State Treasurer of Kansas')).toEqual([
+      ['pension-investment', 2, KSA('ch74/074_049_0005')],
+      ['public-fund-investment', 2, KSA('ch75/075_042_0021a')],
+    ]);
+    // Art. 1, § 12 grants only the duties the law prescribes; the type has no default.
+    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Kansas')).toEqual([]);
+  });
+
+  it("counties: the sheriff keeps the jail, the board's nine rows, the register has none", () => {
+    // K.S.A. 19-811 at 3.
+    expect(powersOf('counties/four', WALLACE, 'Wallace County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        "The sheriff shall have the charge and custody of the jail of the sheriff's county, and all the prisoners in such jail, and shall keep such jail personally, or by a deputy or jailer, for whose official acts the sheriff and sureties of the sheriff shall be liable.",
+        KSA('ch19/019_008_0011'),
+      ],
+    ]);
+    // 19-212 Fifth, 12-741(a), 12-768, art. 11, § 13(a), 19-805(c), 65-201(a), 68-5,101,
+    // 19-805(d), 12-1675(a); the wage-standards default is not carried (12-16,130(a)).
+    expect(cited('counties/four', WALLACE, 'Wallace County Commissioner, District 1')).toEqual([
+      ['building-energy-codes', 2, KSA('ch12/012_007_0068')],
+      ['local-transport-funding', 2, KSA('ch68/068_005_0101')],
+      ['police-jail-budget', 2, KSA('ch19/019_008_0005')],
+      ['property-tax-levy', 2, KSA('ch19/019_002_0012')],
+      ['public-employee-bargaining', 2, KSA('ch19/019_008_0005')],
+      ['public-fund-investment', 2, KSA('ch12/012_016_0075')],
+      ['public-health-programs', 3, KSA('ch65/065_002_0001')],
+      ['tax-abatements', 2, CONSTITUTION(11, 13)],
+      ['zoning-land-use', 2, KSA('ch12/012_007_0041')],
+    ]);
+    // `county-row-other` has no default and the entry no list.
+    expect(powersOf('counties/four', WALLACE, 'Wallace County Register of Deeds')).toEqual([]);
+  });
+
+  it('municipal: the township trustee levies, a third-class mayor names the chief of police', () => {
+    // K.S.A. 80-301(f) and 80-404, each 2.
+    const trustee = powersOf('municipal', WAKARUSA, 'Wakarusa township Trustee');
+    expect(trustee.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 2, KSA('ch80/080_003_0001')],
+      ['public-fund-investment', 2, KSA('ch80/080_004_0004')],
+    ]);
+    expect(trustee[0]?.[2]).toBe(
+      '(f) superintend all the financial concerns of the township, and at the July session of the board of county commissioners, annually, with the advice and concurrence of the board of county commissioners shall levy a tax on the property in the township for township road and other purposes, and report the same to the county clerk, who shall enter the same on the proper tax roll in a separate column or columns, and the treasurer shall collect the same as other taxes are collected. If the trustee and board of county commissioners fail to agree on any such levy, the board of county commissioners shall levy such township road and other taxes',
+    );
+    // K.S.A. 15-204 at 1: the mayor appoints with the council's consent.
+    expect(cited('municipal', LECOMPTON, 'Lecompton city Mayor')).toEqual([
+      ['police-jail-budget', 1, KSA('ch15/015_002_0004')],
+    ]);
+    // The clerk sits on the township board that names the depository (K.S.A. 80-404).
+    expect(cited('municipal', WAKARUSA, 'Wakarusa township Clerk')).toEqual([
+      ['public-fund-investment', 2, KSA('ch80/080_004_0004')],
+    ]);
+  });
+
+  it('schools: the board of education levies and bargains, the State Board shares its power', () => {
+    // 72-1134(a) at 3; 72-53,113, 72-1134(a), 12-1675(a), each 2.
+    const board = powersOf(
+      'schools',
+      KCK_USD,
+      'Kansas City Unified School District 500 Board of Education',
+    );
+    expect(board.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 2, KSA('ch72/072_053_0113')],
+      ['public-employee-bargaining', 2, KSA('ch72/072_011_0034')],
+      ['public-fund-investment', 2, KSA('ch12/012_016_0075')],
+      ['school-governance', 3, KSA('ch72/072_011_0034')],
+    ]);
+    expect(board[0]?.[2]).toContain(
+      'The board of education of any school district may make an annual tax levy at a mill rate not to exceed the statutorily prescribed mill rate',
+    );
+    // Art. 6, § 2(a), lowered from the wave's 3 to 2 (the legislature funds and bounds, § 6(b)).
+    expect(cited('statewide', STATE, 'State Board of Education, District 7')).toEqual([
+      ['state-education-policy', 2, CONSTITUTION(6, 2)],
+    ]);
+  });
+
+  it('special districts: the water board fixes its rates, the conservation supervisors plan and hire', () => {
+    // K.S.A. 19-3516(a) at 3.
+    expect(
+      powersOf(
+        'special-districts',
+        WATER_ONE,
+        'Water District No. 1 of Johnson County Board Member',
+      ),
+    ).toEqual([
+      [
+        'water-supply-rates',
+        3,
+        'The board shall fix by resolution such rates, fees and charges for the services furnished by such water supply and distribution system as may be reasonable and necessary and provide for the manner of collecting and disbursing such revenues subject to the limitations hereinafter contained.',
+        KSA('ch19/019_035_0016'),
+      ],
+    ]);
+    // 2-1908(g) and 2-1907, each 3.
+    expect(
+      cited(
+        'special-districts',
+        JOHNSON_CONSERVATION,
+        'Johnson County Conservation District Supervisor',
+      ),
+    ).toEqual([
+      ['public-employee-bargaining', 3, KSA('ch02/002_019_0007')],
+      ['soil-water-conservation', 3, KSA('ch02/002_019_0008')],
+    ]);
+  });
+
+  it('courts: a district court tries felonies and hears tax appeals, its elected judges start in January', () => {
+    // 20-301 at 3, 58-2542 and 74-2426(c)(4)(B) at 2.
+    const district = powersOf('courts/four', STATE, 'District Judge, 18th Judicial District');
+    expect(district.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['assessment-appeals', 2, KSA('ch74/074_024_0026')],
+      ['bail-and-sentencing', 3, KSA('ch20/020_003_0001')],
+      ['housing-court', 2, KSA('ch58/058_025_0042')],
+    ]);
+    expect(district[1]?.[2]).toBe(
+      'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.',
+    );
+    // The 18th elects its judges on the party ballot; 25-313(a) starts their terms on the second
+    // Monday of January after the election.
+    const entry = capture('courts/four').template.template.statewide.find(
+      (e) => e.key === 'district-judge-district-18',
+    );
+    expect(entry?.term_start).toEqual({
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+      source_url: KSA('ch25/025_003_0013'),
+      quote:
+        'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.',
+      citation: 'K.S.A. 25-313(a)',
+    });
+    // 20-302b(a): a district magistrate judge's misdemeanors and first appearances, and limited
+    // actions concurrently with a district judge, each 2.
+    expect(cited('courts/four', WALLACE, 'Wallace County District Magistrate Judge')).toEqual([
+      ['bail-and-sentencing', 2, KSA('ch20/020_003_0002b')],
+      ['housing-court', 2, KSA('ch20/020_003_0002b')],
+    ]);
+  });
+
+  it('party: a precinct seat goes to a man and a woman of the precinct', () => {
+    // K.S.A. 25-3801(a)'s first sentence, the pass's `other` row; it replaces the common row of its
+    // kind (25-202(c)), so the office carries the entry's four rows only.
+    const [precinct] = officesOf(capture('party'), SALINE_REPUBLICANS);
+    expect(precinct?.eligibility?.map((row) => row.kind)).toEqual([
+      'residency',
+      'registered_voter',
+      'party_member',
+      'other',
+    ]);
+    expect(precinct?.eligibility?.[3]).toEqual({
+      kind: 'other',
+      value:
+        'the precinct committeeman a man and the precinct committeewoman a woman, each from the party members residing in the precinct',
+      quote:
+        'At each primary election, the members of the party residing in each precinct in each county of the state shall elect a man from such members as precinct committeeman and a woman from such members as precinct committeewoman.',
+      source_url: KSA('ch25/025_038_0001'),
+      confidence: 'low',
+    });
+  });
+});

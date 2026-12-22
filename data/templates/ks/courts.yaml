@@ -62,7 +62,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -144,7 +154,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -226,7 +246,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -308,7 +338,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -390,7 +430,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -472,7 +522,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -554,7 +614,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -636,7 +706,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -693,7 +773,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -702,7 +792,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -759,7 +859,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -768,7 +878,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -825,7 +945,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -834,7 +964,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -891,7 +1031,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -900,7 +1050,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -957,7 +1117,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -966,7 +1136,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1023,7 +1203,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -1032,7 +1222,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1114,7 +1314,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1171,7 +1381,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -1180,7 +1400,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1237,7 +1467,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -1246,7 +1486,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1303,7 +1553,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -1312,7 +1572,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1394,7 +1664,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1451,7 +1731,17 @@ government_types:
           quote: 'All judges of district courts elected under the provisions of this act* shall be elected for terms of four years and until their successors are elected and qualified.'
           citation: 'K.S.A. 20-327'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
         retention: null
         schedule: 'ks_court_partisan'
         track_set: 'ks_court_partisan'
@@ -1460,7 +1750,17 @@ government_types:
           source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
           quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
           citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1542,7 +1842,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1624,7 +1934,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1706,7 +2026,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1790,7 +2120,17 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
           quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
           citation: 'K.S.A. 20-2908'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Subject to assignment pursuant to K.S.A. 20-329, and amendments thereto, a district magistrate judge shall have the jurisdiction and power, in any case in which a violation of the laws of the state is charged, to conduct the trial of traffic infractions, violations of the wildlife and parks laws of this state or rules and regulations adopted thereunder, cigarette or tobacco infractions or misdemeanor charges, to conduct felony first appearance hearings and the preliminary examination of felony charges and to hear misdemeanor or felony arraignments.'
+            citation: 'K.S.A. 20-302b(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0002b.html'
+            quote: 'Except as otherwise specifically provided in this section, a district magistrate judge shall have jurisdiction over actions filed under the code of civil procedure for limited actions, K.S.A. 61-2801 et seq., and amendments thereto, and all other civil cases, and shall have concurrent jurisdiction, powers and duties with a district judge.'
+            citation: 'K.S.A. 20-302b(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1870,7 +2210,12 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/kanconst/093_003_0005.html'
       quote: 'If such declaration is filed, his name shall be submitted at the next general election to the electors of the state on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'Kan. Const. art. 3, § 5(c)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch21/021_068_0020.html'
+        quote: 'The appellate court may reverse or affirm the sentence.'
+        citation: 'K.S.A. 21-6820(f)'
     pay: null
     pay_range: null
     benefits: null
@@ -1949,7 +2294,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_030_0006.html'
       quote: "If such declaration is filed, the judge's name shall be submitted at the next general election to the electors of the state on a separate judicial ballot, without party designation, reading substantially as follows:"
       citation: 'K.S.A. 20-3006(a)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch21/021_068_0020.html'
+        quote: 'The appellate court may reverse or affirm the sentence.'
+        citation: 'K.S.A. 21-6820(f)'
+      - power: 'utility-rates'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch66/066_001_0018a.html'
+        quote: 'The court of appeals shall have exclusive jurisdiction to review any agency action of the state corporation commission arising from a rate hearing requested by a public utility or requested by the state corporation commission when a public utility is a necessary party.'
+        citation: 'K.S.A. 66-118a(b)'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: "Any aggrieved party may file a petition for review of the board's order in the court of appeals."
+        citation: 'K.S.A. 74-2426(c)(4)(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -2028,7 +2388,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2118,7 +2493,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2208,7 +2598,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2298,7 +2703,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2388,7 +2808,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2478,7 +2913,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2568,7 +3018,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2658,7 +3123,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2748,7 +3228,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2838,7 +3333,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -2928,7 +3438,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3018,7 +3543,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3078,7 +3618,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3087,7 +3637,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3152,7 +3717,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3161,7 +3736,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3226,7 +3816,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3235,7 +3835,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3300,7 +3915,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3309,7 +3934,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3374,7 +4014,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3383,7 +4033,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3443,7 +4108,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3452,7 +4127,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3517,7 +4207,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3526,7 +4226,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3591,7 +4306,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3600,7 +4325,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3690,7 +4430,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3755,7 +4510,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3764,7 +4529,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3829,7 +4609,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3838,7 +4628,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3903,7 +4708,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -3912,7 +4727,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -3997,7 +4827,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -4062,7 +4907,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -4071,7 +4926,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -4136,7 +5006,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -4145,7 +5025,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -4235,7 +5130,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -4300,7 +5210,17 @@ statewide:
       quote: 'The term of office of each judge of the district court shall be four years.'
       citation: 'Kan. Const. art. 3, § 6(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+      quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+      citation: 'K.S.A. 25-313(a)'
     retention: null
     schedule: 'ks_court_partisan'
     track_set: 'ks_court_partisan'
@@ -4309,7 +5229,22 @@ statewide:
       source_url: 'https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-II-Election-Administration.pdf'
       quote: 'Seventeen of the 31 judicial districts in the state use this method. The other 14 judicial districts elect their judges in partisan elections.'
       citation: 'Kansas Election Standards, Chapter II (rev. 08/01/25)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -4399,7 +5334,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
@@ -4489,7 +5439,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
       quote: 'The name shall be submitted on a separate judicial ballot, without party designation, reading substantially as follows:'
       citation: 'K.S.A. 20-2908'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_003_0001.html'
+        quote: 'There shall be in each county a district court, which shall be a court of record, and shall have general original jurisdiction of all matters, both civil and criminal, unless otherwise provided by law, and also shall have such appellate jurisdiction as prescribed by law.'
+        citation: 'K.S.A. 20-301'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch58/058_025_0042.html'
+        quote: 'The district court shall have jurisdiction over any landlord or tenant with respect to any conduct in this state governed by this act or with respect to any claim arising from a transaction subject to this act, and notwithstanding the provisions of subsection (b) of K.S.A. 61-2802, and amendments thereto, such actions may be commenced pursuant to the code of civil procedure for limited actions.'
+        citation: 'K.S.A. 58-2542'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_024_0026.html'
+        quote: 'District court review of orders issued by the board relating to the valuation or assessment of property for ad valorem tax purposes or relating to the tax protest shall be conducted by the court of the county in which the property is located, or, if located in more than one county, the court of any county in which any portion of the property is located.'
+        citation: 'K.S.A. 74-2426(c)(4)(B)'
     pay: null
     pay_range: null
     benefits: null
