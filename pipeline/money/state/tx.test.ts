@@ -1998,4 +1998,111 @@ describe('the tx-tec expenditures', () => {
     }
     expect(fetcher.urls).toEqual([]);
   });
+
+  it('reads all planned two-year windows, expenditures, and cover totals in one combined archive pass', async () => {
+    const shiftDate = (raw: string, deltaYears: number): string => {
+      if (!/^\d{8}$/.test(raw)) return raw;
+      return `${String(Number(raw.slice(0, 4)) + deltaYears)}${raw.slice(4)}`;
+    };
+    const priorCycle = PERIOD.cycle - 2;
+    const nextCycle = PERIOD.cycle + 2;
+    const wPrior: StateWindow = {
+      rule: 'two_year_dated',
+      cycle: priorCycle,
+      from: `${String(priorCycle - 1)}-01-01`,
+      to: `${String(priorCycle)}-12-31`,
+      chamber: null,
+      filerIds: [...FIXTURE_FILER_IDS],
+    };
+    const wCurrent = window(FIXTURE_FILER_IDS);
+    const wNext: StateWindow = {
+      rule: 'two_year_dated',
+      cycle: nextCycle,
+      from: `${String(nextCycle - 1)}-01-01`,
+      to: `${String(nextCycle)}-12-31`,
+      chamber: null,
+      filerIds: [...SPEND_FILER_IDS],
+    };
+    const multiContribs = [
+      ...CONTRIBS.rows.filter(inPeriod).map((row) => ({
+        ...row,
+        contributionDt: shiftDate(row['contributionDt'] ?? '', -2),
+      })),
+      ...CONTRIBS.rows.filter(inPeriod),
+    ];
+    const multiExpend = [
+      ...EXPEND.rows.filter((row) => inSpendPeriod(row['expendDt'] ?? '')),
+      ...EXPEND.rows
+        .filter((row) => inSpendPeriod(row['expendDt'] ?? ''))
+        .map((row) => ({
+          ...row,
+          expendDt: shiftDate(row['expendDt'] ?? '', 2),
+          receivedDt: shiftDate(row['receivedDt'] ?? '', 2),
+        })),
+    ];
+    const multiCover = [
+      ...COVER.rows.filter((row) => inSpendPeriod(row['periodEndDt'] ?? '')),
+      ...COVER.rows
+        .filter((row) => inSpendPeriod(row['periodEndDt'] ?? ''))
+        .map((row) => ({
+          ...row,
+          periodEndDt: shiftDate(row['periodEndDt'] ?? '', 2),
+          receivedDt: shiftDate(row['receivedDt'] ?? '', 2),
+        })),
+    ];
+    const zip = storedZip([
+      { name: 'contribs_01.csv', bytes: encodeCsv(CONTRIBS.header, multiContribs) },
+      { name: 'expend_01.csv', bytes: encodeCsv(EXPEND.header, multiExpend) },
+      { name: 'cover.csv', bytes: encodeCsv(COVER.header, multiCover) },
+      { name: 'filers.csv', bytes: fixtureBytes('filers.csv') },
+    ]);
+
+    const windows = [wPrior, wCurrent, wNext];
+    const plannedFetcher = fakeFetcher(zip);
+    const plannedAdapter = makeTxTecAdapter(RECORDED_SPENDING);
+    const plannedCtx = context(plannedFetcher);
+    const plannedFilers = await collect(plannedAdapter.filers(plannedCtx));
+    plannedAdapter.planWindows(windows);
+    const plannedContribs: StateContributionRow[][] = [];
+    const plannedCentsDelta: { rule: number; model: number; none: number }[] = [];
+    for (const w of windows) {
+      const before = plannedAdapter.report().categoryCents;
+      plannedContribs.push(await collect(plannedAdapter.contributions(plannedCtx, w)));
+      const after = plannedAdapter.report().categoryCents;
+      plannedCentsDelta.push({
+        rule: after.rule - before.rule,
+        model: after.model - before.model,
+        none: after.none - before.none,
+      });
+    }
+    const plannedSpend: StateExpenditureRow[][] = [];
+    const plannedTotals: unknown[][] = [];
+    for (const w of windows) {
+      plannedSpend.push(await collect(plannedAdapter.expenditures(plannedCtx, w)));
+      plannedTotals.push(await collect(plannedAdapter.expenditureTotals(plannedCtx, w)));
+    }
+
+    // One pass for filers + one combined pass for all 3 windows' contributions, expenditures, and totals.
+    expect(plannedFetcher.urls).toEqual([TX_TEC_ZIP, TX_TEC_ZIP]);
+    expect(plannedAdapter.report().requests).toBe(2);
+    expect(plannedFilers.length).toBeGreaterThan(0);
+    expect(plannedContribs[0]?.length).toBeGreaterThan(0);
+    expect(plannedContribs[1]?.length).toBeGreaterThan(0);
+    expect(plannedSpend[2]?.length).toBeGreaterThan(0);
+    expect(plannedTotals[2]?.length).toBeGreaterThan(0);
+
+    // Compare against running each window independently without planWindows: exact parity.
+    for (let i = 0; i < windows.length; i += 1) {
+      const w = windows[i]!;
+      const soloAdapter = makeTxTecAdapter(RECORDED_SPENDING);
+      const soloCtx = context(fakeFetcher(zip));
+      const soloContribs = await collect(soloAdapter.contributions(soloCtx, w));
+      const soloSpend = await collect(soloAdapter.expenditures(soloCtx, w));
+      const soloTotals = await collect(soloAdapter.expenditureTotals(soloCtx, w));
+      expect(plannedContribs[i]).toEqual(soloContribs);
+      expect(plannedSpend[i]).toEqual(soloSpend);
+      expect(plannedTotals[i]).toEqual(soloTotals);
+      expect(plannedCentsDelta[i]).toEqual(soloAdapter.report().categoryCents);
+    }
+  });
 });
