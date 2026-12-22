@@ -638,7 +638,10 @@ describe('Delaware statute pass, merged', () => {
       ['state-health-law', 2, 'Del. Const. art. II, § 1'],
       ['bail-and-sentencing', 1, 'Del. Const. art. IV, § 3(a)'],
     ]);
-    expect(house?.powers).toEqual([]);
+    expect(house?.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['state-legislation', 2, 'Del. Const. art. II, § 1'],
+      ['state-health-law', 2, 'Del. Const. art. II, § 1'],
+    ]);
     for (const chamber of [senate, house]) {
       expect(chamber?.eligibility.map((e) => e.kind)).toEqual([
         'min_age',

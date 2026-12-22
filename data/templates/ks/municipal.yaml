@@ -359,7 +359,8 @@ government_types:
         track_set: ks_muni_city_filing
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -385,7 +386,8 @@ government_types:
         track_set: ks_muni_city_filing
         partisan: *id001
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -500,7 +502,8 @@ government_types:
         track_set: ks_muni_city_filing
         partisan: *id001
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

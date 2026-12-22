@@ -455,9 +455,19 @@ describe('Kentucky statute pass, statewide', () => {
       expect(mergedEntry(key).powers, key).toEqual([]);
       expect(powerRows(key), key).toEqual([]);
     }
-    // The chambers keep their national defaults: the Constitution grants them no power an id names
-    // beyond lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their national defaults grounded in the constitutional vesting clause.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {
