@@ -9,6 +9,7 @@ import {
   insertOffice,
   insertRateCounter,
   insertRecordHold,
+  insertRecordOverride,
   setRecordScopeRule,
   setUserIssues,
 } from '@citizenrun/db/testing';
@@ -389,6 +390,45 @@ describe('GET /v1/people/:id/issues', () => {
     // The agreement's scope shown off leaves it out, the record itself still shown.
     await on({ lists: { NC: 'off' } });
     expect(lineOf(await lens(), POLICING).executive).toEqual({ count: 0, latest: [] });
+  });
+
+  it('a held act is sent under review and a withdrawn one is left out, as E-REC-12 sends them', async () => {
+    await on();
+    await executiveActs();
+    const idOf = async (key: string): Promise<string> => {
+      const [row] = await db.execute<{ id: string }>(
+        sql`select id from executive_actions where source_key = ${key}`,
+        'objects',
+      );
+      if (row === undefined) throw new Error('no fixture act');
+      return row.id;
+    };
+    const plain = lineOf(await lens()).executive.latest[0]?.action;
+    expect(plain).toMatchObject({
+      underReview: false,
+      reportTarget: { targetType: 'executive_action', targetKey: ORDER_KEY },
+    });
+    await insertRecordHold(db, {
+      targetType: 'executive_action',
+      targetKey: ORDER_KEY,
+      targetId: await idOf(ORDER_KEY),
+    });
+    await insertRecordOverride(db, {
+      targetType: 'executive_action',
+      targetKey: AGREEMENT_KEY,
+      targetId: await idOf(AGREEMENT_KEY),
+      action: 'withdraw',
+      value: { target_type: 'executive_action', action: 'withdraw' },
+    });
+    const body = await lens();
+    expect(lineOf(body).executive.latest.map((item) => item.action)).toEqual([
+      expect.objectContaining({
+        key: ORDER_KEY,
+        underReview: true,
+        line: { template: 'record.under_review', values: {} },
+      }) as unknown,
+    ]);
+    expect(lineOf(body, POLICING).executive.latest).toEqual([]);
   });
 
   it('the response holds no direction for an executive document', async () => {

@@ -146,8 +146,28 @@ function rowOf(row: ExecutiveActionListRow, held: boolean): ExecutiveActionRow |
           date: row.actionDate,
         }),
     underReview: held,
-    reportTarget: { targetType: TARGET_TYPE, targetKey: row.sourceKey },
+    reportTarget: executiveReportTarget(row.sourceKey),
   };
+}
+
+/** The acts among `sourceKeys` under an active hold, and those an active override withdraws. */
+export async function executiveHoldsOf(
+  tx: Db | Tx,
+  sourceKeys: readonly string[],
+): Promise<{ held: ReadonlySet<string>; withdrawn: ReadonlySet<string> }> {
+  const targets = sourceKeys.map((targetKey) => ({ targetType: TARGET_TYPE, targetKey }));
+  const held = new Set((await activeHoldsFor(tx, targets)).map((hold) => hold.targetKey));
+  const withdrawn = new Set(
+    (await activeOverridesFor(tx, targets))
+      .filter((o) => o.value.action === 'withdraw')
+      .map((o) => o.targetKey),
+  );
+  return { held, withdrawn };
+}
+
+/** The report target of an act by its key. */
+export function executiveReportTarget(sourceKey: string): ExecutiveActionRow['reportTarget'] {
+  return { targetType: TARGET_TYPE, targetKey: sourceKey };
 }
 
 /** The rows as served, held ones under review and withdrawn ones left out, in their order. */
@@ -155,12 +175,9 @@ async function rowsOf(
   tx: Db | Tx,
   rows: readonly ExecutiveActionListRow[],
 ): Promise<ExecutiveActionRow[]> {
-  const targets = rows.map((row) => ({ targetType: TARGET_TYPE, targetKey: row.sourceKey }));
-  const held = new Set((await activeHoldsFor(tx, targets)).map((hold) => hold.targetKey));
-  const withdrawn = new Set(
-    (await activeOverridesFor(tx, targets))
-      .filter((o) => o.value.action === 'withdraw')
-      .map((o) => o.targetKey),
+  const { held, withdrawn } = await executiveHoldsOf(
+    tx,
+    rows.map((row) => row.sourceKey),
   );
   return rows.flatMap((row) => {
     if (withdrawn.has(row.sourceKey)) {
