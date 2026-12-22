@@ -94,16 +94,30 @@ const NUMBER_WORDS: readonly string[] = [
   'twenty',
 ];
 
-/** `a.m.`, `am`, `A.M`, ... and the same for p.m.; its group is the letter a or p. */
-const MERIDIEM = String.raw`([ap])\.?m\.?(?![a-z])`;
+/** `a.m.`, `am`, `A.M`, `p. m.` ... its group is the letter a or p. */
+const MERIDIEM = String.raw`([ap])(?:\.\s?m\.?|m)(?![a-z])`;
+const OCLOCK = String.raw`(?:\s+o['’]clock)?`;
 const HOUR_12 = String.raw`(1[0-2]|[1-9])`;
-/** `h:mm a.m.`, with or without periods or a space. */
-const TIME_12_MINUTES = new RegExp(String.raw`(?<![\d:])${HOUR_12}:([0-5]\d)\s?${MERIDIEM}`, 'giu');
-/** `h am`, `h pm`. */
-const TIME_12_HOUR = new RegExp(String.raw`(?<![\d:])${HOUR_12}\s?${MERIDIEM}`, 'giu');
+const HOUR_12_PADDED = String.raw`(1[0-2]|0?[1-9])`;
+/** `h:mm a.m.`, with or without periods, optional `o'clock`, or whitespace. */
+const TIME_12_MINUTES = new RegExp(
+  String.raw`(?<![\d:])${HOUR_12}:([0-5]\d)${OCLOCK}\s*${MERIDIEM}`,
+  'giu',
+);
+/** `h am`, `h pm`, `h o'clock p.m.`. */
+const TIME_12_HOUR = new RegExp(String.raw`(?<![\d:])${HOUR_12}${OCLOCK}\s*${MERIDIEM}`, 'giu');
+/** Zero-padded 12-hour forms accepted for meeting schedules (`06:00 PM`, `07:30 p.m.`). */
+const MEETING_TIME_12_MINUTES = new RegExp(
+  String.raw`(?<![\d:])${HOUR_12_PADDED}:([0-5]\d)${OCLOCK}\s*${MERIDIEM}`,
+  'giu',
+);
+const MEETING_TIME_12_HOUR = new RegExp(
+  String.raw`(?<![\d:])${HOUR_12_PADDED}${OCLOCK}\s*${MERIDIEM}`,
+  'giu',
+);
 /** `HH:MM` on the 24-hour clock, never followed by a.m. or p.m. */
 const TIME_24 = new RegExp(
-  String.raw`(?<![\d:])([01]\d|2[0-3]):([0-5]\d)(?![\d:])(?!\s?[ap]\.?m\.?(?![a-z]))`,
+  String.raw`(?<![\d:])([01]\d|2[0-3]):([0-5]\d)(?![\d:])(?!${OCLOCK}\s*${MERIDIEM})`,
   'giu',
 );
 const NOON = /\bnoon\b/iu;
@@ -117,16 +131,18 @@ function pad2(n: number): string {
 }
 
 /** Every time the quote mentions, as `HH:MM`; `noon` is 12:00 and `midnight` is none (P8-44). */
-function timeMentions(quote: string): Set<string> {
+function timeMentions(quote: string, allowPadded12 = false): Set<string> {
   const times = new Set<string>();
   const to24 = (hour12: number, minutes: string, meridiem: string): string => {
     const base = hour12 === 12 ? 0 : hour12;
     return `${pad2(meridiem.toLowerCase() === 'p' ? base + 12 : base)}:${minutes}`;
   };
-  for (const match of quote.matchAll(TIME_12_MINUTES)) {
+  const withMinutes = allowPadded12 ? MEETING_TIME_12_MINUTES : TIME_12_MINUTES;
+  const bareHour = allowPadded12 ? MEETING_TIME_12_HOUR : TIME_12_HOUR;
+  for (const match of quote.matchAll(withMinutes)) {
     times.add(to24(Number(match[1]), match[2] ?? '00', match[3] ?? 'a'));
   }
-  for (const match of quote.matchAll(TIME_12_HOUR)) {
+  for (const match of quote.matchAll(bareHour)) {
     times.add(to24(Number(match[1]), '00', match[2] ?? 'a'));
   }
   for (const match of quote.matchAll(TIME_24)) {
@@ -307,7 +323,7 @@ export function valueInQuote(
       if (!Array.isArray(value) || value.length === 0) {
         return false;
       }
-      const times = timeMentions(quote);
+      const times = timeMentions(quote, true);
       return value.every((kind: string) => meetingTimeSupported(kind, quote, times));
     }
     case 'benefits': {

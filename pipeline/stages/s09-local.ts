@@ -110,6 +110,8 @@ import {
   SdDistrictSchema,
   SdHeaderError,
   SdHolderRowSchema,
+  districtFallbackKey,
+  districtNameKey,
   linkSdHolders,
   loadDolaDistricts,
   loadSpdpidRoster,
@@ -1420,9 +1422,24 @@ export function directoryUnit(
   row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
   units: readonly Pick<BJurisdiction, 'source_key' | 'kind' | 'name'>[],
 ): string | null {
+  const kinds = unitKinds(row.unit_kind);
+  if (row.unit_kind === 'special_district') {
+    const key = districtNameKey(row.unit_name);
+    if (key === '') return null;
+    const exact = units.filter(
+      (unit) => kinds.includes(unit.kind) && districtNameKey(unit.name) === key,
+    );
+    if (exact.length === 1) return exact[0]?.source_key ?? null;
+    if (exact.length > 1) return null;
+    const fallbackKey = districtFallbackKey(row.unit_name);
+    if (fallbackKey === '') return null;
+    const fallback = units.filter(
+      (unit) => kinds.includes(unit.kind) && districtFallbackKey(unit.name) === fallbackKey,
+    );
+    return fallback.length === 1 ? (fallback[0]?.source_key ?? null) : null;
+  }
   const key = directoryPlaceKey(row.unit_name);
   if (key === '') return null;
-  const kinds = unitKinds(row.unit_kind);
   const found = units.filter(
     (unit) => kinds.includes(unit.kind) && directoryPlaceKey(unit.name) === key,
   );
@@ -1437,9 +1454,46 @@ export function directoryUnit(
   return null;
 }
 
+const SCHOOL_SUFFIX =
+  /\s+(?:public\s+schools|school\s+(?:division|district|system|board)|schools)$/iu;
+
+/**
+ * Resolves a Virginia Department of Elections school-board schedule row (whose schedule prints the
+ * parent county, city or town name) to its dependent `school_district` unit — first via the
+ * authoritative `parent_key` link, else by unique normalized division name matching locality kind.
+ * Never falls back to the general-purpose county/city/town unit.
+ */
+function vaSchoolUnit(
+  row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
+  units: readonly Pick<BJurisdiction, 'source_key' | 'kind' | 'name' | 'parent_key'>[],
+): string | null {
+  const parentKey = directoryUnit(row, units);
+  if (parentKey !== null) {
+    const children = units.filter(
+      (unit) => unit.kind === 'school_district' && unit.parent_key === parentKey,
+    );
+    if (children.length === 1) return children[0]?.source_key ?? null;
+    if (children.length > 1) return null;
+  }
+  const targetKey = directoryPlaceKey(row.unit_name);
+  if (targetKey === '') return null;
+  const matched = units.filter((unit) => {
+    if (unit.kind !== 'school_district') return false;
+    const base = unit.name.replace(SCHOOL_SUFFIX, '').trim();
+    if (base === unit.name.trim()) return false;
+    const isCounty = /\bcounty$/iu.test(base);
+    const isCity = /\bcity$/iu.test(base);
+    if (row.unit_kind === 'county' && !isCounty) return false;
+    if (row.unit_kind === 'city' && isCounty) return false;
+    if (row.unit_kind === 'town' && (isCounty || isCity)) return false;
+    return directoryPlaceKey(base) === targetKey;
+  });
+  return matched.length === 1 ? (matched[0]?.source_key ?? null) : null;
+}
+
 /** A body's name or a member's title: the words of a governing body. */
 const BODY_WORDS =
-  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|board\s+of\s+directors|governing\s+board|freeholders|township\s+committee|town\s+board|village\s+board)\b/i;
+  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|board\s+of\s+directors|(?:soil\s+and\s+water\s+)?conservation\s+district\s+directors?|governing\s+board|freeholders|township\s+committee|town\s+board|village\s+board)\b/i;
 /** Bodies that are not the unit's governing body. */
 const OTHER_BODY_WORDS =
   /\b(?:elections?|canvass|zoning|planning|appeals|library|health|assessment|equalization|review|ethics|personnel|civil\s+service)\b/i;
@@ -1920,6 +1974,9 @@ export function placeDirectoryRows(input: {
       bump('directory_out_of_scope');
       continue;
     }
+    const vaSchool =
+      row.directory === VA_ELECT_SCHEDULES.key &&
+      (row.office_title === 'School Board' || row.body_name === 'School Board');
     const unitKey = countySeat
       ? countySeat.unit
       : numbered
@@ -1930,7 +1987,9 @@ export function placeDirectoryRows(input: {
             ? ohioCommitteeUnit(committee, row, input.units, input.today)
             : partyChair
               ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
-              : directoryUnit(row, input.units);
+              : vaSchool
+                ? vaSchoolUnit(row, input.units)
+                : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
         bump('directory_out_of_scope');
