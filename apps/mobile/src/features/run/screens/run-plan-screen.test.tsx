@@ -1572,6 +1572,73 @@ describe('RunPlanScreenView', () => {
     expect(screen.queryByRole('heading', { level: 2, name: 'Training' })).toBeNull();
   });
 
+  it('renders the survey fixtures', () => {
+    for (const [width, height] of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(width, height);
+      for (const vm of [fixtures.runPlanFiledSurvey, fixtures.runPlanClaimApproved]) {
+        draw(vm);
+        // The question stands over the plan, once, with its way out and its two answers.
+        const dialog = screen.getByTestId('run.survey-dialog');
+        expect(screen.getAllByTestId('run.survey-dialog')).toEqual([dialog]);
+        expect(dialog.getAttribute('role')).toBe('dialog');
+        expect(within(dialog).getByRole('heading').textContent).toMatch(
+          /^Did you file using .+\?$/u,
+        );
+        expect(
+          within(dialog)
+            .getAllByRole('button')
+            .map((button) => button.getAttribute('data-testid')),
+        ).toEqual(['run.survey-skip', 'run.survey-no', 'run.survey-yes']);
+        expect(screen.getByTestId('run.sheet')).toBeTruthy();
+      }
+      draw(fixtures.runPlanOpen);
+      expect(screen.queryByTestId('run.survey-dialog')).toBeNull();
+      // A plan whose question is closed draws none either.
+      draw(planWith(fixtures.runPlanOpen, { filedSurvey: { open: false, onAnswer: vi.fn() } }));
+      expect(screen.queryByTestId('run.survey-dialog')).toBeNull();
+      // Nobody who is not running is asked.
+      draw(fixtures.runPlanNotRunning);
+      expect(screen.queryByTestId('run.survey-dialog')).toBeNull();
+    }
+  });
+
+  it('the filing question hands each answer to the plan', () => {
+    const pressEscape = (): void => {
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.keyUp(document, { key: 'Escape' });
+    };
+    const answers = [
+      ['run.survey-yes', 'yes'],
+      ['run.survey-no', 'no'],
+      ['run.survey-skip', null],
+      [null, null],
+    ] as const;
+    for (const [button, answer] of answers) {
+      const onAnswer = vi.fn();
+      const onSetFiled = vi.fn();
+      draw(
+        planWith(fixtures.runPlanClaimApproved, {
+          filedSurvey: { open: true, onAnswer },
+          onSetFiled,
+        }),
+      );
+      if (button === null) {
+        pressEscape();
+      } else {
+        fireEvent.click(screen.getByTestId(button));
+      }
+      expect(onAnswer.mock.calls, String(button)).toEqual([[answer]]);
+      // Marking the plan filed is the view-model's to do: the dialog writes nothing itself.
+      expect(onSetFiled, String(button)).not.toHaveBeenCalled();
+      expect(toasts.shown, String(button)).toEqual([]);
+    }
+    // After "I filed" the box reads ticked behind the question; after a claim it is not yet.
+    draw(fixtures.runPlanFiledSurvey);
+    expect(screen.getByTestId('run.filed').getAttribute('aria-checked')).toBe('true');
+    draw(fixtures.runPlanClaimApproved);
+    expect(screen.getByTestId('run.filed').getAttribute('aria-checked')).toBe('false');
+  });
+
   it('Escape closes each sheet and dialog', { timeout: 15_000 }, () => {
     vi.useFakeTimers();
     const settle = (): void => {

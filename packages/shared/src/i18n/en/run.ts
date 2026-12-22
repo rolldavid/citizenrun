@@ -221,6 +221,13 @@ export const run = {
   filed: {
     label: 'I filed for this office',
   },
+  survey: {
+    title: 'Did you file using {{appName}}?',
+    body: 'We count answers, not people. Your answer is not linked to you.',
+    yes: 'Yes',
+    no: 'No',
+    skip: 'Skip',
+  },
   withdraw: {
     action: 'Stop running',
     title: 'Stop running for this office?',
