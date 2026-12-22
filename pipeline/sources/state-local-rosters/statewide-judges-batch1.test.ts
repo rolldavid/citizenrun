@@ -3,13 +3,6 @@ import { cleanRows } from './types.ts';
 import type { PdfItem } from './va.ts';
 import { CT_PROBATE_PDF_URL, parseCtProbatePdf } from './ct-probate-judges.ts';
 import {
-  IN_DIRECTORY_PDF_URL,
-  IN_SUPREME_URL,
-  inTrialCourtTitle,
-  parseInDirectoryPdf,
-  parseInSupremeHtml,
-} from './in-judges.ts';
-import {
   ND_JUDGESHIPS_PDF_URL,
   ND_SUPREME_URL,
   findNdJudgeshipsPdfUrl,
@@ -83,62 +76,6 @@ describe('statewide judicial roster parsers (batch 1)', () => {
     expect(supreme?.rows.map((r) => [r.role, r.holder?.full])).toEqual([
       ['Justice', 'Avery C. Collins'],
       ['Chief Justice', 'Riley A. Bennett'],
-    ]);
-  });
-
-  it('parses Indiana Supreme Court and trial-court PDF while skipping clerks and magistrates', () => {
-    expect(inTrialCourtTitle('Dearborn County', 'Circuit Court')).toEqual({
-      officeTitle: 'Judge, Dearborn and Ohio Circuit Court',
-      seat: null,
-    });
-    expect(inTrialCourtTitle('Lake County', 'Superior Court - Civil Division 2')).toEqual({
-      officeTitle: 'Judge, Lake Superior Court, Civil Division 2',
-      seat: 'Civil Division 2',
-    });
-    expect(inTrialCourtTitle('Allen County', 'Superior Court - Criminal Division')).toEqual({
-      officeTitle: 'Judge, Allen Superior Court',
-      seat: null,
-    });
-    expect(inTrialCourtTitle('Marion County', 'City Court of Beech Grove')).toEqual({
-      officeTitle: 'Judge, Beech Grove City Court',
-      seat: null,
-    });
-
-    const pages: PdfItem[][] = [
-      [item(72, 620, 'Table of Contents')],
-      [
-        item(72, 700, 'Adams County'),
-        item(72, 680, 'Clerk’s Office'),
-        item(72, 660, 'Quinn Alvarez, Clerk'),
-        item(72, 640, 'Circuit Court'),
-        item(72, 620, 'Hon. Alex M. Rivera, Judge'),
-        item(72, 600, 'Devon Campbell, Magistrate'),
-        item(72, 580, 'Pho: 555-010-2000'),
-        item(324, 700, 'Superior Court #1'),
-        item(324, 680, 'Hon. Jordan K. Mercer, Judge'),
-      ],
-    ];
-    const parsed = parseInDirectoryPdf(pages, { sourceUrl: IN_DIRECTORY_PDF_URL, readOn: READ_ON });
-    expect(parsed?.rows).toHaveLength(2);
-    expect(cleanRows(parsed?.rows ?? []).droppedContact).toBe(0);
-    expect(parsed?.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
-      ['Judge, Adams Circuit Court', 'Alex M. Rivera'],
-      ['Judge, Adams Superior Court No. 1', 'Jordan K. Mercer'],
-    ]);
-
-    const supHtml = `
-      <main>
-        <h2>Current Justices</h2>
-        <p><a href="/courts/supreme/a">Chief Justice Morgan Patel (101) [January 1, 2020 -]</a></p>
-        <p><a href="/courts/supreme/b">Justice Casey Brooks (102) [March 5, 2021 -]</a></p>
-        <h2>Biographies of Former Justices</h2>
-        <p><a href="/courts/supreme/c">Justice Skyler Morales (90)</a></p>
-      </main>
-    `;
-    const sup = parseInSupremeHtml(supHtml, { sourceUrl: IN_SUPREME_URL, readOn: READ_ON });
-    expect(sup?.rows.map((r) => [r.role, r.holder?.full])).toEqual([
-      ['Justice', 'Casey Brooks'],
-      ['Chief Justice', 'Morgan Patel'],
     ]);
   });
 

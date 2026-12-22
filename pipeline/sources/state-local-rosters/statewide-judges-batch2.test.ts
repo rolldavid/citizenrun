@@ -11,35 +11,12 @@ import {
 import { CO_APPEALS_URL, CO_SUPREME_URL, parseCoAppellatePage } from './co-appellate-judges.ts';
 import { IA_SUPREME_URL, parseIaAppellatePage } from './ia-appellate-judges.ts';
 import { ID_COA_URL, ID_SUPREME_URL, parseIdAppellatePage } from './id-appellate-judges.ts';
-import { MO_APPELLATE_PAGES, parseMoAppellatePage } from './mo-appellate-judges.ts';
 import { NM_COA_URL, NM_SUPREME_URL, parseNmAppellatePage } from './nm-appellate-judges.ts';
 import { WV_ICA_URL, WV_SUPREME_URL, parseWvAppellatePage } from './wv-appellate-judges.ts';
 
 const READ_ON = '2026-12-22';
 
 describe('statewide judicial roster parsers (batch 2)', () => {
-  it('parses Missouri appellate courts and skips navigation/senior items', () => {
-    const html = `
-      <div id="mainContent">
-        <a href="/a">Chief Justice Commentaries</a>
-        <a href="/b">Chief Justice Alex M. Rivera</a>
-        <a href="/c">Judge Jordan K. Mercer, Jr.</a>
-        <a href="/d">Senior Judge Morgan Patel</a>
-      </div>
-    `;
-    const moPage = MO_APPELLATE_PAGES[0];
-    if (moPage === undefined) throw new Error('missing page');
-    const parsed = parseMoAppellatePage(html, moPage, {
-      sourceUrl: moPage.url,
-      readOn: READ_ON,
-    });
-    expect(parsed.rows.map((r) => [r.role, r.holder?.full])).toEqual([
-      ['Chief Justice', 'Alex M. Rivera'],
-      ['Judge', 'Jordan K. Mercer, Jr.'],
-    ]);
-    expect(cleanRows(parsed.rows).droppedContact).toBe(0);
-  });
-
   it('parses Colorado Supreme Court and Court of Appeals while skipping staff and senior judges', () => {
     const html = `
       <article>

@@ -1572,7 +1572,7 @@
   seed:
     kind: none
   consumer: null
-  closed: true
+  closed: false
 - id: ne-nadc-forms
   state: NE
   title: 'Nebraska Accountability and Disclosure Commission: the campaign finance forms page'

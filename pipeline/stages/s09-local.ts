@@ -1050,11 +1050,6 @@ import {
   ID_APPELLATE_JUDGES,
   readIdAppellateJudges,
 } from '../sources/state-local-rosters/id-appellate-judges.ts';
-import { IN_JUDGES, readInJudges } from '../sources/state-local-rosters/in-judges.ts';
-import {
-  MO_APPELLATE_JUDGES,
-  readMoAppellateJudges,
-} from '../sources/state-local-rosters/mo-appellate-judges.ts';
 import { ND_JUDGES, readNdJudges } from '../sources/state-local-rosters/nd-judges.ts';
 import {
   NM_APPELLATE_JUDGES,
@@ -5531,10 +5526,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
     [ID_APPELLATE_JUDGES.key, readIdAppellateJudges],
   ],
-  IN: [
-    [IN_AIM.key, readInAim],
-    [IN_JUDGES.key, readInJudges],
-  ],
+  IN: [[IN_AIM.key, readInAim]],
   IA: [
     ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
     [IA_LOCAL_WEBSITES.key, (ctx) => readIowaLocalWebsites(ctx)],
@@ -5563,7 +5555,6 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_DPS_SHERIFFS.key, readMoDpsSheriffs],
     [MO_STLOUIS_OFFICIALS.key, readStLouisOfficials],
     [MO_JACKSON_OFFICIALS.key, readJacksonOfficials],
-    [MO_APPELLATE_JUDGES.key, readMoAppellateJudges],
     [MO_STC_OFFICERS.key, (ctx) => readMoStcCountyOfficers(ctx)],
   ],
   MS: [[MS_DIRECTORY.key, readMississippi]],

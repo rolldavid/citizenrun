@@ -12,8 +12,6 @@ import { CO_APPELLATE_JUDGES } from '../../sources/state-local-rosters/co-appell
 import { CT_PROBATE_JUDGES } from '../../sources/state-local-rosters/ct-probate-judges.ts';
 import { IA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ia-appellate-judges.ts';
 import { ID_APPELLATE_JUDGES } from '../../sources/state-local-rosters/id-appellate-judges.ts';
-import { IN_JUDGES } from '../../sources/state-local-rosters/in-judges.ts';
-import { MO_APPELLATE_JUDGES } from '../../sources/state-local-rosters/mo-appellate-judges.ts';
 import { ND_JUDGES } from '../../sources/state-local-rosters/nd-judges.ts';
 import { NM_APPELLATE_JUDGES } from '../../sources/state-local-rosters/nm-appellate-judges.ts';
 import { PA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/pa-appellate-judges.ts';
@@ -36,8 +34,6 @@ export const STATE_JUDGE_DIRECTORIES: ReadonlySet<string> = new Set([
   CT_PROBATE_JUDGES.key,
   IA_APPELLATE_JUDGES.key,
   ID_APPELLATE_JUDGES.key,
-  IN_JUDGES.key,
-  MO_APPELLATE_JUDGES.key,
   ND_JUDGES.key,
   NM_APPELLATE_JUDGES.key,
   PA_APPELLATE_JUDGES.key,

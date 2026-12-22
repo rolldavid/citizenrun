@@ -42478,38 +42478,6 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
-- id: in-courts-judges
-  kind: crawl_host
-  name: 'Indiana Judicial Branch: Supreme Court and Trial Court Judges'
-  publisher: 'Indiana Office of Judicial Administration'
-  url: https://www.in.gov/courts/files/court-directory.pdf
-  terms_url: null
-  terms_read_on: 2026-12-22
-  basis: 'Official Indiana Judicial Branch directory PDF and Supreme Court roster listing sitting Supreme Court justices and Circuit, Superior, Probate, Small Claims, City, and Town court judges across all 92 counties. No terms page prohibiting automated reading was found.'
-  licence_spdx: null
-  attribution: 'Indiana Office of Judicial Administration'
-  robots_checked_on: 2026-12-22
-  ci_status: unknown
-  state: IN
-  hosts: [www.in.gov]
-  robots_decisions:
-    - {
-        url: 'https://www.in.gov/courts/files/court-directory.pdf',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-22,
-      }
-    - {
-        url: 'https://www.in.gov/courts/supreme/justices/',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-22,
-      }
-  fetch_class: adapter
-  notes: 'Verified 2026-12-22: robots.txt on www.in.gov answered 200 with no disallow rules for /courts/. Parses only county headings, court headings, and Hon. <Name>, Judge lines; skips clerks, magistrates, and all contact blocks.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
 - id: ut-courts-judges
   kind: crawl_host
   name: 'Utah State Courts: Appellate, District, Juvenile, and Business & Chancery Judges'
@@ -42743,50 +42711,6 @@
       }
   fetch_class: adapter
   notes: 'Verified 2026-12-22: robots.txt on ujs.sd.gov answered 200 with Allow /. Reads only name and title of Circuit Judge and Presiding Circuit Judge rows; skips magistrates, staff, addresses, and phones.'
-  cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-
-- id: mo-courts-appellate
-  kind: crawl_host
-  name: 'Missouri Courts: Supreme Court and Court of Appeals Judges'
-  publisher: 'Supreme Court of Missouri'
-  url: https://www.courts.mo.gov/page.jsp?id=2032
-  terms_url: https://www.courts.mo.gov/page.jsp?id=117
-  terms_read_on: 2026-12-22
-  basis: 'Official Missouri Courts appellate judge rosters covering the Supreme Court and Eastern, Southern, and Western Districts of the Court of Appeals. Privacy policy places no restriction on automated reading of public judge rosters.'
-  licence_spdx: null
-  attribution: 'Supreme Court of Missouri'
-  robots_checked_on: 2026-12-22
-  ci_status: unknown
-  state: MO
-  hosts: [www.courts.mo.gov]
-  robots_decisions:
-    - {
-        url: 'https://www.courts.mo.gov/page.jsp?id=2032',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-22,
-      }
-    - {
-        url: 'https://www.courts.mo.gov/page.jsp?id=134',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-22,
-      }
-    - {
-        url: 'https://www.courts.mo.gov/page.jsp?id=212',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-22,
-      }
-    - {
-        url: 'https://www.courts.mo.gov/page.jsp?id=229',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-22,
-      }
-  fetch_class: adapter
-  notes: 'Verified 2026-12-22: robots.txt on www.courts.mo.gov disallows only CaseNet/ECF/intranet and page IDs 236 and 38917; appellate roster pages 2032, 134, 212, and 229 are allowed.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
