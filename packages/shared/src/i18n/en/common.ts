@@ -368,6 +368,23 @@ export const common = {
     disputed: 'Sources differ.',
     stale: 'Last checked {{date}}.',
   },
+  position: {
+    quotes: 'What it is based on',
+    basedOn: 'Based on {{list}}.',
+    basisVotes_one: '{{count, number}} vote',
+    basisVotes_other: '{{count, number}} votes',
+    basisBills_one: '{{count, number}} bill',
+    basisBills_other: '{{count, number}} bills',
+    basisStatements_one: '{{count, number}} statement',
+    basisStatements_other: '{{count, number}} statements',
+    byModel: 'Summarized by an AI model from the record. Medium confidence.',
+    byRule: 'Written from the record by a fixed rule.',
+    kind: { statement: 'Statement' },
+    kindDated: '{{kind}}, {{date}}',
+  },
+  win: {
+    whereWeLook: 'Where we look:',
+  },
   qualifier: {
     upTo: 'up to',
     upToValue: 'up to {{value}}',

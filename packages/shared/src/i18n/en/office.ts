@@ -463,6 +463,15 @@ export const office = {
     notarization: 'Notarization: {{amount}}',
     requiredAds: 'Required ads or notices: {{amount}}',
   },
+  win: {
+    label: {
+      lastResult: 'Last time',
+      votesToWin: 'To win',
+      money: 'Money',
+      record: 'On your issues',
+      ballot: 'To get on the ballot',
+    },
+  },
   winPath: {
     result: {
       unopposed: 'The winner ran unopposed in {{year}}.',
