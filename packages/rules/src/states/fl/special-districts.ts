@@ -168,7 +168,7 @@ function qualifyingTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: computed(petitionDue, PETITION_DUE),
       fee: computed({ kind: 'fixed', cents: FEE_CENTS }, FILING_FEE),
-      signatures: null,
+      signatures: computed({ kind: 'none' }, FILING_FEE),
       alternatives: [
         {
           kind: 'petition_in_lieu_of_fee',
@@ -186,7 +186,7 @@ function qualifyingTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: computed({ kind: 'none' }, WRITE_IN_FEE),
-      signatures: null,
+      signatures: computed({ kind: 'none' }, WRITE_IN_FEE),
       alternatives: [],
       whereToFile: writeInOfficer(
         opens,

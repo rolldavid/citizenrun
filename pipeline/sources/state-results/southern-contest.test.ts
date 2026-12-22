@@ -123,6 +123,23 @@ describe('Alabama county workbooks', () => {
     expect(place({ ...item, electionLabel: '2018-Primary' }, '2018-06-05')?.party).toBe(
       'democratic',
     );
+    expect(place({ ...item, electionLabel: '2022-Primary' }, '2022-05-24')).toMatchObject({
+      kind: 'primary',
+      party: 'democratic',
+    });
+    expect(
+      place(
+        { ...item, electionLabel: '2026_PRIMARY_RUNOFF_ELECTION', partyText: 'REP' },
+        '2026-06-16',
+      ),
+    ).toMatchObject({ kind: 'primary_runoff', party: 'republican' });
+    expect(
+      place({ ...item, electionLabel: '2022-Primary-Runoff', partyText: 'REP' }, '2022-06-21'),
+    ).toMatchObject({ kind: 'primary_runoff', party: 'republican' });
+    // Off-cycle year for Sheriff (4-year midterm cycle) stays null even in a valid runoff.
+    expect(
+      place({ ...item, electionLabel: '2020-Primary-Runoff', partyText: 'REP' }, '2020-07-14'),
+    ).toBeNull();
   });
 });
 describe('New Mexico statewide contest IDs', () => {
@@ -193,6 +210,10 @@ describe('New Mexico statewide contest IDs', () => {
     expect(place({ contestName: 'State Senate' }, context, '2024-06-04')?.officeSlug).toBe(
       'senate',
     );
+    expect(place({ contestName: 'State Senator' }, context, '2024-06-04')?.officeSlug).toBe(
+      'senate',
+    );
+    expect(place({}, { ...ctx, elections: [] }, '2022-06-07')?.officeSlug).toBe('house');
     expect(place({}, ctx, '2020-06-02')).toBeNull();
   });
   it('refuses mismatched labels, parties, dates, ambiguous seats and conflicting calendars', () => {

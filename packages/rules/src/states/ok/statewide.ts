@@ -385,7 +385,7 @@ function declaration(
     petitionOpens: null,
     petitionDue: null,
     fee: feeRule,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: feeRule?.citation ?? closesOn.citation },
     alternatives:
       feeRule === null
         ? []

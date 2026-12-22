@@ -2,12 +2,19 @@
 // URL through the fetcher. Grounding never throws for a fetch outcome and never fails the stage
 // (P8-18).
 import { citationText } from '../collect/citation-pages.ts';
+import {
+  AL_GRAPHQL_URL,
+  alabamaCodeSection,
+  alabamaSectionRequest,
+  extractAlabamaSectionText,
+} from './al-law.ts';
 import { templateTransport } from './transport.ts';
 import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
@@ -125,8 +132,22 @@ async function pageText(
     }
     case 'text/plain':
       return { kind: 'text', text: decodeText(body, result.contentType).normalize('NFC') };
+    case 'application/rtf':
+    case 'text/rtf':
+      return { kind: 'text', text: extractRtfText(body) };
     default:
       return { kind: 'none', reason: 'unsupported_type' };
+  }
+}
+
+/** Body limit for official template PDFs such as municipal charters. */
+export const TEMPLATE_PDF_MAX_BYTES = 50_000_000;
+
+function isPdfUrl(raw: string): boolean {
+  try {
+    return new URL(raw).pathname.toLowerCase().endsWith('.pdf');
+  } catch {
+    return false;
   }
 }
 
@@ -230,33 +251,39 @@ export async function groundCited(
       continue;
     }
     if (!senate && transport?.retain(url, group, marks)) continue;
+    const alSection = senate ? null : alabamaCodeSection(url);
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     let result: FetchResult;
     const request = { redirected: false };
     const maxBytes = LARGE_DOCUMENT_MAX_BYTES.get(url);
     try {
-      result = await ctx.fetcher.fetch({
-        url,
-        // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
-        class: senate
-          ? 'api'
-          : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
-        method: 'GET',
-        ...(maxBytes === undefined ? {} : { maxBytes }),
-        ...(transport ||
-        rulesOnly ||
-        (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
-          ? {
-              followRedirect: (next: string) => {
-                request.redirected = true;
-                return !rulesOnly || new URL(next).origin === new URL(url).origin;
-              },
-            }
-          : {}),
-        ...(senate ? { followRedirect: () => false } : {}),
-        ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
-        ...(opts.state === null ? {} : { state: opts.state }),
-      });
+      const effectiveMaxBytes = maxBytes ?? (isPdfUrl(url) ? TEMPLATE_PDF_MAX_BYTES : undefined);
+      result = await ctx.fetcher.fetch(
+        alSection !== null
+          ? alabamaSectionRequest(alSection, opts.state)
+          : {
+              url,
+              // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
+              class: senate
+                ? 'api'
+                : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
+              method: 'GET',
+              ...(effectiveMaxBytes === undefined ? {} : { maxBytes: effectiveMaxBytes }),
+              ...(transport ||
+              rulesOnly ||
+              (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
+                ? {
+                    followRedirect: (next: string) => {
+                      request.redirected = true;
+                      return !rulesOnly || new URL(next).origin === new URL(url).origin;
+                    },
+                  }
+                : {}),
+              ...(senate ? { followRedirect: () => false } : {}),
+              ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
+              ...(opts.state === null ? {} : { state: opts.state }),
+            },
+      );
     } catch (error) {
       // A refused or link-only host leaves its quotes ungrounded, never a failed stage.
       if (!(error instanceof ForbiddenHostError)) {
@@ -302,7 +329,23 @@ export async function groundCited(
     let checkedAt = ctx.now.toISOString();
     let localDirect = false;
     if (result.kind === 'ok') {
-      page = await pageText(ctx, result);
+      if (alSection !== null) {
+        if (
+          result.status !== 200 ||
+          result.finalUrl !== AL_GRAPHQL_URL ||
+          result.via === 'browser'
+        ) {
+          page = { kind: 'none', reason: 'fetch_error' };
+        } else {
+          const body = await ctx.bucket.getBytes(result.cacheKey);
+          page =
+            body === null
+              ? { kind: 'none', reason: 'fetch_error' }
+              : extractAlabamaSectionText(alSection, body, result.contentType);
+        }
+      } else {
+        page = await pageText(ctx, result);
+      }
     } else {
       page = { kind: 'none', reason: refusalReason(result) };
       if (
@@ -337,7 +380,9 @@ export async function groundCited(
       const direct =
         result.kind === 'ok' &&
         result.status === 200 &&
-        result.finalUrl.split('#')[0] === url.split('#')[0];
+        (alSection !== null
+          ? result.finalUrl === AL_GRAPHQL_URL
+          : result.finalUrl.split('#')[0] === url.split('#')[0]);
       await markText(
         ctx,
         marks,

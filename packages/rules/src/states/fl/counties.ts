@@ -321,7 +321,10 @@ function partisanTrack(
         : track === 'independent'
           ? computed({ kind: 'percent_of_annual_pay', percent: NO_PARTY_PERCENT }, FEE_NO_PARTY)
           : computed({ kind: 'none' }, FEE_WRITE_IN),
-    signatures: null,
+    signatures: computed(
+      { kind: 'none' },
+      track === 'party_primary' ? FEE_PARTY : track === 'independent' ? FEE_NO_PARTY : FEE_WRITE_IN,
+    ),
     alternatives: petition
       ? [
           {
@@ -358,7 +361,7 @@ function miamiDadeTrack(office: OfficeRef, election: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: computed(addDays(opensOn, -PETITION_BEFORE_QUALIFYING), MIAMI_DADE_PETITION_DUE),
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, citation),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -368,7 +371,7 @@ function miamiDadeTrack(office: OfficeRef, election: IsoDate): TrackOut {
         ),
       },
     ],
-    whereToFile: null,
+    whereToFile: computed('The Miami-Dade County Elections Department', citation),
     withdrawalDeadline: null,
   };
 }

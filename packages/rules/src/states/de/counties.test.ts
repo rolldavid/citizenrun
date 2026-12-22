@@ -230,7 +230,15 @@ describe('Delaware counties family rules', () => {
     ]).toEqual([null, '2026-07-14', '12:00', '2026-07-17']);
     expect(notice.closesOn.citation.citation).toBe('15 Del. C. § 3101(1)');
     expect(notice.fee).toBeNull();
-    expect(notice.signatures).toBeNull();
+    expect(notice.signatures?.value).toEqual({ kind: 'none' });
+    expect(notice.alternatives).toEqual([
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: expect.objectContaining({
+          value: { kind: 'percent_of_registered', percent: 1 },
+        }),
+      },
+    ]);
     expect(notice.whereToFile?.citation.citation).toContain('3106(a)(2)a. and b.');
     expect(notice.whereToFile?.citation.quote).toContain('county chair');
     expect(notice.whereToFile?.citation.quote).toContain('giving a check');

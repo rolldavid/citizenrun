@@ -3,10 +3,10 @@
 # municipality's elected offices: the date, the offices and their terms are each charter's
 # (15 Del. C. § 7550(h)). Wilmington elects its mayor, council and treasurer at the general election
 # under Title 15 (§ 7521). Dover, Middletown and Milford are written from their charters on the
-# Delaware Code's municipal charters site, with no computed contest (D-330); every other
-# municipality takes PIPE-expand step 3's placeholder office. Powers (D-942): each council's from its
-# charter and 22 Del. C. § 301 (zoning, every city and incorporated town); each mayor's from its
-# charter; Wilmington's mayor keeps the national defaults (its charter is not on a government host).
+# Delaware Code's municipal charters site, with no computed contest; every other municipality takes
+# the placeholder office. Powers: each council's from its charter and 22 Del. C. § 301 (zoning,
+# every city and incorporated town); each mayor's from its charter or official municipal governance
+# publications (Wilmington's mayor from the FY 2021 ACFR published by Wilmington City Council).
 schema_version: 1
 state: 'DE'
 calendar_pages:
@@ -62,7 +62,27 @@ government_types:
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
+            quote: 'The Mayor may veto any legislation passed by Council. A veto may be overridden by a two-thirds vote of all members of Council.'
+            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 2-202)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
+            quote: 'The Mayor may veto any legislation passed by Council. A veto may be overridden by a two-thirds vote of all members of Council.'
+            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 2-202)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
+            quote: 'Ninety days prior to the commencement of a new fiscal year, the Mayor must submit to City Council a proposed operating budget.'
+            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 4-101)'
+          - power: pension-investment
+            relevance: 1
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
+            quote: 'The Plan is administered by the City’s Board of Pensions and Retirement which consists of the following: the Director of Finance, the Mayor’s Chief of Staff, the City Auditor, the City Solicitor, the Human Resources Director, the City Treasurer, a Member of Council, chosen by the Council, and four other employees who shall be appointed by the Mayor and confirmed by the City Council.'
+            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Note 10 (Board of Pensions and Retirement)'
         pay:
           local: true
         pay_range: null

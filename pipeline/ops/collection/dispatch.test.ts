@@ -478,4 +478,84 @@ describe('complete office routing', () => {
     expect(reordered.at(-1)?.state).toBe('FL');
     expect(OrderSchema.safeParse({ version, day, rows: reordered }).success).toBe(true);
   });
+
+  it('blocks cooling-down demoted methods from Pass 1/2/3 budget and throttles repair_needed steady re-crawls while still boosting untried units', () => {
+    const demands: DispatchDemand[] = [
+      // Starved protected local demoted cohort in cooldown (e.g. LA roster-page): must get ZERO budget!
+      {
+        state: 'LA',
+        lane: 'pipeline-local',
+        method: 'roster-page',
+        field: 'sourcedRoster',
+        scope: 'local',
+        due: 30,
+        overdue: 30,
+        unitsDue: 30,
+        oldest: '2026-10-01',
+      },
+      // Starved repair_needed (yield_drop) cohort with both steady-state backlog and untried fresh .gov units.
+      {
+        state: 'IL',
+        lane: 'pipeline-crawl',
+        method: 'body-page',
+        field: 'sourcedRoster',
+        scope: 'state',
+        due: 40,
+        overdue: 20,
+        unitsDue: 40,
+        oldest: '2026-11-01',
+        untriedUnits: 6,
+      },
+      // Healthy high-yield state-directory route waiting for budget.
+      {
+        state: 'WI',
+        lane: 'pipeline-local',
+        method: 'state-directory',
+        field: 'sourcedRoster',
+        scope: 'local',
+        due: 10,
+        overdue: 4,
+        unitsDue: 10,
+        oldest: '2026-12-10',
+      },
+      // Healthy untried body-page cohort in fresh state.
+      {
+        state: 'PA',
+        lane: 'pipeline-crawl',
+        method: 'body-page',
+        field: 'sourcedRoster',
+        scope: 'state',
+        due: 15,
+        overdue: 0,
+        unitsDue: 15,
+        oldest: day,
+        untriedUnits: 15,
+      },
+    ];
+
+    const schedule = allocateDispatchBudget(demands, {
+      day,
+      budget: 25,
+      staleDays: 14,
+      coolingDownMethods: new Set(['LA|roster-page']),
+      repairNeededMethods: new Set(['IL|body-page']),
+      maxRepairNeededPerRoute: 3,
+    });
+    const metrics = summarizeBudgetedDispatch(schedule);
+
+    // LA|roster-page receives 0 budget even though it is oldest, overdue, and in a protected lane!
+    expect(schedule.items.some((i) => i.state === 'LA')).toBe(false);
+    expect(schedule.coolingDownDeferredUnits).toBe(30);
+    expect(metrics.coolingDownDeferredUnits).toBe(30);
+
+    // Healthy WI state-directory and PA untried units absorb redirected capacity.
+    expect(schedule.items.find((i) => i.state === 'WI')?.allocated).toBeGreaterThanOrEqual(8);
+    expect(schedule.items.find((i) => i.state === 'PA')?.allocated).toBeGreaterThanOrEqual(10);
+
+    // IL|body-page (repair_needed) still gets its untried fresh units boosted, plus at most 3 steady-state units.
+    const il = schedule.items.find((i) => i.state === 'IL');
+    expect(il).toBeDefined();
+    expect(il?.allocated).toBeLessThanOrEqual(9);
+    expect(schedule.allocatedTotal).toBe(25);
+  });
 });

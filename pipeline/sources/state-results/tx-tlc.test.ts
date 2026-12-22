@@ -47,6 +47,12 @@ describe('parseTxTlcDatasetLinks & date/archive planning', () => {
     expect(txTlcArchiveForDate(archives, '2024-11-05')?.fileName).toBe(
       '2024-general-vtds-election-data.zip',
     );
+    expect(txTlcArchiveForDate(archives, '2024-03-05')?.fileName).toBe(
+      '2024-primary-vtds-election-data.zip',
+    );
+    expect(txTlcArchiveForDate(archives, '2024-05-28')?.fileName).toBe(
+      '2024-primary-vtds-election-data.zip',
+    );
     expect(txTlcArchiveForDate(archives, '2022-03-01')?.fileName).toBe(
       '2024-general-vtds-election-data.zip',
     );
@@ -65,7 +71,10 @@ describe('parseTxTlcDatasetLinks & date/archive planning', () => {
     expect(txDistrictText('State Rep 101')).toBe('101');
     expect(txDistrictText('RR Comm 1')).toBe('1');
     expect(txDistrictText('129th District Judge')).toBe('129');
+    expect(txDistrictText('27th Judicial District Attorney')).toBe('27');
+    expect(txDistrictText('Dist Atty 27')).toBe('27');
     expect(txDistrictText('Sample Co Comm 3')).toBe('3');
+    expect(txDistrictText('County Comm Pct 2')).toBe('2');
     expect(txDistrictText('President')).toBeNull();
   });
 });
@@ -180,6 +189,25 @@ describe('parseTxTlcCsv & parseTxTlcZip', () => {
         contestParty: null,
       }),
     ).toThrow(ResultsFormatError);
+  });
+
+  it('reads subdirectory zip entries, _Returns fallback names, case-insensitive headers, and formatted vote numbers', async () => {
+    const csv = [
+      TX_TLC_COLUMNS.map((c) => c.toUpperCase()).join(','),
+      'Alpha,1,0001,10001,1,U.S. Sen,SyntheticOne,D,N,"1,250.0"',
+      'Beta,3,0002,30002,2,U.S. Sen,SyntheticOne,D,N,750',
+    ].join('\n');
+    const zipBytes = storedZip([
+      { name: '__MACOSX/._2024_Democratic_Primary_Returns.csv', data: Buffer.from('junk', 'utf8') },
+      { name: 'nested/2024_Democratic_Primary_Returns.csv', data: Buffer.from(csv, 'utf8') },
+    ]);
+    const tallies = await parseTxTlcZip(zipBytes, '2024-03-05');
+    expect(tallies).toHaveLength(1);
+    expect(tallies[0]).toMatchObject({
+      contestName: 'U.S. Sen',
+      partyText: 'Democratic',
+      candidates: [{ name: 'SyntheticOne', partyText: 'Democratic', votes: 2000, writeIn: false }],
+    });
   });
 });
 

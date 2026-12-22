@@ -468,6 +468,7 @@ describe('Arkansas counties fragment', () => {
 const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ar');
 const ELC =
   'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf';
+const ALA = 'https://arklegaudit.gov/docs/Compliance_Report_Ark_Code_Ann_014-58-101.pdf';
 const ACT_985 = 'https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2025R/Public/ACT985.pdf';
 
 type PowerRow = [string, number];
@@ -684,15 +685,19 @@ describe('Arkansas statute pass, county', () => {
     expect(mergedEntry('county-clerk').powers.map((p) => p.power)).not.toContain(
       'election-rules-enforcement',
     );
-    // The treasurer's entry and the Perry County tax collector's give no power, so the type's
-    // national default stands, unquoted.
-    expect(mergedEntry('treasurer').powers).toEqual([]);
+    // The county treasurer invests county funds under Ark. Code § 19-1-404(a)(1); the Perry County
+    // tax collector keeps its type's national default, unquoted.
+    expect(mergedEntry('treasurer').powers.map((p): PowerRow => [p.power, p.relevance])).toEqual([
+      ['public-fund-investment', 2],
+    ]);
     expect(mergedEntry('perry-tax-collector').powers).toEqual([]);
     const treasurer = powersOf(merged, BAXTER_COUNTY, 'Baxter County Treasurer');
-    expect(treasurer.map((r) => [r.power_id, r.relevance])).toEqual([
-      ...(defaults.get('county-treasurer') ?? []),
+    expect(treasurer.map((r) => [r.power_id, r.relevance, r.source_url])).toEqual([
+      ['public-fund-investment', 2, ALA],
     ]);
-    expect(treasurer.every((r) => r.quote === null && r.source_url === null)).toBe(true);
+    expect(treasurer[0]?.quote).toBe(
+      "(1) With the approval of the county or municipal depository board, a treasurer may convert any funds in the treasurer's possession or under the treasurer's control and not presently needed for other purposes into one (1) or more of the following investments:",
+    );
     // The circuit clerk, the coroner and the surveyor: no national default and no statute power.
     expect(defaults.get('county-row-other')).toBeUndefined();
     for (const office of ['Circuit Clerk', 'Coroner', 'Surveyor']) {

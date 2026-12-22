@@ -289,7 +289,7 @@ describe('Oregon courts part', () => {
       'the Secretary of State',
       '2026-03-13',
     ]);
-    expect([track?.signatures, track?.alternatives]).toEqual([null, []]);
+    expect([track?.signatures?.value, track?.alternatives]).toEqual([{ kind: 'none' }, []]);
   });
 
   it('a body sits every even year and a single judgeship only on its derived cycle', () => {

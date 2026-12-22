@@ -510,7 +510,7 @@ function nonpartisanTrack(year: number, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: FEE_CENTS }, FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, FEE),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',

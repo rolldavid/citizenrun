@@ -301,7 +301,7 @@ describe('Arkansas courts family rules', () => {
           // The cited rule states the hour: "beginning at 3:00 p.m. ... ending at 3:00 p.m.".
           expect(track.closesTime?.value).toBe('15:00');
           expect(track.closesTime?.citation.quote).toContain('3:00 p.m. on the last day');
-          expect(track.signatures).toBeNull();
+          expect(track.signatures?.value).toEqual({ kind: 'none' });
           expect(track.whereToFile?.value).toBe('The Secretary of State');
         }
       }

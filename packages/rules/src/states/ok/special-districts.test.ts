@@ -165,7 +165,7 @@ describe('OK special-district rules', () => {
     expect(weekdayOf('2028-07-14')).toBe(FRIDAY);
     expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.fee?.citation.quote).toMatch(/The payment of a filing fee shall not be required/);
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.alternatives).toEqual([]);
     expect(track?.whereToFile?.value).toMatch(/County Election Board/);
     // No paper is filed for a day the schedule does not elect.

@@ -424,5 +424,29 @@ describe('id contest map', () => {
         idParseContext,
       ),
     ).toBe('id-ada-county-board-of-county-commissioners');
+    // Party before term, ordinal judicial district word, Committeeperson, leading party,
+    // Prosecutor alias, `Mayor - City of ...`, and `Trustee Zone N - <District>`.
+    expect(
+      resolveOffice(
+        row('County Commissioner District 1 - Republican - 2 Year Term', 'Ada County'),
+        idParseContext,
+      ),
+    ).toBe('id-ada-county-board-of-county-commissioners');
+    expect(
+      resolveOffice(
+        row('Fourth Judicial District Judge - To Succeed: Synthetic Judge'),
+        idParseContext,
+      ),
+    ).toBe('id-idaho-district-judge-fourth-judicial-district');
+    expect(
+      resolveOffice(
+        row('Republican Precinct Committeeperson Pct 104', 'Ada County'),
+        idParseContext,
+      ),
+    ).toBe('id-ada-county-republican-party-precinct-committeeman');
+    expect(resolveOffice(row('Mayor - City of Boise City'), localContext)).toBe('id-boise-mayor');
+    expect(resolveOffice(row('Trustee Zone 2 - West Ada School District'), localContext)).toBe(
+      'id-west-ada-zone-2',
+    );
   });
 });
