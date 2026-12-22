@@ -910,7 +910,17 @@ special_districts:
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4913/'
+            quote: 'the board shall have power and authority to levy and collect property taxes on and against all taxable property within the district, provided said property taxes shall not exceed a levy of four-hundredths percent (.04%) of market value for assessment purposes'
+            citation: 'Idaho Code § 67-4913'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4917B/'
+            quote: 'The board shall have power and authority to levy a sales tax of not to exceed five percent (5%) of the receipts derived by hotels and motels within the district from the furnishing of hotel and motel rooms,'
+            citation: 'Idaho Code § 67-4917B'
         pay:
           local: true
         pay_range:

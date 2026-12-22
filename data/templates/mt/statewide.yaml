@@ -158,7 +158,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0040/0000-0060-0010-0040.html'
+        quote: 'The lieutenant governor shall perform the duties provided by law and those delegated to him by the governor.'
+        citation: 'Mont. Const. art. VI, § 4(2)'
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0140/0000-0060-0010-0140.html'
+        quote: 'If the governor-elect is disqualified or dies, the lieutenant governor-elect upon qualifying for the office shall become governor for the full term.'
+        citation: 'Mont. Const. art. VI, § 14(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -775,7 +785,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0040/section_0040/0030-0020-0040-0040.html'
+        quote: 'Except as otherwise provided by law, all fees collected by the clerk must be paid into the state treasury and must be credited to the general fund.'
+        citation: 'MCA § 3-2-404'
     pay: null
     pay_range: null
     benefits: null

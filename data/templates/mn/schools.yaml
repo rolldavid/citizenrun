@@ -322,7 +322,27 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.06'
           quote: 'Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.'
           citation: 'Minn. Stat. 205A.06, subd. 1'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.02'
+            quote: 'The board must have the general charge of the business of the district, the school houses, and of the interests of the schools thereof.'
+            citation: 'Minn. Stat. § 123B.02, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.02'
+            quote: 'The board must provide by levy of tax necessary funds for the conduct of schools, the payment of indebtedness, and all proper expenses of the district.'
+            citation: 'Minn. Stat. § 123B.02, subd. 8'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.20'
+            quote: 'A contract between a school board and an exclusive representative of teachers shall contain the teachers'' compensation including fringe benefits for the entire two-year term and shall not contain a wage reopening clause or any other provision for the renegotiation of the teachers'' compensation.'
+            citation: 'Minn. Stat. § 179A.20, subd. 3'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'A political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property, which may include personal property and machinery, or defer the payments of the taxes and abate the interest and penalty that otherwise would apply,'
+            citation: 'Minn. Stat. § 469.1813, subd. 1'
         pay:
           local: true
         pay_range: null

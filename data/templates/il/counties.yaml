@@ -286,7 +286,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K31-15.htm'
+            quote: 'The tax shall be collected by the recorder or registrar of titles of the county in which the property is situated through the sale of revenue stamps, the design, denominations and form of which shall be prescribed by the Department.'
+            citation: '35 ILCS 200/31-15(a)'
         pay:
           local: true
         pay_range: null
@@ -486,7 +491,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070501050K27.1b.htm'
+            quote: 'Notwithstanding any other provision of law, all fees charged by the clerks of the circuit court for the services described in this Section shall be established, collected, and disbursed in accordance with this Section. Except as otherwise specified in this Section, all fees under this Section shall be paid in advance and disbursed by each clerk on a monthly basis.'
+            citation: '705 ILCS 105/27.1b'
         pay:
           local: true
         pay_range: null
@@ -535,7 +545,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-1005.htm'
+            quote: 'The duties of the county auditor shall be to: (a) Audit all claims against the county, and recommend to the county board the payment or rejection of all claims presented.'
+            citation: '55 ILCS 5/3-1005(a)'
         pay:
           local: true
         pay_range: null

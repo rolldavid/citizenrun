@@ -71,7 +71,17 @@ party_committee:
         source_url: 'https://www.azleg.gov/ars/16/00821.htm'
         quote: 'At the primary election the members of a political party entitled to representation pursuant to section 16-804 residing in each precinct shall choose one of their number as a county precinct committeeman'
         citation: 'A.R.S. § 16-821(A)'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.azleg.gov/ars/16/00343.htm'
+          quote: 'In the case of a vacancy for the office of United States representative or the legislature, the party precinct committeemen of that congressional or legislative district shall nominate a candidate of the party''s choice and shall file a nomination paper and declaration complying with the requirements of section 16-311.'
+          citation: 'A.R.S. § 16-343(A)(2)'
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.azleg.gov/ars/16/00824.htm'
+          quote: 'The county committee shall elect from its membership a chairman, a first vice chairman, a second vice chairman, a secretary and a treasurer.'
+          citation: 'A.R.S. § 16-824(A)'
       pay: null
       pay_range: null
       benefits: null

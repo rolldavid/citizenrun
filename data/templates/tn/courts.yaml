@@ -2219,7 +2219,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'The district public defender has the duty and responsibility of representing indigent persons for whom the district public defender has been appointed as counsel by the court. Either personally or through an assistant district public defender, the district public defender shall counsel with the accused and represent such accused in the trial court.'
+        citation: 'Tenn. Code Ann. § 8-14-104(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -2635,7 +2640,12 @@ government_types:
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
-        powers: []
+        powers:
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+            quote: 'The chancery court has concurrent jurisdiction, with the circuit court, of all civil causes of action, triable in the circuit court, except for unliquidated damages for injuries to person or character, and except for unliquidated damages for injuries to property not resulting from a breach of oral or written contract;'
+            citation: 'Tenn. Code Ann. § 16-11-102(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -2695,7 +2705,12 @@ government_types:
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+            quote: 'all jurisdiction relating to the probate of wills and the administration of estates of every nature, including the estates of decedents and of wards under guardianships or conservatorships'
+            citation: 'Tenn. Code Ann. § 16-16-201(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -2945,7 +2960,17 @@ government_types:
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
-        powers: []
+        powers:
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.29.html'
+            quote: 'All cases of forcible entry and detainer, forcible detainer, and unlawful detainer, may be tried before any one (1) judge of the court of general sessions of the county in which the acts are committed, who shall decide the particular case, and all questions of law and fact arising.'
+            citation: 'Tenn. Code Ann. § 29-18-107'
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+            quote: 'The court of general sessions is vested with all of the jurisdiction and shall exercise the authority formerly conferred by law upon justices of the peace in civil and criminal cases, suits and actions.'
+            citation: 'Tenn. Code Ann. § 16-15-501(a)'
         pay: null
         pay_range: null
         benefits: null

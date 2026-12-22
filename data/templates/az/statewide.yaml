@@ -166,7 +166,12 @@ statewide:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://www.azleg.gov/const/5/6.htm'
+        quote: 'In the event of the death of the governor, or the governor''s resignation, removal from office or permanent disability to discharge the duties of the office, the lieutenant governor shall succeed to the office of governor until a successor shall be elected and shall qualify.'
+        citation: 'Ariz. Const. art. V, § 6(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -483,7 +488,22 @@ statewide:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 3
+        source_url: 'https://www.azleg.gov/ars/27/00124.htm'
+        quote: 'The inspector shall inspect the operation, conditions, safety appliances, machinery, equipment, sanitation and ventilation, the means of ingress and egress, the means taken to protect the lives, health and safety of the miners, the cause of accidents and deaths occurring at the mine, and the means taken to comply with the provisions of this title.'
+        citation: 'A.R.S. § 27-124(A)'
+      - power: 'labor-law-enforcement'
+        relevance: 3
+        source_url: 'https://www.azleg.gov/ars/27/00307.htm'
+        quote: 'If upon inspection it appears to the inspector that an operation from any cause is in a dangerous condition or its condition fails to comply with the requirements of law, the inspector shall at once serve written notice on the operator or the operator''s agent in charge, stating in detail why the operation is dangerous or does not comply with law, specifying necessary changes to be made and setting a reasonable time within which to make them.'
+        citation: 'A.R.S. § 27-307(A)'
+      - power: 'soil-water-conservation'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/27/00902.htm'
+        quote: 'The state mine inspector shall establish a division of mined land reclamation and employ staff who have the necessary and appropriate experience in mining and reclaiming mined lands.'
+        citation: 'A.R.S. § 27-902(A)'
     pay:
       kind: salary
       amount_cents: 5000000

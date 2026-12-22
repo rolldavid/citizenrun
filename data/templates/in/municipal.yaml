@@ -123,7 +123,22 @@ government_types:
           source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
           quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
           citation: IC 3-8-2-6
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 3
+            source_url: 'https://www.in.gov/sboa/files/Rogers_Appropriations_2018.pdf'
+            quote: 'The county fiscal body shall appropriate money to be paid out of the county treasury, and money may be paid out of the treasury only under an appropriation made by the fiscal body, except as otherwise provided by law.'
+            citation: 'Indiana State Board of Accounts, Appropriations (IC 36-2-5-2(b); Marion County fiscal body: City-County Council)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.in.gov/sboa/files/Byrns_Payroll_2025-Spring-Auditors_Part-1-Virtual.pdf'
+            quote: 'IC 36-2-5-3 provides that the county fiscal body shall fix the compensation of officers, deputies and employees, fix the number of officers, deputies and employees, describe and classify positions and services, and adopt schedules of compensation'
+            citation: 'Indiana State Board of Accounts, Payroll (IC 36-2-5-3)'
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+            quote: 'the county fiscal body, which is the county council or, in Marion County, the city-county council.'
+            citation: 'Indiana Election Division, 2026 Election Administrators Manual'
         pay:
           local: true
         pay_range: null

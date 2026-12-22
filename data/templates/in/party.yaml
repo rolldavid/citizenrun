@@ -58,7 +58,12 @@ party_committee:
         source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
         quote: 'The Democratic Party will elect its precinct committeemen at the May 5, 2026, primary election.'
         citation: 'IC 3-10-1-4.6'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+          quote: 'may be filled by a caucus of eligible precinct committeemen or may be filled by direct appointment by the county chair or county central committee'
+          citation: 'Indiana Election Division, 2026 Election Administrators Manual (IC 3-13-1)'
       pay: null
       pay_range: null
       benefits: null
@@ -102,7 +107,12 @@ party_committee:
         source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
         quote: 'The Republican Party will not elect its precinct committeemen until the May 2028 primary election.'
         citation: 'IC 3-10-1-4.5'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+          quote: 'may be filled by a caucus of eligible precinct committeemen or may be filled by direct appointment by the county chair or county central committee'
+          citation: 'Indiana Election Division, 2026 Election Administrators Manual (IC 3-13-1)'
       pay: null
       pay_range: null
       benefits: null

@@ -1290,7 +1290,17 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
           quote: 'The register of deeds shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-518'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=76-903'
+            quote: 'When any deed subject to the tax imposed by section 76-901 is offered for recordation, the register of deeds shall ascertain and compute the amount of the tax due thereon and shall collect such amount as a prerequisite to acceptance of the deed for recordation.'
+            citation: 'Neb. Rev. Stat. § 76-903'
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1506'
+            quote: 'Plats and subdivisions are not authorized to be recorded if such plat or subdivision has not been approved by the city council, the village board of trustees, the agent of a city of the first or second class or of a village designated pursuant to section 19-916, or the governing body of the county, whichever is appropriate.'
+            citation: 'Neb. Rev. Stat. § 23-1506'
         pay:
           local: true
         pay_range: null
@@ -1344,7 +1354,17 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-518'
           quote: 'The register of deeds shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-518'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=76-903'
+            quote: 'When any deed subject to the tax imposed by section 76-901 is offered for recordation, the register of deeds shall ascertain and compute the amount of the tax due thereon and shall collect such amount as a prerequisite to acceptance of the deed for recordation.'
+            citation: 'Neb. Rev. Stat. § 76-903'
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1506'
+            quote: 'Plats and subdivisions are not authorized to be recorded if such plat or subdivision has not been approved by the city council, the village board of trustees, the agent of a city of the first or second class or of a village designated pursuant to section 19-916, or the governing body of the county, whichever is appropriate.'
+            citation: 'Neb. Rev. Stat. § 23-1506'
         pay:
           local: true
         pay_range: null
@@ -1398,7 +1418,17 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-524'
           quote: 'The clerk of the district court shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-524(5)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=29-901'
+            quote: 'The execution of an appearance bond in a specified amount and the deposit with the clerk of the court in cash of a sum not to exceed ten percent of the amount of the bond, ninety percent of such deposit to be returned to the defendant upon the performance of the appearance or appearances and ten percent to be retained by the clerk as appearance bond costs,'
+            citation: 'Neb. Rev. Stat. § 29-901(1)(c)(i)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-2209'
+            quote: 'The clerk of the district court shall keep records, to be maintained on the court''s electronic case management system, called the register of actions, the trial docket, the judge''s docket notes, the financial record, the general index, the judgment index, and the case file.'
+            citation: 'Neb. Rev. Stat. § 25-2209(1)'
         pay:
           local: true
         pay_range: null
@@ -1447,7 +1477,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-525'
           quote: 'The county surveyor shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-525(5)'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1901'
+            quote: 'In all counties having a population of at least one hundred thousand inhabitants but less than one hundred fifty thousand inhabitants, the county surveyor shall be ex officio county engineer and shall be either a professional engineer as provided in the Engineers and Architects Regulation Act or a professional land surveyor as provided in the Land Surveyors Regulation Act or both.'
+            citation: 'Neb. Rev. Stat. § 23-1901(2)'
         pay:
           local: true
         pay_range: null
@@ -1546,7 +1581,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-523'
           quote: 'The public defender shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-523'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3402'
+            quote: 'It shall be the duty of the public defender to represent all indigent felony defendants within the county he or she serves. The public defender shall represent indigent felony defendants at all critical stages of felony proceedings against them through the stage of sentencing.'
+            citation: 'Neb. Rev. Stat. § 23-3402(1)'
         pay:
           local: true
         pay_range: null

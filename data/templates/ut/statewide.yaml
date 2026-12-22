@@ -298,7 +298,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
       quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
       citation: 'Utah Code 20A-9-403(1)(b)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S15_1800010118000101.html'
+        quote: 'The State Auditor shall perform financial post audits of public accounts except as otherwise provided by this Constitution.'
+        citation: 'Utah Const. art. VII, § 15(1)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title67/Chapter3/C67-3-S1_2025050720250507.html'
+        quote: 'The state auditor is the auditor of public accounts and is independent of any executive or administrative officers of the state.'
+        citation: 'Utah Code § 67-3-1(1)(a)'
     pay: null
     pay_range: null
     benefits: null
