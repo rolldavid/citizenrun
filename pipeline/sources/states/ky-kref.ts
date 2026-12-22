@@ -73,6 +73,8 @@ export const KY_MAX_BYTES = 500_000_000;
  * preparation); never retried once any byte has been delivered so no row can be double-counted.
  */
 export const KY_TIMEOUT_RETRIES = 2;
+/** Extended pre-answer headers timeout for slow general-election CSV exports on secure.kentucky.gov. */
+export const KY_EXPORT_HEADERS_TIMEOUT_MS = 45_000;
 
 /** One covered office: its code in the filer id, and its chamber or statewide office type. */
 export type KyOffice = {
@@ -766,13 +768,20 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
     url: string,
     maxBytes: number,
     consume: (body: Readable) => Promise<void>,
+    headersTimeoutMs?: number,
   ): Promise<void> => {
     const state = { answered: false };
     let result: Awaited<ReturnType<RunContext['fetcher']['stream']>> | null = null;
     for (let attempt = 0; attempt <= KY_TIMEOUT_RETRIES; attempt += 1) {
       requests += 1;
       result = await ctx.fetcher.stream(
-        { url, class: 'dataset', state: KY_STATE_CODE, maxBytes },
+        {
+          url,
+          class: 'dataset',
+          state: KY_STATE_CODE,
+          maxBytes,
+          ...(headersTimeoutMs === undefined ? {} : { headersTimeoutMs }),
+        },
         async (body) => {
           state.answered = true;
           await consume(body);
@@ -938,6 +947,7 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
                   throw new KyFieldsChanged(KY_DATASET_ID, missing);
                 }
               },
+              KY_EXPORT_HEADERS_TIMEOUT_MS,
             );
           }
         }

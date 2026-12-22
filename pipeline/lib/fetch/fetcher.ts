@@ -58,10 +58,20 @@ import { assertFetcherMayStart, productToken } from './user-agent.ts';
 export const PAGE_MAX_BYTES = 20_000_000;
 /** Default body limit of download() (PIPE-fetch). */
 export const DOWNLOAD_MAX_BYTES = 200_000_000;
-/** Until the response headers arrive (D-331). */
+/** Until the response headers arrive. */
 export const HEADERS_TIMEOUT_MS = 15_000;
-/** A whole fetch() request (D-331). */
+/** Maximum opt-in pre-answer response-header timeout for slow dataset CSV exports. */
+export const MAX_HEADERS_TIMEOUT_MS = 45_000;
+/** A whole fetch() request. */
 export const PAGE_TIMEOUT_MS = 120_000;
+
+/** Resolves an optional per-request headers timeout, clamped safely to MAX_HEADERS_TIMEOUT_MS. */
+export function effectiveHeadersTimeoutMs(requested: number | undefined): number {
+  if (requested === undefined || !Number.isFinite(requested) || requested <= 0) {
+    return HEADERS_TIMEOUT_MS;
+  }
+  return Math.min(Math.max(1, Math.floor(requested)), MAX_HEADERS_TIMEOUT_MS);
+}
 /** A download() with no new bytes for this long stops (D-331). */
 export const DOWNLOAD_IDLE_TIMEOUT_MS = 60_000;
 /** Redirects followed for one request (D-331). */
@@ -738,6 +748,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     firstRequest: boolean,
     trace: Trace,
     fetchClass: FetchClass,
+    headersTimeoutMs: number,
   ): Promise<Attempt> => {
     // The status of an earlier hop or attempt is not this request's answer.
     trace.status = null;
@@ -756,7 +767,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         result: { kind: 'error', status: null, reason: timedOut ? 'timeout' : 'network' },
       };
     };
-    const headersTimer = setTimeout(abortForTime, HEADERS_TIMEOUT_MS);
+    const headersTimer = setTimeout(abortForTime, headersTimeoutMs);
     const totalTimer = mode.kind === 'fetch' ? setTimeout(abortForTime, PAGE_TIMEOUT_MS) : null;
     try {
       let response: TransportResponse;
@@ -1284,6 +1295,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             firstRequest,
             trace,
             req.class,
+            effectiveHeadersTimeoutMs(req.headersTimeoutMs),
           );
         } finally {
           release();
@@ -1486,6 +1498,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         req.purpose ||
         req.transientStream ||
         req.formPdf ||
+        req.headersTimeoutMs !== undefined ||
         !schoolPageUrl(req.url) ||
         effective.sourceId !== null ||
         effective.mode !== 'http' ||

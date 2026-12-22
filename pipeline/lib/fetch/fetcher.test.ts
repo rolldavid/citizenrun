@@ -10,7 +10,10 @@ import { repoRoot } from '../paths.ts';
 import {
   AUTHORIZATION_HOSTS,
   ForbiddenHostError,
+  HEADERS_TIMEOUT_MS,
+  MAX_HEADERS_TIMEOUT_MS,
   createFetcher,
+  effectiveHeadersTimeoutMs,
   modeFromRegisterOnly,
   strikesHost,
   termsUnreadSourceIds,
@@ -2511,5 +2514,91 @@ describe('registered district board rendering', () => {
       expect(transport.requests).toEqual([]);
       expect(opened).toEqual([]);
     }
+  });
+});
+
+describe('per-request pre-answer headers timeout', () => {
+  it('clamps opt-in headersTimeoutMs safely between 1ms and MAX_HEADERS_TIMEOUT_MS', () => {
+    expect(MAX_HEADERS_TIMEOUT_MS).toBe(45_000);
+    expect(effectiveHeadersTimeoutMs(undefined)).toBe(HEADERS_TIMEOUT_MS);
+    expect(effectiveHeadersTimeoutMs(0)).toBe(HEADERS_TIMEOUT_MS);
+    expect(effectiveHeadersTimeoutMs(-500)).toBe(HEADERS_TIMEOUT_MS);
+    expect(effectiveHeadersTimeoutMs(Number.NaN)).toBe(HEADERS_TIMEOUT_MS);
+    expect(effectiveHeadersTimeoutMs(30_000)).toBe(30_000);
+    expect(effectiveHeadersTimeoutMs(45_000)).toBe(45_000);
+    expect(effectiveHeadersTimeoutMs(120_000)).toBe(MAX_HEADERS_TIMEOUT_MS);
+  });
+
+  it('honours per-request headersTimeoutMs on slow dataset CSV streams', async () => {
+    const slowUrl = `https://${HOST}/slow-export.csv`;
+    const slowTransport = {
+      send: async (req: { url: string; signal: AbortSignal }) => {
+        if (new URL(req.url).pathname === '/robots.txt') {
+          return { status: 404, headers: new Headers(), body: null };
+        }
+        return await new Promise<{
+          status: number;
+          headers: Headers;
+          body: AsyncIterable<Uint8Array>;
+        }>((resolve, reject) => {
+          const delay = setTimeout(() => {
+            resolve({
+              status: 200,
+              headers: new Headers({ 'content-type': 'text/csv' }),
+              body: (async function* () {
+                await Promise.resolve();
+                yield new TextEncoder().encode('col\nval\n');
+              })(),
+            });
+          }, 120);
+          req.signal.addEventListener(
+            'abort',
+            () => {
+              clearTimeout(delay);
+              reject(new Error('aborted'));
+            },
+            { once: true },
+          );
+        });
+      },
+    };
+    const stateDir = await tempStateDir();
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const fetcher = createFetcher({
+      transport: slowTransport,
+      clock: new TestClock(),
+      bucket,
+      log,
+      isCi: false,
+      userAgent: userAgent('0.0.0-test'),
+      repoRoot: repoRoot(),
+      hostRules: { forbiddenHosts: [], resultsHosts: [], keyedApis: [] },
+      apiKeys: {},
+      zoneForState: () => null,
+      electionDatesForState: () => [],
+      stateDir,
+    });
+
+    // A short headersTimeoutMs aborts a slower server-side export preparation.
+    expect(
+      await fetcher.stream({ url: slowUrl, class: 'dataset', headersTimeoutMs: 30 }, () =>
+        Promise.resolve('done' as const),
+      ),
+    ).toEqual({ kind: 'error', status: null, reason: 'timeout' });
+
+    // A longer opt-in headersTimeoutMs succeeds when headers arrive before the deadline.
+    let bodyText = '';
+    const extended = await fetcher.stream(
+      { url: slowUrl, class: 'dataset', headersTimeoutMs: 500 },
+      async (body) => {
+        for await (const chunk of body) {
+          bodyText += Buffer.from(chunk as Uint8Array).toString('utf8');
+        }
+        return 'done';
+      },
+    );
+    expect(extended).toMatchObject({ kind: 'streamed', status: 200 });
+    expect(bodyText).toBe('col\nval\n');
   });
 });
