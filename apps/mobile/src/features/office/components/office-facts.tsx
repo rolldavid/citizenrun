@@ -4,15 +4,18 @@ import type { ViewStyle } from 'react-native';
 
 import { FactTile, FactTiles } from '@/ui/components/fact-tile';
 import { GradientFill } from '@/ui/components/gradient-fill';
+import { Pressable } from '@/ui/components/pressable';
+import { Text } from '@/ui/components/text';
 import type { IconName } from '@/ui/icons';
-import { radius, space } from '@/ui/tokens';
+import { useTheme } from '@/ui/theme';
+import { radius, size, space } from '@/ui/tokens';
 
 import type { Fact } from './present-office';
 
-/** The facts whose value is a sentence or a list: each takes a whole row. */
+/** The facts whose value is a sentence or a list, and the one that stands under the pay: each takes a whole row. */
 const WIDE: ReadonlySet<string> = new Set([
+  'payMaxCents',
   'benefits',
-  'fitsDayJob',
   'payChangeNote',
   'whereToFile',
   'electionDate',
@@ -22,6 +25,7 @@ const WIDE: ReadonlySet<string> = new Set([
 
 /** The icon before a fact's label, for the facts that have one. */
 const ICONS: Readonly<Record<string, IconName>> = {
+  payMaxCents: 'coins',
   hoursPerWeek: 'clock',
   termYears: 'calendar',
   termPayCents: 'coins',
@@ -42,6 +46,8 @@ export const ROWS: ViewStyle = { gap: space.x2 };
 export const SOURCES: ViewStyle = { marginTop: space.x1 };
 
 const WASH: ViewStyle = { borderRadius: radius.row, padding: space.cardPadding };
+// A panel that opens something is a target of the smallest size at least.
+const TARGET: ViewStyle = { minHeight: size.target };
 const WASH_GROUND: ViewStyle = {
   position: 'absolute',
   top: 0,
@@ -51,21 +57,26 @@ const WASH_GROUND: ViewStyle = {
   borderRadius: radius.row,
   overflow: 'hidden',
 };
+const CAPTION: ViewStyle = { marginTop: space.x1 };
 
 /**
  * The facts of a section as tiles, two to a row, in the order given (D-907). A fact keeps its
- * label, its value, its name and its id; one whose value is a sentence takes a whole row.
+ * label, its value, its name and its id; one whose value is a sentence takes a whole row. A fact
+ * with a proof opens its footing, and carries the one caption that says it is worked out, disputed
+ * or past its target (D-945).
  */
 export function FactGrid({ rows }: { rows: readonly Fact[] }): JSX.Element {
   return (
     <FactTiles>
-      {rows.map(({ key, ...row }) => (
+      {rows.map(({ key, mark, proof, ...row }) => (
         <FactTile
           key={key}
           {...row}
           icon={ICONS[key] ?? null}
           valueRole="heading"
           line={null}
+          mark={mark ?? null}
+          proof={proof ?? null}
           form={WIDE.has(key) ? 'wide' : 'plain'}
         />
       ))}
@@ -73,14 +84,87 @@ export function FactGrid({ rows }: { rows: readonly Fact[] }): JSX.Element {
   );
 }
 
-/** The wash panel behind a section's one large figure: the wash gradient, with no shadow. */
-export function WashFigure({ children }: { children: ReactNode }): JSX.Element {
-  return (
-    <View style={WASH}>
-      <View style={WASH_GROUND}>
-        <GradientFill gradient="wash" />
-      </View>
-      {children}
+/**
+ * The name a wash panel is read by: the figure's own sentence, then the caption under it. Both are
+ * whole sentences, so they stand side by side as written.
+ */
+export function saidWith(sentence: string, caption: string | null): string {
+  return caption === null ? sentence : [sentence, caption].join(' ');
+}
+
+/** What makes a wash panel one target: the name it is read by, and the footing it opens. */
+export type WashPress = { label: string; hint: string; onPress: () => void; testID: string };
+
+export type WashFigureProps = {
+  children: ReactNode;
+  /** The one caption under the figure; null draws none. */
+  caption?: string | null;
+  /** Not null: the whole panel is one target that opens the figure's footing. */
+  press?: WashPress | null;
+};
+
+/**
+ * The wash panel behind a section's one large figure: the wash gradient, with no shadow. With a
+ * `press` the panel opens the figure's footing: it gives under a finger as every pressable surface
+ * does, and draws no chevron, no icon and no underline to say so (C-FactTile).
+ */
+export function WashFigure({
+  children,
+  caption = null,
+  press = null,
+}: WashFigureProps): JSX.Element {
+  const theme = useTheme();
+  const paint = (
+    <View style={WASH_GROUND}>
+      <GradientFill gradient="wash" />
     </View>
+  );
+  const inside = (
+    <>
+      {children}
+      {caption === null ? null : (
+        <View style={CAPTION}>
+          {/* No line limit: a caption wraps and is never cut. */}
+          <Text role="caption" tone="secondary">
+            {caption}
+          </Text>
+        </View>
+      )}
+    </>
+  );
+  if (press === null) {
+    return (
+      <View style={WASH}>
+        {paint}
+        {inside}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      role="button"
+      label={press.label}
+      hint={press.hint}
+      feedback="move"
+      hover="none"
+      radius={radius.row}
+      onPress={press.onPress}
+      testID={press.testID}
+    >
+      {({ hovered, pressed }) => (
+        <View
+          style={[
+            WASH,
+            TARGET,
+            hovered || pressed
+              ? { backgroundColor: pressed ? theme.color.pressedBg : theme.color.hoverBg }
+              : null,
+          ]}
+        >
+          {hovered || pressed ? null : paint}
+          {inside}
+        </View>
+      )}
+    </Pressable>
   );
 }

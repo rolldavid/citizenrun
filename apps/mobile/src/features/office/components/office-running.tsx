@@ -15,7 +15,7 @@ import { OfficeRecordPointer } from './office-record-pointer';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { PersonRowMenu } from './person-row-menu';
-import { presentRunning } from './present-office';
+import { candidatePartyOf, presentRunning } from './present-office';
 import { RunnerMenu } from './runner-menu';
 
 const NONE: ViewStyle = { paddingVertical: space.x3 };
@@ -27,7 +27,8 @@ const DECLARED_ROWS: ViewStyle = { ...ROWS, marginTop: space.x2 };
 /**
  * Block 15: the people who filed for the office, then the people who say they are running, both
  * counted in the section's head. Every person who filed gets the same row: the name, the status of
- * the filing as a tag and one line of facts, and a link to the person's page. A declared runner is
+ * the filing as a tag, then the party as the race's ballot reads it as a word in a neutral tag
+ * (D-944), and one line of facts, and a link to the person's page. A declared runner is
  * a person row like any other, told apart by its tag alone, and a link to the account's page. A
  * person who filed may carry a funding line under the row, the same words for each; a declared
  * runner never does. A signed-in viewer finds a menu at the end of each row, from which the filing
@@ -40,17 +41,23 @@ export function OfficeRunning({
   stale,
 }: OfficeBlockProps & { stale: boolean }): JSX.Element {
   const { report, signedIn } = data;
-  const running = presentRunning(data.candidates, data.declaredRunners, t, ctx, (candidacy) =>
-    signedIn ? (
-      <PersonRowMenu
-        name={candidacy.person.name}
-        stale={stale}
-        onReport={() => {
-          report.onOpen({ type: 'candidacy', id: candidacy.id });
-        }}
-        testID={OFFICE_TEST_IDS.candidateMenu}
-      />
-    ) : null,
+  const running = presentRunning(
+    data.candidates,
+    data.declaredRunners,
+    t,
+    ctx,
+    (candidacy) =>
+      signedIn ? (
+        <PersonRowMenu
+          name={candidacy.person.name}
+          stale={stale}
+          onReport={() => {
+            report.onOpen({ type: 'candidacy', id: candidacy.id });
+          }}
+          testID={OFFICE_TEST_IDS.candidateMenu}
+        />
+      ) : null,
+    candidatePartyOf(data.office, data.depth),
   );
   const { declared } = running;
   /** The menu of the declared runner at `index`; none for a visitor. */

@@ -44,21 +44,32 @@ const CHIPS: ViewStyle = {
 /**
  * Block 3: the deal in whole sentences under its head, then the issues the office moves as small
  * chips. A sentence that states a figure opens what explains it: pay the pay section, impact and
- * the votes to win the panel their score is worked out in.
+ * the votes to win the panel their score is worked out in, and electoral votes the block that says
+ * how the office is won.
  */
 export function OfficeDeal({ data, t, ctx, onOpenPanel }: OfficeDealProps): JSX.Element {
   const page = useOfficeSheets();
-  const parts = presentDealParts(data.office, data.issues, t, ctx, {
-    pay: () => {
-      page.scrollToBlock('pay');
+  const parts = presentDealParts(
+    data.office,
+    data.issues,
+    t,
+    ctx,
+    {
+      pay: () => {
+        page.scrollToBlock('pay');
+      },
+      impact: () => {
+        onOpenPanel('impact');
+      },
+      votes: () => {
+        onOpenPanel('ease');
+      },
+      electoral: () => {
+        page.scrollToBlock('electoral');
+      },
     },
-    impact: () => {
-      onOpenPanel('impact');
-    },
-    votes: () => {
-      onOpenPanel('ease');
-    },
-  });
+    data.depth,
+  );
   const chips = presentIssueChips(data.office, data.issues, data.singleIssue, t);
   // A selectable issue is always reachable. Only shorten a long list of read-only tags.
   const [expandedOffice, setExpandedOffice] = useState<string | null>(null);
