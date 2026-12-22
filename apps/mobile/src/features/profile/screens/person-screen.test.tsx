@@ -2174,7 +2174,7 @@ describe('the person page of a visitor with no session on the web', () => {
   it('the public footer is drawn at compact, medium and expanded', () => {
     const { slug } = dataOf(fixtures.personLoggedOut).person;
     for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
-      setViewport(...viewport);
+      setViewport(viewport[0], viewport[1]);
       draw(fixtures.personLoggedOut);
       const footer = screen.getByTestId('public.footer');
       const open = within(footer).getByTestId('public.open-in-app');

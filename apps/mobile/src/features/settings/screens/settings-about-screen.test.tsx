@@ -67,7 +67,12 @@ function pressed(root: HTMLElement): string[] {
 
 describe('SettingsAboutScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES).sort()).toEqual(['aboutM1', 'aboutM9', 'aboutMethodRows', 'aboutSources']);
+    expect(Object.keys(FIXTURES).sort()).toEqual([
+      'aboutM1',
+      'aboutM9',
+      'aboutMethodRows',
+      'aboutSources',
+    ]);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');

@@ -80,7 +80,10 @@ describe('PostScreenView before the code of a loaded post has arrived', () => {
     if (post.data.publicPage === null) {
       throw new Error('the fixture is not a public page');
     }
-    const vm = { ...post, data: { ...post.data, publicPage: { ...post.data.publicPage, onReady } } };
+    const vm = {
+      ...post,
+      data: { ...post.data, publicPage: { ...post.data.publicPage, onReady } },
+    };
     renderWithProviders(<PostScreenView vm={vm} />);
 
     // The post has answered and its code has not: the frame a loading post has, with no jump to it.
