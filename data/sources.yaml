@@ -45908,3 +45908,463 @@
   fields:
     - a[href$=.aspx] (docket)
     - a[href$=.pdf] (order)
+
+- id: il-dekalb-precinct-committeepersons
+  kind: crawl_host
+  name: 'DeKalb County Precinct Committeepersons (2026-2028)'
+  publisher: 'DeKalb County Clerk & Recorder'
+  url: https://dekalbcountyclerkil.gov/elected-officials/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public government records of sitting DeKalb County Democratic and Republican precinct committeepersons (10 ILCS 5/7-8(b), 2026-2028 term). No terms of use page found in the 2026-12-22 review. Reads only precinct code, member name, and elected/appointed flag; drops all addresses and cities at parse time.'
+  licence_spdx: null
+  attribution: 'DeKalb County Clerk & Recorder'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [dekalbcountyclerkil.gov]
+  robots_decisions:
+    - {
+        url: 'https://dekalbcountyclerkil.gov/elected-officials/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with empty Disallow allowing all paths. Resolves the current 2026-2028 Democratic and Republican committeeperson PDFs from /elected-officials/ and matches actual 2020 voting districts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-livingston-precinct-committeepersons
+  kind: crawl_host
+  name: 'Livingston County Yearbook Precinct Committeepersons (2026)'
+  publisher: 'Livingston County Clerk & Recorder'
+  url: https://www.livingstoncountyil.gov/Documents/Government/Yearbook%20updated%2008%20-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public government yearbook published by the Livingston County Clerk listing sitting Democratic and Republican precinct committeepersons (10 ILCS 5/7-8(b)). No terms of use page found in the 2026-12-22 review. Reads only precinct name and member name; drops street addresses by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Livingston County Clerk & Recorder'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [www.livingstoncountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.livingstoncountyil.gov/Documents/Government/Yearbook%20updated%2008%20-2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Reads the Precinct Committeepersons tables from the August 2026 County Yearbook PDF, skipping vacant rows and dropping address columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-randolph-precinct-committeepersons
+  kind: crawl_host
+  name: 'Randolph County Precinct Committeemen (2026)'
+  publisher: 'Randolph County Clerk & Recorder'
+  url: https://randolphcountyclerk.com/precinct-committeemen/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county clerk directory of sitting 2026 Democratic and Republican precinct committeepersons (10 ILCS 5/7-8(b)). No terms of use page found in the 2026-12-22 review. Reads only precinct name and member name; drops address and phone columns by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Randolph County Clerk & Recorder'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [randolphcountyclerk.com]
+  robots_decisions:
+    - {
+        url: 'https://randolphcountyclerk.com/precinct-committeemen/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /wp-admin/. Resolves the current 2026 Democratic and Republican committeemen PDFs and extracts only precinct labels and sitting member names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-lake-democratic-central-committee
+  kind: crawl_host
+  name: 'Lake County Democratic Central Committee (2026-2028)'
+  publisher: 'Lake County Board of Elections'
+  url: https://www.lakecountyohio.gov/boe/elected-officials/
+  terms_url: https://www.lakecountyohio.gov/terms-of-use/
+  terms_read_on: 2026-12-22
+  basis: 'Official public government record of sitting Lake County Democratic Central Committee members (Ohio R.C. § 3517.03, 2026-2028 term). Terms of use reviewed 2026-12-22 cover only interactive communication services and state no limit on reading public official PDFs. Drops all street addresses and ZIP codes by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Lake County Board of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.lakecountyohio.gov, wpassets.lakecountyohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.lakecountyohio.gov/boe/elected-officials/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://wpassets.lakecountyohio.gov/wp-content/uploads/sites/12/2026/07/13103421/7-13-2026-Democratic-Elected-and-Appointed-Central-Committee.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.lakecountyohio.gov answered 200 (Crawl-delay: 3, /boe/elected-officials/ allowed) and wpassets.lakecountyohio.gov answered 404. Reads only precinct, sitting member name, and appointed flag across the 163 actual 2020 voting districts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-lake-republican-central-committee
+  kind: crawl_host
+  name: 'Lake County Republican Central Committee (2026-2028)'
+  publisher: 'Lake County Board of Elections'
+  url: https://www.lakecountyohio.gov/boe/elected-officials/
+  terms_url: https://www.lakecountyohio.gov/terms-of-use/
+  terms_read_on: 2026-12-22
+  basis: 'Official public government record of sitting Lake County Republican Central Committee members (Ohio R.C. § 3517.03, 2026-2028 term). Terms of use reviewed 2026-12-22 cover only interactive communication services and state no limit on reading public official PDFs. Drops all street addresses and ZIP codes by x-coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Lake County Board of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.lakecountyohio.gov, wpassets.lakecountyohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.lakecountyohio.gov/boe/elected-officials/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://wpassets.lakecountyohio.gov/wp-content/uploads/sites/12/2026/08/05164121/REP-COMMITTEEMEN-Elected-8-4-2026-Copy.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.lakecountyohio.gov answered 200 (Crawl-delay: 3, /boe/elected-officials/ allowed) and wpassets.lakecountyohio.gov answered 404. Reads only precinct and sitting member name across the 163 actual 2020 voting districts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-broward-democratic-precinct-committee
+  kind: crawl_host
+  name: 'Democratic Precinct Committee Members of Broward County'
+  publisher: 'Broward County Supervisor of Elections'
+  url: https://browardvotes.gov/candidates/executive-committee
+  terms_url: https://browardvotes.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official public government record of sitting Broward County Democratic precinct committeemen and committeewomen (Fla. Stat. § 103.091, 2024-2028 term). Privacy policy reviewed 2026-12-22 permits browsing, reading, and downloading with no reuse ban. Published PDF contains zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Broward County Supervisor of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [browardvotes.gov]
+  robots_decisions:
+    - {
+        url: 'https://browardvotes.gov/candidates/executive-committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /candidates/executive-committee and /sites/default/files/*.pdf. Extracts only precinct, name, and CM/CW office designation.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-broward-republican-precinct-committee
+  kind: crawl_host
+  name: 'Republican Precinct Committee Members of Broward County'
+  publisher: 'Broward County Supervisor of Elections'
+  url: https://browardvotes.gov/candidates/executive-committee
+  terms_url: https://browardvotes.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official public government record of sitting Broward County Republican precinct committeemen and committeewomen (Fla. Stat. § 103.091, 2024-2028 term). Privacy policy reviewed 2026-12-22 permits browsing, reading, and downloading with no reuse ban. Published PDF contains zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Broward County Supervisor of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [browardvotes.gov]
+  robots_decisions:
+    - {
+        url: 'https://browardvotes.gov/candidates/executive-committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /candidates/executive-committee and /sites/default/files/*.pdf. Extracts only precinct, name, and CM/CW office designation.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-lubbock-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs | Lubbock County Republican Party'
+  publisher: 'Lubbock County Republican Party'
+  url: https://www.lubbockcountygop.org/precinctchairs
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use found in the 2026-12-22 review (/terms-of-use returned 404). Publishes only precinct numbers and sitting chair names with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Lubbock County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.lubbockcountygop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.lubbockcountygop.org/precinctchairs',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow / and Content-Signal search=yes, ai-input=yes, ai-train=yes. Reads only precinct headings and chair names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-gillespie-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Gillespie County Republican Party'
+  publisher: 'Gillespie County Republican Party'
+  url: https://gillespiegop.org/about/
+  terms_url: https://gillespiegop.org/privacy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). Privacy policy reviewed 2026-12-22 states no reading or reuse restriction; no terms of use page found. Reads only heading names and precinct chair labels; omits biographies and contact links.'
+  licence_spdx: null
+  attribution: 'Gillespie County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [gillespiegop.org]
+  robots_decisions:
+    - {
+        url: 'https://gillespiegop.org/about/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only WooCommerce checkout paths. Reads only precinct chair headings inside #precinctchairs and drops all contact links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-atascosa-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Atascosa County Republican Party Executive Committee'
+  publisher: 'Atascosa County Republican Party'
+  url: https://atascosagop.org/your-executive-committee
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party executive committee roster listing sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page found in the 2026-12-22 review. Reads only precinct chair headings; skips Vacant entries and drops all email addresses.'
+  licence_spdx: null
+  attribution: 'Atascosa County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [atascosagop.org]
+  robots_decisions:
+    - {
+        url: 'https://atascosagop.org/your-executive-committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /your-executive-committee. Parses only Pct. N Chair headings and discards all email lines.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-hays-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chair Leads & Precinct Chairs | The Hays County Democratic Party'
+  publisher: 'Hays County Democratic Party'
+  url: https://haysdems.org/hays-county-dems-precinct-chairs/
+  terms_url: https://haysdems.org/disclaimers/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). Disclaimers page reviewed 2026-12-22 covers only SMS privacy and states no reading or reuse restriction. Reads only precinct number and sitting chair name across the 68 actual 2020 voting districts; skips AVAILABLE rows and drops Email links.'
+  licence_spdx: null
+  attribution: 'Hays County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [haysdems.org]
+  robots_decisions:
+    - {
+        url: 'https://haysdems.org/hays-county-dems-precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Allow /. Reads only the main precinct chair table, omits AVAILABLE rows, and discards all Email cells.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-rockwall-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Republican Party of Rockwall County'
+  publisher: 'Republican Party of Rockwall County'
+  url: https://rockwallgop.org/precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page found in the 2026-12-22 review (only /cookie-policy/ exists). Reads only precinct label and chair name across the 17 actual 2020 voting districts; skips OPEN cards and drops mailto links.'
+  licence_spdx: null
+  attribution: 'Republican Party of Rockwall County'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [rockwallgop.org]
+  robots_decisions:
+    - {
+        url: 'https://rockwallgop.org/precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with empty Disallow allowing all paths. Reads only precinct labels and sitting chair names from chair cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-snohomish-ld38-democratic-pcos
+  kind: crawl_host
+  name: '38th Legislative District Democratic Precinct Committee Officers'
+  publisher: '38th Legislative District Democrats'
+  url: https://38thlddemocrats.com/pco
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official legislative district Democratic party directory of sitting Snohomish County precinct committee officers (RCW 29A.80.051, 2026-2028 term). No terms of use page found in the 2026-12-22 review. Linked public spreadsheet contains only LastName, FirstName, and Precinct with zero contact fields.'
+  licence_spdx: null
+  attribution: '38th Legislative District Democrats'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [38thlddemocrats.com, docs.google.com]
+  robots_decisions:
+    - {
+        url: 'https://38thlddemocrats.com/pco',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://docs.google.com/spreadsheets/u/2/d/e/2PACX-1vQcIwj7LNF5stV-6Rc20fz5Duh70zJi9L81z7ULOUE9VCkIFgs1r-Sskx4KqV0SCQTwBd8xzh9LMTrh/pub?output=csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on 38thlddemocrats.com answered 200 allowing /pco. Resolves the published Google Sheet CSV export from the PCO page and reads only LastName, FirstName, and Precinct.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lancaster-republican-committee
+  kind: crawl_host
+  name: 'Committee Members | Lancaster Republicans'
+  publisher: 'Republican Committee of Lancaster County'
+  url: https://lancasterrepublicans.com/rclc-committee-members/
+  terms_url: https://lancasterrepublicans.com/terms-of-use/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Lancaster County Republican Committee members (25 P.S. § 2837). Terms of use reviewed 2026-12-22 cover only communication services and state no limit on reading or reusing the public committee roster. Page publishes zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Republican Committee of Lancaster County'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [lancasterrepublicans.com]
+  robots_decisions:
+    - {
+        url: 'https://lancasterrepublicans.com/rclc-committee-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /wp-admin/. Reads committee member names grouped by voting district across all 17 area accordions, excluding area leadership headers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-chester-democratic-state-committee
+  kind: crawl_host
+  name: 'State Committee - Chester County Democratic Committee'
+  publisher: 'Chester County Democratic Committee'
+  url: https://chescodems.org/about/state-committee/
+  terms_url: https://chescodems.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Pennsylvania Democratic State Committee members representing Chester County (25 P.S. § 2831). Privacy policy reviewed 2026-12-22 states no reading or reuse restriction; no terms of use page found. Reads only member names; omits biographies and images.'
+  licence_spdx: null
+  attribution: 'Chester County Democratic Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [chescodems.org]
+  robots_decisions:
+    - {
+        url: 'https://chescodems.org/about/state-committee/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /about/state-committee/. Reads only sitting member headings from .staff-entry-inner cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-frederick-republican-central-committee
+  kind: crawl_host
+  name: 'Central Committee Members - Frederick County Republican Party'
+  publisher: 'Frederick County Republican Central Committee'
+  url: https://frederickcountymdgop.com/central-committee-members/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting 2026-2030 Frederick County Republican Central Committee members (Md. Code, Election Law §§ 4-202, 4-203). No terms of use page found in the 2026-12-22 review. Reads only elected central committee member names, explicitly excluding the appointed non-member Treasurer and all biographies.'
+  licence_spdx: null
+  attribution: 'Frederick County Republican Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [frederickcountymdgop.com]
+  robots_decisions:
+    - {
+        url: 'https://frederickcountymdgop.com/central-committee-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /wp-admin/. Reads the nine elected central committee member cards and excludes the appointed non-member Treasurer.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-anne-arundel-republican-central-committee
+  kind: crawl_host
+  name: 'Leadership - Anne Arundel County Republican Central Committee'
+  publisher: 'Anne Arundel County Republican Central Committee'
+  url: https://www.aagop.org/home/leadership-3/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting 2026-2030 Anne Arundel County Republican Central Committee members (Md. Code, Election Law §§ 4-202, 4-203). No terms of use page found in the 2026-12-22 review. Reads only member names and council district labels; strips all mailto links and obfuscated contact attributes at parse time.'
+  licence_spdx: null
+  attribution: 'Anne Arundel County Republican Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [www.aagop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.aagop.org/home/leadership-3/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 allowing /home/leadership-3/. Reads sitting central committee member names and district designations from the leadership table.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
