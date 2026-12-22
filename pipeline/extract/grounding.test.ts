@@ -206,8 +206,12 @@ describe('the value must come from the quote', () => {
   it('pay period, full time, meeting times and benefits', () => {
     expect(holds('pay_period', 'year', 'paid $1,000 per annum')).toBe(true);
     expect(holds('pay_period', 'year', 'paid $1,000 annually')).toBe(true);
+    expect(holds('pay_period', 'year', 'paid $1,000 each year')).toBe(true);
+    expect(holds('pay_period', 'year', 'paid $1,000/year')).toBe(true);
+    expect(holds('pay_period', 'year', 'paid $1,000/yr')).toBe(true);
     expect(holds('pay_period', 'year', 'paid $1,000')).toBe(false);
     expect(holds('pay_period', 'month', 'paid $100 monthly')).toBe(true);
+    expect(holds('pay_period', 'month', 'paid $100/mo')).toBe(true);
     expect(holds('pay_period', 'meeting', 'paid $100 for each meeting')).toBe(true);
     expect(holds('full_time', 'no', 'a part time position')).toBe(true);
     expect(holds('full_time', 'no', 'a full-time position')).toBe(false);

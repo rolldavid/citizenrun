@@ -382,7 +382,7 @@ export type BodyFoundVia = (typeof BODY_FOUND_VIA)[number];
  * refused.
  */
 export const BODY_NAME_WORD =
-  /\b(?:council|board|commission|commissioners|supervisors|trustees|directors|aldermen|selectmen|selectboard|select board|legislature|legislators|freeholders|fiscal court|commissioners'? court|quorum court|police jury|school committee|assembly)\b/i;
+  /\b(?:council|board|commission|commissioners|supervisors|trustees|directors|alder(?:m[ae]n|wom[ae]n|persons)|select(?:m[ae]n|wom[ae]n|persons)|select\s?board|council(?:l)?ors|councilmembers|legislature|legislators|freeholders|fiscal court|commissioners'? court|quorum court|police jury|school committee|township committee|burgesses|representatives|assembly)\b/i;
 
 const BodyNameSchema = noPersonal(text(200)).refine(
   (name) => BODY_NAME_WORD.test(name),

@@ -89,7 +89,7 @@ export function sentencesOf(text: string): string[] {
 // Words
 
 const MEMBERS =
-  /\b(?:council[- ]?(?:members?|m[ae]n|wom[ae]n|persons?|lors?|ors?)|councilmembers?|alder(?:m[ae]n|wom[ae]n|persons?)|commissioners?|supervisors?|trustees?|directors?|board\s+members?|members?(?:\s+of\s+the\s+(?:board|council|commission))?|legislators?|select(?:m[ae]n|wom[ae]n|persons?| ?board)|committee(?:m[ae]n|wom[ae]n|persons?)|freeholders?|elected\s+officials)\b/i;
+  /\b(?:council[- ]?(?:members?|m[ae]n|wom[ae]n|persons?|lors?|ors?|representatives?)|councilmembers?|alder(?:m[ae]n|wom[ae]n|persons?)|commissioners?|supervisors?|trustees?|directors?|board\s+members?|members?(?:\s+of\s+the\s+(?:board|council|commission))?|legislators?|select(?:m[ae]n|wom[ae]n|persons?| ?board)|committee(?:m[ae]n|wom[ae]n|persons?)|freeholders?|police\s+jurors?|assembly\s*(?:members?|m[ae]n|wom[ae]n|persons?)|burgesses?|county\s+representatives?|elected\s+officials)\b/i;
 const MAYOR = /\bmayor(?:'s|s)?\b/i;
 const NOT_THE_MAYOR = /\b(?:vice|deputy)[- ]mayor\b|\bmayor\s+pro[- ]?tem/i;
 /** Officers whose own pay is not a seat's pay. */
@@ -97,7 +97,7 @@ const OFFICERS =
   /\b(?:president|vice[- ]president|chair(?:man|woman|person)?|vice[- ]chair(?:man|woman|person)?|pro[- ]?tem(?:pore)?|vice[- ]mayor|deputy\s+mayor|speaker)\b/i;
 /** People who work for the body, whose pay or hours are not a seat's. */
 const STAFF =
-  /\b(?:manager|administrator|clerk|staff|employees?|personnel|director\s+of|superintendent|attorney|counsel|chief|officers?|deputies|assistants?|workers?|interns?|volunteers?\s+(?:needed|wanted)|positions?\s+(?:available|open)|job\s+openings?|hiring|applicants?)\b/i;
+  /\b(?:(?<!council[- ])manager|administrator|clerk|staff|employees?|personnel|director\s+of|superintendent|attorney|counsel|chief|officers?|deputies|assistants?|workers?|interns?|volunteers?\s+(?:needed|wanted)|positions?\s+(?:available|open)|job\s+openings?|hiring|applicants?)\b/i;
 const EACH = /\b(?:each|both|all)\b/i;
 /** `members of the public`, `staff members`: members of something other than the body. */
 const OTHER_MEMBERS =
@@ -128,7 +128,7 @@ const OTHER_BODY =
 const WEEKDAY_NAME = String.raw`(?:mon|tues|wednes|thurs|fri|satur|sun)day`;
 const ORDINAL = String.raw`(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last)`;
 const RECURRENCE = new RegExp(
-  String.raw`\b(?:${WEEKDAY_NAME}s\b|every\b|each\s+(?:month|week|${WEEKDAY_NAME})\b|monthly\b|bi-?monthly\b|semi-?monthly\b|twice\s+monthly\b|weekly\b|bi-?weekly\b|twice\s+(?:a|each|per)\s+month\b|${ORDINAL}(?:,?\s+(?:(?:and|&)\s+)?${ORDINAL})*\s+${WEEKDAY_NAME})`,
+  String.raw`\b(?:${WEEKDAY_NAME}s\b|every\b|alternate\s+${WEEKDAY_NAME}s?\b|each\s+(?:month|week|${WEEKDAY_NAME})\b|monthly\b|bi-?monthly\b|semi-?monthly\b|twice\s+monthly\b|weekly\b|bi-?weekly\b|twice\s+(?:a|each|per)\s+month\b|${ORDINAL}(?:,?\s+(?:(?:and|&)\s+)?${ORDINAL})*\s+${WEEKDAY_NAME})`,
   'iu',
 );
 const WEEKEND = /\b(?:saturdays?|sundays?|weekends?)\b/i;
@@ -198,19 +198,22 @@ export function isMeetingSentence(sentence: string): boolean {
 // Pay
 
 const PAY_WORDS =
-  /\b(?:salary|salaries|compensation|compensated|stipends?|paid|pay|receives?|earns?|honorarium)\b/i;
+  /\b(?:salary|salaries|compensation|compensated|stipends?|paid|pay|receives?|earns?|honorari(?:um|a)|remuneration|retainer)\b/i;
+const LABELLED_PAY =
+  /^(?:the\s+)?(?:mayor|council[- ]?(?:members?|m[ae]n|wom[ae]n|persons?|lors?|ors?)|councilmembers?|alder(?:m[ae]n|wom[ae]n|persons?)|commissioners?|supervisors?|trustees?|directors?|board\s+members?|select(?:m[ae]n|wom[ae]n|persons?)|legislators?|freeholders?)\s*(?::|\||[–—-])\s*\$\s?\d/i;
 const NOT_PAY =
   /\b(?:fees?|budget|tax(?:es)?|bonds?|grants?|fines?|million|billion|levy|reimburs\w*|mileage|expenses?|travel|allowance|per\s+diem|deposit|cost|costs|donations?|contributions?|revenue|appropriat\w*)\b/i;
 const AMOUNT = /\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?(?![\d,]\d)/g;
-const YEAR_WORDS = /\b(?:annual(?:ly)?|per\s+year|a\s+year|yearly|per\s+annum)\b/i;
-const MONTH_WORDS = /\bmonth(?:ly)?\b/i;
+const YEAR_WORDS =
+  /\b(?:annual(?:ly)?|(?:per|a|each|every)\s+year|yearly|per\s+annum)\b|\/\s*(?:year|yr\.?)(?![a-z])/i;
+const MONTH_WORDS = /\bmonth(?:ly)?\b|\/\s*mo\.?(?![a-z])/i;
 const MEETING_WORDS = /\bmeeting\b/i;
 /** A pay statement about what will be, not what is. */
 const FUTURE =
   /\b(?:will\s+(?:increase|rise|change|decrease|be(?:come)?)|scheduled\s+to|is\s+set\s+to|are\s+set\s+to|next\s+(?:pay|salary)\s+(?:increase|adjustment|change)|effective|beginning|starting)\b/i;
-const CLAUSE_SUBJECT = String.raw`(?:the\s+)?(?:mayor|chair(?:man|woman|person)?|president|vice|deputy|council(?:members?|ors?|lors?|m[ae]n|wom[ae]n|persons?)?|alder(?:m[ae]n|wom[ae]n|persons?)|board|commission(?:ers?)?|members?|each|supervisors?|trustees?|directors?|legislators?|select(?:m[ae]n|wom[ae]n|persons?| ?board)|committee(?:m[ae]n|wom[ae]n|persons?)|county\s+(?:executive|judge))`;
+const CLAUSE_SUBJECT = String.raw`(?:the\s+)?(?:mayor|chair(?:man|woman|person)?|president|vice|deputy|council(?:members?|ors?|lors?|m[ae]n|wom[ae]n|persons?)?|alder(?:m[ae]n|wom[ae]n|persons?)|board|commission(?:ers?)?|members?|each|supervisors?|trustees?|directors?|legislators?|select(?:m[ae]n|wom[ae]n|persons?| ?board)|committee(?:m[ae]n|wom[ae]n|persons?)|police\s+jurors?|assembly\s*(?:members?|m[ae]n|wom[ae]n|persons?)|burgesses?|county\s+(?:executive|judge))`;
 const CLAUSE_BREAK = new RegExp(
-  String.raw`\s*;\s*|,?\s+(?:while|whereas)\s+|(?:,?\s+and|,\s*)\s+(?=${CLAUSE_SUBJECT}\b)`,
+  String.raw`\s*;\s*|,?\s+(?:while|whereas)\s+|,\s+with\s+(?=${CLAUSE_SUBJECT}\b)|(?:,?\s+and|,\s*)\s+(?=${CLAUSE_SUBJECT}\b)`,
   'i',
 );
 
@@ -337,10 +340,15 @@ const MAYOR_INCLUDED =
 const VACANCY_OR_RESIDENCY =
   /\b(?:vacanc(?:y|ies)|unexpired|resided|resident|residency|domicile|inhabitant|qualified\s+elector\s+for|citizen\s+for|initial\s+terms?|first\s+election|draw\s+lots|by\s+lot)\b/i;
 
-const BODY_NAME = String.raw`(?:(?:city|town|village|borough|county|common|municipal|metropolitan|metro)\s+)?(?:council|board\s+of\s+(?:(?:county|fire|water|park|school)\s+)?(?:commissioners|supervisors|alder(?:m[ae]n|persons?)|trustees|education|directors|select(?:m[ae]n|persons?)|governors)|school\s+(?:board|committee)|select\s*board|township\s+(?:board|committee)|city\s+commission|county\s+commission|county\s+legislature|county\s+board|town\s+board|village\s+board|commissioners\s+court|fiscal\s+court|parish\s+council|police\s+jury|quorum\s+court|borough\s+assembly|governing\s+body|legislative\s+body|board)`;
-const MEMBER_NOUN = String.raw`(?:members|council[- ]?members|councilmembers|council(?:l)?ors|council(?:m[ae]n|wom[ae]n|persons)|commissioners|supervisors|alder(?:m[ae]n|wom[ae]n|persons)|legislators|trustees|select(?:m[ae]n|wom[ae]n|persons)|directors|seats)`;
+const BODY_NAME = String.raw`(?:(?:city|town|village|borough|township|county|common|municipal|metropolitan|metro|consolidated|charter)\s+)?(?:council|board\s+of\s+(?:(?:county|city|town|village|township|district|fire|water|park|school|hospital|sanitation|conservation|irrigation|transit|chosen)\s+)?(?:commissioners|supervisors|alder(?:m[ae]n|wom[ae]n|persons?)|trustees|education|directors|select(?:m[ae]n|wom[ae]n|persons?)|freeholders|legislators|representatives|burgesses|governors)|school\s+(?:board|committee)|select\s*board|township\s+(?:board|committee|commission)|city\s+commission|village\s+commission|county\s+commission|county\s+legislature|county\s+board|town\s+board|village\s+board|commissioners'?\s+court|fiscal\s+court|parish\s+council|police\s+jury|quorum\s+court|borough\s+assembly|governing\s+body|legislative\s+body|board)`;
+const BODY_NAME_RE = new RegExp(String.raw`\b${BODY_NAME}\b`, 'iu');
+const MEMBER_NOUN = String.raw`(?:board\s+members|members|council[- ]?members|councilmembers|council(?:l)?ors|council(?:m[ae]n|wom[ae]n|persons)|commissioners|supervisors|alder(?:m[ae]n|wom[ae]n|persons)|legislators|trustees|select(?:m[ae]n|wom[ae]n|persons)|committee(?:m[ae]n|wom[ae]n|persons)|directors|freeholders|police\s+jurors|burgesses|magistrates|justices\s+of\s+the\s+peace|elected\s+officials|seats)`;
 const MEMBER_MOD = String.raw`(?:[a-z-]+,?\s+){0,3}?`;
-const MAYOR_AND = String.raw`(?:(?:a|the)\s+mayor\s+and\s+)?`;
+const MAYOR_AND = String.raw`(?:(?:a|the)\s+(?:mayor|(?:town\s+)?supervisor|(?:village\s+)?president|county\s+judge(?:/executive)?),?\s+(?:and|&)\s+)?`;
+const SPLIT_COUNT_TAIL = new RegExp(
+  String.raw`^\s*,?\s*(?:and|plus)\s+${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\b`,
+  'iu',
+);
 
 const BODY_SIZE_PATTERNS: readonly RegExp[] = [
   new RegExp(
@@ -348,27 +356,41 @@ const BODY_SIZE_PATTERNS: readonly RegExp[] = [
     'iu',
   ),
   new RegExp(
-    String.raw`\b(?:the\s+)?${BODY_NAME}\b[^.;]{0,60}?\b(?:shall\s+have|has)\s+${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\b`,
+    String.raw`\b(?:the\s+)?${BODY_NAME}\b[^.;]{0,60}?\b(?:shall\s+have|has)\s+${MAYOR_AND}${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\b`,
     'iu',
   ),
   new RegExp(
     String.raw`\b(?:governed\s+by|there\s+(?:shall\s+be|is)|vested\s+in)\s+(?:a|the)\s+${BODY_NAME}\s+(?:(?:consisting|composed|comprised|made\s+up)\s+of|of)\s+${MAYOR_AND}${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\b`,
     'iu',
   ),
+  new RegExp(
+    String.raw`\b(?:the\s+)?${BODY_NAME},\s*(?:consisting|composed|comprised|made\s+up)\s+of\s+${MAYOR_AND}${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\b`,
+    'iu',
+  ),
+  new RegExp(
+    String.raw`\bthere\s+are\s+${COUNT}\s+${MEMBER_MOD}${MEMBER_NOUN}\s+(?:on|serving\s+on)\s+(?:the\s+)?${BODY_NAME}\b`,
+    'iu',
+  ),
   new RegExp(String.raw`\b(?:a|the)\s+${COUNT}[- ]member\s+${BODY_NAME}\b`, 'iu'),
 ];
 
-const TERM_MOD = String.raw`(?:(?:regular|full|staggered|overlapping|concurrent)\s+){0,2}`;
+const TERM_MOD = String.raw`(?:(?:regular|full|staggered|overlapping|concurrent|non[- ]?partisan|elected|at[- ]large),?\s+){0,2}`;
+const TERM_LIMIT_BEFORE =
+  /(?:limit(?:ed)?\s+to|maximum\s+of|no\s+more\s+than|at\s+most|not\s+exceed(?:ing)?)\s*$/i;
 const TERM_PATTERNS: readonly RegExp[] = [
   new RegExp(
     String.raw`\b(?:regular\s+)?terms?\s+(?:of\s+office\s+)?(?:of\s+[^.;]{0,80}?)?(?:shall\s+be|is|are)\s+(?:for\s+)?${COUNT}\s+years?\b`,
     'iu',
   ),
   new RegExp(
+    String.raw`\b(?:regular\s+)?terms?(?:\s+(?:of\s+office|length))?\s*:\s*${COUNT}\s+years?\b`,
+    'iu',
+  ),
+  new RegExp(
     String.raw`\b(?:for|to|serv(?:e|es|ing)|elected\s+(?:for|to)|hold\s+office\s+for)\s+(?:an?\s+)?${TERM_MOD}terms?\s+of\s+${COUNT}\s+years?\b`,
     'iu',
   ),
-  new RegExp(String.raw`\b${COUNT}[- ]year\s+${TERM_MOD}terms?\b`, 'iu'),
+  new RegExp(String.raw`\b${COUNT}[- ]year,?\s+${TERM_MOD}terms?\b`, 'iu'),
   new RegExp(
     String.raw`\b(?:shall\s+)?(?:serve|serves|hold\s+office|be\s+elected)\s+for\s+(?:a\s+period\s+of\s+)?${COUNT}\s+years?\b`,
     'iu',
@@ -385,9 +407,15 @@ function bodySizeOf(sentence: string): number | null {
   ) {
     return null;
   }
-  for (const pattern of BODY_SIZE_PATTERNS) {
+  for (let i = 0; i < BODY_SIZE_PATTERNS.length; i += 1) {
+    const pattern = BODY_SIZE_PATTERNS[i];
+    if (pattern === undefined) continue;
     const match = pattern.exec(sentence);
     if (match === null) continue;
+    if (i < BODY_SIZE_PATTERNS.length - 1) {
+      const tail = sentence.slice(match.index + match[0].length);
+      if (SPLIT_COUNT_TAIL.test(tail)) return null;
+    }
     const size = countOf(match[1] ?? '', match[2]);
     if (size !== null && size >= 1 && size <= 200) return size;
   }
@@ -400,13 +428,15 @@ function termYearsOf(part: string): number | null {
     STAFF.test(part) ||
     APPOINTED_WORD.test(part) ||
     CALENDAR_YEAR.test(part) ||
-    VACANCY_OR_RESIDENCY.test(part)
+    VACANCY_OR_RESIDENCY.test(part) ||
+    /\bconsecutive\s+years\b/i.test(part)
   ) {
     return null;
   }
   for (const pattern of TERM_PATTERNS) {
     const match = pattern.exec(part);
     if (match === null) continue;
+    if (TERM_LIMIT_BEFORE.test(part.slice(0, match.index))) continue;
     const years = countOf(match[1] ?? '', match[2]);
     if (years !== null && years >= 1 && years <= 10) return years;
   }
@@ -444,13 +474,30 @@ const MEETING_TIME_FOLLOWUP =
   /^(?:(?:all\s+)?(?:regular\s+)?(?:meetings?|sessions?)\s+(?:begin|start|convene|commence|are\s+held|take\s+place)|(?:meeting\s+)?time\s*:|beginning\s+at|starting\s+at|at\s+(?:1[0-2]|[1-9])(?::[0-5]\d)?\s?[ap]\.?m\.?|at\s+noon\b|(?:1[0-2]|[1-9])(?::[0-5]\d)?\s?[ap]\.?m\.?)/i;
 const NOT_MEETING_TIME_LINE = /\b(?:office\s+hours|hours\s+of\s+operation|open\s+monday|closed)\b/i;
 
-function meetingFollowup(sentence: string, next: string | undefined): string | null {
+function meetingFollowup(
+  sentence: string,
+  next: string | undefined,
+  after?: string,
+): string | null {
   if (next === undefined || next.length > 160) return null;
   if (OTHER_BODY.test(next) || (IRREGULAR.test(next) && !REGULAR.test(next))) return null;
   if (NOT_MEETING_TIME_LINE.test(next)) return null;
   const directFollowup = MEETING_TIME_FOLLOWUP.test(next);
   const brokenLine = !/[.!?]$/.test(sentence) && timesOf(next).length > 0;
-  return directFollowup || brokenLine ? `${sentence} ${next}` : null;
+  if (directFollowup || brokenLine) return `${sentence} ${next}`;
+  if (
+    after !== undefined &&
+    next.length <= 80 &&
+    after.length <= 160 &&
+    timesOf(next).length === 0 &&
+    !OTHER_BODY.test(after) &&
+    !(IRREGULAR.test(after) && !REGULAR.test(after)) &&
+    !NOT_MEETING_TIME_LINE.test(after) &&
+    MEETING_TIME_FOLLOWUP.test(after)
+  ) {
+    return `${sentence} ${next} ${after}`;
+  }
+  return null;
 }
 
 /**
@@ -482,7 +529,7 @@ export function readSentences(
     let found = meetingClassesOf(sentence);
     let quote = sentence;
     if ('skip' in found && found.skip === 'meeting_no_time') {
-      const combined = meetingFollowup(sentence, sentences[index + 1]);
+      const combined = meetingFollowup(sentence, sentences[index + 1], sentences[index + 2]);
       if (combined !== null) {
         const nextFound = meetingClassesOf(combined);
         if (!('skip' in nextFound)) {
@@ -530,7 +577,15 @@ export function readSentences(
       if (years === null) continue;
       const targets =
         targetOf(part, false) ??
-        (part === sentence && size !== null ? (['members'] as const) : null);
+        (part === sentence && size !== null
+          ? (['members'] as const)
+          : !STAFF.test(part) &&
+              !OFFICERS.test(part) &&
+              !MAYOR.test(part.replace(NOT_THE_MAYOR, ' ')) &&
+              !OTHER_BODY.test(part) &&
+              BODY_NAME_RE.test(part)
+            ? (['members'] as const)
+            : null);
       if (targets === null) continue;
       for (const target of targets) {
         const list = termYearsByTarget.get(target) ?? [];
@@ -540,7 +595,10 @@ export function readSentences(
     }
 
     const amounts = [...sentence.matchAll(AMOUNT)];
-    const payLike = amounts.length > 0 && PAY_WORDS.test(sentence) && !NOT_PAY.test(sentence);
+    const payLike =
+      amounts.length > 0 &&
+      (PAY_WORDS.test(sentence) || LABELLED_PAY.test(sentence)) &&
+      !NOT_PAY.test(sentence);
     if (payLike && isFuturePay(sentence, opts.today)) {
       const targets = targetOf(sentence, opts.compensationPage);
       if (targets !== null && sentence.length <= PAY_CHANGE_MAX) {

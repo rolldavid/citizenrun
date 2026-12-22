@@ -528,4 +528,131 @@ describe('sentences', () => {
       only(page('Advisory committee members receive $500 per year.').findings, 'pay_amount'),
     ).toEqual([]);
   });
+
+  it('reads expanded body size, term length, slash/labelled pay, and 2-line meeting schedules while rejecting ambiguities', () => {
+    // Council-Manager form of government does not trigger staff rejection.
+    const cm = page(
+      'Under the Council-Manager form of government, the City Council consists of seven members elected to staggered four-year terms.',
+    );
+    expect(only(cm.findings, 'body_size')).toEqual([{ value: 7, target: 'members' }]);
+    expect(only(cm.findings, 'term_years')).toEqual([{ value: 4, target: 'members' }]);
+
+    // Executive chair + member counts, participial composition, and "There are N ... on the body".
+    expect(
+      only(
+        page('The Town Board has a Town Supervisor and four (4) Councilmembers.').findings,
+        'body_size',
+      ),
+    ).toEqual([{ value: 4, target: 'members' }]);
+    expect(
+      only(
+        page("The Commissioners' Court consists of a County Judge and four (4) Commissioners.")
+          .findings,
+        'body_size',
+      ),
+    ).toEqual([{ value: 4, target: 'members' }]);
+    expect(
+      only(
+        page('The Board of Education, composed of seven (7) members, sets district policy.')
+          .findings,
+        'body_size',
+      ),
+    ).toEqual([{ value: 7, target: 'members' }]);
+    expect(
+      only(page('There are five (5) trustees on the Village Board.').findings, 'body_size'),
+    ).toEqual([{ value: 5, target: 'members' }]);
+
+    // Rejects split partial counts (district + at-large) so partial counts are never emitted as total body_size.
+    expect(
+      only(
+        page('The City Council consists of five district members and two at-large members.')
+          .findings,
+        'body_size',
+      ),
+    ).toEqual([]);
+
+    // Body-level term sentences and colon-labeled term lines; rejects term-limit caps.
+    expect(
+      only(
+        page('The Board of Education is elected to four-year, staggered terms.').findings,
+        'term_years',
+      ),
+    ).toEqual([{ value: 4, target: 'members' }]);
+    expect(only(page('Council Member Term Length: 4 years.').findings, 'term_years')).toEqual([
+      { value: 4, target: 'members' },
+    ]);
+    expect(
+      only(
+        page('Council members are limited to 8 consecutive years in office.').findings,
+        'term_years',
+      ),
+    ).toEqual([]);
+    expect(
+      only(page('Council members may serve for no more than 8 years.').findings, 'term_years'),
+    ).toEqual([]);
+
+    // Slash periods, each year, school/town meeting modifiers, labelled pay, $0, and ", with" officer split.
+    for (const [sentence, expected] of [
+      [
+        'Council members receive $6,000/year.',
+        [{ field: 'pay_amount', value: 600000, target: 'members' }],
+      ],
+      [
+        'Trustees receive $4,800 each year.',
+        [{ field: 'pay_amount', value: 480000, target: 'members' }],
+      ],
+      [
+        'Commissioners receive $500/mo.',
+        [{ field: 'pay_amount', value: 50000, target: 'members' }],
+      ],
+      [
+        'Board members are paid $75 per school board meeting.',
+        [{ field: 'pay_amount', value: 7500, target: 'members' }],
+      ],
+      [
+        'Council Members: $400 per month',
+        [{ field: 'pay_amount', value: 40000, target: 'members' }],
+      ],
+      ['Trustees: $0 per year', [{ field: 'pay_amount', value: 0, target: 'members' }]],
+      [
+        'Board members receive $50 per meeting, with the Chair receiving $75 per meeting.',
+        [{ field: 'pay_amount', value: 5000, target: 'members' }],
+      ],
+    ] as const) {
+      const amounts = page(sentence).findings.filter((f) => f.field === 'pay_amount');
+      expect(
+        amounts.map((f) => ({ field: f.field, value: f.value, target: f.target })),
+        sentence,
+      ).toEqual(expected);
+    }
+
+    // Staff salaries, ranges, and unstated "$0" phrases remain strictly excluded.
+    for (const badPay of [
+      'The City Manager receives $140,000/year.',
+      'Council members receive $300 to $500 per month.',
+      'Board members receive $50 per meeting, with a maximum of $200 per month.',
+      'Trustees serve without compensation.',
+    ]) {
+      expect(only(page(badPay).findings, 'pay_amount'), badPay).toEqual([]);
+    }
+
+    // Alternate weekdays and 2-line lookahead across a location line.
+    expect(
+      only(
+        page('The Town Board meets on alternate Tuesdays at 7:00 p.m.').findings,
+        'meeting_times',
+      ),
+    ).toEqual([{ value: ['evenings'], target: 'members' }]);
+    const twoLineHtml =
+      '<main><p>Regular meetings are held on the first Monday of each month.</p><p>Council Chambers</p><p>Meetings begin at 6:30 p.m.</p></main>';
+    const twoLineRead = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: twoLineHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(twoLineRead.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+  });
 });

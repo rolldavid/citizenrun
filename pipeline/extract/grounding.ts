@@ -240,11 +240,18 @@ const PAY_PERIOD_WORDS: Readonly<Record<string, readonly string[]>> = {
     'annual',
     String.raw`per\s+year\b`,
     String.raw`a\s+year\b`,
+    String.raw`each\s+year\b`,
+    String.raw`every\s+year\b`,
     String.raw`yearly\b`,
     String.raw`per\s+annum\b`,
   ],
   month: ['month'],
   meeting: ['meeting'],
+};
+
+const PAY_PERIOD_SLASH: Readonly<Record<string, RegExp>> = {
+  year: /\/\s*(?:year|yr\.?)(?![a-z])/iu,
+  month: /\/\s*mo\.?(?![a-z])/iu,
 };
 
 const BENEFIT_WORDS: Readonly<Record<string, readonly string[]>> = {
@@ -301,7 +308,11 @@ export function valueInQuote(
       return field !== 'vacant_seats' || VACANCY_WORD.test(tightKey(quote));
     case 'pay_period': {
       const words = typeof value === 'string' ? PAY_PERIOD_WORDS[value] : undefined;
-      return words !== undefined && hasAnyWord(quote, words);
+      const slash = typeof value === 'string' ? PAY_PERIOD_SLASH[value] : undefined;
+      return (
+        (words !== undefined && hasAnyWord(quote, words)) ||
+        (slash !== undefined && slash.test(quote))
+      );
     }
     case 'meeting_times': {
       if (!Array.isArray(value) || value.length === 0) {
