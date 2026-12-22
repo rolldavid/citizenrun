@@ -169,4 +169,3 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - San Francisco Ethics Commission: https://data.sf.gov/
 - San Francisco Ethics Commission: https://data.sf.gov/
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
-- New York City Conflicts of Interest Board: https://data.cityofnewyork.us/

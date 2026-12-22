@@ -163,5 +163,4 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'San Francisco Ethics Commission', url: 'https://data.sf.gov/' },
   { name: 'San Francisco Ethics Commission', url: 'https://data.sf.gov/' },
   { name: 'Office of Campaign Finance', url: 'https://maps2.dcgis.dc.gov/' },
-  { name: 'New York City Conflicts of Interest Board', url: 'https://data.cityofnewyork.us/' },
 ] as const;
