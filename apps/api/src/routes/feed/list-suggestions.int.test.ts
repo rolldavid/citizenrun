@@ -1,12 +1,14 @@
 import { sessions } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
+  insertBookmark,
   insertFollow,
   insertOffice,
   insertPerson,
   insertRateCounter,
   insertSuggestion,
   insertUser,
+  setUserIssues,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -16,7 +18,7 @@ import {
   SUGGESTIONS_LIMIT_MAX,
 } from '@citizenrun/shared';
 import type { ErrorCode, SuggestionReason, SuggestionView } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -125,6 +127,30 @@ async function suggestPerson(
     reason,
   });
   return person.id;
+}
+
+/** A live office suggested to the viewer, as J-suggestions.build writes one. */
+async function suggestOffice(
+  viewerId: string,
+  score: number,
+  overrides: Parameters<typeof insertOffice>[1] = {},
+): Promise<string> {
+  const office = await insertOffice(db, overrides);
+  await insertSuggestion(db, {
+    userId: viewerId,
+    targetType: 'office',
+    targetId: office.id,
+    score,
+    reason: 'similar_office',
+  });
+  return office.id;
+}
+
+function officeView(view: SuggestionView | undefined) {
+  if (view?.targetType !== 'office') {
+    throw new Error('The suggestion is not an office.');
+  }
+  return view;
 }
 
 describe('GET /v1/suggestions', () => {
@@ -297,20 +323,122 @@ describe('GET /v1/suggestions', () => {
     const small = await member();
     const large = await member();
     await suggestUser(small.id, 3);
-    await suggestUser(small.id, 2);
+    await suggestOffice(small.id, 2);
     await suggestPerson(small.id, 1);
-    for (let i = 0; i < 20; i += 1) {
-      await suggestUser(large.id, 100 - i);
-    }
     for (let i = 0; i < 10; i += 1) {
-      await suggestPerson(large.id, 50 - i);
+      await suggestUser(large.id, 100 - i);
+      await suggestPerson(large.id, 80 - i);
+      await suggestOffice(large.id, 60 - i);
     }
     // A first request loads the app's caches.
     await views(small.auth);
     expect(await views(small.auth)).toHaveLength(3);
     const forThree = testApp.statementCount();
-    expect(await views(large.auth, { limit: '30' })).toHaveLength(30);
+    const thirty = await views(large.auth, { limit: '30' });
     const forThirty = testApp.statementCount();
+    expect(thirty).toHaveLength(30);
+    expect(thirty.filter((view) => view.targetType === 'office')).toHaveLength(10);
     expect(forThirty).toBe(forThree);
+  });
+
+  it('returns an office suggestion', async () => {
+    const v = await member();
+    const office = await insertOffice(db);
+    await insertSuggestion(db, {
+      userId: v.id,
+      targetType: 'office',
+      targetId: office.id,
+      score: 0.55,
+      reason: 'similar_office',
+    });
+    const response = await list(v.auth);
+    const text = await response.text();
+    expect(response.status, text).toBe(200);
+    const page = ListSuggestionsResponseSchema.parse(JSON.parse(text));
+    expect(page.nextCursor).toBeNull();
+    expect(page.items).toHaveLength(1);
+    const item = officeView(page.items[0]);
+    expect(item.reason).toBe('similar_office');
+    expect(item.reasonLabelKey).toBe('feed:suggestion.similarOffice');
+    const [jurisdiction] = await db.execute<{ name: string }>(
+      sql`select name from jurisdictions where id = ${office.jurisdictionId}::uuid`,
+      'objects',
+    );
+    expect(item.office.id).toBe(office.id);
+    expect(item.office.slug).toBe(office.slug);
+    expect(item.office.title).toBe(office.title);
+    expect(item.office.officeTypeId).toBe(office.officeTypeId);
+    expect(item.office.jurisdiction.name).toBe(jurisdiction?.name);
+    expect(item.office.viewer).toStrictEqual({
+      following: false,
+      bookmarked: false,
+      running: false,
+      declarationId: null,
+    });
+  });
+
+  it("the office is the viewer's summary", async () => {
+    const v = await member();
+    const officeId = await suggestOffice(v.id, 0.55);
+    const before = officeView((await views(v.auth))[0]);
+    expect(before.office.viewer.bookmarked).toBe(false);
+    expect(before.office.impactMode).toBe('single_issue');
+    // Bookmarked after the build: the item stays, with the viewer's flag.
+    await insertBookmark(db, { userId: v.id, officeId });
+    await setUserIssues(db, v.id);
+    const after = officeView((await views(v.auth))[0]);
+    expect(after.office.id).toBe(officeId);
+    expect(after.office.viewer.bookmarked).toBe(true);
+    expect(after.office.impactMode).toBe('personal');
+  });
+
+  it('an office followed since the build is left out', async () => {
+    const v = await member();
+    const officeId = await suggestOffice(v.id, 0.55);
+    expect(await ids(v.auth)).toStrictEqual([officeId]);
+    const followed = await testApp.request.post(`/v1/offices/${officeId}/follow`, {
+      auth: v.auth,
+    });
+    expect(followed.status, await followed.text()).toBe(200);
+    expect(await ids(v.auth)).toStrictEqual([]);
+    const unfollowed = await testApp.request.delete(`/v1/offices/${officeId}/follow`, {
+      auth: v.auth,
+    });
+    expect(unfollowed.status, await unfollowed.text()).toBe(200);
+    expect(await ids(v.auth)).toStrictEqual([officeId]);
+  });
+
+  it('kinds are ordered by score', async () => {
+    const v = await member();
+    const user = await suggestUser(v.id, 0.9, 'co_follow');
+    const office = await suggestOffice(v.id, 0.55);
+    const person = await suggestPerson(v.id, 0.5, 'candidate_on_issue');
+    const served = await views(v.auth, { limit: '3' });
+    expect(served.map((view) => view.targetType)).toStrictEqual(['user', 'office', 'person']);
+    expect(served.map(idOf)).toStrictEqual([user, office, person]);
+
+    // A tie: 'office' sorts before 'user' as text.
+    const w = await member();
+    const tiedUser = await suggestUser(w.id, 0.6, 'co_follow');
+    const tiedOffice = await suggestOffice(w.id, 0.6);
+    expect(await ids(w.auth)).toStrictEqual([tiedOffice, tiedUser]);
+  });
+
+  it("the right column's three", async () => {
+    const v = await member();
+    const offices: string[] = [];
+    for (let i = 0; i < 5; i += 1) {
+      offices.push(await suggestOffice(v.id, 0.55));
+    }
+    expect(await ids(v.auth, { limit: '3' })).toStrictEqual([...offices].sort().slice(0, 3));
+  });
+
+  it("another user's office suggestions never appear", async () => {
+    const v = await member();
+    const w = await member();
+    const mine = await suggestOffice(v.id, 0.3);
+    const theirs = await suggestOffice(w.id, 0.55);
+    expect(await ids(v.auth, { limit: '30' })).toStrictEqual([mine]);
+    expect(await ids(w.auth, { limit: '30' })).toStrictEqual([theirs]);
   });
 });
