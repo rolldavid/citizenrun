@@ -11,7 +11,7 @@ import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { AL_GRAPHQL_URL } from './al-law.ts';
-import { TEMPLATE_PDF_MAX_BYTES, groundCited } from './ground.ts';
+import { LARGE_DOCUMENT_MAX_BYTES, TEMPLATE_PDF_MAX_BYTES, groundCited } from './ground.ts';
 import type { GroundItem, PreviousMarks } from './ground.ts';
 
 // Hand-written statute section fixtures in the ZZ world, an HTML page and its PDF form (D-876).
@@ -196,6 +196,24 @@ describe('groundCited', () => {
     });
     await groundCited(ctx, [item('pay', CODE_QUOTE, url)], { state: null, previous: null });
     expect(fetcher.requests).toEqual([{ url, class: 'adapter', method: 'GET' }]);
+  });
+
+  it('a listed document over the page limit is asked for with its own cap, and no other is', async () => {
+    const large = 'https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf';
+    expect(LARGE_DOCUMENT_MAX_BYTES.get(large)).toBe(40_000_000);
+    const { ctx, fetcher } = setup({
+      ...htmlPage(),
+      [large]: { body: pdf, contentType: 'application/pdf' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE), item('b', CODE_QUOTE, large)], {
+      state: 'ZZ',
+      previous: null,
+    });
+    expect(fetcher.requests).toEqual([
+      { url: CODE_URL, class: 'crawl', method: 'GET', state: 'ZZ' },
+      { url: large, class: 'crawl', method: 'GET', maxBytes: 40_000_000, state: 'ZZ' },
+    ]);
+    expect(marks['b']).toMatchObject({ grounded: true, reason: 'grounded' });
   });
 
   it('a refused host leaves its quote refused instead of failing', async () => {

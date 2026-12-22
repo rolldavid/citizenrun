@@ -72,6 +72,36 @@ export const STATES = {
     placement: 'aside',
     testID: 'gallery.suggested-follows-with-office',
   },
+  // The office followed: its button reads Following, at the width it had.
+  withOfficeFollowing: {
+    title: FIXTURE_CHROME_STRINGS.mixed,
+    items: [
+      { ...FIXTURE_SUGGESTED_OFFICE, following: true },
+      FIXTURE_SUGGESTED_DANA,
+      FIXTURE_SUGGESTED_TASHA,
+    ],
+    onToggleFollow: toggle,
+    placement: 'aside',
+    testID: 'gallery.suggested-follows-with-office-following',
+  },
+  // An office whose title and place run to 75 characters, in the narrow column: the name wraps.
+  withOfficeLongName: {
+    title: FIXTURE_CHROME_STRINGS.mixed,
+    items: [
+      {
+        ...FIXTURE_SUGGESTED_OFFICE,
+        id: 'fixture-soil-and-water-supervisor',
+        illustration: 'soil-water-conservation-board',
+        name: 'Fixture Soil and Water Conservation District Supervisor, Fixture Far County',
+        href: '/office/fixture-soil-and-water-supervisor',
+      },
+      FIXTURE_SUGGESTED_DANA,
+      FIXTURE_SUGGESTED_TASHA,
+    ],
+    onToggleFollow: toggle,
+    placement: 'aside',
+    testID: 'gallery.suggested-follows-with-office-long-name',
+  },
   // An account with no name shows its handle.
   nameless: {
     title: TITLE,

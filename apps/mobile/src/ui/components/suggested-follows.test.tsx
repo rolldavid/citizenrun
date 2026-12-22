@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import {
   OFFICE_FAMILY_TINT,
@@ -55,6 +55,8 @@ const STATE_NAMES = [
   'asideThree',
   'noPhoto',
   'withOffice',
+  'withOfficeFollowing',
+  'withOfficeLongName',
   'nameless',
   'personNoFollow',
   'longNames',
@@ -133,7 +135,7 @@ describe('SuggestedFollows', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the nine states', () => {
+  it('the fixtures hold the eleven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.suggested-follows-${kebab(state)}`);
@@ -358,6 +360,83 @@ describe('SuggestedFollows', () => {
       );
       expect(disc?.style.borderRadius, theme).toBe(`${String(radius.full)}px`);
     }
+  });
+
+  it('an office row has a full-size square tile', () => {
+    const props = STATES.withOffice;
+    expect(props.items.map((item) => item.kind)).toEqual(['office', 'person', 'user']);
+    const root = draw(props);
+    // The row size of the tile, which is the avatar's beside it: one leading column.
+    expect(size.officeTile.md).toBe(size.avatar.sm);
+    const side = `${String(size.officeTile.md)}px`;
+    const leads = [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
+      (part) => part.style.width === side && part.style.height === side,
+    );
+    expect(leads).toHaveLength(3);
+    const squares = leads.filter((part) => part.style.borderRadius === `${String(radius.small)}px`);
+    expect(squares).toHaveLength(1);
+    const [tile] = squares;
+    expect(
+      screen.getByTestId(`${props.testID}-row-fixture-county-treasurer`).contains(tile ?? null),
+    ).toBe(true);
+    expect(tile?.querySelector('svg')).not.toBeNull();
+    // The person and the account stay round, at the same size.
+    expect(
+      leads.filter((part) => part.style.borderRadius === `${String(radius.full)}px`),
+    ).toHaveLength(2);
+  });
+
+  it("an office row's follow button", () => {
+    const onToggleFollow = vi.fn();
+    const props = { ...STATES.withOffice, onToggleFollow };
+    draw(props);
+    const [office] = props.items;
+    const button = screen.getByTestId(`${props.testID}-${office.id}`);
+    expect(button.getAttribute('role')).toBe('button');
+    expect(button.getAttribute('aria-label')).toBe(`Follow ${shownOf(office)}`);
+    expect(button.textContent).toBe('Follow');
+    fireEvent.click(button);
+    expect(onToggleFollow.mock.calls).toEqual([['office', office.id]]);
+    // A press on the button opens no office.
+    expect(pressOrder).toEqual([]);
+
+    const followed = STATES.withOfficeFollowing;
+    draw(followed);
+    const done = screen.getByTestId(`${followed.testID}-${followed.items[0].id}`);
+    expect(done.textContent).toBe('Following');
+    expect(done.getAttribute('aria-label')).toBe(`Following ${shownOf(followed.items[0])}`);
+    // The rows beside it are not followed.
+    expect(screen.getByTestId(`${followed.testID}-fixture-dana`).textContent).toBe('Follow');
+  });
+
+  it('a long office name wraps', () => {
+    const props = STATES.withOfficeLongName;
+    const [office] = props.items;
+    expect(office.name).toHaveLength(75);
+    for (const [width, scale] of [
+      [1440, 1],
+      [360, 1.3],
+    ] as const) {
+      setViewport(width, 900);
+      const root = draw(props, { textScale: scale });
+      const name = `${String(width)} ${String(scale)}`;
+      // The whole name, on as many lines as it needs: no clamp and no ellipsis.
+      const title = within(root).getByText(office.name);
+      expect(title.textContent, name).toBe(office.name);
+      expect(title.style.webkitLineClamp, name).toBe('');
+      expect(title.style.textOverflow, name).toBe('');
+      expect(title.style.whiteSpace, name).not.toBe('nowrap');
+      // The button holds the width of the wider of its two states, whatever the name takes.
+      const button = screen.getByTestId(`${props.testID}-${office.id}`);
+      const twin = [...(button.parentElement?.parentElement?.parentElement?.children ?? [])].find(
+        (part): part is HTMLElement =>
+          part instanceof HTMLElement && part.style.height === '0px' && !part.contains(button),
+      );
+      expect(twin?.textContent, name).toBe('Following');
+      expect(button.textContent, name).toBe('Follow');
+      expect(button.getAttribute('aria-label'), name).toBe(`Follow ${shownOf(office)}`);
+    }
+    setViewport(1440, 900);
   });
 
   it('a nameless user shows the handle', () => {

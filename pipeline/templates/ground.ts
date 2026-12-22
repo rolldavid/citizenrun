@@ -70,6 +70,14 @@ export type PreviousMarks = Readonly<
   Record<string, GroundedMark & { readonly source_url: string; readonly quote: string }>
 >;
 
+/**
+ * Official documents over the fetcher's 20 MB page limit that have no smaller official copy, each
+ * read whole with its own cap. Waterbury's charter as amended in 2024 is a 29.8 MB PDF.
+ */
+export const LARGE_DOCUMENT_MAX_BYTES: ReadonlyMap<string, number> = new Map([
+  ['https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf', 40_000_000],
+]);
+
 /** The outcome of reading one page: its text, or why it has none. */
 type PageText =
   | { readonly kind: 'text'; readonly text: string }
@@ -247,7 +255,9 @@ export async function groundCited(
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     let result: FetchResult;
     const request = { redirected: false };
+    const maxBytes = LARGE_DOCUMENT_MAX_BYTES.get(url);
     try {
+      const effectiveMaxBytes = maxBytes ?? (isPdfUrl(url) ? TEMPLATE_PDF_MAX_BYTES : undefined);
       result = await ctx.fetcher.fetch(
         alSection !== null
           ? alabamaSectionRequest(alSection, opts.state)
@@ -258,7 +268,7 @@ export async function groundCited(
                 ? 'api'
                 : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
               method: 'GET',
-              ...(isPdfUrl(url) ? { maxBytes: TEMPLATE_PDF_MAX_BYTES } : {}),
+              ...(effectiveMaxBytes === undefined ? {} : { maxBytes: effectiveMaxBytes }),
               ...(transport ||
               rulesOnly ||
               (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))

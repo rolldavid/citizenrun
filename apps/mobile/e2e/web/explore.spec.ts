@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { OfficeListPageSchema, SearchResultSchema } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { Page, Response } from '@playwright/test';
+import type { Locator, Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
 import { dataLayerIds } from '../../src/features/explore/map/layer-ids.ts';
@@ -173,6 +173,41 @@ async function tabPastCredits(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<num
   return passed;
 }
 
+/** How far one turn of the wheel moves the grid, how often it turns, and the most turns it takes. */
+const GRID_TURN_PX = 900;
+const GRID_TURN_EVERY_MS = 150;
+const GRID_TURNS = 30;
+
+/**
+ * Turns the mouse wheel over the grid until the cell is in the page: the grid draws only the cells
+ * near the screen, and a cell far down the first page is drawn once the grid comes near it. Fails
+ * when the cell is still not drawn after the last turn.
+ */
+async function scrollGridUntilAttached(page: Page, cell: Locator): Promise<void> {
+  await page.getByTestId(explore.gridList).hover();
+  const state = { turned: 0 };
+  await expect
+    .poll(
+      async () => {
+        if ((await cell.count()) > 0) {
+          return 'drawn';
+        }
+        if (state.turned >= GRID_TURNS) {
+          return 'out of turns';
+        }
+        await page.mouse.wheel(0, GRID_TURN_PX);
+        state.turned += 1;
+        return 'turning';
+      },
+      {
+        message: 'the grid draws the cell',
+        intervals: [GRID_TURN_EVERY_MS],
+        timeout: (GRID_TURNS + 1) * GRID_TURN_EVERY_MS * 4 + 10_000,
+      },
+    )
+    .toBe('drawn');
+}
+
 /** Leaves no element focused, so a single-key shortcut reaches the page. */
 async function blurFocus(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -269,6 +304,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       throw new Error('The candidate item carries no candidacy');
     }
     const candidateCell = page.getByTestId(explore.grid.id(`candidate-${candidacy.id}`));
+    await scrollGridUntilAttached(page, candidateCell);
     await candidateCell.scrollIntoViewIfNeeded();
     await expect(candidateCell).toBeVisible();
     // The cell is named by the filing's alt text.
