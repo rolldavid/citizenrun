@@ -23,7 +23,10 @@ jobs:
   verify:
     if: github.event_name != 'workflow_dispatch' || inputs.only == 'all'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # Lint, type checks and the whole unit and integration suites run one after another here.
+    timeout-minutes: 150
+    env:
+      NODE_OPTIONS: --max-old-space-size=7168
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
@@ -262,7 +265,8 @@ jobs:
   pipeline-tests:
     if: github.event_name != 'workflow_dispatch' || inputs.only == 'all'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # The unit suite alone takes about 30 minutes on this runner; the integration suite follows it.
+    timeout-minutes: 90
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
