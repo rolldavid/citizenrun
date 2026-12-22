@@ -531,6 +531,225 @@ describe('OfficeScreenView', () => {
     expect(within(declared).getAllByRole('link')).toHaveLength(2);
   });
 
+  it('renders every candidate fixture', { timeout: 15_000 }, () => {
+    const candidateFixtures = {
+      officeCandidates: fixtures.officeCandidates,
+      officeCandidatesCommittee: fixtures.officeCandidatesCommittee,
+      officeCandidateNoDate: fixtures.officeCandidateNoDate,
+      officeCandidatesShowAll: fixtures.officeCandidatesShowAll,
+      officeCandidateReport: fixtures.officeCandidateReport,
+      officeCandidatesSignedOut: fixtures.officeCandidatesSignedOut,
+    };
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      for (const [name, vm] of Object.entries(candidateFixtures)) {
+        draw(vm);
+        const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+        const rows = within(section).getAllByTestId('office.candidate-row');
+        // One row for each candidacy sent, each a link to its person's page.
+        const { entries } = dataOf(vm).candidates;
+        expect(
+          rows.map((row) => row.getAttribute('href')),
+          name,
+        ).toEqual(entries.map(({ candidacy }) => `/c/${candidacy.person.slug}`));
+        expect(section.textContent, name).not.toContain('Nobody has filed yet.');
+        expect(section.textContent, name).not.toContain('{{');
+      }
+    }
+    setViewport(...COMPACT);
+    // The line of facts under each name: a dated filing, a committee, a filing with no date.
+    draw(fixtures.officeCandidatesCommittee);
+    const committee = screen.getByTestId('office.candidate-row');
+    expect(nameOf(committee)).toBe(
+      'Fixture Candidate Park. Committee registered. Registered a campaign committee',
+    );
+    expect(runningHead()).toBe('Who is running1');
+    draw(fixtures.officeCandidateNoDate);
+    expect(nameOf(screen.getByTestId('office.candidate-row'))).toBe(
+      'Fixture Candidate Shaw. Filed. Created from public filings',
+    );
+  });
+
+  it('lists filed candidates before declared runners', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeCandidates);
+      const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+      // Four people filed and one says so: all five are counted in the head.
+      expect(runningHead()).toBe('Who is running5');
+      const rows = within(section).getAllByTestId('office.candidate-row');
+      expect(rows).toHaveLength(4);
+      // In the order they were sent, each with its status as a word and one line of facts.
+      expect(rows.map(nameOf)).toEqual([
+        'Fixture Candidate Lee. Filed. Filed Mar 2 · created from public filings',
+        'Fixture Candidate Ortiz. Qualified. Filed Feb 20 · created from public filings',
+        'Fixture Candidate Park. Committee registered. Registered a campaign committee',
+        'Fixture Candidate Reyes. Withdrew. Filed Feb 25 · created from public filings',
+      ]);
+      const head = within(section).getByText("Says they're running");
+      const declared = within(section).getByTestId('office.declared-runners');
+      for (const row of rows) {
+        expect(row.getAttribute('role')).toBe('link');
+        expect(follows(row, head)).toBe(true);
+        expect(declared.contains(row)).toBe(false);
+        // A filing is never marked as a person's own word.
+        expect(row.textContent).not.toContain('Not verified');
+      }
+      // The declared runner keeps its row under that head.
+      const runner = within(declared).getByTestId('office.declared-runner-0');
+      expect(follows(head, runner)).toBe(true);
+      expect(within(runner).getByText('Not verified')).toBeTruthy();
+      expect(within(section).queryByTestId('office.running-show-all')).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('offers show all', () => {
+    setViewport(...COMPACT);
+    const onShowAll = vi.fn();
+    const data = dataOf(fixtures.officeCandidatesShowAll);
+    expect(data.candidates.onShowAll).not.toBeNull();
+    draw({
+      status: 'ready',
+      data: { ...data, candidates: { ...data.candidates, onShowAll } },
+      refreshing: false,
+      stale: false,
+    });
+    const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+    const all = within(section).getByTestId('office.running-show-all');
+    expect(nameOf(all)).toBe('Show all 27');
+    // Under the last person who filed, and over the people who only say they are running.
+    const rows = within(section).getAllByTestId('office.candidate-row');
+    expect(follows(rows.at(-1) ?? all, all)).toBe(true);
+    expect(follows(all, within(section).getByTestId('office.declared-runners'))).toBe(true);
+    expect(onShowAll).not.toHaveBeenCalled();
+    fireEvent.click(all);
+    expect(onShowAll).toHaveBeenCalledTimes(1);
+    // With every candidacy on the page there is nothing more to show.
+    draw(fixtures.officeCandidates);
+    expect(screen.queryByTestId('office.running-show-all')).toBeNull();
+  });
+
+  it('draws the report control for a signed-in viewer', () => {
+    const onOpen = vi.fn();
+    const data = dataOf(fixtures.officeCandidates);
+    expect(data.signedIn).toBe(true);
+    // The page's own menu says nothing of the rows: it holds Share alone.
+    expect(data.menu.onReport).toBeNull();
+    const vm: OfficeViewModel = {
+      status: 'ready',
+      data: { ...data, report: { ...data.report, onOpen } },
+      refreshing: false,
+      stale: false,
+    };
+    const ids = data.candidates.entries.map(({ candidacy }) => candidacy.id);
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      onOpen.mockClear();
+      draw(vm);
+      const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+      const rows = within(section).getAllByTestId('office.candidate-row');
+      const menus = within(section).getAllByTestId('office.candidate-menu');
+      // One for each person who filed, named by the person, beside the row's link and not in it.
+      expect(menus.map(nameOf)).toEqual([
+        'More actions for Fixture Candidate Lee',
+        'More actions for Fixture Candidate Ortiz',
+        'More actions for Fixture Candidate Park',
+        'More actions for Fixture Candidate Reyes',
+      ]);
+      for (const [index, menu] of menus.entries()) {
+        const row = rows[index];
+        if (row === undefined) throw new Error('a menu with no row');
+        expect(menu.getAttribute('role')).toBe('button');
+        expect(row.contains(menu)).toBe(false);
+        expect(follows(row, menu)).toBe(true);
+        // With the control at its end, the row keeps its status: the tag stands before the line.
+        const tag = within(row).getByText(
+          ['Filed', 'Qualified', 'Committee registered', 'Withdrew'][index] ?? '',
+        );
+        const line = within(row).getByText(/created from public filings|Registered a campaign/u);
+        expect(follows(tag, line)).toBe(true);
+      }
+      // The declared runner keeps its own control, and has none of a filing's.
+      const declared = within(section).getByTestId('office.declared-runners');
+      expect(within(declared).getAllByTestId('office.runner-menu').map(nameOf)).toEqual([
+        'Options for @test_ames',
+      ]);
+      expect(within(declared).queryByTestId('office.candidate-menu')).toBeNull();
+      expect(within(section).getAllByTestId('office.runner-menu')).toHaveLength(1);
+      // Closed, the menu draws no action; open, Report alone, on that person's filing match.
+      expect(screen.queryByTestId('office.candidate-menu-items-report')).toBeNull();
+      fireEvent.click(menus[1] ?? section);
+      const report = screen.getByTestId('office.candidate-menu-items-report');
+      expect(report.getAttribute('role')).toBe('menuitem');
+      expect(nameOf(report)).toBe('Report');
+      expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+      expect(onOpen).not.toHaveBeenCalled();
+      fireEvent.click(report);
+      expect(onOpen).toHaveBeenCalledTimes(1);
+      expect(onOpen).toHaveBeenLastCalledWith({ type: 'candidacy', id: ids[1] });
+      expect(new Set(ids).size).toBe(4);
+    }
+    setViewport(...COMPACT);
+
+    // A report is a write: shown from the cache with no connection, the buttons wait.
+    draw({ ...vm, stale: true });
+    const waiting = screen.getAllByTestId('office.candidate-menu');
+    expect(waiting).toHaveLength(4);
+    for (const menu of waiting) {
+      expect(nameOf(menu)).toBe('Needs a connection');
+      fireEvent.click(menu);
+    }
+    expect(screen.queryByTestId('office.candidate-menu-items-report')).toBeNull();
+  });
+
+  it('draws no report control for a visitor', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeCandidatesSignedOut);
+      expect(dataOf(fixtures.officeCandidatesSignedOut).signedIn).toBe(false);
+      const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+      expect(screen.queryByTestId('office.candidate-menu')).toBeNull();
+      expect(screen.queryByTestId('office.runner-menu')).toBeNull();
+      expect(within(section).queryAllByRole('button')).toEqual([]);
+      // The rows are still links, and the status stands at the row's end, after the line.
+      const rows = within(section).getAllByTestId('office.candidate-row');
+      expect(rows).toHaveLength(4);
+      expect(rows.map(nameOf)).toEqual([
+        'Fixture Candidate Lee. Filed Mar 2 · created from public filings. Filed',
+        'Fixture Candidate Ortiz. Filed Feb 20 · created from public filings. Qualified',
+        'Fixture Candidate Park. Registered a campaign committee. Committee registered',
+        'Fixture Candidate Reyes. Filed Feb 25 · created from public filings. Withdrew',
+      ]);
+      const [first] = rows;
+      if (first === undefined) throw new Error('four rows');
+      expect(first.getAttribute('role')).toBe('link');
+      expect(
+        follows(
+          within(first).getByText('Filed Mar 2 · created from public filings'),
+          within(first).getByText('Filed'),
+        ),
+      ).toBe(true);
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('opens the report sheet for a candidacy', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeCandidateReport);
+      // The sheet is the safety feature's own, drawn once by the page and titled for the target.
+      expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('Report this filing match')).toHaveLength(1);
+      // The rows it was opened from stand behind it.
+      expect(screen.getAllByTestId('office.candidate-row')).toHaveLength(4);
+      draw(fixtures.officeCandidates);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.queryByText('Report this filing match')).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
   it('the share icon opens the share menu', () => {
     const share = vi.fn();
     const onSelect = vi.fn();

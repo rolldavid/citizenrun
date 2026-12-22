@@ -13,6 +13,7 @@ import {
   roundDiv,
 } from '@citizenrun/shared';
 import type {
+  CandidacyView,
   DealInput,
   ElectionView,
   FieldMeta,
@@ -22,8 +23,10 @@ import type {
   OfficeDetail,
   TFunction,
 } from '@citizenrun/shared';
+import type { ReactElement } from 'react';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
+import type { PersonEntry } from '@/lib/view-models/common.types';
 import type { ActionRowProps } from '@/ui/components/action-row';
 import type { BigNumberProps } from '@/ui/components/big-number';
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
@@ -1608,6 +1611,7 @@ export function presentPageSources(
 export type RunningProps = {
   /** The number of people who filed or say they are running, for the section's head. */
   count: string;
+  /** The people who filed, one row each in the order they were sent; every row has the same id. */
   rows: PersonRowProps[];
   showAll: { label: string; onPress: () => void; testID: string } | null;
   /** The sentence that says nobody has filed; null where somebody has. */
@@ -1658,28 +1662,45 @@ function presentDeclared(
   };
 }
 
-/** Block 15: the people who filed, then the people who say they are running. */
+/** One filed candidate as C-PersonRow props. `menu` is the row's report control, or null for a visitor. */
+export function presentCandidateRow(
+  item: { candidacy: CandidacyView; entry: PersonEntry },
+  t: TFunction,
+  ctx: CardContext,
+  menu: ReactElement | null,
+): PersonRowProps {
+  return {
+    ...presentPersonRow(
+      {
+        kind: 'candidate',
+        entry: item.entry,
+        candidacy: item.candidacy,
+        testID: OFFICE_TEST_IDS.candidateRow,
+      },
+      t,
+      ctx,
+    ),
+    action: menu,
+  };
+}
+
+/**
+ * Block 15: the people who filed, then the people who say they are running. `menuOf` gives a filed
+ * candidate's row its report control; without it no row has one.
+ */
 export function presentRunning(
   candidates: OfficeReadyData['candidates'],
   declaredRunners: OfficeReadyData['declaredRunners'],
   t: TFunction,
   ctx: CardContext,
+  menuOf: (candidacy: CandidacyView) => ReactElement | null = () => null,
 ): RunningProps {
   const count = formatNumber(candidates.total, ctx.locale);
   const { onShowAll } = candidates;
   return {
     count: formatNumber(candidates.total + declaredRunners.total, ctx.locale),
-    rows: candidates.entries.map(({ candidacy, entry }) =>
-      presentPersonRow(
-        {
-          kind: 'candidate',
-          entry,
-          candidacy,
-          testID: `${OFFICE_TEST_IDS.candidate}-${candidacy.id}`,
-        },
-        t,
-        ctx,
-      ),
+    rows: candidates.entries.map((item) =>
+      presentCandidateRow(item, t, ctx, menuOf(item.candidacy)),
     ),
     showAll:
       onShowAll === null

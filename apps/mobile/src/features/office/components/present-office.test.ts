@@ -1,10 +1,12 @@
 import { FIELD_REPORT_FIELDS, createI18n } from '@citizenrun/shared';
 import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
+import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type { OfficeReadyData, OfficeViewModel } from '@/features/office/view-models/office.types';
+import { presentPersonRow } from '@/ui/present';
 
 import {
   fieldLabel,
@@ -14,6 +16,7 @@ import {
   presentActionCard,
   presentBoard,
   presentBudget,
+  presentCandidateRow,
   presentControls,
   presentFiling,
   presentIssueChips,
@@ -580,20 +583,39 @@ describe('who is running, and the action card', () => {
   });
 
   it('show all', () => {
-    const candidates = dataOf(fixtures.officeCandidates);
+    const candidates = dataOf(fixtures.officePointersOff);
     const running = presentRunning(candidates.candidates, candidates.declaredRunners, t, ctx);
     expect(running.rows.map((row) => row.tag)).toEqual([
       { label: 'Filed', variant: 'solid' },
       { label: 'Committee registered', variant: 'outline' },
     ]);
     expect(running.rows[1]?.line).toBe('Registered a campaign committee');
+    // Every person who filed has the same row id, and no control unless the page gives one.
     expect(running.rows.map((row) => row.testID)).toEqual([
-      'office.candidate-01890000-0000-7000-8000-000000000121',
-      'office.candidate-01890000-0000-7000-8000-000000000122',
+      'office.candidate-row',
+      'office.candidate-row',
     ]);
+    expect(running.rows.map((row) => row.action)).toEqual([null, null]);
     expect(running.showAll?.label).toBe('Show all 3');
     expect(running.none).toBeNull();
     expect(running.count).toBe('3');
+  });
+
+  it('gives each filed row the control of its own candidacy', () => {
+    const data = dataOf(fixtures.officeCandidates);
+    const asked: string[] = [];
+    const running = presentRunning(data.candidates, data.declaredRunners, t, ctx, (candidacy) => {
+      asked.push(candidacy.id);
+      return createElement('span', { id: candidacy.id });
+    });
+    const ids = data.candidates.entries.map(({ candidacy }) => candidacy.id);
+    expect(ids).toHaveLength(4);
+    expect(asked).toEqual(ids);
+    expect(
+      running.rows.map((row) => (row.action?.props as { id?: string } | undefined)?.id),
+    ).toEqual(ids);
+    // The people who only say they are running get none from it.
+    expect(running.declared?.rows.map((row) => row.action)).toEqual([null]);
   });
 
   it('the action card counts the days beside their date', () => {
@@ -629,5 +651,82 @@ describe('who is running, and the action card', () => {
       expect(card.closingLine, name).not.toBe('');
     }
     expect(presentActionCard(dataOf(fixtures.officeAllUnknown).office, t, ctx).days).toBeNull();
+  });
+});
+
+describe("a filed candidate's row", () => {
+  type Item = OfficeReadyData['candidates']['entries'][number];
+  /** One of the four people who filed, by its place in the fixture. */
+  function filed(index: number): Item {
+    const item = dataOf(fixtures.officeCandidates).candidates.entries[index];
+    if (item === undefined) {
+      throw new Error('the fixture holds four filed candidates');
+    }
+    return item;
+  }
+  const LEE = filed(0);
+  const PARK = filed(2);
+  const REYES = filed(3);
+  /** Lee's row item with parts of the candidacy replaced. */
+  function leeWith(over: Partial<Item['candidacy']>): Item {
+    return { ...LEE, candidacy: { ...LEE.candidacy, ...over } };
+  }
+
+  it('words a filed candidacy with its date', () => {
+    expect(LEE.candidacy).toMatchObject({ status: 'filed', filedOn: '2027-03-02' });
+    expect(presentCandidateRow(LEE, t, ctx, null).line).toBe(
+      'Filed Mar 2 · created from public filings',
+    );
+  });
+
+  it('words a committee registration', () => {
+    expect(PARK.candidacy).toMatchObject({ status: 'committee_registered', filedOn: null });
+    expect(presentCandidateRow(PARK, t, ctx, null).line).toBe('Registered a campaign committee');
+    // A committee is never worded as a filing, whatever date stands beside it.
+    const dated = leeWith({ status: 'committee_registered', filedOn: '2027-03-02' });
+    expect(presentCandidateRow(dated, t, ctx, null).line).toBe('Registered a campaign committee');
+  });
+
+  it('words a filing with no date', () => {
+    const undated = leeWith({ status: 'qualified', filedOn: null });
+    expect(presentCandidateRow(undated, t, ctx, null).line).toBe('Created from public filings');
+  });
+
+  it('takes the tag from presentPersonRow', () => {
+    expect(presentCandidateRow(LEE, t, ctx, null).tag).toEqual({
+      label: 'Filed',
+      variant: 'solid',
+    });
+    expect(REYES.candidacy.status).toBe('withdrawn');
+    expect(presentCandidateRow(REYES, t, ctx, null).tag).toEqual({
+      label: 'Withdrew',
+      variant: 'outline',
+    });
+    // Every status is a word in one of the tag's two looks, the one the shared presenter gives.
+    for (const item of [LEE, PARK, REYES]) {
+      expect(presentCandidateRow(item, t, ctx, null).tag).toEqual(
+        presentPersonRow({ kind: 'candidate', ...item, testID: 'office.candidate-row' }, t, ctx)
+          .tag,
+      );
+    }
+  });
+
+  it('links the row and passes the menu', () => {
+    const menu = createElement('span');
+    const withMenu = presentCandidateRow(LEE, t, ctx, menu);
+    expect(LEE.entry.href).toBe('/c/fixture-candidate-lee');
+    expect(withMenu.href).toBe(LEE.entry.href);
+    expect(withMenu.action).toBe(menu);
+    expect(withMenu.testID).toBe('office.candidate-row');
+    const visitor = presentCandidateRow(LEE, t, ctx, null);
+    expect(visitor.action).toBeNull();
+    expect(visitor.href).toBe(LEE.entry.href);
+    expect(visitor.testID).toBe('office.candidate-row');
+    // The row is the same for every person: the name, with no handle and no party.
+    expect(visitor.name).toBe('Fixture Candidate Lee');
+    expect(visitor.handle).toBeNull();
+    // A person known from a roster alone has no page, and the row is not a link.
+    const roster = { ...LEE, entry: { ...LEE.entry, href: null } };
+    expect(presentCandidateRow(roster, t, ctx, null).href).toBeNull();
   });
 });
