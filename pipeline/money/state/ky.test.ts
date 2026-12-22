@@ -703,12 +703,15 @@ describe('the ky-kref requests and the source', () => {
   it('a pre-answer timeout retries and succeeds when the next attempt streams', async () => {
     const inner = fakeFetcher();
     let timedOutOnce = false;
-    const flaky: Fetcher = {
-      fetch: (request) => inner.fetch(request),
-      stream: async (request, consume) => {
+    const flaky = {
+      ...inner,
+      stream: async (
+        request: Parameters<Fetcher['stream']>[0],
+        consume: Parameters<Fetcher['stream']>[1],
+      ) => {
         if (!timedOutOnce && request.url.includes('ExportContributors')) {
           timedOutOnce = true;
-          return { kind: 'error', status: null, reason: 'timeout' };
+          return { kind: 'error', status: null, reason: 'timeout' } as const;
         }
         return inner.stream(request, consume);
       },
