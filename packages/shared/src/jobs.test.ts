@@ -39,8 +39,8 @@ const TIME_OF_DAY = /^\d{2}:\d{2}$/.source;
 const PATTERN_KEYS: ReadonlySet<string> = new Set([
   /^\d{8}T\d{6}Z$/.source,
   /^[a-z0-9:_-]{1,80}$/.source,
-  // A money scope of the new_money event: federal or a state's code.
-  /^(federal|[A-Z]{2})$/.source,
+  // A money scope of the new_money event: federal, a state's code or a local scope.
+  /^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/.source,
 ]);
 // Leaves whose pattern allows more than 64 characters, with the bound their schema keeps.
 const LONGER_BOUND: Readonly<Record<string, number>> = {

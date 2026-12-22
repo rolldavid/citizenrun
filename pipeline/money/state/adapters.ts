@@ -1,10 +1,13 @@
 // The registry of state funding adapters (PIPE-money-state): one entry per adapter, the pilots in
 // the order wa-pdc, tx-tec, va-elect, nc-sbe-cf, la-ethics, then every later state adapter in
-// ascending order of state code. Two entries for one state, or an entry whose id is not
-// `<st>-<agency>` for its own state, fail at load.
+// ascending order of state code, then the local scopes' entries by scope code. Two entries for one
+// scope, or an entry whose id is not `<st>-<agency>` for its own state, fail at load.
 import { arSosEntry } from '../../sources/states/ar-sos.ts';
 import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
+import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
+import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
+import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
@@ -14,6 +17,7 @@ import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
+import { nyNyccfbEntry } from '../../sources/states/ny-nyccfb.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
 import { utLtgovEntry } from '../../sources/states/ut-ltgov.ts';
@@ -22,10 +26,16 @@ import { vtSosEntry } from '../../sources/states/vt-sos.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
 import { wySosEntry } from '../../sources/states/wy-sos.ts';
+import { LOCAL_SCOPE_PATTERN } from './local.ts';
 import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateAdapterEntry } from './types.ts';
 
-/** Two registry entries name one state. */
+/** The entry's money scope: its own `scope`, else its state. */
+export function adapterScope(entry: Pick<StateAdapterEntry, 'state' | 'scope'>): string {
+  return entry.scope ?? entry.state;
+}
+
+/** Two registry entries name one scope. */
 export class DuplicateStateAdapterError extends Error {
   override readonly name = 'DuplicateStateAdapterError';
   readonly reason = 'duplicate_state_adapter';
@@ -35,14 +45,18 @@ export class DuplicateStateAdapterError extends Error {
   }
 }
 
-/** Throws DuplicateStateAdapterError when two entries name one state. */
+/**
+ * Throws DuplicateStateAdapterError when two entries name one scope; a state's entry and a local
+ * scope's entry of the same state are two scopes.
+ */
 export function assertOneAdapterPerState(adapters: readonly StateAdapterEntry[]): void {
   const seen = new Set<string>();
   for (const entry of adapters) {
-    if (seen.has(entry.state)) {
-      throw new DuplicateStateAdapterError(entry.state);
+    const scope = adapterScope(entry);
+    if (seen.has(scope)) {
+      throw new DuplicateStateAdapterError(scope);
     }
-    seen.add(entry.state);
+    seen.add(scope);
   }
 }
 
@@ -57,17 +71,20 @@ export class BadStateAdapterIdError extends Error {
 }
 
 /**
- * Throws BadStateAdapterIdError for an entry whose id fails STATE_ADAPTER_ID_PATTERN or whose first
- * two letters are not its state in lower case, and DuplicateStateAdapterError for two entries of
- * one state.
+ * Throws BadStateAdapterIdError for an entry whose id fails STATE_ADAPTER_ID_PATTERN, whose first
+ * two letters are not its state in lower case, or whose scope is neither its state nor a local
+ * scope `<ST>-<LOCAL>` of it; DuplicateStateAdapterError for two entries of one scope.
  */
 export function assertAdapterRegistry(adapters: readonly StateAdapterEntry[]): void {
   for (const entry of adapters) {
+    const scope = adapterScope(entry);
     if (
       !STATE_ADAPTER_ID_PATTERN.test(entry.id) ||
-      entry.id.slice(0, 2) !== entry.state.toLowerCase()
+      entry.id.slice(0, 2) !== entry.state.toLowerCase() ||
+      (scope !== entry.state &&
+        !(LOCAL_SCOPE_PATTERN.test(scope) && scope.startsWith(`${entry.state}-`)))
     ) {
-      throw new BadStateAdapterIdError(entry.state);
+      throw new BadStateAdapterIdError(scope);
     }
   }
   assertOneAdapterPerState(adapters);
@@ -75,7 +92,8 @@ export function assertAdapterRegistry(adapters: readonly StateAdapterEntry[]): v
 
 /**
  * Registered in this order: wa-pdc, then tx-tec, va-elect, nc-sbe-cf, la-ethics, then every later
- * state adapter in ascending order of state code.
+ * state adapter in ascending order of state code (the District of Columbia's among them), then the
+ * local scopes' entries in ascending order of scope code.
  */
 export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   waPdcEntry,
@@ -86,6 +104,7 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   arSosEntry,
   azSosEntry,
   caCalaccessEntry,
+  dcOcfEntry,
   iaEcdbEntry,
   ksSosEntry,
   kyKrefEntry,
@@ -98,15 +117,18 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   vtSosEntry,
   wiEthicsEntry,
   wySosEntry,
+  caLaethicsEntry,
+  caSfethicsEntry,
+  nyNyccfbEntry,
 ];
 
 assertAdapterRegistry(STATE_ADAPTERS);
 
-/** The state's registered adapter, or null when it has none. */
+/** The scope's registered adapter (a state's or a local scope's), or null when it has none. */
 export function stateAdapterFor(
-  state: string,
+  scope: string,
   adapters: readonly StateAdapterEntry[] = STATE_ADAPTERS,
 ): StateAdapterEntry | null {
   assertOneAdapterPerState(adapters);
-  return adapters.find((entry) => entry.state === state) ?? null;
+  return adapters.find((entry) => adapterScope(entry) === scope) ?? null;
 }

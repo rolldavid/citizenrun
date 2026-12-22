@@ -1,0 +1,6 @@
+{
+  "url": "https://data.sf.gov/resource/9ggq-m8hp.json?%24select=filing_id_number%2Cfiler_nid%2Cstart_date%2Cend_date%2Cline_1_col_a%2Cline_4_col_a%2Cschedulea_line_2%2Cschedulec_line_2&%24where=form_type%3D%27FPPC460%27+AND+filer_nid+in%28%27155348970%27%2C%27158558556%27%2C%27176729422%27%2C%27211430184%27%29+AND+end_date+between+%272019-01-01T00%3A00%3A00.000%27+and+%272020-12-31T23%3A59%3A59.999%27&%24order=filer_nid%2Cend_date%2Cfiling_id_number&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T20:27:54.385Z",
+  "sha256": "8e6fd8fc96dd0453840b4d08aef8db32e3e564ebe916e3b6565d69affc1fa5ac",
+  "contentType": "application/json;charset=utf-8"
+}

@@ -1,0 +1,8 @@
+# DATA-funding-state-donors (fixture): a local scope's table
+state: ZZ-TOWN
+reviewed_on: 2026-05-01
+donors:
+  - key: state:ZZ-TOWN:fixture-town-builders
+    name: Fixture Town Builders
+    spellings: [FIXTURE TOWN BUILDERS]
+    decided_on: 2026-05-01

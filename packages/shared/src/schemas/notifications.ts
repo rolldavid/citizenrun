@@ -186,7 +186,7 @@ export const NotificationViewSchema = z
       type: z.literal('new_money'),
       office: ActivityOfficeRefSchema,
       person: PersonSummarySchema,
-      scope: z.string().regex(/^(federal|[A-Z]{2})$/),
+      scope: z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/),
       cycle: z.number().int().min(1976).max(2100),
       totalReceiptsCents: z.number().int().nullable(),
       asOf: z.iso.date().nullable(),

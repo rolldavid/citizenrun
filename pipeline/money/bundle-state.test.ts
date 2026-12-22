@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { NO_FETCHER, runStage } from '../lib/runner.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { NO_FETCHER, createRunContext, runStage } from '../lib/runner.ts';
 import type { StageModule } from '../lib/runner.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { withCategorySplit } from './bundle-categories.ts';
+import { emptyMoneyRows } from './bundle-rows.ts';
 import type { MoneyRows } from './bundle-rows.ts';
 import {
   STATE_FILES,
@@ -13,12 +16,28 @@ import {
   STATE_STAGE,
   predatesTotalsCheck,
   readStateInputs,
+  stateInputHashes,
   stateReportPaths,
+  withStateRows,
   withStateTotalsCheck,
 } from './bundle-state.ts';
+import { LastBundleSchema } from './bundle.ts';
+import { BUILD_ENV } from './build-testing.ts';
+import { gate08, personalDataCheck } from './gates.ts';
 import type { GateResult } from './gates.ts';
 import { loadStateDonorTable } from './state/inputs.ts';
-import { fakeRepo } from './state/__fixtures__/fake/zz-fake-adapter.ts';
+import {
+  FAKE_LOCAL_SCOPE,
+  fakeEntries,
+  fakeLocalEntry,
+  fakeLocalRepo,
+  fakeRepo,
+} from './state/__fixtures__/fake/zz-fake-adapter.ts';
+import {
+  writeFakeLocalInputs,
+  writeFakeNicknames,
+} from './state/__fixtures__/fake/zz-fake-stage.ts';
+import { runMoneyState } from './state/run.ts';
 
 type PersonCycle = MoneyRows['money_person_cycles'][number];
 
@@ -211,5 +230,139 @@ describe('the states a money bundle carries (PIPE-money-bundle step 2)', () => {
     const gate = withStateTotalsCheck(GATES, cycles).find((c) => c.name === 'money_gate_03');
     expect(gate?.passed).toBe(false);
     expect(gate?.detail).toContain('1 failing of 2: ZZ|b');
+  });
+});
+
+describe('a local scope in the money bundle (D-942)', { timeout: 60_000 }, () => {
+  const VERSION = '20260601T120000Z-money';
+
+  /** ZZ-TOWN's output as the state run writes it, then the scopes the bundle carries. */
+  async function carriedLocal() {
+    const { log, lines } = captureLogger();
+    const ctx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-local-bundle' },
+      now: new Date('2026-06-01T12:00:00.000Z'),
+      bucket: createMemoryBucket(),
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeFakeLocalInputs(ctx);
+    await writeFakeNicknames(ctx);
+    const repo = fakeLocalRepo();
+    const run = await runMoneyState(ctx, FAKE_LOCAL_SCOPE, {
+      repoRoot: repo,
+      adapters: [...fakeEntries(), fakeLocalEntry()],
+    });
+    expect(run.outcome).toBe('written');
+    const states = await readStateInputs(ctx, repo);
+    const skipped = lines
+      .map((line) => line.parsed)
+      .filter((line) => line['event'] === 'money_bundle.state_skipped');
+    return { states, skipped };
+  }
+
+  it('carries the ZZ-TOWN output through the inputs, the last-bundle names, the report paths and the gates', async () => {
+    const { states, skipped } = await carriedLocal();
+    expect(skipped).toEqual([]);
+    expect(states.map((state) => state.state)).toEqual([FAKE_LOCAL_SCOPE]);
+
+    // The last-bundle input names: one per file of the scope's output, each one the schema takes.
+    const hashes = stateInputHashes(states);
+    const names = Object.keys(hashes);
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      expect(name.startsWith(`${STATE_STAGE}/${FAKE_LOCAL_SCOPE}/`), name).toBe(true);
+    }
+    expect(
+      LastBundleSchema.safeParse({
+        version: VERSION,
+        inputs: hashes,
+        published_at: '2026-06-01T12:00:00.000Z',
+      }).success,
+    ).toBe(true);
+
+    // The report paths are the scope's own and are valid report keys.
+    const paths = stateReportPaths(FAKE_LOCAL_SCOPE);
+    expect(paths).toEqual({
+      queue: 'queues/state-links-ZZ-TOWN.json',
+      report: 'state-ZZ-TOWN.json',
+      agreement: 'queues/state-ZZ-TOWN-agreement.json',
+    });
+    for (const path of Object.values(paths)) {
+      expect(bucketKeys.fundingReportKey(VERSION, path)).toBe(`reports/funding/${VERSION}/${path}`);
+    }
+
+    // The gates: every row parses strictly (money_gate_08) and the totals clause checks the
+    // scope's person cycles.
+    const rows = withStateRows(emptyMoneyRows(), states);
+    expect(rows.money_scopes.map((scope) => scope.scope)).toEqual([FAKE_LOCAL_SCOPE]);
+    expect(rows.money_person_cycles.length).toBeGreaterThan(0);
+    expect(gate08(rows, personalDataCheck(rows)).passed).toBe(true);
+    const totals = withStateTotalsCheck(GATES, rows.money_person_cycles).find(
+      (check) => check.name === 'money_gate_03',
+    );
+    expect(totals?.passed).toBe(true);
+    expect(totals?.detail).toContain(
+      `totals check: checked ${String(rows.money_person_cycles.length)} state person cycles`,
+    );
+  });
+
+  it("the last-bundle schema takes a state or local scope's input names and nothing else", () => {
+    const sha = 'a'.repeat(64);
+    const parse = (name: string) =>
+      LastBundleSchema.safeParse({
+        version: VERSION,
+        inputs: { [name]: sha },
+        published_at: '2026-06-01T12:00:00.000Z',
+      }).success;
+    expect(parse('s07-money-state/ZZ-TOWN/money_scopes')).toBe(true);
+    expect(parse('s07-money-state/ZZ-TOWN/queue-state-links.json')).toBe(true);
+    expect(parse('s07-money-state/ZZ/money_scopes')).toBe(true);
+    expect(parse('s07-money-categories/US/split.json')).toBe(true);
+    expect(parse('money_receipts')).toBe(true);
+    expect(parse('s07-money-state/zz-town/money_scopes')).toBe(false);
+    expect(parse('s07-money-state/ZZ-/money_scopes')).toBe(false);
+    expect(parse('s07-money-state/ZZ-TOOLONGNAME/money_scopes')).toBe(false);
+    expect(parse('s07-money-categories/ZZ-TOWN/split.json')).toBe(false);
+  });
+
+  it("keeps the scope row's category_split as the run wrote it when the scope has no breakdown rows", async () => {
+    const { states } = await carriedLocal();
+    const [local] = states;
+    if (local === undefined) throw new Error('ZZ-TOWN was not carried');
+    // A local scope stores no breakdowns, so money_gate_16 and the five rule see none of it.
+    expect(local.breakdowns).toEqual([]);
+    const [scope] = local.rows.money_scopes;
+    if (scope === undefined) throw new Error('ZZ-TOWN has no scope row');
+    // Its split is still written, scope-wide and of the scope's own cycle only: the fixture's
+    // receipts carry no classification, so each giver kind is wholly not classified.
+    const split = scope.category_split ?? null;
+    const unclassified = {
+      cycle: 2025,
+      rule_bp: 0,
+      model_bp: 0,
+      review_bp: 0,
+      filed_code_bp: 0,
+      not_classified_bp: 10_000,
+    };
+    expect(scope.cycles).toEqual([2025]);
+    expect(split).toEqual([
+      { ...unclassified, givers: 'individuals' },
+      { ...unclassified, givers: 'committees' },
+    ]);
+    // The federal split replaces only the federal scope's: the local scope row is unchanged.
+    const rows = withCategorySplit(withStateRows(emptyMoneyRows(), states), [
+      {
+        cycle: 2026,
+        givers: 'individuals',
+        rule_bp: 10_000,
+        model_bp: 0,
+        review_bp: 0,
+        filed_code_bp: 0,
+        not_classified_bp: 0,
+      },
+    ]);
+    expect(rows.money_scopes).toEqual([scope]);
+    expect(rows.money_scopes[0]?.category_split ?? null).toEqual(split);
   });
 });

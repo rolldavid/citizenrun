@@ -122,6 +122,8 @@ export const settings = {
     tagsEveryone: 'Everyone',
     tagsFollowing: 'People I follow',
     tagsNone: 'No one',
+    help: 'Let people offer to help my campaign',
+    helpHelper: "Off: the I'll help button does not show on your profile.",
   },
   blocked: {
     title: 'Blocked accounts',

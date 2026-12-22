@@ -6263,6 +6263,7 @@ const MONEY_BUNDLE_USAGE =
   'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--form-recovery backfill] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
+// `<ST>` is a state code or a local scope `<ST>-<LOCAL>` (money-state reads either).
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
 const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
 const MONEY_STATE_DUE_USAGE = 'money-state-due --days <n>';
@@ -6339,7 +6340,10 @@ function folderFlag(args: ParsedArgs, name: string): string | null | undefined {
   return isAbsolute(value) ? value : resolve(repoRoot(), value);
 }
 
-/** The `--state` of `money-state`: `all` or one two-letter code; undefined when absent or not valid. */
+/**
+ * The `--state` of `money-state`: `all`, one two-letter code or one local scope `<ST>-<LOCAL>`;
+ * undefined when absent or not valid.
+ */
 function moneyStateScope(args: ParsedArgs): string | undefined {
   if (args.states === 'all') {
     return 'all';
@@ -6348,7 +6352,39 @@ function moneyStateScope(args: ParsedArgs): string | undefined {
     return undefined;
   }
   const [state] = args.states;
-  return state !== undefined && /^[A-Z]{2}$/.test(state) ? state : undefined;
+  return state !== undefined && /^[A-Z]{2}(-[A-Z0-9]{2,8})?$/.test(state) ? state : undefined;
+}
+
+/** A local money scope `<ST>-<LOCAL>`, which `money-state --state` takes beside a state code. */
+const LOCAL_MONEY_SCOPE = /^[A-Z]{2}-[A-Z0-9]{2,8}$/;
+
+/**
+ * `money-state`'s `--state` when it names a local scope, taken out before the arguments are read
+ * (the shared reader takes state codes only) and handed on as the one state; every other command
+ * line is returned as it is.
+ */
+function takeLocalMoneyScope(argv: readonly string[]): { argv: string[]; scope: string | null } {
+  if (argv[0] !== 'money-state') {
+    return { argv: [...argv], scope: null };
+  }
+  const rest: string[] = [];
+  let scope: string | null = null;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i] ?? '';
+    const next = argv[i + 1];
+    if (scope === null && arg === '--state' && next !== undefined && LOCAL_MONEY_SCOPE.test(next)) {
+      scope = next;
+      i += 1;
+      continue;
+    }
+    const value = arg.startsWith('--state=') ? arg.slice('--state='.length) : null;
+    if (scope === null && value !== null && LOCAL_MONEY_SCOPE.test(value)) {
+      scope = value;
+      continue;
+    }
+    rest.push(arg);
+  }
+  return { argv: rest, scope };
 }
 
 /**
@@ -7221,7 +7257,14 @@ export async function main(
   }
   let args: ParsedArgs;
   try {
-    args = parseArgs(replayState.argv);
+    const localScope = takeLocalMoneyScope(replayState.argv);
+    args = parseArgs(localScope.argv);
+    if (localScope.scope !== null) {
+      if (args.states !== null) {
+        throw new UsageError('--state is given twice');
+      }
+      args = { ...args, states: [localScope.scope] };
+    }
     if (replayState.state !== null) {
       // `filings replay` reads its one `--state` itself (any two-letter archive folder).
       args = { ...args, flags: new Map([...args.flags, ['state', replayState.state]]) };

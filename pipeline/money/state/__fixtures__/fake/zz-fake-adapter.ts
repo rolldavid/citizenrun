@@ -1,6 +1,6 @@
 // The fake state funding adapter the run's tests use: fixture filers, rows and report summaries of
-// states ZZ, LA and ZX, and the statewide campaigns of ZZ and ZX, every person and organisation
-// named `Fixture`, every host
+// states ZZ, LA and ZX, the statewide campaigns of ZZ and ZX, and the local scope ZZ-TOWN's city
+// campaigns, every person and organisation named `Fixture`, every host
 // `fixture.example`. It reads no bucket and makes no request. Its id stays `wa-pdc`, which the run
 // reports name; only the registry checks an id against its state.
 import {
@@ -183,11 +183,13 @@ export function makeFakeEntry(
   state: string,
   data: FakeAdapterData,
   profile?: Partial<StateAdapterProfile>,
+  scope?: string,
 ): StateAdapterEntry {
   const merged: StateAdapterProfile = { ...fakeProfile(state), ...profile };
   return {
     id: 'wa-pdc',
     state,
+    ...(scope === undefined ? {} : { scope }),
     profile: merged,
     create() {
       const filers = new Map(data.filers.map((filer) => [filer.filerId, filer]));
@@ -387,6 +389,121 @@ export function fakeStatewideRepo(
   writeFileSync(scopes, statewideScopes(readFileSync(scopes, 'utf8'), states));
   const links = join(funding, 'links.yaml');
   writeFileSync(links, `${readFileSync(links, 'utf8')}${STATEWIDE_LINKS}`);
+  process.once('exit', () => {
+    rmSync(root, { recursive: true, force: true });
+  });
+  return root;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The local scope ZZ-TOWN
+
+/** The fixture local scope: the city of Fixtureville's own system in state ZZ. */
+export const FAKE_LOCAL_SCOPE = 'ZZ-TOWN';
+
+const LOCAL_OFFICES: Readonly<Record<string, string>> = {
+  MAYOR: 'mayor',
+  'CITY COUNCIL': 'city-council',
+  'COUNTY COMMISSIONER': 'county-commission',
+};
+
+/**
+ * The fixture local office texts: MAYOR, CITY COUNCIL and COUNTY COMMISSIONER, each with the
+ * filed jurisdiction name as given; null with no jurisdiction text. No office text names a seat.
+ */
+export function fakeLocalOfficeOf(
+  officeText: string | null,
+  jurisdictionText: string | null,
+): { officeTypeId: string; jurisdictionName: string; district: string | null } | null {
+  const officeTypeId = officeText === null ? undefined : LOCAL_OFFICES[officeText.toUpperCase()];
+  return officeTypeId === undefined || jurisdictionText === null
+    ? null
+    : { officeTypeId, jurisdictionName: jurisdictionText, district: null };
+}
+
+/**
+ * `local/adapter/zz-zz-town.json`: Fixtureville's mayor and two council campaigns of one family
+ * name, districts 1 and 2, and a county commissioner's campaign outside the scope's jurisdiction.
+ */
+export function fakeLocalData(): FakeAdapterData {
+  return JSON.parse(
+    readFileSync(join(FAKE_DIR, 'local', 'adapter', `${FIXTURE_PREFIX}zz-town.json`), 'utf8'),
+  ) as FakeAdapterData;
+}
+
+/** ZZ-TOWN's entry: state ZZ, scope ZZ-TOWN, no legislative office text, the local tiers. */
+export function fakeLocalEntry(profile?: Partial<StateAdapterProfile>): StateAdapterEntry {
+  return makeFakeEntry(
+    'ZZ',
+    fakeLocalData(),
+    {
+      chamberOf: () => null,
+      tiers: ['jurisdiction_office_full_name', 'full_name'],
+      localOfficeOf: fakeLocalOfficeOf,
+      stateNameTokens: ['FIXTUREVILLE'],
+      ...profile,
+    },
+    FAKE_LOCAL_SCOPE,
+  );
+}
+
+/** ZZ-TOWN's scopes.yaml entry: Fixtureville's offices only. */
+const LOCAL_SCOPE_ENTRY = `- scope: ZZ-TOWN
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [fixture.example]
+  totals_as_filed: false
+  state_site_url: https://fixture.example/town-search
+  local:
+    jurisdictions: [tiger:place:9912345]
+`;
+
+/** The reviewed links of Fixtureville's mayor and its district 1 council member, cycle 2025. */
+const LOCAL_LINKS = `- person: roster:zz-fixtureville-mayor:fixture-0101
+  scope: ZZ-TOWN
+  decision: link
+  cycle: 2025
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: TOWN-F-1
+  link_kind: campaign
+  decided_on: 2026-05-01
+- person: roster:zz-fixtureville-council:fixture-0102
+  scope: ZZ-TOWN
+  decision: link
+  cycle: 2025
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: TOWN-F-2
+  link_kind: campaign
+  decided_on: 2026-05-01
+`;
+
+/**
+ * A copy of the fixture repository with the local scope ZZ-TOWN: its scopes.yaml entry, its
+ * reviewed donor table, the reviewed links of two of its officials and `data/office-types.yaml`'s
+ * levels. A new folder per call, removed when the process ends.
+ */
+export function fakeLocalRepo(): string {
+  const root = mkdtempSync(join(tmpdir(), 'fake-local-repo-'));
+  cpSync(fakeRepo(), root, { recursive: true });
+  const source = join(FAKE_DIR, 'local', 'repo');
+  for (const file of filesUnder(source)) {
+    const rel = relative(source, file);
+    const base = rel.slice(rel.lastIndexOf(sep) + 1);
+    if (!base.startsWith(FIXTURE_PREFIX)) {
+      continue;
+    }
+    const target = join(root, dirname(rel), base.slice(FIXTURE_PREFIX.length));
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(file, target);
+  }
+  const funding = join(root, 'data', 'funding');
+  const scopes = join(funding, 'scopes.yaml');
+  writeFileSync(scopes, `${readFileSync(scopes, 'utf8')}${LOCAL_SCOPE_ENTRY}`);
+  const links = join(funding, 'links.yaml');
+  writeFileSync(links, `${readFileSync(links, 'utf8')}${LOCAL_LINKS}`);
   process.once('exit', () => {
     rmSync(root, { recursive: true, force: true });
   });

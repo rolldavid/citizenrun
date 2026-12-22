@@ -1,0 +1,10 @@
+{
+  "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Public_Service_WebMercator/MapServer/34/query?where=ELECTIONYEAR+%3D+2026&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22row_count%22%7D%5D&groupByFieldsForStatistics=COMMITTEENAME%2CCANDIDATENAME%2CELECTIONYEAR&orderByFields=COMMITTEENAME%2CCANDIDATENAME%2CELECTIONYEAR&f=json",
+  "fetchedAt": "2026-12-21T20:29:01.772Z",
+  "sha256": "fb866673d2a71776db6571f7eff14404da41894d19444307af8ebadb29bacdd9",
+  "contentType": "application/json;charset=UTF-8",
+  "originalSha256": "37ebd6a0f7c04e11ac09d529189ef0b5e8042599e5e9538b7c4d065cee3ab16c",
+  "transformations": [
+    "cut to 13 of 208 groups: one of each kind of committee the adapter tells apart"
+  ]
+}

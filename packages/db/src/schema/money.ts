@@ -96,7 +96,10 @@ export const donorEntities = pgTable(
       'donor_entities_entity_type_check',
       sql`entity_type in ('fec_committee', 'organisation', 'state_donor')`,
     ),
-    check('donor_entities_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'donor_entities_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'donor_entities_key_form_check',
       sql`(entity_type = 'fec_committee' and scope = 'federal' and fec_committee_id is not null
@@ -324,7 +327,10 @@ export const moneyScopes = pgTable(
   (table) => [
     unique('money_scopes_source_key_key').on(table.sourceKey),
     unique('money_scopes_scope_key').on(table.scope),
-    check('money_scopes_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_scopes_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check('money_scopes_key_check', sql`source_key = scope`),
     check(
       'money_scopes_window_rule_check',
@@ -511,7 +517,10 @@ export const financeFilerLinks = pgTable(
       foreignColumns: [people.id],
     }),
     unique('finance_filer_links_source_key_key').on(table.sourceKey),
-    check('finance_filer_links_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'finance_filer_links_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'finance_filer_links_cycle_check',
       sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)`,
@@ -651,7 +660,10 @@ export const moneyReceipts = pgTable(
         table.position,
       )
       .nullsNotDistinct(),
-    check('money_receipts_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_receipts_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'money_receipts_cycle_check',
       sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)`,
@@ -858,7 +870,10 @@ export const moneyPersonCycles = pgTable(
     }),
     unique('money_person_cycles_source_key_key').on(table.sourceKey),
     unique('money_person_cycles_person_key').on(table.personId, table.scope, table.cycle),
-    check('money_person_cycles_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_person_cycles_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'money_person_cycles_cycle_check',
       sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)

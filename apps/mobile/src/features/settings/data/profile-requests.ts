@@ -29,6 +29,11 @@ export function updateDmPolicy(dmPolicy: Me['dmPolicy']): Promise<Outcome<Me>> {
   return attempt(() => updateMe({ dmPolicy }));
 }
 
+// E-ME-02 with the help switch alone
+export function updateAcceptsHelp(acceptsHelp: boolean): Promise<Outcome<Me>> {
+  return attempt(() => updateMe({ acceptsHelp }));
+}
+
 // E-ME-08
 export function changeHandle(handle: string): Promise<Outcome<Me>> {
   return attempt(() => setHandle({ handle }));

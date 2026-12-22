@@ -33,6 +33,11 @@ export function userFollowEvent(profile: UserProfile): FeedOriginEvent | null {
   return !profile.isSelf && !profile.viewer.following ? 'follow' : null;
 }
 
+/** The path to replace the route with before drawing: the claimed person's page, or null. */
+export function redirectFor(profile: UserProfile): Href | null {
+  return profile.claimedPerson === null ? null : `/c/${profile.claimedPerson.slug}`;
+}
+
 /** The cells of a post grid: posts with a finished first media item (the author's processing posts have none). */
 export function postCells(posts: readonly PostView[]): PostCell[] {
   return posts
@@ -48,6 +53,7 @@ export function buildUserProfile(input: {
   viewerId: string | null;
   blockedByViewer: boolean;
   messageHref: Href | null;
+  help: ReadyData['help'];
   handlers: UserProfileHandlers;
 }): ReadyData {
   const { profile, viewerId, handlers } = input;
@@ -77,6 +83,7 @@ export function buildUserProfile(input: {
         }
       : null,
     messageHref: input.messageHref,
+    help: input.help,
     running: profile.running.map((entry) => ({
       entry,
       officeHref: `/office/${entry.office.slug}`,

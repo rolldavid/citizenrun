@@ -52,6 +52,7 @@ import { FeaturedCard } from '@/ui/components/featured-card';
 import { FeedEnd } from '@/ui/components/feed-end';
 import { FeedRule } from '@/ui/components/feed-rule';
 import { FilingCard } from '@/ui/components/filing-card';
+import { FilingTimeline } from '@/ui/components/filing-timeline';
 import { FilterSheet } from '@/ui/components/filter-sheet';
 import { Flag } from '@/ui/components/flag';
 import { FollowButton } from '@/ui/components/follow-button';
@@ -277,6 +278,7 @@ import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
 import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
+import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
@@ -2392,6 +2394,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-Prose', 'prose', 'full', Prose, proseFixtures),
   section('C-PhotoCredit', 'photo-credit', 'narrow', PhotoCredit, photoCreditFixtures),
   section('C-StatRow', 'stat-row', 'wide', StatRow, statRowFixtures),
+  section('C-FilingTimeline', 'filing-timeline', 'wide', FilingTimeline, filingTimelineFixtures),
   section('C-BigNumber', 'big-number', 'wide', BigNumber, bigNumberFixtures),
   section('C-DealLine', 'deal-line', 'wide', DealLine, dealLineFixtures),
   section('C-Meter', 'meter', 'wide', Meter, meterFixtures),

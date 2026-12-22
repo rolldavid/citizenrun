@@ -28,15 +28,27 @@ export type ScopeFacts = {
   }>;
 };
 
-/** The scopes with a Funding section for the person: 'federal' first when the person has a federal person-cycle, then each state scope with one, ascending; each scope only while fundingShown. */
+/** A local scope `<ST>-<LOCAL>` is the only kind that holds a hyphen. */
+const isLocal = (scope: string): boolean => scope.includes('-');
+const byCode = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * The scopes with a Funding section for the person: 'federal' first when the person has a federal
+ * person-cycle, then each state scope with one by code, then each local scope with one by code;
+ * each scope only while fundingShown.
+ */
 export async function personMoneyScopes(
   tx: Db | Tx,
   ctx: RecordContext,
   personId: string,
 ): Promise<string[]> {
   const stored = await personScopes(tx, personId);
-  const states = stored.filter((scope) => scope !== FEDERAL).sort();
-  const ordered = stored.includes(FEDERAL) ? [FEDERAL, ...states] : states;
+  const others = stored.filter((scope) => scope !== FEDERAL);
+  const states = others.filter((scope) => !isLocal(scope)).sort(byCode);
+  const locals = others.filter(isLocal).sort(byCode);
+  const ordered = stored.includes(FEDERAL)
+    ? [FEDERAL, ...states, ...locals]
+    : [...states, ...locals];
   return ordered.filter((scope) => fundingShown(ctx, scope));
 }
 

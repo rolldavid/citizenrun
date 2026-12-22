@@ -57,6 +57,9 @@ const inList = <T extends string>(value: T | null, list: readonly T[]) =>
 
 const SLUG = '[a-z0-9]+(-[a-z0-9]+)*';
 const ORG_KEY = new RegExp(`^org:${SLUG}$`);
+/** The scope of a donor entity, money scope, finance link, receipt or person cycle: `federal`, a state, or
+ *  a local scope `<ST>-<LOCAL>`; the breakdown and benchmark rows keep MoneyScopeSchema (federal or a state). */
+const ScopeSchema = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
 
 export const BEntityGroupSchema = z.strictObject({
   source_key: GroupKeySchema,
@@ -76,7 +79,7 @@ export const BDonorEntitySchema = z
   .strictObject({
     source_key: EntityKeySchema,
     entity_type: z.enum(['fec_committee', 'organisation', 'state_donor']),
-    scope: MoneyScopeSchema,
+    scope: ScopeSchema,
     fec_committee_id: FecCommitteeIdSchema.nullable(),
     name_as_filed: text(300),
     display_name: text(300).nullable(),
@@ -342,8 +345,8 @@ export type CategorySplit = z.infer<typeof CategorySplitSchema>;
 
 export const BMoneyScopeSchema = z
   .strictObject({
-    source_key: MoneyScopeSchema,
-    scope: MoneyScopeSchema,
+    source_key: ScopeSchema,
+    scope: ScopeSchema,
     topic_lines_live: z.boolean(),
     topics_matched_on: IsoDateSchema.nullable(),
     cycles: z.array(WindowYearSchema).min(1).max(10),
@@ -562,7 +565,7 @@ export const BFinanceFilerLinkSchema = z
   .strictObject({
     source_key: SourceKeySchema, // <person key>|<filer id>|<cycle>
     person_key: PersonKeySchema,
-    scope: MoneyScopeSchema,
+    scope: ScopeSchema,
     cycle: WindowYearSchema,
     filer_kind: z.enum(['fec_candidate', 'fec_committee', 'state_filer']),
     fec_candidate_id: FecCandidateIdSchema.nullable(),
@@ -694,7 +697,7 @@ const MAX_SINGLE_CENTS = 5_000_000_000; // money_receipts_max_single_check
 export const BMoneyReceiptSchema = z
   .strictObject({
     source_key: SourceKeySchema,
-    scope: MoneyScopeSchema,
+    scope: ScopeSchema,
     cycle: WindowYearSchema,
     channel: Channel,
     election: z.enum(['primary', 'general', 'runoff', 'special', 'convention', 'other']).nullable(),
@@ -964,7 +967,7 @@ export const BMoneyPersonCycleSchema = z
   .strictObject({
     source_key: SourceKeySchema, // <person key>|<scope>|<cycle>
     person_key: PersonKeySchema,
-    scope: MoneyScopeSchema,
+    scope: ScopeSchema,
     cycle: WindowYearSchema,
     office_key: OfficeKeySchema.nullable(),
     election_key: SourceKeySchema.nullable(), // <office slug>|<YYYY-MM-DD>|<kind>|<party key or empty>

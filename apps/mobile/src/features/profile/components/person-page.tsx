@@ -1,34 +1,40 @@
 import type { JSX } from 'react';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
 import { MenuAnchor } from '@/features/profile/components/menu-anchor';
-import { MessageButton } from '@/features/profile/components/message-button';
 import { PostGrid } from '@/features/profile/components/post-grid';
 import { presentPersonHeader, presentSeatRow } from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
+import { useNow } from '@/lib/now';
 import { EmptyState } from '@/ui/components/empty-state';
 import { WordSpace } from '@/ui/components/fact-row';
 import { GroupCard } from '@/ui/components/group-card';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Menu } from '@/ui/components/menu';
-import { Notice } from '@/ui/components/notice';
 import { ProfileDetails } from '@/ui/components/profile-details';
 import { ProfileHeader } from '@/ui/components/profile-header';
 import { RowIcon } from '@/ui/components/row-icon';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
+import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { presentItemMenu } from '@/ui/present/item-menu';
 import { space } from '@/ui/tokens';
 
+import { CandidacyTimeline } from './candidacy-timeline';
+import { ClaimDialog } from './claim-dialog';
+import { LinksSheet, useLinksSheet } from './links-sheet';
+import { personActions } from './person-actions';
+import { PersonNotices } from './person-notices';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import { PersonWhere } from './person-where';
-import { usePersonT } from './use-person-t';
+import type { PresentCtx } from './present-person';
+import { usePersonLocale, usePersonT } from './use-person-t';
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 
@@ -39,9 +45,13 @@ const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
 // The page over the posts that tag the person: the grid's first cells stand a step under it.
 const OVER_POSTS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x2 };
 const POSTS_HEAD: ViewStyle = { paddingBottom: space.x2 };
-const UNDER_HEADER: ViewStyle = { paddingTop: space.x4 };
 const SECTION: ViewStyle = { paddingTop: space.x4 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
+
+/** Stands where a handler is asked for and its control is not drawn. */
+function nothing(): void {
+  // No control calls it.
+}
 // The offices held, each a row card.
 const ROWS: ViewStyle = { gap: space.x2 };
 
@@ -166,42 +176,49 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
   );
 }
 
+/** A handle as it is written. */
+const AT = '@';
+
 /**
- * The page itself: the header every person gets, the offices held, each a way to its office, then
- * the Record and Funding, then the posts that tag the person. The posts never hold the page back:
+ * The page itself: the header every person gets with its actions, what the page has to say under
+ * it, the filing timeline, the offices held, each a way to its office, then the Record and
+ * Funding, then the posts that tag the person. The posts never hold the page back:
  * until their first page answers the page ends at Funding, and from then on their grid scrolls the
  * page. The screen loads this module on demand (D-1058).
  */
 export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void }): JSX.Element {
   const t = usePersonT();
+  const locale = usePersonLocale();
+  const now = useNow();
+  const ctx = useMemo<PresentCtx>(() => ({ locale, now }), [locale, now]);
   const anchor = useRef<HostInstance>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const { data, stale } = vm;
-  const { person, seats, posts } = data;
+  const { person, seats, posts, claim, owner } = data;
+  const linksSheet = useLinksSheet(owner);
+  const { tag, ...header } = presentPersonHeader(data, t);
   // A person is no account: the menu names none, so it never offers a block.
   const items = presentItemMenu(data.menu, t, { handle: null, deleteLabel: 'plain' });
   const page = (
     <>
       <GroupCard>
         <ProfileHeader
-          {...presentPersonHeader(data, t)}
-          // SCR-c-slug: Message stands last among the actions, where the view-model holds its link.
-          actions={
-            data.messageHref === null
-              ? []
-              : [<MessageButton key="message" href={data.messageHref} t={t} />]
-          }
+          {...header}
+          tag={tag === null ? null : <Tag label={tag.label} variant={tag.variant} />}
+          actions={personActions(data, t, {
+            onClaim: claim === null ? nothing : claim.onOpen,
+            onEditLinks: linksSheet.onOpen,
+            stale,
+          })}
+          testID={PERSON_TEST_IDS.header}
         />
       </GroupCard>
-      {person.retiredAt === null ? null : (
-        <View style={UNDER_HEADER}>
-          <Notice
-            kind="warning"
-            text={t('profile:person.retired')}
-            testID={PERSON_TEST_IDS.retiredNotice}
-          />
-        </View>
-      )}
+      <PersonNotices
+        data={data}
+        onTryPhotoAgain={owner === null ? nothing : owner.onChoosePhoto}
+        t={t}
+      />
+      <CandidacyTimeline data={data} t={t} ctx={ctx} />
       <View style={SECTION}>
         <SectionHeader label={t('profile:person.seats')} />
         {seats.length === 0 ? (
@@ -253,7 +270,18 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         scroll={posts === null}
         appBar={{
           variant: 'screen',
-          title: person.name,
+          // The header's name is the page's heading where it stands over a handle; the bar then
+          // shows the handle, as an account's page does.
+          ...(header.handle === null
+            ? { title: person.name }
+            : {
+                title: null,
+                center: (
+                  <Text role="meta" align="center" numberOfLines={1}>
+                    {AT + header.handle}
+                  </Text>
+                ),
+              }),
           onBack,
           action:
             items.length === 0
@@ -282,7 +310,9 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
                   {/* The sentence holds the person's name, so it runs past the four words a
                       section header takes: it is drawn as the same line of type. */}
                   <Text role="eyebrow" tone="brand" heading={2}>
-                    {t('profile:person.posts', { name: person.name })}
+                    {person.claimed
+                      ? t('profile:person.postsClaimed')
+                      : t('profile:person.posts', { name: person.name })}
                   </Text>
                 </View>
               </View>
@@ -307,6 +337,10 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         testID={PERSON_TEST_IDS.menu}
       />
       <ShareMenu vm={data.shareMenu} anchor={anchor} />
+      {claim === null ? null : <ClaimDialog claim={claim} t={t} />}
+      {owner === null ? null : (
+        <LinksSheet owner={owner} person={person} state={linksSheet} t={t} />
+      )}
       <SafetyOverlays report={data.report} block={data.block} />
     </>
   );

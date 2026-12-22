@@ -1,7 +1,9 @@
 import {
   insertDonorEntity,
   insertMoneyCategoryBreakdown,
+  insertMoneyPersonCycle,
   insertMoneyReceipt,
+  insertMoneyScope,
   insertPerson,
   insertRecordHold,
   insertRecordOverride,
@@ -1066,3 +1068,87 @@ async function insertStateRow(
     matchedByName: true,
   });
 }
+
+describe('GET /v1/people/:id/money, local scopes', () => {
+  let m: M16FundingFixture;
+
+  /** A local money scope of one window year, on the fixture host. */
+  async function localScope(scope: string): Promise<void> {
+    await insertMoneyScope(testApp.deps.db, {
+      scope,
+      windowRule: 'latest_campaign',
+      ruleM: null,
+      topicLinesLive: false,
+      topicsMatchedOn: null,
+      officialHosts: ['fixture.example'],
+      stateSiteUrl: 'https://fixture.example/search',
+      totalsAsFiled: false,
+      cycles: [2025],
+      currentCycle: 2025,
+      periods: [{ cycle: 2025, summary_through: null, spending_through: null }],
+    });
+  }
+
+  /** A person's period of a state or local scope, with no committee link. */
+  async function scopeCycle(
+    person: { id: string; sourceKey: string },
+    scope: string,
+    cycle: number,
+  ): Promise<void> {
+    await insertMoneyPersonCycle(testApp.deps.db, {
+      person,
+      scope,
+      cycle,
+      windowFirstCycle: cycle,
+      windowFrom: `${String(cycle - 1)}-01-01`,
+      windowTo: `${String(cycle)}-12-31`,
+      candidateIdsChecked: true,
+    });
+  }
+
+  beforeEach(async () => {
+    m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+    // WA-SEA sorts between WA and ZZ by code, so the order proves states come before locals.
+    await localScope('ZZ-TOWN');
+    await localScope('WA-SEA');
+  });
+
+  it('scope=ZZ-TOWN is answered and listed after the state scopes', async () => {
+    const person = { id: m.federalAndWa.id, sourceKey: m.federalAndWa.key };
+    await scopeCycle(person, 'ZZ', 2024);
+    await scopeCycle(person, 'ZZ-TOWN', 2025);
+    await scopeCycle(person, 'WA-SEA', 2025);
+    const money = await moneyOf(m.federalAndWa.id);
+    expect(money.scopes).toEqual(['federal', 'WA', 'ZZ', 'WA-SEA', 'ZZ-TOWN']);
+    expect(money.scope).toBe('federal');
+    const local = await moneyOf(m.federalAndWa.id, '?scope=ZZ-TOWN');
+    expect(local.scope).toBe('ZZ-TOWN');
+    expect(local.scopes).toEqual(money.scopes);
+    expect(local.stateSiteUrl).toBe('https://fixture.example/search');
+    // A local scope's period year may be odd, as a state's may.
+    const odd = await moneyOf(m.federalAndWa.id, '?scope=ZZ-TOWN&cycle=2025');
+    expect(odd.scope).toBe('ZZ-TOWN');
+  });
+
+  it('a person with only local periods answers the first local scope by default', async () => {
+    const row = await insertPerson(testApp.deps.db, {
+      name: 'Fixture Local Person',
+      slug: 'fixture-local-person',
+    });
+    const person = { id: row.id, sourceKey: row.sourceKey };
+    await scopeCycle(person, 'ZZ-TOWN', 2025);
+    await scopeCycle(person, 'WA-SEA', 2025);
+    const money = await moneyOf(row.id);
+    expect(money.scopes).toEqual(['WA-SEA', 'ZZ-TOWN']);
+    expect(money.scope).toBe('WA-SEA');
+  });
+
+  it('scope=zz-town is 400', async () => {
+    for (const scope of ['zz-town', 'ZZ-', 'ZZ-T', 'ZZ-TOWNSHIPS', 'ZZ_TOWN']) {
+      expect(await invalidFields(await get(m.federalAndWa.id, `?scope=${scope}`))).toEqual([
+        'scope',
+      ]);
+    }
+  });
+});

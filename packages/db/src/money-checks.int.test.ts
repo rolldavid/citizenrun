@@ -420,6 +420,119 @@ describe('the funding tables', () => {
     expect(await countOf(sql`select count(*)::int as n from money_scopes`)).toBe(2);
   });
 
+  it('the database accepts scope NY-NYC and refuses NY- and ny-nyc', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const donor = (scope: string, sourceKey = `state:${scope}:fixture-donor`) =>
+      insertDonorEntity(db, {
+        kind: 'organisation',
+        entityType: 'state_donor',
+        scope,
+        sourceKey,
+        nameAsFiled: 'FIXTURE DONOR ASSN',
+      });
+    const scopeRow = (scope: string) => insertMoneyScope(db, { ...STATE_SCOPE, scope });
+    const link = (scope: string) =>
+      insertFinanceFilerLink(db, {
+        person,
+        ...STATE_LINK,
+        scope,
+        cycle: 2025,
+        sourceKey: `${person.sourceKey}|${scope}:FIXTURE-0001|2025`,
+      });
+    const receipt = (scope: string, entity: EntityRef) =>
+      insertMoneyReceipt(db, {
+        entity,
+        scope,
+        cycle: 2025,
+        channel: 'state_direct',
+        committeeId: null,
+        recipientCommitteeId: null,
+        stateFilerId: 'FIXTURE-0001',
+        recipientKind: 'campaign',
+        count: 2,
+        countKind: 'contributions',
+        builtFrom: 'state_file',
+        sourceFiles: null,
+        sourceUrl: 'https://fixture.example/report/1',
+        sourceKey: `${scope}:2025:FIXTURE-0001:${entity.sourceKey}:state_direct`,
+      });
+    const personCycle = (scope: string) =>
+      insertMoneyPersonCycle(db, {
+        person,
+        scope,
+        cycle: 2025,
+        windowFrom: '2024-01-01',
+        windowTo: '2025-12-31',
+      });
+
+    // Each of the five tables takes the local scope, and its state donor's key names it whole.
+    const local = await donor('NY-NYC');
+    expect(local.sourceKey).toBe('state:NY-NYC:fixture-donor');
+    const localRef: EntityRef = { id: local.id, sourceKey: local.sourceKey, fecCommitteeId: null };
+    await scopeRow('NY-NYC');
+    await link('NY-NYC');
+    await receipt('NY-NYC', localRef);
+    await personCycle('NY-NYC');
+
+    for (const wrong of ['NY-', 'ny-nyc', 'NY-A', 'NY-ABCDEFGHI']) {
+      await expectCheck(donor(wrong), 'donor_entities_scope_check');
+      await expectCheck(scopeRow(wrong), 'money_scopes_scope_check');
+      await expectCheck(link(wrong), 'finance_filer_links_scope_check');
+      await expectCheck(receipt(wrong, localRef), 'money_receipts_scope_check');
+      await expectCheck(personCycle(wrong), 'money_person_cycles_scope_check');
+    }
+    // The key form check reads the hyphen of a local scope literally.
+    await expectCheck(
+      donor('NY-NYC', 'state:NY-NYCX:fixture-donor-two'),
+      'donor_entities_key_form_check',
+    );
+    await expectCheck(
+      donor('NY-NYC', 'state:NY:fixture-donor-two'),
+      'donor_entities_key_form_check',
+    );
+    // A local row is never matched by name: that mark stays Louisiana's alone.
+    await expectCheck(
+      insertMoneyReceipt(db, {
+        entity: localRef,
+        scope: 'NY-NYC',
+        cycle: 2025,
+        channel: 'state_direct',
+        committeeId: null,
+        recipientCommitteeId: null,
+        stateFilerId: 'FIXTURE-0002',
+        recipientKind: 'campaign',
+        count: 2,
+        countKind: 'contributions',
+        builtFrom: 'state_file',
+        sourceFiles: null,
+        matchedByName: true,
+        sourceUrl: 'https://fixture.example/report/2',
+        sourceKey: `NY-NYC:2025:FIXTURE-0002:${local.sourceKey}:state_direct`,
+      }),
+      'money_receipts_matched_by_name_check',
+    );
+
+    // A state row and a federal row are unchanged.
+    const state = await donor('ZZ');
+    await scopeRow('ZZ');
+    await insertMoneyScope(db);
+    await link('ZZ');
+    await receipt('ZZ', { id: state.id, sourceKey: state.sourceKey, fecCommitteeId: null });
+    await personCycle('ZZ');
+    await insertMoneyPersonCycle(db, { person });
+    expect(
+      await countOf(
+        sql`select count(*)::int as n from money_scopes where scope in ('NY-NYC', 'ZZ', 'federal')`,
+      ),
+    ).toBe(3);
+    expect(
+      await countOf(
+        sql`select count(*)::int as n from money_person_cycles where person_id = ${person.id}::uuid`,
+      ),
+    ).toBe(3);
+  });
+
   it('name_match and matched_by_name', async () => {
     const person = await insertPerson(getTestDb());
     await expectCheck(

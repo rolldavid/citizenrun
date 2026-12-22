@@ -48,6 +48,7 @@ import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
 import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
+import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
@@ -320,6 +321,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Prose', slug: 'prose', states: Object.keys(proseFixtures.STATES) },
   { id: 'C-PhotoCredit', slug: 'photo-credit', states: Object.keys(photoCreditFixtures.STATES) },
   { id: 'C-StatRow', slug: 'stat-row', states: Object.keys(statRowFixtures.STATES) },
+  {
+    id: 'C-FilingTimeline',
+    slug: 'filing-timeline',
+    states: Object.keys(filingTimelineFixtures.STATES),
+  },
   { id: 'C-BigNumber', slug: 'big-number', states: Object.keys(bigNumberFixtures.STATES) },
   { id: 'C-DealLine', slug: 'deal-line', states: Object.keys(dealLineFixtures.STATES) },
   { id: 'C-Meter', slug: 'meter', states: Object.keys(meterFixtures.STATES) },
@@ -789,6 +795,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Prose',
       'C-PhotoCredit',
       'C-StatRow',
+      'C-FilingTimeline',
       'C-BigNumber',
       'C-DealLine',
       'C-Meter',

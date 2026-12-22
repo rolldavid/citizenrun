@@ -128,22 +128,35 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** The seat group of a person: its chamber, or `statewide`. */
-export function seatGroupOf(person: Pick<StatePerson, 'chamber'>): SeatGroup {
+/** The seat group of a person: `local` for a local office's person, else its chamber, or `statewide`. */
+export function seatGroupOf(
+  person: Pick<StatePerson, 'chamber'> & Partial<Pick<StatePerson, 'jurisdictionKey'>>,
+): SeatGroup {
+  if (person.jurisdictionKey !== undefined && person.jurisdictionKey !== null) {
+    return 'local';
+  }
   return person.chamber ?? 'statewide';
 }
 
-const SEAT_GROUP_ORDER: Readonly<Record<SeatGroup, number>> = { house: 0, senate: 1, statewide: 2 };
+const SEAT_GROUP_ORDER: Readonly<Record<SeatGroup, number>> = {
+  house: 0,
+  senate: 1,
+  statewide: 2,
+  local: 3,
+};
 
 /**
  * One window per distinct cycle with its links' filers; under election_cycle_by_chamber one per
- * distinct cycle and seat group, a person's chamber or, when `chamberOf` gives null, statewide.
+ * distinct cycle and seat group: the person's `seatGroupOf` where given, else its chamber or, when
+ * `chamberOf` gives null, statewide. A statewide or local window spans `statewideTermYears`.
  */
 export function windowsFor(input: {
   rule: StateWindowRule;
   links: readonly UsedLink[];
-  /** The person's chamber; null for a statewide person. */
+  /** The person's chamber; null for a statewide or local person. */
   chamberOf: (personKey: string) => Chamber | null;
+  /** The person's seat group; absent: its chamber, or statewide. */
+  seatGroupOf?: (personKey: string) => SeatGroup;
   termYears: Readonly<Record<Chamber, number>> | null;
   statewideTermYears?: number | null;
 }): StateWindow[] {
@@ -153,7 +166,10 @@ export function windowsFor(input: {
   }
   const groups = new Map<string, { cycle: number; group: SeatGroup | null; filers: Set<string> }>();
   for (const link of input.links) {
-    const group = byChamber ? seatGroupOf({ chamber: input.chamberOf(link.personKey) }) : null;
+    const group = byChamber
+      ? (input.seatGroupOf?.(link.personKey) ??
+        seatGroupOf({ chamber: input.chamberOf(link.personKey) }))
+      : null;
     const key = `${String(link.cycle)}|${group ?? ''}`;
     let entry = groups.get(key);
     if (entry === undefined) {
@@ -170,7 +186,7 @@ export function windowsFor(input: {
           (b.group === null ? -1 : SEAT_GROUP_ORDER[b.group]),
     )
     .map((entry) => {
-      const chamber = entry.group === null || entry.group === 'statewide' ? null : entry.group;
+      const chamber = entry.group === 'house' || entry.group === 'senate' ? entry.group : null;
       return {
         rule: input.rule,
         cycle: entry.cycle,

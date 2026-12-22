@@ -123,7 +123,8 @@ function TagPolicy({ data, stale }: { data: PrivacyData; stale: boolean }): JSX.
 
 /**
  * SCR-settings-privacy: what the profile never shows, whether the feed is personalized, then who
- * can message the viewer and who can tag them. It asks nothing about AI screening (D-900).
+ * can message the viewer and who can tag them, and, for a viewer with a campaign of their own,
+ * whether people can offer to help it. It asks nothing about AI screening (D-900).
  */
 export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
@@ -158,6 +159,19 @@ export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel
           />
           <MessagePolicy data={data} stale={stale} />
           <TagPolicy data={data} stale={stale} />
+          {data.showAcceptsHelp ? (
+            <View style={CONTROL}>
+              <Switch
+                label={t('settings:privacy.help')}
+                helper={t('settings:privacy.helpHelper')}
+                value={data.me.acceptsHelp}
+                onChange={data.onSetAcceptsHelp}
+                busy={data.saving === 'acceptsHelp'}
+                disabled={stale}
+                testID="settings.privacy-help"
+              />
+            </View>
+          ) : null}
         </>
       )}
     </SettingsFrame>

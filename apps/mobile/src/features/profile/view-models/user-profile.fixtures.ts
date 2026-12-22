@@ -68,6 +68,7 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
     profile: BELL,
     onToggleFollow: noop,
     messageHref: null,
+    help: null,
     running: [],
     posts: pagedOf(GRID, 'ready'),
     blockedByViewer: false,
@@ -292,4 +293,27 @@ export const userLongText = ready(
       counts: { posts: 1_048_576, followers: 3_456_789, following: 2_222_222 },
     },
   }),
+) satisfies UserProfileViewModel;
+
+// "I'll help": Bell has one public declaration and accepts offers.
+const HELP_RUNNING = RUNNING.slice(0, 1);
+
+function helpData(help: NonNullable<ReadyData['help']>): ReadyData {
+  return readyData({
+    profile: { ...BELL, running: HELP_RUNNING, help: { available: true, offered: help.offered } },
+    running: HELP_RUNNING.map((entry) => ({ entry, officeHref: `/office/${entry.office.slug}` })),
+    help,
+  });
+}
+
+export const userHelp = ready(
+  helpData({ offered: false, sending: false, errorCode: null, onToggle: noop }),
+) satisfies UserProfileViewModel;
+
+export const userHelpOffered = ready(
+  helpData({ offered: true, sending: false, errorCode: null, onToggle: noop }),
+) satisfies UserProfileViewModel;
+
+export const userHelpError = ready(
+  helpData({ offered: false, sending: false, errorCode: 'help_not_available', onToggle: noop }),
 ) satisfies UserProfileViewModel;

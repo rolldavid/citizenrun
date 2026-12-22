@@ -1,8 +1,18 @@
-import type { DeclarationView, OfficeSummary } from '@citizenrun/shared';
+import type {
+  DeclarationView,
+  OfficeSummary,
+  Page,
+  PersonDetail,
+  UserProfile,
+  UserSummary,
+} from '@citizenrun/shared';
+import type { HelpOfferView } from '@citizenrun/shared/api';
 
 import type { OfficeActions, OfficeEntry, Paged } from '@/lib/view-models/common.types';
 
-import type { OwnProfileTab, RunningEntry } from './own-profile.types';
+import type { OwnProfileTab, OwnProfileViewModel, RunningEntry } from './own-profile.types';
+
+type OwnProfileReady = Extract<OwnProfileViewModel, { status: 'ready' }>['data'];
 
 // SCR-profile
 
@@ -41,4 +51,50 @@ export function pagedStatus(q: PagedQueryFacts): Paged<never>['status'] {
   if (q.isFetchNextPageError) return 'moreFailed';
   if (!q.hasNextPage) return 'end';
   return 'ready';
+}
+
+const NEW_PAIR_PREFIX = '/messages/to-';
+
+/** Supporters rows from the first page of E-HELP-03 received; null when it is empty. */
+export function supportersFor(
+  page: Page<HelpOfferView>,
+  dmsOpen: boolean,
+): OwnProfileReady['supporters'] {
+  if (page.items.length === 0) return null;
+  return page.items.map((offer) => {
+    const { user } = offer;
+    return {
+      offer,
+      // A user who owns a person is shown as the person.
+      profileHref:
+        user.claimedPerson === null ? `/u/${user.handle}` : `/c/${user.claimedPerson.slug}`,
+      // The thread decides how a new pair starts (E-MSG-13).
+      messageHref: !dmsOpen
+        ? null
+        : offer.conversationId === null
+          ? `${NEW_PAIR_PREFIX}${user.id}`
+          : `/messages/${offer.conversationId}`,
+    };
+  });
+}
+
+/** The claimed state, from UserProfile.claimedPerson and, once loaded, E-PPL-01's newest candidacy. */
+export function claimedFor(
+  profile: UserProfile | null,
+  person: PersonDetail | null,
+): OwnProfileReady['claimed'] {
+  if (profile === null || profile.claimedPerson === null) return null;
+  // Candidacies come newest election first, so the first is the current one.
+  return {
+    href: `/c/${profile.claimedPerson.slug}`,
+    currentStatus: person?.candidacies[0]?.status ?? null,
+  };
+}
+
+/** The offerers whose row links to a new pair ('/messages/to-<id>'), to remember as recipients. */
+export function supporterRecipients(rows: OwnProfileReady['supporters']): readonly UserSummary[] {
+  if (rows === null) return [];
+  return rows
+    .filter((row) => row.messageHref?.startsWith(NEW_PAIR_PREFIX) === true)
+    .map((row) => row.offer.user);
 }

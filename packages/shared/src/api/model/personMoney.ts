@@ -13,11 +13,11 @@ import type { StateLobbyingLine } from './stateLobbyingLine.ts';
 export interface PersonMoney {
   personId: string;
   name: string;
-  /** @pattern ^(federal|[A-Z]{2})$ */
+  /** @pattern ^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$ */
   scope: string;
   /**
    * @minItems 1
-   * @items.pattern ^(federal|[A-Z]{2})$
+   * @items.pattern ^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$
    */
   scopes: string[];
   coverage: MoneyCoverage;
