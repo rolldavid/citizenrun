@@ -77,6 +77,7 @@ function votesInput(overrides: Partial<VotesInput>): VotesInput {
     electorateCount: null,
     population18: null,
     geometryQuality: 'exact',
+    votesModel: null,
     ...overrides,
   };
 }
