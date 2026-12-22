@@ -1,0 +1,129 @@
+// E-WEB-16 GET /c/:slug: the candidate page's head, its visible hero and its placeholder data.
+import { personPageMeta } from '@citizenrun/shared';
+import type { OfficeRef, PersonDetail, TFunction } from '@citizenrun/shared';
+import type { Deps } from '../../deps.ts';
+import type { ApiEnv } from '../../env.ts';
+import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
+import { loadPersonDetail } from '../../services/people/get-person.ts';
+import { escapeHtml } from '../escape.ts';
+import { buildPublicPageData, renderDataBlock, renderHeadTags } from '../inject.ts';
+import type { PublicPageResult } from '../inject.ts';
+import { previewImageMeta } from '../og.ts';
+import { hasUpperCase, pageContextOf } from './context.ts';
+import { heroImg, heroLink, personSubtitle, sourceDomain, timelineLine } from './hero-format.ts';
+
+/** The office the subtitle names: the newest candidacy's, else the first current seat's. */
+function subtitleOffice(detail: PersonDetail): OfficeRef | null {
+  return detail.candidacies[0]?.office ?? detail.seats.find((seat) => seat.current)?.office ?? null;
+}
+
+// The photo with its credit under it (D-333); none without a photo of known size.
+function photoFigure(detail: PersonDetail, t: TFunction): { html: string; src: string } | null {
+  const { photo } = detail;
+  if (photo === null || photo.width === null || photo.height === null) {
+    return null;
+  }
+  const src = `/m/${photo.key}`;
+  const img = heroImg(
+    src,
+    photo.width,
+    photo.height,
+    t('profile:publicPage.photoAlt', { name: detail.name }),
+  );
+  if (img === null) {
+    return null;
+  }
+  let caption = '';
+  if (detail.photoCredit !== null) {
+    const credit =
+      detail.photoLicense === null
+        ? t('profile:publicPage.photoCreditNoLicense', { credit: detail.photoCredit })
+        : t('profile:publicPage.photoCredit', {
+            credit: detail.photoCredit,
+            license: detail.photoLicense,
+          });
+    caption = `<figcaption class="os-hero__credit">${escapeHtml(credit)}</figcaption>`;
+  }
+  return {
+    html: `<figure class="os-hero__media os-hero__media--photo">${img}${caption}</figure>`,
+    src,
+  };
+}
+
+/**
+ * E-WEB-16: an upper-case slug answers 301 to its lower case; the person is read through E-PPL-01's
+ * service with no viewer; a merged person or an id answers 301 to the slug read. Posts, the
+ * claiming user and supporters are never in the page (INV-56).
+ */
+export async function personPage(
+  deps: Deps,
+  env: ApiEnv,
+  slugParam: string,
+  now: Date,
+): Promise<PublicPageResult> {
+  if (hasUpperCase(slugParam)) {
+    return { kind: 'redirect', status: 301, location: `/c/${slugParam.toLowerCase()}` };
+  }
+  const detail = await loadPersonDetail(deps, {
+    idOrSlug: slugParam,
+    viewerId: null,
+    now,
+    publicPage: true,
+  });
+  if (detail === null) {
+    return { kind: 'not_found' };
+  }
+  if (detail.slug !== slugParam) {
+    return { kind: 'redirect', status: 301, location: `/c/${detail.slug}` };
+  }
+  const ctx = pageContextOf(env);
+  const { t } = ctx;
+  const image = await previewImageMeta(deps, { type: 'person', id: detail.id, now });
+  const meta = personPageMeta(detail, {
+    t,
+    origin: ctx.origin,
+    appStoreId: ctx.appStoreId,
+    image,
+  });
+  const figure = photoFigure(detail, t);
+  const head = renderHeadTags(meta, ctx.appName, {
+    preloadSrc: figure?.src ?? null,
+    heroCss: true,
+  });
+
+  let subtitle = '';
+  const office = subtitleOffice(detail);
+  if (office !== null) {
+    // OfficeRef carries no `partisan`: the office summary is its one reader.
+    const summaries = await loadOfficeSummaries(deps.db, {
+      ids: [office.id],
+      viewerId: null,
+      now,
+      ctx: civicReadContextOf(deps),
+    });
+    const partisan = summaries.get(office.id)?.partisan ?? null;
+    subtitle = `<p class="os-hero__subtitle">${escapeHtml(personSubtitle(office, detail.party, partisan, t))}</p>`;
+  }
+  const newest = detail.candidacies[0];
+  const timeline =
+    newest === undefined
+      ? ''
+      : `<ol class="os-hero__timeline">${newest.statusHistory
+          .map((entry) => `<li>${escapeHtml(timelineLine(entry.status, entry.on, t))}</li>`)
+          .join('')}</ol>`;
+  const domain = detail.website === null ? null : sourceDomain(detail.website);
+  const link =
+    detail.website === null || domain === null
+      ? ''
+      : `<p class="os-hero__link">${heroLink(detail.website, domain, null)}</p>`;
+  const hero =
+    '<div id="os-hero" class="os-hero os-hero--person">' +
+    (figure?.html ?? '') +
+    `<h1 class="os-hero__title">${escapeHtml(detail.name)}</h1>` +
+    subtitle +
+    timeline +
+    link +
+    '</div>';
+  const data = buildPublicPageData({ route: 'person', slug: detail.slug, data: detail });
+  return { kind: 'page', head, body: hero + renderDataBlock(data), noindexHeader: false };
+}

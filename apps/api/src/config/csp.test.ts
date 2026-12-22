@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { DOCUMENT_PAGE_CSS } from '@citizenrun/shared';
+import { DOCUMENT_PAGE_CSS, PUBLIC_HERO_CSS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { testApiEnv } from '../testing/env.ts';
 import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
@@ -29,6 +29,7 @@ const FIXTURE_INPUTS: CspInputs = {
 // The document stylesheet's and the unsubscribe script's hashes, computed here independently of
 // csp.ts.
 const DOCUMENT_STYLE_HASH = `'sha256-${createHash('sha256').update(DOCUMENT_PAGE_CSS, 'utf8').digest('base64')}'`;
+const HERO_STYLE_HASH = `'sha256-${createHash('sha256').update(PUBLIC_HERO_CSS, 'utf8').digest('base64')}'`;
 const UNSUBSCRIBE_SCRIPT_HASH = `'sha256-${createHash('sha256').update(UNSUBSCRIBE_PAGE_JS, 'utf8').digest('base64')}'`;
 
 function directive(policy: string, name: string): string | undefined {
@@ -40,7 +41,7 @@ describe('content security policy', () => {
     expect(buildShellCsp(FIXTURE_INPUTS)).toBe(
       "default-src 'self'; " +
         `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client 'sha256-c2NyaXB0Zml4dHVyZQ==' ${UNSUBSCRIBE_SCRIPT_HASH}; ` +
-        `style-src 'self' https://accounts.google.com/gsi/style 'sha256-c3R5bGVmaXh0dXJl' ${DOCUMENT_STYLE_HASH}; ` +
+        `style-src 'self' https://accounts.google.com/gsi/style 'sha256-c3R5bGVmaXh0dXJl' ${HERO_STYLE_HASH} ${DOCUMENT_STYLE_HASH}; ` +
         "img-src 'self' data: blob: https://media-x.t3.example.test; " +
         "media-src 'self' blob: https://media-x.t3.example.test; " +
         "font-src 'self' data:; " +
@@ -56,13 +57,25 @@ describe('content security policy', () => {
         'upgrade-insecure-requests',
     );
     expect(pageHashes).toEqual({
-      styles: [DOCUMENT_STYLE_HASH],
+      styles: [HERO_STYLE_HASH, DOCUMENT_STYLE_HASH],
       scripts: [UNSUBSCRIBE_SCRIPT_HASH],
     });
   });
 
+  it('pageHashes holds the hero stylesheet', () => {
+    expect(pageHashes.styles).toContain(HERO_STYLE_HASH);
+    expect(pageHashes.styles).toContain(DOCUMENT_STYLE_HASH);
+    expect(CSP_ENFORCED).toBe(false);
+    const styleSrc = directive(buildShellCsp(FIXTURE_INPUTS), 'style-src') ?? '';
+    expect(styleSrc.split(' ')).toContain(HERO_STYLE_HASH);
+    expect(directive(buildShellCsp(FIXTURE_INPUTS), 'script-src')).not.toContain(HERO_STYLE_HASH);
+  });
+
   it('pageHashes holds the hash of the document stylesheet', () => {
-    expect(pageHashes.styles).toEqual([sha256Source(DOCUMENT_PAGE_CSS)]);
+    expect(pageHashes.styles).toEqual([
+      sha256Source(PUBLIC_HERO_CSS),
+      sha256Source(DOCUMENT_PAGE_CSS),
+    ]);
     const styleSrc = directive(buildShellCsp(FIXTURE_INPUTS), 'style-src') ?? '';
     expect(styleSrc.split(' ')).toContain(DOCUMENT_STYLE_HASH);
     expect(directive(buildShellCsp(FIXTURE_INPUTS), 'script-src')).not.toContain(
