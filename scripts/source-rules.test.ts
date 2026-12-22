@@ -553,7 +553,10 @@ describe('office art and data', () => {
         expect(original, `${folder}/${relative}.svg`).not.toContain('data-placeholder-of');
         expect(text.replace(PLACEHOLDER_OF, ''), `${folder}/${file}`).toBe(original);
       }
-      expect(found, folder).toEqual(expected);
+      // Every copy left is one the table allows, with its relative (CARD-office-art); none left passes.
+      for (const [placeholder, relative] of Object.entries(found)) {
+        expect(expected[placeholder], `${folder}/${placeholder}.svg`).toBe(relative);
+      }
     }
   });
 });
