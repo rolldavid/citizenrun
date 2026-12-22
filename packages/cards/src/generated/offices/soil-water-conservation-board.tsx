@@ -5,19 +5,15 @@ import type { OfficeArtRoles } from '../types.ts';
 export function SoilWaterConservationBoard(props: OfficeArtRoles) {
   return (
     <G>
-      <Path
-        fill={props.tone}
-        d="M10 84h40a2 2 0 0 1 2 2 2 2 0 0 1-2 2H10a2 2 0 0 1-2-2 2 2 0 0 1 2-2"
-      />
+      <Path fill={props.tone} d="M27 58h62a3 3 0 0 1 3 3v11H20v-7a7 7 0 0 1 7-7" />
       <Path
         fill={props.ink}
-        d="M86 20h2a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4m-2 10v16H40a2 2 0 0 0-2 2v8H22V46a16 16 0 0 1 16-16ZM20.5 55h19a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5h-19a2.5 2.5 0 0 1-2.5-2.5v-2a2.5 2.5 0 0 1 2.5-2.5M55 21h8v10h-8z"
+        d="M11 74h78a3 3 0 0 1 3 3v11H4v-7a7 7 0 0 1 7-7m32-32h46a3 3 0 0 1 3 3v11H36v-7a7 7 0 0 1 7-7m5-24.5a2 2 0 0 1 4 0L58.5 36a1.5 1.5 0 0 1-1.5 2H43a1.5 1.5 0 0 1-1.5-2ZM47.5 37h5v6h-5zM64 17.5a2 2 0 0 1 4 0L74.5 36a1.5 1.5 0 0 1-1.5 2H59a1.5 1.5 0 0 1-1.5-2ZM63.5 37h5v6h-5zM80 17.5a2 2 0 0 1 4 0L90.5 36a1.5 1.5 0 0 1-1.5 2H75a1.5 1.5 0 0 1-1.5-2ZM79.5 37h5v6h-5zM9 50h3a1 1 0 0 1 1 1v24H8V51a1 1 0 0 1 1-1"
       />
       <Path
         fill={props.spot}
-        d="M51 11h16a4 4 0 0 1 4 4 4 4 0 0 1-4 4H51a4 4 0 0 1-4-4 4 4 0 0 1 4-4"
+        d="M7.5 40h6a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3"
       />
-      <Path fill={props.ink} d="M30 65s-6.5 7-6.5 10.5a6.5 6.5 0 0 0 13 0C36.5 72 30 65 30 65" />
     </G>
   );
 }
