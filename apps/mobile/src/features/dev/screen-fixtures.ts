@@ -7,8 +7,9 @@ import { ReauthSheet, SignInScreenView, WelcomeScreenView } from '@/features/aut
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
 import { ExploreScreenView } from '@/features/explore';
 import { exploreFixtures } from '@/features/explore/fixtures';
-import { HomeScreenView } from '@/features/feed';
-import { homeFixtures } from '@/features/feed/fixtures';
+import { HomeScreenView, LandingScreenView } from '@/features/feed';
+import type { LandingViewModel } from '@/features/feed';
+import { homeFixtures, landingFixtures } from '@/features/feed/fixtures';
 import {
   CommitteeScreenView,
   FundingSectionScreenView,
@@ -124,6 +125,8 @@ import {
 } from '@/features/system/fixtures';
 import type { RootLayoutScreenViewProps, RootViewModel } from '@/features/system';
 import { NowOverrideContext } from '@/lib/now';
+import { FontsProvider } from '@/ui/fonts';
+import type { FontsProviderProps } from '@/ui/fonts';
 import type { NavItemId } from '@/ui/shells/app-shell';
 
 import { withDistrictStyle, withLiveExploreMap, withLiveRevealMap } from './live-map';
@@ -315,6 +318,19 @@ function fixturesNamed<VM>(
   return Object.fromEntries(
     Object.entries(all).filter(([name]) => name.startsWith(prefix) && !leave.includes(name)),
   );
+}
+
+/**
+ * SCR-landing from a fixture. Whether the fonts are ready is no part of its view-model, so the
+ * fixture that shows the canvases waiting for them is drawn with the fonts not ready.
+ */
+function LandingFixtureView({ vm }: { vm: LandingViewModel }): ReactElement {
+  const view = createElement(LandingScreenView, { vm });
+  if (vm !== landingFixtures.landingFontsPending) {
+    return view;
+  }
+  const pending: FontsProviderProps = { ready: false, children: view };
+  return createElement(FontsProvider, pending);
 }
 
 /** Screen id to its view and named fixtures. Each screen adds its row with its view. */
@@ -555,4 +571,11 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
+  // What a visitor with no session sees at `/` on the web; its closing dates are counted from one day.
+  landing: defineScreen(
+    LandingFixtureView,
+    landingFixtures,
+    { mode: 'app', active: 'home' },
+    { now: OFFICE_FIXTURE_TIME },
+  ),
 };

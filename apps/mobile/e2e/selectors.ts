@@ -876,4 +876,11 @@ export const SELECTORS = {
     changes: 'measure.changes',
     notFound: 'measure.not-found',
   },
+  // The landing page a visitor with no session sees on the web.
+  landing: {
+    signUp: 'landing.sign-up',
+    sampleCard: 'landing.sample-card',
+    storeApple: 'landing.store-apple',
+    storeGoogle: 'landing.store-google',
+  },
 } as const;

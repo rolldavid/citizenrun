@@ -7314,4 +7314,14 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'legal-privacy', path: '/privacy', auth: 'none' },
   { id: 'legal-terms', path: '/terms', auth: 'none' },
   { id: 'legal-content-policy', path: '/content-policy', auth: 'none' },
+  // The landing page a visitor with no session sees on the web.
+  { id: 'landing-landing-sample', path: '/dev/screens/landing/landingSample', auth: 'none' },
+  { id: 'landing-landing-no-sample', path: '/dev/screens/landing/landingNoSample', auth: 'none' },
+  { id: 'landing-landing-no-stores', path: '/dev/screens/landing/landingNoStores', auth: 'none' },
+  { id: 'landing-landing-next', path: '/dev/screens/landing/landingNext', auth: 'none' },
+  {
+    id: 'landing-landing-fonts-pending',
+    path: '/dev/screens/landing/landingFontsPending',
+    auth: 'none',
+  },
 ];
