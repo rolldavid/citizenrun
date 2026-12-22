@@ -1044,6 +1044,24 @@ describe('main', () => {
     expect([...files.entries()]).toEqual([[clip, 'whole']]);
   });
 
+  it('a staging run sends no x-real-ip header', async () => {
+    const world = fakeWorld({ mode: 'photo' });
+    const out = join(OUTSIDE, 'staging-record.json');
+    const code = await main(
+      ['photo', '--base-url', `https://${STAGING_HOST}`, '--out', out, ...TWO],
+      world.deps,
+    );
+    expect(code).toBe(0);
+    const requests = world.seen.filter((r) => r.url.startsWith(`https://${STAGING_HOST}/`));
+    expect(requests.length).toBeGreaterThan(0);
+    for (const request of requests) {
+      expect(
+        Object.keys(request.headers).map((h) => h.toLowerCase()),
+        request.url,
+      ).not.toContain('x-real-ip');
+    }
+  });
+
   it('a post refused for the post limit waits for the next minute and is made then', async () => {
     // perf.yml's video run follows its photo run with the same account: ten photo posts and the
     // first video can fall in one minute of post.create, which allows ten.
