@@ -10,13 +10,15 @@ import type * as Navigation from '@/lib/navigation';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { setViewerPresence } from '@/lib/viewer';
 import type { AppTarget } from '@/platform/links';
+import { PlatformError } from '@/platform/shared';
+import { storage } from '@/platform/storage';
 import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders } from '@/test/render';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
 
 import { requestNudge } from '../data/registry';
-import { resetNudgeVisitForTests } from '../data/visit-state';
+import { noteStorageHydrated, resetNudgeVisitForTests } from '../data/visit-state';
 
 import type { GetAppBarViewModel } from './get-app-bar.types';
 import type { GetAppCardViewModel, InlineNudgeId, NudgeViewModel } from './nudge.types';
@@ -346,6 +348,42 @@ describe('the nudge hooks', () => {
     setRoute('/');
     renderWithProviders(<BarProbe />);
     expect(reserveSlot()).toBe(false);
+  });
+
+  it('the bar, the card and a nudge follow the store once it hydrates', () => {
+    let hydrated = false;
+    const read = storage.get.bind(storage);
+    vi.spyOn(storage, 'get').mockImplementation((key) => {
+      if (!hydrated) throw new PlatformError('storage', 'storage.not_hydrated');
+      return read(key);
+    });
+    requestNudge('after_run', '/office/x/run');
+    setRoute('/office/x/run');
+    renderWithProviders(
+      <>
+        <BarProbe />
+        <CardProbe />
+        <NudgeProbe slot="after_run" />
+      </>,
+    );
+    expect(barState().showing).toBe(false);
+    expect(shown('after_run')).toBe(false);
+
+    act(() => {
+      hydrated = true;
+      noteStorageHydrated();
+    });
+    expect(barState().showing).toBe(true);
+    expect(cardState().show).toBe(false);
+    // Rule 4: the request waits while the bar shows.
+    expect(shown('after_run')).toBe(false);
+
+    act(() => {
+      bars.at(-1)?.onClose();
+    });
+    expect(barState().showing).toBe(false);
+    expect(cardState().show).toBe(true);
+    expect(shown('after_run')).toBe(true);
   });
 
   it("the bar's button target", () => {

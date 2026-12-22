@@ -57,6 +57,11 @@ export function notifyVisit(): void {
   }
 }
 
+/** storage.hydrate() has resolved: the bar, the card and the nudges read their stored keys again. */
+export function noteStorageHydrated(): void {
+  notifyVisit();
+}
+
 /** Test seam: starts a new visit. Production code never calls it. */
 export function resetNudgeVisitForTests(): void {
   state = freshVisit();

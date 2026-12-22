@@ -1,19 +1,18 @@
-import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { isGetAppCardVisible, markGetAppCardShown, openGetApp } from '../data/registry';
-import { subscribeVisit, visitVersion } from '../data/visit-state';
 
 import type { GetAppCardViewModel } from './nudge.types';
 import { useQrPopover } from './use-qr-popover';
+import { useVisitValue } from './use-visit-value';
 
 /** The get-app card of Home's right column. */
 export function useGetAppCard(): GetAppCardViewModel {
-  useSyncExternalStore(subscribeVisit, visitVersion, visitVersion);
+  const show = useVisitValue(isGetAppCardVisible);
   const { t } = useTranslation('nudges');
   const { state: qr, open } = useQrPopover();
   return {
-    show: isGetAppCardVisible(),
+    show,
     text: t('right_rail.text'),
     buttonLabel: t('button'),
     onPress: () => {

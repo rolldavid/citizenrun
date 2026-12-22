@@ -4,7 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { useUnreadMessageCounts } from '@/features/messages';
-import { useGetAppBar } from '@/features/nudges/root';
+import { noteStorageHydrated, useGetAppBar } from '@/features/nudges/root';
 import { reportClientError } from '@/lib/client-errors';
 import {
   clearRememberedNext,
@@ -202,6 +202,7 @@ async function start(): Promise<void> {
   try {
     await storage.hydrate();
     markStorageHydrated();
+    noteStorageHydrated();
     session.configure({
       onUnauthorized: () => {
         void handleUnauthorized();

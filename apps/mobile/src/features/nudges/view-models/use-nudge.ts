@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router';
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useScreenFocused } from '@/lib/navigation';
@@ -12,14 +12,13 @@ import {
   openGetApp,
   releaseNudge,
 } from '../data/registry';
-import { subscribeVisit, visitVersion } from '../data/visit-state';
 
 import type { InlineNudgeId, NudgeViewModel } from './nudge.types';
 import { useQrPopover } from './use-qr-popover';
+import { useVisitValue } from './use-visit-value';
 
 /** The inline nudge this screen may show now, or null. `slot` names the screen's one nudge slot. */
 export function useNudge(slot: InlineNudgeId, eligible: boolean): NudgeViewModel {
-  useSyncExternalStore(subscribeVisit, visitVersion, visitVersion);
   const pathname = usePathname();
   const { t } = useTranslation('nudges');
   // A stable symbol for this slot instance, kept across re-renders and React's development remounts.
@@ -27,7 +26,7 @@ export function useNudge(slot: InlineNudgeId, eligible: boolean): NudgeViewModel
   // A screen still mounted under a pushed one never claims.
   const focused = useScreenFocused();
   const { state: qr, open } = useQrPopover();
-  const show = focused && canDisplayNudge(slot, pathname, eligible, holder);
+  const show = useVisitValue(() => focused && canDisplayNudge(slot, pathname, eligible, holder));
 
   // Claimed in a layout effect, which runs before paint on the web: never during render. The claim
   // notifies the visit, so the render that follows reads the path; a refused claim leaves it null.
@@ -39,7 +38,7 @@ export function useNudge(slot: InlineNudgeId, eligible: boolean): NudgeViewModel
     };
   }, [show, slot, pathname, holder]);
 
-  const path = show ? displayedNudgePath(slot, pathname, holder) : null;
+  const path = useVisitValue(() => (show ? displayedNudgePath(slot, pathname, holder) : null));
   if (path === null) {
     return null;
   }

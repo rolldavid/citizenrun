@@ -1,9 +1,10 @@
 import type { OfficeDetailPublic } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
-import { act, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNudgeVisitForTests } from '@/features/nudges';
+import { GetAppBarSlot } from '@/features/nudges/root';
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { resetPushRegistration } from '@/lib/push-registration';
@@ -24,7 +25,7 @@ import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
-import { setViewport } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { FONT_FACES } from '@/ui/fonts';
@@ -895,6 +896,39 @@ describe('the announcement bar and the viewer presence', () => {
       expect(result.current.boot).toBe('ready');
     });
     expect(result.current.shell.showGetAppBar).toBe(true);
+  });
+
+  it('the bar appears when storage hydrates after its slot first rendered', async () => {
+    linksFake.appPromotionSupported = true;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let hydrated = false;
+    vi.spyOn(storage, 'hydrate').mockImplementation(async () => {
+      await gate;
+      hydrated = true;
+    });
+    const read = storage.get.bind(storage);
+    vi.spyOn(storage, 'get').mockImplementation((key) => {
+      if (!hydrated) throw new PlatformError('storage', 'storage.not_hydrated');
+      return read(key);
+    });
+
+    const { result } = render();
+    // The slot in a tree of its own: nothing above it renders it again, as in the compiled layout.
+    renderWithProviders(<GetAppBarSlot />);
+    await settle();
+    expect(screen.queryByTestId('appbar.bar')).toBeNull();
+
+    await act(async () => {
+      release();
+      await gate;
+    });
+    await waitFor(() => {
+      expect(result.current.boot).toBe('ready');
+    });
+    expect(await screen.findByTestId('appbar.bar')).toBeDefined();
   });
 
   it('presence follows the guard', async () => {
