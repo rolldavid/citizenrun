@@ -78,6 +78,15 @@ export const cards = {
   caution: {
     shared: 'Check filing details with your election office.',
   },
+  // The link preview: a person's line by the newest candidacy, and the default preview's title.
+  preview: {
+    committee: 'Registered a committee for {{office}}',
+    filedFor: 'Filed for {{office}}',
+    won: 'Won {{office}}',
+    holds: 'Holds {{office}}',
+    publicRecords: 'From public records',
+    defaultTitle: 'See the offices you could run for.',
+  },
   fact: {
     pay: 'Pay',
     votesToWin: 'Votes to win',
@@ -259,6 +268,7 @@ export const cards = {
     deadlineCard_other: '{{count}} days left to file for {{office}}, {{place}}.',
     closesOn: 'Filing closes {{date}}.',
     closesOnAt: 'Filing closes {{date}} at {{time}}.',
+    closesShort: 'Filing closes {{date}}.',
     signatures_one: '{{count, number}} signature needed.',
     signatures_other: '{{count, number}} signatures needed.',
     fee: 'The filing fee is {{amount}}.',
@@ -274,6 +284,9 @@ export const cards = {
     storyStates: 'States: {{list}}.',
     setLocation: 'Set your location to see the offices on your own ballot.',
     confirmDistricts: 'District lines changed near you. Confirm your location.',
+    previewPerson: '{{name}}. {{line}}',
+    previewUser: '{{name}} on {{appName}}.',
+    previewPost: 'A post by {{name}} on {{appName}}.',
     unknown: {
       pay: 'Pay not known yet.',
       votes: 'Votes to win not known yet.',
