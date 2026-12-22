@@ -92,6 +92,7 @@ export const office = {
     filedOn: 'Filed {{date}} · created from public filings',
     committee: 'Registered a campaign committee',
     fromFilings: 'Created from public filings',
+    moreFor: 'More actions for {{name}}',
   },
   documentTitle: 'Office',
   notFound: {

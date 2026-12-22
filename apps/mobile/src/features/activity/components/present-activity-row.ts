@@ -14,6 +14,7 @@ import type { NotificationRowProps } from '@/ui/components/notification-row';
 
 import type { ActivityRow } from '../view-models/activity.types';
 
+import type { ClaimActionButtonProps } from './claim-action-button';
 import { RichSentence, markName, splitMarked } from './rich-sentence';
 
 export type ActivityRowCtx = {
@@ -25,11 +26,13 @@ export type ActivityRowCtx = {
 };
 
 /**
- * One row as the screen draws it: C-NotificationRow's props without its action, and the Follow of
- * a single new follower, which the screen draws as the row's action.
+ * One row as the screen draws it: C-NotificationRow's props without its action, and what the
+ * screen draws as the row's action: the Follow of a single new follower, or "This is me" on a
+ * claim prompt.
  */
 export type ActivityRowProps = Omit<NotificationRowProps, 'testID' | 'action'> & {
   followBack: Pick<FollowButtonProps, 'following' | 'onToggle' | 'subject' | 'itemKey'> | null;
+  claim: ClaimActionButtonProps | null;
 };
 
 type Leading = NotificationRowProps['leading'];
@@ -142,9 +145,11 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
       return sentence(() => t('notifications:accountNotice.profileReset'));
     case 'export_ready':
       return sentence(() => t('notifications:accountNotice.exportReady'));
+    // The row carries no person, so the two links sentences name none.
     case 'links_approved':
+      return sentence(() => t('activity:links.approved'));
     case 'links_rejected':
-      return null;
+      return sentence(() => t('activity:links.rejected'));
     default:
       // A notice this build does not know is not drawn.
       return null;
@@ -319,13 +324,69 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       const said = noticeSentence(n, t, ctx);
       return said === null ? null : { leading: { kind: 'icon', icon: 'info' }, ...said };
     }
-    case 'help_offer':
-    case 'new_filing':
+    case 'help_offer': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor, others } = who;
+      return {
+        leading: who.leading,
+        ...(others === 0
+          ? sentence((name) => t('notifications:helpOffer.single', { actor: name(actor) }))
+          : sentence((name) =>
+              t('notifications:helpOffer.grouped', { actor: name(actor), count: others }),
+            )),
+      };
+    }
+    case 'new_filing': {
+      const { title } = n.office;
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...sentence((name) => t('notifications:newFiling.single', { office: name(title) })),
+      };
+    }
+    case 'claim_prompt': {
+      const { title } = n.office;
+      return {
+        // The pinned form is a notice and draws no leading element; an opened prompt keeps its tile.
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...sentence((name) => t('notifications:claimPrompt.body', { office: name(title) })),
+      };
+    }
+    case 'claim_decision': {
+      const leading: Leading = { kind: 'icon', icon: 'check' };
+      const person = n.person.name;
+      switch (n.decision) {
+        case 'approved':
+          return {
+            leading,
+            ...sentence((name) =>
+              t('notifications:claimDecision.approved', { person: name(person) }),
+            ),
+          };
+        case 'rejected':
+          return {
+            leading,
+            ...sentence((name) =>
+              t('notifications:claimDecision.rejected', { person: name(person) }),
+            ),
+          };
+        case 'revoked':
+          return {
+            leading,
+            ...sentence((name) =>
+              t('notifications:claimDecision.revoked', { person: name(person) }),
+            ),
+          };
+        default:
+          // A decision this build does not know is not drawn.
+          return null;
+      }
+    }
     case 'new_registration':
     case 'new_vote':
     case 'new_money':
-    case 'claim_prompt':
-    case 'claim_decision':
       return null;
     default:
       // A kind this build does not know is not drawn.
@@ -346,6 +407,15 @@ function followBackOf(row: ActivityRow): ActivityRowProps['followBack'] {
     subject: actor.name ?? AT + actor.handle,
     itemKey: `user:${actor.id}`,
   };
+}
+
+/** "This is me", where the row offers it: on a claim prompt whose profile can still be claimed. */
+function claimOf(row: ActivityRow): ActivityRowProps['claim'] {
+  const { action } = row;
+  if (action?.kind !== 'claim') {
+    return null;
+  }
+  return { status: action.status, onPress: action.onPress };
 }
 
 /**
@@ -370,6 +440,7 @@ export function presentActivityRow(
     unread: !row.notification.read,
     pinned: place === 'pinned',
     followBack: followBackOf(row),
+    claim: claimOf(row),
     href: row.href,
     onPress: row.onOpen,
   };

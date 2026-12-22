@@ -211,6 +211,9 @@ export const SELECTORS = {
       'office.effort-assumption',
       (key: string) => `office.effort-assumption-${key}`,
     ),
+    // Each candidate who filed, and the `more` button of each such row, which offers Report.
+    candidateRow: 'office.candidate-row',
+    candidateMenu: 'office.candidate-menu',
     // The people who say they are running: the block, each row from 0 in order, and Show all.
     declaredRunners: 'office.declared-runners',
     declaredRunner: derived('office.declared-runner', (index: string) => {
@@ -263,6 +266,11 @@ export const SELECTORS = {
     publicConfirm: 'run.public-confirm',
     withdraw: 'run.withdraw',
     withdrawConfirm: 'run.withdraw-confirm',
+    // "Did you file using the app?": the dialog and its three buttons.
+    surveyDialog: 'run.survey-dialog',
+    surveyYes: 'run.survey-yes',
+    surveyNo: 'run.survey-no',
+    surveySkip: 'run.survey-skip',
   },
   explore: {
     screen: 'explore.screen',
@@ -342,6 +350,8 @@ export const SELECTORS = {
     mapUnsupported: 'explore.map-unsupported',
     mapRetry: 'explore.map-retry',
     retry: 'explore.retry',
+    // A person row of search, between the offices and the accounts.
+    searchPerson: 'explore.search-person',
     // An account row of search.
     searchAccount: 'explore.search-account',
   },
@@ -356,6 +366,8 @@ export const SELECTORS = {
     retry: 'activity.retry',
     // Follow on the row of a single new follower.
     followBack: 'activity.follow-back',
+    // "This is me" on a claim prompt, pinned or in its day.
+    claimAction: 'activity.claim-action',
   },
   messages: {
     // The list of conversations of the inbox, and of Requests.
@@ -378,6 +390,8 @@ export const SELECTORS = {
     attach: 'messages.attach',
     // The line that stands in the composer's place while a reply is awaited.
     waitError: 'messages.wait-error',
+    // The line under the app bar of a help thread while the candidate has no approved claim.
+    unverified: 'messages.unverified',
     // Accept and Decline, in the composer's place in a request.
     requestAccept: 'messages.request-accept',
     requestDecline: 'messages.request-decline',

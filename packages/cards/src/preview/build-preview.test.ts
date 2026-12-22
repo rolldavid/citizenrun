@@ -13,7 +13,7 @@ import type { Drawn } from '../regions/testing/tree.ts';
 import { buildPreviewElement } from './build-preview.tsx';
 import type { PreviewInput } from './build-preview.tsx';
 
-// CARD-preview-element: the office share is drawn; every other input waits for its frame.
+// CARD-preview-element: the office share, and the link preview of every other input.
 
 beforeAll(() => {
   setStrictGlyphs(true);
@@ -109,7 +109,7 @@ describe('buildPreviewElement', () => {
     expect(elementsOf([rootOf(shareInput('light'))], 'image')).toEqual([]);
   });
 
-  it('other inputs are not drawn yet', () => {
+  it('every other input is a link preview, 1200 by 630, in the light colors', () => {
     const others: readonly PreviewInput[] = [
       { ...shareInput('light'), format: 'preview' },
       {
@@ -135,9 +135,44 @@ describe('buildPreviewElement', () => {
       { type: 'default', format: 'preview', link },
     ];
     for (const input of others) {
-      expect(() => build(input), `${input.type}/${input.format}`).toThrow(
-        `preview kind not drawn: ${input.type}/${input.format}`,
-      );
+      const label = `${input.type}/${input.format}`;
+      const preview = build(input);
+      expect({ width: preview.width, height: preview.height }, label).toEqual({
+        width: 1200,
+        height: 630,
+      });
+      expect(preview.alt.trim(), label).not.toBe('');
+      const root = rootOf(input);
+      expect(root.type, label).toBe(Svg);
+      expect(root.props, label).toMatchObject({
+        width: 1200,
+        height: 630,
+        viewBox: '0 0 1200 630',
+      });
+      // The frame's ground is the light theme's, whatever theme the input names.
+      expect(groundOf(input), label).toEqual({
+        x: 0,
+        y: 0,
+        width: 1200,
+        height: 630,
+        fill: COLORS.light.bg,
+      });
     }
+    expect(groundOf({ ...shareInput('dark'), format: 'preview' })).toEqual(
+      groundOf({ ...shareInput('light'), format: 'preview' }),
+    );
+    // An office's preview and a candidate's carry the office's caution line; a user's does not.
+    expect(textOf({ ...shareInput('light'), format: 'preview' })).toContain(
+      t('cards:caution.shared'),
+    );
+    expect(
+      textOf({
+        type: 'user',
+        format: 'preview',
+        handle: 'fixture',
+        name: null,
+        link: { host: 'x.test', path: '/u/fixture' },
+      }),
+    ).toEqual(['@fixture', '@fixture', 'x.test/u/fixture']);
   });
 });

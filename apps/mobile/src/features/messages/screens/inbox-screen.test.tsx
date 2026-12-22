@@ -322,6 +322,27 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(drawn.filter((row) => row.getAttribute('aria-current') !== null)).toHaveLength(0);
   });
 
+  it('renders a help thread like any row', () => {
+    draw('inboxHelpThread');
+    const drawn = rows();
+    const given = readyOf(fixtures.inboxHelpThread).data.conversations.items;
+    expect(drawn).toHaveLength(given.length);
+    const [first] = drawn;
+    if (first === undefined) throw new Error('a row is drawn');
+    // The viewer's own first message, said as any message of theirs is.
+    expect(within(first).getByText("You: I'd like to help with your campaign")).toBeTruthy();
+    expect(first.getAttribute('aria-label')).toMatch(
+      /^Rivera Fixture\. @test_rivera\. .+\. You: I'd like to help with your campaign$/,
+    );
+    expect(first.getAttribute('href')).toBe(given[0]?.href);
+    // Nothing marks it apart from the rows under it: no dot, no tag, no notice.
+    expect(within(first).queryByTestId('messages.row-dot')).toBeNull();
+    expect(first.textContent).not.toMatch(/verified|candidate/i);
+    expect(drawn.slice(1).map((row) => row.getAttribute('href'))).toEqual(
+      readyOf(fixtures.inboxReady).data.conversations.items.map((entry) => entry.href),
+    );
+  });
+
   it('tabs', () => {
     draw('inboxReady');
     const requests = screen.getByTestId('messages.requests-tab');

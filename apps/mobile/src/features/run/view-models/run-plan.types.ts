@@ -47,7 +47,9 @@ export type RunPlanReady =
       calendar: RunPlanCalendar;
       // SCR-office-slug-run
       push: RunPlanPush;
-      filedSurvey: { open: boolean; onAnswer: (answer: 'yes' | 'no' | null) => void } | null; // always null until the filing question exists
+      // SCR-office-slug-run: the "Did you file" question, open after "I filed" or once after an approved claim;
+      // onAnswer sends E-RUN-06 for 'yes' or 'no' and nothing for null (Skip, Esc, the scrim)
+      filedSurvey: { open: boolean; onAnswer: (answer: 'yes' | 'no' | null) => void } | null;
       onToggleStep: (stepId: string, done: boolean) => void; // E-RUN-04 { steps }
       onOpenForm: (formId: string) => void;
       onRetryForms: () => void; // refetches E-FORM-01

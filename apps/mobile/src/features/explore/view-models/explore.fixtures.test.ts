@@ -29,6 +29,7 @@ describe('the Explore fixtures', () => {
       [
         'exploreLoading',
         'exploreGrid',
+        'exploreGridCandidateUnknown',
         'exploreGridPosts',
         'exploreGridFiltered',
         'exploreNoResults',
@@ -53,6 +54,7 @@ describe('the Explore fixtures', () => {
         'exploreNearMeNotCovered',
         'exploreSearch',
         'exploreSearchAccounts',
+        'exploreSearchPeopleOnly',
         'exploreSearchEmpty',
         'exploreSearchLoading',
         'exploreFiltersOpen',
@@ -95,20 +97,52 @@ describe('the Explore fixtures', () => {
 
   it('gives each state the values its row names', () => {
     const grid = readyData(fixtures.exploreGrid).grid.items;
-    expect(grid).toHaveLength(11);
+    // The 4-1-1 pattern: four offices, a candidate, a post; then the last post.
+    expect(grid).toHaveLength(13);
     expect(grid.map((cell) => cell.kind)).toEqual([
       'office',
       'office',
       'office',
       'office',
-      'office',
+      'candidate',
       'post',
       'office',
       'office',
       'office',
+      'office',
+      'candidate',
       'post',
       'post',
     ]);
+    const candidates = grid.flatMap((cell) => (cell.kind === 'candidate' ? [cell] : []));
+    expect(candidates.map((cell) => [cell.candidacy.person.name, cell.href])).toEqual([
+      ['Fixture Candidate Lee', '/c/fixture-candidate-lee'],
+      ['Fixture Candidate Ortiz', '/c/fixture-candidate-ortiz'],
+    ]);
+    expect(candidates.map((cell) => [cell.candidacy.status, cell.candidacy.filedOn])).toEqual([
+      ['filed', '2027-03-02'],
+      ['qualified', '2027-02-20'],
+    ]);
+    expect(candidates.map((cell) => cell.candidacy.person.claimed)).toEqual([true, false]);
+    expect(candidates.every((cell) => cell.candidacy.office.id === cell.office.id)).toBe(true);
+    const unknown = readyData(fixtures.exploreGridCandidateUnknown).grid.items.find(
+      (cell) => cell.kind === 'candidate',
+    );
+    expect(unknown?.kind === 'candidate' && unknown.candidacy.filedOn).toBeNull();
+    expect(unknown?.kind === 'candidate' && unknown.office).toMatchObject({
+      headlineIssueId: null,
+      issues: [],
+      filingDeadline: null,
+      filingStatus: 'dates_not_known',
+    });
+    const search = readyData(fixtures.exploreSearch).search;
+    expect(search.people.map((entry) => entry.href)).toEqual([
+      '/c/fixture-candidate-lee',
+      '/c/fixture-candidate-ortiz',
+    ]);
+    const peopleOnly = readyData(fixtures.exploreSearchPeopleOnly).search;
+    expect([peopleOnly.places, peopleOnly.offices, peopleOnly.users]).toEqual([[], [], []]);
+    expect(peopleOnly.people).toHaveLength(2);
     // One of the three posts is a clip, drawn by its poster.
     const posts = grid.flatMap((cell) => (cell.kind === 'post' ? [cell] : []));
     expect(posts.map((cell) => cell.post.media[0]?.kind)).toEqual(['image', 'video', 'image']);
@@ -142,7 +176,7 @@ describe('the Explore fixtures', () => {
     expect(readyData(fixtures.exploreMapSheetTooLarge).map.sheet?.errorCode).toBe('area_too_large');
     expect(readyData(fixtures.exploreMapZoomIn).map.props?.sessionViewport?.zoom).toBe(5);
     const unknownIds = readyData(fixtures.exploreAllUnknown).grid.items.map((cell) =>
-      cell.kind === 'office' ? cell.office.office.id : cell.post.id,
+      cell.kind === 'office' ? cell.office.office.id : null,
     );
     expect(new Set(unknownIds).size).toBe(4);
     expect(fixtures.exploreStale).toEqual({ ...fixtures.exploreGrid, stale: true });

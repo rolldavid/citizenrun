@@ -1,10 +1,14 @@
-import type { Me, NotificationView, NotificationsPage } from '@citizenrun/shared';
+import type { Me, NotificationView, NotificationsPage, PersonSummary } from '@citizenrun/shared';
 import { getListNotificationsInfiniteQueryKey } from '@citizenrun/shared/api';
-import { act } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { meQueryKey, writeMeToCache } from '@/features/system';
-import { resetNavigationState } from '@/lib/navigation';
+import {
+  markNavigationReady,
+  resetNavigationState,
+  takeClaimDialogRequest,
+} from '@/lib/navigation';
 import { resetPushRegistration } from '@/lib/push-registration';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { push } from '@/platform/push';
@@ -20,6 +24,8 @@ import { ACTIVITY_PAGE_SIZE } from '../data/notification-pages';
 
 import type { ActivityViewModel } from './activity.types';
 import { useActivityViewModel } from './use-activity-view-model';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 
 // The system feature's index loads its screens: the web builds of these two libraries, as its own
 // tests use.
@@ -454,5 +460,148 @@ describe('useActivityViewModel', () => {
     await flush();
     expect(requestsTo('POST', followPath)).toHaveLength(1);
     expect(action()).toMatchObject({ kind: 'follow', following: true });
+  });
+
+  describe('the claim prompt', () => {
+    const PERSON: PersonSummary = {
+      id: id(70),
+      slug: 'fixture-candidate-ortiz',
+      name: 'Fixture Candidate Ortiz',
+      party: null,
+      partyLabel: {
+        kind: 'unknown',
+        key: null,
+        name: null,
+        lines: [],
+        sourceUrl: null,
+        asOf: null,
+        stale: false,
+        conflict: false,
+      },
+      photo: null,
+      photoCredit: null,
+      claimed: false,
+      rosterOnly: false,
+      retiredAt: null,
+      viewer: { following: false },
+    };
+    const PERSON_PATH = `/v1/people/${PERSON.id}`;
+    const CLAIM_PATH = `/v1/people/${PERSON.id}/claims`;
+    const PROMPT: NotificationView = {
+      id: id(71),
+      createdAt: '2027-03-05T11:00:00.000Z',
+      read: false,
+      pinned: true,
+      count: 1,
+      actors: [],
+      actorCount: 0,
+      type: 'claim_prompt',
+      office: OFFICE,
+      person: PERSON,
+      candidacyId: id(72),
+    };
+
+    /** The person page's read (E-PPL-01): only the parts the claim action reads are kept. */
+    function personDetail(fields: {
+      claimStatus: 'pending' | 'approved' | 'rejected' | 'revoked' | null;
+      claims: boolean;
+    }): StubReply {
+      return json(200, {
+        ...PERSON,
+        tools: { claims: fields.claims, links: true, help: true },
+        viewer: {
+          following: false,
+          isOwner: false,
+          claimStatus: fields.claimStatus,
+          photoPending: false,
+          pendingClaim: null,
+        },
+      });
+    }
+
+    function answerWithPrompt(person: StubReply): void {
+      stub.use([
+        {
+          method: 'GET',
+          path: LIST,
+          reply: json(200, { items: [], pinned: [PROMPT], nextCursor: null }),
+        },
+        { method: 'POST', path: READ, reply: json(200, { unread: 0 }) },
+        { method: 'GET', path: PERSON_PATH, reply: person },
+      ]);
+    }
+
+    function pinnedAction(vm: ActivityViewModel) {
+      return readyData(vm).pinned[0]?.action ?? null;
+    }
+
+    // Real timers: the person read answers after the list, and the wait polls for it.
+    beforeEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function renderReady() {
+      writeMeToCache(queryClient.get(), fixtureMe({ unreadNotifications: 1 }));
+      const hook = renderHookWithClient(() => useActivityViewModel());
+      await waitFor(() => {
+        expect(requestsTo('GET', PERSON_PATH)).toHaveLength(1);
+        expect(hook.result.current.status).toBe('ready');
+      });
+      return hook;
+    }
+
+    it("This is me opens the person page's dialog", async () => {
+      answerWithPrompt(personDetail({ claimStatus: null, claims: true }));
+      markNavigationReady();
+      const hook = await renderReady();
+      const action = pinnedAction(hook.result.current);
+      expect(action).toMatchObject({ kind: 'claim', status: 'idle' });
+
+      act(() => {
+        if (action?.kind !== 'claim') throw new Error('expected a claim action');
+        action.onPress();
+      });
+      // The person page is asked for its dialog, then opened.
+      expect(takeClaimDialogRequest(PERSON.id)).toBe(true);
+      expect(routerCalls).toEqual([{ op: 'push', path: '/c/fixture-candidate-ortiz' }]);
+      // Nothing is sent: no claim, and the prompt is not marked read by the press.
+      expect(stub.requests.filter((request) => request.path === CLAIM_PATH)).toEqual([]);
+      expect(requestsTo('POST', READ)).toEqual([]);
+      const vm = hook.result.current;
+      expect(readyData(vm).pinned.map((row) => row.notification.id)).toEqual([PROMPT.id]);
+      expect(pinnedAction(vm)).toMatchObject({ kind: 'claim', status: 'idle' });
+    });
+
+    it('shows a pending claim as sent', async () => {
+      answerWithPrompt(personDetail({ claimStatus: 'pending', claims: true }));
+      markNavigationReady();
+      const hook = await renderReady();
+      await waitFor(() => {
+        expect(pinnedAction(hook.result.current)).toMatchObject({ kind: 'claim', status: 'sent' });
+      });
+      act(() => {
+        const action = pinnedAction(hook.result.current);
+        if (action?.kind !== 'claim') throw new Error('expected a claim action');
+        action.onPress();
+      });
+      // A sent action does nothing.
+      expect(takeClaimDialogRequest(PERSON.id)).toBe(false);
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('hides the action when the profile cannot be claimed', async () => {
+      answerWithPrompt(personDetail({ claimStatus: null, claims: false }));
+      const hook = await renderReady();
+      await waitFor(() => {
+        expect(pinnedAction(hook.result.current)).toBeNull();
+      });
+      expect(readyData(hook.result.current).pinned[0]?.notification.id).toBe(PROMPT.id);
+    });
+
+    it('starts idle while the person has not answered', async () => {
+      answerWithPrompt({ kind: 'hang' });
+      const hook = await renderReady();
+      expect(pinnedAction(hook.result.current)).toMatchObject({ kind: 'claim', status: 'idle' });
+    });
   });
 });

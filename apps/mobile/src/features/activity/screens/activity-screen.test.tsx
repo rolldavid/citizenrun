@@ -367,29 +367,212 @@ describe('ActivityScreenView', () => {
     draw(fixtures.activityPinned);
     const [firstHead] = dayHeads();
     if (firstHead === undefined) throw new Error('a day is drawn');
+    // Two changed deadlines, then the claim prompt: each the same notice with the pin.
     const notices = screen.getAllByTestId('activity.row-notice');
-    expect(notices).toHaveLength(2);
+    expect(notices).toHaveLength(3);
     const all = rows();
-    expect(all).toHaveLength(8);
+    expect(all).toHaveLength(9);
     for (const [index, notice] of notices.entries()) {
       expect(notice.getAttribute('role')).toBe('status');
       expect(notice.querySelector('svg path')?.getAttribute('d')).toBe(pin);
       expect(before(notice, firstHead)).toBe(true);
-      // The notice is the row's link, to the run plan of its office.
+      // The notice is the row's link.
       const row = all[index];
       expect(row?.contains(notice)).toBe(true);
       expect(row?.getAttribute('role')).toBe('link');
-      expect(row?.getAttribute('href')).toMatch(/^\/office\/[a-z0-9-]+\/run$/);
-      expect(nameOf(row ?? document.body)).toMatch(/^Unread\. Pinned\. The filing details for /);
+    }
+    // A changed deadline leads to the run plan of its office.
+    for (const row of all.slice(0, 2)) {
+      expect(row.getAttribute('href')).toMatch(/^\/office\/[a-z0-9-]+\/run$/);
+      expect(nameOf(row)).toMatch(/^Unread\. Pinned\. The filing details for /);
     }
     expect(notices[0]?.textContent).toBe(
       'The filing details for Fixture County Treasurer changed. Check your run plan.',
     );
     // Every other row stands under a day, in the ordinary form.
-    for (const row of all.slice(2)) {
+    for (const row of all.slice(3)) {
       expect(before(firstHead, row)).toBe(true);
       expect(nameOf(row)).not.toContain('Pinned.');
     }
+  });
+
+  it('renders the candidate fixtures', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    const drawn = [
+      { name: 'activityPinned', vm: fixtures.activityPinned, notices: 3, claim: 'This is me' },
+      {
+        name: 'activityCandidates',
+        vm: fixtures.activityCandidates,
+        notices: 0,
+        claim: 'This is me',
+      },
+      {
+        name: 'activityClaimSent',
+        vm: fixtures.activityClaimSent,
+        notices: 3,
+        claim: 'Sent for review',
+      },
+    ] as const;
+    for (const theme of ['light', 'dark'] as const) {
+      for (const viewport of [COMPACT, EXPANDED]) {
+        for (const { name, vm, notices, claim } of drawn) {
+          const said = `${name} ${theme} ${String(viewport[0])}`;
+          draw(vm, viewport, { theme });
+          expect(rows(), said).toHaveLength(9);
+          expect(screen.queryAllByTestId('activity.row-notice'), said).toHaveLength(notices);
+          expect(
+            screen.getAllByTestId('activity.claim-action').map((button) => button.textContent),
+            said,
+          ).toEqual([claim]);
+        }
+      }
+    }
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+
+    // Every candidate row is one whole sentence, with its age.
+    draw(fixtures.activityCandidates);
+    const rowsGiven = given(fixtures.activityCandidates);
+    const sentences = [
+      'Unread. Someone filed for Fixture County Treasurer.',
+      'Unread. @test_ames and 2 other people offered to help your campaign.',
+      'Your claim to the profile of Fixture Candidate Lee was approved.',
+      'The new links on your candidate profile are live.',
+      '@test_bell offered to help your campaign.',
+      'Your claim to the profile of Fixture Candidate Ortiz was not approved.',
+      'Someone filed for Fixture County Treasurer. Is this you?',
+      'Your claim to the profile of Fixture Candidate Ortiz was withdrawn by an admin.',
+      'The links you sent for your candidate profile were not approved. The earlier links stay.',
+    ];
+    expect(rows().map(nameOf)).toEqual(
+      sentences.map((sentence, index) => `${sentence} ${ageOf(rowsGiven[index])}`),
+    );
+    // Each leads where its kind leads: the person's page, or the viewer's own profile.
+    expect(rows().map((row) => row.getAttribute('href'))).toEqual(rowsGiven.map((row) => row.href));
+    expect(rows()[0]?.getAttribute('href')).toBe('/c/fixture-candidate-lee');
+    expect(rows()[1]?.getAttribute('href')).toBe('/profile');
+    // No row says more of a filing than that it happened.
+    expect(screen.getByTestId('activity.screen').textContent).not.toMatch(/\bjust\b/i);
+
+    // A claim that was sent says so on a button that cannot be pressed.
+    const onPress = vi.fn();
+    const sent = readyOf(fixtures.activityClaimSent);
+    draw(
+      withData(sent, {
+        pinned: sent.data.pinned.map((row) =>
+          row.action?.kind === 'claim' ? { ...row, action: { ...row.action, onPress } } : row,
+        ),
+      }),
+    );
+    const button = screen.getByTestId('activity.claim-action');
+    expect(button.getAttribute('role')).toBe('button');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(button);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('keeps the claim press off the row', () => {
+    const onPress = vi.fn();
+    const onOpen = vi.fn();
+    const ready = readyOf(fixtures.activityPinned);
+    draw(
+      withData(ready, {
+        pinned: ready.data.pinned.map((row) =>
+          row.action?.kind === 'claim'
+            ? { ...row, onOpen, action: { ...row.action, onPress } }
+            : row,
+        ),
+      }),
+    );
+    const claim = screen.getByTestId('activity.claim-action');
+    expect(claim.getAttribute('aria-disabled')).toBeNull();
+    fireEvent.click(claim);
+    // The press is the button's own: the prompt is not opened, so it stays unread and pinned.
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(routerCalls).toEqual([]);
+    // The notice itself still opens the person's page.
+    const prompt = rows().find((row) => nameOf(row).includes('Is this you?'));
+    fireEvent.click(prompt ?? document.body);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/c/fixture-candidate-ortiz' }]);
+  });
+
+  it('draws This is me under a pinned claim prompt', () => {
+    const pin = pinPath();
+    draw(fixtures.activityPinned);
+    const [firstHead] = dayHeads();
+    if (firstHead === undefined) throw new Error('a day is drawn');
+    // Before the first day: the changed deadlines, then the claim prompt.
+    const first = rows().filter((row) => before(row, firstHead));
+    expect(first.map(nameOf)).toEqual([
+      'Unread. Pinned. The filing details for Fixture County Treasurer changed. Check your run plan.',
+      'Unread. Pinned. The filing details for Fixture School Board Member changed. Check your run plan.',
+      'Unread. Pinned. Someone filed for Fixture County Treasurer. Is this you?',
+    ]);
+    const prompt = first[2];
+    if (prompt === undefined) throw new Error('the claim prompt is drawn');
+    expect(prompt.getAttribute('role')).toBe('link');
+    expect(prompt.getAttribute('href')).toBe('/c/fixture-candidate-ortiz');
+    // The same notice as a changed deadline: the pin, the sentence as plain words, no age, no dot.
+    const notice = within(prompt).getByTestId('activity.row-notice');
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.querySelector('svg path')?.getAttribute('d')).toBe(pin);
+    expect(notice.textContent).toBe('Someone filed for Fixture County Treasurer. Is this you?');
+    // One "This is me", after the notice's words and before the first day, outside the link.
+    const claims = screen.getAllByTestId('activity.claim-action');
+    expect(claims).toHaveLength(1);
+    const [claim] = claims;
+    if (claim === undefined) throw new Error('the claim action is drawn');
+    expect(claim.textContent).toBe('This is me');
+    expect(claim.getAttribute('role')).toBe('button');
+    expect(before(notice, claim)).toBe(true);
+    expect(before(claim, firstHead)).toBe(true);
+    expect(prompt.contains(claim)).toBe(false);
+    expect(claim.closest('a, [role="link"]')).toBeNull();
+    // The changed deadlines carry no action.
+    for (const row of first.slice(0, 2)) {
+      expect(before(row, claim)).toBe(true);
+    }
+  });
+
+  it('draws an opened claim prompt in its day', () => {
+    draw(fixtures.activityCandidates);
+    const heads = dayHeads();
+    expect(heads.map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
+    const [today, yesterday] = heads;
+    if (today === undefined || yesterday === undefined) throw new Error('two days are drawn');
+    // Nothing is pinned: no row stands before the first day, and no notice is drawn.
+    expect(rows().filter((row) => before(row, today))).toHaveLength(0);
+    expect(screen.queryAllByTestId('activity.row-notice')).toHaveLength(0);
+    // The opened prompt keeps its stored flag and is an ordinary row of yesterday.
+    const opened = given(fixtures.activityCandidates).find(
+      (row) => row.notification.type === 'claim_prompt',
+    );
+    expect(opened?.notification.pinned).toBe(true);
+    expect(opened?.notification.read).toBe(true);
+    const prompt = rows().find((row) => nameOf(row).includes('Is this you?'));
+    if (prompt === undefined) throw new Error('the claim prompt is drawn');
+    expect(before(yesterday, prompt)).toBe(true);
+    expect(nameOf(prompt)).toBe(
+      `Someone filed for Fixture County Treasurer. Is this you? ${ageOf(opened)}`,
+    );
+    expect(nameOf(prompt)).not.toContain('Pinned.');
+    expect(prompt.getAttribute('href')).toBe('/c/fixture-candidate-ortiz');
+    // "This is me" ends the row, a target of its own beside the row's link.
+    const claims = screen.getAllByTestId('activity.claim-action');
+    expect(claims).toHaveLength(1);
+    const [claim] = claims;
+    if (claim === undefined) throw new Error('the claim action is drawn');
+    expect(claim.textContent).toBe('This is me');
+    expect(before(yesterday, claim)).toBe(true);
+    expect(before(prompt, claim)).toBe(true);
+    expect(prompt.contains(claim)).toBe(false);
+    expect(claim.closest('a, [role="link"]')).toBeNull();
   });
 
   it('a read row with a stored pin is drawn under its day in the ordinary form', () => {
@@ -778,7 +961,7 @@ describe('ActivityScreenView', () => {
       // The same page: the bar's title, the list, the notices and the days.
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Activity');
       expect(screen.getByTestId('activity.list')).toBeDefined();
-      expect(rows()).toHaveLength(8);
+      expect(rows()).toHaveLength(9);
       expect(dayHeads().map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
     }
   });

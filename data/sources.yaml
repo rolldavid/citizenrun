@@ -39727,3 +39727,148 @@
   notes: 'Official RI.gov directory listing all 39 Rhode Island cities and towns with explicit City/Town website links in one HTTP request. Phone number elements are never parsed or quoted; zero personal data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-cook-municipal-websites
+  kind: crawl_host
+  name: 'Cook County Municipalities with City Hall Addresses and URLs'
+  publisher: 'Cook County Bureau of Economic Development'
+  url: https://datacatalog.cookcountyil.gov/resource/ybvh-5bzv.json?$select=municipality,url&$order=municipality&$limit=500
+  terms_url: https://www.cookcountyil.gov/terms-use
+  terms_read_on: 2026-12-21
+  basis: 'Public Domain dataset (licenseId PUBLIC_DOMAIN in Socrata catalog metadata) on Cook County Open Data. The County Terms of Use contain standard warranty/liability disclaimers with no indemnification, non-commercial, or scraping restriction.'
+  licence_spdx: null
+  attribution: 'Cook County Bureau of Economic Development'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  hosts: [datacatalog.cookcountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://datacatalog.cookcountyil.gov/api/views/ybvh-5bzv.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://datacatalog.cookcountyil.gov/resource/ybvh-5bzv.json?$select=municipality,url&$order=municipality&$limit=500',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  fields: [municipality, url]
+  notes: 'Verified 2026-12-21: robots.txt on datacatalog.cookcountyil.gov answered 200 (Crawl-delay: 1; disallows only /browse? filter paths). Dataset ybvh-5bzv updated 2025-08-12 with licenseId PUBLIC_DOMAIN. Requests only municipality and url columns; street addresses, zip codes and coordinates are never requested.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-dps-county-sheriffs
+  kind: crawl_host
+  name: 'Missouri Law Enforcement Agencies (County Sheriffs)'
+  publisher: 'Missouri Department of Public Safety (POST)'
+  url: https://data.mo.gov/resource/cgbu-k38b.json?$select=name,ceo_name,ceo_title,county_name,agency_type&$where=agency_type='County'&$order=county_name&$limit=500
+  terms_url: https://mo.gov/data-policy
+  terms_read_on: 2026-12-21
+  basis: 'Public Domain dataset (licenseId PUBLIC_DOMAIN in Socrata catalog metadata) published by Missouri DPS POST on data.mo.gov. Missouri Data Policy and Privacy Policy state standard no-warranty/attribution disclaimers with no indemnification, non-commercial, or scraping restriction.'
+  licence_spdx: null
+  attribution: 'Missouri Department of Public Safety (POST)'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: MO
+  hosts: [data.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.mo.gov/api/views/cgbu-k38b.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: "https://data.mo.gov/resource/cgbu-k38b.json?$select=name,ceo_name,ceo_title,county_name,agency_type&$where=agency_type='County'&$order=county_name&$limit=500",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  fields: [name, ceo_name, ceo_title, county_name, agency_type]
+  notes: 'Verified 2026-12-21: robots.txt on data.mo.gov answered 200 (Crawl-delay: 1; disallows only /browse? filter paths). Dataset cgbu-k38b updated 2026-12-19 with licenseId PUBLIC_DOMAIN. Filtered strictly to county sheriff offices covering Missouri counties and the City of St. Louis; addresses, phone numbers and fax numbers are never requested.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-sos-county-clerks
+  kind: crawl_host
+  name: 'Idaho County Clerks Directory'
+  publisher: 'Idaho Secretary of State'
+  url: https://archive.voteidaho.gov/data/county_clerk_contact_list.csv
+  terms_url: https://sos.idaho.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'Official public record of sitting elected county clerks (Idaho Const. art. XVIII, § 6) and county websites published by the Idaho Secretary of State. Privacy policy states no restriction on automated access or reuse.'
+  licence_spdx: null
+  attribution: 'Idaho Secretary of State'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  hosts: [archive.voteidaho.gov]
+  robots_decisions:
+    - {
+        url: 'https://archive.voteidaho.gov/data/county_clerk_contact_list.csv',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  fields: [County, 'Full Name', Website]
+  notes: 'Verified 2026-12-21: robots.txt on archive.voteidaho.gov and voteidaho.gov answered 404 (every path allowed). CSV last modified 2026-10-09 covering all 44 Idaho counties. Mailing and physical addresses, phones, faxes and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-sos-county-clerks
+  kind: crawl_host
+  name: 'West Virginia County Clerk Directory'
+  publisher: 'West Virginia Secretary of State'
+  url: https://sos.wv.gov/west-virginia-county-clerk-directory
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-21
+  basis: 'Official public directory of sitting elected county clerks (W. Va. Const. art. IX, § 11) published by the West Virginia Secretary of State. State legal notices contain standard DMCA and no-warranty disclaimers with no restriction on public officer facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  hosts: [sos.wv.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wv.gov/west-virginia-county-clerk-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-21: robots.txt on sos.wv.gov answered 200 and allows /west-virginia-county-clerk-directory. Page last modified 2026-12-21. Reads only County and Clerk columns, excludes non-elected Elections Clerk annotations, and drops address, phone, fax and email columns at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-sheriffs-treasurers
+  kind: crawl_host
+  name: 'Texas Secretary of State County Sheriffs, Treasurers and County Websites'
+  publisher: 'Texas Secretary of State'
+  url: https://www.sos.texas.gov/elections/election-officials-and-officeholders
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-21
+  basis: 'Official public directory of sitting Texas county elected officers (Tex. Const. art. V, § 23 and art. XVI, § 44) and county websites published by the Texas Secretary of State. Site disclaimer and privacy policy state no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  hosts: [www.sos.texas.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-21: robots.txt on www.sos.texas.gov answered 200 and allows /elections/election-officials-and-officeholders. Reads only Sheriff (including ex-officio Sheriff/Tax Assessor-Collector under Tex. Const. art. VIII, § 14), County Treasurer, and official county website links. Appointed election roles and all address, phone, fax and email fields are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -187,7 +187,7 @@ afterEach(() => {
 
 describe('CreateScreenView', () => {
   it('the fixtures cover the three stages in both forms', () => {
-    expect(NAMES).toHaveLength(30);
+    expect(NAMES).toHaveLength(32);
     const stages = new Set(Object.values(FIXTURES).map((vm) => `${vm.presentation} ${vm.stage}`));
     expect([...stages].sort()).toEqual([
       'dialog details',
@@ -531,6 +531,71 @@ describe('CreateScreenView', () => {
     expect(screen.getByTestId('post.tag-sheet').textContent).toContain('No matches.');
     draw(fixture('createTagPickerLoading'));
     expect(within(screen.getByTestId('post.tag-sheet')).queryAllByRole('checkbox')).toHaveLength(0);
+  });
+
+  it('lists people in the tag picker', () => {
+    const onToggle = vi.fn();
+    const picker = fixture('createTagPickerPeople');
+    draw({ ...picker, tagPicker: { ...picker.tagPicker, onToggle } });
+    const sheet = screen.getByTestId('post.tag-sheet');
+    const rows = within(sheet).getAllByRole('checkbox');
+    // The view-model's order: the office, the two people, the account.
+    expect(rows.map((row) => row.getAttribute('data-testid'))).toEqual([
+      'post.tag-office-office',
+      'post.tag-office-person',
+      'post.tag-office-person',
+      'post.tag-office-user',
+    ]);
+    const [office, lee, ortiz, account] = rows;
+    if (office === undefined || lee === undefined || ortiz === undefined || account === undefined) {
+      throw new Error('the picker lists four rows');
+    }
+    // A person is named by the name alone: nothing is known here of an office or a party.
+    expect(nameOf(lee)).toBe('Fixture Candidate Lee');
+    expect(nameOf(ortiz)).toBe('Fixture Candidate Ortiz');
+    expect(nameOf(account)).toContain('Bell Fixture');
+    const text = sheet.textContent;
+    const at = (words: string): number => text.indexOf(words);
+    expect(at('Fixture Candidate Lee')).toBeGreaterThan(at(nameOf(office).split('.')[0] ?? ''));
+    expect(at('Fixture Candidate Ortiz')).toBeGreaterThan(at('Fixture Candidate Lee'));
+    expect(at('Bell Fixture')).toBeGreaterThan(at('Fixture Candidate Ortiz'));
+    // No photo: the row leads with the person's initials, and nobody is chosen yet.
+    expect(sheet.querySelector('img')).toBeNull();
+    expect(rows.map((row) => row.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'false',
+      'false',
+      'false',
+    ]);
+    expect(sheet.querySelector('[data-testid^="post.tag-office-chosen-"]')).toBeNull();
+    // A press hands the person's id to the view-model, which makes the tag.
+    fireEvent.click(lee);
+    expect(onToggle).toHaveBeenCalledExactlyOnceWith('01890000-0000-7000-8000-000000000921');
+  });
+
+  it('shows a chosen person as a chip', () => {
+    const onToggle = vi.fn();
+    const picker = fixture('createTagPickerPersonChosen');
+    draw({ ...picker, tagPicker: { ...picker.tagPicker, onToggle } });
+    const sheet = screen.getByTestId('post.tag-sheet');
+    const id = '01890000-0000-7000-8000-000000000921';
+    const chip = within(sheet).getByTestId(`post.tag-office-chosen-${id}`);
+    expect(chip.textContent).toBe('Fixture Candidate Lee');
+    // The chip's close control is a target of its own, named by the person it removes.
+    const remove = within(sheet).getByTestId(`post.tag-office-chosen-${id}-remove`);
+    expect(remove.getAttribute('role')).toBe('button');
+    expect(nameOf(remove)).toBe('Remove Fixture Candidate Lee');
+    // The person's row under it is checked, and the other rows are not.
+    expect(
+      within(sheet)
+        .getAllByRole('checkbox')
+        .map((row) => row.getAttribute('aria-checked')),
+    ).toEqual(['false', 'true', 'false', 'false']);
+    fireEvent.click(remove);
+    expect(onToggle).toHaveBeenCalledExactlyOnceWith(id);
+    // One tag, counted on the row that opens the picker.
+    expect(screen.getByTestId('post.tag-row').textContent).toContain('1 tag');
+    expect(screen.queryByTestId('post.tag-limit')).toBeNull();
   });
 
   it('five tags is the most, and the line under the picker says so', () => {

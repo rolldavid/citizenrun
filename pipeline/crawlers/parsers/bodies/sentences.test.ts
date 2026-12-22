@@ -528,4 +528,107 @@ describe('sentences', () => {
       only(page('Advisory committee members receive $500 per year.').findings, 'pay_amount'),
     ).toEqual([]);
   });
+
+  it('recovers padded 12-hour, o-clock, abbreviated-address, and multi-line meeting schedules while keeping strict rejections', () => {
+    for (const [sentence, expected] of [
+      [
+        'The Borough Council meets on the 1st and 3rd Mondays at 07:00 PM in the Borough Bldg.',
+        ['evenings'],
+      ],
+      [
+        "Regular meetings are held on the second Tuesday of each month at 7 o'clock p.m.",
+        ['evenings'],
+      ],
+      ['The Board of Supervisors meets every second Tuesday at 7:00 o’clock PM.', ['evenings']],
+      [
+        'The Township Board meets on the 2nd Monday of each month at 100 N. Main St., Rm. 201, at 6:30 p. m.',
+        ['evenings'],
+      ],
+      ['The Village Board meets on the 1st & 3rd Mon. of each month at 09:00 a.m.', ['daytime']],
+      ['Regular meetings are held at 7:00 p.m. Every second Wednesday of the month.', ['evenings']],
+      [
+        'The Board of Trustees meets on the first Tuesday of each month. Start time is 7:00 p.m.',
+        ['evenings'],
+      ],
+      [
+        'The City Council meets on the 2nd and 4th Monday of each month. The meeting starts at 6:00 p.m.',
+        ['evenings'],
+      ],
+      [
+        'The Board meets on the third Thursday of each month. Public session begins at 6:30 PM.',
+        ['evenings'],
+      ],
+      [
+        'The Borough Council meets on the first Wednesday of each month. Call to order at 7:00 p.m.',
+        ['evenings'],
+      ],
+    ] as const) {
+      const read = page(sentence, 'meetings');
+      expect(only(read.findings, 'meeting_times'), sentence).toEqual([
+        { value: expected, target: 'members' },
+      ]);
+      expect(read.counts['meeting_no_time']).toBeUndefined();
+    }
+
+    // Location line between schedule and Time line (non-contact) is bridged and grounded.
+    const threeLineHtml =
+      '<main><p>Regular meetings are held on the first Tuesday of each month.</p><p>Location: Borough Hall</p><p>Time: 7:00 p.m.</p></main>';
+    const threeLine = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: threeLineHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(threeLine.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(threeLine.counts['meeting_no_time']).toBeUndefined();
+
+    // Contact-bearing street address line is NOT bridged into a meeting quote.
+    const addressBridgeHtml =
+      '<main><p>Regular meetings are held on the first Tuesday of each month.</p><p>Location: 100 Main Street</p><p>Time: 7:00 p.m.</p></main>';
+    const addressBridge = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: addressBridgeHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(addressBridge.findings, 'meeting_times')).toEqual([]);
+
+    // Preceding Meeting Time line is combined cleanly with the following schedule sentence.
+    const precedingTimeHtml =
+      '<main><p>Meeting Time: 7:00 p.m.</p><p>Regular meetings are held on the second Tuesday of each month.</p></main>';
+    const precedingTime = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: precedingTimeHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(precedingTime.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+
+    // A heading and agenda boilerplate before a real schedule sentence do not inflate meeting_no_time.
+    const headingPageHtml =
+      '<main><h1>Regular Monthly Meetings</h1><p>Minutes of monthly meetings are posted online.</p><p>The Board meets on the 2nd Tuesday of each month at 7:00 p.m.</p></main>';
+    const headingRead = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: headingPageHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(headingRead.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(headingRead.counts['meeting_no_time']).toBeUndefined();
+
+    // Public hearings, executive sessions, and closed sessions stay excluded.
+    for (const excluded of [
+      'A public hearing is held on the first Monday of each month at 6:00 p.m.',
+      'Executive sessions are held on the second Tuesday of each month at 5:30 p.m.',
+      'Closed sessions convene every Monday at 4:00 p.m.',
+    ]) {
+      expect(only(page(excluded).findings, 'meeting_times'), excluded).toEqual([]);
+    }
+  });
 });

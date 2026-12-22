@@ -11,10 +11,12 @@ import {
   fixtureFeedData,
   fixtureFeedOffice,
   fixtureFeedPage,
+  fixtureFeedPerson,
   fixtureFeedPost,
   fixtureFeedUser,
   fixtureFeedUuid,
   issueSpotlightItem,
+  newFilingItem,
   officeSuggestion,
   postItem,
   repostItem,
@@ -707,6 +709,96 @@ describe('useFeedToggles', () => {
     clear();
     expect(sink).not.toHaveBeenCalled();
     expect(stub.requests.filter((request) => request.path.startsWith('/v1/feed/'))).toEqual([]);
+  });
+
+  describe('person follows', () => {
+    const PERSON = fixtureFeedPerson(60);
+    const PERSON_PATH = `/v1/people/${PERSON.id}/follow`;
+
+    /** The feed whose one item is a new filing for the person, followed or not. */
+    function filingFeed(following: boolean): StubRoute {
+      const person = { ...PERSON, viewer: { following } };
+      return {
+        method: 'GET',
+        path: FEED_PATH,
+        reply: json(200, fixtureFeedPage([newFilingItem(0, OFFICE, person)])),
+      };
+    }
+
+    function filedPersonFollows(hook: Hook): boolean[] {
+      return items(hook).flatMap((item) =>
+        item.type === 'new_filing' ? [item.candidacy.person.viewer.following] : [],
+      );
+    }
+
+    function personRequests() {
+      return stub.requests.filter((request) => request.path === PERSON_PATH);
+    }
+
+    it('follows a person through the optimistic helper', async () => {
+      serve([filingFeed(false), { method: 'POST', path: PERSON_PATH, reply: json(200, {}) }]);
+      const hook = await mount();
+      const release = holdRequests(PERSON_PATH);
+
+      act(() => {
+        hook.result.current.toggles.togglePersonFollow(PERSON);
+      });
+
+      await waitFor(() => {
+        expect(filedPersonFollows(hook)).toEqual([true]);
+      });
+      await waitFor(() => {
+        expect(personRequests()).toHaveLength(1);
+      });
+      expect(personRequests()[0]?.method).toBe('POST');
+      // Before the answer: the request is held, the card already reads followed.
+      expect(hook.client.isMutating()).toBe(1);
+      release();
+      await waitFor(() => {
+        expect(hook.client.isMutating()).toBe(0);
+      });
+      expect(filedPersonFollows(hook)).toEqual([true]);
+      expect(feedRequests()).toBe(1);
+      expect(hook.client.getQueryState(feedQueryKey())?.isInvalidated).toBe(false);
+      expect(failures).toEqual([]);
+    });
+
+    it('unfollows a followed person', async () => {
+      serve([filingFeed(true), { method: 'DELETE', path: PERSON_PATH, reply: json(200, {}) }]);
+      const hook = await mount();
+
+      act(() => {
+        hook.result.current.toggles.togglePersonFollow({ ...PERSON, viewer: { following: true } });
+      });
+
+      await waitFor(() => {
+        expect(personRequests()).toHaveLength(1);
+      });
+      expect(personRequests()[0]?.method).toBe('DELETE');
+      await waitFor(() => {
+        expect(hook.client.isMutating()).toBe(0);
+      });
+      expect(filedPersonFollows(hook)).toEqual([false]);
+    });
+
+    it('restores on failure', async () => {
+      serve([
+        filingFeed(false),
+        { method: 'POST', path: PERSON_PATH, reply: apiError(500, 'internal') },
+      ]);
+      const hook = await mount();
+
+      act(() => {
+        hook.result.current.toggles.togglePersonFollow(PERSON);
+      });
+
+      await waitFor(() => {
+        expect(failures).toHaveLength(1);
+      });
+      expect(failures[0]).toMatchObject({ action: 'follow', code: 'internal' });
+      expect(filedPersonFollows(hook)).toEqual([false]);
+      expect(feedRequests()).toBe(1);
+    });
   });
 
   it('the feed and suggestions are never invalidated on settle', async () => {

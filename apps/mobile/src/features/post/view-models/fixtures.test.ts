@@ -39,6 +39,8 @@ describe('the post fixtures', () => {
         'createDetailsVideo',
         'createDetailsTags',
         'createTagPicker',
+        'createTagPickerPeople',
+        'createTagPickerPersonChosen',
         'createTagPickerLoading',
         'createTagPickerEmpty',
         'createTagLimit',
@@ -63,6 +65,16 @@ describe('the post fixtures', () => {
       'office',
       'user',
       'user',
+    ]);
+    expect(
+      createFixtures.createTagPickerPeople.tagPicker.results.map((result) => result.kind),
+    ).toEqual(['office', 'person', 'person', 'user']);
+    expect(createFixtures.createTagPickerPersonChosen.tags).toEqual([
+      {
+        id: '01890000-0000-7000-8000-000000000921',
+        kind: 'person',
+        label: 'Fixture Candidate Lee',
+      },
     ]);
     expect(createFixtures.createPickDialog).toMatchObject({
       presentation: 'dialog',

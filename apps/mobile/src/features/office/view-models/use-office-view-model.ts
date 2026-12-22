@@ -23,9 +23,10 @@ import { useOfficePostPages } from '../data/office-posts';
 import { useFieldReport } from '../data/use-field-report';
 import { useIssues } from '../data/use-issues';
 import { useOffice } from '../data/use-office';
-import { useOfficeCandidates } from '../data/use-office-candidates';
+import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
 import { useOfficeDeclarations } from '../data/use-office-declarations';
 import { useOfficeToggles } from '../data/use-office-toggles';
+import { usePersonFollowToggle } from '../data/use-person-follow-toggle';
 import { useRunOffice } from '../data/use-run-office';
 
 import { buildOffice, officeActionEvent } from './office.build';
@@ -63,7 +64,8 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   const toggles = useOfficeToggles();
   const { run, pendingOfficeId } = useRunOffice();
   const officeId = office.data?.id ?? null;
-  const candidates = useOfficeCandidates(officeId, showAll);
+  const candidates = useOfficeCandidatePages(officeId ?? '', showAll);
+  const toggleFollowPerson = usePersonFollowToggle();
   const declaredRunners = useOfficeDeclarations({
     officeId: officeId ?? '',
     first: office.data?.declaredRunners ?? NO_RUNNERS,
@@ -153,6 +155,8 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
       reportAction('bookmark');
       toggles.setBookmarked(detail.id, !detail.viewer.bookmarked);
     },
+    // A row offers the follow only to a signed-in viewer (buildCandidates).
+    onToggleFollowPerson: toggleFollowPerson,
     onShowAll: () => {
       setChoice({ slug, issueId, showAll: true });
     },
@@ -210,7 +214,6 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
           issues: issues.data,
           signedIn,
           allCandidates: candidates.items,
-          candidatesComplete: candidates.items !== null && !candidates.hasNextPage,
           fieldReport: report,
           declaredRunners,
           callbacks,
