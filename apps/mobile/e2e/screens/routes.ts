@@ -6532,6 +6532,37 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'c-slug-person-tools-off', path: '/dev/screens/c-slug/personToolsOff', auth: 'none' },
+  // The person page in depth: party tags, term ends and the facts group.
+  {
+    id: 'c-slug-person-party-known',
+    path: '/dev/screens/c-slug/personPartyKnown',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-party-conflict',
+    path: '/dev/screens/c-slug/personPartyConflict',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-nonpartisan-judge',
+    path: '/dev/screens/c-slug/personNonpartisanJudge',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-fusion',
+    path: '/dev/screens/c-slug/personFusion',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-term-ends',
+    path: '/dev/screens/c-slug/personTermEnds',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-president',
+    path: '/dev/screens/c-slug/personPresident',
+    auth: 'none',
+  },
   // "I'll help" on a user's profile.
   { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
   { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },
@@ -6702,6 +6733,77 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-share-menu',
     path: '/dev/screens/office-slug/officeShareMenu',
+    auth: 'none',
+  },
+  // The office page in depth: party, term ends, pay up to, results, judges, the national offices.
+  {
+    id: 'office-slug-office-depth-ready',
+    path: '/dev/screens/office-slug/officeDepthReady',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-pay-up-to',
+    path: '/dev/screens/office-slug/officePayUpTo',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-party-conflict',
+    path: '/dev/screens/office-slug/officePartyConflict',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-fusion',
+    path: '/dev/screens/office-slug/officeFusion',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-derived-facts',
+    path: '/dev/screens/office-slug/officeDerivedFacts',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-disputed-pay',
+    path: '/dev/screens/office-slug/officeDisputedPay',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-retention',
+    path: '/dev/screens/office-slug/officeRetention',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-judge-partisan',
+    path: '/dev/screens/office-slug/officeJudgePartisan',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-turnout-adults',
+    path: '/dev/screens/office-slug/officeTurnoutAdults',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-president',
+    path: '/dev/screens/office-slug/officePresident',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-vice-president',
+    path: '/dev/screens/office-slug/officeVicePresident',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-precinct-seat',
+    path: '/dev/screens/office-slug/officePrecinctSeat',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-stale-facts',
+    path: '/dev/screens/office-slug/officeStaleFacts',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-depth-text-scale',
+    path: '/dev/screens/office-slug/officeDepthTextScale',
     auth: 'none',
   },
   {

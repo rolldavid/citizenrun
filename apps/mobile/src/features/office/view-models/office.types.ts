@@ -1,4 +1,5 @@
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
+import type { OfficeDepth } from '@/lib/view-models/depth.types';
 import type {
   OfficeCandidateView,
   ErrorCode,
@@ -32,6 +33,7 @@ export type OfficeFieldReport = {
 
 export type OfficeReadyData = {
   office: OfficeDetail; // unchanged; every nullable key stays null until drawn
+  depth: OfficeDepth; // officeDepthOf(office): the depth facts with their proofs (D-944)
   actions: OfficeActions;
   issues: readonly Issue[]; // for names and tiles
   signedIn: boolean;

@@ -555,3 +555,140 @@ export const FEED_RUN_AGAINST_FIXTURES: Readonly<
   // The known office drawn with every catalog string lengthened.
   pseudoLocale: { ...plain(RUN_AGAINST_FIXTURES.known), drawLocale: 'pseudo' },
 };
+
+// The depth cases of the run-against canvas (D-944): the holder's party on a partisan and a
+// nonpartisan seat, a pay known only as its maximum, and the President.
+
+/** Carol Wynn's party as a roster of the fixture county gives it. */
+const DEMOCRATIC_PARTY: PersonSummary['partyLabel'] = {
+  kind: 'party',
+  key: 'democratic',
+  name: 'Democratic',
+  lines: [],
+  sourceUrl: 'https://elections.wrencounty.example/roster',
+  asOf: CHECKED_AT.slice(0, 10),
+  stale: false,
+  conflict: false,
+};
+
+/** A seat on a nonpartisan ballot: the label says so whatever the holder's party. */
+const NONPARTISAN_SEAT: PersonSummary['partyLabel'] = {
+  kind: 'nonpartisan',
+  key: null,
+  name: null,
+  lines: [],
+  sourceUrl: 'https://elections.wrencounty.example/calendar',
+  asOf: CHECKED_AT.slice(0, 10),
+  stale: false,
+  conflict: false,
+};
+
+const CAROL_WYNN_DEMOCRATIC: PersonSummary = {
+  ...CAROL_WYNN,
+  party: 'democratic',
+  partyLabel: DEMOCRATIC_PARTY,
+};
+
+/** A partisan seat whose holder's party is known: "Democratic · holder since 2019". */
+export const runAgainstHolderParty: RunAgainstData = dataFor({
+  ...FIXTURE_OFFICE,
+  partisan: true,
+  featuredOfficeholder: CAROL_WYNN_DEMOCRATIC,
+  featuredHolderParty: DEMOCRATIC_PARTY,
+});
+
+/** A nonpartisan seat: "Nonpartisan · holder since 2019". */
+export const runAgainstHolderNonpartisan: RunAgainstData = dataFor({
+  ...FIXTURE_OFFICE,
+  partisan: false,
+  featuredOfficeholder: CAROL_WYNN_DEMOCRATIC,
+  featuredHolderParty: NONPARTISAN_SEAT,
+});
+
+/** The pay not known and its maximum $12,000 a year: "up to $12,000" (D-317). */
+export const runAgainstPayUpTo: RunAgainstData = dataFor({
+  ...FIXTURE_OFFICE,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  payMaxCents: 1200000,
+  payMaxPeriod: 'year',
+  payMaxAnnualCents: 1200000,
+  paySort: { cents: 1200000, basis: 'up_to' },
+  // The proofs of FIXTURE_OFFICE but the pay's, which is not known here.
+  fieldMeta: {
+    hoursPerWeek: LOW_PROOF,
+    ...(FIXTURE_OFFICE.fieldMeta.filingDeadline === undefined
+      ? {}
+      : { filingDeadline: FIXTURE_OFFICE.fieldMeta.filingDeadline }),
+    payMaxCents: {
+      ...PAY_PROOF,
+      sourceUrl: 'https://elections.wrencounty.example/code-treasurer-pay',
+      quote: 'The treasurer may be paid up to $12,000 a year.',
+    },
+  },
+});
+
+/** The President: "270 electoral votes win it", paid $400,000 a year, no holder shown. */
+export const runAgainstPresident: RunAgainstData = dataFor({
+  ...FIXTURE_OFFICE,
+  id: 'fixture-office-president',
+  slug: 'fixture-president',
+  title: 'President',
+  officeTypeId: 'us-president',
+  level: 'federal',
+  state: 'US',
+  jurisdiction: {
+    id: 'fixture-jurisdiction-nation',
+    name: 'Fixture Nation',
+    kind: 'nation',
+    state: 'US',
+    website: null,
+    timezone: null,
+  },
+  district: {
+    id: 'fixture-district-nation',
+    tileId: 2,
+    name: 'Fixture Nation',
+    level: 'federal',
+    geometryQuality: 'exact',
+  },
+  partisan: true,
+  payAnnualCents: 40000000,
+  payAmountCents: 40000000,
+  hoursPerWeek: null,
+  fullTime: true,
+  filingFeeCents: null,
+  votesToWin: null,
+  votesLow: null,
+  votesHigh: null,
+  votesEstimated: null,
+  nextElection: {
+    id: 'fixture-election-president',
+    electionDate: '2028-11-07',
+    kind: 'general',
+    party: null,
+  },
+  filingDeadline: null,
+  filingStatus: 'dates_not_known',
+  headlineIssueId: null,
+  issues: [],
+  featuredOfficeholder: null,
+  featuredHolderSince: null,
+  featuredHolderTermEnd: null,
+  featuredHolderParty: null,
+  electoral: {
+    electionDate: '2028-11-07',
+    totalElectors: 538,
+    electoralVotesToWin: 270,
+    last: null,
+  },
+  fieldMeta: {
+    payAnnualCents: {
+      ...PAY_PROOF,
+      sourceUrl: 'https://example.test/fixture-federal/pay',
+      quote: 'The President is paid $400,000 a year.',
+    },
+  },
+});

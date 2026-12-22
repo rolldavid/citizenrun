@@ -3,7 +3,11 @@
 // counted from FIXTURE_EXPLORE_NOW. Each office type draws one of the six drawn glyphs (D-410).
 import type { FieldMeta, OfficeSummary } from '@citizenrun/shared';
 
-import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import {
+  fixtureOfficeSummary,
+  officeSummaryPayUpTo,
+  officeSummaryPresident,
+} from '@/lib/view-models/__fixtures__/civic';
 
 /** The clock the offices' dates are counted from. */
 export const FIXTURE_EXPLORE_NOW = new Date('2026-11-15T17:00:00.000Z');
@@ -341,4 +345,36 @@ export const FIXTURE_EXPLORE_OFFICES: readonly OfficeSummary[] = [
   TOWNSHIP_TRUSTEE,
   LIBRARY_BOARD,
   FIXTURE_UNKNOWN_OFFICE,
+];
+
+/**
+ * The depth cases, one per summary fixture of the shared civic fixtures (D-944): a seat whose pay is
+ * known only as its maximum, and the President. Kept apart from the eight above, whose count and
+ * kinds Explore's tests fix.
+ */
+export const FIXTURE_EXPLORE_DEPTH_OFFICES: readonly OfficeSummary[] = [
+  {
+    ...officeSummaryPayUpTo,
+    id: id(409),
+    slug: 'zz-fixture-county-county-council-district-2',
+    title: 'Fixture County Council, District 2',
+    jurisdiction: FIXTURE_COUNTY,
+    district: district(429, 4009, 'Fixture County Council District 2', 'county'),
+    filingDeadline: { date: '2027-01-15', time: null, timezone: TIMEZONE },
+    filingStatus: 'not_open_yet',
+    fieldMeta: {
+      payMaxCents: proof(
+        'fixture-county/code-council-pay',
+        'A council member may be paid up to $12,000 a year.',
+      ),
+    },
+  },
+  {
+    ...officeSummaryPresident,
+    id: id(430),
+    district: { ...officeSummaryPresident.district, id: id(431), tileId: 4010 },
+    fieldMeta: {
+      payAnnualCents: proof('fixture-federal/pay', 'The President is paid $400,000 a year.'),
+    },
+  },
 ];

@@ -249,6 +249,12 @@ describe("a person's page fixtures", () => {
         'personClaimRejected',
         'personCommitteeOnly',
         'personToolsOff',
+        'personPartyKnown',
+        'personPartyConflict',
+        'personNonpartisanJudge',
+        'personFusion',
+        'personTermEnds',
+        'personPresident',
       ].sort(),
     );
   });

@@ -207,7 +207,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(41);
+    expect(Object.keys(FIXTURES)).toHaveLength(47);
     drawsEveryFixture(COMPACT, 'light');
   });
 

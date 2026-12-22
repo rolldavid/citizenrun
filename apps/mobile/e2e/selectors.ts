@@ -170,6 +170,10 @@ export const SELECTORS = {
     repostCancel: 'post.repost-cancel',
     repostConfirm: 'post.repost-confirm',
   },
+  // The field proof sheet every fact opens (D-944).
+  common: {
+    fieldProofSheet: 'common.field-proof-sheet',
+  },
   office: {
     screen: 'office.screen',
     dealLine: 'office.deal-line',
@@ -230,6 +234,12 @@ export const SELECTORS = {
     postsMore: 'office.posts-more',
     // A declared runner's row menu, which offers Report.
     runnerMenu: 'office.runner-menu',
+    proofSheet: 'office.proof-sheet',
+    electoral: 'office.electoral',
+    resultTurnout: 'office.result-turnout',
+    resultRetention: 'office.result-retention',
+    holderTerm: 'office.holder-term',
+    noticePartySeat: 'office.notice-party-seat',
   },
   run: {
     // The run plan: a sheet on a phone, a page wider.
@@ -435,6 +445,9 @@ export const SELECTORS = {
     supporterMessage: 'profile.supporter-message',
   },
   person: {
+    facts: 'person.facts',
+    partyTags: 'person.party-tags',
+    partyNote: 'person.party-note',
     miniMap: 'person.mini-map',
     miniMapPart: derived(
       'person.mini-map',

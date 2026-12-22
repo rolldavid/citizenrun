@@ -6,6 +6,7 @@ import type {
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
+import { officeDepthOf } from '@/lib/view-models/depth';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
@@ -13,12 +14,20 @@ import type { FieldReportState } from '../data/use-field-report';
 import {
   buildCandidates,
   buildOffice,
+  dealDepthOf,
   declaredRunnerEntry,
   officeActionEvent,
 } from './office.build';
 import type { OfficeBuildInput } from './office.build';
 import * as officeFixtures from './office.fixtures';
-import { officeCandidates, officeReady, officeRecordPointer } from './office.fixtures';
+import {
+  officeCandidates,
+  officeDepthReady,
+  officePayUpTo,
+  officePresident,
+  officeReady,
+  officeRecordPointer,
+} from './office.fixtures';
 
 function officeOf(vm: typeof officeReady): OfficeDetail {
   if (vm.status !== 'ready') throw new Error('expected a ready fixture');
@@ -396,5 +405,31 @@ describe('officeActionEvent', () => {
     expect(officeActionEvent('follow', { ...idle, bookmarked: true, runState: 'running' })).toBe(
       'follow',
     );
+  });
+});
+
+describe('the depth facts', () => {
+  it('the ready data carries depth equal to officeDepthOf of the office', () => {
+    for (const vm of [officeDepthReady, officePresident, officePayUpTo, officeReady]) {
+      const office = officeOf(vm);
+      expect(buildOffice(input({ office })).depth).toEqual(officeDepthOf(office));
+    }
+  });
+
+  it('the deal line reads the pay maximum and the electoral votes from the depth facts', () => {
+    expect(dealDepthOf(officeDepthOf(officeOf(officePayUpTo)))).toEqual({
+      payMax: { cents: 1200000, period: 'year' },
+      electoral: null,
+    });
+    expect(dealDepthOf(officeDepthOf(officeOf(officePresident)))).toEqual({
+      payMax: null,
+      electoral: { votesToWin: 270 },
+    });
+    // The pay itself known: the maximum is still passed, and the deal line says the pay.
+    expect(dealDepthOf(officeDepthOf(officeOf(officeDepthReady))).payMax).toEqual({
+      cents: 6000000,
+      period: 'year',
+    });
+    expect(dealDepthOf(officeDepthOf(OFFICE))).toEqual({ payMax: null, electoral: null });
   });
 });

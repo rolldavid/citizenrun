@@ -1,6 +1,8 @@
 import type { OfficeDetail, MapMeta, PersonDetail, UserProfile } from '@citizenrun/shared';
 import { emailMatchesSite, parseSafeUrl } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
+import { personDepthOf } from '@/lib/view-models/depth';
+import type { SeatOfficeFacts } from '@/lib/view-models/depth';
 
 import type { ItemFocus, RecordSectionModel } from '@/features/record';
 import type { FeedOriginEvent } from '@/lib/navigation';
@@ -19,6 +21,8 @@ export type BuildPersonInput = {
   person: PersonDetail;
   /** Whether the office of the current seat is partisan; null while that is not known. */
   seatPartisan: boolean | null;
+  /** The current seat's office once it has loaded: its ballot and its next election; null before. */
+  seatOffice?: SeatOfficeFacts | null;
   openExternal: (url: string) => void;
   onRefresh: () => void;
   /** The "I'll help" control; it joins with the candidate tools, and is null until then. */
@@ -98,6 +102,7 @@ function opener(url: string | null, openExternal: (url: string) => void): (() =>
 export function buildPerson({
   person,
   seatPartisan,
+  seatOffice = null,
   seatMap,
   openExternal,
   onRefresh,
@@ -113,6 +118,7 @@ export function buildPerson({
   const asked = recordSectionInput(person, help);
   return {
     person,
+    depth: personDepthOf(person, seatOffice),
     where:
       !seatMap || !person.seats.some((seat) => seat.current)
         ? null
