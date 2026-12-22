@@ -117,6 +117,29 @@ const RECORD_ADMIN_CODE_STATUSES: Record<string, number> = {
   use_report_decision: 409,
 };
 
+// The codes the candidate admin routes answer with, and their statuses, written out by hand
+// (L-error-registry). `action_not_allowed` is registered with the records admin codes above.
+const CANDIDATE_ADMIN_CODE_STATUSES: Record<string, number> = {
+  person_unavailable: 422,
+  claimant_not_active: 422,
+  person_already_claimed: 409,
+  user_already_claims: 409,
+  candidacy_required: 422,
+  candidacy_invalid: 422,
+  not_approved: 409,
+  nothing_pending: 409,
+  not_claimed: 409,
+  merge_conflict: 409,
+  split_pair: 422,
+  split_invalid: 422,
+  split_moves_everything: 422,
+  action_not_allowed: 422,
+  election_not_found: 422,
+  election_ambiguous: 422,
+  candidacy_closed: 409,
+  alias_invalid: 422,
+};
+
 // The model admin codes with their developer messages and English, written out by hand (L-error-registry).
 const MODEL_ADMIN_CODES = {
   already_active: {
@@ -404,10 +427,6 @@ describe('error registry', () => {
     // One code, one status: the admin's answer for an account being deleted is not sign-in's (D-472).
     expect(ERROR_CODES.user_deleting.status).toBe(409);
     expect(ERROR_CODES.account_deleting.status).toBe(403);
-    // The later admin codes are not registered yet.
-    for (const code of ['person_unavailable']) {
-      expect(Object.hasOwn(ERROR_CODES, code), code).toBe(false);
-    }
   });
 
   it('the admin moderation codes have their catalog text', () => {
@@ -529,6 +548,7 @@ describe('error registry', () => {
           ...Object.keys(MESSAGE_CODES),
           ...Object.keys(FEED_CODE_STATUSES),
           ...Object.keys(ADMIN_MODERATION_CODES),
+          ...Object.keys(CANDIDATE_ADMIN_CODE_STATUSES),
         ]),
       ].sort(),
     );
@@ -743,6 +763,70 @@ describe('error registry', () => {
 
   it('lists each field code once', () => {
     expect(new Set(FIELD_CODES).size).toBe(FIELD_CODES.length);
+  });
+
+  it('the candidate admin codes are registered once at their statuses', () => {
+    const registered = Object.fromEntries(
+      Object.keys(CANDIDATE_ADMIN_CODE_STATUSES).map((code) => [
+        code,
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode].status // narrowed by the hasOwn check above
+          : null,
+      ]),
+    );
+    expect(registered).toEqual(CANDIDATE_ADMIN_CODE_STATUSES);
+    // A key written twice in the registry's object literal does not compile; these two codes
+    // keep the statuses they were first registered at.
+    expect(ERROR_CODES.already_decided.status).toBe(409);
+    expect(ERROR_CODES.upload_invalid.status).toBe(422);
+    const keys = Object.keys(ERROR_CODES);
+    expect(keys.filter((code) => code === 'already_decided')).toHaveLength(1);
+    expect(keys.filter((code) => code === 'upload_invalid')).toHaveLength(1);
+  });
+
+  it('the candidate admin codes have their catalog text', () => {
+    expect(errors.person_unavailable).toBe(
+      'This person was merged or retired, so this cannot be done.',
+    );
+    expect(errors.claimant_not_active).toBe(
+      "The claimant's account is suspended or being deleted.",
+    );
+    expect(errors.person_already_claimed).toBe('Someone already owns this profile.');
+    expect(errors.user_already_claims).toBe(
+      'The claimant already owns a profile or has an approved claim.',
+    );
+    expect(errors.candidacy_required).toBe(
+      'This person has more than one candidacy. Choose the one this claim is for.',
+    );
+    expect(errors.candidacy_invalid).toBe("That candidacy is not this person's.");
+    expect(errors.not_approved).toBe('Only an approved claim can be revoked.');
+    expect(errors.nothing_pending).toBe('No changed links are waiting.');
+    expect(errors.not_claimed).toBe(
+      'Nobody owns this profile now, so the changed links were cleared.',
+    );
+    expect(errors.merge_conflict).toBe('These two people cannot be merged yet.');
+    expect(errors.split_pair).toBe(
+      'These two people were split apart before and cannot be merged.',
+    );
+    expect(errors.split_invalid).toBe(
+      'Choose candidacies, seats or names that belong to this person.',
+    );
+    expect(errors.split_moves_everything).toBe(
+      'Leave at least one candidacy or seat with this person. To rename them, edit the name.',
+    );
+    expect(errors.action_not_allowed).toBe('That decision does not fit this row.');
+    expect(errors.election_not_found).toBe(
+      "No election of this office matches the filing's date and party. Choose the election.",
+    );
+    expect(errors.election_ambiguous).toBe('More than one election matches. Choose the election.');
+    expect(errors.candidacy_closed).toBe('That candidacy is already closed as won or lost.');
+    expect(errors.alias_invalid).toBe('The two names are the same, or one is empty.');
+  });
+
+  it('the merge conflict reasons are field codes', () => {
+    expect(FIELD_CODES).toContain('both_claimed');
+    expect(FIELD_CODES).toContain('candidacy_collision');
+    expect(FIELD_CODES).toHaveLength(12);
   });
 });
 
