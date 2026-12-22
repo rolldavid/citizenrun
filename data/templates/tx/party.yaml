@@ -45,7 +45,6 @@ party_committee:
       # O-D: § 171.022(c) starts the term "the 20th day after runoff primary election day", a day
       # counted from the runoff (the fourth Tuesday in May, § 41.007(b)), which falls on the second
       # or third Monday in June by year; no fixed day or nth weekday states it.
-      term_start: null
       schedule: tx_party_primary
       track_set: tx_party_office
       partisan:
@@ -107,7 +106,6 @@ party_committee:
       # O-D: § 171.022(c) starts the term "the 20th day after runoff primary election day", a day
       # counted from the runoff (the fourth Tuesday in May, § 41.007(b)), which falls on the second
       # or third Monday in June by year; no fixed day or nth weekday states it.
-      term_start: null
       schedule: tx_party_primary
       track_set: tx_party_office
       partisan:
