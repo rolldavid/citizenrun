@@ -290,6 +290,33 @@ describe('the funding files', () => {
     expect(problemsOf(notAPerson).join('\n')).toContain('[0].person');
   });
 
+  it("a state link to a local holder's legistar: people key parses", async () => {
+    const local = LINK.replace('bioguide:Z000001', 'legistar:fixtureville:12345')
+      .replace('scope: federal', 'scope: ZZ')
+      .replace('cycle: 2026', 'cycle: 2025')
+      .replace('fec_candidate_id: H0ZZ00001', 'fec_candidate_id: null')
+      .replace('state_filer_id: null', 'state_filer_id: ZZ-0001')
+      .replace('link_kind: null', 'link_kind: campaign');
+    const root = await fixtureRoot({ 'links.yaml': local });
+    expect(problemsOf(root)).toEqual([]);
+    expect(loadFundingFiles(root).links.map((entry) => entry.person)).toEqual([
+      'legistar:fixtureville:12345',
+    ]);
+    // Only the local holder's form: a client name and a numeric person id.
+    for (const key of [
+      'legistar:fixtureville',
+      'legistar:fixtureville:12345:1',
+      'legistar:Fixtureville:12345',
+      'legistar:fixtureville:fixture',
+      'legistar::12345',
+    ]) {
+      const bad = await fixtureRoot({
+        'links.yaml': local.replace('legistar:fixtureville:12345', `'${key}'`),
+      });
+      expect(problemsOf(bad).join('\n'), key).toContain('[0].person');
+    }
+  });
+
   it('a federal link of a committee needs its link kind', async () => {
     const root = await fixtureRoot({
       'links.yaml': LINK.replace('fec_candidate_id: H0ZZ00001', 'fec_candidate_id: null').replace(

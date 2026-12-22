@@ -36,6 +36,7 @@ import {
   readIfPresentSync,
   yamlFilesSync,
 } from './data-files-yaml.ts';
+import { LEGISTAR_CLIENT_NAME } from './data-files-local.ts';
 import { DataFileError, parseYamlWith } from './yaml.ts';
 
 /** The folder of the funding files, under the repository root. */
@@ -54,9 +55,25 @@ const FecEntityKeySchema = z
 
 const PERSON_KEY = /^(bioguide|openstates|wikidata|irs990|roster):\S/;
 
-/** A people key or `filing:<filing key>`. */
+/**
+ * A local holder's people key as stage 9 writes it from a Legistar office record:
+ * `legistar:<client>:<person id>`, the client a Legistar client name and the id 1 to 15 digits.
+ */
+function isLegistarPersonKey(key: string): boolean {
+  const [source, client, id, extra] = key.split(':');
+  return (
+    source === 'legistar' &&
+    client !== undefined &&
+    LEGISTAR_CLIENT_NAME.test(client) &&
+    id !== undefined &&
+    /^[0-9]{1,15}$/.test(id) &&
+    extra === undefined
+  );
+}
+
+/** A people key (a local holder's `legistar:` key included) or `filing:<filing key>`. */
 export const PersonKeySchema = SourceKeySchema.refine(
-  (key) => PERSON_KEY.test(key) || /^filing:\S/.test(key),
+  (key) => PERSON_KEY.test(key) || isLegistarPersonKey(key) || /^filing:\S/.test(key),
   'not a people key or filing:<filing key>',
 );
 
