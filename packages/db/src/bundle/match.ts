@@ -621,7 +621,7 @@ const FILED_STATUSES: readonly CandidacyStatus[] = ['filed', 'qualified', 'on_ba
 // a new candidacy is told as new_candidacy, or as new_registration while it is only
 // committee_registered; an existing candidacy that rule 5 moves from committee_registered to a
 // filed status is told as new_candidacy, which its new_filing dedupe key keeps to one. Each sets
-// its office's changed_at and waits 30 minutes (R-058). Returns the new_candidacy count.
+// its office's changed_at and waits 30 minutes. Returns the new_candidacy count.
 async function enqueueNotices(
   tx: Tx,
   ctx: RunContext,
