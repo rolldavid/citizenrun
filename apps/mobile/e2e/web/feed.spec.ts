@@ -30,8 +30,6 @@ const viewer = {
   address: '198.51.100.1',
 };
 const { feed } = SELECTORS;
-/** The journey signs in a second member on desktop, so it runs past the default 30 seconds. */
-const JOURNEY_TIMEOUT_MS = 90_000;
 test.use({
   extraHTTPHeaders: { 'x-real-ip': viewer.address },
   storageState: async ({ browser, baseURL }, use) => {
@@ -50,7 +48,6 @@ function anyCase(text: string): RegExp {
 }
 
 test('the feed pages, likes, hides and explains', async ({ page, browser }, info) => {
-  test.setTimeout(JOURNEY_TIMEOUT_MS);
   await freezeClock(page);
   const reload = async () => {
     // A mutation can refetch the outgoing document's feed just before reload.
