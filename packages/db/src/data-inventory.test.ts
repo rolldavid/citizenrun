@@ -48,6 +48,8 @@ const STORAGE_LOCATIONS = [
   'media/og/',
   'media/messages/',
   'media/sitemaps/',
+  'media/people/',
+  'data/raw/filings/',
 ] as const;
 
 const PLAN_CITATIONS: readonly RegExp[] = [
