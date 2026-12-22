@@ -1,4 +1,4 @@
-import { ERROR_CODES } from '@citizenrun/shared';
+import { ERROR_CODES, NONCE_TTL_MS } from '@citizenrun/shared';
 import type { ErrorCode, NonceResult, SessionInfo } from '@citizenrun/shared';
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
@@ -144,10 +144,11 @@ function createController(
     clearExpiry();
     if (outcome.ok) {
       nonce = outcome.value;
-      const wait = Math.max(0, Date.parse(outcome.value.expiresAt) - Date.now());
+      // The nonce's whole life from now, never `expiresAt` less the device's time: on a device whose
+      // clock is wrong that is no wait at all, and each answer would ask again at once.
       expiryTimer = setTimeout(() => {
         void ask();
-      }, wait);
+      }, NONCE_TTL_MS);
     } else {
       nonce = null;
     }
