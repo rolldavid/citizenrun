@@ -6,7 +6,7 @@ import {
   type EaseInputKey,
   type EaseInputRow,
 } from './ease-inputs.ts';
-import { EASE_WEIGHTS } from './ease-weights.ts';
+import { LAUNCH_EASE_WEIGHTS } from '../testing/launch-ease-weights.ts';
 import * as fixtures from './score-office.fixtures.ts';
 import { roundHalfAwayFromZero } from '../num/rounding.ts';
 import { impact } from './impact.ts';
@@ -236,7 +236,7 @@ describe('scoreOffice, the Ease fixtures', () => {
   for (const [id, expected] of Object.entries(CASES)) {
     it(`fixture ${id}`, async () => {
       await eachZone(() => {
-        const scores = scoreOffice(expected.input, EASE_WEIGHTS, expected.now);
+        const scores = scoreOffice(expected.input, LAUNCH_EASE_WEIGHTS, expected.now);
         const rows = scores.easeInputs;
         expect(rows?.map((r) => r.key)).toEqual([...EASE_INPUT_KEYS]);
         expected.rows.forEach((cell, i) => {
@@ -355,7 +355,7 @@ describe('scoreOffice', () => {
     await eachZone(() => {
       const scores = scoreOffice(
         { ...fixtures.fixtureOfficeE3, elections: [] },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowE3,
       );
       expect(scores).toMatchObject({
@@ -405,7 +405,7 @@ describe('scoreOffice', () => {
       for (const officeTypeId of ['us-president', 'us-vice-president']) {
         const scores = scoreOffice(
           { ...president, officeTypeId },
-          EASE_WEIGHTS,
+          LAUNCH_EASE_WEIGHTS,
           fixtures.fixtureNowE3,
         );
         expect(scores).toEqual({
@@ -440,7 +440,7 @@ describe('scoreOffice', () => {
       // The same input as any other office type is scored for Ease and votes to win.
       const other = scoreOffice(
         { ...president, officeTypeId: 'governor' },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowE3,
       );
       expect(other.ease).not.toBeNull();
@@ -468,7 +468,7 @@ describe('scoreOffice', () => {
             },
           ],
         },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowE1,
       );
       expect(scores).toMatchObject({ nextElectionId: null, ease: null, votesToWin: null });
@@ -479,7 +479,7 @@ describe('scoreOffice', () => {
     await eachZone(() => {
       const scores = scoreOffice(
         { ...fixtures.fixtureOfficeE4, results: [], population18: 0 },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowE4,
       );
       expect(scores).toMatchObject({ votesToWin: null, votesLow: null, votesHigh: null });
@@ -496,16 +496,16 @@ describe('scoreOffice', () => {
       expect(
         scoreOffice(
           { ...fixtures.fixtureOfficeE3, placeholder: true },
-          EASE_WEIGHTS,
+          LAUNCH_EASE_WEIGHTS,
           fixtures.fixtureNowE3,
         ),
-      ).toEqual(scoreOffice(fixtures.fixtureOfficeE3, EASE_WEIGHTS, fixtures.fixtureNowE3));
+      ).toEqual(scoreOffice(fixtures.fixtureOfficeE3, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowE3));
     });
   });
 
   it('the primary decides a partisan office with lean 17', async () => {
     await eachZone(() => {
-      const scores = scoreOffice(PARTISAN, EASE_WEIGHTS, fixtures.fixtureNowE3);
+      const scores = scoreOffice(PARTISAN, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowE3);
       expect(scores.decidedIn).toBe('primary');
       expect(scores.scoredElectionId).toBe('p-dem');
       // ceil(3,000 × 35 × 110 / (35 × 100)): the Democratic primary's result only.
@@ -527,7 +527,7 @@ describe('scoreOffice', () => {
     await eachZone(() => {
       const scores = scoreOffice(
         { ...PARTISAN, leanBasis: 'county' },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowE3,
       );
       expect(scores.decidedIn).toBe('primary');
@@ -539,7 +539,7 @@ describe('scoreOffice', () => {
     await eachZone(() => {
       const scores = scoreOffice(
         { ...PARTISAN, leanPoints: 14.49 },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowE3,
       );
       expect(scores.decidedIn).toBe('general');
@@ -550,7 +550,11 @@ describe('scoreOffice', () => {
 
   it('the deadline proof is the one given', async () => {
     await eachZone(() => {
-      const scores = scoreOffice(fixtures.fixtureOfficeE3, EASE_WEIGHTS, fixtures.fixtureNowE3);
+      const scores = scoreOffice(
+        fixtures.fixtureOfficeE3,
+        LAUNCH_EASE_WEIGHTS,
+        fixtures.fixtureNowE3,
+      );
       const r = rowOf(scores.easeInputs, 'deadline_pressure');
       expect(r.source_url).toBe('https://example.test/fixture-deadline');
       expect(r.checked_at).toBe('2027-01-04T00:00:00.000Z');
@@ -560,21 +564,24 @@ describe('scoreOffice', () => {
   it('a vacancy carries its proof', async () => {
     await eachZone(() => {
       const e11 = rowOf(
-        scoreOffice(fixtures.fixtureOfficeE11, EASE_WEIGHTS, fixtures.fixtureNowE11).easeInputs,
+        scoreOffice(fixtures.fixtureOfficeE11, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowE11)
+          .easeInputs,
         'open_seat',
       );
       expect(e11.value).toBe(1);
       expect(e11.source_url).toBe('https://example.test/fixture-vacancy');
       expect(e11.checked_at).toBe('2027-01-04T00:00:00.000Z');
       const e4 = rowOf(
-        scoreOffice(fixtures.fixtureOfficeE4, EASE_WEIGHTS, fixtures.fixtureNowE4).easeInputs,
+        scoreOffice(fixtures.fixtureOfficeE4, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowE4)
+          .easeInputs,
         'open_seat',
       );
       expect(e4.value).toBe(1);
       expect(e4.source_url).toBeNull();
       expect(e4.checked_at).toBeNull();
       const e3 = rowOf(
-        scoreOffice(fixtures.fixtureOfficeE3, EASE_WEIGHTS, fixtures.fixtureNowE3).easeInputs,
+        scoreOffice(fixtures.fixtureOfficeE3, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowE3)
+          .easeInputs,
         'open_seat',
       );
       expect(e3.value).toBe(0);
@@ -585,7 +592,11 @@ describe('scoreOffice', () => {
 
   it('a closed office reads filing closed on its coming election', async () => {
     await eachZone(() => {
-      const scores = scoreOffice(fixtures.fixtureOfficeE5, EASE_WEIGHTS, fixtures.fixtureNowE5);
+      const scores = scoreOffice(
+        fixtures.fixtureOfficeE5,
+        LAUNCH_EASE_WEIGHTS,
+        fixtures.fixtureNowE5,
+      );
       const r = rowOf(scores.easeInputs, 'deadline_pressure');
       expect(r).toMatchObject({ known: true, value: 0, note: 'filing_closed' });
     });
@@ -610,7 +621,7 @@ describe('scoreOffice', () => {
       };
       const scores = scoreOffice(
         { ...fixtures.fixtureOfficeE1, elections: [passed, runoff] },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowE1,
       );
       expect(scores.nextElectionId).toBeNull();
@@ -625,9 +636,9 @@ describe('scoreOffice', () => {
 
   it('the result does not depend on the weights module when others are passed', () => {
     const flat = {
-      ...EASE_WEIGHTS,
+      ...LAUNCH_EASE_WEIGHTS,
       intercept: 0,
-      weights: { ...EASE_WEIGHTS.weights, votes_to_win: 0 },
+      weights: { ...LAUNCH_EASE_WEIGHTS.weights, votes_to_win: 0 },
     };
     const scores = scoreOffice(fixtures.fixtureOfficeE7, flat, fixtures.fixtureNowE7);
     // z = -0.6 × 0.5 = -0.3: 100 / (1 + e^0.3) = 42.56
@@ -679,7 +690,7 @@ describe('scoreOffice, votes to win from a measured turnout', () => {
   for (const [name, row] of Object.entries(V_ROWS)) {
     it(name, async () => {
       await eachZone(() => {
-        const scores = scoreOffice(row.input, EASE_WEIGHTS, fixtures.fixtureNowV);
+        const scores = scoreOffice(row.input, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowV);
         expect([
           scores.votesToWin,
           scores.votesLow,
@@ -707,7 +718,7 @@ describe('scoreOffice, retention elections', () => {
     await eachZone(() => {
       const scores = scoreOffice(
         fixtures.fixtureOfficeRetention9,
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowRetention,
       );
       expect(scores).toMatchObject({
@@ -731,7 +742,7 @@ describe('scoreOffice, retention elections', () => {
     await eachZone(() => {
       const scores = scoreOffice(
         fixtures.fixtureOfficeRetention10,
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowRetention,
       );
       expect(scores).toMatchObject({
@@ -857,7 +868,7 @@ describe('scoreOffice, pay, relevance and the combined rank', () => {
   for (const [name, row] of Object.entries(R_ROWS)) {
     it(name, async () => {
       await eachZone(() => {
-        const scores = scoreOffice(row.input, EASE_WEIGHTS, row.now);
+        const scores = scoreOffice(row.input, LAUNCH_EASE_WEIGHTS, row.now);
         expect(scores.ease).toBe(row.ease);
         expect(scores.payFactor).toBeCloseTo(row.payFactor, 12);
         expect([scores.paySortCents, scores.paySortBasis]).toEqual(row.paySort);
@@ -882,7 +893,11 @@ describe('scoreOffice, pay, relevance and the combined rank', () => {
 
   it('overall never exceeds 100 × overall_base for any Impact the office can reach', async () => {
     await eachZone(() => {
-      const scores = scoreOffice(fixtures.fixtureOfficeR1, EASE_WEIGHTS, fixtures.fixtureNowR1);
+      const scores = scoreOffice(
+        fixtures.fixtureOfficeR1,
+        LAUNCH_EASE_WEIGHTS,
+        fixtures.fixtureNowR1,
+      );
       const relevance = new Map<string, 1 | 2 | 3>([['public-money', 3]]);
       const best = impact(
         [{ issueId: 'public-money', starred: true }],
@@ -905,7 +920,11 @@ describe('scoreOffice, pay, relevance and the combined rank', () => {
 
   it('term and hourly pay are of the annual pay, never of an up-to figure', async () => {
     await eachZone(() => {
-      const paid = scoreOffice(fixtures.fixtureOfficeR2, EASE_WEIGHTS, fixtures.fixtureNowR2);
+      const paid = scoreOffice(
+        fixtures.fixtureOfficeR2,
+        LAUNCH_EASE_WEIGHTS,
+        fixtures.fixtureNowR2,
+      );
       // $52,941 a year over a 4-year term and at 20 hours a week (L-pay-derived).
       expect(paid.termPayCents).toBe(21_176_400);
       expect(paid.effectiveHourlyCents).toBe(5_090);
@@ -916,7 +935,7 @@ describe('scoreOffice, pay, relevance and the combined rank', () => {
           payKind: null,
           payMaxAnnualCents: 180_000,
         },
-        EASE_WEIGHTS,
+        LAUNCH_EASE_WEIGHTS,
         fixtures.fixtureNowR2,
       );
       expect([upTo.paySortCents, upTo.paySortBasis]).toEqual([180_000, 'up_to']);
@@ -928,8 +947,16 @@ describe('scoreOffice, pay, relevance and the combined rank', () => {
 
   it('pay, relevance and the combined rank never move Ease or the Impact factors', async () => {
     await eachZone(() => {
-      const plain = scoreOffice(fixtures.fixtureOfficeE2, EASE_WEIGHTS, fixtures.fixtureNowE2);
-      const ranked = scoreOffice(fixtures.fixtureOfficeR1, EASE_WEIGHTS, fixtures.fixtureNowR1);
+      const plain = scoreOffice(
+        fixtures.fixtureOfficeE2,
+        LAUNCH_EASE_WEIGHTS,
+        fixtures.fixtureNowE2,
+      );
+      const ranked = scoreOffice(
+        fixtures.fixtureOfficeR1,
+        LAUNCH_EASE_WEIGHTS,
+        fixtures.fixtureNowR1,
+      );
       expect(ranked.ease).toBe(plain.ease);
       expect(ranked.easeInputs).toEqual(plain.easeInputs);
       expect([ranked.scale, ranked.pivot, ranked.termFactor, ranked.rankBase]).toEqual([
@@ -943,7 +970,11 @@ describe('scoreOffice, pay, relevance and the combined rank', () => {
 
   it('an office with none of the new inputs scores as before, with pay and basis unknown', async () => {
     await eachZone(() => {
-      const scores = scoreOffice(fixtures.fixtureOfficeE3, EASE_WEIGHTS, fixtures.fixtureNowE3);
+      const scores = scoreOffice(
+        fixtures.fixtureOfficeE3,
+        LAUNCH_EASE_WEIGHTS,
+        fixtures.fixtureNowE3,
+      );
       expect(scores).toMatchObject({
         retentionOnly: false,
         paySortCents: null,
