@@ -441,10 +441,13 @@ describe('South Dakota statute pass, court', () => {
         title,
       ).toEqual([FELONY, EVICTION]);
     }
-    // A Supreme Court seat: state-appellate-judge has no default and no power id fits the court's
-    // appellate jurisdiction (S.D. Const. art. V, sec. 5), so it has no row.
+    // A Supreme Court seat carries criminal appellate jurisdiction under SDCL § 23A-32-2.
     const justice = mergedOffice('South Dakota Supreme Court Justice, Fourth District (retention)');
-    expect(merged.expand.officePowers.filter((p) => p.office_key === justice.slug)).toEqual([]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === justice.slug)
+        .map((p) => [p.power_id, p.relevance]),
+    ).toEqual([['bail-and-sentencing', 2]]);
   });
 
   it('retention contests are retention on the merged template', () => {

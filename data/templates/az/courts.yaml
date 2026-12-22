@@ -104,7 +104,12 @@ statewide:
       source_url: 'https://www.azleg.gov/const/6/38.htm'
       quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
       citation: 'Ariz. Const. art. VI, sec. 38(B)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/6/5.htm'
+        quote: 'Appellate jurisdiction in all actions and proceedings except civil and criminal actions originating in courts not of record, unless the action involves the validity of a tax, impost, assessment, toll, statute or municipal ordinance.'
+        citation: 'Ariz. Const. art. VI, § 5(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -179,7 +184,12 @@ statewide:
       source_url: 'https://www.azleg.gov/const/6/38.htm'
       quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
       citation: 'Ariz. Const. art. VI, sec. 38(B)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/12/00120-21.htm'
+        quote: 'Appellate jurisdiction in all actions and proceedings originating in or permitted by law to be appealed from the superior court, except criminal actions involving crimes for which a sentence of death has actually been imposed.'
+        citation: 'A.R.S. § 12-120.21(A)(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -265,7 +275,12 @@ statewide:
       source_url: 'https://www.azleg.gov/const/6/38.htm'
       quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
       citation: 'Ariz. Const. art. VI, sec. 38(B)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/12/00120-21.htm'
+        quote: 'Appellate jurisdiction in all actions and proceedings originating in or permitted by law to be appealed from the superior court, except criminal actions involving crimes for which a sentence of death has actually been imposed.'
+        citation: 'A.R.S. § 12-120.21(A)(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -351,7 +366,12 @@ statewide:
       source_url: 'https://www.azleg.gov/const/6/38.htm'
       quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
       citation: 'Ariz. Const. art. VI, sec. 38(B)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/12/00120-21.htm'
+        quote: 'Appellate jurisdiction in all actions and proceedings originating in or permitted by law to be appealed from the superior court, except criminal actions involving crimes for which a sentence of death has actually been imposed.'
+        citation: 'A.R.S. § 12-120.21(A)(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -437,7 +457,12 @@ statewide:
       source_url: 'https://www.azleg.gov/const/6/38.htm'
       quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
       citation: 'Ariz. Const. art. VI, sec. 38(B)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/ars/12/00120-21.htm'
+        quote: 'Appellate jurisdiction in all actions and proceedings originating in or permitted by law to be appealed from the superior court, except criminal actions involving crimes for which a sentence of death has actually been imposed.'
+        citation: 'A.R.S. § 12-120.21(A)(1)'
     pay: null
     pay_range: null
     benefits: null

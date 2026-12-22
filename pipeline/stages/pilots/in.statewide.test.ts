@@ -291,17 +291,18 @@ describe('Indiana statute pass, statewide', () => {
       'election-administration',
     ]);
     // The Governor carries Ind. Const. art. 5, sec. 14 (bill approval and veto); the Treasurer
-    // keeps its type's defaults at low with no quote (in power id order); the Lieutenant
-    // Governor's and the Comptroller's type has none.
+    // carries quoted public-fund-investment duties from in.gov/tos/; the Lieutenant Governor's and
+    // the Comptroller's type has no national defaults.
     expect(
       powersOf('Governor of Indiana').map((p) => [p.power_id, p.relevance, p.quote !== null]),
     ).toEqual([['state-legislation', 2, true]]);
     expect(
-      powersOf('Indiana Treasurer of State').map((p) => [p.power_id, p.relevance, p.quote]),
-    ).toEqual([
-      ['pension-investment', 2, null],
-      ['public-fund-investment', 3, null],
-    ]);
+      powersOf('Indiana Treasurer of State').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote !== null,
+      ]),
+    ).toEqual([['public-fund-investment', 3, true]]);
     expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
     expect(powersOf('Indiana State Comptroller')).toEqual([]);
     expect(powersOf('Lieutenant Governor of Indiana')).toEqual([]);

@@ -757,11 +757,13 @@ describe('South Dakota statute pass, merged', () => {
         'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.',
       ],
     ]);
-    // S.D. Const. art. V, secs. 5 and 12 name no power of data/powers.yaml, and the type has no
-    // default: no rows. The term start stays unwritten (a conflict between two sources).
+    // SDCL § 23A-32-2 grants criminal appellate jurisdiction on the Supreme Court. The term start
+    // stays unwritten (a conflict between two sources).
     expect(
-      powers(r, STATE, 'South Dakota Supreme Court Justice, Fourth District (retention)'),
-    ).toEqual([]);
+      powers(r, STATE, 'South Dakota Supreme Court Justice, Fourth District (retention)').map(
+        (p) => [p.power_id, p.relevance],
+      ),
+    ).toEqual([['bail-and-sentencing', 2]]);
     expect(entry(r, 'circuit-court-2').term_start).toBeNull();
   });
 
