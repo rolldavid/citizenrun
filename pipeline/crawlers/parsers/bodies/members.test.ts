@@ -1563,5 +1563,161 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
       <div class="board-member"><p>Reese Calloway</p><p>Director</p></div>
     </main>`;
     expect(page(foundationHtml).members).toEqual([]);
+  it('recovers CivicPlus multiline directory cells, delimited list items, Elementor/Revize wrapped cards, and headerless tables with zero false positives', () => {
+    const page = (html: string, url = 'https://www.fixturecity.example.gov/council') =>
+      readBodyPage({ url, html, role: 'members', today: TODAY });
+
+    // 1. CivicPlus /Directory.aspx table where name and title share cell 0 and cell 1 is email.
+    const cpMultiLineHtml = `<main><h1>City Council</h1><table>
+      <tr>
+        <td><a href="/Directory.aspx?EID=41">Quill, Avery</a><br><span>Mayor</span></td>
+        <td><a href="mailto:mayor@fixturecity.example.gov">Email</a></td>
+        <td>555-0101</td>
+      </tr>
+      <tr>
+        <td><a href="/Directory.aspx?EID=42">Marrow, Blake</a><br><span>Council Member, District 1</span><br><span>Term Expires: December 2028</span></td>
+        <td><a href="mailto:d1@fixturecity.example.gov">Email</a></td>
+        <td>555-0102</td>
+      </tr>
+      <tr>
+        <td><span>Council Member, District 2</span><br><a href="/Directory.aspx?EID=43">Thornbury, Casey</a></td>
+        <td><a href="mailto:d2@fixturecity.example.gov">Email</a></td>
+        <td>555-0103</td>
+      </tr>
+      <tr>
+        <td><a href="/Directory.aspx?EID=44">Pell, Rowan</a><br><span>City Clerk</span></td>
+        <td><a href="mailto:clerk@fixturecity.example.gov">Email</a></td>
+        <td>555-0104</td>
+      </tr>
+    </table></main>`;
+    const cpMulti = page(
+      cpMultiLineHtml,
+      'https://www.fixturecity.example.gov/Directory.aspx?did=10',
+    );
+    expect(cpMulti.family).toBe('civicplus_directory');
+    expect(cpMulti.cmsFamily).toBe('CivicPlus');
+    expect(summary(cpMulti).map((m) => [m.name, m.role, m.seat, m.end])).toEqual([
+      ['Avery Quill', 'mayor', null, null],
+      ['Blake Marrow', 'member', 'District 1', '2028-12'],
+      ['Casey Thornbury', 'member', 'District 2', null],
+    ]);
+    expect(cpMulti.counts['member_not_a_member']).toBe(1);
+    expectQuotesClean(cpMulti, cpMultiLineHtml);
+
+    // 2. CivicPlus non-table EID cards where a non-contact badge sits between name and role.
+    const cpCardHtml = `<main><div class="directory-list">
+      <div class="directory-item">
+        <a href="/Directory.aspx?EID=51">Harper Lune</a>
+        <div class="dept-badge">City Government</div>
+        <div class="job-title">Mayor</div>
+      </div>
+      <div class="directory-item">
+        <a href="/Directory.aspx?EID=52">Jordan Pike</a>
+        <div class="dept-badge">City Government</div>
+        <div class="job-title">Council Member, Ward 2</div>
+      </div>
+    </div></main>`;
+    const cpCard = page(cpCardHtml, 'https://www.fixturecity.example.gov/Directory.aspx?did=12');
+    expect(cpCard.family).toBe('civicplus_directory');
+    expect(summary(cpCard).map((m) => [m.name, m.role, m.seat])).toEqual([
+      ['Harper Lune', 'mayor', null],
+      ['Jordan Pike', 'member', 'Ward 2'],
+    ]);
+    expectQuotesClean(cpCard, cpCardHtml);
+
+    // 3. Delimited <li> list with role-after-name, role-before-name, and parenthetical seats.
+    const delimitedListHtml = `<main><h1>Oakridge City Council</h1><ul>
+      <li>Avery Quill, Mayor</li>
+      <li>Blake Marrow - Council Member, District 1</li>
+      <li>Casey Thornbury (District 2)</li>
+      <li>Mayor Pro Tem: Dana Okafor-Reyes</li>
+      <li>Rowan Pell, City Clerk</li>
+    </ul></main>`;
+    const delimitedList = page(delimitedListHtml);
+    expect(delimitedList.family).toBe('council_roster');
+    expect(summary(delimitedList).map((m) => [m.name, m.role, m.seat])).toEqual([
+      ['Avery Quill', 'mayor', null],
+      ['Blake Marrow', 'member', 'District 1'],
+      ['Casey Thornbury', 'member', 'District 2'],
+      ['Dana Okafor-Reyes', 'member', null],
+    ]);
+    expectQuotesClean(delimitedList, delimitedListHtml);
+
+    // 4. Deeply wrapped Elementor/WordPress card grids and role-above-name table cells.
+    const elementorHtml = `<main><h1>Cedarville City Council</h1>
+      <div class="elementor-section">
+        <div class="elementor-column">
+          <div class="elementor-widget-heading"><div class="elementor-widget-container"><h3>Avery Quill</h3></div></div>
+          <div class="elementor-widget-text-editor"><div class="elementor-widget-container"><p>Mayor</p></div></div>
+        </div>
+        <div class="elementor-column">
+          <div class="elementor-widget-heading"><div class="elementor-widget-container"><h3>Blake Marrow</h3></div></div>
+          <div class="elementor-widget-text-editor"><div class="elementor-widget-container"><p>Council Member, Ward 1</p><p>Term Expires: December 2028</p></div></div>
+        </div>
+      </div>
+    </main>`;
+    const elementorRead = page(elementorHtml);
+    expect(elementorRead.family).toBe('council_roster');
+    expect(elementorRead.cmsFamily).toBe('WordPress');
+    expect(summary(elementorRead).map((m) => [m.name, m.role, m.seat, m.end])).toEqual([
+      ['Avery Quill', 'mayor', null, null],
+      ['Blake Marrow', 'member', 'Ward 1', '2028-12'],
+    ]);
+    expectQuotesClean(elementorRead, elementorHtml);
+
+    const roleAboveCellHtml = `<main><table>
+      <thead><tr><th>Member</th><th>Term Expires</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Mayor</strong><br>Avery Quill</td><td>2028</td></tr>
+        <tr><td><strong>Council Member, Ward 1</strong><br>Blake Marrow</td><td>2026</td></tr>
+      </tbody>
+    </table></main>`;
+    const roleAboveRead = page(roleAboveCellHtml);
+    expect(roleAboveRead.family).toBe('table');
+    expect(summary(roleAboveRead).map((m) => [m.name, m.role, m.seat, m.end])).toEqual([
+      ['Avery Quill', 'mayor', null, '2028'],
+      ['Blake Marrow', 'member', 'Ward 1', '2026'],
+    ]);
+    expectQuotesClean(roleAboveRead, roleAboveCellHtml);
+
+    // 5. Headerless 2- and 3-column TownWeb/WordPress tables under a governing-body heading.
+    const headerlessTableHtml = `<main><h1>Pinehurst Town Board</h1><table><tbody>
+      <tr><td>Mayor</td><td><a href="/board/quill">Avery Quill</a></td><td>Term: 2024 - 2028</td><td>mayor@fixturetown.example.gov</td></tr>
+      <tr><td>Trustee, District 1</td><td>Blake Marrow</td><td>Term Expires: April 2027</td><td>555-0199</td></tr>
+      <tr><td>Town Clerk</td><td>Rowan Pell</td><td></td><td>clerk@fixturetown.example.gov</td></tr>
+    </tbody></table><footer>Powered by Town Web</footer></main>`;
+    const headerlessRead = page(headerlessTableHtml);
+    expect(headerlessRead.family).toBe('council_roster');
+    expect(headerlessRead.cmsFamily).toBe('TownWeb');
+    expect(summary(headerlessRead)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'mayor',
+        seat: null,
+        start: '2024',
+        end: '2028',
+        page: 'https://www.fixturecity.example.gov/board/quill',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 1',
+        start: null,
+        end: '2027-04',
+        page: null,
+      },
+    ]);
+    expectQuotesClean(headerlessRead, headerlessTableHtml);
+
+    // Strict zero-false-positive rejections for headerless tables and delimited lists.
+    for (const bad of [
+      `<main><table><tr><td>Mayor</td><td>Avery Quill</td></tr><tr><td>Trustee</td><td>Blake Marrow</td></tr></table></main>`,
+      `<main><h1>Former City Council</h1><table><tr><td>Mayor</td><td>Avery Quill</td></tr><tr><td>Council Member</td><td>Blake Marrow</td></tr></table></main>`,
+      `<main><h1>City Council</h1><table><tr><td>District 1</td><td>Avery Quill</td></tr><tr><td>District 1</td><td>Blake Marrow</td></tr></table></main>`,
+      `<main><h1>City Council</h1><table><tr><td>Avery Quill</td><td>aquill@fixture.example.gov</td><td>Mayor</td></tr><tr><td>Blake Marrow</td><td>bmarrow@fixture.example.gov</td><td>Trustee</td></tr></table></main>`,
+      `<main><h1>City Council</h1><ul><li>Avery Quill, Former Mayor</li><li>Blake Marrow, Candidate for Ward 1</li></ul></main>`,
+    ]) {
+      expect(page(bad).members, bad).toEqual([]);
+    }
   });
 });

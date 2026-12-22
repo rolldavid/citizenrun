@@ -16,6 +16,7 @@ import {
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
 import { ATTEMPTS_FILE, zeroYieldDigest } from './collection/attempts.ts';
 import { bit, PlanSchema, planKey } from './collection/engine.ts';
+import { CMS_FAILURE_REPORT_KEY, CmsFailureReportSchema } from './collection/gap-diagnostics.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
 import {
@@ -673,12 +674,12 @@ describe('scheduled office evidence', () => {
     await seedLocal(
       'KY',
       kyAttempts,
-      'body_member_not_a_member=35 body_pages_unread=12 body_bodies_no_offices=8 sd_district_no_unit=4 pages_read=100',
+      'body_member_not_a_member=35 body_pages_unread=12 body_bodies_no_offices=8 sd_district_no_unit=4 body_cms_civicplus_body_no_members=7 pages_read=100',
     );
     await seedLocal(
       'WA',
       waAttempts,
-      'body_member_not_a_member=15 roster_page_ambiguous=6 sd_district_no_unit=9',
+      'body_member_not_a_member=15 roster_page_ambiguous=6 sd_district_no_unit=9 cms_revize_meeting_no_time=5',
       'stopped=no',
     );
 
@@ -786,9 +787,30 @@ describe('scheduled office evidence', () => {
     expect(result.engineHealth.recoveryProbeAllocated).toBeGreaterThanOrEqual(1);
     expect(result.engineHealth.gapSummary).toMatchObject({
       parserFailureCount: 93,
+      cmsFailureCount: 12,
+      cmsFailureFamilies: 2,
       resultsUnmappedContests: 18,
       resultsBacklogStates: 1,
     });
+    expect(result.engineHealth.cmsFailures.byCmsFamily).toEqual([
+      {
+        cmsFamily: 'CivicPlus',
+        totalCount: 7,
+        states: 1,
+        topRootCause: 'body_no_members',
+        byRootCause: { body_no_members: 7 },
+      },
+      {
+        cmsFamily: 'Revize',
+        totalCount: 5,
+        states: 1,
+        topRootCause: 'meeting_no_time',
+        byRootCause: { meeting_no_time: 5 },
+      },
+    ]);
+    expect(result.markdown).toContain('#### Parser failure root causes by CMS family');
+    const savedCmsFailures = await bucket.getJson(CMS_FAILURE_REPORT_KEY, CmsFailureReportSchema);
+    expect(savedCmsFailures?.summary.totalCount).toBe(12);
 
     // Strict D-116 privacy + OrderSchema compatibility.
     const event = lines.find((line) => line.parsed.event === 'collection.engine_health')?.parsed;
