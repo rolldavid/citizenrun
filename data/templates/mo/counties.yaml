@@ -989,7 +989,12 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
           quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
           citation: 'RSMo 115.349.3'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=483.075'
+            quote: 'keep a perfect account of all moneys coming into his hands on account of costs or otherwise, and punctually pay over the same.'
+            citation: 'RSMo 483.075.1'
         pay:
           local: true
         pay_range: null
@@ -1157,7 +1162,12 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
           quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
           citation: 'RSMo 115.349.3'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=58.200'
+            quote: 'When the office of sheriff shall be vacant, by death or otherwise, the coroner of the county is authorized to perform all the duties that are by law required to be performed by the sheriff, until another sheriff for such county shall be appointed and qualified and such coroner shall have notice thereof.'
+            citation: 'RSMo 58.200; the coroner is also a conservator of the peace throughout the county (RSMo 58.180)'
         pay:
           local: true
         pay_range: null
@@ -1207,7 +1217,12 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
           quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
           citation: 'RSMo 115.349.3'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=58.200'
+            quote: 'When the office of sheriff shall be vacant, by death or otherwise, the coroner of the county is authorized to perform all the duties that are by law required to be performed by the sheriff, until another sheriff for such county shall be appointed and qualified and such coroner shall have notice thereof.'
+            citation: 'RSMo 58.200; the coroner is also a conservator of the peace throughout the county (RSMo 58.180)'
         pay:
           local: true
         pay_range: null
