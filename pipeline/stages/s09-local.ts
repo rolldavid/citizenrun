@@ -570,6 +570,30 @@ import {
   readVtJustices,
 } from '../sources/state-local-rosters/vt-justices.ts';
 import { vtJusticeHoldings } from './local/vt-justices.ts';
+import {
+  IL_COOK_WEBSITES,
+  readCookMunicipalWebsites,
+} from '../sources/state-local-rosters/il-cook-websites.ts';
+import {
+  MO_DPS_SHERIFFS,
+  moDpsSheriffTitle,
+  readMoDpsSheriffs,
+} from '../sources/state-local-rosters/mo-dps-sheriffs.ts';
+import {
+  ID_SOS_CLERKS,
+  idSosClerkTitle,
+  readIdCountyClerks,
+} from '../sources/state-local-rosters/id-sos-clerks.ts';
+import {
+  WV_SOS_CLERKS,
+  readWvCountyClerks,
+  wvSosClerkTitle,
+} from '../sources/state-local-rosters/wv-sos-clerks.ts';
+import {
+  TX_SOS_COUNTY_OFFICERS,
+  readTxSosCountyOfficers,
+  txSosCountyOfficerTitle,
+} from '../sources/state-local-rosters/tx-sos-county-officers.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -1531,6 +1555,10 @@ const exactTitles = new Map<
   ...txChairs.map((s) => [s.key, txChairTitle] as const),
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
+  [MO_DPS_SHERIFFS.key, moDpsSheriffTitle],
+  [ID_SOS_CLERKS.key, idSosClerkTitle],
+  [WV_SOS_CLERKS.key, wvSosClerkTitle],
+  [TX_SOS_COUNTY_OFFICERS.key, txSosCountyOfficerTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -4639,6 +4667,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
+    [ID_SOS_CLERKS.key, readIdCountyClerks],
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
   ],
   IN: [[IN_AIM.key, readInAim]],
@@ -4653,7 +4682,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
     ...mnTownships.map((s): DirectoryReader => [s.key, (ctx) => readTownships(ctx, s)]),
   ],
-  MO: [[MO_MANUAL.key, readMissouriManual]],
+  MO: [
+    [MO_MANUAL.key, readMissouriManual],
+    [MO_DPS_SHERIFFS.key, readMoDpsSheriffs],
+  ],
   MS: [[MS_DIRECTORY.key, readMississippi]],
   KS: ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
   ND: [
@@ -4721,6 +4753,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readIllinoisTownships(ctx, s),
     ]),
     [IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks],
+    [IL_COOK_WEBSITES.key, readCookMunicipalWebsites],
     [rockIsland.key, (ctx) => readIllinoisRegister(ctx, rockIsland)],
     [SANGAMON_COMMITTEE.key, readSangamon],
     [KANE_COMMITTEE.key, readKane],
@@ -4742,6 +4775,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_COURTS, readTexasCountyCourts],
     [TX_DISTRICT, readTexasDistrictJudges],
     [TX_STATUTORY, readTexasStatutoryJudges],
+    [TX_SOS_COUNTY_OFFICERS.key, readTxSosCountyOfficers],
   ],
   VA: [
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
@@ -4762,7 +4796,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CLARK_DEMOCRATIC_PCOS.key, readClarkDemocratic],
     ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ],
-  WV: [[WV_COURTS.key, readWvCourts]],
+  WV: [
+    [WV_COURTS.key, readWvCourts],
+    [WV_SOS_CLERKS.key, readWvCountyClerks],
+  ],
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
     [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
