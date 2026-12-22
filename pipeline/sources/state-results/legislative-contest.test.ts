@@ -207,4 +207,53 @@ describe('exact legislative returns', () => {
       resolveLegislativeContest('VT', row, day, { ...ctx, districts: [district, district] }, vt),
     ).toBeNull();
   });
+
+  it('places Vermont legislative primaries for major parties and directional district spellings', () => {
+    const chs = {
+      name: 'Chittenden South East Senatorial District',
+      jurisdictionKey: 'state:VT',
+      key: 'tiger:sldu:50CHS',
+    };
+    const senate = {
+      ...house,
+      officeTypeId: 'state-senate',
+      jurisdictionKey: 'state:VT',
+      title: 'State Senator, District CHS',
+      districtKey: chs.key,
+      slug: 'vt-senate-chs',
+      seats: 3,
+    };
+    const ctx = { ...parse, state: 'VT', offices: [senate], districts: [chs], elections: [] };
+    const primaryRow = {
+      ...vote,
+      contestName: 'State Senate',
+      districtText: 'Chittenden-Southeast',
+      electionLabel: 'Primary Election',
+      magnitude: 3,
+      partyText: 'Progressive',
+    };
+    expect(resolveLegislativeContest('VT', primaryRow, '2024-08-13', ctx, vt)).toEqual({
+      officeSlug: 'vt-senate-chs',
+      kind: 'primary',
+      party: 'progressive',
+      electionKey: null,
+    });
+    expect(
+      resolveLegislativeContest(
+        'VT',
+        { ...primaryRow, partyText: 'Democratic' },
+        '2022-08-09',
+        ctx,
+        vt,
+      ),
+    ).toEqual({
+      officeSlug: 'vt-senate-chs',
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolveLegislativeContest('VT', { ...primaryRow, partyText: null }, '2024-08-13', ctx, vt),
+    ).toBeNull();
+  });
 });

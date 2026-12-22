@@ -22,7 +22,7 @@ export type VtResultsContestRule = {
 
 /** Optional trailing term or election modifier appended by the Vermont election archive. */
 const OFFICE_MODIFIER =
-  /(?:\s*\((?:unexpired|partial|special|\d+-year)(?:\s+term)?\)|\s+(?:unexpired|partial)\s+(?:\d+-year\s+)?term|\s+to fill (?:a )?vacancy)$/u;
+  /(?:\s*\((?:unexpired|partial|special|full|\d+[- ]year)(?:\s+(?:unexpired\s+)?term|\s+election)?\)|\s+(?:unexpired|partial|full)\s+(?:\d+[- ]year\s+)?term|\s+\d+[- ]year\s+(?:unexpired\s+)?term|\s+to fill (?:a )?vacancy)$/u;
 
 function rx(source: string): RegExp {
   return new RegExp(`^${source}$`, 'u');
@@ -187,7 +187,20 @@ const TOWN_OFFICER_ROLES: Readonly<Record<string, string>> = {
   'town treasurer': 'town treasurer',
   lister: 'lister',
   listers: 'lister',
+  auditor: 'auditor',
+  auditors: 'auditor',
+  'town auditor': 'auditor',
+  'town auditors': 'auditor',
   'first constable': 'first constable',
+};
+
+const CITY_OFFICER_ROLES: Readonly<Record<string, string>> = {
+  'city treasurer': 'city treasurer',
+  'city assessor': 'city assessor',
+  'village presiding officer': 'village presiding officer',
+  'village clerk': 'village clerk',
+  'village treasurer': 'village treasurer',
+  'village collector of taxes': 'village collector of taxes',
 };
 
 export const VT_RESULTS_CONTEST_RULES: readonly VtResultsContestRule[] = [
@@ -271,11 +284,15 @@ export const VT_RESULTS_CONTEST_RULES: readonly VtResultsContestRule[] = [
   {
     id: 'county-office',
     test: rx(
-      String.raw`(?:county )?(?<role>sheriff|state'?s attorney|high bailiff|assistant judges?|probate judge|judge of probate)`,
+      String.raw`(?:(?<county>.+?) county |county )?(?<role>sheriff|state'?s attorney|high bailiff|assistant judges?|probate judge|judge of probate)`,
     ),
     resolve: (m, row, parse) => {
       const role = COUNTY_ROLES[group(m, 'role')];
-      const county = vtCounty(row, parse);
+      const namedCounty = group(m, 'county');
+      const county =
+        namedCounty !== ''
+          ? vtCounty({ ...row, district_text: namedCounty }, parse)
+          : vtCounty(row, parse);
       if (role === undefined || county === null) return null;
       const expected = `${normaliseOfficeText(county.name)} ${role.suffix}`;
       return pickOne(
@@ -388,7 +405,7 @@ export const VT_RESULTS_CONTEST_RULES: readonly VtResultsContestRule[] = [
   {
     id: 'town-officer',
     test: rx(
-      String.raw`(?<role>town moderator|town clerk|town treasurer|listers?|first constable)`,
+      String.raw`(?<role>town moderator|town clerk|town treasurer|listers?|(?:town )?auditors?|first constable)`,
     ),
     resolve: (m, row, parse) => {
       const prefix = TOWN_OFFICER_ROLES[group(m, 'role')];
@@ -403,6 +420,31 @@ export const VT_RESULTS_CONTEST_RULES: readonly VtResultsContestRule[] = [
             !office.placeholder &&
             office.jurisdictionKey === unit.key &&
             office.officeTypeId === 'township-officer' &&
+            normaliseOfficeText(office.title) === expected,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-officer',
+    test: rx(
+      String.raw`(?<role>city treasurer|city assessor|village presiding officer|village clerk|village treasurer|village collector of taxes)`,
+    ),
+    resolve: (m, row, parse) => {
+      const prefix = CITY_OFFICER_ROLES[group(m, 'role')];
+      const unit = vtMunicipality(row.district_text ?? row.jurisdiction_text ?? '', parse, [
+        'city',
+      ]);
+      if (prefix === undefined || unit === null) return null;
+      const expected = `${prefix}, ${normaliseOfficeText(unit.name)}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === unit.key &&
+            office.officeTypeId === 'city-officer' &&
             normaliseOfficeText(office.title) === expected,
         ),
         row,

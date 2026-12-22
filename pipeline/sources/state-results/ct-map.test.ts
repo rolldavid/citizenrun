@@ -590,4 +590,108 @@ describe('Connecticut municipal election returns', () => {
       electionKey: null,
     });
   });
+
+  it('places CT statewide, probate, and registrar primaries, legislative specials, and Waterbury clerks', () => {
+    const waterburyKey = 'census:995679';
+    const specialCtx: ParseContext = {
+      ...ctx,
+      jurisdictions: [
+        unit,
+        { key: waterburyKey, name: 'Waterbury city', kind: 'city', parentKey: null },
+      ],
+      offices: [
+        office,
+        {
+          slug: 'ct-lt-gov',
+          title: 'Lieutenant Governor of Connecticut',
+          jurisdictionKey: 'state:CT',
+          districtKey: 'tiger:state:09',
+          officeTypeId: 'statewide-executive-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-probate-10',
+          title: 'Judge of probate, Farmington Regional Probate District',
+          jurisdictionKey: 'state:CT',
+          districtKey: 'union:ct:court-probate-farmington-regional',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-waterbury-town-clerk',
+          title: 'Town clerk, Waterbury city',
+          jurisdictionKey: waterburyKey,
+          districtKey: 'tiger:place:0980000',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(
+      resolveCtGeneral(
+        {
+          ...tally,
+          contestName: 'Lieutenant Governor',
+          districtText: null,
+          jurisdictionText: null,
+          electionLabel: 'Primary',
+          partyText: 'Democratic',
+        },
+        '2022-08-09',
+        specialCtx,
+      ),
+    ).toEqual({
+      officeSlug: 'ct-lt-gov',
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolveCtGeneral(
+        {
+          ...tally,
+          contestName: 'Judge of Probate',
+          districtText: '10',
+          jurisdictionText: null,
+          electionLabel: 'Primary',
+          partyText: 'Republican',
+        },
+        '2022-08-09',
+        specialCtx,
+      ),
+    ).toEqual({
+      officeSlug: 'ct-probate-10',
+      kind: 'primary',
+      party: 'republican',
+      electionKey: null,
+    });
+    expect(
+      resolveCtGeneral({ ...tally, electionLabel: 'Special' }, '2025-02-25', specialCtx),
+    ).toEqual({
+      officeSlug: office.slug,
+      kind: 'special',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveCtGeneral(
+        {
+          ...ballot,
+          contestName: 'Town Clerk',
+          jurisdictionText: 'Waterbury',
+          districtText: 'Waterbury',
+        },
+        '2025-11-04',
+        specialCtx,
+      ),
+    ).toEqual({
+      officeSlug: 'ct-waterbury-town-clerk',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
 });

@@ -2927,20 +2927,20 @@
   district_from: none
   title: 'Board of Education'
 
-# --- PA (clarity-enr: a county site names a borough's, township's and school district's offices with the unit; a primary's contest starts with its party) ---
+# --- PA (clarity-enr: a county site names a borough's, township's and school district's offices with the unit; a primary's contest starts or ends with its party) ---
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Member of Council (?:At-Large )?(?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(|$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?(?:Members? of Council|Borough Council|City Council) (?:At-Large )?(?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(| - |$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
   strip_words: [borough, city, town, municipality]
   district_from: none
   title: 'Council'
-  note: "Read from the Allegheny County site's exports of 2022 to 2026 (Member of Council Aspinwall, DEM Mayor Bellevue, Supervisor West Deer). A seat by ward or region is no template office; a township's council and tax collector are not borough units; four home-rule units' offices are placeholders."
+  note: "Read from the Allegheny, Delaware, and Erie County Clarity exports (Member of Council Aspinwall, DEM Mayor Bellevue, Supervisor West Deer). A seat by ward or region is no template office; a township's council and tax collector are not borough units; four home-rule units' offices are placeholders."
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Mayor (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(|$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?Mayor (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(| - |$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: mayor
   unit_kind: city
   unit_from: unit
@@ -2949,7 +2949,7 @@
   title: 'Mayor'
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Tax Collector (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(|$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?Tax Collector (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(| - |$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-officer
   unit_kind: city
   unit_from: unit
@@ -2959,7 +2959,7 @@
   match_title: true
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Auditor (?!(?:General|Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(|$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?Auditor (?!(?:General|Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \\(| - |$))(?<unit>[A-Z][A-Za-z.' -]*?)(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-officer
   unit_kind: city
   unit_from: unit
@@ -2969,7 +2969,7 @@
   match_title: true
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?Supervisor (?:At-Large )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?(?:(?:Township )?Supervisor|Board of Supervisors) (?:At-Large )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: township-board
   unit_kind: township
   unit_from: unit
@@ -2978,7 +2978,7 @@
   title: 'Board of Supervisors'
 - state: PA
   source: clarity-enr
-  office_pattern: "^(?:DEM |REP )?School Director (?:At-Large )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?$"
+  office_pattern: "^(?:(?:DEM|REP|Dem|Rep) )?School (?:Board )?Director (?:At-Large )?(?<unit>[A-Z][A-Za-z.' -]*?)(?: At-Large)?(?: \\(\\d Year Term\\))?(?: - (?:DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$"
   office_type_id: school-board
   unit_kind: school_district
   unit_from: unit
@@ -3518,13 +3518,23 @@
   match_title: true
 - state: VT
   source: vt-sos-results
-  office_pattern: '^Probate Judge$'
+  office_pattern: '^(?:Probate Judge|Judge of Probate)$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: district
+  strip_words: [probate district, county, district]
+  district_from: none
+  title: 'Probate Judge'
+  match_title: true
+- state: VT
+  source: vt-sos-results
+  office_pattern: '^Assistant Judges?$'
   office_type_id: trial-judge
   unit_kind: county
   unit_from: district
   strip_words: [county]
   district_from: none
-  title: 'Probate Judge'
+  title: 'Assistant Judge'
   match_title: true
 - state: VT
   source: medsl
@@ -3762,7 +3772,7 @@
   district_from: none
   title: 'Mayor'
 
-# --- ND (MEDSL: County State's Attorney; other county strings are in the office map) ---
+# --- ND (MEDSL: County State's Attorney; nd-results & nd-enr-results: county commissions, city councils, school boards, park districts) ---
 - state: ND
   source: medsl
   office_pattern: "^COUNTY STATE'S ATTORNEY$"
@@ -3772,6 +3782,78 @@
   strip_words: []
   district_from: none
   title: "State's Attorney"
+- state: ND
+  source: nd-results
+  office_pattern: '^(?:Board of )?County Commissioners?(?: (?:- )?(?:At[- ]Large|By District))?(?:(?:,? | - )?District 0*(?<seat>\d{1,2}))?(?: - (?:Unexpired|Short|4-Year|2-Year).*)?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: district
+  title: 'Board of Commissioners'
+- state: ND
+  source: nd-enr-results
+  office_pattern: '^(?:Board of )?County Commissioners?(?: (?:- )?(?:At[- ]Large|By District))?(?:(?:,? | - )?District 0*(?<seat>\d{1,2}))?(?: - (?:Unexpired|Short|4-Year|2-Year).*)?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: district
+  title: 'Board of Commissioners'
+- state: ND
+  source: nd-results
+  office_pattern: '^(?:(?:Member(?:,?\s*|\s*-\s*))?(?:City )?(?:Council ?Members?|Council|Board of City Commissioners|City Commissioners?|City Commission)|(?:City )?Alderm[ae]n)(?:(?:,? | - )?(?:At[- ]Large|(?:Ward|District) 0*\d{1,2}))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city of, city]
+  district_from: none
+  title: 'Council'
+- state: ND
+  source: nd-enr-results
+  office_pattern: '^(?:(?:Member(?:,?\s*|\s*-\s*))?(?:City )?(?:Council ?Members?|Council|Board of City Commissioners|City Commissioners?|City Commission)|(?:City )?Alderm[ae]n)(?:(?:,? | - )?(?:At[- ]Large|(?:Ward|District) 0*\d{1,2}))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city of, city]
+  district_from: none
+  title: 'Council'
+- state: ND
+  source: nd-results
+  office_pattern: '^(?:(?:Member(?:,?\s*|\s*-\s*))?(?:Public )?School (?:Board|District Board)(?: Members?| Directors?)?|School (?:Board )?Directors?|Board of Education(?: Members?)?)(?:(?:,? | - )?(?:At[- ]Large|Rural|City))?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [public school district, school district, public schools, schools, psd]
+  district_from: none
+  title: 'School Board'
+- state: ND
+  source: nd-enr-results
+  office_pattern: '^(?:(?:Member(?:,?\s*|\s*-\s*))?(?:Public )?School (?:Board|District Board)(?: Members?| Directors?)?|School (?:Board )?Directors?|Board of Education(?: Members?)?)(?:(?:,? | - )?(?:At[- ]Large|Rural|City))?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [public school district, school district, public schools, schools, psd]
+  district_from: none
+  title: 'School Board'
+- state: ND
+  source: nd-results
+  office_pattern: '^(?:(?:Board of )?Park (?:District |Board )?(?:Commissioners?|Board(?: Members?)?|Members?)|(?:Commissioners?|Members?)(?:,?\s*|\s*-\s*)Park (?:District|Board))$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  strip_words: [park district, park board, park]
+  district_from: none
+  title: 'Commissioner'
+- state: ND
+  source: nd-enr-results
+  office_pattern: '^(?:(?:Board of )?Park (?:District |Board )?(?:Commissioners?|Board(?: Members?)?|Members?)|(?:Commissioners?|Members?)(?:,?\s*|\s*-\s*)Park (?:District|Board))$'
+  office_type_id: special-district-other
+  unit_kind: special_district
+  unit_from: jurisdiction_name
+  strip_words: [park district, park board, park]
+  district_from: none
+  title: 'Commissioner'
 
 # --- NH (MEDSL: county treasurer, county attorney and municipal/town offices; rows are reported by town with county_fips) ---
 - state: NH
@@ -3937,7 +4019,7 @@
 # --- CT (ct-sots-results: municipal odd-year and town/city boards and officers) ---
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Board of Assessment Appeals$'
+  office_pattern: '^Board of Assessment Appeals(?: (?:(?:Full )?(?:(?:Two|Four) Year )?Term|To Fill Vacancy.*))?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: jurisdiction_name
@@ -3947,7 +4029,7 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^(?:Board of Selectmen|Selectm[ae]n)$'
+  office_pattern: '^(?:Board of Selectmen|Select(?:m[ae]n|wom[ae]n)(?: (?:Board of Selectm[ae]n|Select Board|(?:Full )?(?:Two|Four) Year Term|To Fill Vacancy.*))?)$'
   office_type_id: township-board
   unit_kind: township
   unit_from: jurisdiction_name
@@ -3957,13 +4039,63 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Registrar of Voters$'
+  office_pattern: '^Registrars? of Voters(?: To Fill Vacancy.*)?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: jurisdiction_name
   strip_words: [town]
   district_from: none
   title: 'Registrar of voters'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^First Selectm[ae]n$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'First selectman'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?:City/Town|Town) Clerk$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Town clerk'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^(?:City/Town|Town) Treasurer$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Town treasurer'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^Tax Collector$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Collector of taxes'
+  match_title: true
+- state: CT
+  source: ct-sots-results
+  office_pattern: '^Mayor$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor'
   match_title: true
 - state: CT
   source: ct-sots-results
@@ -3985,7 +4117,7 @@
   title: 'Court of Common Council member'
 - state: CT
   source: ct-sots-results
-  office_pattern: '^City Council$'
+  office_pattern: '^(?:City|City/Town) Council$'
   office_type_id: city-council
   unit_kind: city
   unit_from: jurisdiction_name
@@ -4004,7 +4136,7 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^City Sheriff$'
+  office_pattern: '^(?:Sheriff City Sheriff|City Sheriff)$'
   office_type_id: city-officer
   unit_kind: city
   unit_from: jurisdiction_name
@@ -4014,7 +4146,7 @@
   match_title: true
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Board of Education$'
+  office_pattern: '^Board of Education(?: (?:(?:Full )?(?:(?:Two|Four) Year )?Term|To Fill Vacancy.*))?$'
   office_type_id: school-board
   unit_kind: school_district
   unit_from: jurisdiction_name
@@ -4023,7 +4155,7 @@
   title: 'Board of Education'
 - state: CT
   source: ct-sots-results
-  office_pattern: '^Judge of Probate$'
+  office_pattern: '^Judge of Probate(?: To Fill Vacancy.*)?$'
   office_type_id: trial-judge
   unit_kind: township
   unit_from: jurisdiction_name

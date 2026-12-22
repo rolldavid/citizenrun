@@ -207,7 +207,7 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
  * `Acts 2026, No. 7`). Only consulted when `parse.elections` yields no unique office election and
  * `resolveLaElection` finds no single shared kind on the date.
  */
-function laStatutoryKind(electionDate: string): ElectionKind | null {
+function laStatutoryKind(electionDate: string, hasParty: boolean): ElectionKind | null {
   const year = Number(electionDate.slice(0, 4));
   const month = electionDate.slice(5, 7);
   if (!Number.isInteger(year)) return null;
@@ -224,8 +224,14 @@ function laStatutoryKind(electionDate: string): ElectionKind | null {
     if (month === '05' || month === '06') return 'general';
     return null;
   }
-  if (year === 2026 && electionDate === novemberElectionDay(2026)) return 'primary';
+  if (electionDate === '2026-05-16') return 'primary';
+  if (electionDate === '2026-06-27') return hasParty ? 'primary_runoff' : 'general';
+  if (year % 2 === 0 && electionDate === novemberElectionDay(year)) return 'primary';
   if (year % 2 === 0 && month === '12') return 'general';
+  if (year % 2 === 1 && month === '10') return 'primary';
+  if (year % 2 === 1 && (month === '11' || month === '12')) return 'general';
+  if (month === '03' || month === '04') return 'primary';
+  if (month === '05' || month === '06') return 'general';
   return null;
 }
 
@@ -262,7 +268,7 @@ export function kindFromSource(
       null,
       parse,
     );
-    return resolved?.kind ?? laStatutoryKind(electionDate);
+    return resolved?.kind ?? laStatutoryKind(electionDate, tally.partyText !== null);
   }
   if (state === 'HI') {
     const labelled = kindFromLabel(tally.electionLabel);
@@ -424,11 +430,14 @@ export function resolveResultContest(
     const result = resolveVaGeneral(tally, electionDate, parse, source);
     if (result !== undefined) return result;
   }
-  if (source?.id === 'nd-results' && tally.contestName === 'Mayor') {
+  if (
+    (source?.id === 'nd-results' || source?.id === 'nd-enr-results') &&
+    tally.contestName === 'Mayor'
+  ) {
     return state === 'ND' &&
       source.severalPerDate !== true &&
       (source.resolver ?? 'filing_map') === 'filing_map'
-      ? resolveNdMayor(tally, electionDate, parse)
+      ? resolveNdMayor(tally, electionDate, parse, source.id)
       : null;
   }
   if (source?.id === 'ny-nyc-boe-results') {

@@ -71,20 +71,27 @@ function numbered(state: 'WY' | 'DE', tally: ContestTally, year: number): Seat |
   };
 }
 
+function foldVtDistrict(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/-/gu, ' ')
+    .replace(/\b(north|south)\s+(east|west)\b/gu, '$1$2')
+    .replace(/\s+/gu, ' ');
+}
+
 // The Vermont archive reports the district by name, and sometimes a sole
-// reporting town. Only districtText names the seat. Keep cross-county hyphens.
+// reporting town. Only districtText names the seat.
 function vermont(tally: ContestTally, parse: ParseContext): Seat | null {
   if (!tally.districtText || !tally.magnitude) return null;
   const upper = tally.contestName === 'State Senate';
   const prefix = upper ? 'tiger:sldu:50' : 'tiger:sldl:50';
   const suffix = upper ? ' Senatorial District' : ' State House District';
+  const wanted = foldVtDistrict(tally.districtText);
   const matches = parse.districts.filter((d) => {
     if (d.jurisdictionKey !== 'state:VT' || !d.key.startsWith(prefix) || !d.name.endsWith(suffix))
       return false;
-    // Vermont's statutory Chittenden-Southeast is 50CHS in the district register.
-    if (d.key === 'tiger:sldu:50CHS' && d.name === 'Chittenden South East Senatorial District')
-      return tally.districtText === 'Chittenden Southeast';
-    return tally.districtText === d.name.slice(0, -suffix.length).replace(/-(\d+)$/u, ' $1');
+    return foldVtDistrict(d.name.slice(0, -suffix.length)) === wanted;
   });
   const [district] = matches;
   if (
@@ -110,7 +117,17 @@ const PRIMARIES = new Map([
   ['2022-09-13', 'DE'],
   ['2024-09-10', 'DE'],
   ['2026-09-15', 'DE'],
+  ['2022-08-09', 'VT'],
+  ['2024-08-13', 'VT'],
+  ['2026-08-11', 'VT'],
 ]);
+
+const VT_PRIMARY_PARTIES: Readonly<Record<string, string>> = {
+  Democratic: 'democratic',
+  Republican: 'republican',
+  Progressive: 'progressive',
+  Libertarian: 'libertarian',
+};
 
 /** Undefined delegates unrelated offices to the existing inventory. Null refuses a legislative match. */
 export function resolveLegislativeContest(
@@ -160,24 +177,27 @@ export function resolveLegislativeContest(
   if (tally.electionLabel === label && tally.partyText === null)
     return bindGeneral(office.slug, electionDate, parse);
   if (
-    state === 'VT' ||
     PRIMARIES.get(electionDate) !== state ||
     parse.offices.filter((o) => o.slug === office.slug).length !== 1
   )
     return null;
   const primaryLabel =
-    state === 'WY'
+    state === 'WY' || state === 'VT'
       ? 'Primary Election'
       : year === 2022
         ? '2022 State Primary Election'
         : String(year) + ' Primary Election';
   const suffix = state === 'DE' ? ' Party' : '';
   const party =
-    tally.partyText === 'Republican' + suffix
-      ? 'republican'
-      : tally.partyText === 'Democratic' + suffix
-        ? 'democratic'
-        : null;
+    state === 'VT'
+      ? tally.partyText !== null
+        ? (VT_PRIMARY_PARTIES[tally.partyText] ?? null)
+        : null
+      : tally.partyText === 'Republican' + suffix
+        ? 'republican'
+        : tally.partyText === 'Democratic' + suffix
+          ? 'democratic'
+          : null;
   if (!party || tally.electionLabel !== primaryLabel) return null;
   const calendar = parse.elections.filter(
     (e) => e.officeSlug === office.slug && e.date === electionDate,
