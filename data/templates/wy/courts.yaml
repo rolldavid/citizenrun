@@ -4,6 +4,8 @@
 # chancery court statewide, the district and circuit courts by the electorate of their judicial
 # district (one county set per district, W.S. 5-3-101, 5-9-102), and a full-time circuit court
 # magistrate by the county where appointed (W.S. 5-9-207), as an extension entry of the county type.
+# Powers, term starts and the retirement age are quoted from the constitution and Titles 5 and 7
+# (D-942); the chancery court's sections grant no power an id names, so it keeps the defaults.
 schema_version: 1
 state: 'WY'
 county_sets:
@@ -106,7 +108,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -121,7 +133,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title07.pdf'
+        quote: '(a) A person charged with the commission of any bailable offense may be admitted to bail by: (i) A justice of the supreme court; (ii) A district judge or district court commissioner of the district in which the person is charged; or (iii) A circuit judge, or magistrate of the county in which the person is charged.'
+        citation: 'W.S. 7-10-104(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -151,6 +168,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -186,7 +208,17 @@ statewide:
       quote: 'The terms of chancery court judges shall be six (6) years.'
       citation: 'W.S. 5-13-106'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each chancery court judge selected under the provisions of article 5, section 4 of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of the year.'
+      citation: 'W.S. 5-13-106'
     retention:
       threshold_pct:
         value: 50
@@ -246,7 +278,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -261,7 +303,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -291,6 +338,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -327,7 +379,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -342,7 +404,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -372,6 +439,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -408,7 +480,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -423,7 +505,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -453,6 +540,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -489,7 +581,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -504,7 +606,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -534,6 +641,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -570,7 +682,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -585,7 +707,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -615,6 +742,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -651,7 +783,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -666,7 +808,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -696,6 +843,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -732,7 +884,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -747,7 +909,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -777,6 +944,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -813,7 +985,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -828,7 +1010,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -858,6 +1045,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -894,7 +1086,17 @@ statewide:
       quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
       citation: 'Wyo. Const. art. 5, § 4(f)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(g) Each justice or judge selected under these provisions shall serve for one year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'Wyo. Const. art. 5, § 4(g)'
     retention:
       threshold_pct:
         value: 50
@@ -909,7 +1111,12 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
       citation: 'Wyo. Const. art. 5, § 4(h)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.'
+        citation: 'Wyo. Const. art. 5, § 10'
     pay: null
     pay_range: null
     benefits: null
@@ -939,6 +1146,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
         quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
         citation: 'W.S. 5-1-101'
+      - kind: 'other'
+        value: 'the office becomes vacant at the age of seventy'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;'
+        citation: 'Wyo. Const. art. 5, § 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not act as attorney or counsellor at law'
@@ -975,7 +1187,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -990,7 +1212,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1036,7 +1268,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -1051,7 +1293,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1097,7 +1349,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -1112,7 +1374,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1158,7 +1430,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -1173,7 +1455,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1219,7 +1511,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -1234,7 +1536,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1280,7 +1592,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -1295,7 +1617,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1341,7 +1673,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -1356,7 +1698,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1402,7 +1754,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -1417,7 +1779,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1463,7 +1835,17 @@ statewide:
       quote: 'The terms of circuit court judges shall be four (4) years.'
       citation: 'W.S. 5-9-109'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Each judge selected under the provisions of article 5, section 4, of the Wyoming Constitution shall serve for one (1) year after his appointment and until the first Monday in January following the next general election after the expiration of such year.'
+      citation: 'W.S. 5-9-109'
     retention:
       threshold_pct:
         value: 50
@@ -1478,7 +1860,17 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
       quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
       citation: 'W.S. 5-9-110'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'Circuit courts have original jurisdiction in all misdemeanor criminal cases.'
+        citation: 'W.S. 5-9-129'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;'
+        citation: 'W.S. 5-9-128(a)(v)'
     pay: null
     pay_range: null
     benefits: null
@@ -1530,7 +1922,17 @@ government_types:
           quote: '(a) The term of office of each full-time magistrate selected under W.S. 5-9-206 and appointed under W.S. 5-9-202 shall be four (4) years.'
           citation: 'W.S. 5-9-207(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+          quote: "The magistrate shall serve for one (1) year after that person's appointment and until the first Monday in January following the next general election after the expiration of that year."
+          citation: 'W.S. 5-9-207(a)'
         retention: null
         schedule: 'wy_court_retention'
         track_set: 'wy_court_magistrate'
@@ -1539,7 +1941,12 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(iv) Retention of magistrates;'
           citation: 'W.S. 22-6-125(a)(iv)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+            quote: 'Judges and magistrates of the circuit court shall have the power and the duty to decide promptly the bail application of any person arrested for a violation of state law within the county, whether or not the formal document charging the person with a violation of state law has been filed with the court.'
+            citation: 'W.S. 5-9-132(a)'
         pay: null
         pay_range: null
         benefits: null

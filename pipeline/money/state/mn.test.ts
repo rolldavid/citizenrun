@@ -890,8 +890,8 @@ describe('the mn-cfb header checks and the source', () => {
   it('the link is taken from the downloads page, and a page without it fails before the file is asked for', async () => {
     expect(LINK.startsWith(`${MN_DOWNLOADS_PAGE}?download=`)).toBe(true);
     const { fetcher, report } = await run();
-    expect(fetcher.urls).toEqual([MN_DOWNLOADS_PAGE, LINK, LINK]);
-    expect(report.requests).toBe(3);
+    expect(fetcher.urls).toEqual([MN_DOWNLOADS_PAGE, LINK]);
+    expect(report.requests).toBe(2);
     const moved = PAGE.toString('utf8').replace(/>Candidates</u, '>Fixture<');
     const none = fakeFetcher({ page: Buffer.from(moved, 'utf8') });
     await expect(collect(makeMnCfbAdapter(RECORDED).filers(context(none)))).rejects.toMatchObject({
@@ -916,6 +916,10 @@ describe('the mn-cfb header checks and the source', () => {
     expect(extractMnDownloadLink(extraParam, MN_DOWNLOADS_PAGE)).toBeNull();
     const missingParam = PAGE.toString('utf8').replace(/\?download=2"/gu, '?other=2"');
     expect(extractMnDownloadLink(missingParam, MN_DOWNLOADS_PAGE)).toBeNull();
+    const signedId = PAGE.toString('utf8').replace(/\?download=2"/gu, '?download=-2113865252"');
+    expect(extractMnDownloadLink(signedId, MN_DOWNLOADS_PAGE)).toBe(
+      `${MN_DOWNLOADS_PAGE}?download=-2113865252`,
+    );
   });
 
   it('a timeout before the answer is asked again once, and a second timeout fails the read', async () => {

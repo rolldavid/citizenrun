@@ -55,12 +55,16 @@ import {
   office as rowOffice,
   officeRef,
 } from '../bundle/testing/rows.ts';
+import { directoryRow as makeDirectoryRow } from '../sources/state-local-rosters/types.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
+import { VA_ELECT_SCHEDULES } from '../sources/state-local-rosters/va.ts';
 import { writeStageOutput } from '../testing/filings.ts';
+import { bodyOfficeOf } from './local/bodies.ts';
 import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
   ROSTER_REFRESH_DAYS,
+  directoryHolderOf,
   directoryRole,
   directoryUnit,
   discoveryCandidates,
@@ -69,6 +73,7 @@ import {
   localConflictsReportKey,
   localRunCounts,
   makeS09Local,
+  placeDirectoryRows,
   refreshLocalCharters,
   mergeRosterHolders,
   withRequestBudget,
@@ -2225,9 +2230,170 @@ describe('stage 9 beside stage 9b (B4)', () => {
       'Alderwoman',
       'Selectwoman',
       'Selectperson',
+      'Soil and Water Conservation District Directors',
     ]) {
       expect(directoryRole({ office_title: title, body_name: null, role: null })).toBe('member');
     }
+  });
+
+  it('matches special districts in directoryUnit via normalized district keys while refusing ambiguity', () => {
+    const units = [
+      {
+        source_key: 'census:450001',
+        kind: 'special_district' as const,
+        name: 'EAST FIXTURE COUNTY PUBLIC SERVICE DIST',
+      },
+      {
+        source_key: 'census:450002',
+        kind: 'special_district' as const,
+        name: 'SAMPLE COUNTY PARK AND RECREATION DISTRICT',
+      },
+      {
+        source_key: 'census:450003',
+        kind: 'special_district' as const,
+        name: 'NORTH RIDGE FIRE PROTECTION DISTRICT',
+      },
+      {
+        source_key: 'census:450004',
+        kind: 'special_district' as const,
+        name: 'TWIN RIVER WATER DISTRICT',
+      },
+      {
+        source_key: 'census:450005',
+        kind: 'special_district' as const,
+        name: 'TWIN RIVER WATER AUTHORITY',
+      },
+    ];
+    expect(
+      directoryUnit({ unit_name: 'East Fixture Co. PSD', unit_kind: 'special_district' }, units),
+    ).toBe('census:450001');
+    expect(
+      directoryUnit(
+        { unit_name: 'Sample County Park & Recreation Commission', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBe('census:450002');
+    expect(
+      directoryUnit(
+        { unit_name: 'North Ridge Fire District', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBe('census:450003');
+    // Exact match still resolves when another unit shares the fallback stem, while ambiguous fallback stays null.
+    expect(
+      directoryUnit(
+        { unit_name: 'Twin River Water District', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBe('census:450004');
+    expect(
+      directoryUnit(
+        { unit_name: 'Twin River Water Commission', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBeNull();
+  });
+
+  it('routes Virginia election-schedule school board rows to dependent school_district units without polluting county or city boards', () => {
+    const county = rowJurisdiction('census:510001', {
+      state: 'VA',
+      kind: 'county',
+      name: 'Fairfax County',
+    });
+    const city = rowJurisdiction('census:510002', {
+      state: 'VA',
+      kind: 'city',
+      name: 'Fairfax city',
+    });
+    const town = rowJurisdiction('census:510003', {
+      state: 'VA',
+      kind: 'city',
+      name: 'West Point town',
+    });
+    const countySchools = rowJurisdiction('census:510101', {
+      state: 'VA',
+      kind: 'school_district',
+      name: 'Fairfax County Public Schools',
+      parent_key: county.source_key,
+    });
+    const citySchools = rowJurisdiction('census:510102', {
+      state: 'VA',
+      kind: 'school_district',
+      name: 'Fairfax City Public Schools',
+      parent_key: null,
+    });
+    const townSchools = rowJurisdiction('census:510103', {
+      state: 'VA',
+      kind: 'school_district',
+      name: 'West Point Public Schools',
+      parent_key: town.source_key,
+    });
+    const countyBoard = bodyOfficeOf(
+      rowOffice('va-fairfax-county-supervisors', {
+        jurisdiction_key: county.source_key,
+        office_type_id: 'county-commission',
+        title: 'Fairfax County Board of Supervisors',
+        seats: 9,
+      }),
+    );
+    const countySchoolOffice = bodyOfficeOf(
+      rowOffice('va-fairfax-county-school-board', {
+        jurisdiction_key: countySchools.source_key,
+        office_type_id: 'school-board',
+        title: 'Fairfax County Public Schools School Board',
+        seats: 12,
+      }),
+    );
+    const citySchoolOffice = bodyOfficeOf(
+      rowOffice('va-fairfax-city-school-board', {
+        jurisdiction_key: citySchools.source_key,
+        office_type_id: 'school-board',
+        title: 'Fairfax City Public Schools School Board',
+        seats: 5,
+      }),
+    );
+    const townSchoolOffice = bodyOfficeOf(
+      rowOffice('va-west-point-school-board', {
+        jurisdiction_key: townSchools.source_key,
+        office_type_id: 'school-board',
+        title: 'West Point Public Schools School Board',
+        seats: 5,
+      }),
+    );
+    const vaRow = (unitName: string, unitKind: 'county' | 'city' | 'town', quote: string) => {
+      const h = directoryHolderOf(
+        makeDirectoryRow({
+          directory: VA_ELECT_SCHEDULES.key,
+          unit: { state: 'VA', name: unitName, kind: unitKind, county: null },
+          officeTitle: 'School Board',
+          bodyName: 'School Board',
+          termYears: 4,
+          sourceUrl: 'https://www.elections.virginia.gov/media/school.pdf',
+          quote,
+          readOn: '2026-12-14',
+        }),
+      );
+      if (h === null) throw new Error('expected valid directory holder');
+      return h;
+    };
+    const placed = placeDirectoryRows({
+      rows: [
+        vaRow('Fairfax', 'county', 'Fairfax At Large 4'),
+        vaRow('Fairfax', 'city', 'Fairfax City 5 4'),
+        vaRow('West Point', 'town', 'West Point 5 4'),
+      ],
+      units: [county, city, town, countySchools, citySchools, townSchools],
+      offices: [countyBoard, countySchoolOffice, citySchoolOffice, townSchoolOffice],
+      checkedAt: '2026-12-14T08:00:00.000Z',
+      today: '2026-12-14',
+    });
+    expect(placed.counts['office_not_body']).toBeUndefined();
+    expect(placed.counts['unit_unmatched']).toBeUndefined();
+    expect(placed.facts.map((f) => [f.key, f.field, f.value])).toEqual([
+      ['va-fairfax-county-school-board', 'term_years', 4],
+      ['va-fairfax-city-school-board', 'term_years', 4],
+      ['va-west-point-school-board', 'term_years', 4],
+    ]);
   });
 });
 

@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { TOPIC_A, TOPIC_B, TOPIC_C, TOPIC_D, topic } from './record-fixture-builders';
 import {
   fundingTopicHref,
+  lensShown,
+  lensTopics,
   normaliseReplyText,
   otherTopics,
   replyTextProblem,
@@ -104,5 +106,35 @@ describe('otherTopics', () => {
       'topic-c',
       'topic-b',
     ]);
+  });
+});
+
+describe('the lens', () => {
+  // The order the server sent: not the order of the viewer's picks, so a client sort would show.
+  const topics: readonly RecordTopic[] = [
+    topic({ topic: TOPIC_B }),
+    topic({ topic: TOPIC_D }),
+    topic({ topic: TOPIC_A }),
+    topic({ topic: TOPIC_C }),
+  ];
+
+  it("the lens keeps the viewer's topics in the sent order", () => {
+    const viewer = [TOPIC_A.issueId, 'topic-not-on-the-record', TOPIC_B.issueId];
+    const mine = lensTopics(topics, viewer, 'mine');
+    expect(mine.map((each) => each.issueId)).toEqual(['topic-b', 'topic-a']);
+    // The same entries as sent, not copies.
+    expect(mine[0]).toBe(topics[0]);
+    expect(mine[1]).toBe(topics[2]);
+    // "All topics" is the record's own list.
+    expect(lensTopics(topics, viewer, 'all')).toBe(topics);
+    // None of the viewer's issues on the record: no topic under "Your issues".
+    expect(lensTopics(topics, ['topic-not-on-the-record'], 'mine')).toEqual([]);
+  });
+
+  it('no issues, no lens', () => {
+    expect(lensShown([])).toBe(false);
+    expect(lensShown([TOPIC_C.issueId])).toBe(true);
+    // Without a lens every topic stays, whatever value is asked for.
+    expect(lensTopics(topics, [], 'mine')).toBe(topics);
   });
 });

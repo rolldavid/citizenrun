@@ -10,11 +10,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { orRules } from '@citizenrun/rules/states/or';
 import { orSchoolsPart } from '@citizenrun/rules/states/or/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -313,5 +317,166 @@ describe('OR school and education boards', () => {
     // Tracks come in track order. A placeholder has no schedule, so no election.
     expect(elections(PORTLAND_SCHOOLS)).toEqual([]);
     expect(elections(MULTNOMAH_ESD)).toEqual([]);
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/or/, expanded with the
+// registered module over the same saved units. Each value below is written by hand from the section
+// the fragment cites.
+const MERGED = join(repoRoot(), 'data', 'templates', 'or');
+const ORS = 'https://www.oregonlegislature.gov/bills_laws/ors/';
+const COLLEGES = `${ORS}ors341.html`;
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
+
+const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+/**
+ * A community college board: general supervision and control of its colleges (ORS 341.290), the
+ * district's levy under the Local Budget Law and Article XI's limits (341.305), and its employees'
+ * pay under the public employee bargaining act (341.290(1)).
+ */
+const COLLEGE_BOARD_POWERS: readonly PowerRow[] = [
+  ['school-governance', 3, COLLEGES],
+  ['property-tax-levy', 2, COLLEGES],
+  ['public-employee-bargaining', 2, COLLEGES],
+];
+
+const NOT_ELECTED_TYPES = ['school-superintendent', 'university-regent', 'state-education-board'];
+
+describe('Oregon statute pass, school', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: orRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'or'));
+  }, 120_000);
+
+  function collegeEntry(): OfficeEntry {
+    const found = template.government_types
+      .filter((t) => t.key === 'community-college-district')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'community-college-board');
+    if (found === undefined) {
+      throw new Error('no community-college-board entry');
+    }
+    return found;
+  }
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office of ${jurisdictionKey}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const college = onlyOffice(PORTLAND_COLLEGE);
+    expect([college.title, college.office_type_id, college.placeholder]).toEqual([
+      'Portland Cmty College Board of Education',
+      'community-college-board',
+      false,
+    ]);
+    expect(
+      powersOf(college.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? ''])
+        .sort(byPower),
+    ).toEqual([...COLLEGE_BOARD_POWERS].sort(byPower));
+    const quotes = new Map(collegeEntry().powers.map((p) => [p.power, p.quote]));
+    for (const row of powersOf(college.slug)) {
+      expect(row.quote, row.power_id).not.toBeNull();
+      expect(row.quote, row.power_id).toBe(quotes.get(row.power_id));
+    }
+    expect(powersOf(college.slug).find((p) => p.power_id === 'school-governance')?.quote).toBe(
+      'The board of education of a community college district shall be responsible for the general supervision and control of any and all community colleges operated by the district.',
+    );
+    expect(collegeEntry().powers.map((p) => p.citation)).toEqual([
+      'ORS 341.290',
+      'ORS 341.305 (the governing body declares the tax amount or rate, ORS 294.456(1)(a))',
+      'ORS 341.290(1) (bargaining under ORS 243.650 to 243.809)',
+    ]);
+  });
+
+  it('school and education service district boards stay placeholders with no powers', () => {
+    // Five or seven school directors as each board or its electors choose (ORS 332.011), and
+    // seven, nine or 11 education service district directors as the board resolves (334.025): no
+    // entry, so each unit keeps PIPE-expand step 3's placeholder, which carries no powers.
+    expect(
+      template.government_types
+        .filter((t) => t.key === 'school-district' || t.key === 'education-service-district')
+        .map((t) => [t.key, t.offices.length]),
+    ).toEqual([
+      ['school-district', 0],
+      ['education-service-district', 0],
+    ]);
+    for (const key of [PORTLAND_SCHOOLS, HARNEY_UNION_HIGH, JUNTURA_SCHOOLS, MULTNOMAH_ESD]) {
+      const office = onlyOffice(key);
+      expect([office.office_type_id, office.placeholder], key).toEqual(['school-board', true]);
+      expect(powersOf(office.slug), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // ORS 255.335(4): "The term of a board member elected at the regular district election shall
+    // commence on the first day of July next following the election".
+    const start = collegeEntry().term_start;
+    expect([start?.value, start?.source_url, start?.citation]).toEqual([
+      { month: 7, day: 1, nth_weekday: null, year_offset: 0 },
+      `${ORS}ors255.html`,
+      'ORS 255.335(4)',
+    ]);
+    // A member elected on 18 May 2027 takes office on 1 July 2027.
+    expect(start === null ? null : termStartDate(start.value, 2027)).toBe('2027-07-01');
+  });
+
+  it('school and district pay and ceilings', () => {
+    // ORS 341.283(6): "Members of the board shall receive no compensation for their services".
+    const college = onlyOffice(PORTLAND_COLLEGE);
+    expect([
+      college.pay_kind,
+      college.pay_amount_cents,
+      college.pay_period,
+      college.pay_max_cents,
+      college.pay_max_period,
+    ]).toEqual(['none', 0, 'year', null, null]);
+    expect(collegeEntry().pay).toMatchObject({ citation: 'ORS 341.283(6)', source_url: COLLEGES });
+    // A school board's stipend cap (332.018(3)(a)) and an education service district board's
+    // unpaid service (334.100(3)) have no entry to sit on: the placeholders carry no pay.
+    for (const key of [PORTLAND_SCHOOLS, MULTNOMAH_ESD]) {
+      const office = onlyOffice(key);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
+        key,
+      ).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('elects no superintendent, regent or state board member', () => {
+    // The Governor is the Superintendent of Public Instruction (ORS 326.300(1)); the State Board of
+    // Education is appointed (326.021(1)(c)); so are the universities' boards (352.076(2)(a)).
+    const types = new Set(
+      [
+        ...template.government_types.flatMap((t) => t.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => o.office_type),
+    );
+    const stateTypes = new Set(officesOf(merged, 'state:OR').map((o) => o.office_type_id));
+    for (const type of NOT_ELECTED_TYPES) {
+      expect([types.has(type), stateTypes.has(type)], type).toEqual([false, false]);
+    }
   });
 });

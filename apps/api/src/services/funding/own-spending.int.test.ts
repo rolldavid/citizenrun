@@ -1,5 +1,5 @@
 import type { Db } from '@citizenrun/db';
-import { moneySpendingLines } from '@citizenrun/db/records';
+import { moneySpendingLines, moneySpendingPayees } from '@citizenrun/db/records';
 import type { NewMoneySpendingLineRow } from '@citizenrun/db/records';
 import { PersonMoneySchema, newId } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -64,6 +64,30 @@ async function insertLine(
     individualPayeesCents: null,
     individualPayeesFew: false,
     ...overrides,
+  });
+}
+
+/** An organisation payee of one stored spending line; every name here is a fixture name. */
+async function insertPayee(
+  db: Db,
+  committee: string,
+  purpose: string,
+  payee: { name: string; cents: number; count: number; latest: string },
+): Promise<void> {
+  await db.insert(moneySpendingPayees).values({
+    id: newId(),
+    sourceKey: `fec:${String(WORKED_CYCLE)}:${committee}:payee:${purpose}:${payee.name}`,
+    lineSourceKey: `fec:${String(WORKED_CYCLE)}:${committee}:spend:${purpose}`,
+    scope: 'federal',
+    cycle: WORKED_CYCLE,
+    purpose,
+    payeeName: payee.name,
+    payeeEntity: 'ORG',
+    amountCents: payee.cents,
+    count: payee.count,
+    latestDate: payee.latest,
+    sourceUrl: disbursements(committee),
+    checkedAt: new Date('2026-10-01T00:00:00.000Z'),
   });
 }
 
@@ -166,5 +190,126 @@ describe("a period's own spending", () => {
     expect(now?.raised?.values.totalCents).toBe(funded.cycle.totalReceiptsCents);
     expect(now?.groups).toEqual(was?.groups);
     expect(now?.individualsTotal).toEqual(was?.individualsTotal);
+  });
+});
+
+describe("a period's payees", () => {
+  it('spending rows name organisations only, people as one total', async () => {
+    const db = testApp.deps.db;
+    const funded = await fundedPerson('fixture-payer', PRINCIPAL);
+    await insertCampaignLink(db, funded.ref, {
+      fecId: AUTHORISED,
+      name: 'FIXTURE AUTHORISED COMMITTEE',
+      candidateId: 'H9ZZ03001',
+      group: 'house',
+      designation: 'A',
+    });
+    await insertLine(db, PRINCIPAL, 'advertising', {
+      amountCents: 900_000,
+      count: 4,
+      filerItemisedCents: 1_000_000,
+      individualPayeesCents: 100_000,
+    });
+    await insertLine(db, PRINCIPAL, 'travel', {
+      amountCents: 60_000,
+      count: 2,
+      filerItemisedCents: 1_000_000,
+      // Under five people paid: stored as few, so no amount (D-414 rule 6).
+      individualPayeesFew: true,
+    });
+    await insertLine(db, AUTHORISED, 'advertising', {
+      amountCents: 300_000,
+      count: 1,
+      filerItemisedCents: 300_000,
+      individualPayeesCents: 25_000,
+    });
+    await insertPayee(db, PRINCIPAL, 'advertising', {
+      name: 'Fixture Media Group',
+      cents: 500_000,
+      count: 2,
+      latest: '2026-08-01',
+    });
+    await insertPayee(db, PRINCIPAL, 'advertising', {
+      name: 'Fixture Print Shop',
+      cents: 300_000,
+      count: 1,
+      latest: '2026-07-01',
+    });
+    // The same organisation paid by the second committee joins its row of the same purpose.
+    await insertPayee(db, AUTHORISED, 'advertising', {
+      name: 'Fixture Print Shop',
+      cents: 300_000,
+      count: 1,
+      latest: '2026-09-15',
+    });
+    await insertPayee(db, PRINCIPAL, 'travel', {
+      name: 'Fixture Air Lines',
+      cents: 60_000,
+      count: 2,
+      latest: '2026-06-01',
+    });
+    // A payee of a committee the person has no link to is never read.
+    await insertLine(db, LEADERSHIP, 'polling', {
+      amountCents: 70_000,
+      filerItemisedCents: 70_000,
+    });
+    await insertPayee(db, LEADERSHIP, 'polling', {
+      name: 'Fixture Pollster',
+      cents: 70_000,
+      count: 1,
+      latest: '2026-05-01',
+    });
+
+    const spending = (await moneyOf(funded.person.id)).periods[0]?.spending;
+    expect(spending?.heading).toEqual({ template: 'money.spend_heading', values: {} });
+    expect(spending?.purposes.map((p) => p.purpose)).toEqual(['advertising', 'travel']);
+    const [advertising, travel] = spending?.purposes ?? [];
+    expect(advertising?.total).toEqual({
+      template: 'money.spend_purpose_total',
+      values: { purpose: 'advertising', amountCents: 1_100_000 },
+    });
+    expect(advertising?.rows.map((r) => r.line)).toEqual([
+      {
+        template: 'money.spend_row',
+        values: {
+          payee: 'Fixture Print Shop',
+          amountCents: 600_000,
+          purpose: 'advertising',
+          date: '2026-09-15',
+        },
+      },
+      {
+        template: 'money.spend_row',
+        values: {
+          payee: 'Fixture Media Group',
+          amountCents: 500_000,
+          purpose: 'advertising',
+          date: '2026-08-01',
+        },
+      },
+    ]);
+    expect(advertising?.rows[0]?.links.map((l) => [l.label.template, l.url])).toEqual([
+      ['money.link_spend_report', disbursements(PRINCIPAL)],
+      ['money.link_spend_report', disbursements(AUTHORISED)],
+    ]);
+    expect(travel?.rows).toHaveLength(1);
+    // The people paid are one total of the stored amounts; a line stored as few adds nothing.
+    expect(spending?.people).toEqual({
+      template: 'money.spend_people',
+      values: { amountCents: 125_000 },
+    });
+    expect(JSON.stringify(spending)).not.toContain('Fixture Pollster');
+  });
+
+  it('no payee and no stored people total sends no spending block', async () => {
+    const db = testApp.deps.db;
+    const funded = await fundedPerson('fixture-no-payees', PRINCIPAL);
+    await insertLine(db, PRINCIPAL, 'advertising', {
+      amountCents: 900_000,
+      filerItemisedCents: 900_000,
+    });
+    const period = (await moneyOf(funded.person.id)).periods[0];
+    expect(period?.ownSpending?.totalCents).toBe(900_000);
+    expect(period?.spending).toBeNull();
   });
 });

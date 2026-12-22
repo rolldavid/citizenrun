@@ -67,6 +67,41 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
             quote: '7. To equalize the assessments of the county in the manner provided by law.'
             citation: 'N.D.C.C. § 11-11-14(7)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c33.pdf'
+            quote: 'the board of county commissioners of any county may regulate and restrict within the county, subject to chapter 54-21.3, the location and the use of buildings and structures and the use, condition of use, or occupancy of lands for residence, recreation, and other purposes.'
+            citation: 'N.D.C.C. § 11-33-01'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t54c21-3.pdf'
+            quote: 'The governing body of a city, township, or county that elects to administer and enforce a building code shall adopt and enforce the state building code. However, the state building code may be amended by cities, townships, and counties to conform to local needs.'
+            citation: 'N.D.C.C. § 54-21.3-03(6)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.'
+            citation: 'N.D.C.C. §§ 40-57.1-02(2), 40-57.1-03(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
+            quote: '29. To construct, equip, operate, and maintain county buildings, including court facilities, correction centers, jails, and other law enforcement facilities.'
+            citation: 'N.D.C.C. § 11-11-14(29)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t23c35.pdf'
+            quote: 'A city, county, or health district, as the case may be, shall prepare a county public health unit budget for the next fiscal year at the time and in the manner a county budget is adopted and submit the budget to the board of county commissioners for approval'
+            citation: 'N.D.C.C. § 23-35-11'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t24c05.pdf'
+            quote: '1. The board of county commissioners may levy a tax not exceeding a tax rate of ten mills per dollar of the taxable valuation of property in the county for the improvement of county roads and bridges.'
+            citation: 'N.D.C.C. § 24-05-01(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: "The salaries of deputies, clerks, and assistants for the county auditor, county treasurer, sheriff, recorder, ex officio clerk of the district court, and state's attorney must be fixed by a resolution of the board of county commissioners."
+            citation: 'N.D.C.C. § 11-10-11'
         pay:
           local: true
         pay_range: null
@@ -126,6 +161,41 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
             quote: '7. To equalize the assessments of the county in the manner provided by law.'
             citation: 'N.D.C.C. § 11-11-14(7)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c33.pdf'
+            quote: 'the board of county commissioners of any county may regulate and restrict within the county, subject to chapter 54-21.3, the location and the use of buildings and structures and the use, condition of use, or occupancy of lands for residence, recreation, and other purposes.'
+            citation: 'N.D.C.C. § 11-33-01'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t54c21-3.pdf'
+            quote: 'The governing body of a city, township, or county that elects to administer and enforce a building code shall adopt and enforce the state building code. However, the state building code may be amended by cities, townships, and counties to conform to local needs.'
+            citation: 'N.D.C.C. § 54-21.3-03(6)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.'
+            citation: 'N.D.C.C. §§ 40-57.1-02(2), 40-57.1-03(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
+            quote: '29. To construct, equip, operate, and maintain county buildings, including court facilities, correction centers, jails, and other law enforcement facilities.'
+            citation: 'N.D.C.C. § 11-11-14(29)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t23c35.pdf'
+            quote: 'A city, county, or health district, as the case may be, shall prepare a county public health unit budget for the next fiscal year at the time and in the manner a county budget is adopted and submit the budget to the board of county commissioners for approval'
+            citation: 'N.D.C.C. § 23-35-11'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t24c05.pdf'
+            quote: '1. The board of county commissioners may levy a tax not exceeding a tax rate of ten mills per dollar of the taxable valuation of property in the county for the improvement of county roads and bridges.'
+            citation: 'N.D.C.C. § 24-05-01(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: "The salaries of deputies, clerks, and assistants for the county auditor, county treasurer, sheriff, recorder, ex officio clerk of the district court, and state's attorney must be fixed by a resolution of the board of county commissioners."
+            citation: 'N.D.C.C. § 11-10-11'
         pay:
           local: true
         pay_range: null
@@ -307,7 +377,12 @@ government_types:
           source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
           quote: 'No reference may be made to a party ballot or to the party affiliation of a candidate in a petition and affidavit filed by or on behalf of a candidate for nomination in the primary election to an elective county office'
           citation: 'N.D.C.C. § 16.1-11-08'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The treasurer of a public corporation and every other person legally charged with the custody of public funds, which, according to the provisions of this chapter, must be deposited in the Bank of North Dakota or in a depository duly designated as provided in this chapter, promptly upon receipt of such funds, shall deposit the same in such depository.'
+            citation: 'N.D.C.C. § 21-04-04'
         pay:
           local: true
         pay_range: null

@@ -553,10 +553,15 @@ statewide:
       citation: Tex. Elec. Code § 172.001
     powers:
       - power: oil-gas-permits
-        relevance: 2
+        relevance: 3
         source_url: https://tcss.legis.texas.gov/resources/NR/htm/NR.81.htm
         quote: '(a) The commission has jurisdiction over all: (1) common carrier pipelines defined in Section 111.002 of this code in Texas; (2) oil and gas wells in Texas;'
         citation: 'Tex. Nat. Res. Code § 81.051(a)'
+      - power: utility-rates
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/UT/htm/UT.102.htm
+        quote: '(a) The railroad commission has exclusive original jurisdiction over the rates and services of a gas utility: (1) that distributes natural gas or synthetic natural gas in: (A) areas outside a municipality; and (B) areas inside a municipality that surrenders its jurisdiction to the railroad commission under Section 103.003; and'
+        citation: 'Tex. Util. Code § 102.001(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -630,10 +635,20 @@ statewide:
       quote: (c) Elected trustees hold office for staggered terms of six years, with the term of one trustee expiring on August 31 of each odd-numbered year.
       citation: "Tex. Gov't Code § 815.003(c)"
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+      quote: '(c) Elected trustees hold office for staggered terms of six years, with the term of one trustee expiring on August 31 of each odd-numbered year. (d) The board shall hold elections for the members and retirees to nominate and elect a trustee before August 31 of each odd-numbered year.'
+      citation: "Tex. Gov't Code § 815.003(c), (d)"
     schedule: tx_no_public_election
     track_set: tx_local
     partisan: null
-    powers: []
+    powers:
+      - power: pension-investment
+        relevance: 3
+        source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+        quote: '(a) The board of trustees shall: (1) invest the assets of the retirement system as a single fund without distinction as to their source; and'
+        citation: "Tex. Gov't Code § 815.301(a)"
     pay: null
     pay_range: null
     benefits: null

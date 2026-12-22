@@ -7,12 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { orRules } from '@citizenrun/rules/states/or';
 import { orPartyPart } from '@citizenrun/rules/states/or/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -25,7 +27,9 @@ const TODAY = '2026-12-09';
 const NOW = new Date('2026-12-09T12:00:00.000Z');
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'or', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'or');
 const CHAPTER_248 = 'https://www.oregonlegislature.gov/bills_laws/ors/ors248.html';
+const CHAPTER_249 = 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html';
 const KEY = 'precinct-committeeperson';
 const PARTIES = [
   ['democratic', 'Democratic'],
@@ -173,8 +177,13 @@ describe('Oregon party family', () => {
     expect(committee.offices[0]?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
       ['party_member', 'ORS 248.015(2)'],
       ['registered_voter', 'ORS 248.015(2)'],
+      // Added by the statute pass (D-942): the membership periods of 249.046(1) and 248.015(4).
+      ['party_member', 'ORS 249.046(1)'],
+      ['party_member', 'ORS 248.015(4)'],
       ['min_age', 'ORS 248.017(1)'],
       ['other', 'ORS 248.015(1)'],
+      // Added by the statute pass (D-942): 248.017(2)'s new citizens.
+      ['other', 'ORS 248.017(2)'],
     ]);
   });
 
@@ -255,5 +264,136 @@ describe('Oregon party family', () => {
         ]);
       }
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/or, expanded with the state's
+// module over the family's saved Malheur and Multnomah counties. 248.015(6) starts a precinct
+// committeeperson's term on the 35th day after the primary, which no term-start rule states, so no
+// entry has one; the pass adds the membership periods of 249.046(1) and 248.015(4) and 248.017(2)'s
+// rule for new citizens. The harness grounds nothing, so every template quote reaches an office as
+// low (PIPE-templates step 5).
+describe('Oregon statute pass, party', () => {
+  const MEMBER = {
+    kind: 'party_member',
+    value:
+      'a member of the major political party who meets the membership requirements of ORS 249.046',
+    quote:
+      'A member of a major political party who meets the party membership requirements set forth in ORS 249.046 may become a candidate for precinct committeeperson of the precinct in which the person is registered, of a precinct within the same county adjoining that precinct or of a precinct that is both in the same county and state Representative district as the precinct in which the person is registered, by filing a declaration of candidacy described in ORS 249.031, except as provided in subsection (3) of this section.',
+    source_url: CHAPTER_248,
+    confidence: 'low',
+  };
+  const MEMBER_180_DAYS = {
+    kind: 'party_member',
+    value:
+      'a member of the major political party for at least 180 days before the deadline for filing the declaration of candidacy, except as ORS 249.046(2) provides',
+    quote:
+      'If a candidate has not been a member of the major political party for at least 180 days before the deadline for filing a nominating petition or declaration of candidacy, the candidate shall not be entitled to receive the nomination of that major political party.',
+    source_url: CHAPTER_249,
+    confidence: 'low',
+  };
+  const WRITE_IN_MEMBER = {
+    kind: 'party_member',
+    value:
+      'elected by write-in votes: a member of the major political party for 180 days before the primary election',
+    quote:
+      'A member of the major political party who has been a member of that party for 180 days before the primary election may be elected by write-in votes as precinct committeeperson of the precinct in which the member is registered',
+    source_url: CHAPTER_248,
+    confidence: 'low',
+  };
+  const REGISTERED = {
+    kind: 'registered_voter',
+    value:
+      'registered in the precinct, in an adjoining precinct of the same county, or in a precinct of the same county and state Representative district',
+    quote: MEMBER.quote,
+    source_url: CHAPTER_248,
+    confidence: 'low',
+  };
+  const AGE = {
+    kind: 'min_age',
+    value: '18 on or before the date of the primary election',
+    quote:
+      'An otherwise qualified person who will attain the age of 18 years after the deadline for filing a declaration of candidacy for the office of precinct committeeperson and on or before the date of the primary election, and who is registered as a member of the major political party not later than 180 days before the date of the primary election, is eligible to file a declaration of candidacy for the office of precinct committeeperson, to be listed on the ballot and to be elected to the office, including by write-in votes',
+    source_url: CHAPTER_248,
+    confidence: 'low',
+  };
+  const ONE_PRECINCT = {
+    kind: 'other',
+    value: 'holds office as precinct committeeperson in no more than one precinct',
+    quote: 'A person may not hold office as precinct committeeperson in more than one precinct.',
+    source_url: CHAPTER_248,
+    confidence: 'low',
+  };
+  const NEW_CITIZEN = {
+    kind: 'other',
+    value:
+      'a person who becomes a United States citizen from 251 days before the primary to the filing deadline, and is registered as a member of the party by that deadline, may file and be elected',
+    quote:
+      'An otherwise qualified person who becomes a United States citizen during the period beginning 251 days before the date of the primary election and ending on the deadline for filing a declaration of candidacy for the office of precinct committeeperson, and who is registered as a member of the major political party on or before the deadline for filing a declaration of candidacy for the office of precinct committeeperson, is eligible to file a declaration of candidacy for the office of precinct committeeperson, to be listed on the ballot and to be elected to the office, including by write-in votes.',
+    source_url: CHAPTER_248,
+    confidence: 'low',
+  };
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'or') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: orRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder holds the fragment's block unchanged.
+    expect(asWritten(mergedCommittee)).toEqual(asWritten(committee));
+    // O-D: 248.015(6)'s 35th day after the primary is no term-start rule; the term stays two years.
+    const normalised = merged.template.template.party_committee;
+    expect(
+      normalised.offices.map((o) => [o.key, o.term_start, o.term_years?.value ?? null]),
+    ).toEqual([[KEY, null, 2]]);
+    expect(normalised.offices[0]?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
+      ['party_member', 'ORS 248.015(2)'],
+      ['registered_voter', 'ORS 248.015(2)'],
+      ['party_member', 'ORS 249.046(1)'],
+      ['party_member', 'ORS 248.015(4)'],
+      ['min_age', 'ORS 248.017(1)'],
+      ['other', 'ORS 248.015(1)'],
+      ['other', 'ORS 248.017(2)'],
+    ]);
+
+    // Each saved county's party offices carry the entry's rows in kind order; the entry sets an
+    // `other` row, so the state's common one (Or. Const. art. II, section 10) is not added.
+    let seen = 0;
+    for (const [geoid, county] of COUNTIES) {
+      for (const [party, name] of PARTIES) {
+        const key = `party:OR:${geoid}:${party}`;
+        const offices = officesOf(merged, key);
+        expect(
+          offices.map((o) => o.title),
+          key,
+        ).toEqual([`${county} ${name} Party Precinct Committeeperson`]);
+        for (const office of offices) {
+          expect(office.eligibility, key).toEqual([
+            AGE,
+            REGISTERED,
+            MEMBER,
+            MEMBER_180_DAYS,
+            WRITE_IN_MEMBER,
+            ONE_PRECINCT,
+            NEW_CITIZEN,
+          ]);
+          expect(office.term_years, key).toBe(2);
+          expect(office.party_selection, key).toBe('primary_ballot');
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBe(4);
   });
 });

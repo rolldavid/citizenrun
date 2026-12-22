@@ -10,16 +10,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { orRules } from '@citizenrun/rules/states/or';
 import { orSpecialDistrictsPart } from '@citizenrun/rules/states/or/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { SidecarSchema } from '../../testing/saved-sample.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -420,6 +422,259 @@ describe('Oregon special districts', () => {
       for (const office of officesOf(run, `census:${pid6}`)) {
         expect(office.seats_up_next, pid6).toBeNull();
       }
+    }
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/or/, expanded with the
+// registered module over the same saved units. Every expected value is worked by hand from the
+// chapter pages each entry cites on the Legislature's host.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'or');
+const ORS = 'https://www.oregonlegislature.gov/bills_laws/ors/';
+
+type PowerCase = readonly [power: string, relevance: number, citation: string];
+
+// The elected board of each block that writes one, with the unit of the saved sample it expands on.
+const STATUTE_POWERS: readonly (readonly [
+  pid6: string,
+  key: string,
+  page: string,
+  powers: readonly PowerCase[],
+])[] = [
+  [
+    '133284',
+    'rural-fire-protection-district-directors',
+    'ors478.html',
+    [
+      ['property-tax-levy', 3, 'ORS 478.410(1)'],
+      ['public-employee-bargaining', 2, 'ORS 478.260(1)'],
+      ['public-fund-investment', 1, 'ORS 478.390'],
+    ],
+  ],
+  [
+    '154740',
+    'domestic-water-supply-district-commissioners',
+    'ors264.html',
+    [
+      ['water-supply-rates', 3, 'ORS 264.310'],
+      ['property-tax-levy', 2, 'ORS 264.300(1)'],
+      ['public-employee-bargaining', 3, 'ORS 264.430(3)'],
+    ],
+  ],
+  [
+    '133293',
+    'sanitary-authority-board',
+    'ors450.html',
+    [
+      ['property-tax-levy', 2, 'ORS 450.885(4)'],
+      ['public-employee-bargaining', 3, 'ORS 450.815(6)'],
+    ],
+  ],
+  [
+    '205232',
+    'health-district-directors',
+    'ors440.html',
+    [
+      ['public-hospital-governance', 3, 'ORS 440.320(1)(a)(A)'],
+      ['property-tax-levy', 2, 'ORS 440.395(1)'],
+    ],
+  ],
+  ['219970', 'library-district-board', 'ors357.html', [['property-tax-levy', 2, 'ORS 357.261(4)']]],
+  [
+    '207072',
+    'port-commissioners',
+    'ors777.html',
+    [
+      ['property-tax-levy', 2, 'ORS 777.430(1)'],
+      ['public-employee-bargaining', 3, 'ORS 777.150'],
+    ],
+  ],
+  [
+    '155027',
+    'peoples-utility-district-directors',
+    'ors261.html',
+    [
+      ['public-power-governance', 3, 'ORS 261.465(1)'],
+      ['property-tax-levy', 2, 'ORS 261.305(9)'],
+      ['public-employee-bargaining', 3, 'ORS 261.345(3)'],
+    ],
+  ],
+  [
+    '249969',
+    'transportation-district-board',
+    'ors267.html',
+    [
+      ['transit-service-fares', 3, 'ORS 267.570(1)(d)'],
+      ['property-tax-levy', 2, 'ORS 267.620(1)'],
+      ['public-employee-bargaining', 3, 'ORS 267.570(1)(c)'],
+    ],
+  ],
+];
+
+function byPowerId(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Oregon statute pass, special-district', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: orRules,
+      units: await loadPilotUnits(join(FIXTURE, 'units')),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) throw new Error(`no special-district entry ${key}`);
+    return found;
+  }
+
+  function onlyOffice(pid6: string) {
+    const found = officesOf(merged, `census:${pid6}`);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office for ${pid6}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(pid6: string) {
+    const office = onlyOffice(pid6);
+    return merged.expand.officePowers.filter((p) => p.office_key === office.slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [pid6, key, page, powers] of STATUTE_POWERS) {
+      const written = entry(key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual(powers);
+      // Every power cites the chapter of the district's own act on the Legislature's host.
+      for (const power of written.powers) {
+        expect(power.source_url, `${key} ${power.power}`).toBe(`${ORS}${page}`);
+      }
+      const rows = powersOf(pid6);
+      // A rural fire protection district's rows are written only where each quote is grounded
+      // (the expand stage's district scope); this run carries no grounding marks, so none.
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPowerId),
+        key,
+      ).toEqual(
+        key === 'rural-fire-protection-district-directors'
+          ? []
+          : written.powers
+              .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+              .sort(byPowerId),
+      );
+    }
+    expect(
+      powersOf('155027')
+        .filter((r) => r.power_id === 'public-power-governance')
+        .map((r) => r.quote),
+    ).toEqual([
+      '(1) The board shall supervise and regulate every utility owned, operated or owned and operated by the district, including the fixing and adjusting of rates, rentals, charges and classifications, contracts, practices and schedules, for or in connection with any service, product or commodity owned or controlled by the district.',
+    ]);
+    expect(
+      powersOf('154740')
+        .filter((r) => r.power_id === 'water-supply-rates')
+        .map((r) => r.quote),
+    ).toEqual([
+      'A district shall charge consumers for the water furnished and fix and collect the rates therefor. Rates charged may be fixed and classified according to the type of use and according to the amount of water used.',
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A sanitary authority board is typed `water-district-board` (sewer service), but chapter 450
+    // gives it sewer charges (450.880), not water rates: the type's default is not carried.
+    expect(defaults.get('water-district-board')?.has('water-supply-rates')).toBe(true);
+    expect(powersOf('133293').map((r) => r.power_id)).not.toContain('water-supply-rates');
+    // Chapter 261 speaks of no large-load terms, so the public-power default of that id is not
+    // carried; the board's own rate power is.
+    expect(defaults.get('public-power-board')?.has('large-load-contracts')).toBe(true);
+    expect(powersOf('155027').map((r) => r.power_id)).not.toContain('large-load-contracts');
+    // Every row of every elected board is quoted.
+    for (const [pid6] of STATUTE_POWERS) {
+      expect(
+        powersOf(pid6).every((r) => r.quote !== null),
+        pid6,
+      ).toBe(true);
+    }
+    // A placeholder office (here a sanitary district and a soil and water conservation district)
+    // is typed `special-district-other`, which has no default, and takes no row.
+    expect(defaults.get('special-district-other')).toBeUndefined();
+    expect(powersOf('239797')).toEqual([]);
+    expect(powersOf('154739')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // ORS 261.420: people's utility district directors begin on the first Monday in January after
+    // the general election that elects them.
+    const pud = entry('peoples-utility-district-directors').term_start;
+    expect(pud).toEqual({
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      source_url: `${ORS}ors261.html`,
+      quote:
+        'The terms of directors shall commence on the first Monday in January next following their election.',
+      citation: 'ORS 261.420',
+    });
+    // ORS 357.236(2): library district board members hold office from July 1 after the regular
+    // district election in May.
+    const library = entry('library-district-board').term_start;
+    expect(library).toEqual({
+      value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 },
+      source_url: `${ORS}ors357.html`,
+      quote:
+        '(2) Each district board member elected shall take an oath of office and shall hold office from July 1, next following election.',
+      citation: 'ORS 357.236(2)',
+    });
+    if (pud !== null && library !== null) {
+      // Elected 3 November 2026 and 7 November 2028; 18 May 2027.
+      expect(termStartDate(pud.value, 2026)).toBe('2027-01-04');
+      expect(termStartDate(pud.value, 2028)).toBe('2029-01-01');
+      expect(termStartDate(library.value, 2027)).toBe('2027-07-01');
+    }
+    // The fire, water, sanitary authority, health, port and transportation acts state a term and
+    // the expiry of first terms on June 30, but no day a term begins.
+    for (const key of [
+      'rural-fire-protection-district-directors',
+      'domestic-water-supply-district-commissioners',
+      'sanitary-authority-board',
+      'health-district-directors',
+      'port-commissioners',
+      'transportation-district-board',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // ORS 198.190 lets a district pay its board members up to $50 a day, so each board sets its
+    // members' pay within that cap; people's utility districts, which 198.180 leaves out, set
+    // their directors' compensation themselves (261.305(10)). A maximum is not a template field,
+    // so no office carries a pay or maximum column.
+    for (const [pid6, key] of STATUTE_POWERS) {
+      expect(entry(key).pay, key).toEqual({ local: true });
+      const office = onlyOffice(pid6);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null, null]);
     }
   });
 });

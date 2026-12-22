@@ -6,22 +6,32 @@
 // and the part name no id between them. Over the saved compact rows of stage 1 (every unit of the
 // state, and its five TIGER counties), it checks the family's share of the full-state check: the
 // state holds no unit of the kind this family writes, and the counties are districts of the state,
-// never units.
+// never units. The statute pass block reads the merged template and its expansion over the saved
+// party and municipal units: no county entry exists to carry a statute power, a replaced default or
+// a term start, and no office of the family's types is made.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { riRules } from '@citizenrun/rules/states/ri';
 import { riCountiesPart } from '@citizenrun/rules/states/ri/counties';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { loadPilotUnits, runPilotExpansion } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
 
+const TODAY = '2026-12-16';
+const NOW = new Date('2026-12-16T12:00:00.000Z');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ri');
+const FIXTURES = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ri');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ri', 'counties.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ri', 'counties');
 
@@ -193,5 +203,103 @@ describe('Rhode Island counties, the family share of the full-state check', () =
     ]);
     const unitNames = new Set(units.map((unit) => unit.name));
     expect(counties.filter((c) => unitNames.has(c.name))).toEqual([]);
+  });
+});
+
+describe('Rhode Island statute pass, county', () => {
+  /** The two counties of the party family's capture: TIGER counties of the state, geography only. */
+  const COUNTIES = ['tiger:county:44005', 'tiger:county:44007'];
+
+  let merged: StateTemplate;
+  let partyUnits: PilotUnits;
+  let party: PilotRun;
+  let municipal: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'RI',
+      officeTypeIds,
+      powerIds,
+      rules: riRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = result.template;
+    partyUnits = await loadPilotUnits(join(FIXTURES, 'party'));
+    const expand = async (saved: PilotUnits) =>
+      runPilotExpansion({
+        templatePath: TEMPLATE,
+        rules: riRules,
+        units: saved,
+        today: TODAY,
+        now: NOW,
+      });
+    party = await expand(partyUnits);
+    municipal = await expand(await loadPilotUnits(join(FIXTURES, 'municipal')));
+  }, 180_000);
+
+  it('the merged template has no county entry for a statute power, default or term start', () => {
+    // No county government (R.I. Gen. Laws §§ 42-3-1 to 42-3-5 make each county a group of cities
+    // and towns with a county town, and nothing more) and no elected county office, so statute
+    // powers, the national defaults they replace and a term start have no county entry.
+    expect(merged.government_types.filter((type) => type.kind === 'county')).toEqual([]);
+    const entries = [
+      ...merged.government_types.flatMap((type) => type.offices),
+      ...merged.statewide,
+      ...merged.legislature,
+      ...merged.special_districts.flatMap((block) => block.offices),
+      ...merged.party_committee.offices,
+    ];
+    expect(entries.length).toBeGreaterThan(0);
+    expect(entries.filter((entry) => COUNTY_TYPES.has(entry.office_type))).toEqual([]);
+    expect(merged.county_pay).toBe('local');
+  });
+
+  it('no county set and no county-scope calendar page exists', () => {
+    // A county is never a district of an office here: no entry stands on a union of counties.
+    expect(merged.county_sets).toEqual([]);
+    expect(merged.calendar_pages.filter((page) => page.scope === 'county')).toEqual([]);
+    const onSets = [
+      ...merged.government_types.flatMap((type) => type.offices),
+      ...merged.statewide,
+      ...merged.special_districts.flatMap((block) => block.offices),
+    ].filter((entry) => entry.district?.county_union !== undefined);
+    expect(onSets).toEqual([]);
+  });
+
+  it('the counties and the towns expand to no county office', () => {
+    // The saved party units hold two counties as county-level districts of the state.
+    expect(
+      partyUnits.districts
+        .filter((d) => d.source_key.startsWith('tiger:county:'))
+        .map((d) => [d.source_key, d.level, d.jurisdiction_key]),
+    ).toEqual(COUNTIES.map((key) => [key, 'county', 'state:RI']));
+    for (const run of [party, municipal]) {
+      expect(run.expand.offices.length).toBeGreaterThan(0);
+      expect(run.expand.offices.filter((o) => COUNTY_TYPES.has(o.office_type_id))).toEqual([]);
+      // Nothing sits on a county's own district: the party family's committees stand on their own
+      // approximate districts, one per county and party (PIPE-expand step 6).
+      expect(run.expand.offices.filter((o) => COUNTIES.includes(o.district_key))).toEqual([]);
+      // Every power row belongs to an office of another family; none to a county office.
+      const typeOf = new Map(run.expand.offices.map((o) => [o.slug, o.office_type_id]));
+      expect(
+        run.expand.officePowers.filter((p) => {
+          const type = typeOf.get(p.office_key);
+          return type === undefined || COUNTY_TYPES.has(type);
+        }),
+      ).toEqual([]);
+    }
+    expect(municipal.expand.officePowers.length).toBeGreaterThan(0);
+    const approx = party.expand.offices.filter((o) => o.district_key.startsWith('county_approx:'));
+    expect([...new Set(approx.map((o) => o.office_type_id))]).toEqual(['party-precinct-committee']);
+    expect([...new Set(approx.map((o) => o.district_key))].sort()).toEqual([
+      'county_approx:party:RI:44005:democratic',
+      'county_approx:party:RI:44005:republican',
+      'county_approx:party:RI:44007:democratic',
+      'county_approx:party:RI:44007:republican',
+    ]);
   });
 });

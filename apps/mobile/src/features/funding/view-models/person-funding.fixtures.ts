@@ -107,3 +107,17 @@ export const fundingStateAsFiledNoSummary = forMember(
 );
 export const fundingBundled = forMember(FIXTURE_PERSON, section.fundingBundled);
 export const fundingPlatformTotal = ready({ ...READY_DATA, section: section.fundingPlatformTotal });
+export const fundingLocalScope = forMember(FIXTURE_PERSON, section.fundingLocalScope);
+export const fundingStatewideScope = forMember(FIXTURE_PERSON, section.fundingStatewideScope);
+export const fundingCampaignSpending = forMember(FIXTURE_PERSON, section.fundingCampaignSpending);
+export const fundingSpendingPeopleOnly = forMember(
+  FIXTURE_PERSON,
+  section.fundingSpendingPeopleOnly,
+);
+export const fundingLobbying = forMember(FIXTURE_PERSON, section.fundingLobbying);
+export const fundingSources = forMember(FIXTURE_PERSON, section.fundingSources);
+export const fundingSourcesFewClassified = forMember(
+  FIXTURE_PERSON,
+  section.fundingSourcesFewClassified,
+);
+export const fundingDepthTextScale = forMember(FIXTURE_PERSON, section.fundingDepthTextScale);

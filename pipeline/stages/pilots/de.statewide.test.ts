@@ -11,19 +11,22 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { deRules } from '@citizenrun/rules/states/de';
 import { deHolidays } from '@citizenrun/rules/states/de/holidays';
 import { deStatewidePart } from '@citizenrun/rules/states/de/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -220,6 +223,10 @@ describe('DE statewide family', () => {
         'outside_employment_ban',
         'may not, during the term, be appointed to a civil office of the State created, or whose pay was increased, during that term',
       ],
+      [
+        'other',
+        'not convicted of embezzlement of public money, bribery, perjury or another infamous crime',
+      ],
     ]);
   });
 
@@ -365,5 +372,263 @@ describe('DE statewide family', () => {
       expect(text, name).not.toContain('2028-01-01');
       expect(text, name).not.toMatch(/2028-\d\d-\d\d/);
     }
+  });
+});
+
+describe('Delaware statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'de');
+  const CONST = (article: string) =>
+    `https://delcode.delaware.gov/constitution/constitution-${article}.shtml`;
+  const CODE = (path: string) => `https://delcode.delaware.gov/${path}/index.html`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder with the registered module, over this family's saved units.
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: deRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function chamber(type: 'state-senate' | 'state-house') {
+    const found = merged.template.template.legislature.find((c) => c.office_type === type);
+    if (found === undefined) {
+      throw new Error(`no chamber ${type}`);
+    }
+    return found;
+  }
+
+  /** The expansion's rows of the one office the entry gives, sorted by power id. */
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor returns bills with objections (Del. Const. art. III, § 18(a)) and appoints the
+    // judges with the Senate's consent (art. IV, § 3(a)), the Public Service Commission (26 Del. C.
+    // § 103(a)), the State Board of Education's voting members (14 Del. C. § 104(a)(1)), five of
+    // the nine members of the Cash Management Policy Board (29 Del. C. § 2716(b)) and four of the
+    // seven pension trustees (§ 8308(e)(2)).
+    expect(summary('governor')).toEqual([
+      ['bail-and-sentencing', 1, CONST('05')],
+      ['pension-investment', 1, CODE('title29/c083/sc01')],
+      ['public-fund-investment', 1, CODE('title29/c027')],
+      ['state-education-policy', 1, CODE('title14/c001/sc01')],
+      ['state-legislation', 2, CONST('04')],
+      ['utility-rates', 1, CODE('title26/c001/sc01')],
+    ]);
+    expect(powerRows('governor').find((r) => r[0] === 'state-legislation')?.[3]).toBe(
+      'Every bill which shall have passed both Houses of the General Assembly shall, before it becomes law, be presented to the Governor; if the Governor approves, the Governor shall sign it; but if the Governor shall not approve, the Governor shall return it, with objections, to the House in which it shall have originated, which House shall enter the objections at large on the journal and proceed to reconsider it.',
+    );
+    // The Lieutenant Governor presides over the Senate and votes only on a tie (art. III, § 19(a)).
+    expect(summary('lieutenant-governor')).toEqual([['state-legislation', 2, CONST('04')]]);
+    // The Insurance Commissioner disapproves a rate filing that fails the chapter (18 Del. C.
+    // § 2507), health insurance included (§ 2502(a)(4)).
+    expect(summary('insurance-commissioner')).toEqual([
+      ['insurance-rate-review', 3, CODE('title18/c025')],
+    ]);
+    // The State Prosecutor answers to the Attorney General for every criminal matter (29 Del. C.
+    // § 2505(c)); the Department of Labor sends wage-theft findings to the Department of Justice
+    // for prosecution (19 Del. C. § 1102A(l)).
+    expect(summary('attorney-general')).toEqual([
+      ['charging-decisions', 3, CODE('title29/c025/sc01')],
+      ['labor-law-enforcement', 2, CODE('title19/c011')],
+    ]);
+    // The State Treasurer invests the State's money under the Cash Management Policy Board's
+    // policies (29 Del. C. § 2716(e)(1)).
+    expect(summary('state-treasurer')).toEqual([
+      ['public-fund-investment', 2, CODE('title29/c027')],
+    ]);
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+      for (const power of entry.powers) {
+        expect(power.quote.length, `${entry.key} ${power.power}`).toBeGreaterThan(0);
+      }
+    }
+    expect(withPowers.map((e) => e.key)).toEqual([
+      'governor',
+      'lieutenant-governor',
+      'insurance-commissioner',
+      'attorney-general',
+      'state-treasurer',
+    ]);
+    // One body's quote is never another body's.
+    const quoteOwners = new Map<string, Set<string>>();
+    const bodies = [
+      ...fragment.template.statewide.map((e) => [e.key, e.powers] as const),
+      ...fragment.template.legislature.map((c) => [c.office_type, c.powers] as const),
+    ];
+    for (const [key, powers] of bodies) {
+      for (const power of powers) {
+        quoteOwners.set(power.quote, (quoteOwners.get(power.quote) ?? new Set()).add(key));
+      }
+    }
+    for (const [quote, owners] of quoteOwners) {
+      expect([...owners], quote).toHaveLength(1);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Treasurer's pension default is not carried: the Treasurer invests no pension money (29
+    // Del. C. § 2716(e)(1) excepts it) and is not a pension trustee (§ 8308(e)).
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    expect(summary('state-treasurer').map((r) => r[0])).toEqual(['public-fund-investment']);
+    // The Attorney General's default is carried with its quote.
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(powerRows('attorney-general').every((r) => r[2] !== null && r[3] !== null)).toBe(true);
+    // The Auditor of Accounts audits (29 Del. C. § 2906), which no power id names; its type has no
+    // default, so the office has no power rows.
+    expect(defaults.get('statewide-executive-other')).toBeUndefined();
+    expect(mergedEntry('auditor-of-accounts').powers).toEqual([]);
+    expect(powerRows('auditor-of-accounts')).toEqual([]);
+    // The Senate carries both national defaults, quoted from the vesting clause, and the
+    // confirmation of the judges the Governor appoints (art. IV, § 3(a)). The House has no power
+    // beyond lawmaking that an id names, so it keeps its defaults.
+    for (const type of ['state-senate', 'state-house'] as const) {
+      expect([...(defaults.get(type) ?? [])], type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+    }
+    expect(
+      chamber('state-senate').powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+    ).toEqual([
+      ['state-legislation', 2, CONST('03'), 'Del. Const. art. II, § 1'],
+      ['state-health-law', 2, CONST('03'), 'Del. Const. art. II, § 1'],
+      ['bail-and-sentencing', 1, CONST('05'), 'Del. Const. art. IV, § 3(a)'],
+    ]);
+    expect(chamber('state-house').powers).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. II, § 3(a), (b): age, three years a citizen and inhabitant of the State, the last in the
+    // district, and residence in the district through the term; § 21: no conviction of an
+    // infamous crime; § 14: the incompatible offices.
+    for (const [type, age, district] of [
+      ['state-senate', '27', 'senatorial'],
+      ['state-house', '24', 'representative'],
+    ] as const) {
+      const shape = chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+      expect(shape, type).toEqual([
+        ['min_age', age, CONST('03')],
+        [
+          'residency',
+          `a citizen and inhabitant of Delaware for the 3 years before the election, and an inhabitant of the ${district} district for the last year of that time`,
+          CONST('03'),
+        ],
+        ['residency', `resides in the ${district} district throughout the term`, CONST('03')],
+        [
+          'outside_employment_ban',
+          'may not, while a member, be a member of Congress or hold an office under the State or the United States, other than an officer appointed by the courts, an attorney-at-law or a militia officer, nor be concerned in an army or navy contract',
+          CONST('03'),
+        ],
+        [
+          'outside_employment_ban',
+          'may not, during the term, be appointed to a civil office of the State created, or whose pay was increased, during that term',
+          CONST('03'),
+        ],
+        [
+          'other',
+          'not convicted of embezzlement of public money, bribery, perjury or another infamous crime',
+          CONST('03'),
+        ],
+      ]);
+      expect(
+        chamber(type).eligibility.map((e) => e.citation),
+        type,
+      ).toEqual([
+        'Del. Const. art. II, § 3(a)',
+        'Del. Const. art. II, § 3(a)',
+        'Del. Const. art. II, § 3(b)',
+        'Del. Const. art. II, § 21',
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. II, § 3(e): "The terms of Senators and Representatives begin on the day next after
+    // their election", the Wednesday after the general election: 4 November 2026 (the first
+    // Wednesday of November) and 8 November 2028 (the second). No rule of the template's form
+    // states it, so the chambers carry none.
+    const wed = (n: number) => ({
+      month: 11,
+      day: null,
+      nth_weekday: { n, weekday: 'wed' as const },
+      year_offset: 0,
+    });
+    expect([termStartDate(wed(1), 2026), termStartDate(wed(1), 2028)]).toEqual([
+      '2026-11-04',
+      '2028-11-01',
+    ]);
+    expect([termStartDate(wed(2), 2026), termStartDate(wed(2), 2028)]).toEqual([
+      '2026-11-11',
+      '2028-11-08',
+    ]);
+    expect([chamber('state-senate').term_start, chamber('state-house').term_start]).toEqual([
+      null,
+      null,
+    ]);
+    // Art. III, § 5: the Governor serves from "the third Tuesday in January next ensuing" the
+    // election (21 January 2025); art. III, § 24: the officers the Constitution makes elective
+    // begin "on the first Tuesday in January next after their election" (5 January 2027 for the
+    // Attorney General elected in 2026).
+    const governor = mergedEntry('governor').term_start;
+    expect(governor?.citation).toBe('Del. Const. art. III, § 5');
+    expect(governor ? termStartDate(governor.value, 2024) : null).toBe('2025-01-21');
+    const attorneyGeneral = mergedEntry('attorney-general').term_start;
+    expect(attorneyGeneral?.source_url).toBe(CONST('04'));
+    expect(attorneyGeneral?.citation).toBe('Del. Const. art. III, § 24');
+    expect(attorneyGeneral ? termStartDate(attorneyGeneral.value, 2026) : null).toBe('2027-01-05');
+    // 18 Del. C. § 301(c): the Insurance Commissioner assumes office "on the 1st Tuesday of January
+    // after election" (7 January 2025).
+    const commissioner = mergedEntry('insurance-commissioner').term_start;
+    expect(commissioner ? termStartDate(commissioner.value, 2024) : null).toBe('2025-01-07');
+    expect(fragment.template.statewide.every((e) => e.term_start !== null)).toBe(true);
   });
 });

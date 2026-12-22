@@ -307,3 +307,20 @@ export function committeeLink(fecId: string, cycle: number, name: string): Recei
     line('money.link_committee', { committee: name }),
   );
 }
+
+/**
+ * The receipt of a campaign's payment row (D-949): the stored filing page as `money.link_spend_report`,
+ * or null when the stored URL is not an `https:` URL with a host.
+ */
+export function spendReportLink(stored: string): ReceiptLink | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(stored);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname === '') {
+    return null;
+  }
+  return { label: line('money.link_spend_report', {}), url: stored, host: parsed.host };
+}

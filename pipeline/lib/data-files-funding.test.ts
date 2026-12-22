@@ -185,11 +185,17 @@ describe('the funding files', () => {
     ]).toEqual([[], [], [], [], [], []]);
   });
 
-  it('links.yaml holds only reviewed Washington state links', () => {
-    const { links } = loadFundingFiles(repoRoot());
+  it('links.yaml holds only reviewed state links', () => {
+    const { links, stateDonors } = loadFundingFiles(repoRoot());
+    const reviewedStates = new Set(
+      [...stateDonors.entries()]
+        .filter(([, table]) => table.reviewed_on !== null)
+        .map(([state]) => state),
+    );
     expect(links.length).toBeGreaterThan(0);
     for (const entry of links) {
-      expect(entry).toMatchObject({ scope: 'WA', decision: 'link', fec_candidate_id: null });
+      expect(reviewedStates.has(entry.scope), `unreviewed scope ${entry.scope}`).toBe(true);
+      expect(entry).toMatchObject({ decision: 'link', fec_candidate_id: null });
       expect(entry.state_filer_id).not.toBeNull();
     }
   });

@@ -1,4 +1,11 @@
-import type { ErrorCode, PersonQuote, PersonRecord } from '@citizenrun/shared';
+import type {
+  ErrorCode,
+  PersonDocuments,
+  PersonQuote,
+  PersonRecord,
+  PersonService,
+  RecordTopic,
+} from '@citizenrun/shared';
 
 import type { Href, Paged } from '@/lib/view-models/common.types';
 
@@ -18,8 +25,23 @@ export type ReplyEditorState = {
   onClose: () => void;
 };
 
+/** The two ways the section lists its topics: the viewer's issues only, or every topic as sent. */
+export type RecordLensValue = 'mine' | 'all';
+
+/** The Record section's head control: "Your issues" or "All topics". */
+export type RecordLens = {
+  value: RecordLensValue; // 'all' whenever `shown` is false
+  onChange: (value: RecordLensValue) => void;
+  shown: boolean; // only when the viewer has at least one issue
+};
+
 export type RecordSectionData = {
   record: PersonRecord; // E-REC-01, unchanged; topics already in display order
+  topics: readonly RecordTopic[]; // record.topics as the lens leaves them: the same entries in the order sent, never reordered
+  lens: RecordLens;
+  actionsHref: Href | null; // record.executive.href, the paged list of executive actions; null with no executive block
+  service: PersonService | null; // committee seats and attendance per body (GET /v1/people/:id/service), as sent; null until answered, or when not sent
+  documents: PersonDocuments | null; // disclosures and ethics records (GET /v1/people/:id/documents), as sent; null until answered, or when not sent
   personName: string; // for topicLineToRendered
   fundingHref: (input: { cycle: number; committees: readonly string[] }) => Href; // '/c/<slug>/funding?cycle=<cycle>&committees=<keys>'
   topicListHref: (issueId: string) => Href; // '/how-we-count#topic-<issueId>'

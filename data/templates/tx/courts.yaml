@@ -32311,6 +32311,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32383,6 +32392,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32455,6 +32473,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32527,6 +32554,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32599,6 +32635,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32671,6 +32716,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32743,6 +32797,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32815,6 +32878,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32887,6 +32959,15 @@ statewide:
       quote: 'Said Justices shall be elected (three of them each two years) by the qualified voters of the state at a general election; shall hold their offices six years'
       citation: 'Tex. Const. art. 5, § 2(c)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32959,6 +33040,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -32966,7 +33056,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33031,6 +33126,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33038,7 +33142,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33103,6 +33212,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33110,7 +33228,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33175,6 +33298,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33182,7 +33314,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33247,6 +33384,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33254,7 +33400,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33319,6 +33470,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33326,7 +33486,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33391,6 +33556,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33398,7 +33572,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33463,6 +33642,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33470,7 +33658,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33535,6 +33728,15 @@ statewide:
       quote: 'The Presiding Judge and the Judges shall be elected by the qualified voters of the state at a general election and shall hold their offices for a term of six years.'
       citation: 'Tex. Const. art. 5, § 4(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33542,7 +33744,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33607,6 +33814,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33614,7 +33830,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33680,6 +33901,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33687,7 +33917,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33753,6 +33988,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33760,7 +34004,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33826,6 +34075,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33833,7 +34091,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33899,6 +34162,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33906,7 +34178,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -33972,6 +34249,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -33979,7 +34265,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34045,6 +34336,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34052,7 +34352,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34118,6 +34423,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34125,7 +34439,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34191,6 +34510,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34198,7 +34526,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34264,6 +34597,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34271,7 +34613,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34337,6 +34684,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34344,7 +34700,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34410,6 +34771,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34417,7 +34787,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34483,6 +34858,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34490,7 +34874,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34556,6 +34945,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34563,7 +34961,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34629,6 +35032,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34636,7 +35048,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34702,6 +35119,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34709,7 +35135,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34775,6 +35206,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34782,7 +35222,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34848,6 +35293,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34855,7 +35309,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34921,6 +35380,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -34928,7 +35396,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -34994,6 +35467,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35001,7 +35483,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35067,6 +35554,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35074,7 +35570,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35140,6 +35641,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35147,7 +35657,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35213,6 +35728,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35220,7 +35744,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35286,6 +35815,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35293,7 +35831,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35359,6 +35902,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35366,7 +35918,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35432,6 +35989,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35439,7 +36005,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35505,6 +36076,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35512,7 +36092,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35578,6 +36163,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35585,7 +36179,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35651,6 +36250,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35658,7 +36266,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35724,6 +36337,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35731,7 +36353,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35797,6 +36424,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35804,7 +36440,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35870,6 +36511,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35877,7 +36527,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -35943,6 +36598,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -35950,7 +36614,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36016,6 +36685,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36023,7 +36701,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36089,6 +36772,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36096,7 +36788,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36162,6 +36859,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36169,7 +36875,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36235,6 +36946,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36242,7 +36962,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36308,6 +37033,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36315,7 +37049,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36381,6 +37120,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36388,7 +37136,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36454,6 +37207,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36461,7 +37223,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36527,6 +37294,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36534,7 +37310,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36600,6 +37381,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36607,7 +37397,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36673,6 +37468,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36680,7 +37484,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36746,6 +37555,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36753,7 +37571,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36819,6 +37642,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36826,7 +37658,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36892,6 +37729,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36899,7 +37745,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -36965,6 +37816,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -36972,7 +37832,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37038,6 +37903,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37045,7 +37919,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37111,6 +37990,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37118,7 +38006,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37184,6 +38077,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37191,7 +38093,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37257,6 +38164,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37264,7 +38180,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37330,6 +38251,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37337,7 +38267,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37403,6 +38338,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37410,7 +38354,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37476,6 +38425,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37483,7 +38441,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37549,6 +38512,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37556,7 +38528,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37622,6 +38599,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37629,7 +38615,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37695,6 +38686,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37702,7 +38702,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37768,6 +38773,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37775,7 +38789,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37841,6 +38860,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37848,7 +38876,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37914,6 +38947,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37921,7 +38963,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -37987,6 +39034,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -37994,7 +39050,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38060,6 +39121,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38067,7 +39137,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38133,6 +39208,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38140,7 +39224,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38206,6 +39295,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38213,7 +39311,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38279,6 +39382,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38286,7 +39398,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38352,6 +39469,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38359,7 +39485,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38425,6 +39556,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38432,7 +39572,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38498,6 +39643,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38505,7 +39659,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38571,6 +39730,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38578,7 +39746,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38644,6 +39817,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38651,7 +39833,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38717,6 +39904,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38724,7 +39920,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38790,6 +39991,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38797,7 +40007,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38863,6 +40078,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38870,7 +40094,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -38936,6 +40165,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -38943,7 +40181,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -39009,6 +40252,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -39016,7 +40268,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -39082,6 +40339,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -39089,7 +40355,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -39155,6 +40426,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -39162,7 +40442,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -39228,6 +40513,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -39235,7 +40529,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -39301,6 +40600,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -39308,7 +40616,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -39374,6 +40687,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -39381,7 +40703,12 @@ statewide:
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
       quote: "a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election"
       citation: 'Tex. Elec. Code § 172.001'
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CR/htm/CR.44.htm
+        quote: 'If the defendant requests bail before a petition for discretionary review has been filed, the Court of Appeals shall determine the amount of bail.'
+        citation: 'Tex. Code Crim. Proc. art. 44.04(h)'
     pay: null
     pay_range: null
     benefits: null
@@ -39447,6 +40774,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -39519,6 +40855,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:
@@ -39591,6 +40936,15 @@ statewide:
       quote: 'Said Justices shall be elected by the qualified voters of their respective districts at a general election, for a term of six years'
       citation: 'Tex. Const. art. 5, § 6(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm
+      quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+      citation: "Tex. Gov't Code § 601.003(a)"
     schedule: tx_state_general
     track_set: tx_court_partisan
     partisan:

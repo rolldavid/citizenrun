@@ -1,6 +1,6 @@
 import type { LabelledVoteRow } from '@citizenrun/db/records';
 import { describe, expect, it } from 'vitest';
-import { chooseRows, localLineOf, rowGroup } from './votes.ts';
+import { chooseRows, localLineOf, rowGroup, sourceLineOf } from './votes.ts';
 
 // The row chooser of E-REC-02 step 2: which label of an issue a roll call's row shows.
 
@@ -184,5 +184,34 @@ describe('localLineOf', () => {
   it('a unanimous item of a state or Congress body has none', () => {
     expect(localLineOf({ tier: 'state', passed: true, ...unanimous })).toBeNull();
     expect(localLineOf({ tier: 'congress', passed: true, ...unanimous })).toBeNull();
+  });
+});
+
+describe('sourceLineOf', () => {
+  const base = { date: '2026-03-04', bodyName: 'Fixture Council' };
+
+  it('a vote read from the minutes reads its meeting date', () => {
+    expect(
+      sourceLineOf({ ...base, readFrom: 'minutes', measureKey: 'legistar:fixture:1' }),
+    ).toEqual({ template: 'record.from_minutes', values: { date: '2026-03-04' } });
+  });
+
+  it('Legistar source line', () => {
+    expect(
+      sourceLineOf({ ...base, readFrom: 'structured', measureKey: 'legistar:fixture-city:42' }),
+    ).toEqual({ template: 'record.from_legistar', values: { body: 'Fixture Council' } });
+  });
+
+  it('a roll call from a vote API has no source line', () => {
+    expect(
+      sourceLineOf({ ...base, readFrom: 'structured', measureKey: 'congress:119:hr:9001' }),
+    ).toBeNull();
+    expect(
+      sourceLineOf({
+        ...base,
+        readFrom: 'structured',
+        measureKey: 'openstates:ocd-bill/00000000-0000-0000-0000-000000000001',
+      }),
+    ).toBeNull();
   });
 });

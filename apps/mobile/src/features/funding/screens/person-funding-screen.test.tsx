@@ -107,7 +107,7 @@ function withoutLeaving(press: () => void): void {
 describe('PersonFundingScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(14);
+    expect(Object.keys(FIXTURES)).toHaveLength(22);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -128,7 +128,7 @@ describe('PersonFundingScreenView', () => {
         for (const control of controls()) {
           expect(nameOf(control), name).not.toBe('');
           expect(control.getAttribute('data-testid') ?? '', `${name}: ${nameOf(control)}`).toMatch(
-            /^(?:[a-z0-9-]+\.[a-z0-9-]+|funding\.scope-WA)$/u,
+            /^(?:[a-z0-9-]+\.[a-z0-9-]+|funding\.scope-WA(?:-FIXCO)?)$/u,
           );
         }
         if (vm.status === 'ready') {
@@ -144,6 +144,14 @@ describe('PersonFundingScreenView', () => {
             'fundingStateAsFiled',
             'fundingStateAsFiledNoSummary',
             'fundingBundled',
+            'fundingLocalScope',
+            'fundingStatewideScope',
+            'fundingCampaignSpending',
+            'fundingSpendingPeopleOnly',
+            'fundingLobbying',
+            'fundingSources',
+            'fundingSourcesFewClassified',
+            'fundingDepthTextScale',
           ].includes(name);
           expect(person.textContent, name).toContain(
             member ? 'Fixture House member' : 'U.S. Representative',
@@ -254,7 +262,7 @@ describe('PersonFundingScreenView', () => {
         for (const control of controls()) {
           const id = control.getAttribute('data-testid') ?? '';
           expect(id, name).toMatch(
-            /^(?:shell\.app-bar-back|funding\.[a-z0-9-]+|funding\.scope-WA)$/u,
+            /^(?:shell\.app-bar-back|funding\.[a-z0-9-]+|funding\.scope-WA(?:-FIXCO)?)$/u,
           );
         }
       }

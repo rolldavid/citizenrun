@@ -9,7 +9,10 @@
 # fall county convention and the executive committee (MCL 168.599), and the state central committee by the
 # spring state convention (MCL 168.597): none is on a public ballot, so none has an entry. No section read
 # states a precinct delegate's term in years: a vacancy is filled "for the balance of the unexpired term"
-# (MCL 168.624d).
+# (MCL 168.624d). No section of the Election Law fixes the day a precinct delegate's term begins: the
+# county clerk notifies each delegate elected within 7 days after the primary (MCL 168.608(3)), and the
+# delegates are seated at the county conventions (MCL 168.592, 168.622, 168.624(2)), whose days the
+# parties set. The qualifications are the Law's own (MCL 168.612, 168.624(2)).
 schema_version: 1
 state: 'MI'
 party_committee:
@@ -47,6 +50,10 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no section of the Election Law fixes when a precinct delegate's term begins; the delegates
+      # are seated at the county convention (MCL 168.624(2)), held on a day the party sets (MCL 168.592,
+      # 168.622).
+      term_start: null
       schedule: 'mi_party_precinct_delegate'
       track_set: 'mi_party_precinct_delegate'
       partisan:

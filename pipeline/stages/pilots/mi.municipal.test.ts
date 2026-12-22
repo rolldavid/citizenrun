@@ -11,14 +11,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { miRules } from '@citizenrun/rules/states/mi';
 import { miHolidays } from '@citizenrun/rules/states/mi/holidays';
 import { miMunicipalPart } from '@citizenrun/rules/states/mi/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -401,5 +404,388 @@ describe('Michigan municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units. Each township, village and city entry carries the powers its section grants, with
+// the granting sentence: the Michigan Compiled Laws on the Legislature's site for every township,
+// village and city body (the zoning enabling act, the uniform budgeting act, 1974 PA 198, the
+// election law, the township and village acts) and the Detroit City Charter for Detroit's own
+// offices. Every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'mi');
+const MCL = 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-';
+const DETROIT_CHARTER =
+  'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf';
+
+type PowerRow = [power: string, relevance: number];
+
+/** Rows sorted by their first item. */
+function byFirst<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+// MCL 125.3401(5): the legislative body (125.3102(n): the township board, a city's council or
+// commission, a village's council) adopts the zoning ordinance; MCL 141.436(6): it orders the tax
+// "within statutory and charter limitations"; MCL 207.559(2): it approves an abatement the State
+// Tax Commission must also grant; MCL 168.662(1): it provides the polling places of a city or
+// township; MCL 129.91(1): it authorizes the investment officer to invest.
+const ZONING: PowerRow = ['zoning-land-use', 3];
+const LEVY: PowerRow = ['property-tax-levy', 2];
+const ABATEMENTS: PowerRow = ['tax-abatements', 2];
+const POLLING_PLACES: PowerRow = ['election-administration', 2];
+const INVESTMENT: PowerRow = ['public-fund-investment', 2];
+// The township board's collective powers, shared by its members (MCL 41.70, 42.5): the depository
+// of the treasurer's money (MCL 41.77(2)) and the police and fire appropriations (MCL 41.801(2)).
+const TOWNSHIP_BOARD: PowerRow[] = [INVESTMENT, ['police-jail-budget', 2]];
+// The village council: its general tax up to 1-1/4% (MCL 69.1(2)) and its highway and street tax
+// (MCL 69.2); the president is a voting member of the council (MCL 64.1).
+const VILLAGE_COUNCIL: PowerRow[] = [
+  ZONING,
+  LEVY,
+  ABATEMENTS,
+  ['local-transport-funding', 3],
+  INVESTMENT,
+];
+const CITY_COUNCIL: PowerRow[] = [ZONING, LEVY, ABATEMENTS, POLLING_PLACES, INVESTMENT];
+// Detroit's council also amends the budget (charter sec. 8-205) and ratifies every collective
+// bargaining contract (sec. 6-408).
+const DETROIT_COUNCIL: PowerRow[] = [
+  ZONING,
+  LEVY,
+  ABATEMENTS,
+  ['police-jail-budget', 2],
+  ['public-employee-bargaining', 2],
+  POLLING_PLACES,
+  INVESTMENT,
+];
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'mi-muni-township-supervisor': TOWNSHIP_BOARD,
+  // MCL 168.761(1): the clerk checks registration on absent voter applications.
+  'mi-muni-township-clerk': [...TOWNSHIP_BOARD, ['election-administration', 3]],
+  'mi-muni-township-treasurer': TOWNSHIP_BOARD,
+  'mi-muni-township-trustees': TOWNSHIP_BOARD,
+  'mi-muni-charter-township-trustees': TOWNSHIP_BOARD,
+  // Detroit City Charter: the veto (sec. 4-117), the proposed budget the council may amend (sec.
+  // 8-205), collective bargaining under the Mayor's direction (sec. 6-408).
+  'detroit-mayor': [
+    ['zoning-land-use', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+  ],
+  'detroit-council-at-large': DETROIT_COUNCIL,
+  'detroit-council-district': DETROIT_COUNCIL,
+  // Secs. 3-102 and 3-103: the Clerk chairs the Election Commission, which supervises elections
+  // and hires the inspectors.
+  'detroit-clerk': [
+    ['election-administration', 2],
+    ['poll-worker-appointments', 2],
+  ],
+  // Sec. 7-803: the Board reviews and approves the department's budget before the Mayor's.
+  'detroit-police-commissioners': [['police-jail-budget', 2]],
+  // The Mayor sits on the City Commission (the city's "How the City Commission Works" page).
+  'grand-rapids-mayor': CITY_COUNCIL,
+  'grand-rapids-commission-presidential': CITY_COUNCIL,
+  'grand-rapids-commission-gubernatorial': CITY_COUNCIL,
+  'warren-council-at-large': CITY_COUNCIL,
+  'warren-council-district': CITY_COUNCIL,
+  'warren-clerk': [['election-administration', 2]],
+  // MCL 129.91(9)(c): the treasurer is the investment officer.
+  'warren-treasurer': [INVESTMENT],
+  'mi-muni-village-president': VILLAGE_COUNCIL,
+  'mi-muni-village-trustees': VILLAGE_COUNCIL,
+  'mi-muni-village-treasurer': [INVESTMENT],
+};
+
+describe('Michigan statute pass, municipal', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: miRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's township, city or village entry with this key. */
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'township' || t.kind === 'city')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const slug = found[0]?.slug ?? '';
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of merged.template.template.government_types) {
+      for (const o of type.offices) {
+        if (!own.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(
+            p.source_url.startsWith(MCL) || p.source_url === DETROIT_CHARTER,
+            `${o.key} ${p.power}`,
+          ).toBe(true);
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+
+    // The expanded offices carry the entry's quoted rows in place of the national defaults.
+    const cases: [unit: string, title: string, key: string][] = [
+      [RAY, 'Ray township Supervisor', 'mi-muni-township-supervisor'],
+      [RAY, 'Ray township Clerk', 'mi-muni-township-clerk'],
+      [RAY, 'Ray township Treasurer', 'mi-muni-township-treasurer'],
+      [RAY, 'Ray township Trustee', 'mi-muni-township-trustees'],
+      [CLINTON, 'Clinton charter township Supervisor', 'mi-muni-township-supervisor'],
+      [CLINTON, 'Clinton charter township Trustee', 'mi-muni-charter-township-trustees'],
+      [ROMEO, 'Romeo village President', 'mi-muni-village-president'],
+      [ROMEO, 'Romeo village Trustee', 'mi-muni-village-trustees'],
+      [ROMEO, 'Romeo village Treasurer', 'mi-muni-village-treasurer'],
+      [DETROIT, 'Detroit city Mayor', 'detroit-mayor'],
+      [DETROIT, 'Detroit city Council, At-Large', 'detroit-council-at-large'],
+      [DETROIT, 'Detroit city Council, District 4', 'detroit-council-district'],
+      [DETROIT, 'Detroit city Clerk', 'detroit-clerk'],
+      [
+        DETROIT,
+        'Detroit city Board of Police Commissioners, District 1',
+        'detroit-police-commissioners',
+      ],
+      [GRAND_RAPIDS, 'Grand Rapids city Mayor', 'grand-rapids-mayor'],
+      [
+        GRAND_RAPIDS,
+        'Grand Rapids city City Commissioner, Ward 1 (presidential-year seat)',
+        'grand-rapids-commission-presidential',
+      ],
+      [WARREN, 'Warren city Council, District 2', 'warren-council-district'],
+      [WARREN, 'Warren city Clerk', 'warren-clerk'],
+      [WARREN, 'Warren city Treasurer', 'warren-treasurer'],
+    ];
+    for (const [unit, title, key] of cases) {
+      const rows = powersOf(unit, title);
+      expect(
+        byFirst(rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url] as const)),
+        title,
+      ).toEqual(
+        byFirst(
+          entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+        ),
+      );
+      expect(byFirst(rows.map((r): PowerRow => [r.power_id, r.relevance])), title).toEqual(
+        byFirst([...(STATUTE_POWERS[key] ?? [])]),
+      );
+    }
+
+    // The quotes the expansion carries are the law's own words.
+    expect(
+      powersOf(RAY, 'Ray township Trustee').find((r) => r.power_id === 'public-fund-investment'),
+    ).toMatchObject({
+      relevance: 2,
+      quote:
+        'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.',
+      source_url: `${MCL}41-77`,
+    });
+    expect(
+      powersOf(CLINTON, 'Clinton charter township Trustee').find(
+        (r) => r.power_id === 'police-jail-budget',
+      ),
+    ).toMatchObject({
+      quote:
+        'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.',
+      source_url: `${MCL}41-801`,
+    });
+    // The township board's list replaces the national defaults: no levy row.
+    expect(
+      powersOf(RAY, 'Ray township Trustee').some((r) => r.power_id === 'property-tax-levy'),
+    ).toBe(false);
+    expect(
+      powersOf(DETROIT, 'Detroit city Board of Police Commissioners, District 1').map((r) => [
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'The Board shall: 1. In consultation with the Chief of Police, and with the approval of the Mayor establish policies, rules and regulations; 2. Review and approve the departmental budget before its submission to the Mayor;',
+        DETROIT_CHARTER,
+      ],
+    ]);
+    expect(entry('detroit-mayor').powers.map((p) => p.citation)).toEqual([
+      'Detroit City Charter, sec. 4-117',
+      'Detroit City Charter, sec. 8-205',
+      'Detroit City Charter, sec. 6-408',
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Warren's mayor (no charter read on the city's host), Grand Rapids's comptroller and the
+    // village clerk (no section read grants them a power of the list) keep their types' national
+    // defaults, with no quote.
+    const unquoted = (type: string) =>
+      byFirst(
+        [...(defaults.get(type) ?? new Map<string, number>())].map(
+          ([power, relevance]) => [power, relevance, null, null] as const,
+        ),
+      );
+    const rowsOf = (unit: string, title: string) =>
+      byFirst(
+        powersOf(unit, title).map((r) => [r.power_id, r.relevance, r.quote, r.source_url] as const),
+      );
+    expect(entry('warren-mayor').powers).toEqual([]);
+    expect(rowsOf(WARREN, 'Warren city Mayor')).toEqual(unquoted('mayor'));
+    expect(unquoted('mayor')).toHaveLength(3);
+    expect(entry('grand-rapids-comptroller').powers).toEqual([]);
+    expect(rowsOf(GRAND_RAPIDS, 'Grand Rapids city Comptroller')).toEqual(unquoted('city-officer'));
+    expect(entry('mi-muni-village-clerk').powers).toEqual([]);
+    expect(rowsOf(ROMEO, 'Romeo village Clerk')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    // Detroit's mayor: rent rules are not carried (MCL 123.411(2) forbids a local governmental
+    // unit to control rent), and zoning is carried at the veto's relevance, not the default's 3.
+    const mayor = powersOf(DETROIT, 'Detroit city Mayor');
+    expect(defaults.get('mayor')?.get('rent-tenant-rules')).toBe(3);
+    expect(defaults.get('mayor')?.get('zoning-land-use')).toBe(3);
+    expect(mayor.map((r) => r.power_id)).not.toContain('rent-tenant-rules');
+    expect(mayor.find((r) => r.power_id === 'zoning-land-use')?.relevance).toBe(2);
+    // A council's list drops its type's defaults that no section read grants it: rent rules (MCL
+    // 123.411(2)), local wage standards (MCL 123.1385), building codes (MCL 125.1508b(1): a city,
+    // village or township may only assume the state code's enforcement) and the rest.
+    const council = powersOf(WARREN, 'Warren city Council, District 2');
+    for (const dropped of [
+      'rent-tenant-rules',
+      'local-wage-labor-standards',
+      'building-energy-codes',
+      'utility-rates',
+      'local-campaign-finance',
+      'public-health-programs',
+    ]) {
+      expect(defaults.get('city-council')?.has(dropped), dropped).toBe(true);
+      expect(
+        council.map((r) => r.power_id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    expect(council.every((r) => r.quote !== null)).toBe(true);
+    // A city the fragment does not cite gets a placeholder council, which takes no powers.
+    const [placeholder] = officesOf(merged, STERLING_HEIGHTS);
+    expect(placeholder?.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === placeholder?.slug)).toEqual(
+      [],
+    );
+  });
+
+  it('terms start as the law says', () => {
+    // MCL 168.362(1): township officers' terms commence at noon on December 1 following the
+    // election; MCL 62.4 and 62.5: a village officer's term begins on December 1 after the
+    // election; Detroit City Charter, sec. 2-102: noon on January 1 after the city general.
+    const DECEMBER_FIRST = { month: 12, day: 1, nth_weekday: null, year_offset: 0 };
+    const cases: [key: string, rule: unknown, page: string, citation: string][] = [
+      ['mi-muni-township-supervisor', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
+      ['mi-muni-township-clerk', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
+      ['mi-muni-township-treasurer', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
+      ['mi-muni-charter-township-trustees', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
+      ['mi-muni-village-president', DECEMBER_FIRST, `${MCL}62-4`, 'MCL 62.4'],
+      ['mi-muni-village-trustees', DECEMBER_FIRST, `${MCL}62-5`, 'MCL 62.5'],
+      [
+        'detroit-council-district',
+        { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        DETROIT_CHARTER,
+        'Detroit City Charter, sec. 2-102',
+      ],
+    ];
+    for (const [key, rule, page, citation] of cases) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        rule,
+        page,
+        citation,
+      ]);
+    }
+    // The 2028 township election seats its officers on 1 December 2028; Detroit's 2029 city
+    // general seats its council on 1 January 2030.
+    const township = entry('mi-muni-township-clerk').term_start?.value;
+    expect(township === undefined ? null : termStartDate(township, 2028)).toBe('2028-12-01');
+    const detroit = entry('detroit-council-district').term_start?.value;
+    expect(detroit === undefined ? null : termStartDate(detroit, 2029)).toBe('2030-01-01');
+    // Grand Rapids's and Warren's terms begin as each charter says, and no charter was read on
+    // the city's own host: none is written.
+    for (const key of [
+      'grand-rapids-mayor',
+      'grand-rapids-commission-presidential',
+      'warren-mayor',
+      'warren-council-district',
+      'warren-clerk',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    // MCL 168.341 and 168.358(1): the clerk and the treasurer are elected township officers;
+    // the supervisor and the trustees are the board (MCL 41.70, 42.5(1)).
+    for (const key of ['mi-muni-township-clerk', 'mi-muni-township-treasurer']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+        'township-officer',
+        'mi_muni_township',
+        'mi_muni_township_partisan',
+        null,
+      ]);
+    }
+    for (const [unit, name] of [
+      [RAY, 'Ray township'],
+      [CLINTON, 'Clinton charter township'],
+      [MACOMB, 'Macomb township'],
+    ] as const) {
+      expect(
+        byFirst(
+          officesOf(merged, unit)
+            .filter((o) => o.office_type_id === 'township-officer')
+            .map((o) => [o.title, o.seats, o.placeholder] as const),
+        ),
+        name,
+      ).toEqual([
+        [`${name} Clerk`, 1, false],
+        [`${name} Treasurer`, 1, false],
+      ]);
+    }
+    expect(entry('mi-muni-township-supervisor').office_type).toBe('township-board');
+    // MCL 41.95(1): the township board sets its officers' salaries by resolution, which the
+    // electors may alter, with no cap: no amount and no maximum is stored.
+    for (const key of [
+      'mi-muni-township-supervisor',
+      'mi-muni-township-clerk',
+      'mi-muni-township-treasurer',
+    ]) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+    }
+    for (const title of ['Ray township Clerk', 'Ray township Treasurer']) {
+      const o = officesOf(merged, RAY).find((office) => office.title === title);
+      expect([o?.pay_kind, o?.pay_amount_cents, o?.pay_max_cents], title).toEqual([
+        null,
+        null,
+        null,
+      ]);
+    }
   });
 });

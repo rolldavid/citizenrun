@@ -10,13 +10,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ctRules } from '@citizenrun/rules/states/ct';
 import { ctHolidays } from '@citizenrun/rules/states/ct/holidays';
 import { ctPartyPart } from '@citizenrun/rules/states/ct/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -27,8 +29,10 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-15';
 const NOW = new Date('2026-12-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ct', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ct');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ct', 'party');
 const CHAPTER_153 = 'https://www.cga.ct.gov/current/pub/chap_153.htm';
+const CHAPTER_143 = 'https://www.cga.ct.gov/current/pub/chap_143.htm';
 
 /** The two planning regions of the capture, with stage 1's names. */
 const REGIONS = [
@@ -172,8 +176,12 @@ describe('Connecticut party family', () => {
         true,
       ],
     ]);
+    // The statute pass appended the § 9-54 elector row after the wave's § 9-406 row.
     expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
-      [['party_member', 'Conn. Gen. Stat. § 9-406']],
+      [
+        ['party_member', 'Conn. Gen. Stat. § 9-406'],
+        ['registered_voter', 'Conn. Gen. Stat. § 9-54'],
+      ],
     ]);
     // The state central committee, the town chairman and the convention delegates are chosen under
     // the parties' rules, never on a ballot: no party-committee entry.
@@ -310,6 +318,138 @@ describe('Connecticut party family', () => {
             '16:00',
             'The registrars of voters of the town',
           ],
+        ]);
+      }
+    }
+  });
+});
+
+describe('Connecticut statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, the Capitol and South Central Connecticut Planning Regions. Every
+  // expected value is written by hand from Conn. Gen. Stat. §§ 9-54, 9-392, 9-406 and 9-425 on the
+  // General Assembly's site and the state's common rows in data/templates/ct/statewide.yaml.
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  const ENROLLED =
+    'A candidacy for nomination by a political party to a municipal office or a candidacy for election as a member of a town committee may be filed by or on behalf of any person whose name appears upon the last-completed enrollment list of such party within the senatorial district within which a person is to be nominated in the case of the municipal office of state senator, or the assembly district within which a person is to be nominated in the case of the municipal office of state representative, or the municipality or political subdivision within which a person is to be nominated in the case of a town committee member or for any other municipal office.';
+  const ELECTORS =
+    'The registrars of voters shall compile separate lists of all qualified electors making application for enrollment according to the declared political preference of such electors.';
+  const CONSTITUTION = 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf';
+  const AGE =
+    'Every elector who has attained the age of eighteen years shall be eligible to any office in the state, but no person who has not attained the age of eighteen shall be eligible therefor, except in cases provided for in this constitution.';
+
+  /** The entry's rows in the fragment's order: [kind, value, source_url, quote, citation]. */
+  const ROWS = [
+    [
+      'party_member',
+      'on the last-completed enrollment list of the party in the town or the political subdivision the member is elected from',
+      CHAPTER_153,
+      ENROLLED,
+      'Conn. Gen. Stat. § 9-406',
+    ],
+    [
+      'registered_voter',
+      'a qualified elector of the town or political subdivision: the party enrollment list a candidacy requires (§ 9-406) lists qualified electors only',
+      CHAPTER_143,
+      ELECTORS,
+      'Conn. Gen. Stat. § 9-54',
+    ],
+  ] as const;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'CT',
+      officeTypeIds,
+      powerIds,
+      rules: ctRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: ctRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    expect(merged.party_committee.offices.map((o) => o.key)).toEqual([KEY]);
+
+    // O-D, written explicitly null: § 9-392 starts the terms on the first Monday after the
+    // first-Tuesday-in-March primary (§ 9-425) unless the party rules provide otherwise, the first
+    // Monday of March when 1 March is a Tuesday (2022) and the second Monday otherwise (2026), so no
+    // month-and-day rule states it.
+    const [written] = committee.offices;
+    expect(written !== undefined && 'term_start' in written).toBe(true);
+    expect(written?.term_start).toBeNull();
+    expect(merged.party_committee.offices[0]?.term_start).toBeNull();
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toBeNull();
+
+    // The code's qualifications as the fragment writes them; no incompatible office.
+    const [entry] = merged.party_committee.offices;
+    expect(
+      entry?.eligibility.map((e) => [e.kind, e.value, e.source_url, e.quote, e.citation]),
+    ).toEqual(ROWS);
+    expect(entry?.job_restrictions).toEqual([]);
+
+    // The state's common rows: the constitution's age and elector rows. The entry's registered-voter
+    // row takes the place of the common one, so a saved region's party offices carry the common age
+    // row, the entry's elector row and the entry's party row, in kind order; the harness grounds
+    // nothing, so every row is low.
+    expect(merged.eligibility_common.map((e) => [e.kind, e.source_url, e.quote])).toEqual([
+      ['min_age', CONSTITUTION, AGE],
+      ['registered_voter', CONSTITUTION, AGE],
+    ]);
+    const expected = [
+      { kind: 'min_age', value: '18', quote: AGE, source_url: CONSTITUTION, confidence: 'low' },
+      {
+        kind: 'registered_voter',
+        value: ROWS[1][1],
+        quote: ELECTORS,
+        source_url: CHAPTER_143,
+        confidence: 'low',
+      },
+      {
+        kind: 'party_member',
+        value: ROWS[0][1],
+        quote: ENROLLED,
+        source_url: CHAPTER_153,
+        confidence: 'low',
+      },
+    ];
+    for (const [geoid, region] of REGIONS) {
+      for (const [party, label] of PARTIES) {
+        const jurisdiction = `party:CT:${geoid}:${party}`;
+        const offices = officesOf(mergedRun, jurisdiction);
+        expect(
+          offices.map((o) => [o.title, o.office_type_id, o.term_years, o.party_selection]),
+          jurisdiction,
+        ).toEqual([
+          [
+            `${region} ${label} Party Town Committee Member`,
+            'party-precinct-committee',
+            null,
+            'primary_ballot',
+          ],
+        ]);
+        expect(offices[0]?.eligibility, jurisdiction).toEqual(expected);
+        // The registered module gives the merged template the part's town committee primaries.
+        expect(
+          electionsOf(mergedRun, offices[0]?.slug ?? '').map((e) => [e.election_date, e.kind]),
+          jurisdiction,
+        ).toEqual([
+          ['2026-03-03', 'primary'],
+          ['2028-03-07', 'primary'],
         ]);
       }
     }

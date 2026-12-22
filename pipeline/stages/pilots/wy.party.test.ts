@@ -9,14 +9,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wyRules } from '@citizenrun/rules/states/wy';
 import { wyPartyPart } from '@citizenrun/rules/states/wy/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { appliesTo } from '../expand/offices.ts';
 import { partyLabel } from '../expand/party.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -29,6 +31,7 @@ const TODAY = '2026-12-15';
 const NOW = new Date('2026-12-15T12:00:00.000Z');
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'wy', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'wy');
 const TITLE_22 = 'https://wyoleg.gov/statutes/compress/title22.pdf';
 const PARTIES = [
   ['constitution', 'Constitution'],
@@ -292,5 +295,123 @@ describe('Wyoming party family', () => {
     }
     expect(uncovered).toEqual([]);
     expect(offices).toBe(23 * PARTIES.length * 2);
+  });
+});
+
+describe('Wyoming statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, Laramie and Niobrara counties. Every expected value is written by
+  // hand from W.S. 22-4-101(b) and (e) and the Constitution's article 6, section 15.
+  const TERM_QUOTE =
+    'The term of office for all precinct committeemen and committeewomen shall be two (2) years and shall begin on the first Monday in January of the year following their election.';
+  const ELIGIBLE_QUOTE =
+    'Precinct committeemen and committeewomen shall be electors registered in the party and resident in the precinct.';
+  const CONSTITUTION = 'https://wyoleg.gov/statutes/compress/title97.pdf';
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'WY',
+      officeTypeIds,
+      powerIds,
+      rules: wyRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: wyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    expect(merged.party_committee.offices.map((o) => o.key)).toEqual([
+      'precinct-committeeman',
+      'precinct-committeewoman',
+    ]);
+
+    // O-D: the term begins on the first Monday in January of the year after the primary
+    // (22-4-101(e)), on both entries, in the template and in the template output.
+    const termStart = {
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      source_url: TITLE_22,
+      quote: TERM_QUOTE,
+      citation: 'W.S. 22-4-101(e)',
+    };
+    for (const [index, entry] of merged.party_committee.offices.entries()) {
+      expect(entry.term_start, entry.key).toEqual(termStart);
+      expect(committee.offices[index]?.term_start, entry.key).toEqual(termStart);
+      expect(mergedRun.template.template.party_committee.offices[index]?.term_start).toEqual(
+        termStart,
+      );
+      // The election code's qualifications (22-4-101(b)): an elector registered in the party and
+      // resident in the precinct; no section states an incompatible office.
+      expect(
+        entry.eligibility.map((row) => [
+          row.kind,
+          row.value,
+          row.source_url,
+          row.quote,
+          row.citation,
+        ]),
+        entry.key,
+      ).toEqual([
+        ['party_member', 'registered in the party', TITLE_22, ELIGIBLE_QUOTE, 'W.S. 22-4-101(b)'],
+        ['registered_voter', 'a registered elector', TITLE_22, ELIGIBLE_QUOTE, 'W.S. 22-4-101(b)'],
+        ['residency', 'resident in the precinct', TITLE_22, ELIGIBLE_QUOTE, 'W.S. 22-4-101(b)'],
+      ]);
+      expect(entry.eligibility, entry.key).toEqual(committee.offices[index]?.eligibility);
+      expect(entry.job_restrictions, entry.key).toEqual([]);
+    }
+
+    // The state's common row is the Constitution's qualified-elector rule, a kind the entries set.
+    expect(merged.eligibility_common.map((row) => [row.kind, row.source_url])).toEqual([
+      ['registered_voter', CONSTITUTION],
+    ]);
+
+    // Each saved county's party offices carry exactly the entry's rows, ordered by kind (residency,
+    // registered voter, party member), in place of the common one; the harness grounds nothing, so
+    // each is low.
+    const rows = merged.party_committee.offices[0]?.eligibility ?? [];
+    const expected = (['residency', 'registered_voter', 'party_member'] as const).map((kind) => {
+      const row = rows.find((r) => r.kind === kind);
+      return {
+        kind,
+        value: row?.value,
+        quote: row?.quote,
+        source_url: row?.source_url,
+        confidence: 'low',
+      };
+    });
+    let seen = 0;
+    for (const [geoid, county] of COUNTIES) {
+      for (const [party, name] of PARTIES) {
+        const key = `party:WY:${geoid}:${party}`;
+        const offices = officesOf(mergedRun, key);
+        expect(offices.map((o) => o.title).sort(), key).toEqual([
+          `${county} ${name} Party Precinct Committeeman`,
+          `${county} ${name} Party Precinct Committeewoman`,
+        ]);
+        for (const office of offices) {
+          expect(office.eligibility, office.title).toEqual(expected);
+          expect((office.eligibility ?? []).some((row) => row.source_url === CONSTITUTION)).toBe(
+            false,
+          );
+          expect(office.term_years, office.title).toBe(2);
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBe(COUNTIES.length * PARTIES.length * 2);
   });
 });

@@ -34,12 +34,31 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 3
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00125
+          quote: 'On the first Tuesday in March 2003 and triennially thereafter, the legal voters of the City shall, from among the legal voters thereof, elect a Mayor who shall hold office for the term of three years from the first Monday in April next following such election.'
+          citation: '24 V.S.A. App. ch. 3, § 125(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00125
+          quote: 'On the first Tuesday in March 2003 and triennially thereafter, the legal voters of the City shall, from among the legal voters thereof, elect a Mayor who shall hold office for the term of three years from the first Monday in April next following such election.'
+          citation: '24 V.S.A. App. ch. 3, § 125(a)'
         schedule: vt_muni_burlington_mayor
         track_set: vt_muni_burlington_mayor_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00045
+            quote: 'For the enactment of all ordinances and bylaws and the transaction of any other business by the City Council, except such as is designated in section 44 of this charter, the Mayor shall not preside over or sit with the City Council, and the action of the City Council shall require the approval of the Mayor, except as herein otherwise provided.'
+            citation: '24 V.S.A. App. ch. 3, § 45'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00046
+            quote: 'In the event that any ordinance, bylaw, resolution, or vote of the City Council shall contain more than one appropriation, or establish more than one salary, the Mayor shall have the power to veto with respect to each such appropriation or salary, and no item of appropriation or salary so vetoed shall be effective unless adopted by the City Council upon reconsideration by two-thirds vote of the whole number as hereinabove provided.'
+            citation: '24 V.S.A. App. ch. 3, § 46'
         pay: null
         pay_range: null
         benefits: null
@@ -72,10 +91,45 @@ government_types:
           quote: 'On the first Tuesday in March 2015 and biennially thereafter, the legal voters of each of the South, Central, East, and North City Districts shall, from among the legal voters of their respective district, elect a City Councilor for a two-year term.'
           citation: '24 V.S.A. App. ch. 3, § 3(b)(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00125
+          quote: 'The term of each City Councilor shall begin on the first Monday in April following his or her election.'
+          citation: '24 V.S.A. App. ch. 3, § 125(b)(3)'
         schedule: vt_muni_burlington_district
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: &burlington-council-powers
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/117/04442
+            quote: 'A bylaw, bylaw amendment, or bylaw repeal shall be adopted by a majority of the members of the legislative body at a meeting that is held after the final public hearing, and shall be effective 21 days after adoption unless, by action of the legislative body, the bylaw, bylaw amendment, or bylaw repeal is warned for adoption by the municipality by Australian ballot at a special or regular meeting of the municipality.'
+            citation: '24 V.S.A. § 4442(c)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00098
+            quote: 'The City Council, at the same meeting and immediately after it gives final approval to the annual City budget, shall assess on the property grand list of said City a tax or taxes that will be sufficient to pay all State and county and other taxes required by laws of the State and the provisions of this charter and for such other purposes as are herein provided.'
+            citation: '24 V.S.A. App. ch. 3, § 98(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00102a
+            quote: 'The City Council shall annually assess upon the property grand list of the City to meet the appropriation made for the use of the Police Department a tax that will, in the judgment of the City Council, be sufficient to meet such appropriation; but the rate of said property tax shall not exceed seven and 42 one-hundredths cents upon the dollar of said property grand list, except when a larger rate shall be authorized by the legal voters of said City.'
+            citation: '24 V.S.A. App. ch. 3, § 102a'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00102b
+            quote: 'The City Council shall annually assess upon the property grand list of the City to assist in meeting the appropriation made for the use of the Streets Division of the Public Works Department, a tax that will, in the judgment of the City Council, be sufficient to assist in meeting such appropriation but the rate shall not exceed three and 87 hundredths cents upon the dollar of said property grand list, except when a larger rate shall be authorized by the legal voters of said City.'
+            citation: '24 V.S.A. App. ch. 3, § 102b'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/18/011/00604
+            quote: 'The local health officer, with the selectboard of the town, or the city council of a city, shall constitute a local board of health for such town or city.'
+            citation: '18 V.S.A. § 604'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
+            quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
+            citation: '21 V.S.A. § 1725(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -108,10 +162,15 @@ government_types:
           quote: 'On the first Tuesday in March 2018 and biennially thereafter, the legal voters of each ward shall elect a City Councilor for a two-year term.'
           citation: '24 V.S.A. App. ch. 3, § 3(b)(2)(B)'
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00125
+          quote: 'The term of each City Councilor shall begin on the first Monday in April following his or her election.'
+          citation: '24 V.S.A. App. ch. 3, § 125(b)(3)'
         schedule: vt_muni_burlington_ward
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *burlington-council-powers
         pay: null
         pay_range: null
         benefits: null
@@ -149,7 +208,32 @@ government_types:
         schedule: vt_muni_city_local
         track_set: vt_muni_local
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/24/117/04442
+            quote: 'A bylaw, bylaw amendment, or bylaw repeal shall be adopted by a majority of the members of the legislative body at a meeting that is held after the final public hearing, and shall be effective 21 days after adoption unless, by action of the legislative body, the bylaw, bylaw amendment, or bylaw repeal is warned for adoption by the municipality by Australian ballot at a special or regular meeting of the municipality.'
+            citation: '24 V.S.A. § 4442(c)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/013/01505
+            quote: 'Notwithstanding any other provisions of this charter or the requirements of the general law of the State of Vermont, the City Council is authorized and empowered to negotiate and execute agreements between the City and taxpayers regarding assessment and taxation of taxable commercial and industrial property located within the City, subject only to requirements of the Vermont Constitution and the limitation that no agreement shall be for a term longer than 10 years.'
+            citation: '24 V.S.A. App. ch. 13, § 1505'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/013/00310
+            quote: 'The Council shall approve the budget of the City for submission to the voters, as provided herein.'
+            citation: '24 V.S.A. App. ch. 13, § 310(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/18/011/00604
+            quote: 'The local health officer, with the selectboard of the town, or the city council of a city, shall constitute a local board of health for such town or city.'
+            citation: '18 V.S.A. § 604'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
+            quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
+            citation: '21 V.S.A. § 1725(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -184,10 +268,30 @@ government_types:
           quote: 'On the first Tuesday in March of odd numbered years, the legal voters of the City shall elect, from among their number, a Mayor, a City Treasurer, a City Assessor, and six aldermen at large, each for a term of two years.'
           citation: '24 V.S.A. App. ch. 9, § 2.1(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 3, day: 15, nth_weekday: null, year_offset: 0 }
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00015.05
+          quote: 'All elective officers, including ward officers and school commissioners, shall hold office from the 15th day of March of the year of their first election, for the term for which they are elected, and until their successors have been elected and have qualified.'
+          citation: '24 V.S.A. App. ch. 9, § 15.5(a)'
         schedule: vt_muni_rutland_odd
         track_set: vt_muni_rutland
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00004.06
+            quote: 'If the Mayor approves any vote of the Board of Aldermen the Mayor shall sign the same. If the Mayor does not approve the vote, he or she shall within 10 days veto and return the vote for a revote with his or her objections in writing to the Clerk of the Board of Aldermen. If seven aldermen vote in favor of the same, it shall be valid and take effect notwithstanding the objections of the Mayor.'
+            citation: '24 V.S.A. App. ch. 9, § 4.6(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/083/03101
+            quote: 'The mayor and board of aldermen of a city, the selectboard of a town, or the trustees of an incorporated village, may, in accordance with this chapter, establish codes and regulations for the construction, maintenance, repair, and alteration of buildings and other structures within the municipality.'
+            citation: '24 V.S.A. § 3101(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00011.03
+            quote: 'The Mayor shall annually before each November 1 prepare and submit to the Board of Aldermen a proposed budget predicated as necessary to operate all branches of City government. The Board of Aldermen may reduce the proposed budget but may not increase it.'
+            citation: '24 V.S.A. App. ch. 9, § 11.3'
         pay: null
         pay_range: null
         benefits: null
@@ -220,6 +324,11 @@ government_types:
           quote: 'On the first Tuesday in March of odd numbered years, the legal voters of the City shall elect, from among their number, a Mayor, a City Treasurer, a City Assessor, and six aldermen at large, each for a term of two years.'
           citation: '24 V.S.A. App. ch. 9, § 2.1(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 3, day: 15, nth_weekday: null, year_offset: 0 }
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00015.05
+          quote: 'All elective officers, including ward officers and school commissioners, shall hold office from the 15th day of March of the year of their first election, for the term for which they are elected, and until their successors have been elected and have qualified.'
+          citation: '24 V.S.A. App. ch. 9, § 15.5(a)'
         schedule: vt_muni_rutland_odd
         track_set: vt_muni_rutland
         partisan: null
@@ -256,6 +365,11 @@ government_types:
           quote: 'On the first Tuesday in March of odd numbered years, the legal voters of the City shall elect, from among their number, a Mayor, a City Treasurer, a City Assessor, and six aldermen at large, each for a term of two years.'
           citation: '24 V.S.A. App. ch. 9, § 2.1(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 3, day: 15, nth_weekday: null, year_offset: 0 }
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00015.05
+          quote: 'All elective officers, including ward officers and school commissioners, shall hold office from the 15th day of March of the year of their first election, for the term for which they are elected, and until their successors have been elected and have qualified.'
+          citation: '24 V.S.A. App. ch. 9, § 15.5(a)'
         schedule: vt_muni_rutland_odd
         track_set: vt_muni_rutland
         partisan: null
@@ -292,10 +406,40 @@ government_types:
           quote: 'On the first Tuesday in March of odd numbered years, the legal voters of the City shall elect, from among their number, a Mayor, a City Treasurer, a City Assessor, and six aldermen at large, each for a term of two years.'
           citation: '24 V.S.A. App. ch. 9, § 2.1(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 3, day: 15, nth_weekday: null, year_offset: 0 }
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00015.05
+          quote: 'All elective officers, including ward officers and school commissioners, shall hold office from the 15th day of March of the year of their first election, for the term for which they are elected, and until their successors have been elected and have qualified.'
+          citation: '24 V.S.A. App. ch. 9, § 15.5(a)'
         schedule: vt_muni_rutland_odd
         track_set: vt_muni_rutland
         partisan: null
-        powers: []
+        powers: &rutland-aldermen-powers
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/117/04442
+            quote: 'A bylaw, bylaw amendment, or bylaw repeal shall be adopted by a majority of the members of the legislative body at a meeting that is held after the final public hearing, and shall be effective 21 days after adoption unless, by action of the legislative body, the bylaw, bylaw amendment, or bylaw repeal is warned for adoption by the municipality by Australian ballot at a special or regular meeting of the municipality.'
+            citation: '24 V.S.A. § 4442(c)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/083/03101
+            quote: 'The mayor and board of aldermen of a city, the selectboard of a town, or the trustees of an incorporated village, may, in accordance with this chapter, establish codes and regulations for the construction, maintenance, repair, and alteration of buildings and other structures within the municipality.'
+            citation: '24 V.S.A. § 3101(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00008.05
+            quote: 'The Board of Aldermen shall annually, during the first 20 days of July, assess upon the grand list of the City taxes sufficient to meet the following requirement:'
+            citation: '24 V.S.A. App. ch. 9, § 8.5'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00024.05
+            quote: 'The Board of Aldermen shall establish rates to be paid for the use of water supplied by the City water works, which shall be called “service rates.”'
+            citation: '24 V.S.A. App. ch. 9, § 24.5(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
+            quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
+            citation: '21 V.S.A. § 1725(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -328,10 +472,15 @@ government_types:
           quote: 'On the first Tuesday in March of even numbered years, the legal voters of the City, shall elect from among their number, five aldermen at large and such ward officers as are provided for hereinafter, each for a term of two years.'
           citation: '24 V.S.A. App. ch. 9, § 2.1(b)'
         term_limit_terms: null
+        term_start:
+          value: { month: 3, day: 15, nth_weekday: null, year_offset: 0 }
+          source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00015.05
+          quote: 'All elective officers, including ward officers and school commissioners, shall hold office from the 15th day of March of the year of their first election, for the term for which they are elected, and until their successors have been elected and have qualified.'
+          citation: '24 V.S.A. App. ch. 9, § 15.5(a)'
         schedule: vt_muni_rutland_even
         track_set: vt_muni_rutland
         partisan: null
-        powers: []
+        powers: *rutland-aldermen-powers
         pay: null
         pay_range: null
         benefits: null
@@ -369,7 +518,27 @@ government_types:
         schedule: vt_muni_village
         track_set: vt_muni_local
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/24/117/04442
+            quote: 'A bylaw, bylaw amendment, or bylaw repeal shall be adopted by a majority of the members of the legislative body at a meeting that is held after the final public hearing, and shall be effective 21 days after adoption unless, by action of the legislative body, the bylaw, bylaw amendment, or bylaw repeal is warned for adoption by the municipality by Australian ballot at a special or regular meeting of the municipality.'
+            citation: '24 V.S.A. § 4442(c)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/083/03101
+            quote: 'The mayor and board of aldermen of a city, the selectboard of a town, or the trustees of an incorporated village, may, in accordance with this chapter, establish codes and regulations for the construction, maintenance, repair, and alteration of buildings and other structures within the municipality.'
+            citation: '24 V.S.A. § 3101(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/039/01309
+            quote: 'If a corporation votes a specific amount to be appropriated, the trustees shall, after the grand list book has been computed and lodged, set the tax rate necessary to raise the specific amount voted.'
+            citation: '24 V.S.A. § 1309'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
+            quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
+            citation: '21 V.S.A. § 1725(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -1161,7 +1330,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1202,7 +1372,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1243,7 +1414,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1284,7 +1456,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1325,7 +1498,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1366,7 +1540,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1407,7 +1582,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1453,7 +1629,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
             quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
             citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1494,7 +1671,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-moderator-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1535,7 +1713,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-moderator-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1576,7 +1755,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-moderator-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1617,7 +1797,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-moderator-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1663,7 +1844,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
             quote: 'Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.'
             citation: '17 V.S.A. § 2534(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1704,7 +1886,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1745,7 +1928,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1786,7 +1970,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1827,7 +2012,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1868,7 +2054,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1909,7 +2096,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1950,7 +2138,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1991,7 +2180,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2032,7 +2222,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2073,7 +2264,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2114,7 +2306,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-clerk-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2160,7 +2353,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
             quote: 'Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.'
             citation: '24 V.S.A. § 1571(b), subject to legislative body approval'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2201,7 +2395,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2242,7 +2437,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2283,7 +2479,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2324,7 +2521,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2365,7 +2563,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2406,7 +2605,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2447,7 +2647,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2488,7 +2689,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2529,7 +2731,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2570,7 +2773,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2611,7 +2815,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-treasurer-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2664,7 +2869,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
             quote: 'On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.'
             citation: '32 V.S.A. § 4041, property appraisal by listers'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2712,7 +2918,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2760,7 +2967,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2808,7 +3016,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2856,7 +3065,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2904,7 +3114,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2952,7 +3163,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3000,7 +3212,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3048,7 +3261,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3096,7 +3310,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3144,7 +3359,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3192,7 +3408,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-listers-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3240,7 +3457,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3288,7 +3506,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3336,7 +3555,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3384,7 +3604,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3432,7 +3653,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3480,7 +3702,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3528,7 +3751,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3576,7 +3800,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3624,7 +3849,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3672,7 +3898,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3720,7 +3947,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3768,7 +3996,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3809,7 +4038,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3850,7 +4080,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3891,7 +4122,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3932,7 +4164,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3973,7 +4206,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4014,7 +4248,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4055,7 +4290,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4096,7 +4332,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4137,7 +4374,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4178,7 +4416,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4219,7 +4458,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -4260,7 +4500,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

@@ -7,6 +7,12 @@
 # 239-A:3) are appointed. A unit no block classifies (a fire or water district not named a village
 # district or precinct, a solid waste district whose agreement sets its committee) takes PIPE-expand
 # step 3's placeholder office.
+# Powers (D-942): the commissioners, moderator and clerk form the board of recount (RSA 670:11);
+# the officers hold their town counterparts' powers over the district's business (RSA 52:8), so the
+# commissioners adopt the investment policy (RSA 41:9, VII) and the treasurer invests (RSA 41:29, IV);
+# a water district's commissioners, its governing body (RSA 21:48), set its water rates (RSA 38:28).
+# No section read fixes a calendar term start (RSA 670:2: office begins on election and
+# qualification) or an officer's pay.
 schema_version: 1
 state: 'NH'
 special_districts:
@@ -64,7 +70,17 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
+            citation: "RSA 41:9, VII, the selectmen's duty the district commissioners hold by RSA 52:8"
         pay: null
         pay_range: null
         benefits: null
@@ -108,7 +124,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
         pay: null
         pay_range: null
         benefits: null
@@ -152,7 +173,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
         pay: null
         pay_range: null
         benefits: null
@@ -196,7 +222,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
+            citation: "RSA 41:29, IV, the town treasurer's duty the district treasurer holds by RSA 52:8"
         pay: null
         pay_range: null
         benefits: null
@@ -264,7 +295,22 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://gc.nh.gov/rsa/html/III/38/38-mrg.htm'
+            quote: 'the governing body, or the board of water commissioners, if any, may establish a scale of rates to be called water rates'
+            citation: 'RSA 38:28 ("governing body": RSA 21:48, the village district commissioners; "municipality": RSA 38:1, III)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
+            citation: "RSA 41:9, VII, the selectmen's duty the district commissioners hold by RSA 52:8"
         pay: null
         pay_range: null
         benefits: null
@@ -308,7 +354,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
         pay: null
         pay_range: null
         benefits: null
@@ -352,7 +403,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
         pay: null
         pay_range: null
         benefits: null
@@ -396,7 +452,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
+            citation: "RSA 41:29, IV, the town treasurer's duty the district treasurer holds by RSA 52:8"
         pay: null
         pay_range: null
         benefits: null
@@ -486,7 +547,17 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
+            citation: "RSA 41:9, VII, the selectmen's duty the district commissioners hold by RSA 52:8"
         pay: null
         pay_range: null
         benefits: null
@@ -530,7 +601,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
         pay: null
         pay_range: null
         benefits: null
@@ -574,7 +650,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
+            quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
+            citation: 'RSA 670:11'
         pay: null
         pay_range: null
         benefits: null
@@ -618,7 +699,12 @@ special_districts:
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
           quote: 'No village district may vote to adopt a partisan ballot system.'
           citation: 'RSA 670:7'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
+            quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
+            citation: "RSA 41:29, IV, the town treasurer's duty the district treasurer holds by RSA 52:8"
         pay: null
         pay_range: null
         benefits: null

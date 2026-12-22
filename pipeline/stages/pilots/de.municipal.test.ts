@@ -10,10 +10,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { deRules } from '@citizenrun/rules/states/de';
 import { deMunicipalPart } from '@citizenrun/rules/states/de/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -329,6 +333,244 @@ describe('Delaware municipal family', () => {
       const fixtureText = await readFile(join(RULES_FIXTURES, name), 'utf8');
       expect(fixtureText, name).not.toContain('2028-01-01');
       expect(fixtureText, name).not.toMatch(/2028-\d\d-\d\d/);
+    }
+  });
+});
+
+// D-942: the statute pass on the merged folder with the registered module, over the same saved
+// units. Every expected row is written by hand from the fragment's quotes and their pages.
+const MERGED = join(repoRoot(), 'data', 'templates', 'de');
+const DOVER_CHARTER = 'https://charters.delaware.gov/dover.html';
+const MIDDLETOWN_CHARTER = 'https://charters.delaware.gov/middletown.html';
+const MILFORD_CHARTER = 'https://charters.delaware.gov/milford.html';
+const ZONING = 'https://delcode.delaware.gov/title22/c003/sc01/index.html';
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string | null];
+
+/** Rows sorted by their first item, the power id (the expansion's order). */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+/** 22 Del. C. § 301: zoning is the legislative body's in every city and incorporated town. */
+const STATE_ZONING: PowerRow = ['zoning-land-use', 3, ZONING];
+
+/**
+ * Dover's council: zoning (§ 21), building construction (§ 22), the light, power and water plant
+ * and what its users pay (§ 25), paving streets (§ 28), employees' pay (§ 32), the tax levy (§ 48),
+ * rental properties (§ 18) and the police force's size and pay, shared with the mayor who appoints
+ * it (§ 53).
+ */
+const DOVER_COUNCIL: readonly PowerRow[] = byPower([
+  ['building-energy-codes', 3, DOVER_CHARTER],
+  ['local-transport-funding', 3, DOVER_CHARTER],
+  ['police-jail-budget', 2, DOVER_CHARTER],
+  ['property-tax-levy', 3, DOVER_CHARTER],
+  ['public-employee-bargaining', 3, DOVER_CHARTER],
+  ['public-power-governance', 3, DOVER_CHARTER],
+  ['rent-tenant-rules', 3, DOVER_CHARTER],
+  ['water-supply-rates', 3, DOVER_CHARTER],
+  ['zoning-land-use', 3, DOVER_CHARTER],
+]);
+
+/**
+ * Middletown's council: building permits (§ 3), the streets' road tax (§ 13), the tax levy (§ 14),
+ * appointed officers' pay (§ 5), the light and power system (§ 10), the manufacturing-plant tax
+ * remission (§ 11), the water price (§ 3) and zoning (22 Del. C. § 301).
+ */
+const MIDDLETOWN_COUNCIL: readonly PowerRow[] = byPower([
+  ['building-energy-codes', 3, MIDDLETOWN_CHARTER],
+  ['local-transport-funding', 3, MIDDLETOWN_CHARTER],
+  ['property-tax-levy', 3, MIDDLETOWN_CHARTER],
+  ['public-employee-bargaining', 3, MIDDLETOWN_CHARTER],
+  ['public-power-governance', 3, MIDDLETOWN_CHARTER],
+  ['tax-abatements', 3, MIDDLETOWN_CHARTER],
+  ['water-supply-rates', 3, MIDDLETOWN_CHARTER],
+  STATE_ZONING,
+]);
+
+/**
+ * Milford's council: the police department (§ 5.08(a)), the tax rate (§ 7.09), utility rates
+ * (§ 4.09(e)) and zoning (22 Del. C. § 301).
+ */
+const MILFORD_COUNCIL: readonly PowerRow[] = byPower([
+  ['police-jail-budget', 3, MILFORD_CHARTER],
+  ['property-tax-levy', 3, MILFORD_CHARTER],
+  ['public-power-governance', 3, MILFORD_CHARTER],
+  STATE_ZONING,
+]);
+
+/** Each fragment entry the pass gave powers, with its rows. */
+const STATUTE_POWERS: Record<string, readonly PowerRow[]> = {
+  'wilmington-council-president': [STATE_ZONING],
+  'wilmington-council-at-large': [STATE_ZONING],
+  'wilmington-council-district': [STATE_ZONING],
+  // § 10: no ordinance is valid without the mayor's written approval, unless two-thirds override;
+  // § 53: the mayor appoints the chief of police.
+  'dover-mayor': byPower([
+    ['police-jail-budget', 2, DOVER_CHARTER],
+    ['zoning-land-use', 2, DOVER_CHARTER],
+  ]),
+  'dover-council-at-large': DOVER_COUNCIL,
+  'dover-council-district': DOVER_COUNCIL,
+  // § 7: the mayor approves or vetoes every ordinance.
+  'middletown-mayor': [['zoning-land-use', 2, MIDDLETOWN_CHARTER]],
+  'middletown-council': MIDDLETOWN_COUNCIL,
+  // § 5.12: the mayor recommends the planning commission's members; the council appoints them.
+  'milford-mayor': [['zoning-land-use', 1, MILFORD_CHARTER]],
+  'milford-council': MILFORD_COUNCIL,
+};
+
+describe('Delaware statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: deRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [one] = found;
+    if (one === undefined) throw new Error(key);
+    return one;
+  }
+
+  /** An office's power rows as the expansion writes them, with their quotes. */
+  function powerRows(unit: string, title: string) {
+    const office = officesOf(merged, unit).find((o) => o.title === title);
+    expect(office, `${unit} ${title}`).toBeDefined();
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office?.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const),
+    );
+  }
+
+  /** The rows an entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.quote] as const),
+    );
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(MERGED);
+    expect(text).toContain('22 Del. C. § 301');
+    expect(text).toContain('Dover Charter § 9');
+  });
+
+  it('statute powers carry their quotes', () => {
+    const own = fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key));
+    const found: Record<string, readonly PowerRow[]> = {};
+    for (const key of own) {
+      const e = entry(key);
+      if (e.powers.length === 0) continue;
+      found[key] = byPower(e.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]));
+      for (const p of e.powers) {
+        expect(p.quote.trim(), `${key} ${p.power}`).not.toBe('');
+        expect(p.citation.trim(), `${key} ${p.power}`).not.toBe('');
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+
+    // The expansion writes each entry's rows, quote and source, in place of the type's defaults.
+    for (const [unit, title, key] of [
+      [
+        WILMINGTON,
+        'City Council member, Wilmington city District 3',
+        'wilmington-council-district',
+      ],
+      [WILMINGTON, 'President of City Council, Wilmington city', 'wilmington-council-president'],
+      [DOVER, 'Mayor, Dover city', 'dover-mayor'],
+      [DOVER, 'City Council member, Dover city District 2', 'dover-council-district'],
+      [DOVER, 'City Council member at large, Dover city', 'dover-council-at-large'],
+      [MIDDLETOWN, 'Mayor, Middletown town', 'middletown-mayor'],
+      [MIDDLETOWN, 'Town Council member, Middletown town', 'middletown-council'],
+      [MILFORD, 'Mayor, Milford city', 'milford-mayor'],
+      [MILFORD, 'City Council member, Milford city Ward 4', 'milford-council'],
+    ] as const) {
+      expect(powerRows(unit, title), title).toEqual(entryRows(key));
+    }
+
+    // The quotes the expansion carries are the charters' and the Code's own words.
+    const doverCouncil = powerRows(DOVER, 'City Council member, Dover city District 2');
+    expect(doverCouncil.find(([power]) => power === 'public-power-governance')).toEqual([
+      'public-power-governance',
+      3,
+      DOVER_CHARTER,
+      'The council shall have power to operate a light, power and water plant for the city, and to do all things necessary for its maintenance and operation.',
+    ]);
+    const middletown = powerRows(MIDDLETOWN, 'Town Council member, Middletown town');
+    expect(middletown.find(([power]) => power === 'tax-abatements')?.[3]).toBe(
+      'If any person or persons or corporation shall hereafter set up a plant for manufacturing purposes within the limits of said Town, the Council shall have power to remit the levying of taxes imposed thereon for Town purposes for a period not exceeding ten years; but such remission of taxes shall remain in the discretion of Council.',
+    );
+    expect(middletown.find(([power]) => power === 'zoning-land-use')?.[3]).toMatch(
+      /^For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict/,
+    );
+    // A council's defaults no section read grants are not carried (A3): Milford's council has no
+    // rent, wage, campaign-finance or health row.
+    const milford = powerRows(MILFORD, 'City Council member, Milford city Ward 4');
+    expect(milford.map(([power]) => power)).toEqual([
+      'police-jail-budget',
+      'property-tax-levy',
+      'public-power-governance',
+      'zoning-land-use',
+    ]);
+    // A placeholder office has no power rows (PIPE-expand step 3).
+    const [newark] = officesOf(merged, NEWARK);
+    expect(newark?.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === newark?.slug)).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Wilmington's mayor (its charter is not on a government host) and treasurer (`city-officer`,
+    // not a core type) keep empty lists, so each keeps its type's national defaults with no quote.
+    expect(entry('wilmington-mayor').powers).toEqual([]);
+    expect(entry('wilmington-treasurer').powers).toEqual([]);
+    expect(powerRows(WILMINGTON, 'Mayor, Wilmington city')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+    expect(powerRows(WILMINGTON, 'City Treasurer, Wilmington city')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Dover Charter § 9: the newly elected officers assume office on the second Monday in May, after
+    // the third Tuesday in April's election (§ 6); 2027's officers on Monday 10 May 2027.
+    const rule = { month: 5, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 0 };
+    for (const key of ['dover-mayor', 'dover-council-at-large', 'dover-council-district']) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        rule,
+        DOVER_CHARTER,
+        'Dover Charter § 9',
+      ]);
+    }
+    const mayor = entry('dover-mayor').term_start;
+    expect(mayor === null ? null : termStartDate(mayor.value, 2027)).toBe('2027-05-10');
+    // Milford's day follows its election, which moves for Easter (Charter §§ 2.01(a), 4.02), and no
+    // text read fixes Wilmington's or Middletown's: none is written.
+    for (const key of [
+      'wilmington-mayor',
+      'wilmington-council-district',
+      'middletown-mayor',
+      'middletown-council',
+      'milford-mayor',
+      'milford-council',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
     }
   });
 });

@@ -1220,6 +1220,43 @@ describe('The candidate profile', () => {
     expect(screen.queryByTestId('person.claim-dialog')).toBeNull();
   });
 
+  it('unclaimed: the note is drawn once while the grid of posts is laid out', () => {
+    setViewport(...COMPACT);
+    const note = 'person.unclaimed-note';
+    // A browser tells the grid and the box round it their sizes one after the other, in either
+    // order, and the page may be drawn between the two.
+    const order = [
+      ['the grid', 'the box'],
+      ['the box', 'the grid'],
+    ] as const;
+    for (const posts of [
+      dataOf(fixtures.personNoPosts).posts,
+      dataOf(fixtures.personPosts).posts,
+    ]) {
+      for (const told of order) {
+        draw(withData(fixtures.personUnclaimed, { posts }));
+        // Before either is laid out the page stands over the grid.
+        expect(screen.getAllByTestId(note)).toHaveLength(1);
+        const grid = screen.getAllByTestId(POST_GRID).find(readsLayout);
+        const box = grid?.parentElement;
+        if (grid === undefined || box === null || box === undefined || !readsLayout(box)) {
+          throw new Error('the grid and the box round it read their layouts');
+        }
+        for (const each of told) {
+          act(() => {
+            tell(each === 'the grid' ? grid : box, PHONE_GRID);
+          });
+          expect(screen.queryAllByTestId(note).length, told.join(', then ')).toBeLessThanOrEqual(1);
+        }
+        // Once both are laid out the grid carries the page, header and note, as its first item.
+        const list = screen.getByTestId(`${POST_GRID}-list`);
+        expect(screen.getAllByTestId(note)).toHaveLength(1);
+        expect(list.contains(screen.getByTestId(note))).toBe(true);
+        expect(screen.getAllByTestId('person.header')).toHaveLength(1);
+      }
+    }
+  });
+
   it('claimed: the tools with their domains', () => {
     setViewport(...COMPACT);
     draw(fixtures.personClaimed);

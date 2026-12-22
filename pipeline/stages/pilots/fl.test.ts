@@ -664,3 +664,224 @@ describe('Florida, the merged template', () => {
     }
   });
 });
+
+describe('Florida statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units the rows the family wrote, worked by hand from its
+  // fragment and the section it quotes. An entry with no list keeps its type's national defaults,
+  // unquoted; a placeholder entry's office takes no powers (PIPE-expand step 2).
+  const CONSTITUTION = 'https://www.flsenate.gov/Laws/Constitution';
+  const SENATE = (year: '2025' | '2026', section: string) =>
+    `https://www.flsenate.gov/Laws/Statutes/${year}/${section}`;
+  /** A section's page on Online Sunshine, as `<range>/<chapter>/Sections/<section>.html`. */
+  const SUNSHINE = (range: string, section: string) =>
+    `https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=${range}/${section.split('.')[0] ?? ''}/Sections/${section}.html`;
+  const CHARTER = 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Capture, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Chief Financial Officer invests the Treasury, the Lieutenant Governor has none', () => {
+    // s. 17.57(1)(b) at 3; the State Board of Administration (s. 215.44(1)), the land trustees
+    // (s. 253.51), the Department of Revenue (s. 195.002(1)), each 2 as one member; the Financial
+    // Services Commission appoints the insurance regulator (s. 20.121(3)), 1.
+    const cfo = powersOf('statewide', STATE, 'Chief Financial Officer of Florida');
+    expect(cfo.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['insurance-rate-review', 1, SUNSHINE('0000-0099', '0020.121')],
+      ['pension-investment', 2, SUNSHINE('0200-0299', '0215.44')],
+      ['property-assessment', 2, SUNSHINE('0100-0199', '0195.002')],
+      ['public-fund-investment', 3, SUNSHINE('0000-0099', '0017.57')],
+      ['state-land-leasing', 2, SUNSHINE('0200-0299', '0253.51')],
+    ]);
+    expect(cfo[3]?.[2]).toBe(
+      'The Chief Financial Officer, or other parties with the permission of the Chief Financial Officer, shall deposit the money of the state or any money in the State Treasury in such qualified public depositories of the state as will offer satisfactory collateral security for such deposits, pursuant to chapter 280. It is the duty of the Chief Financial Officer, consistent with the cash requirements of the state, to keep such money fully invested or deposited as provided herein in order that the state may realize maximum earnings and benefits.',
+    );
+    // Art. IV, s. 2 assigns only the duties the Governor gives; the type has no default.
+    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Florida')).toEqual([]);
+  });
+
+  it("counties: the sheriff keeps the peace, the mayor's veto, the clerk has none", () => {
+    // s. 30.15(1)(e) at 3; s. 30.53 at 2 (subject to a civil service system).
+    expect(cited('counties', LIBERTY_COUNTY, 'Liberty County Sheriff')).toEqual([
+      ['jail-and-patrol', 3, SENATE('2025', '30.15')],
+      ['public-employee-bargaining', 2, SENATE('2025', '30.53')],
+    ]);
+    // Charter s. 2.02(D): the veto over zoning and land use and over the budget, each 2.
+    expect(cited('counties', MIAMI_DADE_COUNTY, 'Miami-Dade County Mayor')).toEqual([
+      ['property-tax-levy', 2, CHARTER],
+      ['zoning-land-use', 2, CHARTER],
+    ]);
+    // The default board's eleven ids (s. 125.01 and the general laws naming every board): no
+    // wage-standards row (s. 218.077(2)), public health at 2 (s. 154.01).
+    expect(
+      powersOf('counties', LIBERTY_COUNTY, 'Liberty County Commissioner, District 1').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['assessment-appeals', 2],
+      ['building-energy-codes', 2],
+      ['local-transport-funding', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-health-programs', 2],
+      ['tax-abatements', 3],
+      ['transit-service-fares', 2],
+      ['water-supply-rates', 2],
+      ['zoning-land-use', 3],
+    ]);
+    // The clerk of the circuit court is not a core type and has no default.
+    expect(
+      powersOf('counties', LIBERTY_COUNTY, 'Liberty County Clerk of the Circuit Court'),
+    ).toEqual([]);
+  });
+
+  it("municipal: a council's seven statute rows, a mayor on its type's defaults", () => {
+    // ss. 163.3184(3)(c)2., 200.065(2)(c), 196.1995(1), 553.73(4)(b), 166.241(5)(a),
+    // 447.403(4)(d), 180.13(2); the millage at 3, the rest 2.
+    expect(cited('municipal', TAMPA, 'Tampa city City Council, District 5')).toEqual([
+      ['building-energy-codes', 2, SENATE('2026', '553.73')],
+      ['police-jail-budget', 2, SENATE('2026', '166.241')],
+      ['property-tax-levy', 3, SENATE('2026', '200.065')],
+      ['public-employee-bargaining', 2, SENATE('2026', '447.403')],
+      ['tax-abatements', 2, SENATE('2026', '196.1995')],
+      ['water-supply-rates', 2, SENATE('2026', '180.13')],
+      ['zoning-land-use', 2, SENATE('2026', '163.3184')],
+    ]);
+    // No charter was read on a government host, so the mayor keeps the type's defaults unquoted.
+    expect(powersOf('municipal', TAMPA, 'Tampa city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+    expect(powersOf('municipal', BALDWIN, 'Baldwin town')).toEqual([]);
+  });
+
+  it('schools: the board invests and hires, the superintendent administers and recommends', () => {
+    // Art. IX, s. 4(b); s. 1001.42(5)(a); s. 218.415 (s. 218.403(11)).
+    expect(cited('schools', ORANGE_SCHOOLS, 'Orange County School District School Board')).toEqual([
+      ['property-tax-levy', 2, CONSTITUTION],
+      ['public-employee-bargaining', 2, SENATE('2025', '1001.42')],
+      ['public-fund-investment', 3, SENATE('2025', '218.415')],
+      ['school-governance', 3, CONSTITUTION],
+    ]);
+    // ss. 1001.51(11)(c) and 1012.27(2) at 1 (recommends); s. 1001.32(3) at 2.
+    const superintendent = powersOf(
+      'schools',
+      LIBERTY_SCHOOLS,
+      'Liberty County School District Superintendent of Schools',
+    );
+    expect(superintendent.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 1, SENATE('2025', '1001.51')],
+      ['public-employee-bargaining', 1, SENATE('2025', '1012.27')],
+      ['school-governance', 2, SENATE('2025', '1001.32')],
+    ]);
+    expect(superintendent[2]?.[2]).toBe(
+      'Responsibility for the administration and management of the schools and for the supervision of instruction in the district shall be vested in the district school superintendent as the secretary and executive officer of the district school board, as provided by law.',
+    );
+    // A board on the placeholder entry takes no powers.
+    expect(
+      powersOf('schools', LIBERTY_SCHOOLS, 'Liberty County School District School Board'),
+    ).toEqual([]);
+  });
+
+  it('special districts: fire commissioners levy, mosquito commissioners levy, trustees have none', () => {
+    // ss. 191.009(1), 191.008(2), 191.006(16), each 3.
+    const fire = powersOf(
+      'special-districts',
+      SANIBEL_FIRE,
+      'Sanibel Island Fire Control District Commissioner',
+    );
+    expect(fire.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 3, SENATE('2025', '191.009')],
+      ['public-employee-bargaining', 3, SENATE('2025', '191.008')],
+      ['public-fund-investment', 3, SENATE('2025', '191.006')],
+    ]);
+    expect(fire[0]?.[2]).toBe(
+      'An elected board may levy and assess ad valorem taxes on all taxable property in the district to construct, operate, and maintain district facilities and services, to pay the principal of, and interest on, general obligation bonds of the district, and to provide for any sinking or other funds established in connection with such bonds.',
+    );
+    // s. 388.221(1) at 3.
+    expect(
+      cited('special-districts', LEE_MOSQUITO, 'Lee County Mosquito Control District Commissioner'),
+    ).toEqual([['property-tax-levy', 3, SENATE('2025', '388.221')]]);
+    // s. 418.304: the ordinance grants the trustees' powers; a community development district's
+    // placeholder office has none.
+    expect(
+      powersOf(
+        'special-districts',
+        PORT_MALABAR,
+        'Port Malabar Holiday Park Mobile Home Recreation District Trustee',
+      ),
+    ).toEqual([]);
+    expect(
+      powersOf(
+        'special-districts',
+        PEMBROKE_HARBOR_CDD,
+        'Pembroke Harbor Community Development Dist',
+      ),
+    ).toEqual([]);
+  });
+
+  it('courts: the Supreme Court reviews rates, county courts hear possession cases', () => {
+    // Art. V, s. 3(b)(1) and s. 350.128(1), each 2.
+    const justices = powersOf('courts', STATE, JUSTICE);
+    expect(justices.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['bail-and-sentencing', 2, CONSTITUTION],
+      ['utility-rates', 2, SENATE('2026', '350.128')],
+    ]);
+    expect(justices[1]?.[2]).toBe(
+      'the Supreme Court shall, upon petition, review any action of the commission relating to rates or service of utilities providing electric, gas, or telephone service.',
+    );
+    // s. 34.01(1)(a) and s. 34.011(2), each 3.
+    const leon = powersOf('courts', LEON_COUNTY, countyJudge('Leon'));
+    expect(leon.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['bail-and-sentencing', 3, SENATE('2026', '34.01')],
+      ['housing-court', 3, SENATE('2026', '34.011')],
+    ]);
+    expect(leon[1]?.[2]).toBe(
+      '(2) The county court shall have exclusive jurisdiction of proceedings relating to the right of possession of real property and to the forcible or unlawful detention of lands and tenements',
+    );
+    // ss. 26.012(2)(d) at 3, 34.011(2) and 194.171(1) at 2.
+    expect(cited('courts', STATE, circuitJudge(2))).toEqual([
+      ['assessment-appeals', 2, SENATE('2026', '194.171')],
+      ['bail-and-sentencing', 3, SENATE('2026', '26.012')],
+      ['housing-court', 2, SENATE('2026', '34.011')],
+    ]);
+  });
+
+  it("party: a precinct member takes the candidate's oath", () => {
+    // s. 99.021(2) makes the oath of s. 99.021(1) a party executive committee candidate's; the
+    // entry's rows replace the common rows of their kinds, so the expansion gives four.
+    const [precinct] = officesOf(capture('party'), MIAMI_DADE_REPUBLICANS);
+    expect(precinct?.title).toBe(
+      'Miami-Dade County Republican Party Precinct Committeeman and Committeewoman',
+    );
+    expect(precinct?.eligibility?.map((row) => row.kind)).toEqual([
+      'residency',
+      'registered_voter',
+      'party_member',
+      'other',
+    ]);
+    expect(precinct?.eligibility?.[1]).toEqual({
+      kind: 'registered_voter',
+      value: 'a qualified elector of the county',
+      quote: 'that he or she is a qualified elector of County, Florida;',
+      source_url: SENATE('2026', '99.021'),
+      confidence: 'low',
+    });
+  });
+});

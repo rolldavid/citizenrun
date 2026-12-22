@@ -430,4 +430,38 @@ describe('VoteRowDetail', () => {
     expect(onOpen).not.toHaveBeenCalled();
     fetched.mockRestore();
   });
+
+  it("a vote read from the minutes shows the minutes' own words above the links", () => {
+    setViewport(...COMPACT);
+    const quote = '"Ordinance FX 2026-0117 passed on a vote of four to three."';
+    for (const theme of ['light', 'dark'] as const) {
+      const props: VoteRowDetailProps = {
+        ...STATES.noLabel,
+        minutes: { label: 'In the minutes', quote },
+      };
+      const frame = draw(props, { theme });
+      const block = within(frame).getByTestId(`${props.testID}-minutes`);
+      const label = within(block).getByText('In the minutes');
+      expect(label.style.color).toBe(written(color[theme].textSecondary));
+      const words = within(block).getByText(quote);
+      expect(words.style.fontSize).toBe('16px');
+      expect(words.style.color).toBe(written(color[theme].text));
+      expect(follows(label, words)).toBe(true);
+      // The official page, which is the minutes themselves, follows.
+      expect(follows(block, within(frame).getByTestId(`${props.testID}-source`))).toBe(true);
+    }
+    // With a label, the minutes stand after it.
+    const labelled = draw({ ...STATES.tagged, minutes: { label: 'In the minutes', quote } });
+    expect(
+      follows(
+        within(labelled).getByText(STATES.tagged.labelStatus),
+        within(labelled).getByTestId(`${STATES.tagged.testID}-minutes`),
+      ),
+    ).toBe(true);
+    // A row from a vote source has no such block.
+    for (const state of STATE_NAMES) {
+      const frame = draw(ALL[state]);
+      expect(within(frame).queryByTestId(`${ALL[state].testID}-minutes`), state).toBeNull();
+    }
+  });
 });

@@ -71,6 +71,16 @@ statewide:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 6, §5'
         citation: 'Ark. Const. art. 6, § 5'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state or federal office'
@@ -140,6 +150,16 @@ statewide:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 6, §5'
         citation: 'Ark. Const. art. 6, § 5'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state or federal office'
@@ -209,6 +229,16 @@ statewide:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 3, §1'
         citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state, federal or civil office'
@@ -258,7 +288,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
       citation: 'Ark. Code § 7-7-203(c)(1)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'The Secretary of State shall determine the sufficiency of the signatures submitted within 30 days of filing.'
+        citation: 'Ark. Code §§ 7-1-101, 7-3-108, 7-7-205'
     pay: null
     pay_range: null
     benefits: null
@@ -278,6 +313,16 @@ statewide:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 3, §1'
         citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state, federal or civil office'
@@ -327,7 +372,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
       citation: 'Ark. Code § 7-7-203(c)(1)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=419.pdf&ddBienniumSession=2025%2F2025R'
+        quote: '(b) The Treasurer of State may invest or deposit funds in the State'
+        citation: 'Ark. Code § 19-3-404(b), as recodified by Act 419 of 2025'
     pay: null
     pay_range: null
     benefits: null
@@ -347,6 +397,16 @@ statewide:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 3, §1'
         citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state, federal or civil office'
@@ -396,7 +456,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
       citation: 'Ark. Code § 7-7-203(c)(1)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=419.pdf&ddBienniumSession=2025%2F2025R'
+        quote: '(4) The Auditor of State may invest funds subject to the'
+        citation: 'Ark. Code § 19-3-403(4), as recodified by Act 419 of 2025'
     pay: null
     pay_range: null
     benefits: null
@@ -416,6 +481,16 @@ statewide:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 3, §1'
         citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state, federal or civil office'
@@ -465,7 +540,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
       citation: 'Ark. Code § 7-7-203(c)(1)'
-    powers: []
+    powers:
+      - power: 'state-land-leasing'
+        relevance: 3
+        source_url: 'https://coslstorage.blob.core.windows.net/web-resources/mineral-leasing/Natural%20Recources%20statutes%20(for%20web)%202-2026.pdf'
+        quote: '(a) It is the purpose and intent of this section and §§ 22-5-802 - 22-5-813 to charge the Commissioner of State Lands with the authority and responsibility for considering applications for and granting leases and permits for the taking of sand, gravel, oil, natural gas, casinghead gas, coal and other minerals, and timber or logs from the beds and bars of navigable rivers and lakes in this state or from any other lands or interests in lands held in the name of the State of Arkansas or any state agency or institution, excluding tax-forfeited lands and minerals, and to supervise activities on state-owned lands by leaseholders and permittees.'
+        citation: 'Ark. Code § 22-5-801(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -485,6 +565,16 @@ statewide:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 3, §1'
         citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state, federal or civil office'
@@ -689,6 +779,16 @@ legislature:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 5, §4'
         citation: 'Ark. Const. art. 5, § 4'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state, federal or civil office'
@@ -739,6 +839,16 @@ legislature:
         source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
         quote: 'Must be a U. S. citizen Article 5, §4'
         citation: 'Ark. Const. art. 5, § 4'
+      - kind: 'other'
+        value: 'has the qualifications of an elector'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must possess the qualifications of an elector Article 19, §3'
+        citation: 'Ark. Const. art. 19, § 3'
+      - kind: 'other'
+        value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+        citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any other state, federal or civil office'

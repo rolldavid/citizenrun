@@ -5,5 +5,6 @@ export * as recordSectionFixtures from './view-models/record-section.fixtures';
 export * as personRecordFixtures from './view-models/person-record.fixtures';
 export * as recordIssueFixtures from './view-models/record-issue.fixtures';
 export * as measureFixtures from './view-models/measure.fixtures';
+export * as recordActionsFixtures from './view-models/record-actions.fixtures';
 export * as reportFlowStates from './view-models/report-flow-states';
 export { publicPageVisitor } from './view-models/public-page-states';

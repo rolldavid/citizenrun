@@ -10,16 +10,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ctRules } from '@citizenrun/rules/states/ct';
 import { ctHolidays } from '@citizenrun/rules/states/ct/holidays';
 import { ctMunicipalPart } from '@citizenrun/rules/states/ct/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { appliesTo } from '../expand/offices.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -450,5 +453,488 @@ describe('Connecticut municipal family', () => {
       expect(fixtureText, name).not.toContain('2028-01-03');
       expect(fixtureText, name).not.toMatch(/2028-\d\d-\d\d/);
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: the powers of the mayors, councils, selectmen and town officers are quoted from the
+// General Statutes (`cga.ct.gov`) and from the Hartford and Waterbury charters on the cities' own
+// hosts, and the term starts from § 9-187a and the two charters. Every expected value below is
+// written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ct');
+const HARTFORD_CHARTER =
+  'https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf';
+const WATERBURY_CHARTER =
+  'https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf';
+const CHAP = (chapter: string) => `https://www.cga.ct.gov/current/pub/chap_${chapter}.htm`;
+
+type Cited = [power: string, relevance: number, source: string, citation: string];
+type PowerRow = [string, number];
+
+/** Rows in the expansion's order: by power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+const H_LEGISLATIVE =
+  "the Council holds the City's legislative power, Hartford Charter ch. IV, § 1";
+const W_LEGISLATIVE =
+  "the Board of Aldermen holds the City's legislative power, Waterbury Charter § 3A-1(a)";
+
+// The board of selectmen provides the polling rooms and tabulators (§ 9-240) and, where the
+// legislative body is the town meeting, makes a bargaining agreement binding by its majority
+// (§ 7-474(b)); the first selectman, the chief executive officer (§ 7-12a), bargains for the town
+// (§ 7-474(a)).
+const SELECTMEN: Cited[] = [
+  ['election-administration', 2, CHAP('147'), 'Conn. Gen. Stat. § 9-240'],
+  ['public-employee-bargaining', 2, CHAP('113'), 'Conn. Gen. Stat. § 7-474(b)'],
+];
+const FIRST_SELECTMAN: Cited[] = [
+  ['election-administration', 2, CHAP('147'), 'Conn. Gen. Stat. § 9-240'],
+  [
+    'public-employee-bargaining',
+    2,
+    CHAP('113'),
+    'Conn. Gen. Stat. § 7-474(a); the first selectman is the chief executive officer, § 7-12a',
+  ],
+];
+// The treasurer invests with the budget-making authority's approval (§ 7-400); the board of
+// assessment appeals may reduce assessments (§ 12-113); a town's clerk provides the provisional
+// ballot packets (§ 9-232j) and Waterbury's prepares and prints the absentee ballots (§ 9-135b(a));
+// a town's registrars prepare the special election lists (§ 9-172b(a)), a city's complete the
+// registry list (§ 9-35(a)), and both appoint the moderators (§ 9-229(a)).
+const TREASURER: Cited[] = [
+  [
+    'public-fund-investment',
+    2,
+    CHAP('112'),
+    'Conn. Gen. Stat. § 7-400, budget approval and authorized investments, towns under § 7-359',
+  ],
+];
+const ASSESSMENT_APPEALS: Cited[] = [
+  [
+    'assessment-appeals',
+    3,
+    CHAP('203'),
+    'Conn. Gen. Stat. § 12-113, assessment reductions subject to statutory procedures',
+  ],
+];
+const CLERK: Cited[] = [
+  ['election-administration', 2, CHAP('145'), 'Conn. Gen. Stat. § 9-135b(a)'],
+];
+const TOWN_CLERK_POWERS: Cited[] = [
+  [
+    'election-administration',
+    1,
+    CHAP('146'),
+    'Conn. Gen. Stat. § 9-232j, provisional ballots at federal elections',
+  ],
+];
+const REGISTRAR_POWERS: Cited[] = [
+  ['election-administration', 2, CHAP('143'), 'Conn. Gen. Stat. § 9-35(a)'],
+  ['poll-worker-appointments', 3, CHAP('146'), 'Conn. Gen. Stat. § 9-229(a)'],
+];
+const TOWN_REGISTRAR_POWERS: Cited[] = [
+  [
+    'election-administration',
+    3,
+    CHAP('146'),
+    'Conn. Gen. Stat. § 9-172b(a), special election or referendum voter lists',
+  ],
+  [
+    'poll-worker-appointments',
+    3,
+    CHAP('146'),
+    'Conn. Gen. Stat. § 9-229(a), appointment of moderators',
+  ],
+];
+
+const CITED: Record<string, Cited[]> = {
+  'hartford-mayor': [
+    ['police-jail-budget', 2, HARTFORD_CHARTER, 'Hartford Charter ch. X, § 4(D)(1)'],
+    ['property-tax-levy', 2, HARTFORD_CHARTER, 'Hartford Charter ch. X, § 3(f)'],
+    [
+      'public-employee-bargaining',
+      2,
+      CHAP('113'),
+      'Conn. Gen. Stat. § 7-474(a); the Mayor is the chief executive officer, Hartford Charter ch. V, § 1',
+    ],
+  ],
+  'hartford-council': [
+    ['zoning-land-use', 2, HARTFORD_CHARTER, 'Hartford Charter ch. IV, § 2(l)'],
+    ['rent-tenant-rules', 1, CHAP('098'), `Conn. Gen. Stat. § 7-148b(b); ${H_LEGISLATIVE}`],
+    ['tax-abatements', 2, CHAP('203'), `Conn. Gen. Stat. § 12-65b(a)(1); ${H_LEGISLATIVE}`],
+    ['police-jail-budget', 2, HARTFORD_CHARTER, 'Hartford Charter ch. IV, § 2(c)'],
+    ['property-tax-levy', 2, HARTFORD_CHARTER, 'Hartford Charter ch. X, § 4(C)(2)'],
+    ['public-employee-bargaining', 2, HARTFORD_CHARTER, 'Hartford Charter ch. IV, § 2(h)'],
+  ],
+  'hartford-treasurer': [
+    ['public-fund-investment', 2, HARTFORD_CHARTER, 'Hartford Charter ch. VI, § 2(b)(2)'],
+    ['pension-investment', 2, HARTFORD_CHARTER, 'Hartford Charter ch. VI, § 2(d)'],
+  ],
+  'hartford-constables': [],
+  'waterbury-mayor': [
+    ['police-jail-budget', 2, WATERBURY_CHARTER, 'Waterbury Charter §§ 3B-6(d), 9B-4(c)'],
+    ['property-tax-levy', 2, WATERBURY_CHARTER, 'Waterbury Charter § 9B-3(c)'],
+    [
+      'public-employee-bargaining',
+      2,
+      CHAP('113'),
+      'Conn. Gen. Stat. § 7-474(a); the Mayor is the chief executive officer, Waterbury Charter § 1B-2',
+    ],
+  ],
+  'waterbury-town-clerk': CLERK,
+  'waterbury-city-clerk': [],
+  'waterbury-city-sheriff': [],
+  'waterbury-aldermen': [
+    ['zoning-land-use', 2, WATERBURY_CHARTER, 'Waterbury Charter § 6C-4(f)'],
+    ['rent-tenant-rules', 1, CHAP('098'), `Conn. Gen. Stat. § 7-148b(b); ${W_LEGISLATIVE}`],
+    ['tax-abatements', 2, CHAP('203'), `Conn. Gen. Stat. § 12-65b(a)(1); ${W_LEGISLATIVE}`],
+    ['police-jail-budget', 2, WATERBURY_CHARTER, 'Waterbury Charter § 3A-2(c)(1)'],
+    ['property-tax-levy', 2, WATERBURY_CHARTER, 'Waterbury Charter § 9B-4(a)'],
+    ['public-employee-bargaining', 2, WATERBURY_CHARTER, 'Waterbury Charter § 3A-2(f)(1)'],
+  ],
+  'waterbury-registrars': REGISTRAR_POWERS,
+  'city-registrars': REGISTRAR_POWERS,
+  'city-legislative-body': [],
+  'town-first-selectman': FIRST_SELECTMAN,
+  'town-selectmen': SELECTMEN,
+  'town-clerk': TOWN_CLERK_POWERS,
+  'town-treasurer': TREASURER,
+  'town-tax-collector': [],
+  'town-board-of-assessment-appeals': ASSESSMENT_APPEALS,
+  'union-first-selectman': FIRST_SELECTMAN,
+  'union-selectmen': SELECTMEN,
+  'union-clerk': TOWN_CLERK_POWERS,
+  'union-treasurer': TREASURER,
+  'union-tax-collector': [],
+  'union-board-of-assessment-appeals': ASSESSMENT_APPEALS,
+  'town-registrars': TOWN_REGISTRAR_POWERS,
+};
+
+describe('Connecticut statute pass, municipal', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: ctRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's municipal entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'city' || t.kind === 'township')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one municipal entry ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers.filter((p) => p.office_key === only.slug);
+  }
+
+  const pairs = (cited: Cited[]): PowerRow[] =>
+    byPower(cited.map(([power, relevance]): PowerRow => [power, relevance]));
+
+  // Each saved unit's office and the entry it comes from.
+  const OFFICES: [unit: string, title: string, key: string][] = [
+    [HARTFORD, 'Mayor, Hartford city', 'hartford-mayor'],
+    [HARTFORD, 'Court of Common Council member, Hartford city', 'hartford-council'],
+    [HARTFORD, 'City treasurer, Hartford city', 'hartford-treasurer'],
+    [HARTFORD, 'Registrar of voters, Hartford city', 'city-registrars'],
+    [WATERBURY, 'Mayor, Waterbury city', 'waterbury-mayor'],
+    [WATERBURY, 'Board of Aldermen member, Waterbury city District 2', 'waterbury-aldermen'],
+    [WATERBURY, 'Town clerk, Waterbury city', 'waterbury-town-clerk'],
+    [WATERBURY, 'Registrar of voters, Waterbury city', 'waterbury-registrars'],
+    [NEW_BRITAIN, 'Registrar of voters, New Britain city', 'city-registrars'],
+    [ANDOVER, 'First selectman, Andover town', 'town-first-selectman'],
+    [ANDOVER, 'Selectman, Andover town', 'town-selectmen'],
+    [ANDOVER, 'Town clerk, Andover town', 'town-clerk'],
+    [ANDOVER, 'Town treasurer, Andover town', 'town-treasurer'],
+    [
+      ANDOVER,
+      'Board of assessment appeals member, Andover town',
+      'town-board-of-assessment-appeals',
+    ],
+    [ANDOVER, 'Registrar of voters, Andover town', 'town-registrars'],
+    [GLASTONBURY, 'First selectman, Glastonbury town', 'town-first-selectman'],
+    [UNION, 'First selectman, Union town', 'union-first-selectman'],
+    [UNION, 'Selectman, Union town', 'union-selectmen'],
+    [UNION, 'Town clerk, Union town', 'union-clerk'],
+    [UNION, 'Town treasurer, Union town', 'union-treasurer'],
+    [UNION, 'Board of assessment appeals member, Union town', 'union-board-of-assessment-appeals'],
+    [UNION, 'Registrar of voters, Union town', 'town-registrars'],
+  ];
+
+  it('the merged folder carries this fragment', () => {
+    const own = fragment.template.government_types.flatMap((type) => type.offices);
+    expect(own.map((entry) => entry.key).sort()).toEqual(Object.keys(CITED).sort());
+    for (const entry of own) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, cited] of Object.entries(CITED)) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): Cited => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual(cited);
+      for (const p of written.powers) {
+        expect(p.quote.trim(), `${key} ${p.power}`).not.toBe('');
+      }
+    }
+    for (const [unit, title, key] of OFFICES) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+        title,
+      ).toEqual(
+        byPower(mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])),
+      );
+      expect(rows.length, title).toBe(CITED[key]?.length);
+    }
+    // Quotes word for word: a registrar's appointment of the moderators, the assessment appeals
+    // board's reductions, a town clerk's provisional ballots and the Hartford Council's levy.
+    expect(
+      powersOf(ANDOVER, 'Registrar of voters, Andover town')
+        .filter((r) => r.power_id === 'poll-worker-appointments')
+        .map((r) => [r.quote, r.source_url]),
+    ).toEqual([
+      [
+        'The registrars of voters in the several towns and, in towns where there are different registrars for different voting districts, the registrars of voters in such districts shall appoint the moderators of regular and special state and municipal elections in their respective towns or districts.',
+        CHAP('146'),
+      ],
+    ]);
+    expect(
+      powersOf(UNION, 'Board of assessment appeals member, Union town').map((r) => r.quote),
+    ).toEqual([
+      'The board of assessment appeals may reduce the assessment of any person as reflected on the grand list by reducing the valuation, number, quantity or amount of any item of estate therein, or by deleting any item which ought not to be retained in it, provided any such reduction or deletion shall be recorded in the minutes of the meeting of said board.',
+    ]);
+    expect(powersOf(ANDOVER, 'Town clerk, Andover town').map((r) => r.quote)).toEqual([
+      'the town clerk shall provide a provisional ballot packet to such moderator or moderators.',
+    ]);
+    expect(
+      powersOf(HARTFORD, 'Court of Common Council member, Hartford city')
+        .filter((r) => r.power_id === 'property-tax-levy')
+        .map((r) => [r.quote, r.source_url]),
+    ).toEqual([
+      [
+        'The Council may, however, decrease the amount of the tax levy for the ensuing fiscal year as proposed by the Mayor in proportion to such decrease in the total of expenditures proposed by the Mayor as it may have determined.',
+        HARTFORD_CHARTER,
+      ],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A council's list replaces the type's twelve defaults: the municipal powers of § 7-148 and the
+    // two charters grant no building code, utility rate, local wage standard or local campaign
+    // finance rule a quote could show, and no health program or street funding beyond the budget
+    // itself; none is carried. The rent rule falls to 1 (the council creates the fair rent
+    // commission, § 7-148b(b)) and abatements to 2 (the Mayor's veto).
+    expect([...(defaults.get('city-council') ?? new Map<string, number>())]).toEqual([
+      ['zoning-land-use', 3],
+      ['rent-tenant-rules', 3],
+      ['building-energy-codes', 2],
+      ['utility-rates', 2],
+      ['tax-abatements', 3],
+      ['local-wage-labor-standards', 3],
+      ['police-jail-budget', 2],
+      ['public-health-programs', 2],
+      ['local-transport-funding', 2],
+      ['local-campaign-finance', 3],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    const dropped = [
+      'building-energy-codes',
+      'utility-rates',
+      'local-wage-labor-standards',
+      'public-health-programs',
+      'local-transport-funding',
+      'local-campaign-finance',
+    ];
+    for (const [unit, title, key] of [
+      [HARTFORD, 'Court of Common Council member, Hartford city', 'hartford-council'],
+      [WATERBURY, 'Board of Aldermen member, Waterbury city District 4', 'waterbury-aldermen'],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual(pairs(CITED[key] ?? []));
+      for (const id of dropped) {
+        expect(
+          rows.some((r) => r.power_id === id),
+          `${title} ${id}`,
+        ).toBe(false);
+      }
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      }
+    }
+    // A mayor's zoning and rent defaults are not carried (the zoning and fair rent commissions
+    // decide); the budget, the levy and bargaining are written.
+    expect([...(defaults.get('mayor') ?? new Map<string, number>())]).toEqual([
+      ['zoning-land-use', 3],
+      ['rent-tenant-rules', 3],
+      ['public-employee-bargaining', 2],
+    ]);
+    for (const [unit, title] of [
+      [HARTFORD, 'Mayor, Hartford city'],
+      [WATERBURY, 'Mayor, Waterbury city'],
+    ] as const) {
+      expect(
+        powersOf(unit, title).map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([
+        ['police-jail-budget', 2],
+        ['property-tax-levy', 2],
+        ['public-employee-bargaining', 2],
+      ]);
+    }
+    // A city officer's default investment power is replaced where the entry writes powers (the
+    // Hartford treasurer's charter grants, the registrars' and the town clerk's election duties)
+    // and kept, unquoted, where it writes none (the constables, the city clerk, the city sheriff).
+    expect([...(defaults.get('city-officer') ?? new Map<string, number>())]).toEqual([
+      ['public-fund-investment', 2],
+    ]);
+    for (const [unit, title] of [
+      [HARTFORD, 'Constable, Hartford city'],
+      [WATERBURY, 'City clerk, Waterbury city'],
+      [WATERBURY, 'City sheriff, Waterbury city'],
+    ] as const) {
+      expect(
+        powersOf(unit, title).map((r) => [r.power_id, r.relevance, r.quote]),
+        title,
+      ).toEqual([['public-fund-investment', 2, null]]);
+    }
+    expect(
+      powersOf(HARTFORD, 'Registrar of voters, Hartford city').some(
+        (r) => r.power_id === 'public-fund-investment',
+      ),
+    ).toBe(false);
+    // The township types have no defaults: the collector of taxes, whose statute grants no power
+    // an id names, has no row; the placeholder legislative body of a city has none either.
+    expect(defaults.get('township-officer')).toBeUndefined();
+    expect(powersOf(ANDOVER, 'Collector of taxes, Andover town')).toEqual([]);
+    expect(powersOf(NEW_BRITAIN, 'Legislative body, New Britain city')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const HARTFORD_TERM = {
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: HARTFORD_CHARTER,
+      quote:
+        'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years',
+      citation: 'Hartford Charter ch. III, § 4(a)',
+    };
+    const waterbury = (quote: string, citation: string) => ({
+      value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 },
+      source_url: WATERBURY_CHARTER,
+      quote,
+      citation,
+    });
+    const WATERBURY_FOUR = waterbury(
+      'Commencing on December 1, 2015, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4) years: Mayor; and Town Clerk.',
+      'Waterbury Charter § 2B-2(b)(1)',
+    );
+    const WATERBURY_TWO = waterbury(
+      'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.',
+      'Waterbury Charter § 2B-2(b)(2)',
+    );
+    // § 9-187a(3): a November town's clerk serves from the first Monday of January; § 9-187a(1):
+    // a May town's officers from the first day of July, unless its charter, a special act or its
+    // legislative body sets another day.
+    const TOWN_CLERK = {
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      source_url: CHAP('146'),
+      quote:
+        'in each municipality which holds its municipal election on the Tuesday after the first Monday in November in the odd-numbered years, the term of the town clerk shall be two years from the first Monday of January next succeeding his election, unless otherwise provided by charter or special act.',
+      citation: 'Conn. Gen. Stat. § 9-187a(3)',
+    };
+    const MAY_TOWN = {
+      value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 },
+      source_url: CHAP('146'),
+      quote:
+        'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected',
+      citation: 'Conn. Gen. Stat. § 9-187a(1)',
+    };
+    const expected: Record<string, unknown> = {
+      'hartford-mayor': HARTFORD_TERM,
+      'hartford-council': HARTFORD_TERM,
+      'hartford-treasurer': HARTFORD_TERM,
+      'hartford-constables': HARTFORD_TERM,
+      'waterbury-mayor': WATERBURY_FOUR,
+      'waterbury-town-clerk': WATERBURY_FOUR,
+      'waterbury-city-clerk': WATERBURY_TWO,
+      'waterbury-city-sheriff': WATERBURY_TWO,
+      'waterbury-aldermen': WATERBURY_TWO,
+      'town-clerk': TOWN_CLERK,
+      'union-first-selectman': MAY_TOWN,
+      'union-selectmen': MAY_TOWN,
+      'union-clerk': MAY_TOWN,
+      'union-treasurer': MAY_TOWN,
+      'union-tax-collector': MAY_TOWN,
+      'union-board-of-assessment-appeals': MAY_TOWN,
+    };
+    // No rule is written where the law's day is no fixed day or nth weekday of a month: the
+    // November towns' other officers begin "on the second Tuesday next following the day of the
+    // municipal election" (§ 9-187a(2)), the registrars "from the Wednesday following the first
+    // Monday of the January next succeeding their election" (§ 9-190a).
+    for (const key of Object.keys(CITED)) {
+      expect(mergedEntry(key).term_start ?? null, key).toEqual(expected[key] ?? null);
+    }
+    const dayOf = (key: string, year: number) => {
+      const rule = mergedEntry(key).term_start?.value;
+      return rule === undefined ? null : termStartDate(rule, year);
+    };
+    expect(dayOf('hartford-mayor', 2027)).toBe('2028-01-01');
+    expect(dayOf('waterbury-mayor', 2027)).toBe('2027-12-01');
+    expect(dayOf('waterbury-aldermen', 2029)).toBe('2029-12-01');
+    expect(dayOf('town-clerk', 2027)).toBe('2028-01-03');
+    expect(dayOf('town-clerk', 2029)).toBe('2030-01-07');
+    expect(dayOf('union-first-selectman', 2027)).toBe('2027-07-01');
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The township officers of a town on the defaults (§§ 9-185, 9-189(a), 9-190, 9-199(a)) and of
+    // the May town; no superintendent or regent is this family's.
+    const officers = (unit: string) =>
+      officesOf(merged, unit)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o): [string, number] => [o.title, o.seats])
+        .sort((a, b) => a[0].localeCompare(b[0]));
+    expect(officers(ANDOVER)).toEqual([
+      ['Board of assessment appeals member, Andover town', 3],
+      ['Collector of taxes, Andover town', 1],
+      ['Registrar of voters, Andover town', 2],
+      ['Town clerk, Andover town', 1],
+      ['Town treasurer, Andover town', 1],
+    ]);
+    expect(officers(UNION)).toEqual([
+      ['Board of assessment appeals member, Union town', 3],
+      ['Collector of taxes, Union town', 1],
+      ['Registrar of voters, Union town', 2],
+      ['Town clerk, Union town', 1],
+      ['Town treasurer, Union town', 1],
+    ]);
   });
 });

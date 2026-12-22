@@ -52,6 +52,10 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: the term begins at the combined meeting, "during the meeting immediately upon completion
+      # and verification of the voting" (Wis. Stat. 8.17(5)(b)), on a day each county committee sets
+      # between 15 days after the partisan primary and April 1; no fixed day to write.
+      term_start: null
       schedule: wi_party_meeting
       track_set: wi_party_meeting
       partisan:
@@ -102,6 +106,10 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: the term begins at the combined meeting, "during the meeting immediately upon completion
+      # and verification of the voting" (Wis. Stat. 8.17(5)(b)), on a day each county committee sets
+      # between 15 days after the partisan primary and April 1; no fixed day to write.
+      term_start: null
       schedule: wi_party_meeting
       track_set: wi_party_meeting
       partisan:

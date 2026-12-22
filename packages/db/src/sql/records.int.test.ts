@@ -1,4 +1,5 @@
 import { ISSUE_IDS, newId } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import {
@@ -33,6 +34,7 @@ import {
   fixedCandidacyOfficesOf,
   fixedSeatOfficesOf,
   issueFamilies,
+  personExecutiveSummary,
   personLabelledVotes,
   priorMembershipsOf,
   recordBodies,
@@ -757,5 +759,94 @@ describe('offices with no body and earlier offices', () => {
       expect(await priorMembershipsOf(db, [])).toEqual([]);
     });
     expect(empty.statements).toHaveLength(0);
+  });
+});
+
+describe('personExecutiveSummary', () => {
+  async function act(
+    db: Db,
+    a: {
+      key: string;
+      kind: string;
+      scope: string;
+      officeId: string;
+      personId: string | null;
+      date: string;
+    },
+  ): Promise<void> {
+    await db.execute(
+      sql`insert into executive_actions (
+            id, source_key, kind, scope, office_id, person_id, holder_basis, holder_conflict,
+            measure_key, identifier, title, action_date, action_text, source_url, checked_at)
+          values (
+            ${newId()}::uuid, ${a.key}, ${a.kind}, ${a.scope}, ${a.officeId}::uuid,
+            ${a.personId}::uuid, ${a.personId === null ? null : 'term_dates'}, false,
+            ${a.kind.startsWith('bill_') ? 'congress:119:hr:9001' : null},
+            'Fixture 1', 'Fixture act', ${a.date}::date, 'Fixture words',
+            'https://fixture.example.gov/a', '2026-12-01T12:00:00Z'::timestamptz)`,
+    );
+  }
+
+  it('counts every act and the bills signed and vetoed per year, newest first, of the scopes given', async () => {
+    const db = getTestDb();
+    const nc = await insertJurisdiction(db, { state: 'NC' });
+    const office = await insertOffice(db, { jurisdictionId: nc.id, officeTypeId: 'governor' });
+    const person = await insertPerson(db);
+    const base = { scope: 'NC', officeId: office.id, personId: person.id };
+    await act(db, {
+      ...base,
+      key: 'exec:NC:bill_signed:a',
+      kind: 'bill_signed',
+      date: '2025-03-01',
+    });
+    await act(db, {
+      ...base,
+      key: 'exec:NC:bill_signed:b',
+      kind: 'bill_signed',
+      date: '2025-04-01',
+    });
+    await act(db, {
+      ...base,
+      key: 'exec:NC:bill_vetoed:c',
+      kind: 'bill_vetoed',
+      date: '2025-05-01',
+    });
+    await act(db, {
+      ...base,
+      key: 'exec:NC:bill_pocket_veto:d',
+      kind: 'bill_pocket_veto',
+      date: '2023-05-01',
+    });
+    // An order counts toward the total only; a year with no bill signed or vetoed is left out.
+    await act(db, {
+      ...base,
+      key: 'exec:NC:executive_order:e',
+      kind: 'executive_order',
+      date: '2024-01-02',
+    });
+    // Another holder's act and an act of a scope not given are never counted.
+    await act(db, {
+      ...base,
+      personId: null,
+      key: 'exec:NC:bill_signed:f',
+      kind: 'bill_signed',
+      date: '2025-06-01',
+    });
+    await act(db, {
+      ...base,
+      scope: 'ZZ',
+      key: 'exec:ZZ:bill_signed:g',
+      kind: 'bill_signed',
+      date: '2025-06-01',
+    });
+
+    expect(await personExecutiveSummary(db, person.id, ['NC'])).toEqual({
+      total: 5,
+      years: [
+        { year: 2025, signed: 2, vetoed: 1 },
+        { year: 2023, signed: 0, vetoed: 1 },
+      ],
+    });
+    expect(await personExecutiveSummary(db, person.id, [])).toEqual({ total: 0, years: [] });
   });
 });

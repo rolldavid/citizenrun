@@ -8,10 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { alRules } from '@citizenrun/rules/states/al';
 import { SUPERINTENDENT_KEYS, alSchoolsPart } from '@citizenrun/rules/states/al/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -315,5 +317,179 @@ describe('AL school and education boards', () => {
         t.where_to_file,
       ]),
     ).toEqual([['independent', '2028-03-07', '17:00', 'The Secretary of State']]);
+  });
+});
+
+describe('Alabama statute pass, school', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'al');
+  const CODE = (section: string) =>
+    `https://alison.legislature.state.al.us/code-of-alabama?section=${section}`;
+  const CONST =
+    'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf';
+  const CULLMAN_ACT_QUOTE =
+    'The commission on education shall administer the school laws of the state and county, supervise the public schools and public school system of the county, and shall have and exercise all the rights, powers, duties, and privileges vested in and required of county boards of education,';
+  const COUNTY_BOARD_QUOTE =
+    'The general administration and supervision of the public schools of the educational interests of each county, with the exception of cities having a city board of education, shall be vested in the county board of education;';
+  const SUPERINTENDENT_QUOTE =
+    'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.';
+  const STATE_BOARD_QUOTE =
+    '1. General supervision of the public schools in Alabama shall be vested in a state board of education, which shall be elected in such manner as the legislature may provide.';
+
+  type Row = readonly [string, number, string | null, string | null];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: alRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 240_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template).find(
+      (e) => e.entry.key === key,
+    )?.entry;
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powerRows(unit: string, title: string): Row[] {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): Row => [p.power_id, p.relevance, p.source_url, p.quote]);
+  }
+
+  const asRows = (powers: readonly PowerEntry[]): Row[] =>
+    powers.map((p): Row => [p.power, p.relevance, p.source_url, p.quote]);
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('Code of Ala. 1975, § 45-22-100.03');
+    expect(text).toContain('Ala. Const. § 262, item 1');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Cullman's commission on education holds every power of a county board (§ 45-22-100).
+    const cullman: Row[] = [['school-governance', 3, CODE('45-22-100'), CULLMAN_ACT_QUOTE]];
+    for (const n of [1, 4, 7]) {
+      const title = `Cullman County Board of Education Member, District ${String(n)}`;
+      expect(powerRows(CULLMAN, title), title).toEqual(cullman);
+      const key = `cullman-county-board-of-education-district-${String(n)}`;
+      expect(asRows(mergedEntry(key).powers), key).toEqual(cullman);
+    }
+    // An elected county superintendent prescribes the courses of study, which the board adopts
+    // (§ 16-9-21): a power held with the board.
+    const superintendent: Row[] = [['school-governance', 2, CODE('16-9-21'), SUPERINTENDENT_QUOTE]];
+    expect(powerRows(BIBB, 'Bibb County Superintendent of Education')).toEqual(superintendent);
+    expect(powerRows(CULLMAN, 'Cullman County Superintendent of Education')).toEqual(
+      superintendent,
+    );
+    for (const key of SUPERINTENDENT_KEYS) {
+      expect(asRows(mergedEntry(key).powers), key).toEqual(superintendent);
+    }
+    // The State Board's general supervision of the public schools (Const. § 262, item 1), beside
+    // the Legislature's school laws.
+    const stateBoard: Row[] = [['state-education-policy', 2, CONST, STATE_BOARD_QUOTE]];
+    for (const n of [1, 8]) {
+      const title = `State Board of Education Member, District ${String(n)}`;
+      expect(powerRows(STATE, title), title).toEqual(stateBoard);
+    }
+    for (const key of STATE_BOARD_KEYS) {
+      expect(asRows(mergedEntry(key).powers), key).toEqual(stateBoard);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // `school-board`'s national defaults (school-tax-abatements, property-tax-levy,
+    // public-employee-bargaining) are not carried: the entry's list replaces them.
+    expect(
+      powerRows(CULLMAN, 'Cullman County Board of Education Member, District 2').map((r) => r[0]),
+    ).toEqual(['school-governance']);
+  });
+
+  it('a placeholder board keeps the county board statute but takes no power rows', () => {
+    // The county boards' placeholder entry carries § 16-8-8; PIPE-expand gives a placeholder
+    // office no act-on value, powers included.
+    expect(asRows(mergedEntry('county-board-of-education').powers)).toEqual([
+      ['school-governance', 3, CODE('16-8-8'), COUNTY_BOARD_QUOTE],
+    ]);
+    expect(powerRows(BALDWIN, 'County Board of Education, Baldwin County School District')).toEqual(
+      [],
+    );
+  });
+
+  it('term starts the schema cannot state stay unset', () => {
+    // § 16-3-1 and § 45-22-100.01(b) start the term on the first Monday after the second Tuesday
+    // in January after the election, which no term-start rule form holds; none is written.
+    for (const key of [...STATE_BOARD_KEYS, ...CULLMAN_BOARD_KEYS, ...SUPERINTENDENT_KEYS]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+    expect(mergedEntry('county-board-of-education').term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // § 45-22-100.03: $7.50 a day for attending commission meetings, for at most 24 days a year.
+    // The day's amount is the pay; the 24-day ceiling is not a template field and is not written.
+    for (const n of [1, 6]) {
+      const title = `Cullman County Board of Education Member, District ${String(n)}`;
+      const o = mergedOffice(CULLMAN, title);
+      expect(
+        [o.pay_kind, o.pay_amount_cents, o.pay_period, o.pay_max_cents, o.pay_max_period],
+        title,
+      ).toEqual(['per_meeting', 750, 'meeting', null, null]);
+    }
+    const pay = mergedEntry('cullman-county-board-of-education-district-3').pay;
+    expect(pay !== null && 'kind' in pay ? [pay.source_url, pay.citation] : pay).toEqual([
+      CODE('45-22-100.03'),
+      'Code of Ala. 1975, § 45-22-100.03',
+    ]);
+    // Every other county board's pay is its own county's (§ 16-8-5 gives two rates by population,
+    // and local laws vary): the placeholder entry writes none. The superintendents' pay is not read.
+    expect(mergedEntry('county-board-of-education').pay).toBeNull();
+    const baldwin = mergedOffice(
+      BALDWIN,
+      'County Board of Education, Baldwin County School District',
+    );
+    expect([baldwin.pay_kind, baldwin.pay_amount_cents]).toEqual([null, null]);
+    for (const key of SUPERINTENDENT_KEYS) {
+      expect(mergedEntry(key).pay, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // Superintendents: the counties whose law keeps the office elected (§ 16-9-2(b)). Regents: the
+    // university boards are appointed, so the state unit has no `university-regent` office.
+    // Alabama has no townships.
+    const elected = [
+      mergedOffice(BIBB, 'Bibb County Superintendent of Education'),
+      mergedOffice(CULLMAN, 'Cullman County Superintendent of Education'),
+    ];
+    expect(elected.map((o) => [o.office_type_id, o.seats])).toEqual([
+      ['school-superintendent', 1],
+      ['school-superintendent', 1],
+    ]);
+    expect(officesOf(merged, BALDWIN).map((o) => o.office_type_id)).not.toContain(
+      'school-superintendent',
+    );
+    const stateTypes = officesOf(merged, STATE).map((o) => o.office_type_id);
+    expect(stateTypes).not.toContain('university-regent');
+    expect(stateTypes).not.toContain('school-superintendent');
+    expect(SUPERINTENDENT_KEYS).toHaveLength(36);
   });
 });

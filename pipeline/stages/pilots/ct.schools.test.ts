@@ -8,17 +8,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ctRules } from '@citizenrun/rules/states/ct';
 import { ctHolidays } from '@citizenrun/rules/states/ct/holidays';
 import { ctSchoolsPart } from '@citizenrun/rules/states/ct/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { GovernmentType, OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { appliesTo } from '../expand/offices.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -321,5 +323,212 @@ describe('CT school and education boards', () => {
       'town-board-of-education': 147,
       'step-3-placeholder': 17,
     });
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: the boards' powers and pay are quoted from the General Statutes as the General
+// Assembly publishes them (chapters 166 and 170), and Waterbury's term start from its charter.
+// Every expected value is written by hand from those sections.
+describe('Connecticut statute pass, school', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ct');
+  const CHAP = (chapter: string) => `https://www.cga.ct.gov/current/pub/chap_${chapter}.htm`;
+  const WATERBURY_CHARTER =
+    'https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf';
+
+  type Cited = readonly [power: string, relevance: number, page: string, citation: string];
+
+  // § 10-220(a) the board maintains the schools; § 10-153d(b) it negotiates salaries, hours and
+  // conditions of employment with its teachers' representative, and the town's legislative body
+  // may reject the contract, so 2.
+  const BOARD: readonly Cited[] = [
+    ['school-governance', 3, CHAP('170'), 'Conn. Gen. Stat. § 10-220(a)'],
+    ['public-employee-bargaining', 2, CHAP('166'), 'Conn. Gen. Stat. § 10-153d(b)'],
+  ];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ctRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    const [entry] = found;
+    if (entry === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(unit: string) {
+    const found = officesOf(merged, unit).filter((o) => o.office_type_id === 'school-board');
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one school board on ${unit}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  /** An office's power rows as [power, relevance, page, quote], by power id. */
+  function rowsOf(unit: string) {
+    const slug = mergedOffice(unit).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** An entry's powers as [power, relevance, page, quote], by power id. */
+  const quotedRows = (key: string) =>
+    mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', async () => {
+    for (const entry of (await mine()).government_types.flatMap((type) => type.offices)) {
+      expect(mergedEntry(entry.key).powers, entry.key).toEqual(entry.powers);
+      expect(mergedEntry(entry.key).pay, entry.key).toEqual(entry.pay);
+      expect(mergedEntry(entry.key).term_start, entry.key).toEqual(entry.term_start ?? null);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const key of OWN_KEYS) {
+      expect(
+        mergedEntry(key).powers.map((p): Cited => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual(BOARD);
+    }
+    expect(mergedEntry('town-board-of-education').powers[1]?.quote).toBe(
+      'The local or regional board of education and the organization designated or elected as the exclusive representative for the appropriate unit, through designated officials or their representatives, shall have the duty to negotiate with respect to salaries, hours and other conditions of employment about which either party wishes to negotiate.',
+    );
+    // Hartford's and Waterbury's boards carry their entry's rows, page and quote included.
+    for (const [unit, key, title] of [
+      [HARTFORD, 'hartford-board-of-education', 'Hartford Board of Education'],
+      [WATERBURY, 'waterbury-board-of-education', 'Waterbury Board of Education'],
+    ] as const) {
+      expect(mergedOffice(unit).title).toBe(title);
+      expect(rowsOf(unit), key).toEqual(quotedRows(key));
+      expect(
+        rowsOf(unit).map((r) => [r[0], r[1]]),
+        key,
+      ).toEqual([
+        ['public-employee-bargaining', 2],
+        ['school-governance', 3],
+      ]);
+    }
+    // A town's board and a regional board are placeholder offices, which take no power rows until
+    // their seats are known (PIPE-expand step 2).
+    for (const unit of [WEST_HARTFORD, ANDOVER, REGION_8]) {
+      const office = mergedOffice(unit);
+      expect(office.placeholder, unit).toBe(true);
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === office.slug),
+        unit,
+      ).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The boards' list replaces the type's four defaults: a board submits an estimate that the
+    // town appropriates (§ 10-222) and chapter 170 gives it no levy and no abatement, so neither is
+    // carried; bargaining stays at the default's 2.
+    expect([...(defaults.get('school-board') ?? new Map<string, number>())].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    for (const unit of [HARTFORD, WATERBURY]) {
+      const rows = rowsOf(unit);
+      expect(
+        rows.filter((r) => r[3] === null),
+        unit,
+      ).toEqual([]);
+      expect(
+        rows.map((r) => r[0]),
+        unit,
+      ).toEqual(['public-employee-bargaining', 'school-governance']);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Waterbury Charter § 2B-2(b)(3): the members elected in November hold office from December 1.
+    const rule = mergedEntry('waterbury-board-of-education').term_start;
+    expect([rule?.value, rule?.source_url, rule?.citation]).toEqual([
+      { month: 12, day: 1, nth_weekday: null, year_offset: 0 },
+      WATERBURY_CHARTER,
+      'Waterbury Charter § 2B-2(b)(3)',
+    ]);
+    expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2027-12-01');
+    // § 9-187a: the second Tuesday after the election unless a special act, charter or the
+    // legislative body sets another day; Hartford's charter names no day for its elected members.
+    expect(mergedEntry('town-board-of-education').term_start).toBeNull();
+    expect(mergedEntry('hartford-board-of-education').term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // § 10-225: no member of the board of education receives compensation for serving as one; the
+    // statute sets no maximum.
+    for (const key of OWN_KEYS) {
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
+        {
+          kind: 'none',
+          amount_cents: 0,
+          period: 'year',
+          source_url: CHAP('170'),
+          quote:
+            'provided no member of the board of education shall receive any compensation for services rendered as such member, but such member may be paid necessary expenses when performing a duty delegated by said board.',
+          citation: 'Conn. Gen. Stat. § 10-225',
+        },
+        null,
+      ]);
+    }
+    const columns = (unit: string) => {
+      const office = mergedOffice(unit);
+      return [
+        office.pay_kind,
+        office.pay_amount_cents,
+        office.pay_period,
+        office.pay_annual_cents,
+        office.pay_max_cents,
+        office.pay_max_period,
+      ];
+    };
+    expect(columns(HARTFORD)).toEqual(['none', 0, 'year', 0, null, null]);
+    expect(columns(WATERBURY)).toEqual(['none', 0, 'year', 0, null, null]);
+    // A placeholder office carries no pay column at all (PIPE-expand step 2).
+    for (const unit of [WEST_HARTFORD, ANDOVER, REGION_8]) {
+      expect(columns(unit), unit).toEqual([null, null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The board employs its superintendent (§ 10-157(a)), the State Board recommends the
+    // Commissioner (§ 10-3a(a)), and the Board of Regents (§ 10a-1a(a)) and The University of
+    // Connecticut's trustees (§ 10a-103) are appointed or chosen outside a public election: no
+    // entry and no office of these types or of a state or college board.
+    const types = new Set([
+      'school-superintendent',
+      'university-regent',
+      'state-education-board',
+      'community-college-board',
+    ]);
+    expect(
+      templateOfficeEntries(merged.template.template).filter(({ entry }) =>
+        types.has(entry.office_type),
+      ),
+    ).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
   });
 });

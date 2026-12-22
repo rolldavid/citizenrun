@@ -145,9 +145,19 @@ special_districts:
         track_set: 'ky_district_swcd'
         # No section read says whether the supervisors' ballot is partisan: not known yet.
         partisan: null
-        powers: []
-        # 262.240(3) allows a per diem and expenses and fixes no amount: not known yet.
-        pay: null
+        # The board's own conservation plans for the district (D-942); the land-use regulations of
+        # 262.350 are enacted only after a referendum of the land owners and occupiers (262.360,
+        # 262.390).
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12740'
+            quote: 'The board may develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion within the district.'
+            citation: 'KRS 262.310'
+        # 262.240(3) allows a per diem for attending meetings and fixes no amount and no maximum: the
+        # district pays it from the funds the board expends (262.200(4)), so each board sets it.
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

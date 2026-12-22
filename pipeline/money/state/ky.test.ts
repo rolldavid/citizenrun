@@ -700,6 +700,28 @@ describe('the ky-kref requests and the source', () => {
     await expect(run({ fetcher: refused })).rejects.toBeInstanceOf(KySourceRefused);
   });
 
+  it('a pre-answer timeout retries and succeeds when the next attempt streams', async () => {
+    const inner = fakeFetcher();
+    let timedOutOnce = false;
+    const flaky = {
+      ...inner,
+      stream: async (
+        request: Parameters<Fetcher['stream']>[0],
+        consume: Parameters<Fetcher['stream']>[1],
+      ) => {
+        if (!timedOutOnce && request.url.includes('ExportContributors')) {
+          timedOutOnce = true;
+          return { kind: 'error', status: null, reason: 'timeout' } as const;
+        }
+        return inner.stream(request, consume);
+      },
+    };
+    const result = await run({ fetcher: flaky });
+    expect(timedOutOnce).toBe(true);
+    expect(result.rows.length).toBeGreaterThan(0);
+    expect(result.report.requests).toBe(inner.urls.length + 1);
+  });
+
   it('a register entry that is missing, forbidden or link only asks for nothing', async () => {
     for (const sources of [
       [],

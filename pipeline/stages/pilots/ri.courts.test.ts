@@ -4,12 +4,14 @@
 // neighbours, whose councils choose theirs. Every expected value is written by hand from
 // data/templates/ri/courts.yaml, R.I. Gen. Laws §§ 17-14-1, 17-15-1 and 17-18-5 and the capture's
 // rows; only this family's offices are asserted. The full-state case reads every city and town unit
-// of stage 1, saved compact.
+// of stage 1, saved compact. The statute pass block runs the merged folder with the registered
+// module over the same rows.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { riRules } from '@citizenrun/rules/states/ri';
 import {
   RI_COURT_PROBATE,
   RI_COURT_PROBATE_TRACKS,
@@ -19,12 +21,13 @@ import { riHolidays } from '@citizenrun/rules/states/ri/holidays';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
 import { appliesTo } from '../expand/offices.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -253,5 +256,130 @@ describe('Rhode Island courts fragment', () => {
       ),
     );
     expect(matched.map((u) => [u.key, u.name])).toEqual([[TIVERTON, 'Tiverton town']]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder (every family's fragment) with the
+// registered module, over the same captured rows. The voters elect no justice or judge of a state
+// court and none stands for retention (R.I. Const. art. X, § 4; § 8-16.1-7), so the rules module is
+// unchanged and the retention cases have no subject; Tiverton's judge of probate (§ 8-9-4) is the
+// one court office. Every expected value is written by hand from data/templates/ri/courts.yaml and
+// §§ 8-9-4 and 8-9-9.
+describe('Rhode Island statute pass, court', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ri');
+  let folder: StateTemplate;
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(FOLDER), {
+      state: 'RI',
+      officeTypeIds,
+      powerIds,
+      rules: riRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    folder = result.template;
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: riRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's court entries, in every section that can hold one. */
+  function mergedCourts(): readonly OfficeEntry[] {
+    return [
+      ...folder.statewide,
+      ...folder.government_types.flatMap((t) => t.offices),
+      ...folder.special_districts.flatMap((b) => b.offices),
+    ].filter((e) => COURT_TYPES.includes(e.office_type));
+  }
+
+  function mergedJudge() {
+    return only(officesOf(merged, TIVERTON).filter((o) => o.title === TITLE));
+  }
+
+  function mergedView(key: string): Row[] {
+    return officesOf(merged, key)
+      .filter((o) => COURT_TYPES.includes(o.office_type_id))
+      .map((o): Row => [o.title, o.seats, o.placeholder, o.district_key, o.term_years]);
+  }
+
+  it('no court sits on a county union', () => {
+    // No court's judges are elected by a group of towns: no court county set, no statewide court
+    // entry and no court office on a union district.
+    expect(folder.county_sets.filter((s) => s.id.startsWith('court-'))).toEqual([]);
+    expect(folder.statewide.filter((e) => COURT_TYPES.includes(e.office_type))).toEqual([]);
+    expect(
+      merged.expand.offices.filter(
+        (o) => COURT_TYPES.includes(o.office_type_id) && o.district_key.startsWith('county_union:'),
+      ),
+    ).toEqual([]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // Rhode Island has no county government, so no court is a county office. The court of the one
+    // town whose voters elect its judge (§ 8-9-4) is an office of that town's own unit, on its
+    // district, with one seat; its neighbours' councils choose theirs.
+    expect(folder.government_types.filter((t) => t.kind === 'county')).toEqual([]);
+    expect(mergedCourts().map((e) => e.key)).toEqual(['tiverton-probate-judge']);
+    expect(mergedView(TIVERTON)).toEqual([[TITLE, 1, false, 'tiger:cousub:4400570880', null]]);
+    expect(mergedJudge().office_type_id).toBe('trial-judge');
+    expect(mergedView(LITTLE_COMPTON)).toEqual([]);
+    expect(mergedView(PORTSMOUTH)).toEqual([]);
+    expect(mergedView(NEWPORT)).toEqual([]);
+    expect(mergedView(STATE_KEY)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // § 8-9-4 elects the judge "at the election of town officers" and states neither a term nor
+    // when it starts; the town charter's section was not readable, so the entry carries neither.
+    const entry = only(mergedCourts());
+    expect([entry.term_years, entry.term_start]).toEqual([null, null]);
+    expect(mergedJudge().term_years).toBeNull();
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // § 8-9-9 gives the probate courts wills, estates, guardians, conservators, adult adoptions and
+    // changes of name; no power id names that jurisdiction, so the entry's list is empty and the
+    // office keeps the national defaults of its type, at low with no quote.
+    expect(mergedCourts().filter((e) => e.powers.length > 0)).toEqual([]);
+    const typeDefaults = [...(defaults.get('trial-judge') ?? new Map<string, number>())].sort(
+      (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0),
+    );
+    expect(typeDefaults).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === mergedJudge().slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+    ).toEqual(typeDefaults.map(([power, relevance]) => [power, relevance, null, null, 'low']));
+  });
+
+  it('no judge stands for retention', () => {
+    // The judges of the state courts hold office during good behavior (§ 8-16.1-7); Tiverton's
+    // judge of probate is chosen at the partisan town election in even years.
+    expect(mergedCourts().filter((e) => e.retention !== null)).toEqual([]);
+    const contests = merged.expand.offices
+      .filter((o) => COURT_TYPES.includes(o.office_type_id))
+      .flatMap((o) => electionsOf(merged, o.slug).map((e) => [e.election_date, e.kind] as const));
+    expect(contests.length).toBeGreaterThan(0);
+    expect(contests.filter(([, kind]) => kind === 'retention')).toEqual([]);
+    expect([...new Set(contests.map(([date, kind]) => `${date} ${kind}`))].sort()).toEqual([
+      '2026-09-09 primary',
+      '2026-11-03 general',
+      '2028-09-12 primary',
+      '2028-11-07 general',
+    ]);
   });
 });

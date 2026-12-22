@@ -7,6 +7,9 @@
 # number no entry can state, so the entry is a placeholder (PIPE-expand steps 2 and 6). The state
 # committee's members (§ 7-3-103), the county chairs (§ 7-3-104(b)) and the county convention
 # delegates (§ 7-3-105, on the ballot only where the county committee chooses) have no entry.
+# Statute pass (D-942): § 7-3-104, as Act 222 of 2007 sets it out with (a)(1) as Act 648 of 2019
+# amends it, fixes no day a member's term begins, states no term and states no qualification for
+# the seat, so `term_start` and `term_years` stay null and the entry writes no `eligibility` row.
 schema_version: 1
 state: 'AR'
 party_committee:

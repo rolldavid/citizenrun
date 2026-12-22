@@ -8,6 +8,7 @@ import type { ExecutiveActionRowLinksItem } from './executiveActionRowLinksItem.
 import type { ExecutiveActionRowMeasure } from './executiveActionRowMeasure.ts';
 import type { ExecutiveActionRowOffice } from './executiveActionRowOffice.ts';
 import type { ExecutiveActionRowPerson } from './executiveActionRowPerson.ts';
+import type { RenderedLine } from './renderedLine.ts';
 
 export interface ExecutiveActionRow {
   key: string;
@@ -32,4 +33,5 @@ export interface ExecutiveActionRow {
   measure: ExecutiveActionRowMeasure;
   links: ExecutiveActionRowLinksItem[];
   checkedAt: string;
+  line: RenderedLine;
 }

@@ -1,10 +1,19 @@
-import type { PersonQuotePage, PersonRecord, Rubric } from '@citizenrun/shared';
-import { act } from '@testing-library/react';
+import type {
+  PersonDocuments,
+  PersonQuotePage,
+  PersonRecord,
+  PersonService,
+  Rubric,
+} from '@citizenrun/shared';
+import { getGetMeQueryKey } from '@citizenrun/shared/api';
+import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { reportClientError } from '@/lib/client-errors';
 import type * as ClientErrors from '@/lib/client-errors';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -23,6 +32,15 @@ import {
   topic,
 } from './record-fixture-builders';
 import type { FixtureTopic } from './record-fixture-builders';
+import {
+  attendancePeriod,
+  committeeSeat,
+  executiveBlock,
+  executiveRow,
+  personDocument,
+  personDocuments,
+  personService,
+} from './depth-fixture-builders';
 import type { RecordSectionData, RecordSectionModel } from './record-section.types';
 import { useRecordSection } from './use-record-section';
 
@@ -42,6 +60,8 @@ const ID = DANA.id;
 const RECORD_PATH = `/v1/people/${ID}/record`;
 const QUOTES_PATH = `/v1/people/${ID}/quotes`;
 const RUBRIC_PATH = '/v1/rubric';
+const SERVICE_PATH = `/v1/people/${ID}/service`;
+const DOCUMENTS_PATH = `/v1/people/${ID}/documents`;
 const REPLY_PATH = `/v1/people/${ID}/replies/climate`;
 const OFFICIAL = 'https://clerk.example.org/journal/2025/101';
 
@@ -57,6 +77,57 @@ const RECORD: PersonRecord = record({
     topic({ topic: HOUSING, listedCount: 2 }),
   ],
 });
+
+const SERVICE: PersonService = personService({
+  person: DANA,
+  committees: [
+    committeeSeat({ committeeKey: 'zz-senate-finance', name: 'Fixture Finance', role: 'chair' }),
+  ],
+  attendance: [
+    attendancePeriod({
+      session: '2025-2026',
+      from: '2025-01-13',
+      to: '2026-10-30',
+      held: 400,
+      present: 396,
+      excused: 3,
+    }),
+  ],
+});
+
+const DOCUMENTS: PersonDocuments = personDocuments({
+  person: DANA,
+  ethics: [
+    personDocument({
+      key: 'ethics-1',
+      family: 'ethics',
+      kind: 'ethics_letter',
+      publisher: 'Fixture State Ethics Commission',
+      title: 'Letter closing complaint 1',
+      quote: 'The Commission will take no further action on this complaint.',
+      date: '2026-08-21',
+    }),
+  ],
+});
+
+// A record with an executive block, which the section passes on with its href.
+const WITH_EXECUTIVE: PersonRecord = {
+  ...RECORD,
+  executive: executiveBlock({
+    person: DANA,
+    years: [{ year: 2026, signed: 4, vetoed: 1 }],
+    latest: [
+      executiveRow({
+        kind: 'bill_vetoed',
+        n: 120,
+        date: '2026-05-01',
+        title: 'An act concerning fixture program 120',
+        person: DANA,
+      }),
+    ],
+    total: 5,
+  }),
+};
 
 const RUBRIC: Rubric = {
   ruleVersion: 'r2',
@@ -99,6 +170,8 @@ function answer(recordReply: StubReply = json(200, RECORD), more: readonly StubR
     { method: 'GET', path: RECORD_PATH, reply: recordReply },
     { method: 'GET', path: QUOTES_PATH, reply: quotePages },
     { method: 'GET', path: RUBRIC_PATH, reply: json(200, RUBRIC) },
+    { method: 'GET', path: SERVICE_PATH, reply: json(200, SERVICE) },
+    { method: 'GET', path: DOCUMENTS_PATH, reply: json(200, DOCUMENTS) },
     ...more,
   ]);
 }
@@ -530,5 +603,94 @@ describe('useRecordSection', () => {
     ).not.toContain(MARKER);
     expect(JSON.stringify(vi.mocked(reportClientError).mock.calls)).not.toContain(MARKER);
     expect(JSON.stringify(logged)).not.toContain(MARKER);
+  });
+});
+
+describe('the depth families', () => {
+  it('families pass through unchanged', async () => {
+    answer(json(200, WITH_EXECUTIVE));
+    const hook = render();
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).documents).not.toBeNull();
+    });
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).service).not.toBeNull();
+    });
+    const data = readyOf(hook.result.current);
+    expect(data.record).toEqual(WITH_EXECUTIVE);
+    expect(data.service).toEqual(SERVICE);
+    expect(data.documents).toEqual(DOCUMENTS);
+    expect(data.actionsHref).toBe(`/c/${DANA.slug}/record/actions`);
+    // No lens without a viewer's issues: every topic, as sent.
+    expect(data.topics).toBe(data.record.topics);
+    expect(gets(SERVICE_PATH)).toHaveLength(1);
+    expect(gets(DOCUMENTS_PATH)).toHaveLength(1);
+  });
+
+  it('a family that is not sent leaves the section standing', async () => {
+    stub.use([
+      { method: 'GET', path: RECORD_PATH, reply: json(200, RECORD) },
+      { method: 'GET', path: QUOTES_PATH, reply: quotePages },
+      { method: 'GET', path: SERVICE_PATH, reply: apiError(404, 'not_found') },
+      { method: 'GET', path: DOCUMENTS_PATH, reply: apiError(500, 'internal') },
+    ]);
+    const hook = render();
+    await waitFor(() => {
+      expect(gets(SERVICE_PATH).length).toBeGreaterThan(0);
+    });
+    await settle();
+    const data = readyOf(hook.result.current);
+    expect(data.service).toBeNull();
+    expect(data.documents).toBeNull();
+    expect(data.actionsHref).toBeNull();
+    expect(data.record).toEqual(RECORD);
+  });
+
+  it("the lens shows only the viewer's topics, in the order sent", async () => {
+    queryClient
+      .get()
+      .setQueryData(
+        getGetMeQueryKey(),
+        fixtureMe({ issues: [{ issueId: HOUSING.issueId, starred: false }] }),
+      );
+    answer();
+    const hook = render();
+    await waitFor(() => {
+      expect(hook.result.current?.status).toBe('ready');
+    });
+    const before = readyOf(hook.result.current);
+    expect(before.lens).toMatchObject({ value: 'all', shown: true });
+    expect(before.topics.map((each) => each.issueId)).toEqual(['climate', 'rent-housing']);
+    act(() => {
+      before.lens.onChange('mine');
+    });
+    const after = readyOf(hook.result.current);
+    expect(after.lens.value).toBe('mine');
+    expect(after.topics.map((each) => each.issueId)).toEqual(['rent-housing']);
+    // The record itself is untouched.
+    expect(after.record).toEqual(RECORD);
+    act(() => {
+      after.lens.onChange('all');
+    });
+    expect(readyOf(hook.result.current).topics).toBe(readyOf(hook.result.current).record.topics);
+  });
+
+  it('no issues, no lens', async () => {
+    queryClient.get().setQueryData(getGetMeQueryKey(), fixtureMe({ issues: [] }));
+    answer();
+    const hook = render();
+    await waitFor(() => {
+      expect(hook.result.current?.status).toBe('ready');
+    });
+    const data = readyOf(hook.result.current);
+    expect(data.lens).toMatchObject({ value: 'all', shown: false });
+    act(() => {
+      data.lens.onChange('mine');
+    });
+    // A lens that is not shown leaves every topic.
+    expect(readyOf(hook.result.current).topics.map((each) => each.issueId)).toEqual([
+      'climate',
+      'rent-housing',
+    ]);
   });
 });

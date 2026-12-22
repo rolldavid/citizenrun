@@ -1,8 +1,17 @@
+import { SOURCE_URL_MAX, parseSafeUrl } from '@citizenrun/shared';
 import type {
+  AttendancePeriod,
+  CommitteeSeatView,
+  ExecutiveActionRow,
   FamilyClaim,
+  PersonDocument,
+  PersonDocuments,
+  PersonExecutive,
   PersonQuote,
   PersonRecord,
   PersonReply,
+  PersonService,
+  RecordBodyView,
   RecordTopic,
   RecordVoteRow,
   ReportTarget,
@@ -146,10 +155,31 @@ export function presentVoteRow(
   row: RecordVoteRow,
   t: RecordT,
   ctx: PresentCtx,
-  bind: { onOpenReceipt: () => void; focused: boolean; testID: string },
+  bind: {
+    onOpenReceipt: () => void;
+    focused: boolean;
+    testID: string;
+    /** The id of the marker that says where the vote was read; the row's own id with `-source` when left out. */
+    sourceTestID?: string;
+  },
 ): { props: VoteRowProps; dropped: number } {
   const roll = presentRollCall(row, t);
   let { dropped } = roll;
+
+  // Where the vote was read, as sent: the last marker before the local line.
+  let sourceMarker: NonNullable<VoteRowProps['sourceMarker']> | null = null;
+  if (row.sourceLine !== null) {
+    const marker = presentLine(row.sourceLine, t);
+    if (marker === null) {
+      dropped += 1;
+    } else {
+      sourceMarker = {
+        index: roll.markers.length,
+        testID: bind.sourceTestID ?? `${bind.testID}-source`,
+      };
+      roll.markers.push(marker);
+    }
+  }
 
   if (row.localLine !== null) {
     const marker = presentLine(row.localLine, t);
@@ -195,6 +225,7 @@ export function presentVoteRow(
       resultUnknown: roll.resultUnknown,
       partyTallies: roll.partyTallies,
       markers: roll.markers,
+      ...(sourceMarker === null ? {} : { sourceMarker }),
       effect,
       counted: roll.counted,
       provisionQuote:
@@ -234,7 +265,8 @@ function detailReport(control: ReportControl, id: string, label: string): Detail
  * The detail behind a vote row: the quote that put the measure under the topic, the line that
  * says a model made the label, whether a person has checked it, the official page and the
  * measure's page, and the report controls. A reader with no session gets one link to the
- * correction form in their place. A row with no label shows the links only.
+ * correction form in their place. A row with no label shows the links only. A vote read from the
+ * minutes shows the minutes' own sentence above the links, whose first is the minutes themselves.
  */
 export function presentVoteRowDetail(
   row: RecordVoteRow,
@@ -281,6 +313,15 @@ export function presentVoteRowDetail(
     // Every label on a person's row is model-made.
     confidenceLine: label === null ? null : presentLine(TAGGED_BY_MODEL, t),
     labelStatus: label === null ? null : t(`record:ui.label.${label.status}`),
+    // The minutes' vote sentence as printed; a structured row and a held one send none.
+    ...(row.sourceQuote === null
+      ? {}
+      : {
+          minutes: {
+            label: t('record:ui.vote.minutesQuote'),
+            quote: t('record:ui.measure.quoted', { title: row.sourceQuote }),
+          },
+        }),
     links: [
       ...(official === undefined
         ? []
@@ -763,9 +804,17 @@ export function presentRecordSection(
       otherTopics: readonly { issueId: string; topicName: string }[];
       onSelect: (issueId: string) => void;
     } | null;
+    /**
+     * The topics the lens leaves, matched to `record.topics` by their issue. Left out, every topic
+     * is listed. A topic keeps the place it has in the record, so its ids do not move when the lens
+     * changes.
+     */
+    topics?: readonly RecordTopic[];
+    /** The lines the section's other parts left out, for the one note at its foot. */
+    alsoDropped?: number;
   },
 ): { props: RecordSectionProps; dropped: number } {
-  let dropped = 0;
+  let dropped = bind.alsoDropped ?? 0;
 
   let coverage: RecordSectionProps['coverage'] = null;
   if (record.coverage !== 'covered' && record.coverageLine !== null) {
@@ -797,8 +846,13 @@ export function presentRecordSection(
     };
   });
 
+  const listed =
+    bind.topics === undefined ? null : new Set(bind.topics.map((topic) => topic.issueId));
   const topics: RecordTopicProps[] = [];
   record.topics.forEach((topic, index) => {
+    if (listed !== null && !listed.has(topic.issueId)) {
+      return;
+    }
     const presented = presentRecordTopic(topic, personName, t, ctx, {
       ...bind.topic,
       index,
@@ -851,6 +905,501 @@ export function presentRecordSection(
       headingLevel: 2,
       testID: RECORD_SECTION_TEST_IDS.section,
     },
+    dropped,
+  };
+}
+
+/** A source of a line: its host, which is the link's words, and its address. */
+export type RecordSourceLink = { host: string; url: string };
+
+/** One period's attendance sentences, as sent, with the page they are counted from. */
+export type AttendanceProps = { lines: readonly string[]; source: RecordSourceLink | null };
+
+/** The props of C-CommitteeList. */
+export type CommitteeListProps = {
+  /** The list's own label. */
+  title: string;
+  /** In the order sent. */
+  seats: readonly {
+    key: string;
+    /** The seat as a sentence, as sent. */
+    line: string;
+    /** The committee a subcommittee belongs to, as its source writes it. */
+    parent: string | null;
+    /** Every source that lists the seat: both, where two disagree. */
+    sources: readonly RecordSourceLink[];
+    report: ReportControl;
+  }[];
+  testID: string;
+};
+
+/** The props of C-ExecActionRow. */
+export type ExecActionRowProps = {
+  /** The act as a sentence, as sent; null for a held act. */
+  line: string | null;
+  /** The act's date, worded; null for a held act. */
+  date: string | null;
+  /** The official pages of the act, each outside the app; `host` where the label does not name it. */
+  links: readonly { id: string; label: string; host: string | null; url: string }[];
+  report: ReportControl;
+  /** The line of a held act; null otherwise. */
+  underReview: string | null;
+  testID: string;
+};
+
+/** The props of C-DocumentRow. */
+export type DocumentRowProps = {
+  /** The document's title as filed. */
+  title: string;
+  /** The document's own words, in quotation marks; null where none is sent. */
+  quote: string | null;
+  /** Who published it, and when. */
+  meta: string;
+  /** The document itself, outside the app. */
+  link: { label: string; host: string; url: string } | null;
+  report: ReportControl;
+  /** The line of a held document; null otherwise. */
+  underReview: string | null;
+  testID: string;
+};
+
+/** The two ways the section lists its topics. */
+export type RecordLensChoice = 'mine' | 'all';
+
+/** The props of C-RecordLens. */
+export type RecordLensProps = {
+  /** The accessible name of the control. */
+  label: string;
+  value: RecordLensChoice;
+  options: readonly { value: RecordLensChoice; label: string }[];
+  onChange: (value: RecordLensChoice) => void;
+  testID: string;
+};
+
+/** The executive block of the section: its lines, its latest acts and the way to all of them. */
+export type RecordExecutiveProps = {
+  title: string;
+  /** One sentence per year, in the order sent. */
+  summary: readonly string[];
+  rows: readonly ExecActionRowProps[];
+  /** The whole list; null where the block already shows every act. */
+  all: { label: string; href: string; testID: string } | null;
+  testID: string;
+};
+
+/** The documents block of the section. */
+export type RecordDocumentsProps = {
+  title: string;
+  rows: readonly DocumentRowProps[];
+  testID: string;
+};
+
+/** What stands under one body: its attendance per period and the committee seats. */
+export type RecordBodyDepth = {
+  attendance: { periods: readonly AttendanceProps[]; testID: string } | null;
+  committees: CommitteeListProps | null;
+};
+
+/** The ids of the section's depth parts. A row adds its place from 0 after a hyphen. */
+export const RECORD_DEPTH_PART_IDS = {
+  lens: 'record.lens',
+  body: 'record.body',
+  executive: 'record.executive',
+  executiveRow: 'record.executive-row',
+  executiveAll: 'record.executive-all',
+  documents: 'record.documents',
+  document: 'record.document',
+} as const;
+
+/** The kind of an act's link that is the act's own document. */
+const DOCUMENT_LINK = 'document';
+
+/** A source's address under its host, or null for an address that is not acceptable. */
+function sourceLink(url: string): RecordSourceLink | null {
+  // Never `URL`, which a phone implements only in part (L-links).
+  const safe = parseSafeUrl(url, SOURCE_URL_MAX);
+  return safe === null ? null : { host: safe.domain, url };
+}
+
+/**
+ * The control that switches the section between the viewer's issues and every topic. Null for a
+ * viewer with no issues: no control is drawn then. The control hides topics and does nothing else.
+ */
+export function presentRecordLens(
+  lens: { value: RecordLensChoice; onChange: (value: RecordLensChoice) => void; shown: boolean },
+  t: RecordT,
+  bind: { testID: string } = { testID: RECORD_DEPTH_PART_IDS.lens },
+): RecordLensProps | null {
+  if (!lens.shown) {
+    return null;
+  }
+  return {
+    label: t('record:ui.lens.label'),
+    value: lens.value,
+    options: [
+      { value: 'mine', label: t('record:ui.lens.mine') },
+      { value: 'all', label: t('record:ui.lens.all') },
+    ],
+    onChange: lens.onChange,
+    testID: bind.testID,
+  };
+}
+
+/**
+ * A person's committee seats as one list: each seat's sentence as it was sent, in the order sent,
+ * with the committee a subcommittee belongs to and every source that lists the seat. Null where no
+ * seat has words in this build. `dropped` counts the seats left out. A seat's role is its sentence:
+ * nothing here ranks, counts or marks one.
+ */
+export function presentCommitteeList(
+  seats: readonly CommitteeSeatView[],
+  t: RecordT,
+  ctx: PresentCtx,
+  bind: { report: (seat: CommitteeSeatView) => ReportControl; testID: string },
+): { props: CommitteeListProps | null; dropped: number } {
+  let dropped = 0;
+  const shown: CommitteeListProps['seats'][number][] = [];
+  seats.forEach((seat, index) => {
+    const line = presentLine(seat.line, t);
+    if (line === null) {
+      dropped += 1;
+      return;
+    }
+    const sources: RecordSourceLink[] = [];
+    for (const source of seat.sources) {
+      const link = sourceLink(source.url);
+      if (link !== null && !sources.some((other) => other.url === link.url)) {
+        sources.push(link);
+      }
+    }
+    shown.push({
+      key: `${seat.committeeKey}:${String(index)}`,
+      line,
+      parent: seat.parent === null ? null : seat.parent.name,
+      sources,
+      report: bind.report(seat),
+    });
+  });
+  return {
+    props:
+      shown.length === 0
+        ? null
+        : { title: t('record:ui.committees.title'), seats: shown, testID: bind.testID },
+    dropped,
+  };
+}
+
+/**
+ * Attendance per period, in the order sent: each period's sentences and the page they are counted
+ * from. A period none of whose lines this build has words for is left out. The figures stay inside
+ * their sentences: nothing here divides, rounds or compares them.
+ */
+export function presentAttendance(
+  periods: readonly AttendancePeriod[],
+  t: RecordT,
+): { periods: AttendanceProps[]; dropped: number } {
+  let dropped = 0;
+  const shown: AttendanceProps[] = [];
+  for (const period of periods) {
+    const lines = presentLines(period.lines, t);
+    dropped += lines.dropped;
+    if (lines.texts.length > 0) {
+      shown.push({ lines: lines.texts, source: sourceLink(period.sourceUrl) });
+    }
+  }
+  return { periods: shown, dropped };
+}
+
+/**
+ * A person's committee seats and attendance, placed under the bodies of their record. Attendance
+ * goes under the body it names. Seats go under the first current body of their scope. What fits
+ * no body of the record stands after them under the name it was sent with, so nothing sent is
+ * hidden. A body's parts carry its place in the section from 0.
+ */
+export function presentRecordService(
+  service: PersonService | null,
+  bodies: readonly Pick<RecordBodyView, 'bodyKey' | 'scope' | 'relation'>[],
+  t: RecordT,
+  ctx: PresentCtx,
+  bind: { seatReport: (seat: CommitteeSeatView) => ReportControl },
+): {
+  /** By the body's key. */
+  bodies: ReadonlyMap<string, RecordBodyDepth>;
+  /** What fits no body of the record. */
+  rest: readonly { id: string; name: string | null; depth: RecordBodyDepth }[];
+  dropped: number;
+} {
+  const placed = new Map<string, RecordBodyDepth>();
+  const rest: { id: string; name: string | null; depth: RecordBodyDepth }[] = [];
+  if (service === null) {
+    return { bodies: placed, rest, dropped: 0 };
+  }
+  let dropped = 0;
+  const idOf = (place: number, part: 'attendance' | 'committees'): string =>
+    `${RECORD_DEPTH_PART_IDS.body}-${String(place)}-${part}`;
+
+  /** The periods of one body as its part, at a place of the section; null where none has words. */
+  const attendanceAt = (
+    periods: readonly AttendancePeriod[],
+    place: number,
+  ): RecordBodyDepth['attendance'] => {
+    const presented = presentAttendance(periods, t);
+    dropped += presented.dropped;
+    return presented.periods.length === 0
+      ? null
+      : { periods: presented.periods, testID: idOf(place, 'attendance') };
+  };
+  const seatsAt = (
+    seats: readonly CommitteeSeatView[],
+    place: number,
+  ): CommitteeListProps | null => {
+    const presented = presentCommitteeList(seats, t, ctx, {
+      report: bind.seatReport,
+      testID: idOf(place, 'committees'),
+    });
+    dropped += presented.dropped;
+    return presented.props;
+  };
+
+  // The body each seat stands under: the first current body of the seat's scope.
+  const homeOf = (seat: CommitteeSeatView): string | null =>
+    bodies.find((body) => body.relation === 'current' && body.scope === seat.scope)?.bodyKey ??
+    null;
+
+  bodies.forEach((body, place) => {
+    const periods = service.attendance.filter((period) => period.bodyKey === body.bodyKey);
+    const seats = service.committees.filter((seat) => homeOf(seat) === body.bodyKey);
+    const depth: RecordBodyDepth = {
+      attendance: periods.length === 0 ? null : attendanceAt(periods, place),
+      committees: seats.length === 0 ? null : seatsAt(seats, place),
+    };
+    if (depth.attendance !== null || depth.committees !== null) {
+      placed.set(body.bodyKey, depth);
+    }
+  });
+
+  let place = bodies.length;
+  const known = new Set(bodies.map((body) => body.bodyKey));
+  const others: { bodyKey: string; name: string; periods: AttendancePeriod[] }[] = [];
+  for (const period of service.attendance) {
+    if (known.has(period.bodyKey)) {
+      continue;
+    }
+    const group = others.find((other) => other.bodyKey === period.bodyKey);
+    if (group === undefined) {
+      others.push({ bodyKey: period.bodyKey, name: period.bodyName, periods: [period] });
+    } else {
+      group.periods.push(period);
+    }
+  }
+  for (const other of others) {
+    const attendance = attendanceAt(other.periods, place);
+    if (attendance !== null) {
+      rest.push({
+        id: `attendance:${other.bodyKey}`,
+        name: other.name,
+        depth: { attendance, committees: null },
+      });
+      place += 1;
+    }
+  }
+  const homeless = service.committees.filter((seat) => homeOf(seat) === null);
+  if (homeless.length > 0) {
+    const committees = seatsAt(homeless, place);
+    if (committees !== null) {
+      rest.push({ id: 'committees', name: null, depth: { attendance: null, committees } });
+    }
+  }
+  return { bodies: placed, rest, dropped };
+}
+
+/**
+ * One executive act as a row: its sentence as sent, its date, and its official pages. An act sent
+ * as the under-review line is that notice and nothing of the act. Null where this build has no
+ * words for the act's line; `dropped` counts it. A signature and a veto are sentences alike: no
+ * kind is marked, tinted or counted here.
+ */
+export function presentExecActionRow(
+  row: ExecutiveActionRow,
+  t: RecordT,
+  ctx: PresentCtx,
+  bind: { report: ReportControl; testID: string },
+): { props: ExecActionRowProps | null; dropped: number } {
+  const line = presentLine(row.line, t);
+  if (line === null) {
+    return { props: null, dropped: 1 };
+  }
+  if (row.line.template === UNDER_REVIEW.template) {
+    return {
+      props: {
+        line: null,
+        date: null,
+        links: [],
+        report: null,
+        underReview: line,
+        testID: bind.testID,
+      },
+      dropped: 0,
+    };
+  }
+  return {
+    props: {
+      line,
+      date: t('common:date', { date: row.date }),
+      links: row.links.map((link, index) =>
+        link.kind === DOCUMENT_LINK
+          ? {
+              id: String(index),
+              label: t('record:ui.documents.open'),
+              host: link.host,
+              url: link.url,
+            }
+          : {
+              id: String(index),
+              label: t('record:ui.vote.receipt', { host: link.host }),
+              host: null,
+              url: link.url,
+            },
+      ),
+      report: bind.report,
+      underReview: null,
+      testID: bind.testID,
+    },
+    dropped: 0,
+  };
+}
+
+/**
+ * The executive block of a person's record: the summary sentences in the order sent, the latest
+ * acts, and the way to the whole list with the count the server sent, where the block does not
+ * already show every act. Null where nothing of it has words in this build.
+ */
+export function presentExecutive(
+  executive: PersonExecutive,
+  t: RecordT,
+  ctx: PresentCtx,
+  bind: { report: (row: ExecutiveActionRow) => ReportControl },
+): { props: RecordExecutiveProps | null; dropped: number } {
+  const summary = presentLines(executive.summary, t);
+  let { dropped } = summary;
+  const rows: ExecActionRowProps[] = [];
+  executive.latest.forEach((row, index) => {
+    const presented = presentExecActionRow(row, t, ctx, {
+      report: bind.report(row),
+      testID: `${RECORD_DEPTH_PART_IDS.executiveRow}-${String(index)}`,
+    });
+    dropped += presented.dropped;
+    if (presented.props !== null) {
+      rows.push(presented.props);
+    }
+  });
+  const all =
+    executive.total > executive.latest.length
+      ? {
+          label: t('record:ui.executive.all', { count: executive.total }),
+          href: executive.href,
+          testID: RECORD_DEPTH_PART_IDS.executiveAll,
+        }
+      : null;
+  if (summary.texts.length === 0 && rows.length === 0 && all === null) {
+    return { props: null, dropped };
+  }
+  return {
+    props: {
+      title: t('record:ui.executive.title'),
+      summary: summary.texts,
+      rows,
+      all,
+      testID: RECORD_DEPTH_PART_IDS.executive,
+    },
+    dropped,
+  };
+}
+
+/**
+ * One filed document as a row: its title as filed, its own words in quotation marks where it is
+ * sent with them, who published it and when, and the document itself. Nothing is summarised and
+ * no outcome is named. A held document keeps its title and shows the notice in place of the rest.
+ * Null where a held document's notice has no words in this build; `dropped` counts it.
+ */
+export function presentDocumentRow(
+  document: PersonDocument,
+  t: RecordT,
+  ctx: PresentCtx,
+  bind: { report: ReportControl; testID: string },
+): { props: DocumentRowProps | null; dropped: number } {
+  const issuer = document.publisher.name;
+  let meta = issuer;
+  if (document.date !== null) {
+    meta = t('record:ui.documents.meta', { issuer, date: document.date });
+  } else if (document.year !== null) {
+    meta = t('record:ui.documents.metaYear', { issuer, year: String(document.year) });
+  }
+  if (document.underReview) {
+    const underReview = presentLine(UNDER_REVIEW, t);
+    return underReview === null
+      ? { props: null, dropped: 1 }
+      : {
+          props: {
+            title: document.title,
+            quote: null,
+            meta,
+            link: null,
+            report: null,
+            underReview,
+            testID: bind.testID,
+          },
+          dropped: 0,
+        };
+  }
+  const link = sourceLink(document.documentUrl) ?? sourceLink(document.sourceUrl);
+  return {
+    props: {
+      title: document.title,
+      quote:
+        document.quote === null ? null : t('record:ui.documents.quoted', { quote: document.quote }),
+      meta,
+      link: link === null ? null : { label: t('record:ui.documents.open'), ...link },
+      report: bind.report,
+      underReview: null,
+      testID: bind.testID,
+    },
+    dropped: 0,
+  };
+}
+
+/**
+ * A person's disclosures and ethics records as one list: the financial disclosures, then the
+ * ethics documents, each family in the order sent. Null where there is none to draw. Nothing
+ * counts, ranks or rates them.
+ */
+export function presentDocuments(
+  documents: PersonDocuments,
+  t: RecordT,
+  ctx: PresentCtx,
+  bind: { report: (document: PersonDocument) => ReportControl },
+): { props: RecordDocumentsProps | null; dropped: number } {
+  let dropped = 0;
+  const rows: DocumentRowProps[] = [];
+  [...documents.financialDisclosures, ...documents.ethics].forEach((document, index) => {
+    const presented = presentDocumentRow(document, t, ctx, {
+      report: bind.report(document),
+      testID: `${RECORD_DEPTH_PART_IDS.document}-${String(index)}`,
+    });
+    dropped += presented.dropped;
+    if (presented.props !== null) {
+      rows.push(presented.props);
+    }
+  });
+  return {
+    props:
+      rows.length === 0
+        ? null
+        : {
+            title: t('record:ui.documents.title'),
+            rows,
+            testID: RECORD_DEPTH_PART_IDS.documents,
+          },
     dropped,
   };
 }

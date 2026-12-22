@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { miRules } from '@citizenrun/rules/states/mi';
 import {
   MI_COUNTY_COMMISSION,
   MI_COUNTY_PARTISAN,
@@ -18,10 +19,11 @@ import {
 } from '@citizenrun/rules/states/mi/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -372,6 +374,294 @@ describe('Michigan counties fragment', () => {
         offices.map((o) => o.pay_annual_cents),
         key,
       ).toEqual(offices.map(() => null));
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the Michigan Compiled Laws on the Legislature's site or
+// from the Wayne and Macomb county charters; every expected value is written by hand from those
+// sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'mi');
+const MCL = 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-';
+const WAYNE_CHARTER =
+  'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf';
+const MACOMB_CHARTER =
+  'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf';
+
+type PowerRow = [string, number];
+
+describe('Michigan statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: miRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's county entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const slug = found[0].slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The board of commissioners: the county's own levy (MCL 211.37), within the limits of 1933 PA
+  // 62 (MCL 46.7) and the voters' millages; equalization of the townships' and cities' assessments,
+  // which the State Tax Commission equalizes again (MCL 211.34(2)); the jail's upkeep (MCL 46.7),
+  // the sheriff keeping it (MCL 51.75); the road tax, with the board of county road commissioners
+  // (MCL 224.20); the pay of county employees not fixed by law (MCL 46.11(g)); county zoning,
+  // which does not reach a township with its own ordinance (MCL 125.3201(1), 125.3102(x)); and
+  // the county health department, unless a district health department of several counties serves
+  // it (MCL 333.2413, 333.2415).
+  const COMMISSION: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['assessment-appeals', 2],
+    ['police-jail-budget', 2],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+    ['zoning-land-use', 2],
+    ['public-health-programs', 2],
+  ];
+  // An executive proposes the budget the board adopts, and shares labour relations with it.
+  const EXECUTIVE: PowerRow[] = [
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+  ];
+
+  type PowerCase = [unit: string, title: string, key: string, powers: PowerRow[]];
+  const CASES: PowerCase[] = [
+    [WAYNE, 'Wayne County Commissioner, District 1', 'wayne-county-commissioners', COMMISSION],
+    [
+      OAKLAND,
+      'Oakland County Commissioner, District 19',
+      'oakland-county-commissioners',
+      COMMISSION,
+    ],
+    [MACOMB, 'Macomb County Commissioner, District 13', 'macomb-county-commissioners', COMMISSION],
+    [WAYNE, 'Wayne County Executive', 'wayne-county-executive', EXECUTIVE],
+    [OAKLAND, 'Oakland County Executive', 'oakland-county-executive', EXECUTIVE],
+    [MACOMB, 'Macomb County Executive', 'macomb-county-executive', EXECUTIVE],
+    // MCL 51.75: the charge and custody of the jails.
+    [OAKLAND, 'Oakland County Sheriff', 'sheriff', [['jail-and-patrol', 3]]],
+    // MCL 49.153: every prosecution in the courts of the county.
+    [
+      WAYNE,
+      'Wayne County Prosecuting Attorney',
+      'prosecuting-attorney',
+      [['charging-decisions', 3]],
+    ],
+    // MCL 168.23(1): one of the three county election commissioners, with the chief probate judge
+    // and the treasurer.
+    [MACOMB, 'Macomb County Clerk', 'county-clerk', [['election-administration', 2]]],
+    // MCL 129.91(1): the treasurer invests as the board's resolution authorizes; MCL 168.23(1):
+    // the treasurer is also a county election commissioner.
+    [
+      KEWEENAW,
+      'Keweenaw County Treasurer',
+      'county-treasurer',
+      [
+        ['public-fund-investment', 2],
+        ['election-administration', 2],
+      ],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byTitle),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byTitle),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        const url = row.source_url ?? '';
+        expect(
+          url.startsWith(MCL) || url === WAYNE_CHARTER || url === MACOMB_CHARTER,
+          `${title} ${row.power_id}`,
+        ).toBe(true);
+      }
+    }
+    expect(powersOf(OAKLAND, 'Oakland County Sheriff').map((r) => r.quote)).toEqual([
+      'The sheriff shall have the charge and custody of the jails of his county, and of the prisoners in the same; and shall keep them himself, or by his deputy or jailer.',
+    ]);
+    const custody = mergedEntry('sheriff').powers[0];
+    expect([custody?.citation, custody?.source_url]).toEqual(['MCL 51.75', `${MCL}51-75`]);
+    const levy = mergedEntry('wayne-county-commissioners').powers.find(
+      (p) => p.power === 'property-tax-levy',
+    );
+    expect([levy?.citation, levy?.source_url]).toEqual(['MCL 211.37', `${MCL}211-37`]);
+    // Each executive is cited to the law that creates it: Wayne's and Macomb's charters, Oakland's
+    // the optional unified form of county government (1973 PA 139).
+    expect(mergedEntry('wayne-county-executive').powers.map((p) => p.citation)).toEqual([
+      'Wayne County Charter § 5.121',
+      'Wayne County Charter § 4.323(b)',
+    ]);
+    expect(mergedEntry('oakland-county-executive').powers.map((p) => p.source_url)).toEqual([
+      `${MCL}45-558`,
+      `${MCL}45-566`,
+    ]);
+    expect(mergedEntry('macomb-county-executive').powers.map((p) => p.citation)).toEqual([
+      'Macomb County Charter § 8.6.1',
+      'Macomb County Charter § 7.3.2',
+    ]);
+    // Every board of commissioners carries one list, the placeholder entry's included: the
+    // statutes read are general law for every county (a charter county's legislative body is "the
+    // county board of commissioners", MCL 45.514(1)(b)).
+    for (const key of [
+      'oakland-county-commissioners',
+      'macomb-county-commissioners',
+      'genesee-county-commissioners',
+      'county-commissioners',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual(
+        mergedEntry('wayne-county-commissioners').powers,
+      );
+    }
+  });
+
+  it("a placeholder board's office takes no powers", () => {
+    // PIPE-expand step 2: the office of a `placeholder: true` entry has no powers, so Keweenaw
+    // County's board, on the placeholder entry, shows none though the entry now carries the list.
+    expect(mergedEntry('county-commissioners').powers).toHaveLength(7);
+    expect(powersOf(KEWEENAW, 'Keweenaw County Board of Commissioners')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's list replaces its type's nine defaults. Not carried: building codes (the state
+    // construction code is the director's; a county may only assume its enforcement, MCL
+    // 125.1508b(1)), abatements (a "local governmental unit" of 1974 PA 198 is a city, village,
+    // township or next Michigan development corporation, MCL 207.552(6)) and local wage standards
+    // (MCL 123.1385 forbids a local governmental body a wage above the state minimum).
+    const commission = powersOf(OAKLAND, 'Oakland County Commissioner, District 1');
+    const commissionDefaults = defaults.get('county-commission');
+    for (const dropped of [
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+    ]) {
+      expect(commissionDefaults?.has(dropped), dropped).toBe(true);
+      expect(
+        commission.map((r) => r.power_id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    // Carried at the statute's relevance, not the default's.
+    const relevance = (rows: typeof commission, id: string) =>
+      rows.find((r) => r.power_id === id)?.relevance;
+    expect(commissionDefaults?.get('zoning-land-use')).toBe(3);
+    expect(relevance(commission, 'zoning-land-use')).toBe(2);
+    expect(commissionDefaults?.get('public-health-programs')).toBe(3);
+    expect(relevance(commission, 'public-health-programs')).toBe(2);
+    // Equalization is the statute's, not a default of the type.
+    expect(commissionDefaults?.has('assessment-appeals')).toBe(false);
+    expect(relevance(commission, 'assessment-appeals')).toBe(2);
+    expect(commission.every((r) => r.quote !== null)).toBe(true);
+    // The clerk: election-rules-enforcement is not carried (no section read gives it to the
+    // clerk), and election administration is shared with the other county election commissioners.
+    const clerk = powersOf(MACOMB, 'Macomb County Clerk');
+    expect(defaults.get('county-clerk')?.get('election-administration')).toBe(3);
+    expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
+    expect(clerk.map((r): PowerRow => [r.power_id, r.relevance])).toEqual([
+      ['election-administration', 2],
+    ]);
+    // The treasurer keeps its default at its relevance, now quoted, and gains the election
+    // commission's seat, which the statute gives it beside the clerk.
+    const treasurer = powersOf(KEWEENAW, 'Keweenaw County Treasurer');
+    expect(defaults.get('county-treasurer')).toEqual(new Map([['public-fund-investment', 2]]));
+    expect(treasurer.map((r): PowerRow => [r.power_id, r.relevance]).sort(byTitle)).toEqual([
+      ['election-administration', 2],
+      ['public-fund-investment', 2],
+    ]);
+    expect(treasurer.find((r) => r.power_id === 'election-administration')?.quote).toBe(
+      clerk[0]?.quote,
+    );
+    // The sheriff and the prosecuting attorney keep their defaults' relevance, now quoted.
+    for (const [unit, title, type] of [
+      [OAKLAND, 'Oakland County Sheriff', 'sheriff'],
+      [WAYNE, 'Wayne County Prosecuting Attorney', 'district-attorney'],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? new Map<string, number>())]);
+      expect(
+        rows.every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    // The executive has no national default; the register of deeds, the drain commissioner and
+    // the surveyor (`county-row-other`) have none and no power of the list, so no row.
+    expect(defaults.get('county-executive')).toBeUndefined();
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const [key, title] of [
+      ['register-of-deeds', 'Oakland County Register of Deeds'],
+      ['drain-commissioner', 'Oakland County Drain Commissioner'],
+      ['surveyor', 'Oakland County Surveyor'],
+    ] as const) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+      expect(powersOf(OAKLAND, title), title).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // MCL 168.203: the sheriff's term (and the clerk's, the prosecuting attorney's, the register
+    // of deeds', the drain commissioner's and the surveyor's) begins on January 1 next following
+    // the election; MCL 46.410(2): a commissioner's on January 1 following the election.
+    expect(mergedEntry('sheriff').term_start).toEqual({
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: `${MCL}168-203`,
+      quote:
+        'The term of office of the county clerk, county treasurer, register of deeds, prosecuting attorney, sheriff, drain commissioner, surveyor and coroner shall begin on January 1 next following the election',
+      citation: 'MCL 168.203',
+    });
+    const sheriff = mergedEntry('sheriff').term_start?.value;
+    expect(sheriff === undefined ? null : termStartDate(sheriff, 2028)).toBe('2029-01-01');
+    const board = mergedEntry('oakland-county-commissioners').term_start;
+    expect([board?.citation, board?.source_url]).toEqual(['MCL 46.410(2)', `${MCL}46-410`]);
+    expect(board === null ? null : termStartDate(board.value, 2028)).toBe('2029-01-01');
+    // None written where no section fixes one day for the office: the treasurer begins on July 1
+    // in a county of 1,000,000 or more (MCL 168.203), Wayne and Oakland among them, and on January
+    // 1 elsewhere, which one entry cannot state; the Wayne charter gives its executive a term but
+    // no start (§ 9.111(a)); Oakland's is "concurrent with" the county officers' (MCL 45.559(1)),
+    // whose starts differ; Macomb's is "concurrent with the term of the governor" (Charter § 3.2).
+    for (const key of [
+      'county-treasurer',
+      'wayne-county-executive',
+      'oakland-county-executive',
+      'macomb-county-executive',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
     }
   });
 });

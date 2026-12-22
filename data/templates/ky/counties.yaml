@@ -529,7 +529,27 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24061'
+            quote: 'For county purposes the fiscal court of each county shall levy an ad valorem tax on all property subject to county taxation.'
+            citation: 'KRS 68.090(1)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23687'
+            quote: '(b) As needed, cause the construction, operation, and maintenance of all county buildings and other structures, grounds, roads and other property;'
+            citation: 'KRS 67.080(2)(b)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24086'
+            quote: 'The county judge/executive shall annually prepare a proposed budget for the expenditure of all funds, including those from state and federal sources, which are to be expended by the fiscal court in the next fiscal year.'
+            citation: 'KRS 68.240(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=48612'
+            quote: '(7) Exercise with the approval of the fiscal court the authority to appoint, supervise, suspend, and remove county personnel (unless otherwise provided by state law);'
+            citation: 'KRS 67.710(7)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -595,7 +615,37 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24061'
+            quote: 'For county purposes the fiscal court of each county shall levy an ad valorem tax on all property subject to county taxation.'
+            citation: 'KRS 68.090(1)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23687'
+            quote: '(b) As needed, cause the construction, operation, and maintenance of all county buildings and other structures, grounds, roads and other property;'
+            citation: 'KRS 67.080(2)(b)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23687'
+            quote: '(d) Provide for the incarceration of prisoners according to the provisions of KRS Chapter 441.'
+            citation: 'KRS 67.080(2)(d)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43614'
+            quote: 'Except as provided in subsections (5) and (6) of this section, the fiscal court of each county shall fix the reasonable compensation of every county officer and employee except the officers named in KRS 64.535 and the county attorney and jailer.'
+            citation: 'KRS 64.530(1)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58142'
+            quote: '(k) Planning, zoning, and subdivision control according to the provisions of KRS Chapter 100;'
+            citation: 'KRS 67.083(3)(k)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58142'
+            quote: '(d) Provision of hospitals, ambulance service, programs for the health and welfare of the aging and juveniles, and other public health facilities and services;'
+            citation: 'KRS 67.083(3)(d)'
         pay:
           local: true
         pay_range: null
@@ -650,7 +700,37 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24061'
+            quote: 'For county purposes the fiscal court of each county shall levy an ad valorem tax on all property subject to county taxation.'
+            citation: 'KRS 68.090(1)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23687'
+            quote: '(b) As needed, cause the construction, operation, and maintenance of all county buildings and other structures, grounds, roads and other property;'
+            citation: 'KRS 67.080(2)(b)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23687'
+            quote: '(d) Provide for the incarceration of prisoners according to the provisions of KRS Chapter 441.'
+            citation: 'KRS 67.080(2)(d)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43614'
+            quote: 'Except as provided in subsections (5) and (6) of this section, the fiscal court of each county shall fix the reasonable compensation of every county officer and employee except the officers named in KRS 64.535 and the county attorney and jailer.'
+            citation: 'KRS 64.530(1)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58142'
+            quote: '(k) Planning, zoning, and subdivision control according to the provisions of KRS Chapter 100;'
+            citation: 'KRS 67.083(3)(k)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58142'
+            quote: '(d) Provision of hospitals, ambulance service, programs for the health and welfare of the aging and juveniles, and other public health facilities and services;'
+            citation: 'KRS 67.083(3)(d)'
         pay:
           local: true
         pay_range: null
@@ -718,7 +798,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54634'
+            quote: '(1) There shall be a county board of elections, which shall, at the direction and under the supervision of the State Board of Elections, administer the election laws and the registration and purgation of voters within the county. (2) (a) The board shall consist of the county clerk, the sheriff, and two (2) members appointed by the State Board of Elections under paragraph (d) of this subsection.'
+            citation: 'KRS 117.035(1), (2)(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -785,7 +870,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+            quote: 'The county attorney shall attend the District Court in his county and prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the regular or juvenile session of the District Court of criminal and penal laws, except as provided in KRS Chapter 131, within the jurisdiction of said District Court.'
+            citation: 'KRS 15.725(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -856,7 +946,17 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24209'
+            quote: 'The sheriff of each county and his deputies shall patrol all public roads in his county, and direct, regulate and control the traffic on such roads so as to maintain a maximum degree of safety.'
+            citation: 'KRS 70.150(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54634'
+            quote: '(1) There shall be a county board of elections, which shall, at the direction and under the supervision of the State Board of Elections, administer the election laws and the registration and purgation of voters within the county. (2) (a) The board shall consist of the county clerk, the sheriff, and two (2) members appointed by the State Board of Elections under paragraph (d) of this subsection.'
+            citation: 'KRS 117.035(1), (2)(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -923,7 +1023,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24265'
+            quote: 'Each jailer shall have the custody, rule and charge of the jail in his county and of all persons in the jail and shall keep the same himself or by his deputy or deputies.'
+            citation: 'KRS 71.020'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -1129,7 +1234,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=28271'
+            quote: 'The property valuation administrator shall, subject to the direction, instruction, and supervision of the Department of Revenue, make the assessment of all property in his county except as otherwise provided, prepare property assessment records, and have other powers and duties relating to assessment as may be prescribed by law or by the department.'
+            citation: 'KRS 132.420'
         pay: null
         pay_range: null
         benefits: null
@@ -1276,7 +1386,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54634'
+            quote: '(1) There shall be a county board of elections, which shall, at the direction and under the supervision of the State Board of Elections, administer the election laws and the registration and purgation of voters within the county. (2) (a) The board shall consist of the county clerk, the sheriff, and two (2) members appointed by the State Board of Elections under paragraph (d) of this subsection.'
+            citation: 'KRS 117.035(1), (2)(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -1346,7 +1461,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+            quote: 'The county attorney shall attend the District Court in his county and prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the regular or juvenile session of the District Court of criminal and penal laws, except as provided in KRS Chapter 131, within the jurisdiction of said District Court.'
+            citation: 'KRS 15.725(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1420,7 +1540,17 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24209'
+            quote: 'The sheriff of each county and his deputies shall patrol all public roads in his county, and direct, regulate and control the traffic on such roads so as to maintain a maximum degree of safety.'
+            citation: 'KRS 70.150(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54634'
+            quote: '(1) There shall be a county board of elections, which shall, at the direction and under the supervision of the State Board of Elections, administer the election laws and the registration and purgation of voters within the county. (2) (a) The board shall consist of the county clerk, the sheriff, and two (2) members appointed by the State Board of Elections under paragraph (d) of this subsection.'
+            citation: 'KRS 117.035(1), (2)(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -1635,7 +1765,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=28271'
+            quote: 'The property valuation administrator shall, subject to the direction, instruction, and supervision of the Department of Revenue, make the assessment of all property in his county except as otherwise provided, prepare property assessment records, and have other powers and duties relating to assessment as may be prescribed by law or by the department.'
+            citation: 'KRS 132.420'
         pay: null
         pay_range: null
         benefits: null
@@ -1783,7 +1918,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54634'
+            quote: '(1) There shall be a county board of elections, which shall, at the direction and under the supervision of the State Board of Elections, administer the election laws and the registration and purgation of voters within the county. (2) (a) The board shall consist of the county clerk, the sheriff, and two (2) members appointed by the State Board of Elections under paragraph (d) of this subsection.'
+            citation: 'KRS 117.035(1), (2)(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -1853,7 +1993,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+            quote: 'The county attorney shall attend the District Court in his county and prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the regular or juvenile session of the District Court of criminal and penal laws, except as provided in KRS Chapter 131, within the jurisdiction of said District Court.'
+            citation: 'KRS 15.725(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1927,7 +2072,17 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24209'
+            quote: 'The sheriff of each county and his deputies shall patrol all public roads in his county, and direct, regulate and control the traffic on such roads so as to maintain a maximum degree of safety.'
+            citation: 'KRS 70.150(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54634'
+            quote: '(1) There shall be a county board of elections, which shall, at the direction and under the supervision of the State Board of Elections, administer the election laws and the registration and purgation of voters within the county. (2) (a) The board shall consist of the county clerk, the sheriff, and two (2) members appointed by the State Board of Elections under paragraph (d) of this subsection.'
+            citation: 'KRS 117.035(1), (2)(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -2142,7 +2297,12 @@ government_types:
           source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
           quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
           citation: 'KRS 118.165(1)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=28271'
+            quote: 'The property valuation administrator shall, subject to the direction, instruction, and supervision of the Department of Revenue, make the assessment of all property in his county except as otherwise provided, prepare property assessment records, and have other powers and duties relating to assessment as may be prescribed by law or by the department.'
+            citation: 'KRS 132.420'
         pay: null
         pay_range: null
         benefits: null
@@ -2288,7 +2448,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2360,7 +2525,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2432,7 +2602,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2504,7 +2679,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2576,7 +2756,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2648,7 +2833,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2720,7 +2910,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2792,7 +2987,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2864,7 +3064,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -2936,7 +3141,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3008,7 +3218,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3080,7 +3295,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3152,7 +3372,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3224,7 +3449,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3296,7 +3526,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3368,7 +3603,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3440,7 +3680,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3512,7 +3757,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3584,7 +3834,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3656,7 +3911,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3728,7 +3988,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3800,7 +4065,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3872,7 +4142,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -3944,7 +4219,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4016,7 +4296,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4088,7 +4373,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4160,7 +4450,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4232,7 +4527,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4304,7 +4604,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4376,7 +4681,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4448,7 +4758,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4520,7 +4835,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4592,7 +4912,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4664,7 +4989,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4736,7 +5066,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4808,7 +5143,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4880,7 +5220,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -4952,7 +5297,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5024,7 +5374,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5096,7 +5451,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5168,7 +5528,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5240,7 +5605,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5312,7 +5682,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5384,7 +5759,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5456,7 +5836,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5528,7 +5913,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5600,7 +5990,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5672,7 +6067,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5744,7 +6144,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5816,7 +6221,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5888,7 +6298,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5960,7 +6375,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6032,7 +6452,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6104,7 +6529,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6176,7 +6606,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6248,7 +6683,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6320,7 +6760,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
       quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State"
       citation: 'KRS 118.165(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=993'
+        quote: "The Commonwealth's attorney shall attend each Circuit Court held in his judicial circuit. He shall, except as provided in KRS 15.715 and KRS Chapter 131, have the duty to prosecute all violations whether by adults or by juveniles subject to the jurisdiction of the Circuit Court of the criminal and penal laws which are to be tried in the Circuit Court in his judicial circuit."
+        citation: 'KRS 15.725(1)'
     pay: null
     pay_range: null
     benefits: null

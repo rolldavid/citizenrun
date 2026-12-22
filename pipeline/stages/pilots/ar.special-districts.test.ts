@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { arRules } from '@citizenrun/rules/states/ar';
 import { arSpecialDistrictsPart } from '@citizenrun/rules/states/ar/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -243,6 +245,88 @@ describe('Arkansas special districts', () => {
         officesOf(run, key).flatMap((o) => electionsOf(run, o.slug)),
         key,
       ).toEqual([]);
+    }
+  });
+});
+
+describe('Arkansas statute pass, special-district', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ar');
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: arRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 240_000);
+
+  function directorsEntry() {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === 'conservation-district-elected-directors');
+    if (found === undefined) {
+      throw new Error('no conservation district directors entry');
+    }
+    return found;
+  }
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office for ${jurisdictionKey}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function powerRows(jurisdictionKey: string): unknown[][] {
+    const slug = onlyOffice(jurisdictionKey).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('key: conservation-district-elected-directors');
+    expect(text).toContain('key: regional-water-distribution-district');
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The powers of a conservation district and its directors (Title 14, chapter 125) are on no
+    // government host, so the entry quotes none and the office keeps its type's national default,
+    // unquoted.
+    expect(directorsEntry().powers).toEqual([]);
+    expect(onlyOffice(CARROLL_CONSERVATION).office_type_id).toBe('soil-water-conservation-board');
+    expect(powerRows(CARROLL_CONSERVATION)).toEqual([['soil-water-conservation', 3, null, null]]);
+  });
+
+  it('a district board with no quoted power takes no power rows', () => {
+    // A placeholder is a `special-district-other` office, a type with no national default.
+    for (const key of [CONWAY_REGIONAL_WATER, CONWAY_LEVEE]) {
+      expect(onlyOffice(key).placeholder, key).toBe(true);
+      expect(powerRows(key), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // No statute read states when a conservation director's term begins: no rule is written.
+    expect(directorsEntry().term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // No statute read fixes or caps a conservation director's pay: the entry has no pay and no
+    // range, and no pay column of the office or of a placeholder is set.
+    expect([directorsEntry().pay, directorsEntry().pay_range]).toEqual([null, null]);
+    for (const key of [CARROLL_CONSERVATION, CONWAY_REGIONAL_WATER, CONWAY_LEVEE]) {
+      const office = onlyOffice(key);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
+        key,
+      ).toEqual([null, null, null, null]);
     }
   });
 });

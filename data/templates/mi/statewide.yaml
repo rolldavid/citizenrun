@@ -38,6 +38,15 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30'
       quote: 'No person shall be elected more than two times to each office of the executive branch of government: governor, lieutenant governor, secretary of state or attorney general.'
       citation: 'Mich. Const. 1963, art. V, § 30'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+      quote: "The terms of office of elective state officers, members of the legislature and justices and judges of courts of record shall begin at twelve o'clock noon on the first day of January next succeeding their election, except as otherwise provided in this constitution."
+      citation: 'Mich. Const. 1963, art. XI, § 2'
     schedule: 'mi_gubernatorial'
     track_set: 'mi_partisan'
     partisan:
@@ -45,7 +54,27 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
       quote: 'at which time the qualified and registered voters of each political party may vote for party candidates for the office of governor, United States Senator, Representative in Congress, state senator, representative in the legislature'
       citation: 'MCL 168.534'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 1
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-22'
+        quote: 'Subject to this subsection, the board of state canvassers consists of the 4 members appointed by the governor by and with the advice and consent of the senate.'
+        citation: 'MCL 168.22(3)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-500-202'
+        quote: 'He shall be appointed by the governor for a term of 4 years by and with the consent of the senate.'
+        citation: 'MCL 500.202(1)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-33'
+        quote: 'Every bill passed by the legislature shall be presented to the governor before it becomes law, and the governor shall have 14 days measured in hours and minutes from the time of presentation in which to consider it. If he approves, he shall within that time sign and file it with the secretary of state and it shall become law.'
+        citation: 'Mich. Const. 1963, art. IV, § 33'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-460-1'
+        quote: 'which shall consist of 3 members, not more than 2 of whom shall be members of the same political party, appointed by the governor with the advice and consent of the senate.'
+        citation: 'MCL 460.1'
     pay: null
     pay_range: null
     benefits: null
@@ -97,6 +126,15 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30'
       quote: 'No person shall be elected more than two times to each office of the executive branch of government: governor, lieutenant governor, secretary of state or attorney general.'
       citation: 'Mich. Const. 1963, art. V, § 30'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+      quote: "The terms of office of elective state officers, members of the legislature and justices and judges of courts of record shall begin at twelve o'clock noon on the first day of January next succeeding their election, except as otherwise provided in this constitution."
+      citation: 'Mich. Const. 1963, art. XI, § 2'
     schedule: 'mi_convention_executive'
     track_set: 'mi_convention'
     partisan:
@@ -104,7 +142,12 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
       quote: 'The lieutenant governor, secretary of state and attorney general shall be nominated by party conventions in a manner prescribed by law.'
       citation: 'Mich. Const. 1963, art. V, § 21'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-25'
+        quote: 'The lieutenant governor shall be president of the senate, but shall have no vote, unless they be equally divided.'
+        citation: 'Mich. Const. 1963, art. V, § 25'
     pay: null
     pay_range: null
     benefits: null
@@ -156,6 +199,15 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30'
       quote: 'No person shall be elected more than two times to each office of the executive branch of government: governor, lieutenant governor, secretary of state or attorney general.'
       citation: 'Mich. Const. 1963, art. V, § 30'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+      quote: "The terms of office of elective state officers, members of the legislature and justices and judges of courts of record shall begin at twelve o'clock noon on the first day of January next succeeding their election, except as otherwise provided in this constitution."
+      citation: 'Mich. Const. 1963, art. XI, § 2'
     schedule: 'mi_convention_executive'
     track_set: 'mi_convention'
     partisan:
@@ -163,7 +215,17 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
       quote: 'The lieutenant governor, secretary of state and attorney general shall be nominated by party conventions in a manner prescribed by law.'
       citation: 'Mich. Const. 1963, art. V, § 21'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 3
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-21'
+        quote: 'The secretary of state shall be the chief election officer of the state and shall have supervisory control over local election officials in the performance of their duties under the provisions of this act.'
+        citation: 'MCL 168.21'
+      - power: 'election-rules-enforcement'
+        relevance: 3
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-31'
+        quote: '(a) Subject to subsection (2), issue instructions and promulgate rules pursuant to the administrative procedures act of 1969, 1969 PA 306, MCL 24.201 to 24.328, for the conduct of elections and registrations in accordance with the laws of this state.'
+        citation: 'MCL 168.31(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -205,6 +267,15 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30'
       quote: 'No person shall be elected more than two times to each office of the executive branch of government: governor, lieutenant governor, secretary of state or attorney general.'
       citation: 'Mich. Const. 1963, art. V, § 30'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+      quote: "The terms of office of elective state officers, members of the legislature and justices and judges of courts of record shall begin at twelve o'clock noon on the first day of January next succeeding their election, except as otherwise provided in this constitution."
+      citation: 'Mich. Const. 1963, art. XI, § 2'
     schedule: 'mi_convention_executive'
     track_set: 'mi_convention'
     partisan:
@@ -212,7 +283,17 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
       quote: 'The lieutenant governor, secretary of state and attorney general shall be nominated by party conventions in a manner prescribed by law.'
       citation: 'Mich. Const. 1963, art. V, § 21'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-14-28'
+        quote: 'and may, when in his own judgment the interests of the state require it, intervene in and appear for the people of this state in any other court or tribunal, in any cause or matter, civil or criminal, in which the people of this state may be a party or interested.'
+        citation: 'MCL 14.28'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-169-215'
+        quote: 'The criminal penalties provided by this act may only be enforced by the attorney general and only upon referral by the secretary of state as provided under subsection (10) or (13).'
+        citation: 'MCL 169.215(17)'
     pay: null
     pay_range: null
     benefits: null
@@ -246,10 +327,24 @@ statewide:
       quote: 'The regular term of office of members of the retirement board is 3 years.'
       citation: 'MCL 38.1536(6)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1545'
+      quote: 'An individual elected to the retirement board shall become a member of the retirement board on the January 1 immediately following the referendum.'
+      citation: 'MCL 38.1545(5)'
     schedule: 'mi_pension_board'
     track_set: 'mi_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536'
+        quote: '(b) Invest the assets of the retirement system, as directed by the retirement board, consistent with the public employee retirement system investment act, 1965 PA 314, MCL 38.1132 to 38.1141.'
+        citation: 'MCL 38.1536(10)(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -288,10 +383,24 @@ statewide:
       quote: 'The regular term of office of members of the retirement board is 3 years.'
       citation: 'MCL 38.1536(6)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1545'
+      quote: 'An individual elected to the retirement board shall become a member of the retirement board on the January 1 immediately following the referendum.'
+      citation: 'MCL 38.1545(5)'
     schedule: 'mi_pension_board'
     track_set: 'mi_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536'
+        quote: '(b) Invest the assets of the retirement system, as directed by the retirement board, consistent with the public employee retirement system investment act, 1965 PA 314, MCL 38.1132 to 38.1141.'
+        citation: 'MCL 38.1536(10)(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -320,6 +429,15 @@ legislature:
       quote: 'The senate shall consist of 38 members to be elected from single member districts at the same election as the governor for four-year terms concurrent with the term of office of the governor.'
       citation: 'Mich. Const. 1963, art. IV, § 2'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+      quote: "The terms of office of elective state officers, members of the legislature and justices and judges of courts of record shall begin at twelve o'clock noon on the first day of January next succeeding their election, except as otherwise provided in this constitution."
+      citation: 'Mich. Const. 1963, art. XI, § 2'
     partisan:
       value: true
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
@@ -351,12 +469,27 @@ legislature:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
         quote: 'No person who has been convicted of subversion or who has within the preceding 20 years been convicted of a felony involving a breach of public trust shall be eligible for either house of the legislature.'
         citation: 'Mich. Const. 1963, art. IV, § 7'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
+        quote: 'Each senator and representative must be a citizen of the United States, at least 21 years of age, and an elector of the district he represents.'
+        citation: 'Mich. Const. 1963, art. IV, § 7'
+      - kind: 'registered_voter'
+        value: 'a registered and qualified elector of the district by the filing deadline'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-161'
+        quote: 'A person is not eligible to the office of state senator or representative unless the person is a citizen of the United States and a registered and qualified elector of the district he or she represents by the filing deadline, as provided in section 7 of article IV of the state constitution of 1963.'
+        citation: 'MCL 168.161'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may hold no office, employment or position under the United States, the state or a political subdivision, except notary public or armed forces reserve'
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-8'
         quote: 'No person holding any office, employment or position under the United States or this state or a political subdivision thereof, except notaries public and members of the armed forces reserve, may be a member of either house of the legislature.'
         citation: 'Mich. Const. 1963, art. IV, § 8'
+      - kind: 'outside_employment_ban'
+        value: 'may receive no civil appointment within the state from the governor (except notary public), the legislature or any other state authority during the term'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-9'
+        quote: 'No person elected to the legislature shall receive any civil appointment within this state from the governor, except notaries public, from the legislature, or from any other state authority, during the term for which he is elected.'
+        citation: 'Mich. Const. 1963, art. IV, § 9'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -371,6 +504,15 @@ legislature:
       quote: 'The house of representatives shall consist of 110 members elected for two-year terms from single member districts apportioned on a basis of population as provided in this article.'
       citation: 'Mich. Const. 1963, art. IV, § 3'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-2'
+      quote: "The terms of office of elective state officers, members of the legislature and justices and judges of courts of record shall begin at twelve o'clock noon on the first day of January next succeeding their election, except as otherwise provided in this constitution."
+      citation: 'Mich. Const. 1963, art. XI, § 2'
     partisan:
       value: true
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
@@ -402,12 +544,27 @@ legislature:
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
         quote: 'No person who has been convicted of subversion or who has within the preceding 20 years been convicted of a felony involving a breach of public trust shall be eligible for either house of the legislature.'
         citation: 'Mich. Const. 1963, art. IV, § 7'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
+        quote: 'Each senator and representative must be a citizen of the United States, at least 21 years of age, and an elector of the district he represents.'
+        citation: 'Mich. Const. 1963, art. IV, § 7'
+      - kind: 'registered_voter'
+        value: 'a registered and qualified elector of the district by the filing deadline'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-161'
+        quote: 'A person is not eligible to the office of state senator or representative unless the person is a citizen of the United States and a registered and qualified elector of the district he or she represents by the filing deadline, as provided in section 7 of article IV of the state constitution of 1963.'
+        citation: 'MCL 168.161'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may hold no office, employment or position under the United States, the state or a political subdivision, except notary public or armed forces reserve'
         source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-8'
         quote: 'No person holding any office, employment or position under the United States or this state or a political subdivision thereof, except notaries public and members of the armed forces reserve, may be a member of either house of the legislature.'
         citation: 'Mich. Const. 1963, art. IV, § 8'
+      - kind: 'outside_employment_ban'
+        value: 'may receive no civil appointment within the state from the governor (except notary public), the legislature or any other state authority during the term'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-9'
+        quote: 'No person elected to the legislature shall receive any civil appointment within this state from the governor, except notaries public, from the legislature, or from any other state authority, during the term for which he is elected.'
+        citation: 'Mich. Const. 1963, art. IV, § 9'
 federal:
   us_house:
     partisan:

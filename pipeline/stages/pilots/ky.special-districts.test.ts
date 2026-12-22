@@ -8,9 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { kyRules } from '@citizenrun/rules/states/ky';
 import { kySpecialDistrictsPart } from '@citizenrun/rules/states/ky/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -256,6 +259,118 @@ describe('Kentucky special districts', () => {
         officesOf(run, key).flatMap((o) => electionsOf(run, o.slug)),
         key,
       ).toEqual([]);
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: the supervisors' power is quoted from KRS chapter 262 as the Legislative Research
+// Commission publishes each section; every expected value is written by hand from those sections.
+describe('Kentucky statute pass, special-district', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ky');
+  const KRS = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=';
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: kyRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 240_000);
+
+  function supervisorsEntry(): OfficeEntry {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === 'conservation-district-supervisors');
+    if (found === undefined) {
+      throw new Error('no conservation district supervisors entry');
+    }
+    return found;
+  }
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office for ${jurisdictionKey}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function powerRows(jurisdictionKey: string): unknown[][] {
+    const slug = onlyOffice(jurisdictionKey).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('key: conservation-district-supervisors');
+    expect(text).toContain('key: metropolitan-sewer-district');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // KRS 262.310: the board's own plans for the conservation of the district's soil, decided by
+    // the board alone, so relevance 3; the quote and the section page are the template's.
+    const quote =
+      'The board may develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion within the district.';
+    expect(
+      supervisorsEntry().powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.quote,
+        p.source_url,
+        p.citation,
+      ]),
+    ).toEqual([['soil-water-conservation', 3, quote, `${KRS}12740`, 'KRS 262.310']]);
+    for (const key of [JEFFERSON_SWCD, HENDERSON_SWCD]) {
+      expect(onlyOffice(key).office_type_id, key).toBe('soil-water-conservation-board');
+      expect(powerRows(key), key).toEqual([['soil-water-conservation', 3, quote, `${KRS}12740`]]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A placeholder is a `special-district-other` office, a type with no national default and no
+    // template entry: it takes no power rows. An appointed district has no office at all.
+    for (const key of UNCLASSIFIED) {
+      expect(onlyOffice(key).placeholder, key).toBe(true);
+      expect(powerRows(key), key).toEqual([]);
+    }
+    for (const key of APPOINTED) {
+      expect(officesOf(merged, key), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // KRS 262.240(1): "A supervisor's term begins on January 1 following his or her election."
+    expect(supervisorsEntry().term_start).toEqual({
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: `${KRS}54498`,
+      quote: "A supervisor's term begins on January 1 following his or her election.",
+      citation: 'KRS 262.240(1)',
+    });
+  });
+
+  it('school and district pay and ceilings', () => {
+    // KRS 262.240(3) allows a per diem with no amount and no maximum: the entry leaves the pay to
+    // each board, with no range, and no pay or maximum column of a board or a placeholder is set.
+    expect([supervisorsEntry().pay, supervisorsEntry().pay_range]).toEqual([{ local: true }, null]);
+    for (const key of [JEFFERSON_SWCD, HENDERSON_SWCD, ...UNCLASSIFIED]) {
+      const office = onlyOffice(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null]);
     }
   });
 });
